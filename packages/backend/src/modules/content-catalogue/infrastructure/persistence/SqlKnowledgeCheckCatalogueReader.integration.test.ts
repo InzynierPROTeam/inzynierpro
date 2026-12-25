@@ -4,6 +4,7 @@ import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { OralQuestionDrafts } from '~backend/modules/learning-content/public.js'
 import { oralCategoryOn } from '~backend/modules/learning-content/testing/Editors.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
@@ -66,12 +67,73 @@ integration('SqlKnowledgeCheckCatalogueReader', shared => {
         expect(yield* found({ openWorkItems: 'without' })).toEqual(
           sorted(published.id, unpublished.id),
         )
+
+        yield* Statements.insertTarget(
+          yield* World.task('Trwa', 'in_progress'),
+          'knowledge_check',
+          published.id,
+        )
+        yield* Statements.insertTarget(
+          yield* World.task('Zamknięte', 'done'),
+          'knowledge_check',
+          unpublished.id,
+        )
+        yield* Statements.insertTarget(
+          yield* World.task('Odrzucone', 'dismissed'),
+          'knowledge_check',
+          unpublished.id,
+        )
+
+        const counted = yield* knowledgeCheckCatalogueReader.checks({ categoryId, limit })
+
+        expect(
+          Object.fromEntries(counted.data.map(row => [row.checkId, row.openWorkItemCount])),
+        ).toEqual({ [published.id]: 1, [unpublished.id]: 0, [other.id]: 1 })
+      }),
+    )
+
+    it.effect('marks a draft and the last change on its own check only', () =>
+      Effect.gen(function* () {
+        const knowledgeCheckCatalogueReader = yield* KnowledgeCheckCatalogueReader
+        const { categoryId, published, other } = yield* twoQuestions
+
+        const summaries = knowledgeCheckCatalogueReader
+          .checks({ categoryId, limit })
+          .pipe(
+            Effect.map(page => new Map(page.data.map(check => [check.checkId, check] as const))),
+          )
+
+        const before = yield* summaries
+
+        yield* Statements.insertCheckDraft(published.revisionId, yield* World.newUuid, 'Nowe')
+
+        const after = yield* summaries
+
+        expect(after.get(published.id)?.hasDraft).toBe(true)
+        expect(after.get(other.id)).toEqual(before.get(other.id))
+      }),
+    )
+
+    it.effect('reads revisions and options of the asked checks only', () =>
+      Effect.gen(function* () {
+        const { published } = yield* twoQuestions
+        const statements = yield* Statements.knowledgeCheckCatalogueStatements
+
+        const revisions = yield* statements.findCurrentAndDraftRevisions([published.id])
+        const options = yield* statements.findRevisionOptions([published.revisionId])
+
+        expect(revisions.map(revision => revision.revisionId)).toEqual([published.revisionId])
+        expect(options.map(option => option.revisionId)).toEqual([
+          published.revisionId,
+          published.revisionId,
+        ])
       }),
     )
 
     it.effect('asks to reapprove only published checks of a substantively changed question', () =>
       Effect.gen(function* () {
         const knowledgeCheckCatalogueReader = yield* KnowledgeCheckCatalogueReader
+        const oralQuestionDrafts = yield* OralQuestionDrafts
         const learningContentRepository = yield* LearningContentRepository
         const transaction = yield* Transaction
         const { categoryId, first, published } = yield* twoQuestions
@@ -82,18 +144,48 @@ integration('SqlKnowledgeCheckCatalogueReader', shared => {
 
         expect(yield* toReapprove).toEqual([])
 
-        yield* transaction.run(
-          learningContentRepository.publishOralRevision({
-            questionId: first.id,
-            revisionId: OralRevisionId.make(yield* World.newUuid),
-            changeKind: 'substantive',
-            body: paragraphs('Czym jest wykop otwarty?'),
-            answer: paragraphs('Odpowiedź.'),
-            references: [],
-          }),
-        )
+        const publishSubstantive = Effect.gen(function* () {
+          const revisionId = OralRevisionId.make(yield* World.newUuid)
+
+          yield* transaction.run(
+            learningContentRepository.publishOralRevision({
+              questionId: first.id,
+              revisionId,
+              changeKind: 'substantive',
+              body: paragraphs('Czym jest wykop otwarty?'),
+              answer: paragraphs('Odpowiedź.'),
+              references: [],
+            }),
+          )
+
+          return revisionId
+        })
+
+        const withdrawn = yield* publishSubstantive
 
         expect(yield* toReapprove).toEqual([published.id])
+
+        yield* Statements.withdrawOralRevision(withdrawn)
+
+        expect(yield* toReapprove).toEqual([])
+
+        const current = yield* publishSubstantive
+
+        expect(yield* toReapprove).toEqual([published.id])
+
+        const draft = yield* oralQuestionDrafts.open(yield* World.account('Autor'), first.id)
+
+        yield* Statements.setCurrentOralRevision(first.id, draft.revisionId)
+
+        expect(yield* toReapprove).toEqual([])
+
+        yield* Statements.setCurrentOralRevision(first.id, current)
+
+        expect(yield* toReapprove).toEqual([published.id])
+
+        yield* Statements.withdrawCheckRevision(published.revisionId)
+
+        expect(yield* toReapprove).toEqual([])
       }),
     )
 

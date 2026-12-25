@@ -4,6 +4,7 @@ import {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
@@ -19,6 +20,7 @@ import {
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { OralCatalogueReader } from '../../application/ports/OralCatalogueReader.js'
+import { WrittenCatalogueReader } from '../../application/ports/WrittenCatalogueReader.js'
 import * as Statements from '../../testing/CatalogueFixtureStatements.js'
 import * as World from '../../testing/CatalogueWorld.js'
 
@@ -45,6 +47,25 @@ const twoCategories = Effect.gen(function* () {
   })
 
   return { pathId, categoryId, otherCategoryId, first, second, third, other }
+})
+
+const publishSubstantive = Effect.fnUntraced(function* (
+  questionId: OralQuestionId,
+  revisionId: OralRevisionId,
+) {
+  const learningContentRepository = yield* LearningContentRepository
+  const transaction = yield* Transaction
+
+  yield* transaction.run(
+    learningContentRepository.publishOralRevision({
+      questionId,
+      revisionId,
+      changeKind: 'substantive',
+      body: paragraphs('Czym jest wykop otwarty?'),
+      answer: paragraphs('Odpowiedź.'),
+      references: [],
+    }),
+  )
 })
 
 integration('SqlOralCatalogueReader', shared => {
@@ -96,6 +117,7 @@ integration('SqlOralCatalogueReader', shared => {
     it.effect('narrows by path, draft and open work, newest change first', () =>
       Effect.gen(function* () {
         const oralCatalogueReader = yield* OralCatalogueReader
+        const writtenCatalogueReader = yield* WrittenCatalogueReader
         const oralQuestionDrafts = yield* OralQuestionDrafts
         const { pathId, categoryId, first, second, third, other } = yield* twoCategories
         const actorId = yield* World.account('Edyta Redaktor')
@@ -115,15 +137,41 @@ integration('SqlOralCatalogueReader', shared => {
           revisionId: second.revisionId,
         })
 
+        yield* Statements.insertTarget(
+          yield* World.task('Trwa', 'in_progress'),
+          'oral_question',
+          first.id,
+        )
+        yield* Statements.insertTarget(
+          yield* World.task('Zamknięte', 'done'),
+          'oral_question',
+          third.id,
+        )
+        yield* Statements.insertTarget(
+          yield* World.task('Odrzucone', 'dismissed'),
+          'oral_question',
+          third.id,
+        )
+
+        const counted = yield* oralCatalogueReader.questions({ categoryId, limit })
+
+        expect(
+          Object.fromEntries(counted.data.map(row => [row.questionId, row.openWorkItemCount])),
+        ).toEqual({ [first.id]: 1, [second.id]: 2, [third.id]: 0 })
+        expect(
+          (yield* writtenCatalogueReader.workItems(WrittenQuestionId.make(second.id), { limit }))
+            .data,
+        ).toEqual([])
+
         const found = (filter: Parameters<typeof oralCatalogueReader.questions>[0]) =>
           oralCatalogueReader.questions({ categoryId, limit, ...filter }).pipe(Effect.map(idsOf))
 
         expect((yield* found({}))[0]).toBe(first.id)
         expect(yield* found({ state: 'draft' })).toEqual([first.id])
-        expect(yield* found({ openWorkItems: 'with' })).toEqual([second.id])
-        expect((yield* found({ openWorkItems: 'without' })).sort()).toEqual(
-          [first.id, third.id].sort(),
+        expect((yield* found({ openWorkItems: 'with' })).sort()).toEqual(
+          [first.id, second.id].sort(),
         )
+        expect(yield* found({ openWorkItems: 'without' })).toEqual([third.id])
         expect((yield* found({ pathId })).length).toBe(3)
         expect(yield* found({ pathId: otherPathId })).toEqual([])
         expect(
@@ -136,15 +184,12 @@ integration('SqlOralCatalogueReader', shared => {
             .map(item => item.id)
             .sort(),
         ).toEqual([task, issue].map(String).sort())
-        expect((yield* oralCatalogueReader.workItems(first.id, { limit })).data).toEqual([])
       }),
     )
 
     it.effect('shows a question with its paths and the checks left to reapprove', () =>
       Effect.gen(function* () {
         const oralCatalogueReader = yield* OralCatalogueReader
-        const learningContentRepository = yield* LearningContentRepository
-        const transaction = yield* Transaction
         const { pathId, categoryId, first, second } = yield* twoCategories
 
         yield* World.knowledgeCheck(first, 'Pytanie kontrolne')
@@ -159,16 +204,7 @@ integration('SqlOralCatalogueReader', shared => {
           paths: [{ id: pathId, assigned: true }],
         })
 
-        yield* transaction.run(
-          learningContentRepository.publishOralRevision({
-            questionId: first.id,
-            revisionId: OralRevisionId.make(yield* World.newUuid),
-            changeKind: 'substantive',
-            body: paragraphs('Czym jest wykop otwarty?'),
-            answer: paragraphs('Odpowiedź.'),
-            references: [],
-          }),
-        )
+        yield* publishSubstantive(first.id, OralRevisionId.make(yield* World.newUuid))
 
         expect(Option.getOrThrow(yield* oralCatalogueReader.question(first.id))).toMatchObject({
           knowledgeChecksToReapprove: 1,
@@ -209,6 +245,20 @@ integration('SqlOralCatalogueReader', shared => {
             row => row.revisionId,
           ),
         ).toEqual([first.revisionId])
+
+        const newer = OralRevisionId.make(yield* World.newUuid)
+
+        yield* publishSubstantive(first.id, newer)
+
+        expect(
+          (yield* oralCatalogueReader.revisions(first.id, { limit })).data.map(row => [
+            row.revisionId,
+            row.isCurrent,
+          ]),
+        ).toEqual([
+          [newer, true],
+          [first.revisionId, false],
+        ])
       }),
     )
 
@@ -275,6 +325,11 @@ integration('SqlOralCatalogueReader', shared => {
         const otherPathId = yield* pathOf(otherExamConfiguration)
         const elsewhere = yield* oralCategoryOn(otherPathId)
 
+        const statements = yield* Statements.oralCatalogueStatements
+
+        expect(yield* statements.findCategoryPaths([categoryId])).toMatchObject([
+          { categoryId, id: pathId },
+        ])
         expect(
           (yield* oralCatalogueReader.categories({ id: categoryId, limit })).data,
         ).toMatchObject([{ id: categoryId, paths: [{ id: pathId }] }])

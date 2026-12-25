@@ -14,6 +14,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { ReferenceCatalogueReader } from '../../application/ports/ReferenceCatalogueReader.js'
+import * as Statements from '../../testing/CatalogueFixtureStatements.js'
 import * as Catalogue from '../../testing/CataloguePorts.js'
 import * as World from '../../testing/CatalogueWorld.js'
 
@@ -61,6 +62,12 @@ integration('SqlReferenceCatalogueReader', shared => {
         const unrelated = yield* addExamDocument(otherPathId)
 
         yield* SourceFixtures.attachPathDocument(pathId, documentId)
+
+        const statements = yield* Statements.referenceCatalogueStatements
+
+        expect(yield* statements.findDocumentPaths([documentId])).toMatchObject([
+          { documentId, id: pathId },
+        ])
 
         const page = yield* referenceCatalogueReader.documents({ id: documentId, limit })
 
@@ -140,7 +147,11 @@ integration('SqlReferenceCatalogueReader', shared => {
         })
 
         yield* SourceWorld.storedSections(editionId)
+        yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
 
+        expect(
+          (yield* referenceCatalogueReader.documents({ id: documentId, limit })).data,
+        ).toMatchObject([{ currentEdition: Option.none() }])
         expect(yield* referenceCatalogueReader.siblingOrderedSections(documentId)).toEqual(
           Option.none(),
         )
@@ -167,6 +178,19 @@ integration('SqlReferenceCatalogueReader', shared => {
         yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
 
         const { documentId: textOnly } = yield* statute
+        const described = yield* SourceWorld.storedDocument(`meta-${yield* World.newUuid}`)
+
+        const description = yield* SourceWorld.storedEdition(described, {
+          availability: 'metadata_only',
+          pdfAssetId: Option.some(yield* SourceWorld.storedPdf(72)),
+        })
+
+        yield* SourceFixtures.publishEdition(description)
+        yield* SourceFixtures.makeCurrentEdition(described, description)
+
+        expect(yield* referenceCatalogueReader.documentPdfStorageKey(described)).toEqual(
+          Option.none(),
+        )
 
         expect(yield* referenceCatalogueReader.documentPdfStorageKey(documentId)).toEqual(
           Option.some('probe/sources/71'),

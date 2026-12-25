@@ -5,6 +5,22 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
+import { makeKnowledgeCheckCatalogueStatements } from '../infrastructure/persistence/KnowledgeCheckCatalogueReadStatements.js'
+import { makeOralCatalogueStatements } from '../infrastructure/persistence/OralCatalogueReadStatements.js'
+import { makeReferenceCatalogueStatements } from '../infrastructure/persistence/ReferenceCatalogueReadStatements.js'
+
+export const referenceCatalogueStatements = Effect.map(
+  SqlClient.SqlClient,
+  makeReferenceCatalogueStatements,
+)
+
+export const oralCatalogueStatements = Effect.map(SqlClient.SqlClient, makeOralCatalogueStatements)
+
+export const knowledgeCheckCatalogueStatements = Effect.map(
+  SqlClient.SqlClient,
+  makeKnowledgeCheckCatalogueStatements,
+)
+
 type QuestionKind = 'written_question' | 'oral_question' | 'knowledge_check'
 
 export const insertAccount = Effect.fnUntraced(function* (id: UserId, name: string) {
@@ -63,6 +79,38 @@ export const insertReport = Effect.fnUntraced(function* (report: {
     VALUES (${report.id}, ${report.pathId}, ${report.revisionId}, 'wrong_answer', 'quiz', 'test')`
   yield* sql`INSERT INTO work_sources (item_id, type, source_id, path_id)
     VALUES (${report.itemId}, 'question_report', ${report.id}, ${report.pathId})`
+})
+
+export const insertAppReportSource = Effect.fnUntraced(function* (itemId: Uuid, sourceId: Uuid) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql`INSERT INTO work_sources (item_id, type, source_id)
+    VALUES (${itemId}, 'app_report', ${sourceId})`
+})
+
+export const withdrawOralRevision = Effect.fnUntraced(function* (revisionId: Uuid) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql`UPDATE oral_revisions SET withdrawn_at = now(), withdrawal_reason = 'test'
+    WHERE id = ${revisionId}`
+})
+
+export const setCurrentOralRevision = Effect.fnUntraced(function* (
+  questionId: Uuid,
+  revisionId: Uuid,
+) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql`UPDATE oral_questions SET current_revision_id = ${revisionId}
+    WHERE id = ${questionId}`
+})
+
+export const withdrawCheckRevision = Effect.fnUntraced(function* (revisionId: Uuid) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql`UPDATE oral_knowledge_check_revisions
+    SET withdrawn_at = now(), withdrawal_reason = 'test'
+    WHERE id = ${revisionId}`
 })
 
 export const verifyWrittenRevision = Effect.fnUntraced(function* (

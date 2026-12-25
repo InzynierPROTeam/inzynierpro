@@ -99,6 +99,19 @@ integration('SqlWrittenCatalogueReader', shared => {
         expect(yield* found({ state: 'verified' })).toEqual([published.id])
         expect(yield* found({ state: 'draft' })).toEqual(sorted(published.id, draft.questionId))
         expect(yield* found({ state: 'published' })).toEqual([published.id])
+
+        const otherPathId = yield* pathOf(otherExamConfiguration)
+
+        yield* SourceFixtures.attachPathDocument(otherPathId, documentId)
+
+        const elsewhere = yield* World.writtenQuestion({
+          pathId: otherPathId,
+          documentId,
+          body: 'Pytanie z innej ścieżki',
+        })
+
+        expect(yield* found({ pathId })).toEqual(sorted(published.id, withdrawn.id))
+        expect(yield* found({ pathId: otherPathId })).toEqual([elsewhere.id])
       }),
     )
 
@@ -262,6 +275,27 @@ integration('SqlWrittenCatalogueReader', shared => {
         const writtenCatalogueReader = yield* WrittenCatalogueReader
         const writtenQuestionDrafts = yield* WrittenQuestionDrafts
         const { actorId, published, withdrawn } = yield* threeStates
+        const issue = yield* World.newUuid
+        const reportId = yield* World.newUuid
+        const unrelatedTask = yield* World.task('Zgłoszenie z aplikacji')
+        const pathId = yield* pathOf(examConfiguration)
+
+        yield* Statements.insertIssue(issue, published.id)
+        yield* Statements.insertReport({
+          id: reportId,
+          itemId: issue,
+          pathId,
+          type: 'written_question',
+          revisionId: published.revisionId,
+        })
+        yield* Statements.insertAppReportSource(unrelatedTask, reportId)
+
+        expect(
+          (yield* writtenCatalogueReader.workItems(published.id, { limit })).data.map(
+            item => item.id,
+          ),
+        ).toEqual([issue])
+
         const [right, wrong] = published.answers
         const statistics = { revisionId: published.revisionId, answers: 2, correct: 1 }
 
@@ -300,13 +334,11 @@ integration('SqlWrittenCatalogueReader', shared => {
           isCurrent: true,
           verifiedAt: Option.none(),
         })
-        expect(revision.answers.map(answer => [answer.text, answer.selectionCount])).toEqual(
-          expect.arrayContaining([
-            ['A', 2],
-            ['B', 2],
-            ['C', 0],
-          ]),
-        )
+        expect(revision.answers.map(answer => [answer.text, answer.selectionCount])).toEqual([
+          ['A', 2],
+          ['B', 2],
+          ['C', 0],
+        ])
         expect(
           Option.getOrThrow(yield* writtenCatalogueReader.revision(published.id, draft.revisionId)),
         ).toMatchObject({
@@ -327,6 +359,18 @@ integration('SqlWrittenCatalogueReader', shared => {
           draft.revisionId,
           published.revisionId,
         ])
+
+        const unrelated = yield* World.account('Autor')
+
+        const unpublished = yield* writtenQuestionDrafts.create(
+          unrelated,
+          { documentId: published.documentId, pathIds: [], ...draftContent('Szkic') },
+          'manual',
+        )
+
+        expect(
+          (yield* writtenCatalogueReader.revisions(unpublished.questionId, { limit })).data,
+        ).toMatchObject([{ isCurrent: false }])
       }),
     )
 
@@ -373,6 +417,19 @@ integration('SqlWrittenCatalogueReader', shared => {
             verificationReasoning: Option.some('Zgodne z art. 1'),
           },
         ])
+
+        const draftEditionId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+          label: 'Draft',
+        })
+
+        yield* SourceFixtures.makeCurrentEdition(documentId, draftEditionId)
+
+        expect(
+          Option.getOrThrow(
+            yield* writtenCatalogueReader.revision(question.id, question.revisionId),
+          ).references,
+        ).toMatchObject([{ currentEditionId: Option.none(), currentEditionLabel: Option.none() }])
       }),
     )
 
