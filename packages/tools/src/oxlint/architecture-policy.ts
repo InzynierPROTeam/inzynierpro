@@ -196,10 +196,7 @@ export const workflowDependencies = {
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
-export type TemporaryPublicPort = {
-  readonly port: string
-  readonly reason: string
-}
+export type TemporaryPublicPort = { readonly port: string; readonly reason: string }
 
 export const temporaryPublicPorts: ReadonlyArray<TemporaryPublicPort> = []
 

@@ -5,6 +5,7 @@ import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Option } from 'effect'
 import { WrittenQuestionDrafts } from '~backend/modules/learning-content/public.js'
 import { citedUnit } from '~backend/modules/learning-content/testing/Editors.js'
+import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import {
   addExamDocument,
   examConfiguration,
@@ -333,7 +334,7 @@ integration('SqlWrittenCatalogueReader', shared => {
       Effect.gen(function* () {
         const writtenCatalogueReader = yield* WrittenCatalogueReader
         const pathId = yield* pathOf(examConfiguration)
-        const { documentId, editionId, code } = yield* citedUnit(pathId)
+        const { documentId, editionId } = yield* citedUnit(pathId)
 
         const question = yield* World.writtenQuestion({
           pathId,
@@ -347,18 +348,27 @@ integration('SqlWrittenCatalogueReader', shared => {
 
         yield* Statements.verifyReferences(question.revisionId, editionId, 'Zgodne z art. 1')
 
+        const newerEditionId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+          label: 'Newer',
+        })
+
+        yield* SourceWorld.storedSections(newerEditionId)
+        yield* SourceFixtures.publishEdition(newerEditionId)
+        yield* SourceFixtures.makeCurrentEdition(documentId, newerEditionId)
+
         const revision = Option.getOrThrow(
           yield* writtenCatalogueReader.revision(question.id, question.revisionId),
         )
 
-        expect(code).toContain('cited-')
         expect(revision.references).toMatchObject([
           {
             documentId,
             address: Option.some('art:1'),
             page: Option.none(),
             isCritical: true,
-            currentEditionId: Option.some(editionId),
+            currentEditionId: Option.some(newerEditionId),
+            currentEditionLabel: Option.some('Newer'),
             verifiedEditionId: Option.some(editionId),
             verificationReasoning: Option.some('Zgodne z art. 1'),
           },
