@@ -31,14 +31,14 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
 import { XpLedgerRepository } from '~backend/modules/gamification/application/ports/XpLedgerRepository.js'
 import type { XpPeriod } from '~backend/modules/gamification/domain/XpAward.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
-import { WrittenEditingService } from '~backend/modules/learning-content/application/WrittenEditingService.js'
+import { changeWrittenQuestionPaths } from '~backend/modules/learning-content/application/QuestionPaths.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewQuestion,
   type NewQuestionReference,
   NewQuestionRevision,
   QuestionRevisionWithdrawal,
-} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+} from '~backend/modules/learning-content/testing/LearningContentModel.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import {
   type ExamBlueprintDraft,
@@ -266,17 +266,12 @@ export const attachExamQuestion = Effect.fnUntraced(function* (
 })
 
 export const takeQuestionOffPaths = Effect.fnUntraced(function* (
-  question: Parameters<
-    WrittenEditingService['Service']['changeWrittenQuestionPaths']
-  >[0]['question'],
+  question: Parameters<typeof changeWrittenQuestionPaths>[0]['question'],
   actorId: UserId,
 ) {
   const transaction = yield* Transaction
-  const writtenEditingService = yield* WrittenEditingService
 
-  yield* transaction.run(
-    writtenEditingService.changeWrittenQuestionPaths({ question, actorId, pathIds: [] }),
-  )
+  yield* transaction.run(changeWrittenQuestionPaths({ question, actorId, pathIds: [] }))
 })
 
 export const archiveExamPath = (userId: UserId, pathId: QualificationPathId) =>

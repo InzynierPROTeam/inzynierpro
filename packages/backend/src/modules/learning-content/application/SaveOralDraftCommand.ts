@@ -3,46 +3,51 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { OralDraftContent, OralDraftRef } from '../domain/OralDraftModel.js'
-import { ContentEditingService } from './ContentEditingService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import type { OralDraftContent, OralDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { requireReferencedDocuments, requireStoredImages } from './DraftContent.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const saveOralDraft = Effect.fn('LearningContent.saveOralDraft')(function* (
-  userId: UserId,
-  target: OralDraftRef,
-  content: OralDraftContent,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: OralDraftRef
+  readonly content: OralDraftContent
+}
+
+export const execute = Effect.fn('SaveOralDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const storedFiles = yield* StoredFiles
+  const referenceDocuments = yield* ReferenceDocuments
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      saveOralDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-        const contentEditingService = yield* ContentEditingService
+        const question = yield* lockOralQuestion(input.target.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.SaveDraft(input.target),
+        )
+        yield* requireStoredImages(storedFiles, [input.content.body, input.content.answer])
+        yield* requireReferencedDocuments(referenceDocuments, input.content.references)
 
-        const oralDraftRepository = yield* OralDraftRepository
-
-        yield* oralEditingService.requireOpenOralDraft(
-          yield* oralEditingService.lockOralQuestion(target.questionId),
-          target,
+        const version = yield* oralQuestionRepository.saveDraft(
+          input.target.revisionId,
+          input.content,
         )
 
-        yield* contentEditingService.requireStoredAssets(content.body)
-        yield* contentEditingService.requireStoredAssets(content.answer)
-        yield* contentEditingService.requireReferenceDocuments(content.references)
-
-        const version = yield* oralDraftRepository.saveDraft(target.revisionId, content)
-
-        return { questionId: target.questionId, revisionId: target.revisionId, version }
+        return { ...input.target, version }
       }),
+      () => ({ operation: saveOralDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })

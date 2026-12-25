@@ -21,9 +21,7 @@ import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
-import { assignOralQuestion } from '~backend/modules/learning-content/application/AssignOralQuestionCommand.js'
-import { createOralQuestion } from '~backend/modules/learning-content/application/CreateOralQuestionCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewOralKnowledgeCheck,
   NewOralQuestion,
@@ -34,7 +32,11 @@ import {
   OralQuestionCategory,
   OralRevisionWithdrawal,
   RegionalQuestionLink,
-} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+} from '~backend/modules/learning-content/testing/LearningContentModel.js'
+import {
+  assignOralQuestion,
+  createOralQuestion,
+} from '~backend/modules/learning-content/testing/OralQuestionFixtures.js'
 import { StudyMaterialReader } from '~backend/modules/oral-study/application/ports/StudyMaterialReader.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import {
@@ -155,7 +157,6 @@ export const linkFixtureOralQuestionToChamber = (
   questionId: OralQuestionId,
   districtChamberId: string,
   sourceKind: RegionalSourceKind = recollectionRegionalSource,
-  recordedAt = '2026-06-12T10:00:00.000Z',
 ) =>
   runFixture(
     Effect.gen(function* () {
@@ -165,7 +166,6 @@ export const linkFixtureOralQuestionToChamber = (
         questionId,
         districtChamberId,
         sourceKind,
-        recordedAt,
       })
 
       yield* learningContentRepository.linkOralQuestionToChamber(link)

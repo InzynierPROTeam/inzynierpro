@@ -13,7 +13,7 @@ import {
   SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import { type Option, Schema } from 'effect'
-import { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
+import { QuestionContentRevision } from '~backend/modules/learning-content/public.js'
 
 export const NewQuestionReport = Schema.Struct({
   target: QuestionContentRevision,

@@ -177,11 +177,12 @@ class OralRevisionsRow extends Model.Class<OralRevisionsRow>('backend/database/O
   id: OralRevisionId,
   questionId: OralQuestionId,
   body: jsonColumn(RichContent),
+  bodyText: Schema.String,
   answer: jsonColumn(RichContent),
   publishedAt: Model.FieldOption(DateTimeUtc),
   withdrawnAt: Model.FieldOption(DateTimeUtc),
   withdrawalReason: Model.FieldOption(WithdrawalReason),
-  changeKind: RecordedChangeKind,
+  changeKind: Model.FieldOption(RecordedChangeKind),
   substantiveRevisionId: OralRevisionId,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
@@ -213,7 +214,6 @@ class OralQuestionRegionalLinksRow extends Model.Class<OralQuestionRegionalLinks
   questionId: OralQuestionId,
   districtChamberId: DistrictChamberId,
   sourceKind: Model.FieldOption(RegionalSourceKind),
-  recordedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   recalledQuestionSetId: Model.FieldOption(RecalledQuestionSetId),
 }) {}
@@ -267,9 +267,53 @@ class EditorialRevisionsRow extends Model.Class<EditorialRevisionsRow>(
   questionId: Uuid,
   revisionId: Uuid,
   current: Schema.Boolean,
-  questionText: Schema.OptionFromNullOr(Schema.String),
+  questionText: Schema.String,
   oralBody: Schema.OptionFromNullOr(AnyRichContent),
   solution: AnyRichContent,
+}) {}
+
+class QuestionRevisionContentsRow extends Model.Class<QuestionRevisionContentsRow>(
+  'backend/database/QuestionRevisionContentsRow',
+)({
+  type: QuestionContentRevisionKind,
+  questionId: Uuid,
+  revisionId: Uuid,
+  substantiveRevisionId: Uuid,
+  text: Schema.String,
+  body: Schema.OptionFromNullOr(AnyRichContent),
+  solution: AnyRichContent,
+  withdrawnAt: Schema.OptionFromNullOr(DateTimeUtc),
+  withdrawalReason: Schema.OptionFromNullOr(WithdrawalReason),
+}) {}
+
+class AvailableWrittenQuestionsRow extends Model.Class<AvailableWrittenQuestionsRow>(
+  'backend/database/AvailableWrittenQuestionsRow',
+)({
+  qualificationPathId: QualificationPathId,
+  questionId: WrittenQuestionId,
+  documentId: ReferenceDocumentId,
+  revisionId: QuestionRevisionId,
+  substantiveRevisionId: QuestionRevisionId,
+}) {}
+
+class AvailableOralQuestionsRow extends Model.Class<AvailableOralQuestionsRow>(
+  'backend/database/AvailableOralQuestionsRow',
+)({
+  qualificationPathId: QualificationPathId,
+  questionId: OralQuestionId,
+  categoryId: OralQuestionCategoryId,
+  categoryPosition: OralCategoryPosition,
+  revisionId: OralRevisionId,
+  substantiveRevisionId: OralRevisionId,
+}) {}
+
+class AvailableKnowledgeChecksRow extends Model.Class<AvailableKnowledgeChecksRow>(
+  'backend/database/AvailableKnowledgeChecksRow',
+)({
+  qualificationPathId: QualificationPathId,
+  questionId: OralQuestionId,
+  knowledgeCheckId: OralKnowledgeCheckId,
+  revisionId: OralKnowledgeCheckRevisionId,
 }) {}
 
 export const questionReferences = Table.make('question_references', QuestionReferencesRow)
@@ -323,3 +367,23 @@ export const oralKnowledgeCheckOptions = Table.make(
 )
 
 export const editorialRevisions = Table.make('editorial_revisions', EditorialRevisionsRow)
+
+export const questionRevisionContents = Table.make(
+  'question_revision_contents',
+  QuestionRevisionContentsRow,
+)
+
+export const availableWrittenQuestions = Table.make(
+  'available_written_questions',
+  AvailableWrittenQuestionsRow,
+)
+
+export const availableOralQuestions = Table.make(
+  'available_oral_questions',
+  AvailableOralQuestionsRow,
+)
+
+export const availableKnowledgeChecks = Table.make(
+  'available_knowledge_checks',
+  AvailableKnowledgeChecksRow,
+)

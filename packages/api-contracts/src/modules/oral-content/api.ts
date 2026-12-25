@@ -308,9 +308,12 @@ export const RemoveOralRegionalLinkEndpoint = HttpApiEndpoint.delete(
 export const OralDraftsApi = HttpApiGroup.make('OralDrafts')
   .add(CreateOralQuestionEndpoint)
   .add(OpenOralDraftEndpoint)
+  .add(PublishOralDraftEndpoint)
+  .middleware(Authentication)
+
+export const OralQuestionEditingApi = HttpApiGroup.make('OralQuestionEditing')
   .add(SaveOralDraftEndpoint)
   .add(VerifyOralDraftEndpoint)
-  .add(PublishOralDraftEndpoint)
   .add(WithdrawOralRevisionEndpoint)
   .add(DiscardOralDraftEndpoint)
   .add(SetOralQuestionPathsEndpoint)

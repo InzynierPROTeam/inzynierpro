@@ -2,7 +2,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
+import { PublishedQuestionRevisions } from '~backend/modules/learning-content/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { ReportedQuestionsService } from '~backend/modules/submissions/application/ReportedQuestionsService.js'
 import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
@@ -22,7 +22,7 @@ export const reportQuestion = Effect.fn('SubmissionProcessing.reportQuestion')(f
   pathId: QualificationPathId,
   report: NewQuestionReport,
 ) {
-  const questionContentRevisionReader = yield* QuestionContentRevisionReader
+  const publishedQuestionRevisions = yield* PublishedQuestionRevisions
   const reportedQuestionsService = yield* ReportedQuestionsService
   const submissionReceiptService = yield* SubmissionReceiptService
   const transaction = yield* Transaction
@@ -36,7 +36,7 @@ export const reportQuestion = Effect.fn('SubmissionProcessing.reportQuestion')(f
     access.require(userId, pathId, { part: examPartOfTarget(report.target) }),
   )
 
-  if (!(yield* questionContentRevisionReader.isPublishedOnPath(pathId, report.target))) {
+  if (!(yield* publishedQuestionRevisions.isPublishedOnPath(pathId, report.target))) {
     return yield* new QuestionReportTargetNotFound()
   }
 

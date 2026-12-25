@@ -17,9 +17,7 @@ import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
-import { assignOralQuestion } from '~backend/modules/learning-content/application/AssignOralQuestionCommand.js'
-import { createOralQuestion } from '~backend/modules/learning-content/application/CreateOralQuestionCommand.js'
-import { LearningContentRepository } from '~backend/modules/learning-content/application/LearningContentRepository.js'
+import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewOralKnowledgeCheck,
   NewOralQuestion,
@@ -27,7 +25,8 @@ import {
   OralQuestionCategory,
   OralRevisionWithdrawal,
   RegionalQuestionLink,
-} from '~backend/modules/learning-content/domain/LearningContentModel.js'
+} from '~backend/modules/learning-content/testing/LearningContentModel.js'
+import * as OralQuestionFixtures from '~backend/modules/learning-content/testing/OralQuestionFixtures.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { ContentAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
@@ -94,7 +93,7 @@ export const addOralExamQuestion = Effect.fnUntraced(function* (
     published: true,
   })
 
-  yield* createOralQuestion(question)
+  yield* OralQuestionFixtures.createOralQuestion(question)
 
   return question
 })
@@ -182,7 +181,6 @@ export const reportOralExamQuestion = Effect.fnUntraced(function* (
     questionId,
     districtChamberId,
     sourceKind: 'recollection',
-    recordedAt: '2026-06-12T10:00:00.000Z',
   })
 
   yield* learningContentRepository.linkOralQuestionToChamber(link)
@@ -191,7 +189,7 @@ export const reportOralExamQuestion = Effect.fnUntraced(function* (
 export const shareOralExamQuestion = (
   pathId: QualificationPathId,
   question: { readonly id: OralQuestionId; readonly categoryId: OralQuestionCategoryId },
-) => assignOralQuestion(pathId, question)
+) => OralQuestionFixtures.assignOralQuestion(pathId, question)
 
 export const addOralExamImage = Effect.fnUntraced(function* () {
   const storedFiles = yield* StoredFiles

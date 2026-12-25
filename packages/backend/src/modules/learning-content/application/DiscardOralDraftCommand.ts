@@ -3,41 +3,44 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { discardOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { OralDraftRef } from '../domain/OralDraftModel.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import type { OralDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const discardOralDraft = Effect.fn('LearningContent.discardOralDraft')(function* (
-  userId: UserId,
-  target: OralDraftRef,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: OralDraftRef
+}
+
+export const execute = Effect.fn('DiscardOralDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      discardOralDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-
-        const oralDraftRepository = yield* OralDraftRepository
-        const question = yield* oralEditingService.lockOralQuestion(target.questionId)
-
-        yield* oralEditingService.requireOpenOralDraft(question, target)
+        const question = yield* lockOralQuestion(input.target.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.DiscardDraft(input.target),
+        )
 
         if (question.published) {
-          yield* oralDraftRepository.discardDraft(target.revisionId)
+          yield* oralQuestionRepository.discardDraft(input.target.revisionId)
         } else {
-          yield* oralDraftRepository.removeUnpublishedQuestion(target.questionId)
+          yield* oralQuestionRepository.removeUnpublishedQuestion(input.target.questionId)
         }
 
         return { questionRemoved: !question.published }
       }),
+      () => ({ operation: discardOralDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })

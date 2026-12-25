@@ -1,83 +1,85 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { reorderedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
 import type {
-  OralQuestionId,
   MoveDirection,
+  OralQuestionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { InvalidOralStructure, UnknownOralQuestion } from '../domain/OralDraftErrors.js'
-import { oralQuestionMove } from '../domain/OralQuestionOrderRules.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import { InvalidOralStructure } from '../domain/LearningContentErrors.js'
+import * as OralQuestionOrderPolicy from '../domain/OralQuestionOrderPolicy.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionNotFound } from './LearningContentApplicationErrors.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const reorderOralQuestion = Effect.fn('LearningContent.reorderOralQuestion')(function* (
-  userId: UserId,
-  questionId: OralQuestionId,
-  neighborId: OralQuestionId,
-  direction: MoveDirection,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: OralQuestionId
+  readonly neighborId: OralQuestionId
+  readonly direction: MoveDirection
+}
+
+export const execute = Effect.fn('ReorderOralQuestionCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      reorderOralQuestionOperation,
-      () => questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-
-        const oralDraftRepository = yield* OralDraftRepository
-        const staffChanges = yield* StaffChanges
-
-        if (!(yield* oralDraftRepository.lockQuestionCategory(questionId))) {
-          return yield* new UnknownOralQuestion()
+        if (!(yield* oralQuestionRepository.lockQuestionCategory(input.questionId))) {
+          return yield* new OralQuestionNotFound()
         }
 
-        const question = yield* oralEditingService.lockOralQuestion(questionId)
-        const neighbor = yield* oralDraftRepository.lockQuestion(neighborId)
+        const question = yield* lockOralQuestion(input.questionId)
+        const neighbor = yield* oralQuestionRepository.lockQuestion(input.neighborId)
 
         if (
-          questionId === neighborId ||
+          input.questionId === input.neighborId ||
           Option.isNone(neighbor) ||
           neighbor.value.categoryId !== question.categoryId
         ) {
           return yield* new InvalidOralStructure()
         }
 
-        const changedAt = yield* DateTime.now
-
-        const move = oralQuestionMove(question.position, neighbor.value.position, direction)
+        const move = OralQuestionOrderPolicy.oralQuestionMove(
+          question.position,
+          neighbor.value.position,
+          input.direction,
+        )
 
         const moved = Option.isSome(move)
-          ? yield* oralDraftRepository.moveQuestion(question, move.value)
+          ? yield* oralQuestionRepository.moveQuestion(question, move.value)
           : []
 
+        const changedAt = yield* DateTime.now
+
         for (const { id, previousPosition, position } of moved) {
-          yield* oralDraftRepository.recordStructureChange({
+          yield* oralQuestionRepository.addStructureChange({
             questionId: id,
-            actorId: userId,
+            actorId: input.actorId,
             changedAt,
-            kind: 'reordered',
+            kind: reorderedStructureChange,
             previousPosition,
             position,
           })
 
-          if (id !== questionId) {
+          if (id !== input.questionId) {
             yield* staffChanges.record({
-              actorId: userId,
+              actorId: input.actorId,
               operation: reorderOralQuestionOperation,
               resourceId: id,
             })
           }
         }
       }),
+      () => ({ operation: reorderOralQuestionOperation, resourceId: input.questionId }),
     ),
   )
 })

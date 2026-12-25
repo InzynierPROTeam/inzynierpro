@@ -6,7 +6,7 @@ import type {
 import type { WorkItem as WorkItemDto } from '@inzpro/api-contracts/modules/work-items/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, type Effect } from 'effect'
-import type { EditorialPreview } from '~backend/modules/learning-content/application/EditorialReader.js'
+import type { EditorialPreview } from '~backend/modules/learning-content/public.js'
 import {
   toChangeResponse as toEliAmendmentChangeDto,
   toEditionWarningResponse as toEditionWarningDto,

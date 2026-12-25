@@ -4,9 +4,9 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, Effect, Context, Layer } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { CitedQuestionReference, QuestionReference } from '../domain/QuestionReferenceModel.js'
-import { withExcerpt } from '../domain/ReferenceExcerptRules.js'
-import { QuestionReferenceReader } from './QuestionReferenceReader.js'
+import type { CitedQuestionReference, QuestionReference } from '../domain/QuestionReference.js'
+import * as ReferenceExcerptPolicy from '../domain/ReferenceExcerptPolicy.js'
+import { QuestionReferenceReader } from './ports/QuestionReferenceReader.js'
 
 export class QuestionReferencesService extends Context.Service<
   QuestionReferencesService,
@@ -27,7 +27,7 @@ export class QuestionReferencesService extends Context.Service<
       revisionId: OralRevisionId,
     ) => Effect.Effect<ReadonlyArray<QuestionReference>, InfrastructureError>
   }
->()('api/modules/learning-content/QuestionReferencesService') {
+>()('backend/learning-content/QuestionReferencesService') {
   static readonly layer = Layer.effect(
     QuestionReferencesService,
     Effect.gen(function* () {
@@ -42,7 +42,10 @@ export class QuestionReferencesService extends Context.Service<
           : new Map<QuestionRevisionId, ReadonlyArray<CitedQuestionReference>>()
 
         return new Map(
-          [...cited].map(([revisionId, references]) => [revisionId, references.map(withExcerpt)]),
+          [...cited].map(([revisionId, references]) => [
+            revisionId,
+            references.map(ReferenceExcerptPolicy.withExcerpt),
+          ]),
         )
       })
 
@@ -56,7 +59,11 @@ export class QuestionReferencesService extends Context.Service<
         oral: Effect.fn('QuestionReferencesService.oral')((pathId, revisionId) =>
           questionReferenceReader
             .oralRevisionReferences(pathId, [revisionId])
-            .pipe(Effect.map(cited => (cited.get(revisionId) ?? []).map(withExcerpt))),
+            .pipe(
+              Effect.map(cited =>
+                (cited.get(revisionId) ?? []).map(ReferenceExcerptPolicy.withExcerpt),
+              ),
+            ),
         ),
       })
     }),

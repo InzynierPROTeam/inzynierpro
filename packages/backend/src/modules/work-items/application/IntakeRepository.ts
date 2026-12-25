@@ -7,7 +7,7 @@ import type {
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Effect, type Option } from 'effect'
-import type { QuestionContentRevision } from '~backend/modules/learning-content/domain/QuestionContentRevisionModel.js'
+import type { QuestionContentRevision } from '~backend/modules/learning-content/public.js'
 import type { SubmissionReference } from '~backend/modules/submissions/domain/SubmissionModel.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 

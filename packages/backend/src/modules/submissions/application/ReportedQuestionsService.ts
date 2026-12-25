@@ -1,5 +1,5 @@
 import { Context, Layer, Effect, Option } from 'effect'
-import { QuestionContentRevisionReader } from '~backend/modules/learning-content/application/QuestionContentRevisionReader.js'
+import { PublishedQuestionRevisions } from '~backend/modules/learning-content/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { QuestionReport, ReportedQuestionReport } from '../domain/QuestionReportModel.js'
@@ -15,11 +15,11 @@ export class ReportedQuestionsService extends Context.Service<
   static readonly layer = Layer.effect(
     ReportedQuestionsService,
     Effect.gen(function* () {
-      const questionContentRevisionReader = yield* QuestionContentRevisionReader
+      const publishedQuestionRevisions = yield* PublishedQuestionRevisions
 
       const questionTextLookup = Effect.fn('ReportedQuestionsService.questionTextLookup')(
         function* (reports: ReadonlyArray<QuestionReport>) {
-          const texts = yield* questionContentRevisionReader.texts(
+          const texts = yield* publishedQuestionRevisions.texts(
             reports.map(report => report.target),
           )
 

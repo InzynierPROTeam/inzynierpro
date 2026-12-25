@@ -7,45 +7,46 @@ import type {
 import { withdrawOralRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { UnwithdrawableRevision } from '../domain/Errors.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { LearningContentRepository } from './LearningContentRepository.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const withdrawOralRevision = Effect.fn('LearningContent.withdrawOralRevision')(function* (
-  userId: UserId,
-  target: { readonly questionId: OralQuestionId; readonly revisionId: OralRevisionId },
-  reason: string,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: OralQuestionId
+  readonly revisionId: OralRevisionId
+  readonly reason: string
+}
+
+export const execute = Effect.fn('WithdrawOralRevisionCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentPublishPermission,
-      withdrawOralRevisionOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-
-        const learningContentRepository = yield* LearningContentRepository
-        const oralDraftRepository = yield* OralDraftRepository
-        yield* oralEditingService.lockOralQuestion(target.questionId)
-
-        if (
-          !(yield* oralDraftRepository.isWithdrawableRevision(target.questionId, target.revisionId))
-        ) {
-          return yield* new UnwithdrawableRevision()
-        }
-
-        yield* learningContentRepository.withdrawOralRevision({
-          revisionId: target.revisionId,
-          reason,
-        })
+        const withdrawal = { revisionId: input.revisionId, reason: input.reason }
+        const question = yield* lockOralQuestion(input.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.WithdrawPublishedRevision({
+            revisionId: input.revisionId,
+            reason: input.reason,
+            revision: yield* oralQuestionRepository.revisionPublication(
+              input.questionId,
+              input.revisionId,
+            ),
+          }),
+        )
+        yield* oralQuestionRepository.withdrawRevision(withdrawal)
       }),
+      () => ({ operation: withdrawOralRevisionOperation, resourceId: input.questionId }),
     ),
   )
 })

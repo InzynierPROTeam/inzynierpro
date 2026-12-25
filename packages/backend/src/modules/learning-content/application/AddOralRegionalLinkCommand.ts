@@ -1,50 +1,48 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { chamberAddedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
 import { addOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { InvalidOralStructure } from '../domain/OralDraftErrors.js'
-import type { NewOralRegionalLink } from '../domain/OralDraftModel.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralDraftRepository } from './OralDraftRepository.js'
-import { OralEditingService } from './OralEditingService.js'
+import { InvalidOralStructure } from '../domain/LearningContentErrors.js'
+import type { NewOralRegionalLink } from '../domain/QuestionDraft.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const addOralRegionalLink = Effect.fn('LearningContent.addOralRegionalLink')(function* (
-  userId: UserId,
-  link: NewOralRegionalLink,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly link: NewOralRegionalLink
+}
+
+export const execute = Effect.fn('AddOralRegionalLinkCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      addOralRegionalLinkOperation,
-      () => link.questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-
-        const oralDraftRepository = yield* OralDraftRepository
-        yield* oralEditingService.lockOralQuestion(link.questionId)
-        const context = yield* oralDraftRepository.regionalLinkContext(link)
+        yield* lockOralQuestion(input.link.questionId)
+        const context = yield* oralQuestionRepository.regionalLinkContext(input.link)
 
         if (Option.isNone(context) || !context.value.validSource || context.value.alreadyLinked) {
           return yield* new InvalidOralStructure()
         }
 
-        const changedAt = yield* DateTime.now
-        yield* oralDraftRepository.addRegionalLink(link, changedAt)
-
-        yield* oralDraftRepository.recordStructureChange({
-          questionId: link.questionId,
-          actorId: userId,
-          changedAt,
-          kind: 'chamber_added',
+        yield* oralQuestionRepository.addRegionalLink(input.link)
+        yield* oralQuestionRepository.addStructureChange({
+          questionId: input.link.questionId,
+          actorId: input.actorId,
+          changedAt: yield* DateTime.now,
+          kind: chamberAddedStructureChange,
           label: context.value.chamberName,
         })
       }),
+      () => ({ operation: addOralRegionalLinkOperation, resourceId: input.link.questionId }),
     ),
   )
 })

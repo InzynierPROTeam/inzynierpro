@@ -20,7 +20,11 @@ import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
 import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
-import { OralCatalogueApi, OralDraftsApi } from '~api-contracts/modules/oral-content/api.js'
+import {
+  OralCatalogueApi,
+  OralDraftsApi,
+  OralQuestionEditingApi,
+} from '~api-contracts/modules/oral-content/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
@@ -35,6 +39,7 @@ import { WorkItemsApi } from '~api-contracts/modules/work-items/api.js'
 import {
   WrittenCatalogueApi,
   WrittenDraftsApi,
+  WrittenQuestionEditingApi,
 } from '~api-contracts/modules/written-content/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
@@ -62,8 +67,10 @@ export class V1Api extends HttpApi.make('v1')
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)
   .add(WrittenDraftsApi)
+  .add(WrittenQuestionEditingApi)
   .add(OralCatalogueApi)
   .add(OralDraftsApi)
+  .add(OralQuestionEditingApi)
   .add(KnowledgeCheckCatalogueApi)
   .add(KnowledgeCheckDraftsApi)
   .add(QualificationProcessApi)

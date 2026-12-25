@@ -7,48 +7,41 @@ import type {
 import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import { UnwithdrawableRevision } from '../domain/Errors.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { LearningContentRepository } from './LearningContentRepository.js'
-import { WrittenEditingService } from './WrittenEditingService.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockWrittenQuestion } from './EditedQuestions.js'
+import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
 
-export const withdrawWrittenRevision = Effect.fn('LearningContent.withdrawWrittenRevision')(
-  function* (
-    userId: UserId,
-    target: { readonly questionId: WrittenQuestionId; readonly revisionId: QuestionRevisionId },
-    reason: string,
-  ) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly questionId: WrittenQuestionId
+  readonly revisionId: QuestionRevisionId
+  readonly reason: string
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentPublishPermission,
-        withdrawWrittenRevisionOperation,
-        () => target.questionId,
-        Effect.gen(function* () {
-          const writtenEditingService = yield* WrittenEditingService
+export const execute = Effect.fn('WithdrawWrittenRevisionCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const writtenQuestionRepository = yield* WrittenQuestionRepository
 
-          const learningContentRepository = yield* LearningContentRepository
-          const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
-
-          const isLive =
-            question.currentRevisionId === target.revisionId &&
-            question.published &&
-            !question.withdrawn
-
-          if (!isLive) {
-            return yield* new UnwithdrawableRevision()
-          }
-
-          yield* learningContentRepository.withdrawRevision({
-            revisionId: target.revisionId,
-            reason,
-          })
-        }),
-      ),
-    )
-  },
-)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentPublishPermission,
+      Effect.gen(function* () {
+        const withdrawal = { revisionId: input.revisionId, reason: input.reason }
+        const question = yield* lockWrittenQuestion(input.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.WithdrawCurrentRevision(withdrawal),
+        )
+        yield* writtenQuestionRepository.withdrawRevision(withdrawal)
+      }),
+      () => ({ operation: withdrawWrittenRevisionOperation, resourceId: input.questionId }),
+    ),
+  )
+})

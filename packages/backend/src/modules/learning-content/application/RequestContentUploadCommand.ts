@@ -8,21 +8,21 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
-import { imageUploadPolicy } from '../domain/ContentUploadRules.js'
+import * as ContentImagePolicy from '../domain/ContentImagePolicy.js'
 
-export type ContentUploadRequest = {
+type Input = {
+  readonly actorId: UserId
   readonly mediaType: ImageMediaType
   readonly size: ByteSize
 }
 
-export const requestContentUpload = Effect.fn('LearningContent.requestContentUpload')(function* (
-  userId: UserId,
-  { mediaType, size }: ContentUploadRequest,
-) {
-  const { purpose, permission, request } = imageUploadPolicy
+export const execute = Effect.fn('RequestContentUploadCommand.execute')(function* (input: Input) {
+  const { actorId: userId, mediaType, size } = input
+  const { purpose, permission, request } = ContentImagePolicy.imageUploadPolicy
   const staffChanges = yield* StaffChanges
+  const staffAccess = yield* StaffAccess
 
-  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, permission))
+  yield* staffAccess.require(userId, permission)
 
   const transaction = yield* Transaction
   const fileUploads = yield* FileUploads
@@ -30,7 +30,7 @@ export const requestContentUpload = Effect.fn('LearningContent.requestContentUpl
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* staffChanges.lockAccess
-      yield* StaffAccess.use(staffAccess => staffAccess.require(userId, permission))
+      yield* staffAccess.require(userId, permission)
 
       const upload = yield* fileUploads.request({ purpose, ownerId: userId, mediaType, size })
 

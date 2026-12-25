@@ -234,9 +234,12 @@ export const SetWrittenQuestionPathsEndpoint = HttpApiEndpoint.put(
 export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
   .add(CreateWrittenQuestionEndpoint)
   .add(OpenWrittenDraftEndpoint)
+  .add(PublishWrittenDraftEndpoint)
+  .middleware(Authentication)
+
+export const WrittenQuestionEditingApi = HttpApiGroup.make('WrittenQuestionEditing')
   .add(SaveWrittenDraftEndpoint)
   .add(VerifyWrittenDraftEndpoint)
-  .add(PublishWrittenDraftEndpoint)
   .add(WithdrawWrittenRevisionEndpoint)
   .add(DiscardWrittenDraftEndpoint)
   .add(SetWrittenQuestionPathsEndpoint)

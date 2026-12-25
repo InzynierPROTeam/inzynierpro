@@ -9,20 +9,24 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { ContentUploadNotFound } from '~backend/runtime/storage/UploadErrors.js'
 import { isConfirmable } from '~backend/runtime/storage/UploadRules.js'
 
-import { imageUploadPolicy } from '../domain/ContentUploadRules.js'
+import * as ContentImagePolicy from '../domain/ContentImagePolicy.js'
 
-export const confirmContentUpload = Effect.fn('LearningContent.confirmContentUpload')(function* (
-  userId: UserId,
-  assetId: ContentAssetId,
-) {
-  const { purpose, permission, confirm } = imageUploadPolicy
+type Input = {
+  readonly actorId: UserId
+  readonly assetId: ContentAssetId
+}
+
+export const execute = Effect.fn('ConfirmContentUploadCommand.execute')(function* (input: Input) {
+  const { actorId: userId, assetId } = input
+  const { purpose, permission, confirm } = ContentImagePolicy.imageUploadPolicy
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
+  const staffAccess = yield* StaffAccess
   const storedFiles = yield* StoredFiles
   const fileUploads = yield* FileUploads
   const fileStorage = yield* FileStorage
 
-  yield* StaffAccess.use(staffAccess => staffAccess.require(userId, permission))
+  yield* staffAccess.require(userId, permission)
 
   const confirmAs = <A, E, R>(confirmation: Effect.Effect<A, E, R>) =>
     transaction.run(

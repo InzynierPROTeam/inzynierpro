@@ -2,8 +2,8 @@ import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { QuestionReference } from '~backend/modules/learning-content/domain/QuestionReferenceModel.js'
 
+import type { QuestionReference } from '../domain/QuestionReference.js'
 import { QuestionReferencesService } from './QuestionReferencesService.js'
 
 export type WithQuestionReferences<A> = {

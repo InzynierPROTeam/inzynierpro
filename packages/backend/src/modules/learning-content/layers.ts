@@ -1,47 +1,45 @@
 import { Layer } from 'effect'
 
-import { ContentEditingService } from './application/ContentEditingService.js'
-import { DraftVerificationService } from './application/DraftVerificationService.js'
-import { EditorialChangeService } from './application/EditorialChangeService.js'
-import { KnowledgeCheckEditingService } from './application/KnowledgeCheckEditingService.js'
-import { OralAssignmentService } from './application/OralAssignmentService.js'
-import { OralDraftService } from './application/OralDraftService.js'
-import { OralEditingService } from './application/OralEditingService.js'
+import { EditorialQuestions } from './application/EditorialQuestions.js'
+import { OralQuestionDrafts } from './application/OralQuestionDrafts.js'
+import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 import { QuestionReferencesService } from './application/QuestionReferencesService.js'
-import { WrittenDraftService } from './application/WrittenDraftService.js'
-import { WrittenEditingService } from './application/WrittenEditingService.js'
-import * as EditorialReaderPostgres from './infrastructure/SqlEditorialReader.js'
-import * as KnowledgeCheckDraftRepositoryPostgres from './infrastructure/SqlKnowledgeCheckDraftRepository.js'
-import * as LearningContentRepositoryPostgres from './infrastructure/SqlLearningContentRepository.js'
-import * as LinkedQuestionReaderPostgres from './infrastructure/SqlLinkedQuestionReader.js'
-import * as OralDraftRepositoryPostgres from './infrastructure/SqlOralDraftRepository.js'
-import * as QuestionContentRevisionReaderPostgres from './infrastructure/SqlQuestionContentRevisionReader.js'
-import * as QuestionReferenceReaderPostgres from './infrastructure/SqlQuestionReferenceReader.js'
-import * as WrittenDraftRepositoryPostgres from './infrastructure/SqlWrittenDraftRepository.js'
+import { WrittenQuestionDrafts } from './application/WrittenQuestionDrafts.js'
+import * as ContentAssetsHandlers from './http/ContentAssetsHandlers.js'
+import * as KnowledgeCheckDraftsHandlers from './http/KnowledgeCheckDraftsHandlers.js'
+import * as LinkedQuestionsHandlers from './http/LinkedQuestionsHandlers.js'
+import * as OralQuestionEditingHandlers from './http/OralQuestionEditingHandlers.js'
+import * as WrittenQuestionEditingHandlers from './http/WrittenQuestionEditingHandlers.js'
+import * as SqlEditorialReader from './infrastructure/persistence/SqlEditorialReader.js'
+import * as SqlKnowledgeCheckRepository from './infrastructure/persistence/SqlKnowledgeCheckRepository.js'
+import * as SqlLinkedQuestionReader from './infrastructure/persistence/SqlLinkedQuestionReader.js'
+import * as SqlOralQuestionRepository from './infrastructure/persistence/SqlOralQuestionRepository.js'
+import * as SqlQuestionReferenceReader from './infrastructure/persistence/SqlQuestionReferenceReader.js'
+import * as SqlQuestionRevisionReader from './infrastructure/persistence/SqlQuestionRevisionReader.js'
+import * as SqlWrittenQuestionRepository from './infrastructure/persistence/SqlWrittenQuestionRepository.js'
 
 export const adapters = Layer.mergeAll(
-  EditorialReaderPostgres.layer,
-  KnowledgeCheckDraftRepositoryPostgres.layer,
-  LearningContentRepositoryPostgres.layer,
-  LinkedQuestionReaderPostgres.layer,
-  OralDraftRepositoryPostgres.layer,
-  QuestionContentRevisionReaderPostgres.layer,
-  QuestionReferenceReaderPostgres.layer,
-  WrittenDraftRepositoryPostgres.layer,
+  SqlEditorialReader.layer,
+  SqlKnowledgeCheckRepository.layer,
+  SqlLinkedQuestionReader.layer,
+  SqlOralQuestionRepository.layer,
+  SqlQuestionReferenceReader.layer,
+  SqlQuestionRevisionReader.layer,
+  SqlWrittenQuestionRepository.layer,
 )
 
 export const services = Layer.mergeAll(
+  EditorialQuestions.layer,
+  OralQuestionDrafts.layer,
+  PublishedQuestionRevisions.layer,
   QuestionReferencesService.layer,
-  ContentEditingService.layer,
-  DraftVerificationService.layer,
-  KnowledgeCheckEditingService.layer,
-  OralAssignmentService.layer,
-  OralEditingService.layer,
-  WrittenEditingService.layer,
+  WrittenQuestionDrafts.layer,
 )
 
-export const workflows = Layer.mergeAll(
-  OralDraftService.layer,
-  WrittenDraftService.layer,
-  EditorialChangeService.layer,
+export const handlers = Layer.mergeAll(
+  ContentAssetsHandlers.layer,
+  KnowledgeCheckDraftsHandlers.layer,
+  LinkedQuestionsHandlers.layer,
+  OralQuestionEditingHandlers.layer,
+  WrittenQuestionEditingHandlers.layer,
 )

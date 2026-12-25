@@ -1,40 +1,53 @@
 import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { verifyWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { DraftVerification } from '../domain/QuestionDraftModel.js'
-import type { WrittenDraftRef } from '../domain/WrittenDraftModel.js'
-import { DraftVerificationService } from './DraftVerificationService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { WrittenEditingService } from './WrittenEditingService.js'
+import type { DraftVerification, WrittenDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockWrittenQuestion } from './EditedQuestions.js'
+import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
 
-export const verifyWrittenDraft = Effect.fn('LearningContent.verifyWrittenDraft')(function* (
-  userId: UserId,
-  target: WrittenDraftRef,
-  verification: DraftVerification,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: WrittenDraftRef
+  readonly verification: DraftVerification
+}
+
+export const execute = Effect.fn('VerifyWrittenDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const writtenQuestionRepository = yield* WrittenQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentVerifyPermission,
-      verifyWrittenDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const writtenEditingService = yield* WrittenEditingService
-        const draftVerificationService = yield* DraftVerificationService
+        const question = yield* lockWrittenQuestion(input.target.questionId)
+        const { revisionId } = input.target
 
-        yield* writtenEditingService.requireOpenWrittenDraft(
-          yield* writtenEditingService.lockWrittenQuestion(target.questionId),
-          target,
+        const [verified] = yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.VerifyDraft({
+            ...input.target,
+            verification: input.verification,
+            essential: yield* writtenQuestionRepository.essentialReferences(revisionId),
+            verifierId: input.actorId,
+            at: yield* DateTime.now,
+          }),
         )
 
-        yield* draftVerificationService.verifyWrittenDraft(userId, target.revisionId, verification)
+        for (const reference of verified.references) {
+          yield* writtenQuestionRepository.recordReferenceVerification(revisionId, reference)
+        }
+
+        yield* writtenQuestionRepository.recordVerification(revisionId, verified)
       }),
+      () => ({ operation: verifyWrittenDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })

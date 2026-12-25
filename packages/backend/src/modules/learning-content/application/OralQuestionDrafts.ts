@@ -1,0 +1,191 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { pathAddedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import {
+  manualQuestionOrigin,
+  type recalledQuestionOrigin,
+} from '@inzpro/domain/modules/learning-content/question-draft'
+import {
+  initialRevision,
+  type RevisionChangeKind,
+} from '@inzpro/domain/modules/learning-content/question-revision'
+import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
+import { Context, DateTime, Effect, Layer, Option, Predicate } from 'effect'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+
+import * as ContentValidityPolicy from '../domain/ContentValidityPolicy.js'
+import {
+  InvalidDraftContent,
+  type MismatchedChangeKind,
+  type StaleDraft,
+  type UnavailableQuestionPath,
+  type UnverifiedDraft,
+} from '../domain/LearningContentErrors.js'
+import * as PathAssignmentPolicy from '../domain/PathAssignmentPolicy.js'
+import type { NewOralQuestionDraft, OralDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { requireReferencedDocuments, requireStoredImages } from './DraftContent.js'
+import {
+  type ContentImageNotFound,
+  OralCategoryNotFound,
+  type ReferencedDocumentNotFound,
+  OralQuestionNotFound,
+} from './LearningContentApplicationErrors.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
+
+export class OralQuestionDrafts extends Context.Service<
+  OralQuestionDrafts,
+  {
+    readonly create: (
+      actorId: UserId,
+      question: NewOralQuestionDraft,
+      origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin,
+    ) => Effect.Effect<
+      OralDraftRef,
+      | InfrastructureError
+      | ContentImageNotFound
+      | ReferencedDocumentNotFound
+      | UnavailableQuestionPath
+      | OralCategoryNotFound
+    >
+    readonly open: (
+      actorId: UserId,
+      questionId: OralQuestionId,
+    ) => Effect.Effect<OralDraftRef, InfrastructureError | OralQuestionNotFound>
+    readonly publish: (
+      target: OralDraftRef,
+      changeKind: Option.Option<RevisionChangeKind>,
+    ) => Effect.Effect<
+      void,
+      | InfrastructureError
+      | OralQuestionNotFound
+      | StaleDraft
+      | UnverifiedDraft
+      | MismatchedChangeKind
+      | InvalidDraftContent
+    >
+  }
+>()('backend/learning-content/OralQuestionDrafts') {
+  static readonly layer = Layer.effect(
+    OralQuestionDrafts,
+    Effect.gen(function* () {
+      const oralQuestionRepository = yield* OralQuestionRepository
+      const referenceDocuments = yield* ReferenceDocuments
+      const storedFiles = yield* StoredFiles
+      const staffChanges = yield* StaffChanges
+
+      return OralQuestionDrafts.of({
+        create: Effect.fn('OralQuestionDrafts.create')(function* (
+          actorId,
+          { categoryId, pathIds, ...content },
+          origin,
+        ) {
+          if (!(yield* oralQuestionRepository.lockCategory(categoryId))) {
+            return yield* new OralCategoryNotFound()
+          }
+
+          yield* requireStoredImages(storedFiles, [content.body, content.answer])
+          yield* requireReferencedDocuments(referenceDocuments, content.references)
+
+          const draft = yield* oralQuestionRepository.createQuestion({
+            categoryId,
+            authorId: actorId,
+            content,
+            origin,
+            changeKind: initialRevision,
+          })
+
+          const available = yield* oralQuestionRepository.pathIdsWithCategory(categoryId)
+
+          const { added } = yield* PathAssignmentPolicy.pathChanges({
+            chosen: pathIds ?? available,
+            available,
+            assigned: [],
+          })
+
+          if (added.length > 0) {
+            const changedAt = yield* DateTime.now
+            yield* oralQuestionRepository.assignPaths(draft.questionId, categoryId, added)
+
+            for (const { name } of yield* oralQuestionRepository.pathNames(added)) {
+              yield* oralQuestionRepository.addStructureChange({
+                questionId: draft.questionId,
+                actorId,
+                changedAt,
+                kind: pathAddedStructureChange,
+                label: name,
+              })
+            }
+
+            yield* staffChanges.record({
+              actorId,
+              operation: setOralQuestionPathsOperation,
+              resourceId: draft.questionId,
+            })
+          }
+
+          return draft
+        }),
+
+        open: Effect.fn('OralQuestionDrafts.open')(function* (actorId, questionId) {
+          const found = yield* oralQuestionRepository.lockQuestion(questionId)
+
+          if (Option.isNone(found)) {
+            return yield* new OralQuestionNotFound()
+          }
+
+          const question = found.value
+
+          const [event] = yield* QuestionLifecycleDecider.decide(
+            question,
+            QuestionLifecycleCommand.OpenDraft(),
+          )
+
+          if (Predicate.isTagged('DraftResumed')(event)) {
+            return { questionId, ...event.draft }
+          }
+
+          return yield* oralQuestionRepository.copyRevisionToDraft({
+            questionId,
+            sourceRevisionId: event.sourceRevisionId,
+            authorId: actorId,
+            origin: manualQuestionOrigin,
+          })
+        }),
+
+        publish: Effect.fn('OralQuestionDrafts.publish')(function* (target, changeKind) {
+          const found = yield* oralQuestionRepository.lockQuestion(target.questionId)
+
+          if (Option.isNone(found)) {
+            return yield* new OralQuestionNotFound()
+          }
+
+          const question = found.value
+
+          const [published] = yield* QuestionLifecycleDecider.decide(
+            question,
+            QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
+          )
+
+          const content = yield* oralQuestionRepository.publishableContent(published.revisionId)
+
+          if (!Option.exists(content, ContentValidityPolicy.isPublishableOralContent)) {
+            return yield* new InvalidDraftContent()
+          }
+
+          yield* oralQuestionRepository.publishDraft({
+            questionId: target.questionId,
+            revisionId: published.revisionId,
+            changeKind: published.changeKind,
+            substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
+              .substantiveRevisionId,
+          })
+        }),
+      })
+    }),
+  )
+}

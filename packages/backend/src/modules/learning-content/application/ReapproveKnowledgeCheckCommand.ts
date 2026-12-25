@@ -2,56 +2,56 @@ import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reapproveKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { KnowledgeCheckRevisionRef } from '../domain/KnowledgeCheckDraftModel.js'
-import { UnreapprovableKnowledgeCheck } from '../domain/KnowledgeCheckErrors.js'
-import { awaitsReapproval } from '../domain/KnowledgeCheckRules.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { KnowledgeCheckDraftRepository } from './KnowledgeCheckDraftRepository.js'
-import { KnowledgeCheckEditingService } from './KnowledgeCheckEditingService.js'
-import { OralEditingService } from './OralEditingService.js'
+import type { KnowledgeCheckRevisionRef } from '../domain/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../domain/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../domain/KnowledgeCheckDecider.js'
+import { lockKnowledgeCheck } from './EditedQuestions.js'
+import { KnowledgeCheckRepository } from './ports/KnowledgeCheckRepository.js'
 
-export const reapproveKnowledgeCheck = Effect.fn('LearningContent.reapproveKnowledgeCheck')(
-  function* (userId: UserId, target: KnowledgeCheckRevisionRef, oralRevisionId: OralRevisionId) {
-    const transaction = yield* Transaction
-    const editorialChangeService = yield* EditorialChangeService
+type Input = {
+  readonly actorId: UserId
+  readonly target: KnowledgeCheckRevisionRef
+  readonly oralRevisionId: OralRevisionId
+}
 
-    return yield* transaction.run(
-      editorialChangeService.changeContent(
-        userId,
-        contentPublishPermission,
-        reapproveKnowledgeCheckOperation,
-        () => target.checkId,
-        Effect.gen(function* () {
-          const oralEditingService = yield* OralEditingService
-          const knowledgeCheckEditingService = yield* KnowledgeCheckEditingService
+export const execute = Effect.fn('ReapproveKnowledgeCheckCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-          const knowledgeCheckDraftRepository = yield* KnowledgeCheckDraftRepository
-          const question = yield* oralEditingService.lockOralQuestion(target.questionId)
-          const check = yield* knowledgeCheckEditingService.lockKnowledgeCheck(target)
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentPublishPermission,
+      Effect.gen(function* () {
+        const { question, check } = yield* lockKnowledgeCheck(input.target)
+        const { checkId, revisionId } = input.target
+        const { oralRevisionId } = input
+        yield* KnowledgeCheckDecider.decide(
+          Option.some(check),
+          KnowledgeCheckCommand.Reapprove({ revisionId, basis: question, oralRevisionId }),
+        )
 
-          if (!awaitsReapproval(check, target.revisionId)) {
-            return yield* new UnreapprovableKnowledgeCheck()
-          }
+        const copy = yield* knowledgeCheckRepository.copyRevision({
+          checkId,
+          sourceRevisionId: revisionId,
+          oralRevisionId,
+          authorId: input.actorId,
+        })
 
-          yield* knowledgeCheckEditingService.requireOfferableBasis(question, oralRevisionId)
-
-          const copy = yield* knowledgeCheckDraftRepository.copyRevision({
-            checkId: target.checkId,
-            sourceRevisionId: target.revisionId,
-            oralRevisionId,
-            authorId: userId,
-          })
-
-          yield* knowledgeCheckDraftRepository.publishDraft({
-            checkId: target.checkId,
-            revisionId: copy.revisionId,
-            oralRevisionId,
-          })
-        }),
-      ),
-    )
-  },
-)
+        yield* knowledgeCheckRepository.publishDraft({
+          checkId,
+          revisionId: copy.revisionId,
+          oralRevisionId,
+        })
+      }),
+      () => ({ operation: reapproveKnowledgeCheckOperation, resourceId: input.target.checkId }),
+    ),
+  )
+})

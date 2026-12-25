@@ -148,13 +148,15 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     question_id uuid NOT NULL REFERENCES oral_questions(id),
     body jsonb NOT NULL CHECK (jsonb_typeof(body)='object'),
+    body_text text NOT NULL,
     answer jsonb NOT NULL CHECK (jsonb_typeof(answer)='object'),
     published_at timestamptz(3),
     withdrawn_at timestamptz(3),
     withdrawal_reason text CHECK (length(withdrawal_reason) > 0),
-    change_kind text NOT NULL CHECK (change_kind IN ('initial','cosmetic','substantive')),
+    change_kind text CHECK (change_kind IN ('initial','cosmetic','substantive')),
     substantive_revision_id uuid NOT NULL,
     CHECK ((change_kind='cosmetic') = (substantive_revision_id<>id)),
+    CHECK (published_at IS NULL OR change_kind IS NOT NULL),
     CHECK ((withdrawn_at IS NULL) = (withdrawal_reason IS NULL)),
     CHECK (withdrawn_at IS NULL OR published_at IS NOT NULL),
     UNIQUE (question_id, id),
@@ -203,10 +205,9 @@ export default Effect.gen(function* () {
     question_id uuid NOT NULL REFERENCES oral_questions(id),
     district_chamber_id uuid NOT NULL REFERENCES district_chambers(id),
     source_kind text CHECK (source_kind IN ('recollection','official')),
-    recorded_at timestamptz(3) NOT NULL,
-    UNIQUE (question_id, district_chamber_id, source_kind, recorded_at),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
-    recalled_question_set_id uuid
+    recalled_question_set_id uuid,
+    UNIQUE NULLS NOT DISTINCT (question_id, district_chamber_id, source_kind, recalled_question_set_id)
   )`
   yield* sql`CREATE INDEX oral_question_regional_links_chamber_question ON oral_question_regional_links (district_chamber_id, question_id)`
   yield* sql`CREATE FUNCTION protect_published_oral_revision() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -394,11 +395,47 @@ export default Effect.gen(function* () {
     FROM written_questions q
     JOIN question_revisions r ON r.question_id=q.id AND r.published_at IS NOT NULL
     UNION ALL
-    SELECT 'oral_question',q.id,r.id,q.current_revision_id=r.id,NULL,r.body,r.answer
+    SELECT 'oral_question',q.id,r.id,q.current_revision_id=r.id,r.body_text,r.body,r.answer
     FROM oral_questions q
     JOIN oral_revisions r ON r.question_id=q.id AND r.published_at IS NOT NULL
     UNION ALL
     SELECT 'knowledge_check',q.id,r.id,q.current_revision_id=r.id,r.prompt,NULL,r.explanation
     FROM oral_knowledge_checks q
     JOIN oral_knowledge_check_revisions r ON r.knowledge_check_id=q.id AND r.published_at IS NOT NULL`
+  yield* sql`CREATE VIEW question_revision_contents AS
+    SELECT 'written_question' AS type,r.question_id,r.id AS revision_id,r.substantive_revision_id,
+    r.body AS text,NULL::jsonb AS body,r.explanation AS solution,r.withdrawn_at,r.withdrawal_reason
+    FROM question_revisions r
+    WHERE r.published_at IS NOT NULL
+    UNION ALL
+    SELECT 'oral_question',r.question_id,r.id,r.substantive_revision_id,r.body_text,r.body,r.answer,
+    r.withdrawn_at,r.withdrawal_reason
+    FROM oral_revisions r
+    WHERE r.published_at IS NOT NULL
+    UNION ALL
+    SELECT 'knowledge_check',r.question_id,r.id,r.id,r.prompt,NULL,r.explanation,r.withdrawn_at,
+    r.withdrawal_reason
+    FROM oral_knowledge_check_revisions r
+    WHERE r.published_at IS NOT NULL`
+  yield* sql`CREATE VIEW available_written_questions AS
+    SELECT a.qualification_path_id,q.id AS question_id,q.document_id,r.id AS revision_id,r.substantive_revision_id
+    FROM path_questions a
+    JOIN written_questions q ON q.id=a.question_id
+    JOIN question_revisions r ON r.id=q.current_revision_id
+      AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL`
+  yield* sql`CREATE VIEW available_oral_questions AS
+    SELECT a.qualification_path_id,q.id AS question_id,q.category_id,q.category_position,
+    r.id AS revision_id,r.substantive_revision_id
+    FROM path_oral_questions a
+    JOIN oral_questions q ON q.id=a.question_id
+    JOIN oral_revisions r ON r.id=q.current_revision_id
+      AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL`
+  yield* sql`CREATE VIEW available_knowledge_checks AS
+    SELECT q.qualification_path_id,q.question_id,k.id AS knowledge_check_id,r.id AS revision_id
+    FROM available_oral_questions q
+    JOIN oral_knowledge_checks k ON k.question_id=q.question_id
+    JOIN oral_knowledge_check_revisions r ON r.id=k.current_revision_id
+      AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
+    JOIN oral_revisions basis ON basis.id=r.oral_revision_id
+      AND basis.substantive_revision_id=q.substantive_revision_id`
 })

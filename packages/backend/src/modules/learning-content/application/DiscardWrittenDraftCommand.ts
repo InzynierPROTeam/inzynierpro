@@ -3,41 +3,44 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { discardWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { WrittenDraftRef } from '../domain/WrittenDraftModel.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { WrittenDraftRepository } from './WrittenDraftRepository.js'
-import { WrittenEditingService } from './WrittenEditingService.js'
+import type { WrittenDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockWrittenQuestion } from './EditedQuestions.js'
+import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
 
-export const discardWrittenDraft = Effect.fn('LearningContent.discardWrittenDraft')(function* (
-  userId: UserId,
-  target: WrittenDraftRef,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: WrittenDraftRef
+}
+
+export const execute = Effect.fn('DiscardWrittenDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const writtenQuestionRepository = yield* WrittenQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentEditPermission,
-      discardWrittenDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const writtenEditingService = yield* WrittenEditingService
-
-        const writtenDraftRepository = yield* WrittenDraftRepository
-        const question = yield* writtenEditingService.lockWrittenQuestion(target.questionId)
-
-        yield* writtenEditingService.requireOpenWrittenDraft(question, target)
+        const question = yield* lockWrittenQuestion(input.target.questionId)
+        yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.DiscardDraft(input.target),
+        )
 
         if (question.published) {
-          yield* writtenDraftRepository.discardDraft(target.revisionId)
+          yield* writtenQuestionRepository.discardDraft(input.target.revisionId)
         } else {
-          yield* writtenDraftRepository.removeUnpublishedQuestion(target.questionId)
+          yield* writtenQuestionRepository.removeUnpublishedQuestion(input.target.questionId)
         }
 
         return { questionRemoved: !question.published }
       }),
+      () => ({ operation: discardWrittenDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })

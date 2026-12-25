@@ -1,40 +1,53 @@
 import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { verifyOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { OralDraftRef } from '../domain/OralDraftModel.js'
-import type { DraftVerification } from '../domain/QuestionDraftModel.js'
-import { DraftVerificationService } from './DraftVerificationService.js'
-import { EditorialChangeService } from './EditorialChangeService.js'
-import { OralEditingService } from './OralEditingService.js'
+import type { DraftVerification, OralDraftRef } from '../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../domain/QuestionLifecycleDecider.js'
+import { lockOralQuestion } from './EditedQuestions.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 
-export const verifyOralDraft = Effect.fn('LearningContent.verifyOralDraft')(function* (
-  userId: UserId,
-  target: OralDraftRef,
-  verification: DraftVerification,
-) {
+type Input = {
+  readonly actorId: UserId
+  readonly target: OralDraftRef
+  readonly verification: DraftVerification
+}
+
+export const execute = Effect.fn('VerifyOralDraftCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
-  const editorialChangeService = yield* EditorialChangeService
+  const staffChanges = yield* StaffChanges
+  const oralQuestionRepository = yield* OralQuestionRepository
 
   return yield* transaction.run(
-    editorialChangeService.changeContent(
-      userId,
+    staffChanges.perform(
+      input.actorId,
       contentVerifyPermission,
-      verifyOralDraftOperation,
-      () => target.questionId,
       Effect.gen(function* () {
-        const oralEditingService = yield* OralEditingService
-        const draftVerificationService = yield* DraftVerificationService
+        const question = yield* lockOralQuestion(input.target.questionId)
+        const { revisionId } = input.target
 
-        yield* oralEditingService.requireOpenOralDraft(
-          yield* oralEditingService.lockOralQuestion(target.questionId),
-          target,
+        const [verified] = yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.VerifyDraft({
+            ...input.target,
+            verification: input.verification,
+            essential: yield* oralQuestionRepository.essentialReferences(revisionId),
+            verifierId: input.actorId,
+            at: yield* DateTime.now,
+          }),
         )
 
-        yield* draftVerificationService.verifyOralDraft(userId, target.revisionId, verification)
+        for (const reference of verified.references) {
+          yield* oralQuestionRepository.recordReferenceVerification(revisionId, reference)
+        }
+
+        yield* oralQuestionRepository.recordVerification(revisionId, verified)
       }),
+      () => ({ operation: verifyOralDraftOperation, resourceId: input.target.questionId }),
     ),
   )
 })
