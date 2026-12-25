@@ -1,0 +1,140 @@
+import { describe, expect, it } from '@effect/vitest'
+import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
+import { Effect, Layer, Option } from 'effect'
+import { WorkIntake } from '~backend/modules/editorial-work/public.js'
+import { idOf } from '~backend/modules/editorial-work/testing/WorkItemSamples.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
+import {
+  EditorialQuestions,
+  PublishedQuestionRevisions,
+} from '~backend/modules/learning-content/public.js'
+import { PathPermissionDenied, PreparationAccess } from '~backend/modules/preparation/public.js'
+import { SubmissionIntake } from '~backend/modules/submissions/public.js'
+import {
+  learnerPath,
+  pathId,
+  questionReport,
+  userId,
+} from '~backend/modules/submissions/testing/SubmissionSamples.js'
+import { makeJournal } from '~backend/testing/Journal.js'
+
+import * as ReportQuestionCommand from './ReportQuestionCommand.js'
+
+const preview = {
+  revisionId: questionReport.target.revisionId,
+  questionId: idOf(60),
+  type: 'written_question' as const,
+  questionText: 'Pytanie',
+  current: true,
+  oralBody: Option.none(),
+  solution: paragraphs('Wyjaśnienie.'),
+  answers: [],
+}
+
+type Options = {
+  readonly kind?: 'wrong_answer' | 'other'
+  readonly published?: boolean
+  readonly known?: boolean
+  readonly hasAccess?: boolean
+}
+
+const report = ({
+  kind = 'wrong_answer',
+  published = true,
+  known = true,
+  hasAccess = true,
+}: Options = {}) => {
+  const { entries, note, transaction } = makeJournal()
+
+  const effect = ReportQuestionCommand.execute({
+    userId,
+    pathId,
+    report: {
+      target: questionReport.target,
+      kind,
+      comment: Option.none(),
+      location: 'written_session',
+      locationId: Option.none(),
+      clientVersion: ClientVersion.make('test'),
+    },
+  }).pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        transaction,
+        Layer.mock(PublishedQuestionRevisions)({
+          isPublishedOnPath: () => Effect.succeed(published),
+        }),
+        Layer.mock(EditorialQuestions)({
+          previews: () => Effect.succeed(known ? [preview] : []),
+        }),
+        Layer.mock(UserLocks)({ lockUser: () => note('lock user') }),
+        Layer.mock(PreparationAccess)({
+          require: () =>
+            note('require access').pipe(
+              Effect.andThen(
+                hasAccess ? Effect.succeed(learnerPath) : Effect.fail(new PathPermissionDenied()),
+              ),
+            ),
+        }),
+        Layer.mock(WorkIntake)({
+          lockQuestionIssue: () => note('lock issue').pipe(Effect.as({ isInReview: false })),
+          attachQuestionReport: () => note('attach'),
+        }),
+        Layer.mock(SubmissionIntake)({
+          receiveQuestionReport: () =>
+            note('receive').pipe(
+              Effect.as({ report: questionReport, questionText: Option.none() }),
+            ),
+        }),
+      ),
+    ),
+    Effect.mapError(({ _tag }) => _tag),
+  )
+
+  return { entries, effect }
+}
+
+describe('ReportQuestionCommand', () => {
+  it.effect('checks access under the user lock and joins the report to its question', () =>
+    Effect.gen(function* () {
+      const { entries, effect } = report()
+
+      yield* effect
+
+      expect(entries).toEqual([
+        'begin',
+        'lock user',
+        'require access',
+        'lock issue',
+        'receive',
+        'attach',
+        'commit',
+      ])
+    }),
+  )
+
+  it.effect('stores nothing for someone who lost access to the path', () =>
+    Effect.gen(function* () {
+      const { entries, effect } = report({ hasAccess: false })
+
+      expect(yield* Effect.flip(effect)).toBe('PathPermissionDenied')
+      expect(entries).toEqual(['begin', 'lock user', 'require access', 'rollback'])
+    }),
+  )
+
+  it.effect('refuses a report without its comment or about an unknown question', () =>
+    Effect.gen(function* () {
+      for (const [options, refusal] of [
+        [{ kind: 'other' }, 'QuestionReportCommentRequired'],
+        [{ published: false }, 'QuestionReportTargetNotFound'],
+        [{ known: false }, 'QuestionReportTargetNotFound'],
+      ] as const) {
+        const { entries, effect } = report(options)
+
+        expect(yield* Effect.flip(effect)).toBe(refusal)
+        expect(entries).toEqual([])
+      }
+    }),
+  )
+})
