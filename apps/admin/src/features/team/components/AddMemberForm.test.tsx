@@ -3,6 +3,7 @@ import { AdminRoleRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { teamManagePermission } from '@inzpro/domain/common/permission'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
+import { constVoid } from 'effect/Function'
 import React, { act } from 'react'
 import { expect, test, vi } from 'vitest'
 import { press, staffPage } from '~admin/features/content/test/RouteHarness'
@@ -13,7 +14,7 @@ const page = staffPage('team/add', '/team/add')
 
 const AddMember = () => (
   <>
-    <AddMemberForm />
+    <AddMemberForm onAdded={constVoid} />
     <Toaster closeLabel="Zamknij" />
   </>
 )

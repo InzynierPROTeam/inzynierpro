@@ -113,7 +113,7 @@ test.each(searches)(
     vi.useFakeTimers()
     await type('jan')
     await act(async () => {
-      void router.navigate({ to: '/elsewhere' })
+      router.history.push('/elsewhere')
     })
     await act(() => vi.advanceTimersByTimeAsync(searchDelayMilliseconds))
 
