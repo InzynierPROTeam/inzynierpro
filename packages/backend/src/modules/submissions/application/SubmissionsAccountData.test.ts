@@ -25,6 +25,7 @@ describe('SubmissionsAccountData', () => {
                 Layer.mock(RedactionRepository)({ purgeByAuthor: id => note('originals', id) }),
                 Layer.mock(ExamFeedbackRepository)({ forget: id => note('feedback', id) }),
                 Layer.mock(SubmissionRepository)({
+                  lockByAuthor: id => note('lock', id),
                   anonymizeAuthor: id => note('submissions', id),
                 }),
               ),
@@ -35,6 +36,7 @@ describe('SubmissionsAccountData', () => {
 
       expect(yield* Ref.get(calls)).toEqual([
         ['feedback', userId],
+        ['lock', userId],
         ['originals', userId],
         ['submissions', userId],
       ])

@@ -186,6 +186,11 @@ export const layer = Layer.effect(
 
         return true
       }, InfrastructureError.wrap('SubmissionRepository')),
+      lockByAuthor: Effect.fn('SqlSubmissionRepository.lockByAuthor')(function* (userId) {
+        yield* statements.lockQuestionReportsByAuthor(userId)
+        yield* statements.lockRecalledSetsByAuthor(userId)
+        yield* statements.lockAppReportsByAuthor(userId)
+      }, InfrastructureError.wrap('SubmissionRepository')),
       anonymizeAuthor: Effect.fn('SqlSubmissionRepository.anonymizeAuthor')(function* (userId) {
         yield* statements.clearQuestionReportAuthor(userId)
 

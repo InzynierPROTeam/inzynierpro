@@ -31,6 +31,7 @@ export class SubmissionsAccountData extends Context.Service<
         ),
         forgetAccount: Effect.fn('SubmissionsAccountData.forgetAccount')(function* (userId) {
           yield* examFeedbackRepository.forget(userId)
+          yield* submissionRepository.lockByAuthor(userId)
           yield* redactionRepository.purgeByAuthor(userId)
           yield* submissionRepository.anonymizeAuthor(userId)
         }),

@@ -51,6 +51,21 @@ const lockSubmission = (
   })
 }
 
+const lockAuthored = (
+  sql: SqlClient.SqlClient,
+  table: typeof questionReports | typeof appReports,
+) =>
+  SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${table}
+      WHERE ${table.userId} = ${userId}
+      FOR UPDATE
+    `,
+  })
+
 export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
   addQuestionReport: SqlSchema.findOneOption({
     Request: questionReports.insertSchema(
@@ -154,6 +169,20 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
       UPDATE ${questionReports}
       SET ${sql.update({ userId: null, locationId: null })}
       WHERE ${questionReports.userId} = ${userId}
+    `,
+  }),
+  lockQuestionReportsByAuthor: lockAuthored(sql, questionReports),
+  lockAppReportsByAuthor: lockAuthored(sql, appReports),
+  lockRecalledSetsByAuthor: SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${recalledQuestionSets}
+      JOIN ${recalledQuestions}
+        ON ${recalledQuestions.recalledQuestionSetId} = ${recalledQuestionSets.id}
+      WHERE ${recalledQuestionSets.userId} = ${userId}
+      FOR UPDATE
     `,
   }),
   lockQuestionReport: lockSubmission(sql, questionReports),
