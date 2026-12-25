@@ -1,3 +1,4 @@
+import type { FinishMockExamAttemptError } from '@inzpro/api-client/modules/mock-exams'
 import type {
   MockExamAttempt,
   MockExamResult,
@@ -18,12 +19,21 @@ import {
   pausedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { getRouteApi } from '@tanstack/react-router'
+import { Predicate } from 'effect'
 
 export const attemptReviewLimit = PageLimit.make(5)
 
 export const attemptQuestionRouteApi = getRouteApi(
   '/(app)/_authenticated/_onboarded/_writtenValid/pisemny/egzamin/podejscie/$attemptId/$questionNumber',
 )
+
+export const endAttemptErrorMessage = (
+  error: FinishMockExamAttemptError | Error,
+  fallback: string,
+) =>
+  Predicate.isTagged(error, 'MockExamAttemptNotInProgress')
+    ? 'To podejście już się zakończyło.'
+    : fallback
 
 export const unavailableMessages = {
   [noExamBlueprint]: 'Egzamin nie jest jeszcze dostępny na Twojej ścieżce.',
