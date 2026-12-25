@@ -16,11 +16,7 @@ const processVariables = {
   DATABASE_POOL_SIZE: poolSize('DATABASE_POOL_SIZE', defaultDatabasePoolSize),
 }
 
-const loginSessionVariables = {
-  REDIS_URL: Config.Redacted('REDIS_URL'),
-  BETTER_AUTH_URL: Config.URL('BETTER_AUTH_URL'),
-  BETTER_AUTH_SECRET: Config.Redacted('BETTER_AUTH_SECRET'),
-}
+const redisVariables = { REDIS_URL: Config.Redacted('REDIS_URL') }
 
 export const processEnv = Config.all(processVariables)
 
@@ -38,7 +34,7 @@ const releaseSha = Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault(
 
 export const workerEnv = Config.all({
   ...processVariables,
-  ...loginSessionVariables,
+  ...redisVariables,
   RELEASE_SHA: releaseSha,
   WORKER_HEARTBEAT_FILE: Config.NonEmptyString('WORKER_HEARTBEAT_FILE').pipe(
     Config.withDefault('/tmp/inzpro-worker-heartbeat.json'),
@@ -56,7 +52,9 @@ export const env = Config.all({
     Schema.Trim.pipe(Schema.decodeTo(Schema.NonEmptyString)),
     'TRUSTED_ORIGINS',
   ),
-  ...loginSessionVariables,
+  ...redisVariables,
+  BETTER_AUTH_URL: Config.URL('BETTER_AUTH_URL'),
+  BETTER_AUTH_SECRET: Config.Redacted('BETTER_AUTH_SECRET'),
   GOOGLE: Config.all({
     clientId: Config.NonEmptyString('GOOGLE_CLIENT_ID'),
     clientSecret: Config.Redacted('GOOGLE_CLIENT_SECRET'),

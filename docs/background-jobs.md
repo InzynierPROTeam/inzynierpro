@@ -72,7 +72,7 @@ pnpm --filter @inzpro/worker worker:status
 
 ## Deployment
 
-`apps/worker/Dockerfile` builds the worker image, which runs `node dist/main.js`, serves no HTTP and applies no migrations. Its health check reads the heartbeat file. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `REDIS_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and `FILE_STORAGE_*` variables of the API and the optional `DATABASE_POOL_SIZE`, `WORKER_HEARTBEAT_FILE` and `OTEL_*` variables. `worker:status` runs in the worker container as `node dist/status.js`.
+`apps/worker/Dockerfile` builds the worker image, which runs `node dist/main.js`, serves no HTTP and applies no migrations. Its health check reads the heartbeat file. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `REDIS_URL` and `FILE_STORAGE_*` variables of the API and the optional `DATABASE_POOL_SIZE`, `WORKER_HEARTBEAT_FILE` and `OTEL_*` variables. `worker:status` runs in the worker container as `node dist/status.js`.
 
 ## Diagnosis
 

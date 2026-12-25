@@ -12,18 +12,14 @@ const storageVariables = {
   FILE_STORAGE_SECRET_ACCESS_KEY: 'secret',
 }
 
-const loginSessionVariables = {
-  REDIS_URL: 'redis://redis',
-  BETTER_AUTH_URL: 'http://api.local',
-  BETTER_AUTH_SECRET: 'auth-secret',
-}
-
-const workerVariables = { ...processVariables, ...loginSessionVariables }
+const workerVariables = { ...processVariables, REDIS_URL: 'redis://redis' }
 
 const apiVariables = {
   ...workerVariables,
   ...storageVariables,
   TRUSTED_ORIGINS: ' http://a.local , http://b.local',
+  BETTER_AUTH_URL: 'http://api.local',
+  BETTER_AUTH_SECRET: 'auth-secret',
 }
 
 const read = <A>(config: Config.Config<A>, variables: Record<string, string>) =>

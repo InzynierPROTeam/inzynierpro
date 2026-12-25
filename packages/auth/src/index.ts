@@ -14,6 +14,7 @@ import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { emailOTP } from 'better-auth/plugins'
 import { Context, Duration, Effect, Exit, Layer, Option, Redacted, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { Base64 } from 'effect/encoding'
 // EXTERNAL: Better Auth endpoint declarations reference zod internals; this import makes them nameable in emitted declarations.
 import type {} from 'zod/v4/core'
 
@@ -29,8 +30,6 @@ const logByLevel = {
 }
 
 export const authBasePath = '/api/v1/auth'
-
-export type SessionRevocationConfig = Pick<AuthConfig, 'secret' | 'baseUrl'>
 
 export type AuthConfig = {
   readonly secret: Redacted.Redacted
@@ -53,6 +52,16 @@ type EmailServiceClient = (typeof EmailService)['Service']
 const signInCodeLifetime = Duration.minutes(5)
 
 const rejectedSessionStatus = 'UNAUTHORIZED'
+
+// EXTERNAL: Better Auth warns without an origin, although revocation makes no request.
+const revocationOrigin = 'http://session-revocation.invalid'
+const revocationSecretBytes = 32
+
+const generateRevocationSecret = SecureRandom.SecureRandom.pipe(
+  Effect.flatMap(secureRandom => secureRandom.randomBytes(revocationSecretBytes)),
+  Effect.map(Base64.encode),
+  Effect.provide(SecureRandom.layerWebCrypto),
+)
 
 const incrementWithTtl = `
   local value = redis.call('INCR', KEYS[1])
@@ -393,24 +402,24 @@ export const layer = (config: AuthConfig) =>
     }),
   )
 
-export const sessionRevocationLayer = (config: SessionRevocationConfig) =>
-  Layer.effect(
-    SessionRevocation,
-    Effect.gen(function* () {
-      const pgPool = yield* PgPool
-      const redis = yield* Redis
-      const context = yield* Effect.context()
+export const sessionRevocationLayer = Layer.effect(
+  SessionRevocation,
+  Effect.gen(function* () {
+    const pgPool = yield* PgPool
+    const redis = yield* Redis
+    const context = yield* Effect.context()
+    const secret = yield* generateRevocationSecret
 
-      return revocationBy(
-        betterAuth({
-          appName,
-          secret: Redacted.value(config.secret),
-          baseURL: config.baseUrl.origin,
-          database: pgPool,
-          ...sessionStorageOptions(redis),
-          telemetry: { enabled: false },
-          logger: loggerOptions(Effect.runPromiseWith(context)),
-        }),
-      )
-    }),
-  )
+    return revocationBy(
+      betterAuth({
+        appName,
+        secret,
+        baseURL: revocationOrigin,
+        database: pgPool,
+        ...sessionStorageOptions(redis),
+        telemetry: { enabled: false },
+        logger: loggerOptions(Effect.runPromiseWith(context)),
+      }),
+    )
+  }),
+)

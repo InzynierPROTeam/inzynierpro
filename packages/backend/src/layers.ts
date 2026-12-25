@@ -163,19 +163,11 @@ export const adminBootstrapToken = (config: Env) =>
 
 const sessionConnections = 2
 
-type AccountSessionsConfig = Pick<
-  WorkerEnv,
-  'DATABASE_URL' | 'REDIS_URL' | 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL'
->
+type AccountSessionsConfig = Pick<WorkerEnv, 'DATABASE_URL' | 'REDIS_URL'>
 
 export const accountSessions = (config: AccountSessionsConfig) =>
   Identity.sessions.pipe(
-    Layer.provide(
-      sessionRevocationLayer({
-        secret: config.BETTER_AUTH_SECRET,
-        baseUrl: config.BETTER_AUTH_URL,
-      }),
-    ),
+    Layer.provide(sessionRevocationLayer),
     Layer.provide([
       pgPoolLayer({ url: config.DATABASE_URL, maxConnections: sessionConnections }),
       RedisLayer({ url: config.REDIS_URL }),
