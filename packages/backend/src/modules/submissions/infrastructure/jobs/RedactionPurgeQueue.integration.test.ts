@@ -3,7 +3,9 @@ import { Effect, Layer, Ref, Schedule } from 'effect'
 import { TestClock } from 'effect/testing'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { isKeptAfterFailure } from '~backend/testing/JobRetries.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { onOwnServer } from '~backend/testing/OwnServer.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import * as RedactionPurgeQueue from './RedactionPurgeQueue.js'
@@ -50,4 +52,14 @@ integration('RedactionPurgeQueue', shared => {
       }),
     )
   })
+})
+
+integration('a failed job of the redaction purges', it => {
+  it.effect('is kept for another attempt', () =>
+    Effect.gen(function* () {
+      const redactionPurgeQueue = yield* RedactionPurgeQueue.RedactionPurgeQueue
+
+      expect(yield* isKeptAfterFailure(redactionPurgeQueue, {})).toBe(true)
+    }).pipe(Effect.provide(onOwnServer('retry_redactions', queueing))),
+  )
 })

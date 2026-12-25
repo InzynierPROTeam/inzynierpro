@@ -4,7 +4,9 @@ import { DateTime, Effect, Layer, Ref, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { isKeptAfterFailure } from '~backend/testing/JobRetries.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { onOwnServer } from '~backend/testing/OwnServer.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { AttemptDeadlineScheduler } from '../../application/ports/AttemptDeadlineScheduler.js'
@@ -63,4 +65,17 @@ integration('AttemptDeadlineQueue', shared => {
       }),
     )
   })
+})
+
+integration('a failed job of the attempt deadlines', it => {
+  it.effect('is kept for another attempt', () =>
+    Effect.gen(function* () {
+      const attemptDeadlineQueue = yield* AttemptDeadlineQueue.AttemptDeadlineQueue
+      const { userId, pathId } = AttemptFixtures.attemptKey
+      const attemptId = MockExamAttemptId.make('0198a000-0000-7000-8000-0000000000d1')
+      const deadline = yield* DateTime.now
+
+      expect(yield* isKeptAfterFailure(attemptDeadlineQueue, { attemptId, userId, pathId, deadline })).toBe(true)
+    }).pipe(Effect.provide(onOwnServer('retry_deadlines', queueing))),
+  )
 })
