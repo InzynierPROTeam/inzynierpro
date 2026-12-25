@@ -3,6 +3,7 @@ import type {
   WorkItem,
   WorkSourceDetails,
 } from '@inzpro/api-contracts/modules/work-items/responses'
+import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { appReportSubmission } from '@inzpro/domain/modules/submissions/submission'
 import {
@@ -33,8 +34,8 @@ const item: WorkItem = {
   assigneeName: null,
   needsReassignment: false,
   submissionCount: WorkSourceCount.make(0),
-  createdAt: '2026-11-13T12:00:00.000Z',
-  updatedAt: '2026-11-13T12:00:00.000Z',
+  createdAt: UtcIsoDateTime.make('2026-11-13T12:00:00.000Z'),
+  updatedAt: UtcIsoDateTime.make('2026-11-13T12:00:00.000Z'),
   previousId: null,
   resolvingRevisionId: null,
   mergedInto: null,
