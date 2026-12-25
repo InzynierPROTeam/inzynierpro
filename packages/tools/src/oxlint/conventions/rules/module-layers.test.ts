@@ -106,13 +106,14 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/submissions/http/StudyMappers.ts',
+      filename: '/repo/packages/backend/src/modules/submission-processing/http/StudyMappers.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
     },
   ],
   invalid: [
     {
-      filename: '/repo/packages/backend/src/modules/submissions/application/StartSessionCommand.ts',
+      filename:
+        '/repo/packages/backend/src/modules/submission-processing/application/StartSessionCommand.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
       errors: [{ messageId: 'inward' }],
     },

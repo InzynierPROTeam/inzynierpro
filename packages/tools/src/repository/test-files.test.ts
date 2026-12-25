@@ -109,7 +109,7 @@ describe('test files', () => {
 
   it('leaves legacy modules alone', () => {
     expect(
-      problemsOf({ 'packages/backend/src/modules/submissions/domain/Streak.ts': logic }),
+      problemsOf({ 'packages/backend/src/modules/submission-processing/domain/Streak.ts': logic }),
     ).toEqual([])
   })
 

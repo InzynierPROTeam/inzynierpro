@@ -14,7 +14,7 @@ const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
 
 const legacyQuery = fileURLToPath(
   new URL(
-    '../../../../../../packages/backend/src/modules/submissions/application/ReadQuery.ts',
+    '../../../../../../packages/backend/src/modules/submission-processing/application/ReadQuery.ts',
     import.meta.url,
   ),
 )
@@ -273,7 +273,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename: legacyQuery.replace('Query.ts', 'Projection.ts'),
-      code: "import { StreakDataService } from '~backend/modules/submissions/application/LearnerDataService.js'",
+      code: "import { StreakDataService } from '~backend/modules/submission-processing/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
