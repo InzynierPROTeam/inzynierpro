@@ -263,6 +263,16 @@ integration('SqlWorkItemReader', shared => {
         expect(
           (yield* workItemReader.list(userId, { sourceId: kept, pathId, limit })).data,
         ).toEqual([])
+
+        const check = yield* WorkItemFixtures.createItem('personal_data_check')
+
+        yield* workItemRepository.addCheckedSources(check, [
+          { type: 'app_report', id: kept, pathId: Option.some(pathId) },
+        ])
+
+        const listed = yield* workItemReader.list(userId, { sourceId: kept, pathId, limit })
+
+        expect(listed.data.map(item => item.id)).toEqual([check])
       }),
     )
 

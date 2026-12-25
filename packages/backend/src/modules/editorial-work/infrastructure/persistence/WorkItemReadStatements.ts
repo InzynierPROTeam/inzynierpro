@@ -251,11 +251,22 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
       kind ? sql`${items.kind} = ${kind}` : sql`TRUE`,
       priority ? sql`${items.priority} = ${priority}` : sql`TRUE`,
       pathId
-        ? sql`EXISTS (
-            SELECT 1
-            FROM ${sources}
-            WHERE ${sources.itemId} = ${items.id}
-              AND ${sources.pathId} = ${pathId}
+        ? sql`(
+            EXISTS (
+              SELECT 1
+              FROM ${sources}
+              WHERE ${sources.itemId} = ${items.id}
+                AND ${sources.pathId} = ${pathId}
+            )
+            OR (
+              ${items.kind} = ${workKindPersonalDataCheck}
+              AND EXISTS (
+                SELECT 1
+                FROM ${unattached}
+                WHERE ${unattached.itemId} = ${items.id}
+                  AND ${unattached.pathId} = ${pathId}
+              )
+            )
           )`
         : sql`TRUE`,
       assigneeFilter,

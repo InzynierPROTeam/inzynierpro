@@ -113,6 +113,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
           ) : (
             <CloseForm
               close={close}
+              attachedCount={item.submissionCount}
               outcomes={referenceCheck ? [workStatusDone] : undefined}
             />
           )
