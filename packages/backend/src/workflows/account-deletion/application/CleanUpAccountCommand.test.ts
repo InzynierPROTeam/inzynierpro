@@ -10,7 +10,12 @@ const userId = UserId.make('0190a000-0000-7000-8000-000000000009')
 describe('CleanUpAccountCommand', () => {
   it.effect('removes everything of the account under its lock, the account last, at once', () => {
     const { journal, layer } = cleanupStubs()
-    const pathDeletions = assignedPaths.map(pathId => `delete path state of ${pathId}`)
+
+    const pathDeletions = assignedPaths.flatMap(pathId =>
+      ['mock exams', 'written study', 'oral study', 'preparation'].map(
+        owner => `reset ${owner} of ${pathId}`,
+      ),
+    )
 
     return Effect.gen(function* () {
       expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)

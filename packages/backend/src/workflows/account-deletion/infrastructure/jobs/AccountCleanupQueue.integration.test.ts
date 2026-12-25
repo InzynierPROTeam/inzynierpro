@@ -1,6 +1,6 @@
 import { expect } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Layer, Ref, Schedule } from 'effect'
+import { DateTime, Effect, Layer, Ref, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
@@ -47,6 +47,27 @@ integration('AccountCleanupQueue', shared => {
         )
 
         expect(yield* Ref.get(taken)).toEqual([userId])
+      }),
+    )
+
+    it.effect('offers a cleanup again under the day of its recovery, once a day', () =>
+      Effect.gen(function* () {
+        const accountCleanupScheduler = yield* AccountCleanupScheduler
+        const accountCleanupQueue = yield* AccountCleanupQueue.AccountCleanupQueue
+        const jobBacklogReader = yield* JobBacklogReader
+        const secureRandom = yield* SecureRandom.SecureRandom
+        const userId = UserId.make(yield* secureRandom.uuidV7())
+
+        const isOffered = (id: string) =>
+          jobBacklogReader.isPending({ queue: accountCleanupQueue.name, id })
+
+        yield* accountCleanupScheduler.scheduleAgain(
+          userId,
+          DateTime.makeUnsafe('2030-05-01T22:30:00.000Z'),
+        )
+
+        expect(yield* isOffered(`account-cleanup-${userId}-2030-05-02`)).toBe(true)
+        expect(yield* isOffered(`account-cleanup-${userId}`)).toBe(false)
       }),
     )
   })

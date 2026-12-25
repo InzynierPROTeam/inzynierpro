@@ -1,9 +1,10 @@
 import { describe, expect, it } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { DateTime, Effect, Layer, Ref } from 'effect'
+import { DateTime, Effect, Layer, Option, Ref } from 'effect'
 import { TestClock } from 'effect/testing'
 
 import { AccountDeletion } from './AccountDeletion.js'
+import { AccountDeletionReader } from './ports/AccountDeletionReader.js'
 import { AccountDeletionRepository } from './ports/AccountDeletionRepository.js'
 
 const userId = UserId.make('0190a000-0000-7000-8000-000000000001')
@@ -19,12 +20,13 @@ describe('AccountDeletion', () => {
       yield* AccountDeletion.use(accountDeletion => accountDeletion.request(userId)).pipe(
         Effect.provide(
           AccountDeletion.layer.pipe(
-            Layer.provide(
+            Layer.provide([
+              Layer.mock(AccountDeletionReader)({}),
               Layer.mock(AccountDeletionRepository)({
                 requestDeletion: (accountId, requestedAt) =>
                   Ref.update(requests, calls => [...calls, { accountId, requestedAt }]),
               }),
-            ),
+            ]),
           ),
         ),
       )
@@ -41,11 +43,32 @@ describe('AccountDeletion', () => {
     }).pipe(
       Effect.provide(
         AccountDeletion.layer.pipe(
-          Layer.provide(
+          Layer.provide([
+            Layer.mock(AccountDeletionReader)({}),
             Layer.mock(AccountDeletionRepository)({
               lockAccountPendingDeletion: () => Effect.succeed(pending),
             }),
-          ),
+          ]),
+        ),
+      ),
+    ),
+  )
+
+  it.effect('passes on which accounts are still pending', () =>
+    Effect.gen(function* () {
+      const accountDeletion = yield* AccountDeletion
+      const pending = { requestedBefore: now, after: Option.none(), limit: 1 }
+
+      expect(yield* accountDeletion.findPending(pending)).toEqual([userId])
+    }).pipe(
+      Effect.provide(
+        AccountDeletion.layer.pipe(
+          Layer.provide([
+            Layer.mock(AccountDeletionReader)({
+              findPending: () => Effect.succeed([userId]),
+            }),
+            Layer.mock(AccountDeletionRepository)({}),
+          ]),
         ),
       ),
     ),

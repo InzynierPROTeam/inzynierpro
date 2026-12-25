@@ -12,9 +12,8 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, DateTime, Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { SqlClient } from 'effect/sql'
-import type { ChangedQuestion } from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
-import { noticeCounts } from '~backend/modules/material-updates/domain/MaterialUpdateRules.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+import { type ChangedQuestion, noticeCounts } from '~backend/workflows/material-updates/public.js'
 
 import { notificationServices } from './Notifications.js'
 

@@ -9,12 +9,14 @@ import * as IdentityHandlers from './http/IdentityHandlers.js'
 import * as ProfileSettingsHandlers from './http/ProfileSettingsHandlers.js'
 import * as AuthAccountRepository from './infrastructure/integrations/AuthAccountRepository.js'
 import * as AuthLoginSessionRepository from './infrastructure/integrations/AuthLoginSessionRepository.js'
+import * as SqlAccountDeletionReader from './infrastructure/persistence/SqlAccountDeletionReader.js'
 import * as SqlAccountDeletionRepository from './infrastructure/persistence/SqlAccountDeletionRepository.js'
 import * as SqlLoginSessionReader from './infrastructure/persistence/SqlLoginSessionReader.js'
 import * as SqlProfileReader from './infrastructure/persistence/SqlProfileReader.js'
 import * as SqlUserLockRepository from './infrastructure/persistence/SqlUserLockRepository.js'
 
 export const adapters = Layer.mergeAll(
+  SqlAccountDeletionReader.layer,
   SqlAccountDeletionRepository.layer,
   SqlLoginSessionReader.layer,
   SqlProfileReader.layer,

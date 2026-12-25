@@ -1,4 +1,4 @@
-import { Duration, Effect, Layer, Schedule } from 'effect'
+import { Effect, Layer } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { Transaction } from '~backend/database/Transaction.js'
@@ -12,32 +12,15 @@ import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
-import {
-  processMaterialUpdateRuns,
-  scheduleMaterialUpdateRuns,
-} from '~backend/modules/material-updates/application/MaterialUpdateRunJob.js'
-import * as MaterialUpdatesHandlers from '~backend/modules/material-updates/http/Handlers.js'
-import * as MaterialUpdates from '~backend/modules/material-updates/layers.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
 import * as OralStudy from '~backend/modules/oral-study/layers.js'
-import * as PathResetHandlers from '~backend/modules/path-reset/http/Handlers.js'
-import * as PathReset from '~backend/modules/path-reset/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import * as EliBuildJob from '~backend/modules/source-editorial/application/EliBuildJob.js'
-import * as RecoverEditionReviewsCommand from '~backend/modules/source-editorial/application/RecoverEditionReviewsCommand.js'
-import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
-import * as WorkReviewHandlers from '~backend/modules/source-editorial/http/WorkReviewHandlers.js'
-import * as SourceEditorial from '~backend/modules/source-editorial/layers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
-import * as IntakeHandlers from '~backend/modules/submission-processing/http/IntakeHandlers.js'
-import * as WorkSubmissionHandlers from '~backend/modules/submission-processing/http/WorkSubmissionHandlers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
-import * as OralDraftsHandlers from '~backend/modules/work-drafts/http/OralDraftsHandlers.js'
-import * as WrittenDraftsHandlers from '~backend/modules/work-drafts/http/WrittenDraftsHandlers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
@@ -46,7 +29,6 @@ import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBou
 import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
-import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -58,6 +40,11 @@ import {
 import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
 import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
+import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
+import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
+import * as PathReset from '~backend/workflows/path-reset/layers.js'
+import * as SourceEditorial from '~backend/workflows/source-editorial/layers.js'
+import * as SubmissionProcessing from '~backend/workflows/submission-processing/layers.js'
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
@@ -78,7 +65,6 @@ export const adapters = Layer.mergeAll(
   Staff.adapters,
   Submissions.adapters,
   EditorialWork.adapters,
-  SourceEditorial.adapters,
   WrittenStudy.adapters,
 )
 
@@ -115,11 +101,7 @@ export const services = Layer.mergeAll(
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
-export const workflows = PathReset.workflows
-
-export const applicationServices = workflows.pipe(Layer.provideMerge(services))
-
-export const commands = applicationServices.pipe(Layer.provideMerge(adapters))
+export const commands = services.pipe(Layer.provideMerge(adapters))
 
 const requestQueues = Layer.mergeAll(
   AccountDeletion.queues,
@@ -133,6 +115,7 @@ export const workerApplication = Layer.mergeAll(
   requestQueues,
   UploadPurgeQueue.layer,
   MaterialUpdates.queues,
+  AccountDeletion.recoveryQueues,
 )
 
 export const application = Layer.mergeAll(
@@ -154,22 +137,19 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       Qualifications.handlers,
       ProfilesHandlers.layer,
       Gamification.handlers,
-      PathResetHandlers.layer,
+      PathReset.handlers,
       Sources.handlers,
-      SourceEditorialHandlers.layer,
-      WorkReviewHandlers.layer,
+      SourceEditorial.handlers,
       LearningContent.handlers,
-      WrittenDraftsHandlers.layer,
-      OralDraftsHandlers.layer,
+      EditorialPublishing.handlers,
       ReferenceCatalogueHandlers.layer,
       WrittenCatalogueHandlers.layer,
       OralCatalogueHandlers.layer,
       KnowledgeCheckCatalogueHandlers.layer,
       Submissions.handlers,
-      IntakeHandlers.layer,
-      WorkSubmissionHandlers.layer,
+      SubmissionProcessing.handlers,
       Notifications.handlers,
-      MaterialUpdatesHandlers.layer,
+      MaterialUpdates.handlers,
       AccountDeletion.handlers,
       EditorialWork.handlers,
       Staff.handlers,
@@ -185,30 +165,24 @@ export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE
 export const adminBootstrapToken = (config: Env) =>
   Staff.bootstrapToken(config.ADMIN_BOOTSTRAP_TOKEN)
 
-const recoverReviews = RecoverEditionReviewsCommand.execute().pipe(
-  Effect.tapError(error =>
-    Effect.logWarning('Could not recover edition reviews', redactFailure(error)),
-  ),
-  Effect.retry(Schedule.spaced(Duration.minutes(1))),
-)
-
 export const startJobConsumers = (supervise: Supervise) =>
   Effect.all([
     supervise('processAttemptDeadlines', MockExams.consumeAttemptDeadlines),
-    supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
-    supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),
+    supervise('scheduleMaterialUpdateRuns', MaterialUpdates.scheduleMaterialUpdateRuns),
+    supervise('processMaterialUpdateRuns', MaterialUpdates.consumeMaterialUpdateRuns),
     supervise('processAccountCleanups', AccountDeletion.consumeAccountCleanups),
+    supervise('scheduleAccountCleanupRecoveries', AccountDeletion.scheduleAccountCleanupRecoveries),
+    supervise('processAccountCleanupRecoveries', AccountDeletion.consumeAccountCleanupRecoveries),
     supervise('scheduleRedactionPurges', Submissions.scheduleRedactionPurges),
     supervise('processRedactionPurges', Submissions.consumeRedactionPurges),
     supervise('scheduleUploadPurges', scheduleUploadPurges),
     supervise('processUploadPurges', processUploadPurges),
-    supervise('recoverReviews', recoverReviews),
     supervise('processEliBuilds', processEliBuilds),
   ])
 
 export const eliBuild = Sources.eliBuild
 
-export const processEliBuilds = Sources.consumeEliBuilds(EliBuildJob.handle)
+export const processEliBuilds = Sources.consumeEliBuilds(SourceEditorial.handleEliBuild)
 
 export const eliBuildSources = Layer.mergeAll(
   FileUploads.layer.pipe(Layer.provideMerge(S3FileStorage.layer)),
