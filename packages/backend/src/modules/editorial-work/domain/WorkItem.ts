@@ -29,11 +29,6 @@ export type AttachedSource = WorkSourceRef & {
   readonly question: Option.Option<QuestionTarget>
 }
 
-export const shownSources = ({ sources, unattached }: WorkItem): ReadonlyArray<WorkSourceRef> => [
-  ...sources,
-  ...unattached,
-]
-
 export type CheckedSource = WorkSourceRef & {
   readonly pathId: Option.Option<QualificationPathId>
 }

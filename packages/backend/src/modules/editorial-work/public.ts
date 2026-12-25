@@ -35,12 +35,11 @@ export {
   transferOutcomes,
 } from './domain/SourceOutcomePolicy.js'
 
-export {
-  type RecallAssessment,
-  shownSources,
-  type WorkItem,
-  type WorkItemSource,
-  type WorkSourceRef,
+export type {
+  RecallAssessment,
+  WorkItem,
+  WorkItemSource,
+  WorkSourceRef,
 } from './domain/WorkItem.js'
 
 export { type ReplyOverride, WorkItemCommand } from './domain/WorkItemDecider.js'

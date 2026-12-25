@@ -22,12 +22,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Data, type DateTime, Effect, Option } from 'effect'
 
-import {
-  type AttachedSource,
-  type RecallPosition,
-  shownSources,
-  type WorkItem,
-} from './WorkItem.js'
+import type { AttachedSource, RecallPosition, WorkItem } from './WorkItem.js'
 import { WorkChangeRefused, type WorkChangeRefusal } from './WorkItemErrors.js'
 import { WorkItemEvent } from './WorkItemEvent.js'
 import {
@@ -284,7 +279,7 @@ const deciders: Deciders = {
     return [WorkItemEvent.RecallAssessed({ itemId: item.id, ...assessed })]
   }),
   RecordRedaction: Effect.fnUntraced(function* (item, { _tag, ...redacted }) {
-    if (!shownSources(item).some(source => source.id === redacted.sourceId)) {
+    if (![...item.sources, ...item.unattached].some(source => source.id === redacted.sourceId)) {
       return yield* refuse('source_not_attached')
     }
 

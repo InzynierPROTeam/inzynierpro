@@ -160,6 +160,29 @@ integration('SqlWorkItemRepository', shared => {
       }),
     )
 
+    it.effect('stores the submissions a check lists on that item only, as unattached', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+
+        const [check, bystander] = [
+          yield* WorkItemFixtures.createItem('personal_data_check'),
+          yield* WorkItemFixtures.createItem('personal_data_check'),
+        ]
+
+        const id = yield* WorkItemFixtures.uuid
+
+        yield* workItemRepository.addCheckedSources(check, [
+          { type: 'app_report', id, pathId: Option.none() },
+        ])
+
+        expect(yield* lockItem(check)).toMatchObject({
+          sources: [],
+          unattached: [{ type: 'app_report', id }],
+        })
+        expect((yield* lockItem(bystander)).unattached).toEqual([])
+      }),
+    )
+
     it.effect('finds the latest issue and fix, and keeps fixes through a merge', () =>
       Effect.gen(function* () {
         const workItemRepository = yield* WorkItemRepository
