@@ -33,10 +33,15 @@ const sessionQueries = (userId: UserId, { params }: SubmitSessionAnswerRequest) 
   }),
 })
 
-const submitErrorMessage = (error: SubmitSessionAnswerError | Error) =>
-  Predicate.isTagged(error, 'SessionAnswerAlreadySubmitted')
+const submitErrorMessage = (error: SubmitSessionAnswerError | Error) => {
+  if (Predicate.isTagged(error, 'StudySessionEnded')) {
+    return 'Ta sesja już się zakończyła.'
+  }
+
+  return Predicate.isTagged(error, 'SessionAnswerAlreadySubmitted')
     ? 'Odpowiedź na to pytanie została już zapisana.'
     : 'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.'
+}
 
 export const useSubmitSessionAnswer = (userId: UserId) => {
   const client = useQueryClient()
