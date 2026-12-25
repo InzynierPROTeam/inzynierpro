@@ -9,6 +9,7 @@ import { backendImportsRule } from './rules/backend-imports.ts'
 import { buttonSizePropRule } from './rules/button-size-prop.ts'
 import { clockBoundariesRule } from './rules/clock-boundaries.ts'
 import { commentPolicyRule } from './rules/comment-policy.ts'
+import { contextKeysRule } from './rules/context-keys.ts'
 import { dateBoundariesRule } from './rules/date-boundaries.ts'
 import { directoryNamesRule } from './rules/directory-names.ts'
 import { domainIdentifiersRule } from './rules/domain-identifiers.ts'
@@ -88,6 +89,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'paginated-response': paginatedResponseRule,
     'inline-contract-values': inlineContractValuesRule,
     'comment-policy': commentPolicyRule,
+    'context-keys': contextKeysRule,
     'query-keys': queryKeysRule,
     'infinite-query-names': infiniteQueryNamesRule,
     'named-component-props': namedComponentPropsRule,

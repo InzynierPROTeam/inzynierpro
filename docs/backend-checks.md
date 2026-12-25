@@ -24,7 +24,7 @@ A repository check fails when a rule named here is switched off or a test file n
 | Ports stay behind the application layer  | `conventions/port-access`                                                                                                                   |
 | Domain does not depend on infrastructure | `conventions/backend-imports`, `conventions/pure-domain`                                                                                    |
 | Modules do not depend on workflows       | `conventions/backend-imports`                                                                                                               |
-| Inbound and outbound adapters            | `conventions/backend-imports`, `conventions/effect-layers`, `conventions/layer-registration`                                                |
+| Inbound and outbound adapters            | `conventions/backend-imports`, `conventions/effect-layers`, `conventions/context-keys`, `conventions/layer-registration`                    |
 | Ownership of infrastructure              | `conventions/table-ownership`, `conventions/backend-imports`, `conventions/backend-boundaries`, `conventions/no-runtime-outside-boundaries` |
 
 ## File naming

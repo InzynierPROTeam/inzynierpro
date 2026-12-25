@@ -95,6 +95,18 @@ export const layerFacts = (file: string, source: string) => {
       if (
         callee.type === 'MemberExpression' &&
         callee.object.type === 'Identifier' &&
+        callee.object.name === 'Context' &&
+        callee.property.type === 'Identifier' &&
+        ['Reference', 'Service'].includes(callee.property.name) &&
+        tag?.type === 'Literal' &&
+        Predicate.isString(tag.value)
+      ) {
+        keys.push(tag.value)
+      }
+
+      if (
+        callee.type === 'MemberExpression' &&
+        callee.object.type === 'Identifier' &&
         callee.property.type === 'Identifier' &&
         callee.property.name === 'of'
       ) {

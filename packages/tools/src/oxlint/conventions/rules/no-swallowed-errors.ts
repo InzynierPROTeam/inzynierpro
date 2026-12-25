@@ -2,14 +2,13 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 
 import { productionBackendSource } from '../../backend-source.ts'
 import { effectBindings } from './effect-bindings.ts'
+import { isFunction, unreadFailures } from './unread-failures.ts'
 
 const discarding = new Set(['ignore', 'ignoreCause', 'orElseSucceed'])
 const catchAll = new Set(['catch', 'catchCause', 'catchDefect', 'catchEager'])
 const filtering = new Set(['catchCauseIf', 'catchIf'])
 const matching = new Set(['match', 'matchEffect', 'matchCause', 'matchCauseEffect'])
 const constants = new Set(['void', 'succeed', 'succeedNone', 'succeedSome'])
-const reifying = new Set(['exit', 'option', 'result'])
-const replacing = new Set(['as', 'asVoid'])
 
 const handling = new Set([
   'catchCauseFilter',
@@ -63,11 +62,6 @@ const isAlwaysTrue = (node: ESTree.Node | ESTree.SpreadElement) => {
 
   return name.type === 'Identifier' && name.name === 'constTrue'
 }
-
-const isFunction = (node: ESTree.Node): node is ESTree.ArrowFunctionExpression | ESTree.Function =>
-  node.type === 'ArrowFunctionExpression' ||
-  node.type === 'FunctionExpression' ||
-  node.type === 'FunctionDeclaration'
 
 const isEmptyValue = (node: ESTree.Node) =>
   node.type === 'Literal' ||
@@ -148,24 +142,6 @@ export const noSwallowedErrorsRule = defineRule({
       )
     }
 
-    const reifies = (node: ESTree.Node) => {
-      if (node.type !== 'CallExpression') {
-        return false
-      }
-
-      const piped =
-        node.callee.type === 'MemberExpression' &&
-        node.callee.property.type === 'Identifier' &&
-        node.callee.property.name === 'pipe'
-
-      const last = piped ? node.arguments.at(-1) : node.callee
-
-      const member =
-        last === undefined || last.type === 'SpreadElement' ? undefined : effectMember(last)
-
-      return member !== undefined && reifying.has(member)
-    }
-
     const discards = (handler: ESTree.Node) => {
       const result = handled(handler)
 
@@ -206,27 +182,6 @@ export const noSwallowedErrorsRule = defineRule({
       return result !== undefined && isNothingEffect(result)
     }
 
-    const replaces = (step: ESTree.Node | ESTree.SpreadElement) => {
-      if (step.type === 'SpreadElement') {
-        return false
-      }
-
-      const member = effectMember(step.type === 'CallExpression' ? step.callee : step)
-
-      if (member !== undefined && replacing.has(member)) {
-        return true
-      }
-
-      const next = step.type === 'CallExpression' ? step.arguments.at(-1) : undefined
-
-      return (
-        member === 'andThen' &&
-        next !== undefined &&
-        next.type !== 'SpreadElement' &&
-        (isNothingEffect(next) || drops(next))
-      )
-    }
-
     const handlers = (node: ESTree.CallExpression) =>
       node.arguments.flatMap(argument => {
         if (argument.type === 'ObjectExpression') {
@@ -239,38 +194,6 @@ export const noSwallowedErrorsRule = defineRule({
 
         return handler !== undefined && isFunction(handler) ? [handler] : []
       })
-
-    const discardsReified = (node: ESTree.CallExpression) => {
-      const { callee } = node
-      const member = effectMember(callee)
-
-      if (member !== undefined && replacing.has(member)) {
-        const [first] = node.arguments
-
-        return first !== undefined && first.type !== 'SpreadElement' && reifies(first)
-      }
-
-      const method =
-        callee.type === 'MemberExpression' &&
-        callee.property.type === 'Identifier' &&
-        callee.property.name === 'pipe'
-
-      const piped = callee.type === 'Identifier' && callee.name === 'pipe'
-      const plain = piped ? node.arguments : []
-      const steps = method ? [callee.object, ...node.arguments] : plain
-
-      const reified = steps.findIndex(step => {
-        if (step.type === 'SpreadElement') {
-          return false
-        }
-
-        const name = effectMember(step.type === 'CallExpression' ? step.callee : step)
-
-        return name !== undefined && reifying.has(name)
-      })
-
-      return reified >= 0 && steps.slice(reified + 1).some(replaces)
-    }
 
     const discardsInMatch = (handler: ESTree.Node) => {
       const result = handled(handler)
@@ -295,6 +218,13 @@ export const noSwallowedErrorsRule = defineRule({
           )[0]
         : undefined
 
+    const failures = unreadFailures({
+      context,
+      effectMember,
+      resolved,
+      reports: node => reporting.test(context.sourceCode.getText(node)),
+    })
+
     return {
       ImportDeclaration(node) {
         for (const imported of effect.collect(node)) {
@@ -307,7 +237,7 @@ export const noSwallowedErrorsRule = defineRule({
         if (
           expression.type === 'YieldExpression' &&
           expression.argument !== null &&
-          reifies(expression.argument)
+          failures.outcomeOf(expression.argument) !== undefined
         ) {
           context.report({ node: expression, messageId: 'swallowed' })
         }
@@ -315,23 +245,11 @@ export const noSwallowedErrorsRule = defineRule({
       VariableDeclarator(node) {
         const { id, init } = node
 
-        if (id.type !== 'Identifier' || init === null) {
-          return
-        }
-
-        if (isFunction(init)) {
+        if (id.type === 'Identifier' && init !== null && isFunction(init)) {
           declared.set(id.name, init)
         }
 
-        const unread =
-          init.type === 'YieldExpression' &&
-          init.argument !== null &&
-          reifies(init.argument) &&
-          context.sourceCode
-            .getDeclaredVariables(node)
-            .every(variable => variable.references.every(reference => reference.init))
-
-        if (unread) {
+        if (init !== null && failures.leavesUnread(node)) {
           context.report({ node: init, messageId: 'swallowed' })
         }
       },
@@ -355,7 +273,7 @@ export const noSwallowedErrorsRule = defineRule({
           member !== undefined && filtering.has(member) && node.arguments.some(isAlwaysTrue)
 
         if (
-          discardsReified(node) ||
+          failures.dropsAt(node) ||
           (everything && handlers(node).some(discards)) ||
           (member !== undefined && handling.has(member) && handlers(node).some(drops))
         ) {
