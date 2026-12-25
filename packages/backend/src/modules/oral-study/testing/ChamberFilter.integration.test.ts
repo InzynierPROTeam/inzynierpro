@@ -10,8 +10,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
 const opolskaEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000008')
-
-const mazovianEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000007')
+const mazowieckaEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000007')
 
 const questionScope = reportedInMyChamberOralQuestionScope
 
@@ -64,7 +63,7 @@ integration('oral questions reported in my chamber', shared => {
 
         yield* learner.client.Preparation.SetDistrictChamber({
           params: learner.path,
-          payload: { districtChamberId: mazovianEngineers },
+          payload: { districtChamberId: mazowieckaEngineers },
         })
 
         expect(yield* learner.details(reported!.id)).toMatchObject({ myChamberSourceKinds: [] })

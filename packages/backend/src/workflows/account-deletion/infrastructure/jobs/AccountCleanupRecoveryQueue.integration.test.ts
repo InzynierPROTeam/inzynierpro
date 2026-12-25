@@ -41,7 +41,8 @@ integration('AccountCleanupRecoveryQueue', shared => {
 integration('a failed job of the cleanup recovery', it => {
   it.effect('is kept for another attempt', () =>
     Effect.gen(function* () {
-      const accountCleanupRecoveryQueue = yield* AccountCleanupRecoveryQueue.AccountCleanupRecoveryQueue
+      const accountCleanupRecoveryQueue =
+        yield* AccountCleanupRecoveryQueue.AccountCleanupRecoveryQueue
 
       expect(yield* isKeptAfterFailure(accountCleanupRecoveryQueue, {})).toBe(true)
     }).pipe(Effect.provide(onOwnServer('retry_recoveries', queueing))),

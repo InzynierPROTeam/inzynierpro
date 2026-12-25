@@ -75,7 +75,9 @@ integration('a failed job of the attempt deadlines', it => {
       const attemptId = MockExamAttemptId.make('0198a000-0000-7000-8000-0000000000d1')
       const deadline = yield* DateTime.now
 
-      expect(yield* isKeptAfterFailure(attemptDeadlineQueue, { attemptId, userId, pathId, deadline })).toBe(true)
+      expect(
+        yield* isKeptAfterFailure(attemptDeadlineQueue, { attemptId, userId, pathId, deadline }),
+      ).toBe(true)
     }).pipe(Effect.provide(onOwnServer('retry_deadlines', queueing))),
   )
 })
