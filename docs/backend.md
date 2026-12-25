@@ -65,24 +65,24 @@ The applications are composition roots: they read the environment, choose adapte
 
 A module owns a business area and the writes to its data.
 
-| Module              | Owns                                                                                    | Today's modules                                                 |
-| ------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `identity`          | Account, its link to Better Auth, profile name, privacy and account status.             | `identity`                                                      |
-| `staff`             | Roles, permissions, team changes and their audit, the last-admin guard.                 | `staff`                                                         |
-| `qualifications`    | Paths, specializations, exam sessions and the official qualification process.           | `qualification-paths`, `exam-calendar`, `qualification-process` |
-| `preparation`       | A learner's paths, goals, dates, checklist and access to learning on a path.            | `preparation`                                                   |
-| `sources`           | Source documents, editions, units, syllabi, edition comparison, ELI import, PDFs.       | `learning-content`                                              |
-| `learning-content`  | Questions, knowledge checks, revisions, references, verification and publication.       | `learning-content`                                              |
-| `learning`          | What the study modes share: review scheduling, session and round rules, the daily plan. | `learning`                                                      |
-| `written-study`     | Written sessions, answers, reviews, evidence, progress, coverage, notes, favourites.    | `written-study`                                                 |
-| `oral-study`        | Oral sessions, self-assessment, mini-quizzes, reviews, evidence, progress.              | `oral-study`                                                    |
-| `mock-exams`        | Blueprints, attempts, drafts, deadlines and scoring.                                    | `mock-exams`                                                    |
-| `gamification`      | XP ledger, rewards, badges, streaks and rankings.                                       | `gamification`                                                  |
-| `notifications`     | The notification centre.                                                                | `notifications`                                                 |
-| `submissions`       | What learners send in and its handling status.                                          | `submissions`                                                   |
-| `editorial-work`    | The work item queue, assignments, history and redaction.                                | `work-items`                                                    |
-| `public-profile`    | Read model of the public profile. Writes nothing.                                       | `profiles`                                                      |
-| `content-catalogue` | The team's read model across content. Writes nothing.                                   | `content-catalogue`                                             |
+| Module              | Owns                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `identity`          | Account, its link to Better Auth, profile name, privacy and account status.             |
+| `staff`             | Roles, permissions, team changes and their audit, the last-admin guard.                 |
+| `qualifications`    | Paths, specializations, exam sessions and the official qualification process.           |
+| `preparation`       | A learner's paths, goals, dates, checklist and access to learning on a path.            |
+| `sources`           | Source documents, editions, units, syllabi, edition comparison, ELI import, PDFs.       |
+| `learning-content`  | Questions, knowledge checks, revisions, references, verification and publication.       |
+| `learning`          | What the study modes share: review scheduling, session and round rules, the daily plan. |
+| `written-study`     | Written sessions, answers, reviews, evidence, progress, coverage, notes, favourites.    |
+| `oral-study`        | Oral sessions, self-assessment, mini-quizzes, reviews, evidence, progress.              |
+| `mock-exams`        | Blueprints, attempts, drafts, deadlines and scoring.                                    |
+| `gamification`      | XP ledger, rewards, badges, streaks and rankings.                                       |
+| `notifications`     | The notification centre.                                                                |
+| `submissions`       | What learners send in and its handling status.                                          |
+| `editorial-work`    | The work item queue, assignments, history and redaction.                                |
+| `public-profile`    | Read model of the public profile. Writes nothing.                                       |
+| `content-catalogue` | The team's read model across content. Writes nothing.                                   |
 
 A workflow owns a process that crosses modules and has no natural owner among them. Using several modules is not enough: submitting a written answer stays in `written-study`.
 
@@ -94,8 +94,6 @@ A workflow owns a process that crosses modules and has no natural owner among th
 | `material-updates`      | Material changes, their effect and the notices.          |
 | `path-reset`            | Deleting a learner's private state of one path.          |
 | `account-deletion`      | Deletion request, cleanup, anonymization and retention.  |
-
-`background-jobs` becomes `runtime/jobs`, `health` becomes `runtime/http`.
 
 ### Dependencies
 
@@ -252,7 +250,7 @@ A command that locks, decides and writes opens one transaction around those step
 - A command returns everything the handler answers with, apart from what the request already carries, as domain values, and never a wire shape. What it has to read back of its own write it reads inside the transaction that wrote it, so a concurrent change cannot turn a success into a failure; a row it just wrote and does not find is an `InfrastructureError`. See [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A command of one atomic statement, such as the one above, reads right after it.
 - A query is read-only through all its dependencies: no repository, no `Transaction`, no write.
 - `execute` takes one value: a single obvious argument directly, such as a key, several as one `Input` object, as [SaveAttemptDraftCommand](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.ts) does. The signed-in user is `userId` in an operation on their own data and `actorId` in one that checks a team permission, where `userId` names the account acted on. Either comes from the session; an identifier in a URL is data, never the actor.
-- A permission that can be revoked while the request runs is checked inside the transaction of the write it guards, after a lock the revocation also takes: [`StaffChanges.perform`](../packages/backend/src/modules/staff/application/StaffChanges.ts) for a team permission, `lockUser` or the assignment share lock for path access, as in [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A check before the transaction only refuses early. The one exception is a learner's note or favourite, a single statement that a path reset keeps and nobody else sees: [MarkFavoriteCommand](../packages/backend/src/modules/written-study/application/MarkFavoriteCommand.ts) checks access right before it.
+- A permission that can be revoked while the request runs is checked inside the transaction of the write it guards, after a lock the revocation also takes: [`StaffChanges.perform`](../packages/backend/src/modules/staff/application/StaffChanges.ts) for a team permission, `lockUser` or the assignment share lock for path access, as in [SubmitAnswerCommand](../packages/backend/src/modules/written-study/application/SubmitAnswerCommand.ts). A check before the transaction only refuses early. The exceptions are single statements on the learner's own data that a path reset keeps: a note, a favourite and dismissing the exam feedback prompt. [MarkFavoriteCommand](../packages/backend/src/modules/written-study/application/MarkFavoriteCommand.ts) and [DismissExamFeedbackCommand](../packages/backend/src/modules/submissions/application/DismissExamFeedbackCommand.ts) check access right before theirs.
 - A command or query on a learner's path calls [`PreparationAccess.require`](../packages/backend/src/modules/preparation/application/PreparationAccess.ts) with the actor, the path and the exam part it needs.
 - A worker or seed operation has its own command. There is no flag that skips authorization. A seed command that checks no permission is named `Seed*Command`, stays out of `public.ts` and the application's services, and only `seed/` and tests may import it.
 - Repeating an operation is safe through business keys, versions and conditional writes, not a client idempotency key. The same intent returns the stored result without a second effect; a conflicting one is a business error.
