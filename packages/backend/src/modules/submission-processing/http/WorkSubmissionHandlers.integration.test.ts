@@ -5,11 +5,16 @@ import { adminRole } from '@inzpro/domain/common/role'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
-import { RecalledQuestionText } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  RecalledQuestionPosition,
+  RecalledQuestionSetId,
+  RecalledQuestionText,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Layer, Option, Result } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import { SubmissionOutcomes } from '~backend/modules/submissions/public.js'
@@ -88,6 +93,28 @@ const questionToReport = Effect.gen(function* () {
     })
 
   return { author, reportBy }
+})
+
+const sentRecalledSet = Effect.fnUntraced(function* (
+  learner: Effect.Success<ReturnType<typeof Learners.onboardedLearner>>,
+) {
+  return yield* learner.client.SubmissionIntake.SubmitRecalledQuestionSet({
+    params: learner.params,
+    payload: {
+      submissionId: yield* uuid,
+      examSessionId: ExamSessionId.make(examConfiguration.examSessionId),
+      districtChamberId: null,
+      examPart: 'oral',
+      examDate: null,
+      items: [
+        {
+          text: RecalledQuestionText.make('Omów odbiór robót.'),
+          wordingCertainty: 'verbatim',
+          note: null,
+        },
+      ],
+    },
+  })
 })
 
 const mine = (learner: { readonly client: Visitor['client'] }) =>
@@ -295,24 +322,7 @@ integration('work on submissions', shared => {
         const editor = yield* editorVisitor
         const learner = yield* Learners.onboardedLearner(examConfiguration)
 
-        const set = yield* learner.client.SubmissionIntake.SubmitRecalledQuestionSet({
-          params: learner.params,
-          payload: {
-            submissionId: yield* uuid,
-            examSessionId: ExamSessionId.make(examConfiguration.examSessionId),
-            districtChamberId: null,
-            examPart: 'oral',
-            examDate: null,
-            items: [
-              {
-                text: RecalledQuestionText.make('Omów odbiór robót.'),
-                wordingCertainty: 'verbatim',
-                note: null,
-              },
-            ],
-          },
-        })
-
+        const set = yield* sentRecalledSet(learner)
         const sourceId = Uuid.make(set.id)
         const item = yield* itemOf(editor, sourceId)
         const params = { id: item.id }
@@ -354,6 +364,58 @@ integration('work on submissions', shared => {
           { text: '[redacted]', assessment: 'duplicate', questionId },
         ])
       }),
+    )
+
+    it.effect(
+      'develops only a candidate into a recalled draft and records where it came from',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* editorVisitor
+          const learner = yield* Learners.onboardedLearner(examConfiguration)
+          const set = yield* sentRecalledSet(learner)
+          const sourceId = RecalledQuestionSetId.make(set.id)
+          const position = RecalledQuestionPosition.make(1)
+          const item = yield* itemOf(editor, Uuid.make(set.id))
+          const documentId = yield* addExamDocument(learner.pathId)
+
+          const develop = editor.client.WrittenDrafts.CreateWrittenQuestion({
+            payload: {
+              documentId,
+              recall: { itemId: item.id, sourceId, position },
+              ...Editors.writtenContent('Kto dokonuje odbioru robót?'),
+            },
+          })
+
+          const unassessed = yield* Effect.result(develop)
+
+          yield* editor.client.WorkSubmissions.AssessRecall({
+            params: { id: item.id },
+            payload: { sourceId, position, assessment: 'candidate', questionId: null },
+          })
+
+          const draft = yield* develop
+
+          const revision = yield* editor.client.WrittenCatalogue.GetWrittenRevision({
+            params: { questionId: draft.questionId, revisionId: draft.revisionId },
+          })
+
+          const history = yield* editor.client.WorkItems.ListWorkHistory({
+            params: { id: item.id },
+            query: { limit },
+          })
+
+          expect(tagOf(unassessed)).toBe('WorkConflict')
+          expect(revision).toMatchObject({ origin: 'recalled' })
+          expect(history.data).toContainEqual(
+            expect.objectContaining({
+              kind: 'developed',
+              value: 'written_question',
+              sourceId,
+              position,
+              relatedId: draft.questionId,
+            }),
+          )
+        }),
     )
 
     it.effect('gives reports sent at once about one question a single item', () =>
