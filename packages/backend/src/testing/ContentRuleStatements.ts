@@ -190,8 +190,9 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
         recalledQuestionSets.examSessionId,
         recalledQuestionSets.districtChamberId,
         recalledQuestionSets.examPart,
+        recalledQuestionSets.submissionId,
       )})
-      VALUES (${pathId}, ${examSessionId}, ${districtChamberId}, 'oral')
+      VALUES (${pathId}, ${examSessionId}, ${districtChamberId}, 'oral', uuidv7())
       RETURNING ${recalledSet.columns}
     `,
   }),

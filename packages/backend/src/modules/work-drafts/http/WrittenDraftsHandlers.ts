@@ -6,6 +6,7 @@ import {
   QuestionReferenceDocumentUnknown,
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import {
   QuestionDocumentNotFound,
   WrittenDraftConflict,
@@ -17,7 +18,6 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { createWrittenQuestion } from '~backend/modules/work-drafts/application/CreateWrittenQuestionCommand.js'
 import { openWrittenDraft } from '~backend/modules/work-drafts/application/OpenWrittenDraftCommand.js'
 import { publishWrittenDraft } from '~backend/modules/work-drafts/application/PublishWrittenDraftCommand.js'
-import { workConflict } from '~backend/modules/work-items/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { toDraftReferences } from './Mappers.js'
@@ -34,7 +34,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           ),
         ),
         Effect.catchTags({
-          InvalidWorkChange: () => workConflict,
+          WorkItemNotFound: () => Effect.fail(new WorkConflict()),
+          WorkChangeRefused: () => Effect.fail(new WorkConflict()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           QuestionDocumentNotFound: () => Effect.fail(new QuestionDocumentNotFound()),
           UnavailableQuestionPath: () => Effect.fail(new QuestionPathUnavailable()),
@@ -49,7 +50,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           openWrittenDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
         ),
         Effect.catchTags({
-          InvalidWorkChange: () => workConflict,
+          WorkItemNotFound: () => Effect.fail(new WorkConflict()),
+          WorkChangeRefused: () => Effect.fail(new WorkConflict()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
         }),

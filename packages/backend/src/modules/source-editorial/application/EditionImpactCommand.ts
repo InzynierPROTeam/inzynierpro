@@ -4,13 +4,13 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { analyzeEditionImpactOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { ReferenceChecks } from '~backend/modules/editorial-work/public.js'
 import {
   EditionComparisons,
   EditionPublication,
   type EditionPair,
 } from '~backend/modules/sources/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
-import { ReferenceCheckService } from '~backend/modules/work-items/application/ReferenceCheckService.js'
 
 const openChecks = Effect.fn('SourceEditorial.openChecks')(function* (
   actor: UserId,
@@ -20,8 +20,14 @@ const openChecks = Effect.fn('SourceEditorial.openChecks')(function* (
     service.compare(pair),
   )
 
-  yield* ReferenceCheckService.use(service =>
-    service.registerChecks(actor, documentId, pair, fragments, published),
+  yield* ReferenceChecks.use(referenceChecks =>
+    referenceChecks.register({
+      actorId: actor,
+      documentId,
+      editions: pair,
+      fragments,
+      isPublished: published,
+    }),
   )
 })
 

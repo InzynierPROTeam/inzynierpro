@@ -1,27 +1,41 @@
 import { Layer } from 'effect'
 
-import { SubmissionsDataService } from './application/LearnerDataService.js'
-import { RedactionService } from './application/RedactionService.js'
-import { ReportedQuestionsService } from './application/ReportedQuestionsService.js'
-import { ReportedRecalledSetsService } from './application/ReportedRecalledQuestionSetsService.js'
-import { SubmissionReceiptService } from './application/SubmissionReceiptService.js'
-import { SubmissionStatusService } from './application/SubmissionStatusService.js'
-import * as RedactionRepositoryPostgres from './infrastructure/SqlRedactionRepository.js'
-import * as SubmissionsReaderPostgres from './infrastructure/SqlSubmissionsReader.js'
-import * as SubmissionsRepositoryPostgres from './infrastructure/SqlSubmissionsRepository.js'
+import { SubmissionIntake } from './application/SubmissionIntake.js'
+import { SubmissionOutcomes } from './application/SubmissionOutcomes.js'
+import { SubmissionRedactions } from './application/SubmissionRedactions.js'
+import { SubmissionsAccountData } from './application/SubmissionsAccountData.js'
+import { SubmissionsForEditors } from './application/SubmissionsForEditors.js'
+import * as SubmissionHandlers from './http/SubmissionHandlers.js'
+import * as RedactionPurgeQueue from './infrastructure/jobs/RedactionPurgeQueue.js'
+import * as SqlExamFeedbackReader from './infrastructure/persistence/SqlExamFeedbackReader.js'
+import * as SqlExamFeedbackRepository from './infrastructure/persistence/SqlExamFeedbackRepository.js'
+import * as SqlRedactionRepository from './infrastructure/persistence/SqlRedactionRepository.js'
+import * as SqlSubmissionReader from './infrastructure/persistence/SqlSubmissionReader.js'
+import * as SqlSubmissionRepository from './infrastructure/persistence/SqlSubmissionRepository.js'
+import * as RedactionPurgeHandler from './jobs/RedactionPurgeHandler.js'
 
 export const adapters = Layer.mergeAll(
-  RedactionRepositoryPostgres.layer,
-  SubmissionsReaderPostgres.layer,
-  SubmissionsRepositoryPostgres.layer,
+  SqlExamFeedbackReader.layer,
+  SqlExamFeedbackRepository.layer,
+  SqlRedactionRepository.layer,
+  SqlSubmissionReader.layer,
+  SqlSubmissionRepository.layer,
 )
 
 export const services = Layer.mergeAll(
-  RedactionService.layer,
-  ReportedQuestionsService.layer,
-  ReportedRecalledSetsService.layer,
-  SubmissionReceiptService.layer,
-  SubmissionsDataService.layer,
+  SubmissionIntake.layer,
+  SubmissionOutcomes.layer,
+  SubmissionRedactions.layer,
+  SubmissionsAccountData.layer,
+  SubmissionsForEditors.layer,
 )
 
-export const workflows = SubmissionStatusService.layer
+export const queues = RedactionPurgeQueue.layer
+
+export const handlers = SubmissionHandlers.layer
+
+export const scheduleRedactionPurges = RedactionPurgeQueue.schedulePurges
+
+export const consumeRedactionPurges = RedactionPurgeQueue.RedactionPurgeQueue.use(queue =>
+  queue.process(RedactionPurgeHandler.handle),
+)

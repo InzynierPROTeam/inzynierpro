@@ -41,6 +41,7 @@ export const layer = Layer.effect(
         return revisions.map(row => ({
           revisionId: row.revisionId,
           questionId: row.questionId,
+          type: row.type,
           questionText: row.questionText,
           current: row.current,
           oralBody: row.oralBody,

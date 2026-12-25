@@ -75,6 +75,7 @@ const examFeedback = Schema.decodeSync(SaveExamFeedbackPayload)({
 
 const recalledQuestionSet = Schema.decodeSync(SubmitRecalledQuestionSetPayload)({
   examSessionId: configuration.examSessionId,
+  submissionId: '0198a000-0000-7000-8000-0000000000a1',
   districtChamberId: null,
   examPart: 'oral',
   examDate: null,
@@ -82,6 +83,7 @@ const recalledQuestionSet = Schema.decodeSync(SubmitRecalledQuestionSetPayload)(
 })
 
 const idea = Schema.decodeSync(SubmitAppReportPayload)({
+  submissionId: '0198a000-0000-7000-8000-0000000000a2',
   category: 'idea',
   text: 'Test-only app report',
   pageUrl: 'https://app.inzynierpro.pl/profil',
@@ -200,11 +202,11 @@ const sendSubmissions = Effect.fnUntraced(function* (
     params: { ...path, examPart: 'written' },
     payload: examFeedback,
   })
-  yield* client.Submissions.SubmitRecalledQuestionSet({
+  yield* client.SubmissionIntake.SubmitRecalledQuestionSet({
     params: path,
     payload: recalledQuestionSet,
   })
-  yield* client.Submissions.ReportQuestion({
+  yield* client.SubmissionIntake.ReportQuestion({
     params: path,
     payload: {
       target: { kind: 'written_question', revisionId: written.question.questionRevisionId },
@@ -216,7 +218,7 @@ const sendSubmissions = Effect.fnUntraced(function* (
     },
   })
 
-  return yield* client.Submissions.SubmitAppReport({ payload: idea })
+  return yield* client.SubmissionIntake.SubmitAppReport({ payload: idea })
 })
 
 const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
@@ -311,7 +313,7 @@ const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportI
   const params = { id: items.data[0]!.id }
 
   yield* client.WorkItems.AssignWork({ params, payload: { assigneeId: userId } })
-  yield* client.WorkItems.RedactField({
+  yield* client.WorkSubmissions.RedactField({
     params,
     payload: { sourceId, field: 'text', position: 0 },
   })

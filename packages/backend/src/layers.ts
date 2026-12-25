@@ -7,6 +7,7 @@ import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/
 import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
 import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/http/WrittenCatalogueHandlers.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
+import * as EditorialWork from '~backend/modules/editorial-work/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
@@ -26,17 +27,17 @@ import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import * as EliBuildJob from '~backend/modules/source-editorial/application/EliBuildJob.js'
+import * as RecoverEditionReviewsCommand from '~backend/modules/source-editorial/application/RecoverEditionReviewsCommand.js'
 import * as SourceEditorialHandlers from '~backend/modules/source-editorial/http/Handlers.js'
+import * as WorkReviewHandlers from '~backend/modules/source-editorial/http/WorkReviewHandlers.js'
+import * as SourceEditorial from '~backend/modules/source-editorial/layers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
-import * as SubmissionsHandlers from '~backend/modules/submission-processing/http/Handlers.js'
+import * as IntakeHandlers from '~backend/modules/submission-processing/http/IntakeHandlers.js'
+import * as WorkSubmissionHandlers from '~backend/modules/submission-processing/http/WorkSubmissionHandlers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
 import * as OralDraftsHandlers from '~backend/modules/work-drafts/http/OralDraftsHandlers.js'
 import * as WrittenDraftsHandlers from '~backend/modules/work-drafts/http/WrittenDraftsHandlers.js'
-import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
-import { processRedactions } from '~backend/modules/work-items/application/RedactionJob.js'
-import * as WorkItemsHandlers from '~backend/modules/work-items/http/Handlers.js'
-import * as WorkItems from '~backend/modules/work-items/layers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
@@ -76,7 +77,8 @@ export const adapters = Layer.mergeAll(
   Sources.adapters,
   Staff.adapters,
   Submissions.adapters,
-  WorkItems.adapters,
+  EditorialWork.adapters,
+  SourceEditorial.adapters,
   WrittenStudy.adapters,
 )
 
@@ -101,15 +103,19 @@ export const services = Layer.mergeAll(
   Qualifications.services,
   Staff.services,
   Submissions.services.pipe(
-    Layer.provide(Layer.mergeAll(Qualifications.services, learningContentServices)),
+    Layer.provide(
+      Layer.mergeAll(
+        Qualifications.services,
+        learningContentServices,
+        Notifications.services.pipe(Layer.provide(Identity.services)),
+      ),
+    ),
   ),
-  WorkItems.services.pipe(Layer.provide(Staff.services)),
+  EditorialWork.services.pipe(Layer.provide(Staff.services)),
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
-const dependentServices = Layer.mergeAll(PathReset.workflows, Submissions.workflows)
-
-export const workflows = dependentServices
+export const workflows = PathReset.workflows
 
 export const applicationServices = workflows.pipe(Layer.provideMerge(services))
 
@@ -118,7 +124,7 @@ export const commands = applicationServices.pipe(Layer.provideMerge(adapters))
 const requestQueues = Layer.mergeAll(
   AccountDeletion.queues,
   MockExams.queues,
-  WorkItems.queues,
+  Submissions.queues,
   Sources.queues.pipe(Layer.provide(JobBacklogReader.layer)),
 )
 
@@ -151,6 +157,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       PathResetHandlers.layer,
       Sources.handlers,
       SourceEditorialHandlers.layer,
+      WorkReviewHandlers.layer,
       LearningContent.handlers,
       WrittenDraftsHandlers.layer,
       OralDraftsHandlers.layer,
@@ -158,11 +165,13 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       WrittenCatalogueHandlers.layer,
       OralCatalogueHandlers.layer,
       KnowledgeCheckCatalogueHandlers.layer,
-      SubmissionsHandlers.layer,
+      Submissions.handlers,
+      IntakeHandlers.layer,
+      WorkSubmissionHandlers.layer,
       Notifications.handlers,
       MaterialUpdatesHandlers.layer,
       AccountDeletion.handlers,
-      WorkItemsHandlers.layer,
+      EditorialWork.handlers,
       Staff.handlers,
     ).pipe(Layer.provide([Authentication.layer, InfrastructureBoundary.layer, RateLimit.layer])),
   ),
@@ -176,7 +185,7 @@ export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE
 export const adminBootstrapToken = (config: Env) =>
   Staff.bootstrapToken(config.ADMIN_BOOTSTRAP_TOKEN)
 
-const recoverReviews = recoverEditionReviews().pipe(
+const recoverReviews = RecoverEditionReviewsCommand.execute().pipe(
   Effect.tapError(error =>
     Effect.logWarning('Could not recover edition reviews', redactFailure(error)),
   ),
@@ -189,7 +198,8 @@ export const startJobConsumers = (supervise: Supervise) =>
     supervise('scheduleMaterialUpdateRuns', scheduleMaterialUpdateRuns),
     supervise('processMaterialUpdateRuns', processMaterialUpdateRuns),
     supervise('processAccountCleanups', AccountDeletion.consumeAccountCleanups),
-    supervise('processRedactions', processRedactions),
+    supervise('scheduleRedactionPurges', Submissions.scheduleRedactionPurges),
+    supervise('processRedactionPurges', Submissions.consumeRedactionPurges),
     supervise('scheduleUploadPurges', scheduleUploadPurges),
     supervise('processUploadPurges', processUploadPurges),
     supervise('recoverReviews', recoverReviews),

@@ -22,9 +22,9 @@ const rateLimits: ReadonlySet<string> = new Set(
 const unlimitedEndpoints = ['HealthCheck.CheckHealth']
 
 const endpointsWithDailyQuota = [
-  'Submissions.ReportQuestion',
-  'Submissions.SubmitRecalledQuestionSet',
-  'Submissions.SubmitAppReport',
+  'SubmissionIntake.ReportQuestion',
+  'SubmissionIntake.SubmitRecalledQuestionSet',
+  'SubmissionIntake.SubmitAppReport',
 ]
 
 describe('rate limits of the API', () => {

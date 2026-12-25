@@ -1,61 +1,81 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { Array as Arr, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { PublishedQuestionRevisions } from '~backend/modules/learning-content/public.js'
-import { PreparationAccess } from '~backend/modules/preparation/public.js'
-import { ReportedQuestionsService } from '~backend/modules/submissions/application/ReportedQuestionsService.js'
-import { SubmissionReceiptService } from '~backend/modules/submissions/application/SubmissionReceiptService.js'
+import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import {
-  QuestionReportCommentRequired,
-  QuestionReportTargetNotFound,
-} from '~backend/modules/submissions/domain/Errors.js'
-import type { NewQuestionReport } from '~backend/modules/submissions/domain/QuestionReportModel.js'
+  EditorialQuestions,
+  PublishedQuestionRevisions,
+} from '~backend/modules/learning-content/public.js'
+import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import {
   examPartOfTarget,
   lacksRequiredComment,
-} from '~backend/modules/submissions/domain/QuestionReportRules.js'
-import { WorkItemIntakeService } from '~backend/modules/work-items/application/IntakeService.js'
+  type NewQuestionReport,
+  QuestionReportCommentRequired,
+  QuestionReportTargetNotFound,
+  SubmissionIntake,
+} from '~backend/modules/submissions/public.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-export const reportQuestion = Effect.fn('SubmissionProcessing.reportQuestion')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  report: NewQuestionReport,
-) {
-  const publishedQuestionRevisions = yield* PublishedQuestionRevisions
-  const reportedQuestionsService = yield* ReportedQuestionsService
-  const submissionReceiptService = yield* SubmissionReceiptService
+type Input = {
+  readonly userId: UserId
+  readonly pathId: QualificationPathId
+  readonly report: NewQuestionReport
+}
+
+export const execute = Effect.fn('ReportQuestionCommand.execute')(function* ({
+  userId,
+  pathId,
+  report,
+}: Input) {
   const transaction = yield* Transaction
-  const workItemIntakeService = yield* WorkItemIntakeService
+  const preparationAccess = yield* PreparationAccess
+  const publishedQuestionRevisions = yield* PublishedQuestionRevisions
+  const editorialQuestions = yield* EditorialQuestions
+  const submissionIntake = yield* SubmissionIntake
+  const workIntake = yield* WorkIntake
 
   if (lacksRequiredComment(report)) {
     return yield* new QuestionReportCommentRequired()
   }
 
-  yield* PreparationAccess.use(access =>
-    access.require(userId, pathId, { part: examPartOfTarget(report.target) }),
-  )
+  yield* preparationAccess.require(userId, pathId, { part: examPartOfTarget(report.target) })
 
   if (!(yield* publishedQuestionRevisions.isPublishedOnPath(pathId, report.target))) {
     return yield* new QuestionReportTargetNotFound()
   }
 
+  const previews = yield* editorialQuestions.previews([report.target.revisionId], [])
+  const question = Arr.head(previews)
+
+  if (Option.isNone(question)) {
+    return yield* new QuestionReportTargetNotFound()
+  }
+
+  const { questionId } = question.value
+
   return yield* transaction.run(
     Effect.gen(function* () {
-      const added = yield* submissionReceiptService.receiveQuestionReport(userId, pathId, report)
+      const { isInReview } = yield* workIntake.lockQuestionIssue(questionId)
 
-      const reviewing = yield* workItemIntakeService.attach(userId, {
-        type: 'question_report',
-        report: added,
+      const reported = yield* submissionIntake.receiveQuestionReport(
+        userId,
+        pathId,
+        report,
+        isInReview,
+      )
+
+      yield* workIntake.attachQuestionReport({
+        authorId: userId,
+        reportId: reported.report.id,
+        reportKind: report.kind,
+        questionType: report.target.kind,
+        questionId,
+        pathId,
       })
 
-      if (reviewing) {
-        yield* submissionReceiptService.markInReview(added)
-      }
-
-      const withQuestionText = yield* reportedQuestionsService.questionTextLookup([added])
-
-      return withQuestionText(reviewing ? { ...added, status: 'in_review' } : added)
+      return reported
     }),
   )
-})
+}, InfrastructureError.wrap('ReportQuestionCommand'))

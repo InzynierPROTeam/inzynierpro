@@ -82,6 +82,16 @@ Agreed by the owner on 2026-12-23:
 - Other modules use `WrittenQuestionDrafts`, `OralQuestionDrafts`, `PublishedQuestionRevisions`, `EditorialQuestions` and `QuestionReferencesService`.
 - A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case. Deleting a recalled set keeps its regional links without a set, and deletes a link that would then repeat another.
 
+## Step 6d: `submissions`, `editorial-work`
+
+- Both modules are rewritten and off `legacyModules`, with tests written from scratch. `work-items` is gone. `WorkItemDecider` decides the lifecycle of a work item. The editorial workflow decider of decision 6 belongs to `editorial-publishing` (6f).
+- What needs both modules (intake, statuses that follow the item, moving, merging and redaction) is in `submission-processing`, edition reviews and reference checks in `source-editorial`, drafts in `work-drafts`.
+- `submissions` exports `SubmissionIntake`, `SubmissionOutcomes`, `SubmissionRedactions`, `SubmissionsForEditors` and `SubmissionsAccountData`. `editorial-work` exports `WorkIntake`, `WorkItems`, `WorkItemSources`, `ReferenceChecks`, `ReferenceCheckRecords`, `EditionReviewItems` and `EditionReviewWork`.
+- The contract groups `SubmissionIntake`, `WorkSubmissions` and `WorkReviews` are split off `Submissions` and `WorkItems`. Their paths are unchanged.
+- An app report and a recalled question set carry a client `submissionId`. A resend returns the stored submission; the same ID with other content is refused (`SubmissionIdReused`).
+- A worker sweeps expired originals every hour (`redaction-purges`), in place of one delayed job per redaction.
+- Fixed bugs from the audit: a reopening that a newer open report blocks is a conflict, not a 500; a merge keeps the prepared fix; a moved report brings its question to the item; an expired original cannot stay stored forever; a saved recalled set is not answered with an error.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
@@ -102,6 +112,9 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6f, `source-editorial`:** the ELI build job and the old HTTP test of the whole pipeline are there (`source-editorial/http/EliBuild.test.ts`); the workflow's rewrite replaces the test.
 - **Step 6b, `sources`, product questions:** whether the page count check of a consolidation should apply to the package list, and whether the addresses of a relocation are checked against the sections of the two editions.
 - **Step 6b, `learning-content`, open product questions:** the owner keeps today's behaviour until decided. Only the current revision of a written question or a knowledge check can be withdrawn, so an older published one cannot. A draft verified against an edition can be published after that edition was replaced. After a withdrawal, a cosmetic change publishes a revision that keeps the substantive revision of the withdrawn one. A reference of the `topic` kind can be marked essential. Publishing a question that fixes several work items resolves only the one it was opened from. A written question can be published without an explanation.
+- **Step 6f, submissions:** `submission-processing/http/IntakeHandlers.integration.test.ts` and `WorkSubmissionHandlers.integration.test.ts` cover what happens across `submissions` and `editorial-work`; they move with the workflow's rewrite.
+- **Step 6f, `source-editorial`:** `source-editorial/http/ReferenceCheck.test.ts` is the old HTTP test of the reference checks of an edition change, moved from `work-items`; the workflow's rewrite replaces it.
+- **Step 6d, `editorial-work`, open product questions:** the owner keeps today's behaviour until decided. The reason for dismissing a task without submissions, or for closing a reference check, is not stored. A report about a question whose item was merged into a task opens a new issue, and a task cannot start a fix. A detached submission is no longer shown to editors. One recalled item can be developed into more than one question.
 - **Step 6, study modules:** they can read `available_written_questions` and `available_oral_questions` in place of repeating their conditions.
 - **Step 6f, `editorial-publishing`:** `work-drafts/http/WrittenPublication.test.ts`, `work-drafts/http/OralPublication.test.ts` and `testing/legacy/KnowledgeCheckQuiz.test.ts` are the old HTTP tests of what publishing and withdrawal do across modules; the workflow's rewrite replaces them.
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
@@ -126,8 +139,8 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - **Step 6b, `sources` (done):** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content` (done):** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
 - ~~**Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events.~~ Done, for both modes together.
-- **Step 6d, `submissions`:** a client submission id, unique per author; the location of a report is cleared together with its author.
-- **Step 6d, `editorial-work`:** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`.
+- **Step 6d, `submissions` (done):** a client submission id, unique per author; the location of a report is cleared together with its author.
+- **Step 6d, `editorial-work` (done):** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`, which `work_item_fixes` replaces.
 
 ## Step 6 so far
 
@@ -149,7 +162,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Done    |
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Done    |
 | 6c. `written-study`, `oral-study`                                                       | Done    |
-| 6d. `submissions`, `editorial-work`                                                     | Pending |
+| 6d. `submissions`, `editorial-work`                                                     | Done    |
 | 6e. `public-profile`, `content-catalogue`                                               | Pending |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
 | 6g. Frontend review against the new backend                                             | Pending |

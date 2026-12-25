@@ -43,8 +43,8 @@ export const seedDemoRecalledQuestionSet = Effect.fn('Seed.seedDemoRecalledQuest
   const createdAt = DateTime.formatIso(DateTime.subtract(now, { days: 3 }))
 
   const [{ id }] =
-    yield* sql`INSERT INTO recalled_question_sets (user_id,qualification_path_id,exam_session_id,district_chamber_id,exam_part,exam_date,created_at)
- SELECT ${userId},${context.oralPath},${context.examSession},a.district_chamber_id,'oral',g.oral_exam_date,${createdAt}
+    yield* sql`INSERT INTO recalled_question_sets (user_id,submission_id,qualification_path_id,exam_session_id,district_chamber_id,exam_part,exam_date,created_at)
+ SELECT ${userId},uuidv7(),${context.oralPath},${context.examSession},a.district_chamber_id,'oral',g.oral_exam_date,${createdAt}
  FROM user_qualification_paths a JOIN user_exam_goals g ON g.user_id=a.user_id AND g.qualification_path_id=a.qualification_path_id
  WHERE a.user_id=${userId} AND a.qualification_path_id=${context.oralPath} ORDER BY g.version DESC LIMIT 1
  RETURNING id`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(InsertedSet)))

@@ -3,22 +3,15 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
-import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
-import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
-import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   Assessment,
-  RedactionField,
   WorkEvent,
   WorkItemId,
   WorkKind,
   WorkPriority,
-  WorkSource,
   WorkSourceType,
   WorkStatus,
   WorkTargetType,
@@ -27,20 +20,6 @@ import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/database/JsonColumn.js'
 import * as Table from '~backend/database/Table.js'
-
-class WorkRedactionRow extends Model.Class<WorkRedactionRow>('backend/database/WorkRedactionRow')({
-  id: Model.GeneratedByDb(Uuid),
-  itemId: WorkItemId,
-  type: WorkSource,
-  sourceId: Uuid,
-  field: RedactionField,
-  position: Schema.Int,
-  original: Schema.String,
-  actorId: Model.FieldOption(UserId),
-  expiresAt: DateTimeUtc,
-}) {}
-
-export const workRedactions = Table.make('work_redactions', WorkRedactionRow)
 
 class WorkItemsRow extends Model.Class<WorkItemsRow>('backend/database/WorkItemsRow')({
   id: Model.GeneratedByDb(WorkItemId),
@@ -52,7 +31,7 @@ class WorkItemsRow extends Model.Class<WorkItemsRow>('backend/database/WorkItems
   assigneeId: Model.FieldOption(UserId),
   previousId: Model.FieldOption(WorkItemId),
   mergedInto: Model.FieldOption(WorkItemId),
-  resolvingRevisionId: Model.FieldOption(Uuid),
+  questionId: Model.FieldOption(Uuid),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -75,6 +54,15 @@ class WorkSourcesRow extends Model.Class<WorkSourcesRow>('backend/database/WorkS
   type: WorkSourceType,
   sourceId: Uuid,
   pathId: Model.FieldOption(QualificationPathId),
+  questionType: Model.FieldOption(QuestionContentRevisionKind),
+  questionId: Model.FieldOption(Uuid),
+}) {}
+
+class WorkItemFixesRow extends Model.Class<WorkItemFixesRow>('backend/database/WorkItemFixesRow')({
+  itemId: WorkItemId,
+  revisionId: Uuid,
+  linkedAt: DateTimeUtc,
+  publishedAt: Model.FieldOption(DateTimeUtc),
 }) {}
 
 class WorkTargetsRow extends Model.Class<WorkTargetsRow>('backend/database/WorkTargetsRow')({
@@ -89,42 +77,18 @@ class WorkAssessmentsRow extends Model.Class<WorkAssessmentsRow>(
   sourceId: Uuid,
   position: Schema.Int,
   assessment: Assessment,
-  questionId: Model.FieldOption(WrittenQuestionId),
+  questionId: Model.FieldOption(Uuid),
 }) {}
 
 export const workItems = Table.make('work_items', WorkItemsRow)
 
 export const workEvents = Table.make('work_events', WorkEventsRow)
 
-const submissionReference = Schema.Union([
-  Schema.Struct({ type: Schema.Literal('question_report'), id: QuestionReportId }),
-  Schema.Struct({ type: Schema.Literal('app_report'), id: AppReportId }),
-  Schema.Struct({ type: Schema.Literal('recalled_question_set'), id: RecalledQuestionSetId }),
-])
+export const workSources = Table.make('work_sources', WorkSourcesRow)
 
-const questionTarget = Schema.Struct({ type: QuestionContentRevisionKind, targetId: Uuid })
+export const workTargets = Table.make('work_targets', WorkTargetsRow)
 
-const workSourcesTable = Table.make('work_sources', WorkSourcesRow)
-
-const workTargetsTable = Table.make('work_targets', WorkTargetsRow)
-
-export const workSources: typeof workSourcesTable & {
-  readonly buildIdSchema: typeof EliBuildId
-  readonly submissionType: typeof WorkSource
-  readonly submissionReference: typeof submissionReference
-} = Object.assign(workSourcesTable, {
-  buildIdSchema: EliBuildId,
-  submissionType: WorkSource,
-  submissionReference,
-})
-
-export const workTargets: typeof workTargetsTable & {
-  readonly editionIdSchema: typeof DocumentEditionId
-  readonly questionRow: typeof questionTarget
-} = Object.assign(workTargetsTable, {
-  editionIdSchema: DocumentEditionId,
-  questionRow: questionTarget,
-})
+export const workItemFixes = Table.make('work_item_fixes', WorkItemFixesRow)
 
 export const workAssessments = Table.make('work_assessments', WorkAssessmentsRow)
 

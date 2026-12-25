@@ -10,6 +10,7 @@ export type EditorialQuestion = { id: Uuid; type: QuestionContentRevisionKind; n
 export type EditorialPreview = {
   revisionId: Uuid
   questionId: Uuid
+  type: QuestionContentRevisionKind
   questionText: string
   current: boolean
   oralBody: Option.Option<AnyRichContent>

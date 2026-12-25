@@ -1,0 +1,237 @@
+import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import { staffRole } from '@inzpro/domain/common/role'
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { Effect, Option } from 'effect'
+import { examConfiguration, examRuntime, pathOf } from '~backend/testing/ExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+import { setStaffAccess } from '~backend/testing/StaffVisitors.js'
+
+import { WorkItemReader } from '../../application/ports/WorkItemReader.js'
+import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
+import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
+import { historyOf } from '../../domain/WorkItemHistory.js'
+import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
+
+const limit = PageLimit.make(10)
+
+integration('SqlWorkItemReader', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('narrows the queue by status, kind, priority, path, source and assignee', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const { userId } = yield* WorkItemFixtures.handlerVisitor
+        const pathId = yield* pathOf(examConfiguration)
+        const sourceId = yield* WorkItemFixtures.uuid
+        const id = yield* WorkItemFixtures.createItem('app_issue')
+
+        const colleague = yield* WorkItemFixtures.handlerVisitor
+        const before = yield* workItemReader.counts(userId)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.Assigned({
+            itemId: yield* WorkItemFixtures.createItem('task'),
+            assigneeId: Option.some(colleague.userId),
+          }),
+        ])
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceAttached({
+            itemId: id,
+            source: { type: 'app_report', id: sourceId, question: Option.none() },
+            pathId: Option.some(pathId),
+          }),
+        ])
+
+        const found = (filter: Parameters<typeof workItemReader.list>[1]) =>
+          workItemReader
+            .list(userId, { sourceId, limit, ...filter })
+            .pipe(Effect.map(page => page.data.map(item => item.id)))
+
+        expect(
+          yield* found({ status: 'active', kind: 'app_issue', priority: 'normal', pathId }),
+        ).toEqual([id])
+        expect(yield* found({ kind: 'task' })).toEqual([])
+        expect(yield* found({ priority: 'urgent' })).toEqual([])
+        expect(
+          yield* found({ pathId: QualificationPathId.make(yield* WorkItemFixtures.uuid) }),
+        ).toEqual([])
+        expect(yield* found({ assignee: 'unassigned' })).toEqual([id])
+        expect(yield* found({ assignee: 'me' })).toEqual([])
+
+        yield* workItemRepository.save([
+          WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) }),
+        ])
+
+        expect(yield* found({ assignee: 'unassigned' })).toEqual([])
+        expect(yield* found({ assignee: 'me' })).toEqual([id])
+        expect(yield* found({ assignee: userId })).toEqual([id])
+        expect((yield* workItemReader.counts(userId)).mine).toBe(before.mine + 1)
+
+        yield* setStaffAccess(userId, { role: staffRole, permissions: [] })
+
+        expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
+          assigneeId: Option.some(userId),
+          needsReassignment: true,
+        })
+
+        yield* setStaffAccess(userId, {
+          role: staffRole,
+          permissions: [workItemsHandlePermission],
+        })
+        expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
+          id,
+          assigneeId: Option.some(userId),
+          needsReassignment: false,
+          submissionCount: 1,
+          mergedInto: Option.none(),
+        })
+
+        yield* workItemRepository.save([
+          WorkItemEvent.StatusChanged({ itemId: id, status: 'dismissed' }),
+        ])
+
+        expect(yield* found({ status: 'active' })).toEqual([])
+        expect(yield* found({ status: 'dismissed' })).toEqual([id])
+        expect((yield* workItemReader.counts(userId)).mine).toBe(before.mine)
+      }),
+    )
+
+    it.effect('offers the members and paths that work can be narrowed by', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const { userId } = yield* WorkItemFixtures.handlerVisitor
+        const pathId = yield* pathOf(examConfiguration)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceAttached({
+            itemId: yield* WorkItemFixtures.createItem('app_issue'),
+            source: {
+              type: 'app_report',
+              id: yield* WorkItemFixtures.uuid,
+              question: Option.none(),
+            },
+            pathId: Option.some(pathId),
+          }),
+        ])
+
+        const members = yield* workItemReader.assignees({ id: userId, limit })
+        const paths = yield* workItemReader.paths({ id: pathId, limit })
+
+        expect(members.data.map(member => member.id)).toEqual([userId])
+        expect(paths.data.map(path => path.id)).toEqual([pathId])
+      }),
+    )
+
+    it.effect('reads the history, targets, sources and review links of one item', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const { userId } = yield* WorkItemFixtures.handlerVisitor
+
+        const [id, other] = [
+          yield* WorkItemFixtures.createItem('edition_review'),
+          yield* WorkItemFixtures.createItem('task'),
+        ]
+
+        const editionId = DocumentEditionId.make(yield* WorkItemFixtures.uuid)
+        const buildId = EliBuildId.make(yield* WorkItemFixtures.uuid)
+        const sourceId = yield* WorkItemFixtures.uuid
+        const target = { type: 'written_question', targetId: yield* WorkItemFixtures.uuid } as const
+
+        yield* workItemRepository.save([
+          WorkItemEvent.TargetAdded({
+            itemId: id,
+            target: { type: 'document_edition', targetId: editionId },
+          }),
+          WorkItemEvent.TargetAdded({ itemId: other, target }),
+          WorkItemEvent.TargetAdded({
+            itemId: yield* WorkItemFixtures.createItem('task'),
+            target: { type: 'written_question', targetId: yield* WorkItemFixtures.uuid },
+          }),
+          WorkItemEvent.SourceAttached({
+            itemId: other,
+            source: { type: 'app_report', id: sourceId, question: Option.none() },
+            pathId: Option.none(),
+          }),
+        ])
+        yield* workItemRepository.addBuildSource(id, buildId)
+        yield* workItemRepository.addHistoryEvents(Option.some(userId), [
+          ...historyOf(WorkItemEvent.NoteAdded({ itemId: id, note: 'Pierwsza.' })),
+          ...historyOf(WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) })),
+        ])
+
+        const history = yield* workItemReader.history(id, { limit })
+
+        expect(history.meta.total).toBe(2)
+        expect(history.data.map(entry => entry.kind).toSorted()).toEqual(['assignment', 'note'])
+        expect(history.data.every(entry => Option.isSome(entry.actor))).toBe(true)
+        expect((yield* workItemReader.history(other, { limit })).data).toEqual([])
+        expect((yield* workItemReader.targets(other, { limit })).data).toEqual([target])
+        expect((yield* workItemReader.targets(other, { limit, targetId: editionId })).data).toEqual(
+          [],
+        )
+
+        expect((yield* workItemReader.sources(id, { limit })).data).toEqual([])
+        expect((yield* workItemReader.sources(other, { limit })).data).toEqual([
+          { type: 'app_report', id: sourceId, path: Option.none() },
+        ])
+        expect(yield* workItemReader.editionReview(id)).toEqual(Option.some({ editionId, buildId }))
+        expect(yield* workItemReader.editionReview(other)).toEqual(Option.none())
+
+        const reported = { type: 'oral_question', targetId: yield* WorkItemFixtures.uuid } as const
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceAttached({
+            itemId: other,
+            source: {
+              type: 'question_report',
+              id: yield* WorkItemFixtures.uuid,
+              question: Option.some(reported),
+            },
+            pathId: Option.none(),
+          }),
+        ])
+
+        expect((yield* workItemReader.targets(other, { limit })).data).toEqual([reported, target])
+      }),
+    )
+
+    it.effect('reads the assessments of the named sets', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const { setId } = yield* WorkItemFixtures.submittedRecalledSet
+        const position = RecalledQuestionPosition.make(1)
+        const questionId = yield* WorkItemFixtures.uuid
+
+        yield* workItemRepository.save([
+          WorkItemEvent.RecallAssessed({
+            itemId: yield* WorkItemFixtures.createItem('task'),
+            sourceId: setId,
+            position,
+            assessment: 'duplicate',
+            questionId: Option.some(questionId),
+          }),
+        ])
+
+        expect(yield* workItemReader.assessments([setId])).toEqual([
+          {
+            sourceId: setId,
+            position,
+            assessment: 'duplicate',
+            questionId: Option.some(questionId),
+          },
+        ])
+        expect(yield* workItemReader.assessments([yield* WorkItemFixtures.uuid])).toEqual([])
+        expect(yield* workItemReader.assessments([])).toEqual([])
+      }),
+    )
+  })
+})

@@ -13,11 +13,14 @@ export default Effect.gen(function* () {
     assignee_id uuid REFERENCES users ON DELETE SET NULL,
     previous_id uuid REFERENCES work_items,
     merged_into uuid REFERENCES work_items,
-    resolving_revision_id uuid,
+    question_id uuid,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now(),
-    CHECK ((status='merged')=(merged_into IS NOT NULL))
+    CHECK ((status='merged')=(merged_into IS NOT NULL)),
+    CHECK ((kind='question_issue')=(question_id IS NOT NULL))
   )`
+  yield* sql`CREATE UNIQUE INDEX work_items_one_active_issue ON work_items (question_id)
+    WHERE kind = 'question_issue' AND status IN ('open','in_progress')`
   yield* sql`CREATE INDEX work_items_queue ON work_items(status,priority,created_at,id)`
   yield* sql`CREATE INDEX work_items_by_assignee ON work_items (assignee_id)`
   yield* sql`CREATE TABLE work_targets (
@@ -34,7 +37,10 @@ export default Effect.gen(function* () {
     type text CHECK (type IN ('question_report','recalled_question_set','app_report','eli_build')),
     source_id uuid,
     path_id uuid REFERENCES qualification_paths,
-    PRIMARY KEY (type,source_id)
+    question_type text CHECK (question_type IN ('written_question','oral_question','knowledge_check')),
+    question_id uuid,
+    PRIMARY KEY (type,source_id),
+    CHECK ((question_type IS NULL)=(question_id IS NULL))
   )`
   yield* sql`CREATE INDEX work_sources_item ON work_sources(item_id)`
   yield* sql`CREATE UNIQUE INDEX work_sources_one_build_per_review
@@ -51,7 +57,14 @@ export default Effect.gen(function* () {
     assignee_id uuid REFERENCES users ON DELETE SET NULL,
     position smallint
   )`
-  yield* sql`CREATE INDEX work_events_fix ON work_events(related_id, id DESC) WHERE kind = 'fix'`
+  yield* sql`CREATE TABLE work_item_fixes (
+    item_id uuid NOT NULL REFERENCES work_items,
+    revision_id uuid NOT NULL,
+    linked_at timestamptz(3) NOT NULL,
+    published_at timestamptz(3),
+    PRIMARY KEY (item_id, revision_id)
+  )`
+  yield* sql`CREATE INDEX work_item_fixes_revision ON work_item_fixes(revision_id, linked_at DESC)`
   yield* sql`CREATE INDEX work_events_item ON work_events(item_id,id)`
   yield* sql`CREATE INDEX work_events_by_actor ON work_events (actor_id)`
   yield* sql`CREATE INDEX work_events_by_assignee ON work_events (assignee_id)`
@@ -64,21 +77,7 @@ export default Effect.gen(function* () {
     FOREIGN KEY (source_id,position) REFERENCES recalled_questions,
     CHECK ((assessment='duplicate')=(question_id IS NOT NULL))
   )`
-  yield* sql`CREATE TABLE work_redactions (
-    id uuid PRIMARY KEY DEFAULT uuidv7(),
-    item_id uuid NOT NULL REFERENCES work_items,
-    type text NOT NULL,
-    source_id uuid NOT NULL,
-    field text NOT NULL CHECK (field IN ('comment','note','text')),
-    position smallint NOT NULL,
-    original text NOT NULL,
-    actor_id uuid REFERENCES users ON DELETE SET NULL,
-    expires_at timestamptz(3) NOT NULL,
-    UNIQUE (source_id,field,position)
-  )`
-  yield* sql`CREATE INDEX work_redactions_item ON work_redactions(item_id)`
-  yield* sql`CREATE INDEX work_redactions_expiry ON work_redactions(expires_at)`
-  yield* sql`CREATE INDEX work_redactions_by_actor ON work_redactions (actor_id)`
+  yield* sql`ALTER TABLE submission_redactions ADD FOREIGN KEY (item_id) REFERENCES work_items`
   yield* sql`CREATE TABLE reference_checks (
     item_id uuid PRIMARY KEY REFERENCES work_items,
     from_edition_id uuid NOT NULL REFERENCES document_editions,

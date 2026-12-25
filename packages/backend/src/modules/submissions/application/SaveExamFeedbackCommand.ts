@@ -1,7 +1,3 @@
-import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
-import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
-import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
@@ -12,70 +8,66 @@ import {
 } from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
-import type { ExamFeedbackAnswers } from '~backend/modules/submissions/domain/ExamFeedbackModel.js'
-import {
-  examFeedbackStepAfter,
-  isLastExamFeedbackStep,
-} from '~backend/modules/submissions/domain/ExamFeedbackRules.js'
 
-import { examFeedbackLookup, requireCurrentExamSession } from './ExamFeedbackLookupQuery.js'
-import { SubmissionsRepository } from './SubmissionsRepository.js'
+import type { ExamFeedbackAnswers } from '../domain/ExamFeedback.js'
+import * as ExamFeedbackPolicy from '../domain/ExamFeedbackPolicy.js'
+import { type ExamFeedbackKey, ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
 
-export const saveExamFeedback = Effect.fn('Submissions.saveExamFeedback')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  examSessionId: ExamSessionId,
-  examPart: ExamPart,
-  step: ExamFeedbackStep,
-  answers: ExamFeedbackAnswers,
-) {
+type Input = ExamFeedbackKey & {
+  readonly step: ExamFeedbackStep
+  readonly answers: ExamFeedbackAnswers
+}
+
+export const execute = Effect.fn('SaveExamFeedbackCommand.execute')(function* ({
+  step,
+  answers,
+  ...key
+}: Input) {
   const transaction = yield* Transaction
-  const submissionsRepository = yield* SubmissionsRepository
+  const examFeedbackRepository = yield* ExamFeedbackRepository
   const userLocks = yield* UserLocks
+  const preparationAccess = yield* PreparationAccess
+  const learningRewards = yield* LearningRewards
+
+  const { userId, pathId, examSessionId, examPart } = key
 
   return yield* transaction.run(
     Effect.gen(function* () {
-      const learningRewards = yield* LearningRewards
-
       yield* userLocks.lockUser(userId)
 
-      const assignment = yield* PreparationAccess.use(access =>
-        access.require(userId, pathId, { part: examPart }),
-      )
+      const assignment = yield* preparationAccess.require(userId, pathId, { part: examPart })
 
-      yield* requireCurrentExamSession(assignment, examSessionId)
+      yield* ExamFeedbackPolicy.requireCurrentExamSession(assignment, examSessionId)
 
       const now = yield* DateTime.now
-      const isLastStep = isLastExamFeedbackStep(step)
+      const isLastStep = ExamFeedbackPolicy.isLastExamFeedbackStep(step)
 
-      const saved = yield* submissionsRepository.saveExamFeedbackAnswers(
+      const saved = yield* examFeedbackRepository.save(key, answers, {
+        nextStep: ExamFeedbackPolicy.examFeedbackStepAfter(step),
+        completedAt: isLastStep ? Option.some(now) : Option.none(),
+      })
+
+      const feedback = ExamFeedbackPolicy.examFeedbackOf(
+        assignment,
+        examPart,
+        Option.some(saved),
+        now,
+      )
+
+      if (!isLastStep || !feedback.isAfterExam) {
+        return { feedback, rewards: noRewards }
+      }
+
+      const { rewards } = yield* learningRewards.record({
         userId,
         pathId,
         examSessionId,
-        examPart,
-        answers,
-        {
-          nextStep: examFeedbackStepAfter(step),
-          completedAt: isLastStep ? Option.some(now) : Option.none(),
-        },
-      )
-
-      const feedbackOf = yield* examFeedbackLookup(assignment)
-      const feedback = feedbackOf(examPart, Option.some(saved))
-
-      const rewards =
-        isLastStep && feedback.isAfterExam
-          ? (yield* learningRewards.record({
-              userId,
-              pathId,
-              examSessionId,
-              occurredAt: now,
-              answers: [],
-              completedRounds: [],
-              finishedExam: Option.none(),
-              achievements: [LearningAchievement.GaveExamFeedback({ part: examPart })],
-            })).rewards
-          : noRewards
+        occurredAt: now,
+        answers: [],
+        completedRounds: [],
+        finishedExam: Option.none(),
+        achievements: [LearningAchievement.GaveExamFeedback({ part: examPart })],
+      })
 
       return { feedback, rewards }
     }),

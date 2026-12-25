@@ -37,11 +37,11 @@ import { SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { processEliBuilds, workerApplication } from '~backend/layers.js'
+import * as RecoverEditionReviewsCommand from '~backend/modules/source-editorial/application/RecoverEditionReviewsCommand.js'
 import { EditionRepository } from '~backend/modules/sources/application/ports/EditionRepository.js'
 import { EliBuildRepository } from '~backend/modules/sources/application/ports/EliBuildRepository.js'
 import { ReferenceDocumentRepository } from '~backend/modules/sources/application/ports/ReferenceDocumentRepository.js'
 import * as Sources from '~backend/modules/sources/layers.js'
-import { recoverEditionReviews } from '~backend/modules/work-items/application/RecoverEditionReviewsCommand.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
@@ -318,7 +318,10 @@ test('recovers the review of an existing completed ELI draft and publishes it', 
     reviewBuildId: buildId,
   })
 
-  await Promise.all([runFixture(recoverEditionReviews()), runFixture(recoverEditionReviews())])
+  await Promise.all([
+    runFixture(RecoverEditionReviewsCommand.execute()),
+    runFixture(RecoverEditionReviewsCommand.execute()),
+  ])
 
   const queue = await workRequest(editor, `?kind=edition_review&sourceId=${buildId}`)
   const { data } = await queue.json()

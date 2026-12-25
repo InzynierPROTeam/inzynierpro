@@ -7,7 +7,7 @@ import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
-import { SubmissionsDataService } from '~backend/modules/submissions/public.js'
+import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
@@ -43,7 +43,7 @@ export const cleanupStubs = () => {
     Layer.mock(WrittenStudyAccountData)({ forgetAccount: forgetting('written study') }),
     Layer.mock(OralStudyAccountData)({ forgetAccount: forgetting('oral study') }),
     Layer.mock(GamificationAccountData)({ forgetAccount: forgetting('gamification') }),
-    Layer.mock(SubmissionsDataService)({ forgetAccount: forgetting('submissions') }),
+    Layer.mock(SubmissionsAccountData)({ forgetAccount: forgetting('submissions') }),
     Layer.mock(NotificationAccountData)({ forgetAccount: forgetting('notifications') }),
     Layer.mock(StaffAccountData)({ forgetAccount: forgetting('staff') }),
   )

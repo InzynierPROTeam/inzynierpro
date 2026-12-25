@@ -1,8 +1,8 @@
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import { EliImportLoading, EliImportStoring } from '~backend/modules/sources/public.js'
-import { EditionReviewService } from '~backend/modules/work-items/application/EditionReviewService.js'
 
 export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(
   function* (id: EliBuildId) {
@@ -14,7 +14,7 @@ export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(
     }
 
     const transaction = yield* Transaction
-    const editionReviewService = yield* EditionReviewService
+    const editionReviewWork = yield* EditionReviewWork
     const eliImportStoring = yield* EliImportStoring
 
     return yield* transaction.run(
@@ -22,7 +22,7 @@ export const buildEliEdition = Effect.fn('SourceEditorial.buildEliEdition')(
         const completed = yield* eliImportStoring.store(loaded.value)
 
         if (Option.isSome(completed)) {
-          yield* editionReviewService.registerBuild(
+          yield* editionReviewWork.register(
             completed.value.editionId,
             id,
             completed.value.published,

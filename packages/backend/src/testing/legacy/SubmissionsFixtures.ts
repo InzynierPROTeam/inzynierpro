@@ -4,9 +4,9 @@ import {
   questionReportSubmission,
   type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
-import { Option, DateTime } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { changeSubmissionStatus } from '~backend/modules/submissions/application/ChangeSubmissionStatusCommand.js'
+import { SubmissionOutcomes } from '~backend/modules/submissions/public.js'
 import { engineersGeneralChamber } from '~backend/testing/legacy/QualificationProcessFixtures.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
 import { addExamSession } from '~backend/testing/QualificationFixtures.js'
@@ -17,11 +17,22 @@ export const changeFixtureQuestionReportStatus = (
   editorReply: string | null = null,
 ) =>
   runFixture(
-    changeSubmissionStatus(
-      { type: questionReportSubmission, id: QuestionReportId.make(id) },
-      status,
-      Option.map(Option.fromNullOr(editorReply), reply => EditorReply.make(reply)),
-    ),
+    Effect.gen(function* () {
+      const transaction = yield* Transaction
+      const submissionOutcomes = yield* SubmissionOutcomes
+
+      yield* transaction.run(
+        submissionOutcomes.apply([
+          {
+            submission: { type: questionReportSubmission, id: QuestionReportId.make(id) },
+            status,
+            editorReply: Option.map(Option.fromNullOr(editorReply), reply =>
+              EditorReply.make(reply),
+            ),
+          },
+        ]),
+      )
+    }),
   )
 
 type ExamFeedbackSessionFixture = {

@@ -13,12 +13,12 @@ import {
   OralQuestionNotFound,
 } from '@inzpro/api-contracts/modules/oral-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { createOralQuestionDraft } from '~backend/modules/work-drafts/application/CreateOralQuestionDraftCommand.js'
 import { openOralDraft } from '~backend/modules/work-drafts/application/OpenOralDraftCommand.js'
 import { publishOralDraft } from '~backend/modules/work-drafts/application/PublishOralDraftCommand.js'
-import { workConflict } from '~backend/modules/work-items/http/Errors.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import { toDraftReferences } from './Mappers.js'
@@ -35,7 +35,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           ),
         ),
         Effect.catchTags({
-          InvalidWorkChange: () => workConflict,
+          WorkItemNotFound: () => Effect.fail(new WorkConflict()),
+          WorkChangeRefused: () => Effect.fail(new WorkConflict()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralCategoryNotFound: () => Effect.fail(new OralCategoryNotFound()),
           UnavailableQuestionPath: () =>
@@ -55,7 +56,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           openOralDraft(user.id, params.questionId, Option.fromUndefinedOr(query.workItemId)),
         ),
         Effect.catchTags({
-          InvalidWorkChange: () => workConflict,
+          WorkItemNotFound: () => Effect.fail(new WorkConflict()),
+          WorkChangeRefused: () => Effect.fail(new WorkConflict()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
         }),

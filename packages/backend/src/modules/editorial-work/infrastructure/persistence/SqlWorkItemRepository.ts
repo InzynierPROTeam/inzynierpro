@@ -1,0 +1,119 @@
+import { Effect, Layer, Option } from 'effect'
+import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
+import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
+import { makeWorkItemWriteStatements } from './WorkItemWriteStatements.js'
+
+export const layer = Layer.effect(
+  WorkItemRepository,
+  Effect.gen(function* () {
+    const statements = makeWorkItemWriteStatements(yield* SqlClient.SqlClient)
+
+    const persist = WorkItemEvent.$match({
+      Assigned: ({ itemId, assigneeId }) => statements.changeAssignee({ id: itemId, assigneeId }),
+      Prioritized: ({ itemId, priority }) => statements.changePriority({ id: itemId, priority }),
+      StatusChanged: ({ itemId, status }) => statements.changeStatus({ id: itemId, status }),
+      SourceAttached: ({ itemId, source, pathId }) =>
+        statements.addSource({
+          itemId,
+          type: source.type,
+          sourceId: source.id,
+          pathId,
+          questionType: Option.map(source.question, question => question.type),
+          questionId: Option.map(source.question, question => question.targetId),
+        }),
+      SourceDetached: ({ itemId, sourceId }) => statements.deleteSource({ itemId, sourceId }),
+      SourceMoved: ({ itemId, toItemId, source }) =>
+        statements.moveSource({ itemId, toItemId, sourceId: source.id }),
+      Merged: ({ itemId, toItemId }) =>
+        statements
+          .markMerged({ id: itemId, into: toItemId })
+          .pipe(Effect.andThen(statements.copyFixes({ from: itemId, to: toItemId }))),
+      TargetAdded: ({ itemId, target }) => statements.addTarget({ itemId, ...target }),
+      RecallAssessed: ({ sourceId, position, assessment, questionId }) =>
+        statements.saveAssessment({ sourceId, position, assessment, questionId }),
+      FixLinked: ({ itemId, revisionId, at }) =>
+        statements.saveFix({ itemId, revisionId, linkedAt: at }),
+      FixPublished: ({ itemId, revisionId, at }) =>
+        statements
+          .publishFix({ itemId, revisionId, at })
+          .pipe(Effect.andThen(statements.touchItem(itemId))),
+      NoteAdded: () => Effect.void,
+      TextRedacted: () => Effect.void,
+      TextRestored: () => Effect.void,
+      QuestionDeveloped: () => Effect.void,
+    })
+
+    return WorkItemRepository.of({
+      lockTargetsOf: Effect.fn('SqlWorkItemRepository.lockTargetsOf')(function* (id) {
+        yield* statements.lockTargetsOf(id)
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      lockTarget: Effect.fn('SqlWorkItemRepository.lockTarget')(function* (targetId) {
+        yield* statements.lockTarget(targetId)
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      lock: Effect.fn('SqlWorkItemRepository.lock')(function* (id) {
+        const item = yield* statements.lockItem(id)
+
+        if (Option.isNone(item)) {
+          return Option.none()
+        }
+
+        const targets = yield* statements.findTargets(id)
+        const sources = yield* statements.findSources(id)
+        const candidates = yield* statements.findCandidates(id)
+        const publishedFix = yield* statements.findPublishedFix(id)
+        const successors = yield* statements.findActiveSuccessor(id)
+
+        return Option.some({
+          ...item.value,
+          targets,
+          sources: sources.map(source => ({
+            type: source.type,
+            id: source.sourceId,
+            question: Option.all({ type: source.questionType, targetId: source.questionId }),
+          })),
+          candidates,
+          hasPublishedFix: publishedFix.length > 0,
+          hasActiveSuccessor: successors.length > 0,
+        })
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      lockLatestIssue: Effect.fn('SqlWorkItemRepository.lockLatestIssue')(function* (questionId) {
+        return yield* statements.lockLatestIssue(questionId)
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      findLatestFix: Effect.fn('SqlWorkItemRepository.findLatestFix')(function* (revisionId) {
+        return Option.map(yield* statements.findLatestFix(revisionId), row => row.id)
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      lockEditionReviews: Effect.fn('SqlWorkItemRepository.lockEditionReviews')(function* (
+        editionId,
+      ) {
+        return (yield* statements.lockEditionReviews(editionId)).map(row => row.id)
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      hasBuildReview: Effect.fn('SqlWorkItemRepository.hasBuildReview')(function* (buildId) {
+        return (yield* statements.findBuildReview(buildId)).length > 0
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      create: Effect.fn('SqlWorkItemRepository.create')(function* (item) {
+        return (yield* statements.addItem(item)).id
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      addBuildSource: Effect.fn('SqlWorkItemRepository.addBuildSource')(function* (
+        itemId,
+        buildId,
+      ) {
+        yield* statements.addBuildSource({ itemId, sourceId: buildId })
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      save: Effect.fn('SqlWorkItemRepository.save')(function* (events) {
+        yield* Effect.forEach(events, persist, { discard: true })
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      addHistoryEvents: Effect.fn('SqlWorkItemRepository.addHistoryEvents')(function* (
+        actorId,
+        entries,
+      ) {
+        for (const entry of entries) {
+          yield* statements.touchItem(entry.itemId)
+          yield* statements.addEvent({ ...entry, actorId })
+        }
+      }, InfrastructureError.wrap('WorkItemRepository')),
+    })
+  }),
+)

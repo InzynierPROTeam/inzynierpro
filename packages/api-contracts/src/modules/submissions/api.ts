@@ -16,6 +16,7 @@ import {
   QuestionReportCommentRequired,
   QuestionReportTargetNotFound,
   RecalledQuestionSetContextInvalid,
+  SubmissionIdReused,
 } from './errors.js'
 import {
   DismissExamFeedbackPayload,
@@ -59,14 +60,19 @@ export const SubmitRecalledQuestionSetEndpoint = HttpApiEndpoint.post(
     params: PathParams,
     payload: SubmitRecalledQuestionSetPayload,
     success: RecalledQuestionSetSubmission,
-    error: [InvalidRequest, PathAccessDenied, RecalledQuestionSetContextInvalid],
+    error: [
+      InvalidRequest,
+      PathAccessDenied,
+      RecalledQuestionSetContextInvalid,
+      SubmissionIdReused,
+    ],
   },
 ).middleware(SubmissionAttemptLimit)
 
 export const SubmitAppReportEndpoint = HttpApiEndpoint.post('SubmitAppReport', '/app-reports', {
   payload: SubmitAppReportPayload,
   success: AppReportSubmission,
-  error: [InvalidRequest],
+  error: [InvalidRequest, SubmissionIdReused],
 }).middleware(SubmissionAttemptLimit)
 
 export const GetMySubmissionsEndpoint = HttpApiEndpoint.get('GetMySubmissions', '/mine', {
@@ -107,10 +113,14 @@ export const DismissExamFeedbackEndpoint = HttpApiEndpoint.put(
   },
 ).middleware(AccountWriteLimit)
 
-export const SubmissionsApi = HttpApiGroup.make('Submissions')
+export const SubmissionIntakeApi = HttpApiGroup.make('SubmissionIntake')
   .add(ReportQuestionEndpoint)
   .add(SubmitRecalledQuestionSetEndpoint)
   .add(SubmitAppReportEndpoint)
+  .middleware(Authentication)
+  .prefix('/submissions')
+
+export const SubmissionsApi = HttpApiGroup.make('Submissions')
   .add(GetMySubmissionsEndpoint)
   .add(GetExamFeedbackEndpoint)
   .add(SaveExamFeedbackEndpoint)

@@ -2,7 +2,7 @@
 
 ## A domain-agnostic work item
 
-A WorkItem is a unit of editorial work, owned by the `work-items` module. Its core knows nothing about the domain: title, description, status, priority, an optional assignee, typed history events and internal notes the author of a submission never sees. Editorial work will grow well beyond learner submissions (MCP proposals, edition changes, chamber data checks, import problems, quality signals, Community proposals), so the core never needs rebuilding for a new kind of work.
+A WorkItem is a unit of editorial work, owned by the `editorial-work` module. Its core knows nothing about the domain: title, description, status, priority, an optional assignee, typed history events and internal notes the author of a submission never sees. Editorial work will grow well beyond learner submissions (MCP proposals, edition changes, chamber data checks, import problems, quality signals, Community proposals), so the core never needs rebuilding for a new kind of work.
 
 - **Kinds.** An extensible list of definitions in code. Each definition sets the default priority, the allowed target and source types, and what closing does. Stage 4 starts with `question_issue`, `recalled_questions`, `app_issue` and `task`, followed by `edition_review` and `reference_check` (ADR-0031). A new kind is a new definition and an allowed value in a migration; the queue, list and details stay unchanged.
 - **Targets.** Any number of links of a target type and ID: a question identity, a revision, a document edition, a chamber and so on. The module that owns a target provides its read-only preview in admin.
@@ -18,7 +18,7 @@ A closed work item can be reopened. Its submissions return to `in_review` withou
 
 ## Creating and combining work
 
-Each submission creates or joins a work item in the transaction that stores it. A question report joins the open work item of the same question identity, not revision; a recalled question set and an app report always open a new one. A report about a question whose work item is closed opens a new item that links to the previous one. Editors may open a `task` with no submission.
+Each submission creates or joins a work item in the transaction that stores it. An app report and a recalled set carry an ID chosen by the client, so sending one again returns the stored submission and creates no more work. A question report joins the open work item of the same question identity, not revision; a recalled question set and an app report always open a new one. A report about a question whose work item is closed opens a new item that links to the previous one. Editors may open a `task` with no submission.
 
 Default priority is `low`, `normal`, `high` or `urgent` by rule: wrong answers and outdated legal bases are `high`, app ideas `low`, everything else `normal`. Priority never changes by itself; the list shows how many submissions a work item has. Editors may move a submission to another work item or merge two work items: the merged one closes as `merged` with a link to the target, its submissions move over and no reply is sent.
 

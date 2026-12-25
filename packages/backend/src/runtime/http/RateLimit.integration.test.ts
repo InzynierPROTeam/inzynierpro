@@ -139,6 +139,7 @@ integration('a rate-limited endpoint', it => {
       const invalid = yield* send({})
 
       const valid = yield* send({
+        submissionId: '0190a000-0000-7000-8000-000000000001',
         category: 'bug',
         text: 'The counter shows zero.',
         pageUrl: 'http://localhost:8001/',

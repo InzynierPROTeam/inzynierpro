@@ -80,24 +80,15 @@ export const apiModuleDependencies = {
   ],
   'submission-processing': [
     'submissions',
-    'work-items',
+    'editorial-work',
     'preparation',
     'learning-content',
     'qualifications',
-    'identity',
+    'staff',
     'gamification',
   ],
-  'source-editorial': ['sources', 'staff', 'work-items'],
-  'work-drafts': ['learning-content', 'staff', 'work-items'],
-  'work-items': ['staff', 'submissions', 'learning-content', 'sources', 'notifications'],
-  submissions: [
-    'identity',
-    'qualifications',
-    'preparation',
-    'learning-content',
-    'notifications',
-    'gamification',
-  ],
+  'source-editorial': ['sources', 'staff', 'editorial-work'],
+  'work-drafts': ['learning-content', 'staff', 'editorial-work'],
   'material-updates': ['learning-content', 'notifications', 'preparation', 'qualifications'],
   'path-reset': [
     'identity',
@@ -132,9 +123,7 @@ export const legacyModules: ReadonlyArray<string> = [
   'profiles',
   'source-editorial',
   'submission-processing',
-  'submissions',
   'work-drafts',
-  'work-items',
 ]
 
 const studyModuleDependencies = [
@@ -229,6 +218,18 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/WorkItemReadStatements.ts',
+    owners: ['identity', 'staff', 'qualifications'],
+    reason:
+      'The work queue names its assignees, those who may take work and the path of each source.',
+  },
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/ReferenceCheckReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A reference check finds the current revisions that cite a changed fragment as essential.',
+  },
   {
     reader:
       'modules/learning-content/infrastructure/persistence/QuestionReferenceReadStatements.ts',
