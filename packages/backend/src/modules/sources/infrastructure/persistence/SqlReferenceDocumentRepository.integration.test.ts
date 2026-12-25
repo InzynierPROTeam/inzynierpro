@@ -1,6 +1,8 @@
 import { expect } from '@effect/vitest'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -40,6 +42,18 @@ integration('the SQL reference document repository', shared => {
           expect(yield* sourceReader.find(neighbour)).toEqual(before)
         }),
       ),
+    )
+
+    it.effect('makes a second holder of an ELI identifier wait', () =>
+      Effect.gen(function* () {
+        const referenceDocumentRepository = yield* ReferenceDocumentRepository
+        const transaction = yield* Transaction
+        const lock = referenceDocumentRepository.lockEliIdentifier(EliIdentifier.make('DU/1901/77'))
+
+        const locked = yield* overlap(lock, transaction.run(lock))
+
+        expect(locked).toHaveLength(2)
+      }),
     )
   })
 })

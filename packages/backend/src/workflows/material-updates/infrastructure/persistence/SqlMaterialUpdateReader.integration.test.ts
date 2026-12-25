@@ -5,6 +5,7 @@ import { SecureRandom } from 'effect/crypto'
 import {
   addExamDocument,
   addExamQuestion,
+  attachExamQuestion,
   examRuntime,
   pathOf,
   withdrawExamQuestion,
@@ -60,7 +61,18 @@ integration('SqlMaterialUpdateReader', shared => {
 
         expect(kindsOf(events.written, written.id)).toEqual(['initial', 'withdrawal'])
         expect(kindsOf(events.oral, oral.id)).toEqual(['initial', 'withdrawal'])
+
+        const later = yield* materialUpdateReader.questionEvents(pathId, {
+          from: update.window.until,
+          until: DateTime.add(update.window.until, { days: 1 }),
+        })
+
         expect(earlier).toEqual({ written: [], oral: [] })
+        expect(later).toEqual({ written: [], oral: [] })
+
+        const otherPathId = yield* pathOf(otherOralExamConfiguration)
+
+        yield* attachExamQuestion(otherPathId, documentId, written.id)
 
         const recorded = { pathId, materialUpdateId: update.id }
 
@@ -73,7 +85,7 @@ integration('SqlMaterialUpdateReader', shared => {
         expect(
           yield* materialUpdateReader.exists({
             ...recorded,
-            pathId: yield* pathOf(otherOralExamConfiguration),
+            pathId: otherPathId,
           }),
         ).toBe(false)
         expect(
