@@ -24,6 +24,7 @@ const openAddPage = async (page: Page, email: string) => {
 
 const memberRow = async (page: Page, email: string) => {
   await page.getByRole('searchbox', { name: 'Szukaj po nazwie lub e-mailu' }).fill(email)
+  await expect(page).toHaveURL(/\?search=/)
 
   return page.getByRole('row').filter({ hasText: email })
 }
