@@ -8,9 +8,9 @@ import { DateTime, Effect } from 'effect'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { anonymousClient } from '~backend/testing/TestVisitor.js'
 
 import * as Qualifications from '../layers.js'
-import { anonymousClient } from '../testing/CatalogueVisitor.js'
 
 const specializationId = SpecializationId.make('60000000-0000-7000-8000-000000000001')
 const generalChamberId = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')

@@ -2,10 +2,9 @@ import { expect } from '@effect/vitest'
 import { Cursor } from '@inzpro/domain/common/pagination'
 import { Effect } from 'effect'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { anonymousClient } from '~backend/modules/qualifications/testing/CatalogueVisitor.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
-import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+import { anonymousClient, signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as Learners from '../testing/Learners.js'
 

@@ -11,12 +11,11 @@ import { DateTime, Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { anonymousClient } from '~backend/modules/qualifications/testing/CatalogueVisitor.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
-import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+import { anonymousClient, signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 const beforeWrittenExam = DateTime.makeUnsafe('2031-11-05T22:59:00.000Z')
 

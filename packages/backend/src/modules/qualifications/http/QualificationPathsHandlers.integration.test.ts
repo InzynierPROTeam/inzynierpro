@@ -7,9 +7,9 @@ import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/spe
 import { Effect } from 'effect'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { anonymousClient } from '~backend/testing/TestVisitor.js'
 
 import * as Qualifications from '../layers.js'
-import { anonymousClient } from '../testing/CatalogueVisitor.js'
 
 const specializationId = SpecializationId.make('60000000-0000-7000-8000-000000000001')
 const qualificationKindId = QualificationKindId.make('70000000-0000-7000-8000-000000000001')
