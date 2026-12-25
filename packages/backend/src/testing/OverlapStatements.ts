@@ -6,6 +6,7 @@ export const overlapStatements = Effect.gen(function* () {
 
   return {
     lockTable: (table: Statement.Fragment) => sql`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`,
+    lockTableWrites: (table: Statement.Fragment) => sql`LOCK TABLE ${table} IN SHARE MODE`,
     findBackend: SqlSchema.findOne({
       Request: Schema.Void,
       Result: Schema.Struct({ pid: Schema.Int }),

@@ -11,6 +11,7 @@ import {
   initialAttemptQuestionVersion,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Effect, Option, Result } from 'effect'
+import { mockExamAttemptQuestions } from '~backend/database/tables/mock-exams.js'
 import { PathPermissionDenied } from '~backend/modules/preparation/public.js'
 import {
   archiveExamPath,
@@ -18,11 +19,12 @@ import {
   publishExam,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { lockTableWrites, overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
+import * as FlagAttemptQuestionCommand from '../application/FlagAttemptQuestionCommand.js'
 import * as SaveAttemptDraftCommand from '../application/SaveAttemptDraftCommand.js'
 import {
   AttemptQuestionConflict as SaveConflict,
@@ -192,6 +194,37 @@ integration('the draft answers of a mock exam', shared => {
           version: 2,
         })
       }),
+    )
+
+    it.effect.each(['the flag', 'the answer'] as const)(
+      'keeps both a flag and an answer changed at once, with %s asked first',
+      asked =>
+        Effect.gen(function* () {
+          const { learner, attempt, question, key } = yield* startedExam(1)
+          const chosen = question.answers[0]!
+
+          const flag = FlagAttemptQuestionCommand.execute({
+            ...key,
+            position: first,
+            isFlagged: true,
+          })
+
+          const save = SaveAttemptDraftCommand.execute({
+            ...key,
+            position: first,
+            answerId: chosen.id,
+            expectedVersion: question.version,
+          })
+
+          const [ahead, behind] = asked === 'the flag' ? [flag, save] : [save, flag]
+
+          yield* overlapInTurn(lockTableWrites(mockExamAttemptQuestions), ahead, behind)
+
+          expect(yield* learner.question(attempt.id, 1)).toMatchObject({
+            selectedAnswerId: chosen.id,
+            isFlagged: true,
+          })
+        }),
     )
 
     it.effect('gives no XP, streak progress or review state for a draft', () =>
