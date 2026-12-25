@@ -43,11 +43,13 @@ export const queriesReadOnlyRule = defineRule({
     const runtimeReader = sqlRuntimeSource(file)?.name.endsWith('Reader') === true
 
     if (runtimeReader || (inUnit && role === 'reader' && adapter)) {
-      const rewritten = productionBackendSource(file) !== undefined
+      const isBackendSource = productionBackendSource(file) !== undefined
 
       return {
         Program(node) {
-          const chain = rewritten ? sqlWriteChain(file, context.sourceCode.getText()) : undefined
+          const chain = isBackendSource
+            ? sqlWriteChain(file, context.sourceCode.getText())
+            : undefined
 
           if (chain) {
             const data = { chain: chain.join(' -> ') || 'its own SQL' }

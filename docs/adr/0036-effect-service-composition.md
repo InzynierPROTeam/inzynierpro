@@ -1,8 +1,8 @@
 # Effect services and composition
 
-A submission once acquired its intake implementation through an unrelated HTTP group. Other operations exposed private repositories in the Effect requirements of callers. Maintaining a second dependency list per handler group made both problems difficult to see.
+Superseded by [ADR-0037](0037-target-backend-architecture.md): every module now follows it and [docs/backend.md](../backend.md). The record stays for its reasoning.
 
-This describes the modules listed in `legacyModules` in the [architecture policy](../../packages/tools/src/oxlint/architecture-policy.ts). A rewritten module follows [ADR-0037](0037-target-backend-architecture.md) and [docs/backend.md](../backend.md), where ports live in `application/ports/`.
+A submission once acquired its intake implementation through an unrelated HTTP group. Other operations exposed private repositories in the Effect requirements of callers. Maintaining a second dependency list per handler group made both problems difficult to see.
 
 ## Ownership
 

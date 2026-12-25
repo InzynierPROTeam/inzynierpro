@@ -1,10 +1,9 @@
 # Backend checks
 
-Which check enforces each rule category of the architecture for rewritten backend code. The conventions themselves are in [backend.md](backend.md); each rule's diagnostic states what to do instead, and the `*.test.ts` file beside a rule defines the accepted syntax.
+Which check enforces each rule category of the backend architecture. The conventions themselves are in [backend.md](backend.md); each rule's diagnostic states what to do instead, and the `*.test.ts` file beside a rule defines the accepted syntax.
 
 - `conventions/*`, `anti-slop/*`, `anti-slop-effect/*` and `architecture/*` are our own rules in [packages/tools](../packages/tools/README.md). The other identifiers are Oxlint rules and Effect diagnostics (`effecttsgo/*`).
 - `pnpm lint` fails on warnings as well as errors.
-- Modules listed in `legacyModules` are skipped by most rules until they are rewritten.
 - `test/…` names a repository check in `packages/tools/src`, run by `pnpm exec turbo test --filter=@inzpro/tools`.
 
 A repository check fails when a rule named here is switched off or a test file named here is gone.
@@ -169,7 +168,6 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | Comments that disable lint, type or Effect checks  | `test/repository/disabled-checks.test.ts`    |
 | Source files hidden by an ignore file              | `test/repository/disabled-checks.test.ts`    |
 | Local lint configuration, ignored paths, overrides | `test/repository/lint-configuration.test.ts` |
-| Modules skipped by the rules (`legacyModules`)     | `test/repository/lint-configuration.test.ts` |
 
 Each of these tests states the accepted value, so a new exception is a visible edit of the test.
 

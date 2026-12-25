@@ -209,7 +209,7 @@ describe('dead code', () => {
     ).toEqual([])
   })
 
-  it('finds no dead export in rewritten backend code', () => {
+  it('finds no dead export in backend code', () => {
     const sources = repositorySources()
 
     expect([...sources.keys()].filter(isChecked)).not.toEqual([])

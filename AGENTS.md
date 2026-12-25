@@ -4,7 +4,7 @@
 
 Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, backend responsibilities, collection contracts, dates and public onboarding; pass those standards to implementers.
 
-Before changing backend code (`apps/api`, `apps/worker`, `packages/backend`), read [docs/backend.md](docs/backend.md). It applies to rewritten code, and new code copies its [reference implementations](docs/backend.md#reference-implementations). For a module listed in `legacyModules` in the [architecture policy](packages/tools/src/oxlint/architecture-policy.ts), also read [ADR-0036](docs/adr/0036-effect-service-composition.md) for Effect services, transaction boundaries and layer registration, and follow [Adding a queue](docs/background-jobs.md#adding-a-queue) when adding one.
+Before changing backend code (`apps/api`, `apps/worker`, `packages/backend`), read [docs/backend.md](docs/backend.md). New code copies its [reference implementations](docs/backend.md#reference-implementations).
 
 ### Frontend applications
 

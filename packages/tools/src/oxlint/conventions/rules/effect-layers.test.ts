@@ -42,7 +42,7 @@ const invalid = (filename: string, code: string, messageId: string) => ({
   errors: [{ messageId }],
 })
 
-tester.run('conventions/effect-layers for rewritten code', effectLayersRule, {
+tester.run('conventions/effect-layers for backend code', effectLayersRule, {
   valid: [
     { filename: data, code: layered },
     { filename: readerPort, code: portCode },

@@ -806,7 +806,7 @@ test.each(probes.map(probe => [probe.path.replace(name, 'probe'), probe] as cons
   },
 )
 
-test('checks the layer graph of rewritten modules', () => {
+test('checks the layer graph of backend modules', () => {
   const registry = 'modules/gamification/layers.ts'
   const unregistered = `Register modules/gamification/${sweep}.ts exactly once in ${registry}`
 
