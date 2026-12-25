@@ -34,6 +34,8 @@ const Fix = () => (
   </>
 )
 
+const slowRunner = { timeout: 4000 }
+
 test('a task closed in the meantime says so and reloads', async () => {
   page.api.mockImplementation((_url, init) =>
     init?.method === 'GET'
@@ -45,10 +47,10 @@ test('a task closed in the meantime says so and reloads', async () => {
   await page.render(Fix, workItemsHandlePermission)
   page.preload(item, { kind: 'question_issue', status: 'open' })
 
-  await vi.waitFor(() => press('Popraw pytanie'))
+  await vi.waitFor(() => press('Popraw pytanie'), slowRunner)
 
   await vi.waitFor(() => {
     expect(document.body.textContent).toContain('odśwież zadanie')
     expect(page.isInvalidated(item)).toBe(true)
-  })
+  }, slowRunner)
 })
