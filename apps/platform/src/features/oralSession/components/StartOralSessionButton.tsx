@@ -3,12 +3,11 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
-import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
-import { useIsFetching } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 import type React from 'react'
+import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useStartOralSession } from '../hooks/useStartOralSession'
@@ -31,10 +30,6 @@ export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
 
   const mutation = useStartOralSession(user.id)
   const navigate = useNavigate()
-
-  const refreshingCount = useIsFetching({
-    queryKey: oralStudyKeys.oralProgress(user.id, selectedPath.id),
-  })
 
   const startSession = () =>
     toast.promise(
@@ -81,11 +76,12 @@ export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
     )
 
   return (
-    <Button
-      disabled={mutation.isPending || refreshingCount > 0}
+    <PreviewStartButton
+      previewQueryKey={oralStudyKeys.oralProgress(user.id, selectedPath.id)}
+      disabled={mutation.isPending}
       onClick={startSession}
     >
       Zacznij sesję
-    </Button>
+    </PreviewStartButton>
   )
 }
