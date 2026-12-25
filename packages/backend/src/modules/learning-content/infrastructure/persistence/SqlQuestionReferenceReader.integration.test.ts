@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
+import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
@@ -49,6 +50,47 @@ integration('SqlQuestionReferenceReader', shared => {
 
         expect(licensed[0]!.siblingOrderedSections).not.toEqual([])
         expect(restricted).toMatchObject([{ siblingOrderedSections: [] }])
+      }),
+    )
+
+    it.effect('quotes no edition that is not published', () =>
+      Effect.gen(function* () {
+        const questionReferenceReader = yield* QuestionReferenceReader
+        const { client } = yield* Editors.editor
+        const pathId = yield* pathOf(examConfiguration)
+        const { documentId } = yield* Editors.citedUnit(pathId)
+
+        const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
+          payload: {
+            documentId,
+            ...Editors.writtenContent('Pytanie o nowe brzmienie'),
+            references: [
+              {
+                documentId,
+                address: Editors.citedAddress,
+                page: null,
+                kind: 'direct_basis',
+                isCritical: true,
+              },
+            ],
+          },
+        })
+
+        const read = questionReferenceReader
+          .writtenRevisionReferences(pathId, [draft.revisionId])
+          .pipe(Effect.map(references => references.get(draft.revisionId)!))
+
+        const published = yield* read
+
+        const unpublishedId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+        })
+
+        yield* SourceWorld.storedSections(unpublishedId)
+        yield* SourceFixtures.makeCurrentEdition(documentId, unpublishedId)
+
+        expect(published[0]!.siblingOrderedSections).not.toEqual([])
+        expect(yield* read).toMatchObject([{ siblingOrderedSections: [] }])
       }),
     )
 
