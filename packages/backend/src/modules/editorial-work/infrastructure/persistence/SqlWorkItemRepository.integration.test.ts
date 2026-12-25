@@ -90,6 +90,44 @@ integration('SqlWorkItemRepository', shared => {
       }),
     )
 
+    it.effect('locks the latest issue of a question and the reviews of an edition', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const transaction = yield* Transaction
+        const questionId = yield* WorkItemFixtures.uuid
+        const editionId = DocumentEditionId.make(yield* WorkItemFixtures.uuid)
+
+        const issue = yield* WorkItemFixtures.createItem('question_issue', {
+          questionId: Option.some(questionId),
+        })
+
+        const review = yield* WorkItemFixtures.createItem('edition_review')
+
+        yield* workItemRepository.save([
+          WorkItemEvent.TargetAdded({
+            itemId: issue,
+            target: { type: 'written_question', targetId: questionId },
+          }),
+          WorkItemEvent.TargetAdded({
+            itemId: review,
+            target: { type: 'document_edition', targetId: editionId },
+          }),
+        ])
+
+        yield* overlap(
+          workItemRepository.lockLatestIssue(questionId),
+          transaction.run(workItemRepository.lock(issue)),
+        )
+
+        const [reviews] = yield* overlap(
+          workItemRepository.lockEditionReviews(editionId),
+          transaction.run(workItemRepository.lock(review)),
+        )
+
+        expect(reviews).toEqual([review])
+      }),
+    )
+
     it.effect('moves and detaches only the named source', () =>
       Effect.gen(function* () {
         const workItemRepository = yield* WorkItemRepository
@@ -200,6 +238,11 @@ integration('SqlWorkItemRepository', shared => {
           previousId: Option.some(closed),
         })
 
+        const closedLater = yield* WorkItemFixtures.createItem('question_issue', {
+          status: 'dismissed',
+          questionId: question,
+        })
+
         const bystander = yield* WorkItemFixtures.createItem('app_issue')
         const bystanderRevisionId = yield* WorkItemFixtures.uuid
         const target = yield* WorkItemFixtures.createItem('task')
@@ -216,7 +259,7 @@ integration('SqlWorkItemRepository', shared => {
         )
 
         yield* workItemRepository.save(
-          [closed, open].map(itemId =>
+          [closed, open, closedLater].map(itemId =>
             WorkItemEvent.TargetAdded({
               itemId,
               target: { type: 'written_question', targetId: questionId },
@@ -249,6 +292,17 @@ integration('SqlWorkItemRepository', shared => {
         )
         expect((yield* lockItem(bystander)).hasPublishedFix).toBe(false)
         expect((yield* lockItem(closed)).hasActiveSuccessor).toBe(false)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixLinked({
+            itemId: bystander,
+            type: 'written_question',
+            revisionId,
+            at: DateTime.add(at, { hours: 1 }),
+          }),
+        ])
+
+        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(bystander))
       }),
     )
 

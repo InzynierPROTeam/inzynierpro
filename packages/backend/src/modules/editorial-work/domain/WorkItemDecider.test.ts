@@ -215,6 +215,7 @@ describe('WorkItemDecider', () => {
       yield* expectRefusal(reported, move(reported), 'same_item')
       yield* expectRefusal(reported, move({ ...target, status: 'merged' }), 'item_merged')
       yield* expectRefusal(reported, move({ ...target, status: 'done' }), 'item_closed')
+      yield* expectRefusal({ ...reported, status: 'done' }, move(target), 'item_closed')
       yield* expectRefusal(
         reported,
         move({ ...target, kind: 'reference_check' }),

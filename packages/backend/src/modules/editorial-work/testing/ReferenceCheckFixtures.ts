@@ -64,7 +64,10 @@ export const checkedQuestion = Effect.gen(function* () {
   const editions = { fromEditionId: yield* edition, toEditionId: yield* edition }
 
   const created = yield* addExamQuestion(pathId, documentId, {
-    references: [{ documentId, address, page: null, kind: 'direct_basis', isCritical: true }],
+    references: [
+      { documentId, address, page: null, kind: 'direct_basis', isCritical: true },
+      { documentId, address: uncheckedAddress, page: null, kind: 'aid', isCritical: false },
+    ],
   })
 
   const question = {

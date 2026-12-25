@@ -1,11 +1,14 @@
 import { expect } from '@effect/vitest'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { ReferenceCheckReader } from '../../application/ports/ReferenceCheckReader.js'
 import { ReferenceCheckRepository } from '../../application/ports/ReferenceCheckRepository.js'
+import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
 import * as ReferenceCheckFixtures from '../../testing/ReferenceCheckFixtures.js'
 import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
 
@@ -33,6 +36,24 @@ integration('SqlReferenceCheckRepository', shared => {
           open,
         ])
         expect(yield* referenceCheckRepository.lockActive(checked.editions, ['done'])).toEqual([])
+      }),
+    )
+
+    it.effect('makes a second command wait for the items of the checks it locked', () =>
+      Effect.gen(function* () {
+        const referenceCheckRepository = yield* ReferenceCheckRepository
+        const workItemRepository = yield* WorkItemRepository
+        const transaction = yield* Transaction
+        const checked = yield* ReferenceCheckFixtures.checkedQuestion
+        const id = yield* WorkItemFixtures.createItem('reference_check')
+        const check = yield* ReferenceCheckFixtures.openCheck(checked, id)
+
+        const [first] = yield* overlap(
+          referenceCheckRepository.lockActive(checked.editions, ['open']),
+          transaction.run(workItemRepository.lock(id)),
+        )
+
+        expect(first).toEqual([check])
       }),
     )
 

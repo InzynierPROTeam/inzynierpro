@@ -1,12 +1,12 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
-import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import { contentEditPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { examConfiguration, examRuntime, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { setStaffAccess } from '~backend/testing/StaffVisitors.js'
@@ -66,14 +66,16 @@ integration('SqlWorkItemReader', shared => {
 
         yield* workItemRepository.save([
           WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) }),
+          WorkItemEvent.StatusChanged({ itemId: id, status: 'in_progress' }),
         ])
 
+        expect(yield* found({ status: 'active' })).toEqual([id])
         expect(yield* found({ assignee: 'unassigned' })).toEqual([])
         expect(yield* found({ assignee: 'me' })).toEqual([id])
         expect(yield* found({ assignee: userId })).toEqual([id])
         expect((yield* workItemReader.counts(userId)).mine).toBe(before.mine + 1)
 
-        yield* setStaffAccess(userId, { role: staffRole, permissions: [] })
+        yield* setStaffAccess(userId, { role: staffRole, permissions: [contentEditPermission] })
 
         expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
           assigneeId: Option.some(userId),
@@ -106,7 +108,7 @@ integration('SqlWorkItemReader', shared => {
       Effect.gen(function* () {
         const workItemRepository = yield* WorkItemRepository
         const workItemReader = yield* WorkItemReader
-        const { userId } = yield* WorkItemFixtures.handlerVisitor
+        const { client, userId } = yield* WorkItemFixtures.handlerVisitor
         const pathId = yield* pathOf(examConfiguration)
 
         yield* workItemRepository.save([
@@ -126,6 +128,10 @@ integration('SqlWorkItemReader', shared => {
 
         expect(members.data.map(member => member.id)).toEqual([userId])
         expect(paths.data.map(path => path.id)).toEqual([pathId])
+
+        yield* client.AccountDeletion.DeleteAccount()
+
+        expect((yield* workItemReader.assignees({ id: userId, limit })).data).toEqual([])
       }),
     )
 
@@ -184,6 +190,21 @@ integration('SqlWorkItemReader', shared => {
         ])
         expect(yield* workItemReader.editionReview(id)).toEqual(Option.some({ editionId, buildId }))
         expect(yield* workItemReader.editionReview(other)).toEqual(Option.none())
+
+        const revisionId = yield* WorkItemFixtures.uuid
+        const at = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixLinked({ itemId: id, type: 'written_question', revisionId, at }),
+          WorkItemEvent.FixPublished({ itemId: id, revisionId, at }),
+        ])
+
+        expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
+          resolvingRevisionId: Option.some(revisionId),
+        })
+        expect(Option.getOrThrow(yield* workItemReader.find(other))).toMatchObject({
+          resolvingRevisionId: Option.none(),
+        })
 
         const reported = { type: 'oral_question', targetId: yield* WorkItemFixtures.uuid } as const
 
