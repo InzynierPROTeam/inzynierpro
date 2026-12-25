@@ -30,11 +30,11 @@ const input = {
   answers: unansweredExamFeedback,
 } as const
 
-const saving = (step: ExamFeedbackStep, sessionId = examSession.id) =>
+const saving = (step: ExamFeedbackStep, sessionId = examSession.id, at = createdAt) =>
   Effect.gen(function* () {
     const journal = makeJournal()
 
-    yield* TestClock.setTime(DateTime.toEpochMillis(createdAt))
+    yield* TestClock.setTime(DateTime.toEpochMillis(at))
 
     const result = yield* SaveExamFeedbackCommand.execute({
       ...input,
@@ -87,6 +87,16 @@ describe('SaveExamFeedbackCommand', () => {
       const { entries, result } = yield* saving('opinion')
 
       expect(entries).toEqual(['begin', 'lock user', 'save result', 'reward 1', 'commit'])
+      expect(result).toMatchObject({ success: { feedback: { isCompleted: true } } })
+    }),
+  )
+
+  it.effect('gives no reward for feedback finished before the exam', () =>
+    Effect.gen(function* () {
+      const beforeExam = DateTime.makeUnsafe('2026-01-01T00:00:00.000Z')
+      const { entries, result } = yield* saving('opinion', examSession.id, beforeExam)
+
+      expect(entries).toEqual(['begin', 'lock user', 'save result', 'commit'])
       expect(result).toMatchObject({ success: { feedback: { isCompleted: true } } })
     }),
   )
