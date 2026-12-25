@@ -35,6 +35,7 @@ export default Effect.gen(function* () {
   `
   yield* sql`CREATE INDEX auth_sessions_user_id_idx ON auth_sessions (user_id)`
   yield* sql`CREATE INDEX users_team_idx ON users (role) WHERE role <> 'user'`
+  yield* sql`CREATE INDEX users_pending_deletion_idx ON users (id) WHERE deletion_requested_at IS NOT NULL`
   yield* sql`
     CREATE TABLE auth_accounts (
       id uuid PRIMARY KEY DEFAULT uuidv7(),
