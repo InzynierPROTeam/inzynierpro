@@ -51,6 +51,10 @@ export const execute = Effect.fn('MoveSourceCommand.execute')(function* ({
 
             const moved = item.sources.filter(source => source.id === sourceId)
 
+            yield* submissionOutcomes.apply(
+              transferOutcomes(moved, to).map(SubmissionReferencePolicy.toSubmissionOutcome),
+            )
+
             for (const source of moved) {
               yield* submissionRedactions.move(
                 item.id,
@@ -58,10 +62,6 @@ export const execute = Effect.fn('MoveSourceCommand.execute')(function* ({
                 Option.some(SubmissionReferencePolicy.toSubmissionReference(source)),
               )
             }
-
-            yield* submissionOutcomes.apply(
-              transferOutcomes(moved, to).map(SubmissionReferencePolicy.toSubmissionOutcome),
-            )
           }),
         ),
       ),

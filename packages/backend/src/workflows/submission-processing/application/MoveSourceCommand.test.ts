@@ -18,8 +18,8 @@ describe('MoveSourceCommand', () => {
         `lock ${itemId}`,
         `lock ${targetId}`,
         'MoveSource',
-        `move redactions ${itemId} ${targetId} question_report`,
         'outcomes question_report:in_review',
+        `move redactions ${itemId} ${targetId} question_report`,
         `activity move_source ${itemId}`,
         'commit',
       ])
