@@ -9,6 +9,7 @@ const source = {
   id: idOf(12),
   type: 'recalled_question_set' as const,
   path: Option.none(),
+  attached: true,
   category: Option.none(),
   comment: Option.none(),
   text: Option.none(),

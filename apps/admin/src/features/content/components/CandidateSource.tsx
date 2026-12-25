@@ -39,7 +39,7 @@ export const CandidateSource = ({
           }),
           select: (sources: WorkSourcesResponse) =>
             sources.data
-              .find(source => source.id === recall.sourceId)
+              .find(source => source.attached && source.id === recall.sourceId)
               ?.recalls.find(
                 question =>
                   question.position === recall.position &&

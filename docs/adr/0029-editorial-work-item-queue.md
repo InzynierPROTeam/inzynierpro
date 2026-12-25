@@ -12,7 +12,7 @@ A WorkItem is a unit of editorial work, owned by the `editorial-work` module. It
 
 ## Statuses and submissions
 
-A work item is `open`, `in_progress`, `done`, `dismissed` or `merged`. A submission keeps its own status, which its author sees in "my submissions", but in admin it follows the work item instead of being set by hand: attached means `received`, `in_progress` means `in_review`, `done` means `resolved` and `dismissed` means `rejected`. One closure therefore answers every linked submission and sends the existing resolution notifications (ADR-0021), and statuses cannot drift apart. A single submission can still be detached and rejected on its own, and the shared reply can be overridden for one author. The reply is written in Polish when closing: optional for `done`, where the author otherwise sees a standard status text, and required for `dismissed`. There are no reply templates or notifications to editors.
+A work item is `open`, `in_progress`, `done`, `dismissed` or `merged`. A submission keeps its own status, which its author sees in "my submissions", but in admin it follows the work item instead of being set by hand: attached means `received`, `in_progress` means `in_review`, `done` means `resolved` and `dismissed` means `rejected`. One closure therefore answers every linked submission and sends the existing resolution notifications (ADR-0021), and statuses cannot drift apart. A single submission can still be detached and rejected on its own, and the shared reply can be overridden for one author. The item it was detached from still shows a detached submission, marked as such and read-only apart from redaction. It is not a source any more: it does not count towards the item's submissions, question list, fix eligibility or status changes, and it cannot be moved. Merging an item moves its detached submissions to the target with their restorable originals. The reply is written in Polish when closing: optional for `done`, where the author otherwise sees a standard status text, and required for `dismissed`. There are no reply templates or notifications to editors.
 
 A closed work item can be reopened. Its submissions return to `in_review` without a notification, and closing it again notifies again.
 
@@ -32,7 +32,7 @@ Each item of a recalled set gets an editorial assessment: a candidate for a new 
 
 ## Redacting personal data
 
-Any free text of a submission can be replaced with a redaction marker. The history records who redacted which field and when. The previous text moves to a closed table where people with `work_items.handle` can view and restore it for 30 days; a worker job then deletes it permanently. Keeping it longer would defeat the redaction (ADR-0023).
+Any free text of a submission can be replaced with a redaction marker. This includes a detached submission, under the same permission, whatever the status of the item that shows it. The history records who redacted which field and when. The previous text moves to a closed table where people with `work_items.handle` can view and restore it for 30 days; a worker job then deletes it permanently. Keeping it longer would defeat the redaction (ADR-0023).
 
 ## Quality signals and exam feedback
 

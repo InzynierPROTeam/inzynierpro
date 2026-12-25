@@ -35,7 +35,7 @@ const ReplyOverridesContent: React.FC<ReplyOverridesProps> = ({ page, onPageChan
     >
       {({ data, meta }) => (
         <>
-          {data.map(source => children(source.id))}
+          {data.filter(source => source.attached).map(source => children(source.id))}
           <PageControls
             meta={meta}
             onPageChange={onPageChange}

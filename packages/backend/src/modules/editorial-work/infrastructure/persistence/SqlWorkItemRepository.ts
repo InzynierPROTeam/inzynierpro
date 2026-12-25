@@ -24,13 +24,19 @@ export const layer = Layer.effect(
           questionType: Option.map(source.question, question => question.type),
           questionId: Option.map(source.question, question => question.targetId),
         }),
-      SourceDetached: ({ itemId, sourceId }) => statements.deleteSource({ itemId, sourceId }),
+      SourceDetached: ({ itemId, sourceId }) =>
+        statements
+          .keepDetachedSource({ itemId, sourceId })
+          .pipe(Effect.andThen(statements.deleteSource({ itemId, sourceId }))),
       SourceMoved: ({ itemId, toItemId, source }) =>
         statements.moveSource({ itemId, toItemId, sourceId: source.id }),
       Merged: ({ itemId, toItemId }) =>
         statements
           .markMerged({ id: itemId, into: toItemId })
-          .pipe(Effect.andThen(statements.copyFixes({ from: itemId, to: toItemId }))),
+          .pipe(
+            Effect.andThen(statements.copyFixes({ from: itemId, to: toItemId })),
+            Effect.andThen(statements.moveUnattachedSources({ from: itemId, to: toItemId })),
+          ),
       TargetAdded: ({ itemId, target }) => statements.addTarget({ itemId, ...target }),
       RecallAssessed: ({ sourceId, position, assessment, questionId }) =>
         statements.saveAssessment({ sourceId, position, assessment, questionId }),
@@ -62,6 +68,7 @@ export const layer = Layer.effect(
 
         const targets = yield* statements.findTargets(id)
         const sources = yield* statements.findSources(id)
+        const unattached = yield* statements.findUnattachedSources(id)
         const candidates = yield* statements.findCandidates(id)
         const publishedFix = yield* statements.findPublishedFix(id)
         const successors = yield* statements.findActiveSuccessor(id)
@@ -74,6 +81,7 @@ export const layer = Layer.effect(
             id: source.sourceId,
             question: Option.all({ type: source.questionType, targetId: source.questionId }),
           })),
+          unattached: unattached.map(source => ({ type: source.type, id: source.sourceId })),
           candidates,
           hasPublishedFix: publishedFix.length > 0,
           hasActiveSuccessor: successors.length > 0,

@@ -28,6 +28,11 @@ export type AttachedSource = WorkSourceRef & {
   readonly question: Option.Option<QuestionTarget>
 }
 
+export const shownSources = ({ sources, unattached }: WorkItem): ReadonlyArray<WorkSourceRef> => [
+  ...sources,
+  ...unattached,
+]
+
 export type RecallPosition = {
   readonly sourceId: Uuid
   readonly position: RecalledQuestionPosition
@@ -41,6 +46,7 @@ export type WorkItem = {
   readonly assigneeId: Option.Option<UserId>
   readonly targets: ReadonlyArray<ItemTarget>
   readonly sources: ReadonlyArray<AttachedSource>
+  readonly unattached: ReadonlyArray<WorkSourceRef>
   readonly candidates: ReadonlyArray<RecallPosition>
   readonly hasPublishedFix: boolean
   readonly hasActiveSuccessor: boolean
@@ -73,6 +79,7 @@ export type WorkItemSource = {
   readonly type: WorkSource
   readonly id: Uuid
   readonly path: Option.Option<string>
+  readonly attached: boolean
 }
 
 export type RecallAssessment = {

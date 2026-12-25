@@ -2,7 +2,8 @@ import type {
   WorkItem,
   WorkSourceDetails,
 } from '@inzpro/api-contracts/modules/work-items/responses'
-import { workStatusMerged } from '@inzpro/domain/modules/work-items/work-item'
+import { assessmentCandidate, workStatusMerged } from '@inzpro/domain/modules/work-items/work-item'
+import { Badge } from '@inzpro/ui/components/badge'
 import {
   Item,
   ItemActions,
@@ -13,9 +14,11 @@ import {
 } from '@inzpro/ui/components/item'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { joinWithDivider } from '@inzpro/utils/string'
+import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
 import { label, shortId, isActiveWorkStatus } from '../utils'
+import { AssessmentControls } from './AssessmentControls'
 import { DevelopCandidate } from './DevelopCandidate'
 import { PrivateText } from './PrivateText'
 import { RecalledQuestion } from './RecalledQuestion'
@@ -58,7 +61,12 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
           >
             {joinWithDivider([label(source.category ?? source.type), shortId(source.id)], ' · ')}
           </ItemTitle>
-          {active && (
+          {!source.attached && (
+            <ItemActions>
+              <Badge variant="secondary">{m['work.detachedSource']()}</Badge>
+            </ItemActions>
+          )}
+          {source.attached && active && (
             <ItemActions>
               <SourceActions sourceId={source.id} />
             </ItemActions>
@@ -84,7 +92,10 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
             recall={recall}
             locked={locked}
           >
-            {active && <DevelopCandidate recall={recall} />}
+            {source.attached && !locked && <AssessmentControls recall={recall} />}
+            {source.attached && active && recall.assessment === assessmentCandidate && (
+              <DevelopCandidate recall={recall} />
+            )}
           </RecalledQuestion>
         ))}
         {source.editorReply && (

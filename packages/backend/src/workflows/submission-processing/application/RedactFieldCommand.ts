@@ -6,6 +6,7 @@ import type { RedactionField, WorkItemId } from '@inzpro/domain/modules/work-ite
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import {
+  shownSources,
   WorkChangeRefused,
   WorkItemCommand,
   WorkItems,
@@ -42,7 +43,7 @@ export const execute = Effect.fn('RedactFieldCommand.execute')(function* ({
       workItems.lock(itemId).pipe(
         Effect.flatMap(item =>
           Effect.gen(function* () {
-            const source = item.sources.find(attached => attached.id === sourceId)
+            const source = shownSources(item).find(shown => shown.id === sourceId)
 
             if (source === undefined) {
               return yield* new WorkChangeRefused({ reason: 'source_not_attached' })

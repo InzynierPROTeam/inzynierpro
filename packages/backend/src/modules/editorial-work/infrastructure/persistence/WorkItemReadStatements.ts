@@ -38,6 +38,7 @@ import {
   workItems,
   workSources,
   workTargets,
+  workUnattachedSources,
 } from '~backend/database/tables/editorial-work.js'
 import { users } from '~backend/database/tables/identity.js'
 import { qualificationPaths } from '~backend/database/tables/qualifications.js'
@@ -52,6 +53,8 @@ const actors = users.as('a')
 const permissions = staffPermissions.as('sp')
 
 const sources = workSources.as('s')
+
+const unattached = workUnattachedSources.as('us')
 
 const events = workEvents.as('e')
 
@@ -97,6 +100,7 @@ const SourceRow = Schema.Struct({
   id: Uuid,
   type: WorkSource,
   path: Schema.OptionFromNullOr(Schema.String),
+  attached: Schema.Boolean,
 })
 
 const AssessmentRow = Schema.Struct({
@@ -222,11 +226,19 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
 
     return sql.and([
       sourceId
-        ? sql`EXISTS (
-            SELECT 1
-            FROM ${sources}
-            WHERE ${sources.itemId} = ${items.id}
-              AND ${sources.sourceId} = ${sourceId}
+        ? sql`(
+            EXISTS (
+              SELECT 1
+              FROM ${sources}
+              WHERE ${sources.itemId} = ${items.id}
+                AND ${sources.sourceId} = ${sourceId}
+            )
+            OR EXISTS (
+              SELECT 1
+              FROM ${unattached}
+              WHERE ${unattached.itemId} = ${items.id}
+                AND ${unattached.sourceId} = ${sourceId}
+            )
           )`
         : sql`TRUE`,
       statusFilter,
@@ -339,16 +351,24 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
       Request: WorkItemId,
       Result: SourceRow,
       sort: {
-        columns: { type: sources.type },
+        columns: { type: sql`(NOT attached, type)` },
         defaultColumn: 'type',
-        uniqueColumn: sources.sourceId,
+        uniqueColumn: sql`id`,
       },
       rows: itemId => sql`
-        SELECT ${sources.sourceId} AS id, ${sources.type}, ${paths.name} AS path
-        FROM ${sources}
-        LEFT JOIN ${paths} ON ${paths.id} = ${sources.pathId}
-        WHERE ${sources.itemId} = ${itemId}
-          AND ${sources.type} IN ${sql.in(workSourceValues)}
+        SELECT *
+        FROM (
+          SELECT ${sources.sourceId} AS id, ${sources.type}, ${paths.name} AS path, TRUE AS attached
+          FROM ${sources}
+          LEFT JOIN ${paths} ON ${paths.id} = ${sources.pathId}
+          WHERE ${sources.itemId} = ${itemId}
+            AND ${sources.type} IN ${sql.in(workSourceValues)}
+          UNION ALL
+          SELECT ${unattached.sourceId} AS id, ${unattached.type}, ${paths.name} AS path, FALSE AS attached
+          FROM ${unattached}
+          LEFT JOIN ${paths} ON ${paths.id} = ${unattached.pathId}
+          WHERE ${unattached.itemId} = ${itemId}
+        ) AS shown
       `,
     }),
     findCounts: SqlSchema.findOne({

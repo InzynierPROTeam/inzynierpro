@@ -354,6 +354,71 @@ integration('work on submissions', shared => {
       }),
     )
 
+    it.effect('keeps a detached report on its item for redaction and nothing else', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const outsider = yield* staffVisitor({ role: staffRole, permissions: [] })
+        const { learner, sourceId, report } = yield* sentAppReport
+        const item = yield* itemOf(editor, sourceId)
+        const task = yield* createTask(editor)
+        const params = { id: item.id }
+        const query = { limit }
+        const field = { sourceId, position: 0, field: 'text' as const }
+
+        yield* editor.client.WorkSubmissions.DetachSource({
+          params,
+          payload: { sourceId, reply: EditorReply.make('Dziękujemy.') },
+        })
+        yield* changeStatus(editor, item.id, 'done')
+
+        const sources = yield* editor.client.WorkSubmissions.ListWorkSources({ params, query })
+
+        const refused = yield* Effect.result(
+          outsider.client.WorkSubmissions.RedactField({ params, payload: field }),
+        )
+
+        expect(sources.data).toMatchObject([{ id: sourceId, attached: false, text: report.text }])
+        expect(tagOf(refused)).toBe('StaffPermissionRequired')
+        expect(yield* mine(learner)).toMatchObject([
+          { status: 'rejected', editorReply: 'Dziękujemy.' },
+        ])
+        expect(yield* notices(learner)).toHaveLength(1)
+        expect(yield* itemOf(editor, sourceId)).toMatchObject({ submissionCount: 0 })
+
+        yield* editor.client.WorkSubmissions.RedactField({ params, payload: field })
+        yield* changeStatus(editor, item.id, 'in_progress')
+        yield* editor.client.WorkSubmissions.MergeWork({ params, payload: { targetId: task } })
+
+        const target = { id: task }
+
+        const redactions = yield* editor.client.WorkSubmissions.ListWorkRedactions({
+          params: target,
+          query,
+        })
+
+        const redactionId = Option.getOrThrow(Option.fromUndefinedOr(redactions.data[0])).id
+
+        const moved = yield* editor.client.WorkSubmissions.ListWorkSources({
+          params: target,
+          query,
+        })
+
+        expect(moved.data).toMatchObject([{ id: sourceId, attached: false, text: '[redacted]' }])
+        expect(
+          yield* editor.client.WorkSubmissions.GetOriginal({
+            params: { id: task, redactionId },
+          }),
+        ).toEqual({ original: report.text })
+
+        yield* editor.client.WorkSubmissions.RestoreField({
+          params: target,
+          payload: { redactionId },
+        })
+
+        expect(yield* mine(learner)).toMatchObject([{ status: 'rejected', text: report.text }])
+      }),
+    )
+
     it.effect('assesses a recalled question and redacts only the chosen field of it', () =>
       Effect.gen(function* () {
         const editor = yield* editorVisitor
