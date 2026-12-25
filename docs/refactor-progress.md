@@ -92,6 +92,12 @@ Agreed by the owner on 2026-12-23:
 - A worker sweeps expired originals every hour (`redaction-purges`), in place of one delayed job per redaction.
 - Fixed bugs from the audit: a reopening that a newer open report blocks is a conflict, not a 500; a merge keeps the prepared fix; a moved report brings its question to the item; an expired original cannot stay stored forever; a saved recalled set is not answered with an error.
 
+## Step 6e: `public-profile`, `content-catalogue`
+
+- `public-profile` replaces `profiles`, and it and `content-catalogue` are off `legacyModules`, with tests written from scratch. Both only read, export no `public.ts`, and keep their endpoints and contracts.
+- `content-catalogue` has one query per endpoint, each asking `StaffAccess` for a content permission, and four reader ports: written, oral, knowledge checks and reference material. Its statements read the tables of other owners, listed in `crossOwnerReads`.
+- The body of a question in the oral list, and its search, use the stored plain text. A phrase split by formatting is now found, and the listed text no longer gains a space where formatting changes.
+
 ## Way of working
 
 - Each step has its own branch and pull request into `refactor/architecture-vnext`. Dependent steps are stacked, independent modules are not.
@@ -120,7 +126,6 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6f, `editorial-publishing`:** `work-drafts/http/WrittenPublication.test.ts`, `work-drafts/http/OralPublication.test.ts` and `testing/legacy/KnowledgeCheckQuiz.test.ts` are the old HTTP tests of what publishing and withdrawal do across modules; the workflow's rewrite replaces them.
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
 - **Step 6c, `oral-study`:** the XP of a self-assessment or quiz check is known only after the reward call, so the answer is stored with no XP and then updated. The rewrite can report the activity before storing the answer.
-- **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
 - **Open product question, `preparation`:** an unpublished checklist item is hidden and cannot be ticked, and its tick is not carried to the next checklist, so it is lost even if the item is published again.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
@@ -164,7 +169,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Done    |
 | 6c. `written-study`, `oral-study`                                                       | Pending |
 | 6d. `submissions`, `editorial-work`                                                     | Done    |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending |
+| 6e. `public-profile`, `content-catalogue`                                               | Done    |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |
 | 6g. Frontend review against the new backend                                             | Pending |
 | 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |
