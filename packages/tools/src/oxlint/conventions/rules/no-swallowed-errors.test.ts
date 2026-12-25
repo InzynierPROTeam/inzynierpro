@@ -26,8 +26,52 @@ const dropping = [
   'Effect.exit(load).pipe(Effect.andThen(Effect.void))',
 ].map(code => ({ filename: command, code: `const value = ${code}`, errors: [error] }))
 
+const losingExpressions = [
+  'Effect.exit(load).pipe(Effect.flatMap(() => Effect.void))',
+  'Effect.exit(load).pipe(Effect.flatMap(_outcome => save()))',
+  'load.pipe(Effect.exit, Effect.map(() => 1))',
+  'load.pipe(Effect.result, Effect.andThen(Effect.succeed(1)))',
+  'Effect.flatMap(Effect.exit(load), () => Effect.void)',
+  "load.pipe(Effect.exit, Effect.withSpan('load'), Effect.asVoid)",
+  "Effect.all([load, save], { mode: 'result' }).pipe(Effect.asVoid)",
+  "Effect.all([load, save], { mode: 'result', discard: true })",
+  'Effect.all([Effect.exit(load), Effect.exit(save)], { discard: true })',
+  'Effect.forEach(ids, () => Effect.exit(load), { discard: true })',
+  'Effect.forEach(ids, id => find(id).pipe(Effect.result), { discard: true })',
+  'Effect.forEach(effects, Effect.exit, { discard: true })',
+  'ids.pipe(Effect.forEach(() => Effect.option(load), { discard: true }))',
+  'Effect.partition(ids, find).pipe(Effect.asVoid)',
+  'load.pipe(Effect.tap(() => Effect.exit(save)))',
+].map(code => ({ filename: command, code: `const value = ${code}`, errors: [error] }))
+
+const losingStatements = [
+  "yield* Effect.all([load, save], { mode: 'result' })",
+  "yield* Effect.all({ load, save }, { mode: 'result', concurrency: 2 })",
+  'yield* Effect.all([Effect.exit(load), Effect.option(save)])',
+  'yield* Effect.forEach(ids, () => Effect.exit(load))',
+  'yield* Effect.partition(ids, find)',
+  "yield* load.pipe(Effect.exit, Effect.withSpan('load'))",
+  "const outcomes = yield* Effect.all([load, save], { mode: 'result' })",
+  'const parts = yield* Effect.partition(ids, find)',
+  'const [found] = yield* Effect.partition(ids, find); use(found)',
+  'const [found, failed] = yield* Effect.partition(ids, find); use(found)',
+].map(code => ({ filename: command, code: `function* run() { ${code} }`, errors: [error] }))
+
+const keeping = [
+  'const [found, failed] = yield* Effect.partition(ids, find); yield* report(failed)',
+  "const outcomes = yield* Effect.all([load, save], { mode: 'result' }); return outcomes",
+  'yield* Effect.all([load, save])',
+  'yield* Effect.forEach(ids, find, { discard: true })',
+  'yield* Effect.forEach(ids, id => find(id).pipe(Effect.exit, Effect.flatMap(record)), { discard: true })',
+  'yield* Effect.exit(load).pipe(Effect.flatMap(record), Effect.map(() => 1))',
+  'yield* Effect.exit(load).pipe(Effect.flatMap(outcome => record(outcome)), Effect.asVoid)',
+  'yield* load.pipe(Effect.exit, Effect.tap(record))',
+  "yield* load.pipe(Effect.exit, Effect.andThen(Effect.logWarning('finished')))",
+].map(code => ({ filename: command, code: `function* run() { ${code} }` }))
+
 tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
   valid: [
+    ...keeping,
     {
       filename: command,
       code: 'function* run() { yield* load.pipe(Effect.exit, Effect.flatMap(record)) }',
@@ -85,6 +129,8 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
   ],
   invalid: [
     ...dropping,
+    ...losingExpressions,
+    ...losingStatements,
     ...[
       "const skip = () => Effect.void; const value = load.pipe(Effect.catchTag('A', skip))",
       'function skip() { return Effect.void } const value = load.pipe(Effect.catch(skip))',
