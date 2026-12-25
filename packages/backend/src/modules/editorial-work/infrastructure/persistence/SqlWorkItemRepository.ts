@@ -1,4 +1,4 @@
-import { Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -103,6 +103,14 @@ export const layer = Layer.effect(
       }, InfrastructureError.wrap('WorkItemRepository')),
       create: Effect.fn('SqlWorkItemRepository.create')(function* (item) {
         return (yield* statements.addItem(item)).id
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      addCheckedSources: Effect.fn('SqlWorkItemRepository.addCheckedSources')(function* (
+        itemId,
+        sources,
+      ) {
+        yield* statements.addUnattachedSources(
+          Arr.map(sources, ({ type, id, pathId }) => ({ itemId, type, sourceId: id, pathId })),
+        )
       }, InfrastructureError.wrap('WorkItemRepository')),
       addBuildSource: Effect.fn('SqlWorkItemRepository.addBuildSource')(function* (
         itemId,

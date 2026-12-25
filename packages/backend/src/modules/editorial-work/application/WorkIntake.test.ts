@@ -32,6 +32,8 @@ const scenario = ({
   const repository = Layer.mock(WorkItemRepository)({
     ...stored.methods,
     lockTarget: () => journal.note('lock question'),
+    addCheckedSources: (_id, sources) =>
+      journal.note(`check ${sources.map(source => source.id).join(' ')}`),
     lockLatestIssue: () => Effect.succeed(latest),
   })
 
@@ -131,5 +133,24 @@ describe('WorkIntake', () => {
         { source: { type: 'app_report', id: idOf(11) }, pathId: Option.none() },
       ])
     })
+  })
+
+  it.effect('opens one check task for the named submissions, and none without them', () => {
+    const { journal, stored, layer } = scenario()
+    const checked = { type: 'question_report', id: report.reportId, pathId: Option.some(pathId) }
+
+    return Effect.gen(function* () {
+      const workIntake = yield* WorkIntake
+
+      yield* workIntake.openPersonalDataCheck([])
+
+      expect(yield* stored.created).toEqual([])
+      expect(journal.entries).toEqual([])
+
+      yield* workIntake.openPersonalDataCheck([{ ...checked, type: 'question_report' }])
+
+      expect(yield* stored.created).toMatchObject([{ kind: 'personal_data_check' }])
+      expect(journal.entries).toEqual([`check ${report.reportId}`])
+    }).pipe(Effect.provide(layer))
   })
 })

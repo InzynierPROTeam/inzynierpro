@@ -196,6 +196,9 @@ Work to be done for a report or for material maintenance, with its own status, p
 **Submission** (UI: _zgłoszenie_):
 Anything a learner sends to editors: a question issue report, a recalled exam question set or an app report. It keeps its author, context and original content, has a status (received, in review, resolved or rejected) and may carry an editor reply. It is input to editorial work, distinct from the WorkItem that organizes it.
 
+**PersonalDataCheck** (UI: _sprawdzenie danych osobowych_):
+The WorkItem opened when a deleted account leaves free text in its Submissions. An editor redacts personal data or confirms there is none by completing it. It does not name the deleted person.
+
 **QuestionIssueReport** (UI: _zgłoszenie błędu pytania_):
 A user's report of a problem with a specific question revision, with problem type, study context and optional comment. It is input to editorial work.
 

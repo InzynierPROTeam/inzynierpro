@@ -14,15 +14,16 @@ import {
   type WorkKind,
   type WorkPriority,
   workKindAppIssue,
+  workKindPersonalDataCheck,
   workKindQuestionIssue,
   workKindRecalledQuestions,
   workStatusInProgress,
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
-import { Context, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Context, Effect, Layer, Option } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { AttachedSource } from '../domain/WorkItem.js'
+import type { AttachedSource, CheckedSource } from '../domain/WorkItem.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
 import { isActiveWork, workKinds } from '../domain/WorkItemKinds.js'
 import { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
@@ -56,6 +57,9 @@ export class WorkIntake extends Context.Service<
       authorId: UserId,
       reportId: Uuid,
       category: AppReportCategory,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly openPersonalDataCheck: (
+      sources: ReadonlyArray<CheckedSource>,
     ) => Effect.Effect<void, InfrastructureError>
   }
 >()('backend/editorial-work/WorkIntake') {
@@ -162,6 +166,20 @@ export class WorkIntake extends Context.Service<
             )
           },
         ),
+        openPersonalDataCheck: Effect.fn('WorkIntake.openPersonalDataCheck')(function* (sources) {
+          if (!Arr.isReadonlyArrayNonEmpty(sources)) {
+            return
+          }
+
+          const id = yield* open(
+            workKindPersonalDataCheck,
+            workKinds.personal_data_check.priority(),
+            Option.none(),
+            Option.none(),
+          )
+
+          yield* workItemRepository.addCheckedSources(id, sources)
+        }),
         openAppIssue: Effect.fn('WorkIntake.openAppIssue')(
           function* (authorId, reportId, category) {
             const id = yield* open(

@@ -3,6 +3,7 @@ import { Effect, Layer, Ref } from 'effect'
 
 import { userId } from '../testing/SubmissionSamples.js'
 import { ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
+import { SubmissionReader } from './ports/SubmissionReader.js'
 import { SubmissionRepository } from './ports/SubmissionRepository.js'
 import { SubmissionsAccountData } from './SubmissionsAccountData.js'
 
@@ -18,7 +19,8 @@ describe('SubmissionsAccountData', () => {
         Effect.provide(
           SubmissionsAccountData.layer.pipe(
             Layer.provide(
-              Layer.merge(
+              Layer.mergeAll(
+                Layer.mock(SubmissionReader)({}),
                 Layer.mock(ExamFeedbackRepository)({ forget: id => note('feedback', id) }),
                 Layer.mock(SubmissionRepository)({
                   anonymizeAuthor: id => note('submissions', id),

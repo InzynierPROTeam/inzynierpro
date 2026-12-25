@@ -22,6 +22,7 @@ import {
   workSourceEliBuild,
   workTargetDocumentEdition,
   workKindEditionReview,
+  workKindPersonalDataCheck,
   WorkSourceCount,
   WorkStatus,
   workAssigneeUnassigned,
@@ -160,6 +161,11 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
         FROM ${sources}
         WHERE ${sources.itemId} = ${items.id}
           AND ${sources.type} IN ${sql.in(workSourceValues)}
+      ) + (
+        SELECT count(*)::int
+        FROM ${unattached}
+        WHERE ${unattached.itemId} = ${items.id}
+          AND ${items.kind} = ${workKindPersonalDataCheck}
       ) AS submission_count,
       (
         SELECT ${fixes.revisionId}

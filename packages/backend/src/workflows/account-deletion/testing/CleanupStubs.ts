@@ -1,6 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect, Layer } from 'effect'
+import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
+import { Effect, Layer, Option } from 'effect'
+import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
@@ -15,6 +17,14 @@ import { makeJournal } from '~backend/testing/Journal.js'
 export const assignedPaths = [
   QualificationPathId.make('0190a000-0000-7000-8000-000000000001'),
   QualificationPathId.make('0190a000-0000-7000-8000-000000000002'),
+]
+
+const writtenSubmissions = [
+  {
+    type: 'app_report' as const,
+    id: AppReportId.make('0190a000-0000-7000-8000-000000000003'),
+    pathId: Option.none(),
+  },
 ]
 
 export const cleanupStubs = () => {
@@ -52,7 +62,14 @@ export const cleanupStubs = () => {
       resetPath: resetting('oral study'),
     }),
     Layer.mock(GamificationAccountData)({ forgetAccount: forgetting('gamification') }),
-    Layer.mock(SubmissionsAccountData)({ forgetAccount: forgetting('submissions') }),
+    Layer.mock(SubmissionsAccountData)({
+      findWithFreeText: () => journal.note('find texts').pipe(Effect.as(writtenSubmissions)),
+      forgetAccount: forgetting('submissions'),
+    }),
+    Layer.mock(WorkIntake)({
+      openPersonalDataCheck: sources =>
+        journal.note(`check ${sources.map(source => source.id).join(' ')}`),
+    }),
     Layer.mock(NotificationAccountData)({ forgetAccount: forgetting('notifications') }),
     Layer.mock(StaffAccountData)({ forgetAccount: forgetting('staff') }),
   )

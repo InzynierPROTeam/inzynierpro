@@ -1,3 +1,4 @@
+import { workKindPersonalDataCheck } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
   listWorkSourcesQueryOptions,
@@ -65,6 +66,7 @@ const SourcesContent = () => {
                     key={source.id}
                     source={source}
                     status={item.status}
+                    detached={!source.attached && item.kind !== workKindPersonalDataCheck}
                   />
                 ))}
 

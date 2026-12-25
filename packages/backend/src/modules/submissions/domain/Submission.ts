@@ -1,5 +1,6 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import type { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
@@ -39,6 +40,10 @@ export type SubmissionReference =
   | { readonly type: typeof questionReportSubmission; readonly id: QuestionReportId }
   | { readonly type: typeof recalledQuestionSetSubmission; readonly id: RecalledQuestionSetId }
   | { readonly type: typeof appReportSubmission; readonly id: AppReportId }
+
+export type AuthoredSubmission = SubmissionReference & {
+  readonly pathId: Option.Option<QualificationPathId>
+}
 
 export type LockedSubmission = {
   readonly authorId: Option.Option<UserId>

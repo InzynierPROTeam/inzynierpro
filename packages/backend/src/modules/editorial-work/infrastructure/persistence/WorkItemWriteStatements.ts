@@ -251,6 +251,12 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         ON CONFLICT DO NOTHING
       `,
     }),
+    addUnattachedSources: SqlSchema.void({
+      Request: Schema.NonEmptyArray(
+        workUnattachedSources.insertSchema('itemId', 'type', 'sourceId', 'pathId'),
+      ),
+      execute: values => sql`INSERT INTO ${workUnattachedSources} ${sql.insert(values)}`,
+    }),
     keepDetachedSource: SqlSchema.void({
       Request: ItemSource,
       execute: ({ itemId, sourceId }) => sql`

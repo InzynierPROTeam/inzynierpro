@@ -92,6 +92,7 @@ const names = {
   app_issue: m['work.app_issue'],
   recalled_questions: m['work.recalled_questions'],
   task: m['work.task'],
+  personal_data_check: m['work.personal_data_check'],
   reference_check: m['work.reference_check'],
   edition_review: m['work.edition_review'],
   eli_build: m['work.eli_build'],

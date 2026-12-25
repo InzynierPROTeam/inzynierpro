@@ -14,6 +14,7 @@ import {
   type WorkStatus,
   workStatusOpen,
   workStatusInProgress,
+  workStatusDismissed,
   workSourceValues,
   workPriorityHigh,
   workPriorityLow,
@@ -21,6 +22,7 @@ import {
   workSourceEliBuild,
   workTargetDocumentEdition,
   workKindEditionReview,
+  workKindPersonalDataCheck,
   workKindReferenceCheck,
   workKindQuestionIssue,
   type WorkSourceType,
@@ -34,6 +36,8 @@ export const publishEditionClosing = 'publishEdition'
 
 export const resolveReferenceClosing = 'resolveReference'
 
+export const confirmationClosing = 'confirmation'
+
 export const workKinds = {
   [workKindReferenceCheck]: {
     priority: (): WorkPriority => workPriorityNormal,
@@ -46,6 +50,12 @@ export const workKinds = {
     targets: [workTargetDocumentEdition],
     sources: [workSourceEliBuild],
     closing: publishEditionClosing,
+  },
+  [workKindPersonalDataCheck]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: [],
+    sources: [],
+    closing: confirmationClosing,
   },
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>
@@ -84,11 +94,21 @@ const hasDedicatedResolution = (kind: WorkKind) =>
   workKinds[kind].closing === publishEditionClosing ||
   workKinds[kind].closing === resolveReferenceClosing
 
-export const allowsManualTransition = (kind: WorkKind, from: WorkStatus, to: WorkStatus) =>
-  !hasDedicatedResolution(kind) || (isActiveWork(from) && isActiveWork(to))
+const isClosedByConfirmation = (kind: WorkKind) => workKinds[kind].closing === confirmationClosing
+
+export const allowsManualTransition = (kind: WorkKind, from: WorkStatus, to: WorkStatus) => {
+  if (isClosedByConfirmation(kind)) {
+    return to !== workStatusDismissed
+  }
+
+  return !hasDedicatedResolution(kind) || (isActiveWork(from) && isActiveWork(to))
+}
+
+const keepsItsWork = (kind: WorkKind) =>
+  hasDedicatedResolution(kind) || isClosedByConfirmation(kind)
 
 export const allowsWorkTransfer = (from: WorkKind, to: WorkKind) =>
-  !hasDedicatedResolution(from) && !hasDedicatedResolution(to)
+  !keepsItsWork(from) && !keepsItsWork(to)
 
 export const acceptsTarget = (kind: WorkKind, type: WorkTargetType) =>
   workKinds[kind].targets.some(accepted => accepted === type)

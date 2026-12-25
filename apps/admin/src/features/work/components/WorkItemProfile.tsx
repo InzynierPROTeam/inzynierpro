@@ -1,6 +1,7 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
   workKindEditionReview,
+  workKindPersonalDataCheck,
   workStatusMerged,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
@@ -77,6 +78,7 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
         {item.previousId && <ItemLink id={item.previousId}>{m['work.previous']()}</ItemLink>}
         {item.mergedInto && <ItemLink id={item.mergedInto}>{m['work.destination']()}</ItemLink>}
       </div>
+      {item.kind === workKindPersonalDataCheck && <p>{m['work.personalDataCheckHint']()}</p>}
       {item.description && <p className="break-words whitespace-pre-wrap">{item.description}</p>}
       {item.status !== workStatusMerged && (
         <div className="flex flex-wrap items-end gap-4 text-sm">

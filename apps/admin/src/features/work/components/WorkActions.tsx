@@ -1,6 +1,7 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
   workStatusDismissed,
+  workKindPersonalDataCheck,
   workKindReferenceCheck,
   workStatusDone,
   workStatusInProgress,
@@ -18,6 +19,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { detailRoute, label, shouldOfferClosure } from '../utils'
 import { CloseForm } from './CloseForm'
+import { ConfirmPersonalDataCheck } from './ConfirmPersonalDataCheck'
 import { ReopenWorkItem, StartWorkItem } from './StartWorkItem'
 import { MergeForm } from './TransferForm'
 
@@ -43,6 +45,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
   }
 
   const referenceCheck = item.kind === workKindReferenceCheck
+  const personalDataCheck = item.kind === workKindPersonalDataCheck
 
   const activeActions = (
     <>
@@ -52,7 +55,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
           {m['work.close']()}
         </DropdownMenuItem>
       )}
-      {!referenceCheck && (
+      {!referenceCheck && !personalDataCheck && (
         <DropdownMenuItem onClick={() => setDialog(mergeDialog)}>
           <Merge />
           {m['work.merge']()}
@@ -82,6 +85,19 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
     return null
   }
 
+  const closeDescription = () => {
+    if (personalDataCheck) {
+      return m['work.confirmNoPersonalData']()
+    }
+
+    return item.resolvingRevisionId
+      ? joinWithDivider(
+          [m['work.resolvingRevision'](), item.resolvingRevisionId, m['work.common']()],
+          ' · ',
+        )
+      : m['work.common']()
+  }
+
   return (
     <>
       <ActionMenu label={m['work.taskOptions']()}>{actions}</ActionMenu>
@@ -89,21 +105,18 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
         open={dialog === closeDialog || shouldOfferClosure(item, closeRevision)}
         onClose={dismiss}
         title={m['work.close']()}
-        description={
-          item.resolvingRevisionId
-            ? joinWithDivider(
-                [m['work.resolvingRevision'](), item.resolvingRevisionId, m['work.common']()],
-                ' · ',
-              )
-            : m['work.common']()
-        }
+        description={closeDescription()}
       >
-        {close => (
-          <CloseForm
-            close={close}
-            outcomes={referenceCheck ? [workStatusDone] : undefined}
-          />
-        )}
+        {close =>
+          personalDataCheck ? (
+            <ConfirmPersonalDataCheck close={close} />
+          ) : (
+            <CloseForm
+              close={close}
+              outcomes={referenceCheck ? [workStatusDone] : undefined}
+            />
+          )
+        }
       </ActionModal>
       <ActionModal
         open={dialog === mergeDialog}

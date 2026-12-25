@@ -25,9 +25,13 @@ import { RecalledQuestion } from './RecalledQuestion'
 import { Revision } from './Revision'
 import { SourceActions } from './SourceActions'
 
-type SourceItemProps = { source: WorkSourceDetails; status: WorkItem['status'] }
+type SourceItemProps = {
+  source: WorkSourceDetails
+  status: WorkItem['status']
+  detached: boolean
+}
 
-export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
+export const SourceItem: React.FC<SourceItemProps> = ({ source, status, detached }) => {
   const locked = status === workStatusMerged
   const active = isActiveWorkStatus(status)
 
@@ -61,7 +65,7 @@ export const SourceItem: React.FC<SourceItemProps> = ({ source, status }) => {
           >
             {joinWithDivider([label(source.category ?? source.type), shortId(source.id)], ' · ')}
           </ItemTitle>
-          {!source.attached && (
+          {detached && (
             <ItemActions>
               <Badge variant="secondary">{m['work.detachedSource']()}</Badge>
             </ItemActions>

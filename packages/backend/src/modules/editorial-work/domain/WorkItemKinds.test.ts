@@ -35,6 +35,9 @@ describe('work item kinds', () => {
     ['reference_check', 'done', 'in_progress', false],
     ['task', 'open', 'done', true],
     ['question_issue', 'done', 'open', true],
+    ['personal_data_check', 'open', 'done', true],
+    ['personal_data_check', 'done', 'in_progress', true],
+    ['personal_data_check', 'open', 'dismissed', false],
   ] as const)('lets %s go by hand from %s to %s: %s', (kind, from, to, allowed) => {
     expect(allowsManualTransition(kind, from, to)).toBe(allowed)
   })
@@ -45,6 +48,8 @@ describe('work item kinds', () => {
     ['reference_check', 'task', false],
     ['task', 'reference_check', false],
     ['question_issue', 'task', true],
+    ['personal_data_check', 'task', false],
+    ['task', 'personal_data_check', false],
   ] as const)('transfers sources from %s to %s: %s', (from, to, allowed) => {
     expect(allowsWorkTransfer(from, to)).toBe(allowed)
   })

@@ -43,6 +43,11 @@ Agreed by the owner on 2026-12-23:
 - Step 5.5 rewrites the whole reference set at once: `staff`, `learning` with `daily-plan`, `written-study`, `account-deletion`, and the slice of `sources` that uploads a source PDF and calls ELI. This is not approval for step 6.
 - A round completed by withdrawing a question grants its reward with the next regular answer. The quiz stays as it is.
 - A favourites session takes the most recently added favourites first in both study modes, also when the learner asks for fewer than are marked. This changes ADR-0002; the oral mode changes to match the written one.
+
+Agreed by the owner on 2026-12-25:
+
+- A submission detached from a work item stays visible on that item, marked as detached and read-only apart from redaction of its free text (ADR-0029).
+- When a deleted account leaves text it typed into submissions, one personal data check in the editorial queue lists those submissions for redaction or confirmation (ADR-0023, ADR-0029).
 - Session summaries show no earned XP, because the learner sees it right after each answer. The written mode gets none, the oral summary (`OralSessionResultCard`) loses it, and the API field goes if nothing else uses it. The animations after an answer and the mock exam result stay.
 - After step 5.5: the account deletion session case below stays unchanged until step 7; the review state schema is fixed in step 6c for both study modes together; step 6g reviews the frontend against the new backend before step 7.
 - After the full review of the skeleton (2026-12-24): step 5.6 hardens the skeleton, and step 6 (6a to 6g) follows it at once, without a further confirmation. The pull request to `dev` still waits for the owner's review.
@@ -174,6 +179,6 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 6d. `submissions`, `editorial-work`                                                     | Done    |
 | 6e. `public-profile`, `content-catalogue`                                               | Done    |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Done    |
-| 6f+. Personal data follow-up, agreed by the owner on 2026-12-25                         | Pending |
+| 6f+. Personal data follow-up, agreed by the owner on 2026-12-25                         | Done    |
 | 6g. Frontend review against the new backend                                             | Pending |
 | 7. Docker images, CI, documentation, removal of old tests and workarounds, final review | Pending |

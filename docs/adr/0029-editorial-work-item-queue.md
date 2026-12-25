@@ -4,7 +4,7 @@
 
 A WorkItem is a unit of editorial work, owned by the `editorial-work` module. Its core knows nothing about the domain: title, description, status, priority, an optional assignee, typed history events and internal notes the author of a submission never sees. Editorial work will grow well beyond learner submissions (MCP proposals, edition changes, chamber data checks, import problems, quality signals, Community proposals), so the core never needs rebuilding for a new kind of work.
 
-- **Kinds.** An extensible list of definitions in code. Each definition sets the default priority, the allowed target and source types, and what closing does. Stage 4 starts with `question_issue`, `recalled_questions`, `app_issue` and `task`, followed by `edition_review` and `reference_check` (ADR-0031). A new kind is a new definition and an allowed value in a migration; the queue, list and details stay unchanged.
+- **Kinds.** An extensible list of definitions in code. Each definition sets the default priority, the allowed target and source types, and what closing does. Stage 4 starts with `question_issue`, `recalled_questions`, `app_issue` and `task`, followed by `edition_review`, `reference_check` (ADR-0031) and `personal_data_check` (ADR-0023). A new kind is a new definition and an allowed value in a migration; the queue, list and details stay unchanged.
 - **Targets.** Any number of links of a target type and ID: a question identity, a revision, a document edition, a chamber and so on. The module that owns a target provides its read-only preview in admin.
 - **Sources.** Any number of links of a source type and ID: what caused the work. A source belongs to at most one work item.
 - **History.** Typed events: status, priority, assignment, attached or detached source, merge, note, redaction. New event types arrive like new kinds, never as free JSON.
@@ -25,6 +25,10 @@ Default priority is `low`, `normal`, `high` or `urgent` by rule: wrong answers a
 Each work item has one assignee or none, chosen among people with `work_items.handle`, with "take it" for oneself. Losing the grant keeps existing assignments but marks them for reassignment.
 
 An edition review belongs to one ELI build and targets one edition. Publishing the edition from a review completes every open review of that edition. A new build that reuses a published edition starts with a completed review. Reviews cannot be merged, dismissed, closed manually or reopened.
+
+## Personal data checks
+
+A `personal_data_check` lists the submissions of a deleted account without becoming their work item: each stays where it was, and the check shows it read-only apart from redaction. Its submission count is the number listed. It has normal priority and no targets or sources, cannot be merged, and cannot be dismissed: marking it done confirms that no personal data remains, changes no submission status and sends nothing. It can be reopened.
 
 ## Recalled questions
 

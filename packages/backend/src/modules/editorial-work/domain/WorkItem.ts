@@ -1,6 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type {
   Assessment,
@@ -32,6 +33,10 @@ export const shownSources = ({ sources, unattached }: WorkItem): ReadonlyArray<W
   ...sources,
   ...unattached,
 ]
+
+export type CheckedSource = WorkSourceRef & {
+  readonly pathId: Option.Option<QualificationPathId>
+}
 
 export type RecallPosition = {
   readonly sourceId: Uuid
