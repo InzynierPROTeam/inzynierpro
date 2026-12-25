@@ -10,5 +10,6 @@ export const useReorderOralQuestion = () => {
     mutationFn: reorderOralQuestion,
     onSuccess: (_, { params, payload }) =>
       Promise.all([invalidateQuestion(params.questionId), invalidateQuestion(payload.neighborId)]),
+    onError: (_, { params }) => invalidateQuestion(params.questionId),
   })
 }

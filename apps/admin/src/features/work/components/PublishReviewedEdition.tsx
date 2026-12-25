@@ -18,7 +18,7 @@ export const PublishReviewedEdition = () => {
 
   const publish = useMutation({
     mutationFn: () => runApi(publishReviewedEdition({ params }), apiHttpClient),
-    onSuccess: () => Promise.all([invalidateSources(), invalidateWork()]),
+    onSettled: () => Promise.all([invalidateSources(), invalidateWork()]),
   })
 
   const publishReview = () => void toast.promise(publish.mutateAsync(), sharingToast())

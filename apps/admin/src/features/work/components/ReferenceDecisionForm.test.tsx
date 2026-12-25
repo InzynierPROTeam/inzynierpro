@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
-import React, { act } from 'react'
+import { workKeys } from '@inzpro/queries/modules/work-items/keys'
+import { constVoid } from 'effect/Function'
+import React from 'react'
 import { expect, test, vi } from 'vitest'
-import { press, staffPage } from '~admin/features/content/test/RouteHarness'
+import { press, staffPage, type, userId } from '~admin/features/content/test/RouteHarness'
 import { m } from '~admin/paraglide/messages.js'
 
 import { ReferenceDecisionForm } from './ReferenceDecisionForm'
@@ -23,17 +25,30 @@ test('a whitespace-only decision explains why it cannot be saved', async () => {
     workItemsHandlePermission,
   )
 
-  const reasoning = document.querySelector('textarea')!
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
-      reasoning,
-      '   ',
-    )
-    reasoning.dispatchEvent(new Event('input', { bubbles: true }))
-  })
+  await type(document.querySelector('textarea')!, '   ')
   await press(m['work.save']())
 
   expect(document.body.textContent).toContain(m['work.referenceReasoningInvalid']())
   expect(resolve).not.toHaveBeenCalled()
   expect(close).not.toHaveBeenCalled()
+})
+
+test('a refused decision reloads the task', async () => {
+  const resolve = async () => Promise.reject(new Error('refused'))
+
+  await page.render(
+    () => (
+      <ReferenceDecisionForm
+        onResolve={resolve}
+        close={constVoid}
+      />
+    ),
+    workItemsHandlePermission,
+  )
+  page.preload(workKeys.queue(userId), null)
+
+  await type(document.querySelector('textarea')!, 'Przepis bez zmian.')
+  await press(m['work.save']())
+
+  await vi.waitFor(() => expect(page.isInvalidated(workKeys.queue(userId))).toBe(true))
 })

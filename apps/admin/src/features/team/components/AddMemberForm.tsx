@@ -46,6 +46,7 @@ export const AddMemberForm: React.FC<AddMemberFormProps> = ({ onAdded }) => {
         success: { title: m['team.added']() },
         error: (error: AddTeamMemberError) => ({
           title: Match.value(error).pipe(
+            Match.tag('AdminRoleRequired', () => m['team.adminRoleRequired']()),
             Match.tag('StaffAccountNotFound', () => m['team.accountNotFound']()),
             Match.tag('TeamMemberExists', () => m['team.memberExists']()),
             Match.orElse(() => m['team.addFailed']()),

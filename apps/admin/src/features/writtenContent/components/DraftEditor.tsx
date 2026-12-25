@@ -79,7 +79,9 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
         success: { title: m['content.saved']() },
         error: (error: SaveWrittenDraftError) => ({
           title: Match.value(error).pipe(
-            Match.tag('WrittenDraftConflict', () => m['content.conflict']()),
+            Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
+              m['content.conflict'](),
+            ),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
             Match.orElse(() => m['content.saveFailed']()),
