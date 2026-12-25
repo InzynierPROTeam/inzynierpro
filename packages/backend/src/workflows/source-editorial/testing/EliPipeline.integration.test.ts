@@ -26,6 +26,7 @@ import { Array as Arr, DateTime, Effect, Layer, Option, Schedule, Schema } from 
 import { SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { processEliBuilds, workerApplication } from '~backend/layers.js'
+import { EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
@@ -41,6 +42,8 @@ import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 import { TestBucket } from '~backend/testing/TestBucket.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+
+import * as BuildEliEditionCommand from '../application/BuildEliEditionCommand.js'
 
 const buildTimeout = { timeout: 90_000 }
 
@@ -105,8 +108,13 @@ const failingFirstUpload = Layer.effect(
   }),
 ).pipe(Layer.provide(testStorage))
 
-const pipeline = (
+const consumedBuilds = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
+  Layer.provide(Sources.eliBuild),
+)
+
+const pipelineOf = <A, E, R>(
   purpose: string,
+  builds: Layer.Layer<A, E, R>,
   {
     eli = recordedEli,
     storage = testStorage,
@@ -117,8 +125,7 @@ const pipeline = (
 ) =>
   onOwnServer(
     purpose,
-    Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
-      Layer.provide(Sources.eliBuild),
+    builds.pipe(
       Layer.provide([
         Sources.eliBaseText.pipe(
           Layer.provideMerge([
@@ -132,6 +139,9 @@ const pipeline = (
       Layer.provideMerge(jobQueueStoreLayer({ pollInterval: '50 millis' })),
     ),
   )
+
+const pipeline = (purpose: string, options?: Parameters<typeof pipelineOf>[2]) =>
+  pipelineOf(purpose, consumedBuilds, options)
 
 const manager = staffVisitor({
   role: staffRole,
@@ -357,6 +367,38 @@ integration('ELI edition pipeline', shared => {
           })
           expect(edition.pdf!.pageCount).toBe(93)
           expect((yield* Effect.promise(() => fetch(edition.pdf!.url))).ok).toBe(true)
+        }),
+      buildTimeout,
+    )
+  })
+
+  shared.layer(pipelineOf('eli_review', Sources.eliBuild))(it => {
+    it.effect(
+      'keeps no edition of a build whose review cannot be registered',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* manager
+          const buildId = yield* start(editor, { identifier: 'DU/2024/725' })
+          const failure = new InfrastructureError({ service: 'EditionReviewWork', cause: 'test' })
+
+          const failed = yield* BuildEliEditionCommand.execute(buildId).pipe(
+            Effect.provideService(
+              EditionReviewWork,
+              EditionReviewWork.of({
+                register: () => Effect.fail(failure),
+                finish: () => Effect.void,
+              }),
+            ),
+            Effect.flip,
+          )
+
+          expect(failed).toBe(failure)
+          const unreviewed = yield* readBuild(editor, buildId)
+
+          expect(unreviewed.status).toBe('queued')
+          expect(unreviewed).not.toHaveProperty('editionId')
+          expect(yield* BuildEliEditionCommand.execute(buildId)).toBe(true)
+          expect(yield* reviewsOf(editor, buildId)).toHaveLength(1)
         }),
       buildTimeout,
     )
