@@ -246,12 +246,6 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside('testing/legacy(?:/sql)?'),
-    files: pascalCase,
-    description: 'PascalCase helpers and tests of modules not rewritten yet',
-  },
-  {
-    root: 'packages/backend',
     folder: inside('testing/e2e'),
     files: /^(?:server|[A-Z][A-Za-z0-9]*)\.ts$/,
     description: 'server.ts and PascalCase E2E scripts',

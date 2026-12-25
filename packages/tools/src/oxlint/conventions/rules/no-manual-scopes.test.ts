@@ -14,10 +14,6 @@ tester.run('conventions/no-manual-scopes', noManualScopesRule, {
     { filename: command, code: 'const resource = Effect.acquireRelease(open, close)' },
     { filename: file('testing/Sessions.ts'), code: opened },
     { filename: '/repo/packages/backend/src/runtime/worker/Supervision.ts', code: opened },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Load.ts',
-      code: opened,
-    },
   ],
   invalid: [
     { filename: command, code: opened, errors: [error] },

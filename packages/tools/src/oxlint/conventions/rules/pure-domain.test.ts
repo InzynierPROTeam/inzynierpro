@@ -59,10 +59,6 @@ tester.run('conventions/pure-domain', pureDomainRule, {
       filename: file('domain/StudySession.ts'),
       code: "import type { Random } from 'effect'",
     },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/domain/PathRules.ts',
-      code: 'const now = DateTime.now',
-    },
   ],
   invalid: [
     ...impure,

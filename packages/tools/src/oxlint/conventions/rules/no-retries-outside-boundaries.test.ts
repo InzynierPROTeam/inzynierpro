@@ -14,10 +14,7 @@ tester.run('conventions/no-retries-outside-boundaries', noRetriesOutsideBoundari
     { filename: file('layers.ts'), code: retried },
     { filename: file('application/StartSessionCommand.test.ts'), code: retried },
     { filename: '/repo/packages/backend/src/runtime/email/Delivery.ts', code: retried },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Load.ts',
-      code: retried,
-    },
+
     {
       filename: command,
       code: 'const value = start.pipe(Effect.repeat({ until: Option.isSome }))',

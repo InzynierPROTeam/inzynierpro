@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 
 import { defineRule } from '@oxlint/plugins'
 
-import { backendSource, type BackendSource, legacyModuleSource } from '../../backend-source.ts'
+import { backendSource, type BackendSource } from '../../backend-source.ts'
 import {
   apiLayerRoles,
   contractFileRoles,
@@ -243,25 +243,6 @@ const expectedSharedRole = ({ path }: BackendSource) => {
     : undefined
 }
 
-const expectedLegacyRole = ({ path }: BackendSource) => {
-  const parts = path.split('/')
-  const layer = parts[2]
-
-  if (
-    /\.(test|spec)\.ts$/.test(path) ||
-    (layer !== 'application' &&
-      layer !== 'infrastructure' &&
-      layer !== 'domain' &&
-      layer !== 'http')
-  ) {
-    return undefined
-  }
-
-  const { pattern, description } = apiLayerRoles[layer]
-
-  return pattern.test(parts.at(-1) ?? '') ? undefined : `${layer}/ holds ${description}`
-}
-
 export const fileRolesRule = defineRule({
   meta: {
     type: 'problem',
@@ -275,15 +256,13 @@ export const fileRolesRule = defineRule({
   },
   create(context) {
     const backend = backendSource(context.filename)
-    const legacy = legacyModuleSource(context.filename)
     const shared = backend?.unit.kind === 'area' ? expectedSharedRole(backend) : undefined
 
-    if (backend !== undefined && legacy === undefined && shared === undefined) {
+    if (backend !== undefined && shared === undefined) {
       return {}
     }
 
-    const backendExpected = legacy === undefined ? shared : expectedLegacyRole(legacy)
-    const expected = backend === undefined ? expectedRole(context.filename) : backendExpected
+    const expected = backend === undefined ? expectedRole(context.filename) : shared
 
     const collision = collisionFor(context.filename)
 

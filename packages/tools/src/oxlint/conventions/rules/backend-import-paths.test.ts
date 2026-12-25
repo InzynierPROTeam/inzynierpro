@@ -1,10 +1,8 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { backendImportPathsRule } from './backend-import-paths.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const source = '/repo/packages/backend/src'
 const filename = `${source}/modules/gamification/application/AwardCommand.ts`
@@ -28,10 +26,6 @@ tester.run('conventions/backend-import-paths', backendImportPathsRule, {
     {
       filename: `${source}/runtime/http/Boundary.ts`,
       code: from('~backend/database/Transaction.js'),
-    },
-    {
-      filename: `${source}/modules/${legacy}/application/a.command.ts`,
-      code: from('../../identity/public.js'),
     },
   ],
   invalid: [

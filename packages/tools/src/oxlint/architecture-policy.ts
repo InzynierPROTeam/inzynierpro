@@ -31,7 +31,7 @@ export const packageDependencies = {
 } as const
 
 export const testDependencies = {
-  backend: ['auth-client', 'tools'],
+  backend: ['auth-client'],
 } as const
 
 const clientDependencies = [
@@ -57,8 +57,6 @@ export const applicationDependencies = {
   mobile: [...clientDependencies, 'mobile-ui'],
 } as const
 
-export const apiModuleDependencies: Record<string, ReadonlyArray<string>> = {}
-
 export const universalPackages = [
   'utils',
   'config',
@@ -74,8 +72,6 @@ export const testFilePattern = '\\.(test|spec)\\.[cm]?[jt]sx?$'
 export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
 export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
-
-export const legacyModules: Array<string> = []
 
 const studyModuleDependencies = [
   'identity',
@@ -141,10 +137,6 @@ export const workflowDependencies = {
     'editorial-work',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
-
-export type TemporaryPublicPort = { readonly port: string; readonly reason: string }
-
-export const temporaryPublicPorts: ReadonlyArray<TemporaryPublicPort> = []
 
 export type CrossOwnerRead = {
   readonly reader: string

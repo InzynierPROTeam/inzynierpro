@@ -12,10 +12,7 @@ tester.run('conventions/no-promises-in-core', noPromisesInCoreRule, {
     { filename: file('infrastructure/HttpContentClient.ts'), code: asyncArrow },
     { filename: file('application/StartSessionCommand.test.ts'), code: asyncArrow },
     { filename: '/repo/packages/backend/src/runtime/email/Delivery.ts', code: asyncArrow },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Load.ts',
-      code: asyncArrow,
-    },
+
     {
       filename: file('application/StartSessionCommand.ts'),
       code: 'const execute = Effect.gen(function* () { return yield* load })',

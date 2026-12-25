@@ -3,11 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { defineRule, type ESTree, type Fixer } from '@oxlint/plugins'
 import { parseSync } from 'oxc-parser'
 
-import {
-  importedBackendPath,
-  rewrittenBackendSource,
-  classifyBackendPath,
-} from '../../backend-source.ts'
+import { importedBackendPath, backendSource, classifyBackendPath } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
 import { importedFile } from './imported-file.ts'
 
@@ -64,7 +60,7 @@ export const namespaceImportsRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined) {
       return {}
@@ -152,11 +148,7 @@ export const namespaceImportsRule = defineRule({
           return
         }
 
-        const { name: file, layer, legacy } = classifyBackendPath(path)
-
-        if (legacy) {
-          return
-        }
+        const { name: file, layer } = classifyBackendPath(path)
 
         const namespace = node.specifiers.find(
           specifier => specifier.type === 'ImportNamespaceSpecifier',

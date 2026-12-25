@@ -172,7 +172,7 @@ const isMisnamedDouble = (path: string) => {
 }
 
 const fileProblems = (sources: Sources, path: string) => {
-  if (testFile.test(path) || backendSource(`/${path}`)?.legacy !== false) {
+  if (testFile.test(path) || backendSource(`/${path}`) === undefined) {
     return []
   }
 

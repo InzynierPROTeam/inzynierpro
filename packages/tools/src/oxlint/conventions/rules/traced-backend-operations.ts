@@ -1,17 +1,7 @@
 import { defineRule } from '@oxlint/plugins'
 
-import { legacyModuleSource, productionBackendSource } from '../../backend-source.ts'
-import { apiFileRole } from '../../source-role-policy.ts'
-import { normalizedPath } from './path.ts'
-import { serviceTraces } from './service-traces.ts'
-import { traceCheck } from './trace-check.ts'
+import { productionBackendSource } from '../../backend-source.ts'
 import { unitTraces } from './unit-traces.ts'
-
-const pascalCase = (kebab: string) =>
-  kebab
-    .split('-')
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
 
 export const tracedBackendOperationsRule = defineRule({
   meta: {
@@ -31,56 +21,8 @@ export const tracedBackendOperationsRule = defineRule({
     },
   },
   create(context) {
-    const filename = normalizedPath(context.filename)
+    const source = productionBackendSource(context.filename)
 
-    const module = legacyModuleSource(filename)?.unit.name
-
-    if (!module) {
-      const source = productionBackendSource(filename)
-
-      return source === undefined ? {} : unitTraces(context, source)
-    }
-
-    const { role, adapter } = apiFileRole(filename)
-    const service = !adapter && role === 'service'
-    const operation = role === 'command' || role === 'query'
-
-    const check = traceCheck(context, operation || service, service)
-
-    if (operation || role === 'job' || role === 'event-handler') {
-      const prefix = pascalCase(module)
-
-      return {
-        ExportNamedDeclaration(node) {
-          if (operation && node.declaration?.type === 'FunctionDeclaration') {
-            const name = node.declaration.id?.name ?? ''
-
-            context.report({
-              node,
-              messageId: 'untraced',
-              data: { name, span: prefix + '.' + name },
-            })
-          }
-
-          if (node.declaration?.type !== 'VariableDeclaration') {
-            return
-          }
-
-          for (const declarator of node.declaration.declarations) {
-            if (declarator.id.type === 'Identifier') {
-              const { name } = declarator.id
-
-              check(declarator, name, declarator.init, `${prefix}.${name}`)
-            }
-          }
-        },
-      }
-    }
-
-    if (!adapter && !service) {
-      return {}
-    }
-
-    return serviceTraces(context, service)
+    return source === undefined ? {} : unitTraces(context, source)
   },
 })

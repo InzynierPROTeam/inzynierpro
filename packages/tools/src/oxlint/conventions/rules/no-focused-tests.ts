@@ -1,6 +1,6 @@
 import { defineRule } from '@oxlint/plugins'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { completeTestCall, enabledOptions } from '../../test-calls.ts'
 
 export const noFocusedTestsRule = defineRule({
@@ -11,7 +11,7 @@ export const noFocusedTestsRule = defineRule({
     messages: { focused: 'Remove `only`: it silently skips every other test of the file.' },
   },
   create(context) {
-    if (rewrittenBackendSource(context.filename)?.test === undefined) {
+    if (backendSource(context.filename)?.test === undefined) {
       return {}
     }
 

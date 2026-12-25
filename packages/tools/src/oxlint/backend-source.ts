@@ -4,7 +4,7 @@ import type { ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 import type { Expression as OxcNode } from 'oxc-parser'
 
-import { backendRoots, legacyModules, sharedResponseMapperPattern } from './architecture-policy.ts'
+import { backendRoots, sharedResponseMapperPattern } from './architecture-policy.ts'
 
 export type BackendUnit = {
   readonly kind: 'module' | 'workflow' | 'area' | 'entry'
@@ -32,7 +32,6 @@ const layerFolders: ReadonlyArray<BackendLayer> = [
 ]
 
 const unitFileDepth = 3
-const legacyTestFolder = 'testing/legacy/'
 const testName = /(\.integration)?\.(?:test|spec)\.[cm]?[jt]sx?$/
 
 export const classifyBackendPath = (path: string) => {
@@ -69,9 +68,6 @@ export const classifyBackendPath = (path: string) => {
     name: (parts.at(-1) ?? '').replace(/\..*$/, ''),
     test: test === null ? undefined : testKind,
     testing: inUnit ? layer === 'testing' : top === 'testing',
-    legacy:
-      (unit.kind === 'module' && legacyModules.includes(unit.name)) ||
-      path.startsWith(legacyTestFolder),
   } as const
 }
 
@@ -92,14 +88,8 @@ export const backendSource = (filename: string): BackendSource | undefined => {
   return undefined
 }
 
-export const rewrittenBackendSource = (filename: string) => {
-  const source = backendSource(filename)
-
-  return source?.legacy === false ? source : undefined
-}
-
 export const productionBackendSource = (filename: string) => {
-  const source = rewrittenBackendSource(filename)
+  const source = backendSource(filename)
 
   return source?.test === undefined && source?.testing === false ? source : undefined
 }
@@ -125,18 +115,6 @@ export const backendUnitSource = (filename: string) => {
   const source = backendSource(filename)
 
   return source !== undefined && isUnit(source) ? source : undefined
-}
-
-export const legacyModuleSource = (filename: string) => {
-  const source = backendUnitSource(filename)
-
-  return source?.legacy === true ? source : undefined
-}
-
-export const sharedOrLegacySource = (filename: string) => {
-  const source = backendSource(filename)
-
-  return source === undefined || (isUnit(source) && !source.legacy) ? undefined : source
 }
 
 export const backendAlias = '~backend/'

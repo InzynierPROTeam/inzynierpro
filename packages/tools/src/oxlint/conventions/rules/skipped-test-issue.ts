@@ -1,7 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { completeTestCall, enabledOptions } from '../../test-calls.ts'
 
 const skipping = ['skip', 'todo']
@@ -47,7 +47,7 @@ export const skippedTestIssueRule = defineRule({
     },
   },
   create(context) {
-    if (rewrittenBackendSource(context.filename)?.test === undefined) {
+    if (backendSource(context.filename)?.test === undefined) {
       return {}
     }
 

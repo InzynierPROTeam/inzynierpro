@@ -13,10 +13,7 @@ tester.run('conventions/no-unchecked-values', noUncheckedValuesRule, {
     { filename: command, code: 'const value = Option.getOrElse(session, () => empty)' },
     { filename: command, code: 'const value = !session' },
     { filename: command, code: 'if (session !== undefined) { use(session) }' },
-    {
-      filename: file('modules/scratch-updates/application/Load.ts'),
-      code: 'const value = session!',
-    },
+
     {
       filename: file('modules/study/application/StartSessionCommand.test.ts'),
       code: 'const value = Option.getOrThrow(session)',

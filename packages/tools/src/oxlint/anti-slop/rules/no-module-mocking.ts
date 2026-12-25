@@ -2,7 +2,7 @@ import { defineRule } from '@oxlint/plugins'
 import type { ESTree, SourceCode } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { resolveVariable } from '../shared/scope.ts'
 
 const moduleMockMethods = new Set(['doMock', 'mock', 'unstable_mockModule'])
@@ -101,7 +101,7 @@ export const noModuleMockingRule = defineRule({
           context.report({ node, messageId: 'moduleMock' })
         } else if (
           globalDoubleMethods.has(method) &&
-          rewrittenBackendSource(context.filename) !== undefined
+          backendSource(context.filename) !== undefined
         ) {
           context.report({ node, messageId: 'globalDouble' })
         }

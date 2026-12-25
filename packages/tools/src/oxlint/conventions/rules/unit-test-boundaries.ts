@@ -7,7 +7,7 @@ import {
   classifyBackendPath,
   importedBackendPath,
   importVisitor,
-  rewrittenBackendSource,
+  backendSource,
   staticSpecifier,
 } from '../../backend-source.ts'
 
@@ -84,7 +84,7 @@ const needsInfrastructure = (
     return true
   }
 
-  const source = rewrittenBackendSource(filename)
+  const source = backendSource(filename)
 
   if (!target.testing || source === undefined || seen.has(path)) {
     return false
@@ -115,7 +115,7 @@ export const unitTestBoundariesRule = defineRule({
     },
   },
   create(context) {
-    if (rewrittenBackendSource(context.filename)?.test !== 'unit') {
+    if (backendSource(context.filename)?.test !== 'unit') {
       return {}
     }
 

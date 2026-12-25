@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 
 import { defineRule } from '@oxlint/plugins'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 
 const testSuffix = /(?:\.integration)?\.test(?=\.ts$)/
 
@@ -17,7 +17,7 @@ export const testPlacementRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined || source.test === undefined || source.testing) {
       return {}

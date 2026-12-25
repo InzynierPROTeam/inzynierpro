@@ -145,10 +145,9 @@ export const backendImportsRule = defineRule({
       return {}
     }
 
-    const { unit, layer, legacy, test, testing } = source
+    const { unit, layer, test, testing } = source
     const inUnit = unit.kind === 'module' || unit.kind === 'workflow'
     const testCode = test !== undefined || testing
-    const exempt = legacy && layer !== 'shared-mapper'
     const script = unit.kind === 'area' && unit.name === 'seed'
     const graph = unit.kind === 'workflow' ? workflowGraph : moduleGraph
     const dependencies = inUnit ? graph[unit.name] : undefined
@@ -159,14 +158,6 @@ export const backendImportsRule = defineRule({
 
     const crossUnit = (node: ESTree.Node, target: BackendSource) => {
       const name = target.unit.name
-
-      if (legacy) {
-        if (test === undefined && !target.legacy && !isReachable(layer, target)) {
-          report(node, 'private', { target: name })
-        }
-
-        return
-      }
 
       if (target.unit.kind === 'workflow') {
         report(node, 'workflow')
@@ -186,15 +177,13 @@ export const backendImportsRule = defineRule({
     }
 
     const outsideUnits = (node: ESTree.Node, target: BackendSource) => {
-      const rootLayers = unit.kind === 'entry' && source.name === 'layers'
-
-      if (testCode || (target.legacy && (rootLayers || script))) {
+      if (testCode) {
         return
       }
 
       const tables = unit.name === 'database' && source.path.startsWith('database/tables/')
       const domain = tables && target.layer === 'domain'
-      const readableDomain = domain && (target.legacy || target.unit.name === source.name)
+      const readableDomain = domain && target.unit.name === source.name
 
       if (unit.name === 'database' || unit.name === 'runtime') {
         if (!readableDomain) {
@@ -212,7 +201,7 @@ export const backendImportsRule = defineRule({
     }
 
     const sameUnit = (node: ESTree.Node, target: BackendSource) => {
-      if (exempt || test !== undefined || layer === undefined || target.layer === undefined) {
+      if (test !== undefined || layer === undefined || target.layer === undefined) {
         return
       }
 
@@ -240,7 +229,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!exempt && !testCode && !script && (target.testing || target.test || targetScript)) {
+      if (!testCode && !script && (target.testing || target.test || targetScript)) {
         report(node, 'testOnly')
 
         return
@@ -258,7 +247,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!inUnit || exempt || testCode || layer === undefined) {
+      if (!inUnit || testCode || layer === undefined) {
         return
       }
 
@@ -290,7 +279,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      if (!inUnit || exempt || testCode || layer === undefined) {
+      if (!inUnit || testCode || layer === undefined) {
         return
       }
 
@@ -304,7 +293,7 @@ export const backendImportsRule = defineRule({
       ImportDeclaration(node) {
         const path = importedBackendPath(context.filename, node.source.value)
 
-        if (path !== undefined && !legacy && inUnit && !testCode) {
+        if (path !== undefined && inUnit && !testCode) {
           const target = { root: source.root, ...classifyBackendPath(path) }
 
           if (isPublic(target) && target.unit.name !== unit.name) {
@@ -325,14 +314,14 @@ export const backendImportsRule = defineRule({
         imports.ImportDeclaration(node)
       },
       ImportExpression(node) {
-        if (!legacy && staticSpecifier(node.source) === undefined) {
+        if (staticSpecifier(node.source) === undefined) {
           report(node, 'computed')
         }
 
         imports.ImportExpression(node)
       },
       Program(node) {
-        if (inUnit && !legacy && dependencies === undefined) {
+        if (inUnit && dependencies === undefined) {
           report(node, 'undeclared', { name: unit.name })
         }
       },

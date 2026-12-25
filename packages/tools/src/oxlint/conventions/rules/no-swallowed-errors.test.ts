@@ -77,10 +77,7 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
       filename: command,
       code: "import { map } from 'effect/Effect'; const value = load.pipe(map(() => 0))",
     },
-    {
-      filename: file('modules/scratch-updates/application/Load.ts'),
-      code: 'const value = load.pipe(Effect.ignore)',
-    },
+
     {
       filename: file('modules/study/application/StartSessionCommand.test.ts'),
       code: 'const value = load.pipe(Effect.ignore)',

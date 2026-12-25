@@ -1,11 +1,9 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { backendFileRolesRule } from './backend-file-roles.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const code = 'export const value = 1'
-const [legacy = ''] = legacyModules
 
 const accepted = [
   'packages/backend/src/http.ts',
@@ -46,8 +44,7 @@ const accepted = [
   'apps/worker/src/main.ts',
   'apps/worker/src/status.ts',
   'apps/worker/src/main.test.ts',
-  `packages/backend/src/modules/${legacy}/application/old-name.command.ts`,
-  'apps/api/src/modules/scratch-updates/application/archive-path.command.ts',
+
   'apps/platform/src/features/study/utils.ts',
   'packages/utils/src/date.ts',
 ]

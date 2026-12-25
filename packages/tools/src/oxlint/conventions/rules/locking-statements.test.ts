@@ -23,11 +23,6 @@ tester.run('conventions/locking-statements', lockingStatementsRule, {
       filename: file('SqlSessionReader.ts'),
       code: 'const run = statements.findSession(id)',
     },
-    {
-      filename:
-        '/repo/packages/backend/src/modules/scratch-updates/infrastructure/PathStatements.ts',
-      code: statement('findPath', 'FOR UPDATE'),
-    },
   ],
   invalid: [
     {

@@ -13,10 +13,7 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
     { filename: file('domain/StudyErrors.test.ts'), code: 'class Boom extends Error {}' },
     { filename: file('testing/StudyFixtures.ts'), code: "const failure = new Error('refused')" },
     { filename: file('domain/StudyErrors.ts'), code: 'const failure = new StudyError()' },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/domain/Errors.ts',
-      code: "class Missing extends Data.TaggedError('Missing') {}",
-    },
+
     {
       filename: contract,
       code: "class Ended extends Schema.TaggedError<Ended>()('Ended', { reason: Schema.String }) {}",

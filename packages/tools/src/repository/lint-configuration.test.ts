@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 
-import { legacyModules } from '../oxlint/architecture-policy.ts'
 import { gitFiles } from './git-files.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -185,11 +184,5 @@ describe('lint configuration', () => {
         rules: { 'unicorn/filename-case': 'off' },
       },
     ])
-  })
-})
-
-describe('modules the backend rules skip', () => {
-  it('are only the listed ones', () => {
-    expect(legacyModules).toEqual([])
   })
 })

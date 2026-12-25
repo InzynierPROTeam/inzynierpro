@@ -61,7 +61,6 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     },
     { filename, code: transaction },
     { filename: '/repo/packages/backend/src/seed/accounts.ts', code: transaction },
-    { filename: file('Job'), code: imported },
     { filename, code: command + '; export const edit = (save) => save()' },
   ],
   invalid: [

@@ -1,10 +1,8 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { operationNamesRule } from './operation-names.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const module = '/repo/packages/backend/src/modules/gamification'
 const command = `${module}/application/AwardAnswerCommand.ts`
@@ -41,10 +39,6 @@ tester.run('conventions/operation-names', operationNamesRule, {
       code: 'export const value = 1',
     },
     { filename: `${module}/testing/SqlStreakReader.ts`, code: 'export const value = 1' },
-    {
-      filename: `/repo/packages/backend/src/modules/${legacy}/application/AwardCommand.ts`,
-      code: 'export const award = 1',
-    },
   ],
   invalid: [
     {

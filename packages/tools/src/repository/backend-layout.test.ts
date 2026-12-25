@@ -8,10 +8,8 @@ import {
   backendRoots,
   crossOwnerReads,
   crossOwnerWrites,
-  legacyModules,
   workflowDependencies,
 } from '../oxlint/architecture-policy.ts'
-import { classifyBackendPath } from '../oxlint/backend-source.ts'
 import { backendFileRole } from '../oxlint/source-role-policy.ts'
 
 const root = new URL('../../../../', import.meta.url)
@@ -40,7 +38,7 @@ const withoutRole = (backendRoot: string, paths: ReadonlyArray<string>) =>
   paths.filter(path => {
     const source = path.slice(`${backendRoot}/src/`.length)
 
-    return !classifyBackendPath(source).legacy && !backendFileRole(backendRoot, source).accepted
+    return !backendFileRole(backendRoot, source).accepted
   })
 
 const applicationRole =
@@ -54,8 +52,7 @@ const unsuffixedApplicationFiles = (paths: ReadonlyArray<string>) =>
       applicationFile.test(path) &&
       !path.includes('/application/ports/') &&
       !path.endsWith('.test.ts') &&
-      !applicationRole.test(path) &&
-      !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy,
+      !applicationRole.test(path),
   )
 
 const accountDataContribution = /\breadonly (?:forgetAccount|resetPath):/
@@ -66,7 +63,6 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
       applicationFile.test(path) &&
       !path.includes('/application/ports/') &&
       !path.endsWith('AccountData.ts') &&
-      !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
       accountDataContribution.test(readFileSync(new URL(path, root), 'utf8')),
   )
 
@@ -209,26 +205,18 @@ describe('backend layout', () => {
     expect(withoutRole(backendRoot, files)).toEqual([])
   })
 
-  it('identifies everything outside legacy modules as part of the backend', () => {
+  it('gives no service an identifier of the former API layout', () => {
     expect(
       sourceFiles('packages/backend').filter(
-        path =>
-          path.endsWith('.ts') &&
-          !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
-          readFileSync(new URL(path, root), 'utf8').includes("'api/"),
+        path => path.endsWith('.ts') && readFileSync(new URL(path, root), 'utf8').includes("'api/"),
       ),
     ).toEqual([])
-  })
-
-  it('lists only legacy modules that still exist', () => {
-    expect(legacyModules.filter(name => !exists(`${moduleFolder}/${name}`))).toEqual([])
   })
 
   it('names every table file after its owner', () => {
     const owners = [
       ...Object.keys(backendModuleDependencies),
       ...Object.keys(workflowDependencies),
-      ...legacyModules,
       'storage',
     ]
 
