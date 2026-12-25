@@ -61,6 +61,20 @@ integration('SqlQuestionRevisionReader', shared => {
           expect(yield* questionRevisionReader.isPublishedOnPath(pathId, draft)).toBe(false)
         }
 
+        yield* client.KnowledgeCheckDrafts.PublishKnowledgeCheckDraft({
+          params: {
+            questionId: oral.questionId,
+            checkId: checkDraft.checkId,
+            revisionId: checkDraft.revisionId,
+          },
+          payload: { version: checkDraft.version, oralRevisionId: oral.revisionId },
+        })
+
+        const check = { kind: knowledgeCheckRevision, revisionId: checkDraft.revisionId }
+
+        expect(yield* questionRevisionReader.isPublishedOnPath(pathId, check)).toBe(true)
+        expect(yield* questionRevisionReader.isPublishedOnPath(otherPathId, check)).toBe(false)
+
         const texts = yield* questionRevisionReader.texts(revisions)
 
         expect(texts).toHaveLength(2)
