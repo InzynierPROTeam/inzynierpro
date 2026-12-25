@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
+import { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
 import {
   type OralSelfAssessment,
   pathOralQuestionScope,
@@ -13,14 +14,17 @@ import {
 import { Effect, Option } from 'effect'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import { addOralExamCheck } from '~backend/testing/OralExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import * as AnswerQuizCheckCommand from '../application/AnswerQuizCheckCommand.js'
 import * as ChangeDailyPlanSettingsCommand from '../application/ChangeDailyPlanSettingsCommand.js'
 import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
 import * as OpenDailyPlanCommand from '../application/OpenDailyPlanCommand.js'
 import * as StartFavoritesSessionCommand from '../application/StartFavoritesSessionCommand.js'
 import * as StartReviewSessionCommand from '../application/StartReviewSessionCommand.js'
+import * as StartSessionQuizCommand from '../application/StartSessionQuizCommand.js'
 import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
 import * as SubmitSelfAssessmentCommand from '../application/SubmitSelfAssessmentCommand.js'
 import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
@@ -160,6 +164,48 @@ integration('the locks of oral study', shared => {
         const [, plan] = yield* holdingAccount(owner.userId, OpenDailyPlanCommand.execute(owner))
 
         expect(plan).toMatchObject({ completedQuestionCount: 0 })
+      }),
+    )
+
+    const finished = Effect.gen(function* () {
+      const { learner, categoryId, pathId, questions } = yield* studyLearner(1)
+      const check = yield* addOralExamCheck(questions[0]!)
+      const { id } = yield* learner.start(categoryId)
+
+      yield* learner.assess(id, 1)
+      yield* learner.end(id)
+
+      return { learner, check, key: { userId: learner.userId, pathId, sessionId: id } }
+    })
+
+    it.effect('draws one quiz for two starts made at once', () =>
+      Effect.gen(function* () {
+        const { key } = yield* finished
+        const start = StartSessionQuizCommand.execute({ ...key, formats: ['single_choice'] })
+
+        const [first, second] = yield* overlap(start, start)
+
+        expect(second.id).toBe(first.id)
+      }),
+    )
+
+    it.effect('rewards a quiz answer sent twice at once one time', () =>
+      Effect.gen(function* () {
+        const { learner, check, key } = yield* finished
+
+        yield* learner.startQuiz(key.sessionId)
+
+        const answer = AnswerQuizCheckCommand.execute({
+          ...key,
+          position: OralQuizCheckPosition.make(1),
+          optionIds: [check.rightOptionId],
+        })
+
+        const [first, second] = yield* overlap(answer, answer)
+
+        expect(first.awardedXp).toBeGreaterThan(0)
+        expect(second.awardedXp).toBe(0)
+        expect(second.check).toEqual(first.check)
       }),
     )
 
