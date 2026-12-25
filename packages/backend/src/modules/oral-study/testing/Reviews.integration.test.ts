@@ -1,7 +1,12 @@
 import { expect } from '@effect/vitest'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect, Option } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
-import { addOralExamCheck, publishOralExamRevision } from '~backend/testing/OralExamContent.js'
+import {
+  addOralExamCheck,
+  publishOralExamRevision,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
 import { checkStatisticsOf, reviewStateOf } from '~backend/testing/OralStudyStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -43,6 +48,63 @@ integration('oral reviews and session quizzes', shared => {
         yield* publishOralExamRevision(questions[0]!.id)
 
         expect(yield* learner.reviewPreview()).toMatchObject({ dueQuestionCount: 0 })
+      }),
+    )
+
+    it.effect('does not postpone new content for an answer to its replaced wording', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(1)
+        const pinned = yield* learner.start(categoryId)
+
+        yield* learner.mark(questions[0]!.id)
+        yield* publishOralExamRevision(questions[0]!.id)
+
+        const current = yield* learner.startFavorites()
+
+        yield* learner.assess(current.id, 1, 'hard')
+        yield* atDay(60)
+        yield* learner.assess(pinned.id, 1)
+
+        expect(yield* learner.reviewPreview()).toMatchObject({ dueQuestionCount: 1 })
+      }),
+    )
+
+    it.effect('offers a check only for the wording it was approved for', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(1)
+        const question = questions[0]!
+
+        yield* addOralExamCheck(question)
+
+        const studied = Effect.gen(function* () {
+          const { id } = yield* learner.start(categoryId)
+
+          yield* learner.assess(id, 1)
+          yield* learner.end(id)
+
+          return id
+        })
+
+        const offered = (sessionId: Parameters<typeof learner.quiz>[0]) =>
+          Effect.map(learner.quiz(sessionId), state => state!.availableFormats)
+
+        const original = yield* studied
+
+        yield* publishOralExamRevision(question.id, cosmeticChange)
+
+        expect(yield* offered(original)).toEqual(['single_choice'])
+
+        const cosmetic = yield* studied
+
+        yield* withdrawOralExamQuestion(question.revisionId)
+
+        expect(yield* offered(original)).toEqual([])
+        expect(yield* offered(cosmetic)).toEqual(['single_choice'])
+
+        yield* publishOralExamRevision(question.id)
+
+        expect(yield* offered(cosmetic)).toEqual([])
+        expect(yield* offered(yield* studied)).toEqual([])
       }),
     )
 

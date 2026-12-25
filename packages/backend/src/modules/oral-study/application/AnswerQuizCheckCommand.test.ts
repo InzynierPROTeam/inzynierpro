@@ -157,6 +157,23 @@ describe('AnswerQuizCheckCommand', () => {
       changes: { found: Option.some(stored), selected: [optionIdOf(2)] },
     },
     {
+      name: 'a part of the stored selection',
+      tag: 'QuizCheckAlreadyAnswered',
+      changes: {
+        found: Option.some(
+          quizCheck({
+            format: 'multiple_choice',
+            answer: Option.some({
+              selectedOptionIds: [optionIdOf(1), optionIdOf(2)],
+              isCorrect: false,
+              answeredAt: StudyFixtures.openedAt,
+            }),
+          }),
+        ),
+        selected: [optionIdOf(1)],
+      },
+    },
+    {
       name: 'a withdrawn check',
       tag: 'QuizCheckWithdrawn',
       changes: { found: Option.some(quizCheck({ isWithdrawn: true })) },

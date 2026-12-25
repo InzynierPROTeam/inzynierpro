@@ -1,7 +1,11 @@
 import { expect } from '@effect/vitest'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
-import { withdrawOralExamQuestion } from '~backend/testing/OralExamContent.js'
+import {
+  publishOralExamRevision,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { StudyMaterialReader } from '../application/ports/StudyMaterialReader.js'
@@ -33,6 +37,32 @@ integration('oral study progress', shared => {
         expect(yield* learner.categories()).toContainEqual(
           expect.objectContaining({ id: categoryId, completedQuestionCount: 1 }),
         )
+      }),
+    )
+
+    it.effect('uncovers a substantively revised question and drops a withdrawn one', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(2)
+        const [studied, unstudied] = questions
+        const { id } = yield* learner.start(categoryId)
+
+        const counts = Effect.map(learner.preview({ categoryId }), preview => [
+          preview!.category.completedQuestionCount,
+          preview!.category.availableQuestionCount,
+        ])
+
+        yield* learner.assess(id, 1)
+        yield* publishOralExamRevision(studied!.id, cosmeticChange)
+
+        expect(yield* counts).toEqual([1, 2])
+
+        yield* publishOralExamRevision(studied!.id)
+
+        expect(yield* counts).toEqual([0, 2])
+
+        yield* withdrawOralExamQuestion(unstudied!.revisionId)
+
+        expect(yield* counts).toEqual([0, 1])
       }),
     )
 

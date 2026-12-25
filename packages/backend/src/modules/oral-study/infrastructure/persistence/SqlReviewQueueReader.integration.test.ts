@@ -25,7 +25,8 @@ integration('SqlReviewQueueReader', shared => {
         const inCategory = Option.some(categoryId)
         const { id } = yield* learner.start(categoryId)
 
-        yield* learner.assess(id, 1, 'hard')
+        yield* learner.assess(id, 1, 'easy')
+        yield* learner.assess(id, 2, 'hard')
 
         const queue = (days: number) =>
           reviewQueueReader.queue(
@@ -38,17 +39,25 @@ integration('SqlReviewQueueReader', shared => {
 
         expect((yield* queue(0)).dueCount).toBe(0)
         expect((yield* queue(0)).nextDueAt).not.toEqual(Option.none())
-        expect((yield* queue(60)).dueCount).toBe(1)
-        expect(
-          yield* reviewQueueReader.candidates(
+        expect((yield* queue(60)).dueCount).toBe(2)
+
+        const candidates = (days: number) =>
+          reviewQueueReader.candidates(
             userId,
             pathId,
             inCategory,
-            studyMomentAt(daysIn(60)),
+            studyMomentAt(daysIn(days)),
             QuestionCount.make(5),
             Option.none(),
-          ),
-        ).toEqual([{ questionId: questions[0]!.id, oralRevisionId: questions[0]!.revisionId }])
+          )
+
+        expect(yield* candidates(0)).toEqual([])
+        expect(yield* candidates(60)).toEqual(
+          [questions[1]!, questions[0]!].map(question => ({
+            questionId: question.id,
+            oralRevisionId: question.revisionId,
+          })),
+        )
       }),
     )
 
@@ -84,6 +93,15 @@ integration('SqlReviewQueueReader', shared => {
           nextDueAt: Option.some(studyDayOf(daysIn(0)).end),
         })
         expect((yield* queue(Option.none(), later)).dueCount).toBe(3)
+        expect(
+          (yield* reviewQueueReader.queue(
+            userId,
+            elsewhere.pathId,
+            Option.none(),
+            later,
+            Option.none(),
+          )).dueCount,
+        ).toBe(0)
         expect((yield* queue(Option.some(otherCategoryId), later)).dueCount).toBe(1)
         expect(
           (yield* reviewQueueReader.candidates(
