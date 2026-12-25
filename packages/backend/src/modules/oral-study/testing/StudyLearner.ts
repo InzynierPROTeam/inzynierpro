@@ -24,6 +24,8 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as AnswerQuizCheckCommand from '../application/AnswerQuizCheckCommand.js'
 import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
+import * as GetCategoriesQuery from '../application/GetCategoriesQuery.js'
+import * as GetSessionPreviewQuery from '../application/GetSessionPreviewQuery.js'
 import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
 import { SessionQuizReader } from '../application/ports/SessionQuizReader.js'
 import * as StartSessionQuizCommand from '../application/StartSessionQuizCommand.js'
@@ -165,12 +167,33 @@ export const learnerOn = Effect.fnUntraced(function* (
     return found
   })
 
+  const categoriesBeyondRateLimit = Effect.fnUntraced(function* () {
+    const input = { userId: visitor.userId, pathId }
+    let page = yield* GetCategoriesQuery.execute({ ...input, page: {} })
+    const found = [...page.data]
+
+    while (page.meta.hasMore) {
+      page = yield* GetCategoriesQuery.execute({ ...input, page: { cursor: page.meta.nextCursor } })
+      found.push(...page.data)
+    }
+
+    return found
+  })
+
   const coverOthers = Effect.fnUntraced(function* (categoryId: OralQuestionCategoryId) {
-    for (const category of yield* categories()) {
+    for (const category of yield* categoriesBeyondRateLimit()) {
       const uncovered = category.availableQuestionCount - category.completedQuestionCount
 
       if (category.id !== categoryId && uncovered > 0) {
-        const offered = (yield* preview({ categoryId: category.id }))!
+        const offered = Option.getOrThrow(
+          yield* GetSessionPreviewQuery.execute({
+            userId: visitor.userId,
+            pathId,
+            categoryId: Option.some(category.id),
+            fromCategoryId: Option.none(),
+            questionScope: pathOralQuestionScope,
+          }),
+        )
 
         const session = yield* StartStudySessionCommand.execute({
           userId: visitor.userId,
