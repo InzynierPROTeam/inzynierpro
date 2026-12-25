@@ -28,6 +28,8 @@ const address = DocumentSectionAddress.make('art:1')
 
 export const uncheckedAddress = DocumentSectionAddress.make('art:2')
 
+const topicAddress = DocumentSectionAddress.make('art:3')
+
 export const checkedQuestion = Effect.gen(function* () {
   const pathId = yield* pathOf(examConfiguration)
   const documentId = yield* addExamDocument(pathId)
@@ -67,6 +69,7 @@ export const checkedQuestion = Effect.gen(function* () {
     references: [
       { documentId, address, page: null, kind: 'direct_basis', isCritical: true },
       { documentId, address: uncheckedAddress, page: null, kind: 'aid', isCritical: false },
+      { documentId, address: topicAddress, page: null, kind: 'topic', isCritical: true },
     ],
   })
 
