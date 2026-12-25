@@ -2,7 +2,7 @@
 
 ### Code conventions
 
-Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, backend responsibilities, collection contracts, dates and public onboarding; pass those standards to implementers.
+Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, the backend section, collection contracts, dates and public onboarding; pass those standards to implementers.
 
 Before changing backend code (`apps/api`, `apps/worker`, `packages/backend`), read [docs/backend.md](docs/backend.md). New code copies its [reference implementations](docs/backend.md#reference-implementations).
 
