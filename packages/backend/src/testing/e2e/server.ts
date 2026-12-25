@@ -22,15 +22,14 @@ import { Supervision } from '~backend/runtime/worker/Supervision.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
 import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
-import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
+import { recordedEli } from '~backend/testing/RecordedEli.js'
 
 import { catalogueTestTime, fixedWallClockLayer } from '../Clock.js'
-import { technicalPathA } from '../legacy/Preparation.js'
 
 const materialUpdateEmailDomain = 'material-updates.example.com'
 
 const noticeMaterialUpdateLearners = seedMaterialUpdateNoticesForEmailDomain(
-  QualificationPathId.make(technicalPathA),
+  QualificationPathId.make('10000000-0000-7000-8000-000000000001'),
   materialUpdateEmailDomain,
   catalogueTestTime,
 ).pipe(

@@ -55,11 +55,9 @@ export const anonymousClient = Effect.gen(function* () {
   return yield* clientFor(baseUrl, jar)
 })
 
-export const signedInVisitor = Effect.gen(function* () {
+export const visitorSignedInAs = Effect.fnUntraced(function* (email: Email) {
   const testMailbox = yield* TestMailbox
-  const secureRandom = yield* SecureRandom.SecureRandom
   const { sendSignInCode, signIn, jar, baseUrl } = yield* signedOutDevice
-  const email = Email.make(`visitor-${yield* secureRandom.uuidV7()}@example.com`)
 
   yield* sendSignInCode(email)
 
@@ -75,4 +73,10 @@ export const signedInVisitor = Effect.gen(function* () {
   const client = yield* clientFor(baseUrl, jar)
 
   return { userId, email, client, jar, baseUrl }
+})
+
+export const signedInVisitor = Effect.gen(function* () {
+  const secureRandom = yield* SecureRandom.SecureRandom
+
+  return yield* visitorSignedInAs(Email.make(`visitor-${yield* secureRandom.uuidV7()}@example.com`))
 })

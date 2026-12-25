@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Data, Effect } from 'effect'
+import { SqlError } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { transactionProbe } from '~backend/testing/TransactionProbeStatements.js'
@@ -20,6 +21,24 @@ integration('Transaction.run', it => {
         .pipe(Effect.flip)
 
       expect(failure).toBe(refused)
+      expect(yield* table.values).toEqual([])
+    }).pipe(Effect.provide(Transaction.layer), Effect.scoped),
+  )
+
+  it.effect('returns a failed statement of the operation as it was', () =>
+    Effect.gen(function* () {
+      const table = yield* transactionProbe('transaction_statement_probe')
+      const transaction = yield* Transaction
+
+      const lost = new SqlError.SqlError({
+        reason: new SqlError.ConnectionError({ cause: new Error('lost in the operation') }),
+      })
+
+      const failure = yield* transaction
+        .run(table.add(1).pipe(Effect.andThen(Effect.fail(lost))))
+        .pipe(Effect.flip)
+
+      expect(failure).toBe(lost)
       expect(yield* table.values).toEqual([])
     }).pipe(Effect.provide(Transaction.layer), Effect.scoped),
   )
