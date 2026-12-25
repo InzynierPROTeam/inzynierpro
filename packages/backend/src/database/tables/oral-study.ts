@@ -1,5 +1,4 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
-import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   OralKnowledgeCheckOptionId,
@@ -66,7 +65,6 @@ class OralStudySelfAssessmentsRow extends Model.Class<OralStudySelfAssessmentsRo
   studySessionId: OralStudySessionId,
   position: Schema.Int,
   oralRevisionId: OralRevisionId,
-  earnedXp: Schema.Int,
   selfAssessment: OralSelfAssessment,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -83,6 +81,7 @@ class OralLearningEventsRow extends Model.Class<OralLearningEventsRow>(
   mode: LearningMode,
   selfAssessment: OralSelfAssessment,
   answeredAt: DateTimeUtc,
+  rulesVersion: Schema.String,
   studySessionId: OralStudySessionId,
   position: Schema.Int,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
@@ -137,9 +136,6 @@ class OralReviewStatesRow extends Model.Class<OralReviewStatesRow>(
   qualificationPathId: QualificationPathId,
   questionId: OralQuestionId,
   substantiveRevisionId: OralRevisionId,
-  learningEventId: Model.FieldOption(Uuid),
-  quizId: Model.FieldOption(OralSessionQuizId),
-  quizPosition: Model.FieldOption(Schema.Int),
   rulesVersion: Schema.String,
   dueAt: DateTimeUtc,
   lastReviewAt: Model.FieldOption(DateTimeUtc),
@@ -192,7 +188,6 @@ class OralSessionQuizAnswersRow extends Model.Class<OralSessionQuizAnswersRow>(
 )({
   quizId: OralSessionQuizId,
   position: Schema.Int,
-  earnedXp: Schema.Int,
   isCorrect: Schema.Boolean,
   answeredAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),

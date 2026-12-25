@@ -28,7 +28,7 @@ Oral study moves through its own LearningRounds, stored per learner and path in 
 
 - A question is covered in a round when a self-assessment in it covered a revision carrying the question's current substantive content. Any self-assessment covers, „Trudne” included.
 - A round is complete when every published, non-withdrawn oral question of the path is covered in it. A withdrawn question leaves the round, a question added during it is uncovered, and a path without oral questions never completes one.
-- The self-assessment that covers the last question stores the next round in its transaction, under the account lock, so concurrent self-assessments of the last two questions advance it once. When a withdrawal completes the stored round, reads already treat the next round as current.
+- The self-assessment that covers the last question stores the next round in its transaction, under the account lock, so concurrent self-assessments of the last two questions advance it once. When a withdrawal completes the stored round, reads already treat the next round as current, and the next self-assessment of a regular session grants the round's reward.
 - A substantive oral revision makes the question uncovered in the current round; a cosmetic one does not.
 
 ## Preview and start
@@ -139,7 +139,7 @@ A session has at most one quiz (`oral_session_quizzes`). The draw shuffles the c
 
 Multiple choice is binary: correct means every correct option and no wrong one. The quiz has no score; a skipped check stays unanswered, and the quiz is complete when every check is answered.
 
-A wrong answer applies Again to the linked oral question's review state when the pinned revision still carries its current substantive content; the review state then refers to the quiz answer instead of a learning event. A correct answer changes nothing. Self-assessments, coverage and rounds are never touched.
+A wrong answer applies Again to the linked oral question's review state when the pinned revision still carries its current substantive content; the state is replayed from the learning events and the quiz answers of that content. A correct answer changes nothing. Self-assessments, coverage and rounds are never touched.
 
 The quiz lives in the session summary. Before it starts, „Sprawdź swoją wiedzę” offers „Sprawdź wiedzę” when the web formats match. Starting draws the checks in place, without navigation, and lists them one below another, loading further pages with „Pokaż kolejne pytania”. Each check keeps its selection in the form until „Sprawdź”, then shows correctness, missed correct options, wrong selections and the explanation instead of the button. A check can be skipped and answered later; the summary keeps showing this view. The quiz and its checks sit in `studyKeys.oralSession(userId, pathId, sessionId)`; an answer replaces the quiz and the answered check in the loaded pages and refreshes the oral progress group.
 

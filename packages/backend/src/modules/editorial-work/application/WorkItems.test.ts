@@ -24,7 +24,7 @@ const scenario = (latestFix = Option.some(item.id)) => {
     layer: Ports.workItemsOver(
       Layer.mock(WorkItemRepository)({
         ...stored.methods,
-        lockLatestFix: () => Effect.succeed(latestFix),
+        findLatestFix: () => Effect.succeed(latestFix),
       }),
     ),
   }

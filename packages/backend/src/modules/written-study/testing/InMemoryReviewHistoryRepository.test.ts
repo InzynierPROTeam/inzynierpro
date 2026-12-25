@@ -108,10 +108,10 @@ layer(InMemoryReviewHistoryRepository.layer({ revisions }))(
         const reviewHistoryRepository = yield* ReviewHistoryRepository
         const sheet = yield* answeredSheet
 
-        yield* reviewHistoryRepository.addEvents(sheet.learner, [sheet.evidence])
+        yield* reviewHistoryRepository.addEvents(sheet.learner, [sheet.evidence], 'written-1')
 
         const again = yield* Effect.exit(
-          reviewHistoryRepository.addEvents(sheet.learner, [sheet.evidence]),
+          reviewHistoryRepository.addEvents(sheet.learner, [sheet.evidence], 'written-1'),
         )
 
         expect(Exit.hasDies(again)).toBe(true)

@@ -3,7 +3,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { moduleLayersRule } from './module-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => `/repo/packages/backend/src/modules/oral-study/${name}`
+const file = (name: string) => `/repo/packages/backend/src/modules/path-reset/${name}`
 
 tester.run('conventions/module-layers', moduleLayersRule, {
   valid: [
@@ -94,7 +94,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import 'effect/sql'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/application/StartSessionCommand.ts',
+      filename: '/repo/packages/backend/src/modules/submissions/application/StartSessionCommand.ts',
       code: "import { PreparationPolicy } from '~backend/modules/preparation/application/PreparationPolicy.js'",
     },
     {
@@ -106,13 +106,14 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/http/StudyMappers.ts',
+      filename: '/repo/packages/backend/src/modules/submission-processing/http/StudyMappers.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
     },
   ],
   invalid: [
     {
-      filename: '/repo/packages/backend/src/modules/oral-study/application/StartSessionCommand.ts',
+      filename:
+        '/repo/packages/backend/src/modules/submission-processing/application/StartSessionCommand.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
       errors: [{ messageId: 'inward' }],
     },
@@ -128,8 +129,8 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
-      code: "import { StudyAccess } from '~backend/modules/written-study/public.js'",
-      errors: [{ messageId: 'module', data: { module: 'oral-study', target: 'written-study' } }],
+      code: "import { StudyAccess } from '~backend/modules/sources/public.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
@@ -242,7 +243,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('http/Handlers.ts'),
-      code: "import { PreparationRepository } from '~backend/modules/oral-study/application/PreparationRepository.js'",
+      code: "import { PreparationRepository } from '~backend/modules/path-reset/application/PreparationRepository.js'",
       errors: [{ messageId: 'repository' }],
     },
     {
@@ -262,13 +263,13 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ArchivePathCommand.ts'),
-      code: "import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'",
-      errors: [{ messageId: 'module', data: { module: 'oral-study', target: 'written-study' } }],
+      code: "import { StudyReader } from '~backend/modules/sources/application/StudyReader.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: file('domain/PreparationModel.ts'),
-      code: "import type { SessionId } from '../../written-study/domain/StudySessionModel.js'",
-      errors: [{ messageId: 'module', data: { module: 'oral-study', target: 'written-study' } }],
+      code: "import type { SessionId } from '../../sources/domain/StudySessionModel.js'",
+      errors: [{ messageId: 'module', data: { module: 'path-reset', target: 'sources' } }],
     },
     {
       filename: '/repo/packages/backend/src/modules/source-editorial/http/Handlers.ts',

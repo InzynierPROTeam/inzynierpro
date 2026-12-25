@@ -11,6 +11,7 @@ import * as WorkItemDecider from '../domain/WorkItemDecider.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
 import type { WorkChangeRefused } from '../domain/WorkItemErrors.js'
 import { historyOf } from '../domain/WorkItemHistory.js'
+import { isActiveWork } from '../domain/WorkItemKinds.js'
 import { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
 import { WorkItemRepository } from './ports/WorkItemRepository.js'
 
@@ -66,14 +67,19 @@ export class WorkItems extends Context.Service<
         apply,
         publishFix: Effect.fn('WorkItems.publishFix')(
           function* (actorId, revisionId) {
-            const id = yield* workItemRepository.lockLatestFix(revisionId)
+            const id = yield* workItemRepository.findLatestFix(revisionId)
 
             if (Option.isNone(id)) {
               return Option.none()
             }
 
-            const at = yield* DateTime.now
             const item = yield* lock(id.value)
+
+            if (!isActiveWork(item.status)) {
+              return Option.none()
+            }
+
+            const at = yield* DateTime.now
 
             yield* apply(Option.some(actorId), item, WorkItemCommand.PublishFix({ revisionId, at }))
 

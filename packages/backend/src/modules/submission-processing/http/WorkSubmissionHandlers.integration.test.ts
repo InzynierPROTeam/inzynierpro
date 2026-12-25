@@ -1,7 +1,7 @@
 import { expect } from '@effect/vitest'
 import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
-import { adminRole } from '@inzpro/domain/common/role'
+import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
@@ -94,6 +94,43 @@ const questionToReport = Effect.gen(function* () {
 
   return { author, reportBy }
 })
+
+const twoQuestions = Effect.gen(function* () {
+  const author = yield* Learners.onboardedLearner(examConfiguration)
+  const documentId = yield* addExamDocument(author.pathId)
+
+  const first = yield* addExamQuestion(author.pathId, documentId)
+  const second = yield* addExamQuestion(author.pathId, documentId)
+
+  const report = (question: typeof first) =>
+    Effect.gen(function* () {
+      const learner = yield* Learners.onboardedLearner(examConfiguration)
+
+      const sent = yield* learner.client.SubmissionIntake.ReportQuestion({
+        params: learner.params,
+        payload: {
+          target: {
+            kind: 'written_question',
+            revisionId: QuestionRevisionId.make(question.revisionId),
+          },
+          kind: 'wrong_answer',
+          comment: null,
+          location: 'written_session',
+          locationId: null,
+          clientVersion,
+        },
+      })
+
+      return { sent, sourceId: Uuid.make(sent.id) }
+    })
+
+  return { first, second, report }
+})
+
+const questionsOf = (editor: Visitor, id: WorkItemId) =>
+  editor.client.WorkItems.ListWorkTargets({ params: { id }, query: { limit } }).pipe(
+    Effect.map(page => page.data.map(target => String(target.targetId)).toSorted()),
+  )
 
 const sentRecalledSet = Effect.fnUntraced(function* (
   learner: Effect.Success<ReturnType<typeof Learners.onboardedLearner>>,
@@ -416,6 +453,100 @@ integration('work on submissions', shared => {
             }),
           )
         }),
+    )
+
+    it.effect('joins a report to the item its question was merged into', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { first, second, report } = yield* twoQuestions
+        const merged = yield* itemOf(editor, (yield* report(first)).sourceId)
+        const into = yield* itemOf(editor, (yield* report(second)).sourceId)
+
+        yield* editor.client.WorkSubmissions.MergeWork({
+          params: { id: merged.id },
+          payload: { targetId: into.id },
+        })
+        yield* changeStatus(editor, into.id, 'in_progress')
+
+        const later = yield* report(first)
+
+        expect(later.sent.status).toBe('in_review')
+        expect((yield* itemOf(editor, later.sourceId)).id).toBe(into.id)
+      }),
+    )
+
+    it.effect('takes the question of a moved report with it', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const { first, second, report } = yield* twoQuestions
+        const moved = yield* report(first)
+        const home = yield* itemOf(editor, moved.sourceId)
+        const away = yield* itemOf(editor, (yield* report(second)).sourceId)
+        const awayQuestions = [String(second.id)]
+
+        const move = (from: WorkItemId, targetId: WorkItemId) =>
+          editor.client.WorkSubmissions.MoveSource({
+            params: { id: from },
+            payload: { sourceId: moved.sourceId, targetId },
+          })
+
+        yield* move(home.id, away.id)
+
+        expect(yield* questionsOf(editor, away.id)).toEqual(
+          [String(first.id), ...awayQuestions].toSorted(),
+        )
+        expect((yield* itemOf(editor, (yield* report(first)).sourceId)).id).toBe(home.id)
+
+        yield* move(away.id, home.id)
+
+        expect(yield* questionsOf(editor, away.id)).toEqual(awayQuestions)
+
+        yield* changeStatus(editor, away.id, 'done')
+        yield* changeStatus(editor, away.id, 'in_progress')
+      }),
+    )
+
+    it.effect('refuses every endpoint to staff who may not handle work', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const outsider = yield* staffVisitor({ role: staffRole, permissions: [] })
+        const { sourceId } = yield* sentAppReport
+        const { id } = yield* itemOf(editor, sourceId)
+        const targetId = yield* createTask(editor)
+        const redactionId = yield* uuid
+        const params = { id }
+        const field = { sourceId, position: 0, field: 'text' as const }
+        const { WorkSubmissions } = outsider.client
+
+        const refusals = yield* Effect.all(
+          [
+            WorkSubmissions.ListWorkSources({ params, query: { limit } }),
+            WorkSubmissions.ListWorkRedactions({ params, query: { limit } }),
+            WorkSubmissions.GetOriginal({ params: { id, redactionId } }),
+            WorkSubmissions.ChangeWorkStatus({
+              params,
+              payload: { status: 'in_progress', reply: null, overrides: [] },
+            }),
+            WorkSubmissions.MoveSource({ params, payload: { sourceId, targetId } }),
+            WorkSubmissions.MergeWork({ params, payload: { targetId } }),
+            WorkSubmissions.DetachSource({
+              params,
+              payload: { sourceId, reply: EditorReply.make('Nie dotyczy.') },
+            }),
+            WorkSubmissions.AssessRecall({
+              params,
+              payload: { sourceId, position: 1, assessment: 'candidate', questionId: null },
+            }),
+            WorkSubmissions.RedactField({ params, payload: field }),
+            WorkSubmissions.RestoreField({ params, payload: { redactionId } }),
+          ],
+          { mode: 'result' },
+        )
+
+        expect(refusals.map(tagOf)).toEqual(
+          Array.from({ length: 10 }, () => 'StaffPermissionRequired'),
+        )
+      }),
     )
 
     it.effect('gives reports sent at once about one question a single item', () =>

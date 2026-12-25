@@ -36,7 +36,7 @@ export class WorkItemRepository extends Context.Service<
     readonly lockLatestIssue: (
       questionId: Uuid,
     ) => Effect.Effect<Option.Option<LatestIssue>, InfrastructureError>
-    readonly lockLatestFix: (
+    readonly findLatestFix: (
       revisionId: Uuid,
     ) => Effect.Effect<Option.Option<WorkItemId>, InfrastructureError>
     readonly lockEditionReviews: (

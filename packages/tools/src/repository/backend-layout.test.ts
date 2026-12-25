@@ -100,6 +100,7 @@ const helpers = {
   ],
   identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
   notifications: ['NotificationDelivery'],
+  'oral-study': ['OralEvidence', 'SessionPreviewReading', 'StudyProgress', 'StudySessionStart'],
   preparation: ['CurrentChecklist', 'LearnerPaths', 'PathAssignments', 'PreparationAccess'],
   qualifications: [
     'ChamberContacts',

@@ -7,7 +7,9 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { redactionFieldNote, type WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { RedactionRepository } from '../../application/ports/RedactionRepository.js'
@@ -48,6 +50,15 @@ const scenario = Effect.gen(function* () {
   return {
     appReference,
     setReference,
+    anotherApp: Effect.gen(function* () {
+      const report = yield* submissionRepository.addAppReport(
+        learner,
+        SubmissionFixtures.appReportOf(yield* SubmissionFixtures.uuid),
+        SubmissionFixtures.received(3),
+      )
+
+      return { type: appReportSubmission, id: Option.getOrThrow(report).id } as const
+    }),
     redact: (
       itemId: WorkItemId,
       submission: SubmissionReference,
@@ -123,10 +134,29 @@ integration('SqlRedactionRepository', shared => {
       }),
     )
 
+    it.effect('never keeps the marker as the original when a text is redacted twice at once', () =>
+      Effect.gen(function* () {
+        const transaction = yield* Transaction
+        const { appReference, redact } = yield* scenario
+
+        const [itemId, otherItemId] = [
+          yield* SubmissionFixtures.workItem,
+          yield* SubmissionFixtures.workItem,
+        ]
+
+        const [first, second] = yield* overlap(
+          redact(itemId, appReference),
+          transaction.run(redact(otherItemId, appReference)),
+        )
+
+        expect([Option.isSome(first), Option.isSome(second)]).toEqual([true, false])
+      }),
+    )
+
     it.effect('moves originals between items, of one submission or all of them', () =>
       Effect.gen(function* () {
         const redactionRepository = yield* RedactionRepository
-        const { appReference, setReference, redact, redactionsOf } = yield* scenario
+        const { appReference, setReference, redact, redactionsOf, anotherApp } = yield* scenario
 
         const [from, to, bystander] = [
           yield* SubmissionFixtures.workItem,
@@ -138,15 +168,17 @@ integration('SqlRedactionRepository', shared => {
         const ofSet = Option.getOrThrow(yield* redact(from, setReference, { position: 1 }))
         const other = Option.getOrThrow(yield* redact(bystander, setReference, { position: 2 }))
 
+        const ofOtherApp = Option.getOrThrow(yield* redact(from, yield* anotherApp))
+
         yield* redactionRepository.move(from, to, appReference)
 
-        expect(yield* redactionsOf(from)).toEqual([ofSet])
+        expect(yield* redactionsOf(from)).toEqual([ofSet, ofOtherApp].toSorted())
         expect(yield* redactionsOf(to)).toEqual([ofApp])
 
         yield* redactionRepository.moveAll(from, to)
 
         expect(yield* redactionsOf(from)).toEqual([])
-        expect(yield* redactionsOf(to)).toEqual([ofApp, ofSet].toSorted())
+        expect(yield* redactionsOf(to)).toEqual([ofApp, ofSet, ofOtherApp].toSorted())
         expect(yield* redactionsOf(bystander)).toEqual([other])
       }),
     )

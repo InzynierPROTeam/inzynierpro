@@ -12,6 +12,7 @@ import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissi
 import { QuestionReportComment } from '@inzpro/domain/modules/submissions/question-report'
 import { RecalledQuestionText } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
+import { layer as redisLayer, Redis } from '@inzpro/redis'
 import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
@@ -25,6 +26,7 @@ import {
   examRuntime,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { TestRedis } from '~backend/testing/TestRedis.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as SubmitAppReportCommand from '../application/SubmitAppReportCommand.js'
@@ -80,6 +82,18 @@ const appReport = Effect.gen(function* () {
     pageUrl: AppReportPageUrl.make('https://app.inzynierpro.pl/zrodla'),
     clientVersion,
   }
+})
+
+const forgetAttemptsOfTheMinute = Effect.gen(function* () {
+  const testRedis = yield* TestRedis
+
+  yield* Redis.pipe(
+    Effect.flatMap(redis =>
+      Effect.promise(async () => redis.del(await redis.keys('rate-limit:attempt:*'))),
+    ),
+    Effect.provide(redisLayer({ url: testRedis.url })),
+    Effect.scoped,
+  )
 })
 
 integration('submission intake endpoints', shared => {
@@ -236,6 +250,44 @@ integration('submission intake endpoints', shared => {
             comment: QuestionReportComment.make('Literówka w treści.'),
           }),
         ).toMatchObject({ comment: 'Literówka w treści.' })
+      }),
+    )
+
+    it.effect('refuse a question report over the daily limit', () =>
+      Effect.gen(function* () {
+        const { client, params, report } = yield* reportingLearner
+
+        const send = Effect.result(
+          client.SubmissionIntake.ReportQuestion({ params, payload: report }),
+        )
+
+        const outcomes = yield* Effect.forEach(Array.from({ length: 30 }), () => send)
+
+        yield* forgetAttemptsOfTheMinute
+
+        expect(outcomes.map(Learners.tagOf)).toEqual([
+          'done',
+          ...Array.from({ length: 29 }, () => 'QuestionAlreadyReported'),
+        ])
+        expect(Learners.tagOf(yield* send)).toBe('RateLimitExceeded')
+      }),
+    )
+
+    it.effect('refuse an app report over the daily limit', () =>
+      Effect.gen(function* () {
+        const { client } = yield* signedInVisitor
+
+        const outcomes = yield* Effect.forEach(Array.from({ length: 11 }), () =>
+          appReport.pipe(
+            Effect.flatMap(payload => client.SubmissionIntake.SubmitAppReport({ payload })),
+            Effect.result,
+          ),
+        )
+
+        expect(outcomes.map(Learners.tagOf)).toEqual([
+          ...Array.from({ length: 10 }, () => 'done'),
+          'RateLimitExceeded',
+        ])
       }),
     )
 

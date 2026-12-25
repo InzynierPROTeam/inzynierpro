@@ -30,7 +30,15 @@ integration('SqlWorkItemReader', shared => {
         const sourceId = yield* WorkItemFixtures.uuid
         const id = yield* WorkItemFixtures.createItem('app_issue')
 
+        const colleague = yield* WorkItemFixtures.handlerVisitor
         const before = yield* workItemReader.counts(userId)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.Assigned({
+            itemId: yield* WorkItemFixtures.createItem('task'),
+            assigneeId: Option.some(colleague.userId),
+          }),
+        ])
 
         yield* workItemRepository.save([
           WorkItemEvent.SourceAttached({
@@ -143,6 +151,10 @@ integration('SqlWorkItemReader', shared => {
             target: { type: 'document_edition', targetId: editionId },
           }),
           WorkItemEvent.TargetAdded({ itemId: other, target }),
+          WorkItemEvent.TargetAdded({
+            itemId: yield* WorkItemFixtures.createItem('task'),
+            target: { type: 'written_question', targetId: yield* WorkItemFixtures.uuid },
+          }),
           WorkItemEvent.SourceAttached({
             itemId: other,
             source: { type: 'app_report', id: sourceId, question: Option.none() },
@@ -165,12 +177,29 @@ integration('SqlWorkItemReader', shared => {
         expect((yield* workItemReader.targets(other, { limit, targetId: editionId })).data).toEqual(
           [],
         )
+
         expect((yield* workItemReader.sources(id, { limit })).data).toEqual([])
         expect((yield* workItemReader.sources(other, { limit })).data).toEqual([
           { type: 'app_report', id: sourceId, path: Option.none() },
         ])
         expect(yield* workItemReader.editionReview(id)).toEqual(Option.some({ editionId, buildId }))
         expect(yield* workItemReader.editionReview(other)).toEqual(Option.none())
+
+        const reported = { type: 'oral_question', targetId: yield* WorkItemFixtures.uuid } as const
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceAttached({
+            itemId: other,
+            source: {
+              type: 'question_report',
+              id: yield* WorkItemFixtures.uuid,
+              question: Option.some(reported),
+            },
+            pathId: Option.none(),
+          }),
+        ])
+
+        expect((yield* workItemReader.targets(other, { limit })).data).toEqual([reported, target])
       }),
     )
 

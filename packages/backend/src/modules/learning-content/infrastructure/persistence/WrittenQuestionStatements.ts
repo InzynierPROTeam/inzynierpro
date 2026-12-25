@@ -65,7 +65,7 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${writtenQuestions.id}
       FROM ${writtenQuestions}
       WHERE ${writtenQuestions.id} = ${questionId}
-      FOR UPDATE
+      FOR NO KEY UPDATE
     `,
   }),
   findEditableQuestion: SqlSchema.findOneOption({

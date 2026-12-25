@@ -80,7 +80,7 @@ Agreed by the owner on 2026-12-23:
 - `learning-content` is rewritten and off `legacyModules`, with tests written from scratch. It decides the lifecycle of questions and knowledge checks, their editing, the questions linked to a document and image uploads. Creating, opening and publishing a question draft stays with `work-drafts`, which calls `WrittenQuestionDrafts` and `OralQuestionDrafts`.
 - The other question editing endpoints form the `WrittenQuestionEditing` and `OralQuestionEditing` contract groups. Their paths are unchanged, and so is every other contract.
 - Other modules use `WrittenQuestionDrafts`, `OralQuestionDrafts`, `PublishedQuestionRevisions`, `EditorialQuestions` and `QuestionReferencesService`.
-- A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case.
+- A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case. Deleting a recalled set keeps its regional links without a set, and deletes a link that would then repeat another.
 
 ## Step 6d: `submissions`, `editorial-work`
 
@@ -117,15 +117,13 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 - **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6f, `source-editorial`:** the ELI build job and the old HTTP test of the whole pipeline are there (`source-editorial/http/EliBuild.test.ts`); the workflow's rewrite replaces the test.
 - **Step 6b, `sources`, product questions:** whether the page count check of a consolidation should apply to the package list, and whether the addresses of a relocation are checked against the sections of the two editions.
-- **Step 6c, `oral-study`:** a round completed by withdrawing a question is still not rewarded in the oral mode. The owner's decision, that the next regular answer grants the reward, covers it too and is implemented when `oral-study` is rewritten.
 - **Step 6b, `learning-content`, open product questions:** the owner keeps today's behaviour until decided. Only the current revision of a written question or a knowledge check can be withdrawn, so an older published one cannot. A draft verified against an edition can be published after that edition was replaced. After a withdrawal, a cosmetic change publishes a revision that keeps the substantive revision of the withdrawn one. A reference of the `topic` kind can be marked essential. Publishing a question that fixes several work items resolves only the one it was opened from. A written question can be published without an explanation.
 - **Step 6f, submissions:** `submission-processing/http/IntakeHandlers.integration.test.ts` and `WorkSubmissionHandlers.integration.test.ts` cover what happens across `submissions` and `editorial-work`; they move with the workflow's rewrite.
 - **Step 6f, `source-editorial`:** `source-editorial/http/ReferenceCheck.test.ts` is the old HTTP test of the reference checks of an edition change, moved from `work-items`; the workflow's rewrite replaces it.
 - **Step 6d, `editorial-work`, open product questions:** the owner keeps today's behaviour until decided. The reason for dismissing a task without submissions, or for closing a reference check, is not stored. A report about a question whose item was merged into a task opens a new issue, and a task cannot start a fix. A detached submission is no longer shown to editors. One recalled item can be developed into more than one question.
-- **Step 6c:** the study modules can read `available_written_questions` and `available_oral_questions` in place of repeating their conditions.
+- **Step 6, study modules:** they can read `available_written_questions` and `available_oral_questions` in place of repeating their conditions.
 - **Step 6f, `editorial-publishing`:** `work-drafts/http/WrittenPublication.test.ts`, `work-drafts/http/OralPublication.test.ts` and `testing/legacy/KnowledgeCheckQuiz.test.ts` are the old HTTP tests of what publishing and withdrawal do across modules; the workflow's rewrite replaces them.
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
-- **Step 6c, `oral-study`:** the XP of a self-assessment or quiz check is known only after the reward call, so the answer is stored with no XP and then updated. The rewrite can report the activity before storing the answer.
 - **Open product question, `preparation`:** an unpublished checklist item is hidden and cannot be ticked, and its tick is not carried to the next checklist, so it is lost even if the item is published again.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
@@ -145,7 +143,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 - ~~**Step 6b, `gamification`:** study days as `date`.~~ Done, and `xp_events` keeps `recorded_at`, the time an award was recorded, in place of `created_at`.
 - **Step 6b, `sources` (done):** one official file belongs to one edition; `eli_builds` get `created_at`, the actor and the failure reason; build warnings and changes move from the JSON report to tables.
 - **Step 6b, `learning-content` (done):** regional links unique with `NULLS NOT DISTINCT` and without `recorded_at`; an oral draft may have an empty `change_kind`; a plain text column for search; views `question_revision_contents`, `available_written_questions`, `available_oral_questions` and `available_knowledge_checks`.
-- **Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events. Step 5.5 rewrote `written-study` without this change; both modes are changed together.
+- ~~**Step 6c, `written-study` and `oral-study`:** review states without the event, quiz and position columns; `rules_version` on learning events.~~ Done, for both modes together.
 - **Step 6d, `submissions` (done):** a client submission id, unique per author; the location of a report is cleared together with its author.
 - **Step 6d, `editorial-work` (done):** the question id on the item, with a partial unique index for one active question issue; drop `resolving_revision_id`, which `work_item_fixes` replaces.
 
@@ -153,6 +151,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 
 - **6a, `identity`:** rewritten and off `legacyModules`, with tests written from scratch. The account settings, privacy and the visibility rule moved in from `profiles`, and the settings endpoints form the `ProfileSettings` contract group on unchanged paths. `UserLockService` is now `UserLocks`. The lint rule on running effects covers `packages/auth`, except its bridge file.
 - **6b, `gamification`:** replaces `learning-xp`, `streak` and `rankings`, with tests written from scratch. Study modules, mock exams and submissions report one learning activity to `LearningRewards`, which alone decides amounts, award keys, limits, badges, bridges and their order. The XP, streak and ranking reads each come from one statement. Product rules are unchanged.
+- **6c, `oral-study`:** rewritten and off `legacyModules`, with tests written from scratch for every layer in the place of the old HTTP tests. A review state is replayed from the learning events and the quiz answers of the question's current substantive content, so it names no event, quiz or check, and both study modes store `rules_version` on their learning events. The `earned_xp` columns of self-assessments and quiz answers are gone: the activity is reported to `LearningRewards` before the answer is stored, and nothing is updated afterwards. The unused `earnedXp` of the oral session quiz is out of the API. A round completed by a withdrawal is rewarded with the next regular self-assessment.
 
 ## Steps
 
@@ -167,7 +166,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 5.6. Harden the skeleton after the full review                                          | Done    |
 | 6a. `identity`, `staff`, `qualifications`, `learning`                                   | Done    |
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Done    |
-| 6c. `written-study`, `oral-study`                                                       | Pending |
+| 6c. `written-study`, `oral-study`                                                       | Done    |
 | 6d. `submissions`, `editorial-work`                                                     | Done    |
 | 6e. `public-profile`, `content-catalogue`                                               | Done    |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Pending |

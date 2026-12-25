@@ -25,6 +25,7 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import type { AttachedSource } from '../domain/WorkItem.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
 import { isActiveWork, workKinds } from '../domain/WorkItemKinds.js'
+import { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
 import { WorkItemRepository } from './ports/WorkItemRepository.js'
 import { WorkItems } from './WorkItems.js'
 
@@ -87,11 +88,15 @@ export class WorkIntake extends Context.Service<
           source: AttachedSource,
           pathId: Option.Option<QualificationPathId>,
         ) {
-          const item = yield* workItems.lock(id)
+          const item = yield* workItemRepository.lock(id)
+
+          if (Option.isNone(item)) {
+            return yield* new WorkItemNotFound()
+          }
 
           yield* workItems.apply(
             Option.some(authorId),
-            item,
+            item.value,
             WorkItemCommand.AttachSource({ source, pathId }),
           )
         },

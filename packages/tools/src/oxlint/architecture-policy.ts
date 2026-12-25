@@ -116,7 +116,6 @@ export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.t
 
 export const legacyModules: ReadonlyArray<string> = [
   'material-updates',
-  'oral-study',
   'path-reset',
   'source-editorial',
   'submission-processing',
@@ -348,6 +347,49 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reader: 'modules/written-study/infrastructure/persistence/NotesWriteStatements.ts',
     owners: ['learning-content'],
     reason: 'A saved note pins the current revision of its question.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/MaterialReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Study material is the published questions of a path with the learner coverage of each.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/SessionReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A session shows its pinned question revisions, category and withdrawals with the learner assessments.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/ReviewReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Due reviews and their history follow the substantive content of the pinned and current revisions.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/FavoritesReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Favourites are listed and drawn from the published questions of a path.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/NotesReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Notes are listed with their question, category and the wording they were written for.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/QuestionDetailsStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Question details join the current published revision with the learner history.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/NotesWriteStatements.ts',
+    owners: ['learning-content'],
+    reason: 'A saved note pins the current revision of its question.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/SessionQuizReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'A quiz draws published knowledge checks that match the wording pinned by the session.',
   },
   {
     reader: 'modules/mock-exams/infrastructure/persistence/AttemptReadStatements.ts',

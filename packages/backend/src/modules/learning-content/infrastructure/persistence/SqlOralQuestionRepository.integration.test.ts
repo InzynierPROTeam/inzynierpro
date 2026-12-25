@@ -185,6 +185,23 @@ integration('SqlOralQuestionRepository', shared => {
       }),
     )
 
+    it.effect('holds a locked question and its category against a second writer', () =>
+      Effect.gen(function* () {
+        const oralQuestionRepository = yield* OralQuestionRepository
+        const transaction = yield* Transaction
+        const { drafts } = yield* categoryWithDrafts(['Blokowane'])
+        const { questionId } = drafts[0]!
+        const lockQuestion = oralQuestionRepository.lockQuestion(questionId)
+        const lockCategory = oralQuestionRepository.lockQuestionCategory(questionId)
+
+        const [first, second] = yield* overlap(lockQuestion, transaction.run(lockQuestion))
+        const held = yield* overlap(lockCategory, transaction.run(lockCategory))
+
+        expect(second).toEqual(first)
+        expect(held).toEqual([true, true])
+      }),
+    )
+
     it.effect('holds a locked category against a second writer', () =>
       Effect.gen(function* () {
         const oralQuestionRepository = yield* OralQuestionRepository

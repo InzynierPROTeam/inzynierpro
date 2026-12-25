@@ -19,7 +19,9 @@ import {
 } from '~backend/testing/ExamContent.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
+import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
 import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
+import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
 import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
 
 export const daysIn = (days: number) => DateTime.add(catalogueTestTime, { days })
@@ -166,10 +168,22 @@ export const learnerOn = Effect.fnUntraced(function* (
       const uncovered = document.availableQuestionCount - document.completedQuestionCount
 
       if (document.id !== documentId && uncovered > 0) {
-        const session = yield* start(document.id)
+        const offered = (yield* preview({ documentId: document.id }))!
 
-        yield* answerBeyondRateLimit(session.id, session.progress.total)
-        yield* study.EndSession({ params: { ...path, sessionId: session.id } })
+        const session = yield* StartStudySessionCommand.execute({
+          userId: visitor.userId,
+          pathId,
+          documentId: document.id,
+          questionCount: offered.settings!.defaultQuestionCount,
+          questionSelection: offered.questionSelection,
+        })
+
+        yield* answerBeyondRateLimit(session.id, offered.settings!.defaultQuestionCount)
+        yield* EndStudySessionCommand.execute({
+          userId: visitor.userId,
+          pathId,
+          sessionId: session.id,
+        })
       }
     }
   })

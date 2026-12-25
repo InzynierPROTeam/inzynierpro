@@ -112,11 +112,7 @@ export const layer = ({
             ),
         ),
       storeStates: stored =>
-        Effect.suspend(() => {
-          if (stored.some(state => !events.some(event => event.id === state.learningEventId))) {
-            return Effect.die(new Error('A review state needs the learning event that rated it'))
-          }
-
+        Effect.sync(() => {
           for (const next of stored) {
             states = states.filter(
               state =>
@@ -125,8 +121,6 @@ export const layer = ({
             )
             states.push(next)
           }
-
-          return Effect.void
         }),
       deletePath: (userId, pathId) =>
         Effect.sync(() => {

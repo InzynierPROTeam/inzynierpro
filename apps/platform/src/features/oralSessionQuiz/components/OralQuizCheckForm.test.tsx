@@ -26,7 +26,6 @@ const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000002')
 const quiz = Schema.decodeSync(OralSessionQuiz)({
   id: '10000000-0000-7000-8000-000000000003',
   sessionId: '10000000-0000-7000-8000-000000000004',
-  earnedXp: 0,
   checkCount: 1,
   answerableCount: 1,
   answeredCount: 0,

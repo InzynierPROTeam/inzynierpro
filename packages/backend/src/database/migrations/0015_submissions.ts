@@ -105,4 +105,17 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX submission_redactions_expiry ON submission_redactions(expires_at)`
   yield* sql`CREATE INDEX submission_redactions_by_actor ON submission_redactions (actor_id)`
   yield* sql`ALTER TABLE oral_question_regional_links ADD FOREIGN KEY (recalled_question_set_id) REFERENCES recalled_question_sets(id) ON DELETE SET NULL`
+  yield* sql`CREATE FUNCTION release_recalled_set_links() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      DELETE FROM oral_question_regional_links AS link
+      WHERE link.recalled_question_set_id = OLD.id AND EXISTS (
+        SELECT 1 FROM oral_question_regional_links AS kept
+        WHERE kept.question_id = link.question_id AND kept.district_chamber_id = link.district_chamber_id
+          AND kept.source_kind IS NOT DISTINCT FROM link.source_kind AND kept.recalled_question_set_id IS NULL
+      );
+      UPDATE oral_question_regional_links SET recalled_question_set_id = NULL WHERE recalled_question_set_id = OLD.id;
+      RETURN OLD;
+    END;
+  $$`
+  yield* sql`CREATE TRIGGER recalled_question_set_release_links BEFORE DELETE ON recalled_question_sets FOR EACH ROW EXECUTE FUNCTION release_recalled_set_links()`
 })

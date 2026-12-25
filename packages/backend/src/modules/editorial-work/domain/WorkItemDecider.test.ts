@@ -200,7 +200,7 @@ describe('WorkItemDecider', () => {
     }),
   )
 
-  it.effect('moves a source and its question to other active work that accepts it', () =>
+  it.effect('moves a source, without retargeting, to other active work that accepts it', () =>
     Effect.gen(function* () {
       const move = (to: WorkItem) => WorkItemCommand.MoveSource({ to, sourceId: reportSource.id })
 
@@ -210,7 +210,6 @@ describe('WorkItemDecider', () => {
           toItemId: target.id,
           source: reportSource,
         }),
-        WorkItemEvent.TargetAdded({ itemId: target.id, target: question }),
       ])
 
       yield* expectRefusal(reported, move(reported), 'same_item')
@@ -324,6 +323,15 @@ describe('WorkItemDecider', () => {
       expect(yield* WorkItemDecider.decide(linked, fix)).toEqual([
         WorkItemEvent.FixLinked({
           itemId: itemIdOf(1),
+          type: question.type,
+          revisionId: idOf(60),
+          at,
+        }),
+      ])
+
+      expect(yield* WorkItemDecider.decide(reported, fix)).toEqual([
+        WorkItemEvent.FixLinked({
+          itemId: reported.id,
           type: question.type,
           revisionId: idOf(60),
           at,

@@ -8,7 +8,9 @@ const command =
   '/repo/packages/backend/src/modules/material-updates/application/SelectPathCommand.ts'
 
 const query = '/repo/packages/backend/src/modules/exam-calendar/application/GoalOptionsQuery.ts'
-const reader = '/repo/packages/backend/src/modules/oral-study/infrastructure/SqlStudyReader.ts'
+
+const reader =
+  '/repo/packages/backend/src/modules/submission-processing/infrastructure/SqlStudyReader.ts'
 
 const module = '/repo/packages/backend/src/modules/mock-exams'
 const finish = `${module}/application/FinishAttemptCommand.ts`
