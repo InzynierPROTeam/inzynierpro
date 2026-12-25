@@ -9,6 +9,6 @@ export const useDetachSource = () => {
   return useMutation({
     mutationKey: ['detachSource'],
     mutationFn: detachSource,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

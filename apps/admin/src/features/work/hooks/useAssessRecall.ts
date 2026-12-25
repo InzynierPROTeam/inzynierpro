@@ -9,6 +9,6 @@ export const useAssessRecall = () => {
   return useMutation({
     mutationKey: ['assessRecall'],
     mutationFn: assessRecall,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

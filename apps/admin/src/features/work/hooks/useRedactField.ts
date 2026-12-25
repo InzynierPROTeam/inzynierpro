@@ -9,6 +9,6 @@ export const useRedactField = () => {
   return useMutation({
     mutationKey: ['redactField'],
     mutationFn: redactField,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

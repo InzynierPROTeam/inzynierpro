@@ -1,5 +1,6 @@
 import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { staffKeys } from '@inzpro/queries/modules/staff/keys'
+import { workKeys } from '@inzpro/queries/modules/work-items/keys'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { staffRouteApi } from '~admin/features/staff/utils'
@@ -10,6 +11,12 @@ export const useChangeMemberAccess = (onChanged: VoidFunction) => {
   const { session } = staffRouteApi.useRouteContext()
   const client = useQueryClient()
   const router = useRouter()
+
+  const invalidateTeam = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: staffKeys.team(session.user.id) }),
+      client.invalidateQueries({ queryKey: workKeys.all }),
+    ])
 
   return useMutation({
     mutationFn: changeMemberAccess,
@@ -22,7 +29,8 @@ export const useChangeMemberAccess = (onChanged: VoidFunction) => {
         await router.invalidate()
       }
 
-      await client.invalidateQueries({ queryKey: staffKeys.team(session.user.id) })
+      await invalidateTeam()
     },
+    onError: invalidateTeam,
   })
 }

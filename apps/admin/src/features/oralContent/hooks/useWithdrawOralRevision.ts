@@ -1,8 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
 import { useInvalidateOralQuestion } from '~admin/features/content/hooks/useInvalidateOralQuestion'
 import { withdrawOralRevision } from '~admin/features/oralContent/actions'
+import { useInvalidateWork } from '~admin/features/work/hooks/useInvalidateWork'
 
 export const useWithdrawOralRevision = (onWithdrawn: VoidFunction) => {
+  const invalidateWork = useInvalidateWork()
   const invalidateQuestion = useInvalidateOralQuestion()
 
   return useMutation({
@@ -10,7 +12,7 @@ export const useWithdrawOralRevision = (onWithdrawn: VoidFunction) => {
     mutationFn: withdrawOralRevision,
     onSuccess: async (_, { params }) => {
       onWithdrawn()
-      await invalidateQuestion(params.questionId)
+      await Promise.all([invalidateQuestion(params.questionId), invalidateWork()])
     },
     onError: (_, { params }) => invalidateQuestion(params.questionId),
   })
