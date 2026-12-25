@@ -25,7 +25,6 @@ describe('CleanUpAccountCommand', () => {
         [
           'lock paths',
           ...pathDeletions,
-          'find texts',
           'check 0190a000-0000-7000-8000-000000000003',
           'forget written study',
           'forget oral study',
@@ -39,7 +38,7 @@ describe('CleanUpAccountCommand', () => {
 
       expect(
         journal.entries.filter(entry => /^(?:find|check|forget submissions)/.test(entry)),
-      ).toEqual(['find texts', 'forget submissions', 'check 0190a000-0000-7000-8000-000000000003'])
+      ).toEqual(['forget submissions', 'check 0190a000-0000-7000-8000-000000000003'])
 
       for (const deletion of pathDeletions) {
         expect(journal.entries.indexOf(deletion)).toBeGreaterThan(

@@ -43,9 +43,8 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
       yield* writtenStudyAccountData.forgetAccount(userId)
       yield* oralStudyAccountData.forgetAccount(userId)
       yield* gamificationAccountData.forgetAccount(userId)
-      const written = yield* submissionsAccountData.findWithFreeText(userId)
+      const written = yield* submissionsAccountData.forgetAccount(userId)
 
-      yield* submissionsAccountData.forgetAccount(userId)
       yield* workIntake.openPersonalDataCheck(written)
       yield* notificationAccountData.forgetAccount(userId)
       yield* staffAccountData.forgetAccount(userId)

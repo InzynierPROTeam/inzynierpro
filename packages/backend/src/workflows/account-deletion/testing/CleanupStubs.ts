@@ -63,8 +63,7 @@ export const cleanupStubs = () => {
     }),
     Layer.mock(GamificationAccountData)({ forgetAccount: forgetting('gamification') }),
     Layer.mock(SubmissionsAccountData)({
-      findWithFreeText: () => journal.note('find texts').pipe(Effect.as(writtenSubmissions)),
-      forgetAccount: forgetting('submissions'),
+      forgetAccount: () => journal.note('forget submissions').pipe(Effect.as(writtenSubmissions)),
     }),
     Layer.mock(WorkIntake)({
       openPersonalDataCheck: sources =>
