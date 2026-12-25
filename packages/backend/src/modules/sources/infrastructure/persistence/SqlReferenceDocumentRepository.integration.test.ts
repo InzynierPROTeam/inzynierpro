@@ -44,15 +44,23 @@ integration('the SQL reference document repository', shared => {
       ),
     )
 
-    it.effect('makes a second holder of an ELI identifier wait', () =>
+    it.effect('makes a second holder of the same ELI identifier wait, and no other', () =>
       Effect.gen(function* () {
         const referenceDocumentRepository = yield* ReferenceDocumentRepository
         const transaction = yield* Transaction
-        const lock = referenceDocumentRepository.lockEliIdentifier(EliIdentifier.make('DU/1901/77'))
 
-        const locked = yield* overlap(lock, transaction.run(lock))
+        const lockOf = (identifier: string) =>
+          transaction.run(
+            referenceDocumentRepository.lockEliIdentifier(EliIdentifier.make(identifier)),
+          )
 
-        expect(locked).toHaveLength(2)
+        yield* overlap(lockOf('DU/1901/77'), lockOf('DU/1901/77'), {
+          whileWaiting: Effect.gen(function* () {
+            const other = yield* lockOf('DU/1901/78').pipe(Effect.timeoutOption('10 seconds'))
+
+            expect(Option.isSome(other)).toBe(true)
+          }),
+        })
       }),
     )
   })

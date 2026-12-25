@@ -78,6 +78,15 @@ integration('SqlReferenceCheckReader', shared => {
           VerificationReasoning.make('Bez wpływu.'),
         )
 
+        const fromAnotherEdition = {
+          ...checked.editions,
+          fromEditionId: DocumentEditionId.make(yield* WorkItemFixtures.uuid),
+        }
+
+        expect(yield* referenceCheckReader.exists({ ...identity, ...fromAnotherEdition })).toBe(
+          false,
+        )
+        expect(yield* referenceCheckReader.decisions(fromAnotherEdition)).toEqual([])
         expect(yield* referenceCheckReader.decisions(checked.editions)).toHaveLength(1)
         expect(
           yield* referenceCheckReader.decisions({

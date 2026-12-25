@@ -45,6 +45,7 @@ integration('SqlQuestionDetailsReader', shared => {
       Effect.gen(function* () {
         const { learner, pathId, categoryId, questions } = yield* studyLearner(1)
         const stranger = yield* learnerOn(pathId)
+        const newcomer = yield* learnerOn(pathId)
         const elsewhere = yield* material(1, otherOralExamConfiguration)
         const questionDetailsReader = yield* QuestionDetailsReader
         const questionId = questions[0]!.id
@@ -59,9 +60,9 @@ integration('SqlQuestionDetailsReader', shared => {
           yield* who.end(id)
         })
 
-        const historyOn = (on: typeof pathId) =>
+        const historyOn = (on: typeof pathId, { userId } = learner) =>
           questionDetailsReader
-            .find(learner.userId, on, questionId, Option.none(), studyDayOf(daysIn(1)))
+            .find(userId, on, questionId, Option.none(), studyDayOf(daysIn(1)))
             .pipe(Effect.map(found => Option.getOrThrow(found).learning))
 
         yield* studyAs(learner, 'hard')
@@ -89,6 +90,7 @@ integration('SqlQuestionDetailsReader', shared => {
         })
         expect(Option.isSome(here.reviewAvailableAt)).toBe(true)
         expect(yield* historyOn(elsewhere.pathId)).toMatchObject(nothing)
+        expect(yield* historyOn(pathId, newcomer)).toMatchObject(nothing)
 
         yield* publishOralExamRevision(questionId)
 

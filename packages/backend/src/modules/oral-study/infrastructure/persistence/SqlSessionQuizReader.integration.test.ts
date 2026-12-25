@@ -75,6 +75,21 @@ integration('SqlSessionQuizReader', shared => {
             drawn[index]!.options.find(option => option.isCorrect === isCorrect)!.id,
           ])
 
+        const { id: otherSessionId } = yield* other.start(categoryId)
+
+        yield* other.assess(otherSessionId, 1)
+        yield* other.end(otherSessionId)
+        yield* other.startQuiz(otherSessionId, ['true_false', 'single_choice'])
+
+        const [theirs] = (yield* sessionQuizReader.checks(
+          { userId: other.userId, pathId, sessionId: otherSessionId },
+          {},
+        )).data
+
+        yield* other.answerCheck(otherSessionId, theirs!.position, [
+          theirs!.options.find(option => !option.isCorrect)!.id,
+        ])
+
         yield* answer(0, true)
 
         expect(yield* sessionQuizReader.hasIncorrectAnswer(quizId)).toBe(false)

@@ -20,6 +20,8 @@ import {
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
+import * as GetDocumentsQuery from '../application/GetDocumentsQuery.js'
+import * as GetSessionPreviewQuery from '../application/GetSessionPreviewQuery.js'
 import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
 import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
 import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
@@ -163,12 +165,32 @@ export const learnerOn = Effect.fnUntraced(function* (
     return found
   })
 
+  const documentsBeyondRateLimit = Effect.fnUntraced(function* () {
+    const input = { userId: visitor.userId, pathId }
+    let page = yield* GetDocumentsQuery.execute({ ...input, page: {} })
+    const found = [...page.data]
+
+    while (page.meta.hasMore) {
+      page = yield* GetDocumentsQuery.execute({ ...input, page: { cursor: page.meta.nextCursor } })
+      found.push(...page.data)
+    }
+
+    return found
+  })
+
   const coverOthers = Effect.fnUntraced(function* (documentId: ReferenceDocumentId) {
-    for (const document of yield* documents()) {
+    for (const document of yield* documentsBeyondRateLimit()) {
       const uncovered = document.availableQuestionCount - document.completedQuestionCount
 
       if (document.id !== documentId && uncovered > 0) {
-        const offered = (yield* preview({ documentId: document.id }))!
+        const offered = Option.getOrThrow(
+          yield* GetSessionPreviewQuery.execute({
+            userId: visitor.userId,
+            pathId,
+            documentId: Option.some(document.id),
+            fromDocumentId: Option.none(),
+          }),
+        )
 
         const session = yield* StartStudySessionCommand.execute({
           userId: visitor.userId,

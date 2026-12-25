@@ -271,6 +271,28 @@ integration('SqlWorkItemRepository', shared => {
           Option.some({ id: open, status: 'open' }),
         )
         expect((yield* lockItem(closed)).hasActiveSuccessor).toBe(true)
+
+        const settledQuestionId = yield* WorkItemFixtures.uuid
+
+        const settled = yield* Effect.forEach(['done', 'dismissed'] as const, status =>
+          WorkItemFixtures.createItem('question_issue', {
+            status,
+            questionId: Option.some(settledQuestionId),
+          }),
+        )
+
+        yield* workItemRepository.save(
+          settled.map(itemId =>
+            WorkItemEvent.TargetAdded({
+              itemId,
+              target: { type: 'written_question', targetId: settledQuestionId },
+            }),
+          ),
+        )
+
+        expect(yield* workItemRepository.lockLatestIssue(settledQuestionId)).toEqual(
+          Option.some({ id: settled[1], status: 'dismissed' }),
+        )
         expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(bystander))
 
         yield* workItemRepository.save([

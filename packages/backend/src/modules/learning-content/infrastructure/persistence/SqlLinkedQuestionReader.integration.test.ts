@@ -52,26 +52,80 @@ integration('SqlLinkedQuestionReader', shared => {
         const linkedQuestionReader = yield* LinkedQuestionReader
         const address = Editors.citedSubunitAddress
 
-        const { pathId, documentId, editionId, oral } =
-          yield* PublishedQuestions.citingQuestionsOf(address)
+        const { documentId, editionId } = yield* PublishedQuestions.citingQuestionsOf(address)
 
-        yield* PublishedQuestions.citingOnAnotherPath({ documentId, editionId, address })
+        const other = yield* PublishedQuestions.citingOnAnotherPath({
+          documentId,
+          editionId,
+          address,
+        })
 
-        const document = { pathId, documentId }
+        const document = { pathId: other.pathId, documentId }
+        const page = { limit: PageLimit.make(10) }
 
-        const counts = yield* linkedQuestionReader.unitQuestionCounts(document, 'oral', editionId)
+        const counts = yield* linkedQuestionReader.unitQuestionCounts(document, 'both', editionId)
 
-        const listed = yield* linkedQuestionReader.linkedOralQuestions(
+        const written = yield* linkedQuestionReader.linkedWrittenQuestions(
           document,
           Editors.citedAddress,
-          { limit: PageLimit.make(10) },
+          page,
+        )
+
+        const oral = yield* linkedQuestionReader.linkedOralQuestions(
+          document,
+          Editors.citedAddress,
+          page,
         )
 
         expect(counts).toMatchObject([
-          { address: Editors.citedAddress, oralQuestionCount: 1 },
-          { address, oralQuestionCount: 1 },
+          { address: Editors.citedAddress, writtenQuestionCount: 1, oralQuestionCount: 1 },
+          { address, writtenQuestionCount: 1, oralQuestionCount: 1 },
         ])
-        expect(listed.data).toMatchObject([{ questionId: oral.questionId }])
+        expect(written.data).toMatchObject([{ questionId: other.written.questionId }])
+        expect(oral.data).toMatchObject([{ questionId: other.oral.questionId }])
+      }),
+    )
+
+    it.effect('leaves out questions that were never published', () =>
+      Effect.gen(function* () {
+        const linkedQuestionReader = yield* LinkedQuestionReader
+        const { client } = yield* Editors.editor
+
+        const { pathId, documentId, editionId, written, oral } =
+          yield* PublishedQuestions.citingQuestions
+
+        const categoryId = yield* Editors.oralCategoryOn(pathId)
+
+        const references = [
+          {
+            documentId,
+            address: Editors.citedAddress,
+            page: null,
+            kind: 'direct_basis',
+            isCritical: true,
+          },
+        ] as const
+
+        yield* client.WrittenDrafts.CreateWrittenQuestion({
+          payload: { documentId, ...Editors.writtenContent('Szkic pisemny'), references },
+        })
+        yield* client.OralDrafts.CreateOralQuestion({
+          payload: { categoryId, ...Editors.oralContent('Szkic ustny'), references },
+        })
+
+        const document = { pathId, documentId }
+        const page = { limit: PageLimit.make(10) }
+        const { citedAddress } = Editors
+
+        expect(yield* linkedQuestionReader.unitQuestionCounts(document, 'both', editionId)).toEqual(
+          [{ address: citedAddress, writtenQuestionCount: 1, oralQuestionCount: 1 }],
+        )
+        expect(
+          (yield* linkedQuestionReader.linkedWrittenQuestions(document, citedAddress, page)).data,
+        ).toMatchObject([{ questionId: written.questionId }])
+        expect(
+          (yield* linkedQuestionReader.linkedOralQuestions(document, citedAddress, page)).data,
+        ).toMatchObject([{ questionId: oral.questionId }])
       }),
     )
 

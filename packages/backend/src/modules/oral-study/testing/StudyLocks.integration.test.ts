@@ -12,10 +12,11 @@ import {
   pathOralQuestionScope,
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect, Option } from 'effect'
+import { oralSessionQuizAnswers, oralSessionQuizzes } from '~backend/database/tables/oral-study.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { addOralExamCheck } from '~backend/testing/OralExamContent.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { lockTableWrites, overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import * as AnswerQuizCheckCommand from '../application/AnswerQuizCheckCommand.js'
@@ -183,7 +184,11 @@ integration('the locks of oral study', shared => {
         const { key } = yield* finished
         const start = StartSessionQuizCommand.execute({ ...key, formats: ['single_choice'] })
 
-        const [first, second] = yield* overlap(start, start)
+        const [, [first, second]] = yield* overlapInTurn(
+          lockTableWrites(oralSessionQuizzes),
+          start,
+          start,
+        )
 
         expect(second.id).toBe(first.id)
       }),
@@ -201,7 +206,11 @@ integration('the locks of oral study', shared => {
           optionIds: [check.rightOptionId],
         })
 
-        const [first, second] = yield* overlap(answer, answer)
+        const [, [first, second]] = yield* overlapInTurn(
+          lockTableWrites(oralSessionQuizAnswers),
+          answer,
+          answer,
+        )
 
         expect(first.awardedXp).toBeGreaterThan(0)
         expect(second.awardedXp).toBe(0)

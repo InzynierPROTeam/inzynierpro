@@ -148,15 +148,17 @@ integration('account deletion', shared => {
           params: { userId: leaving.userId },
         })
 
-        const ranked = Effect.map(ranking, ({ entries }) => entries.map(({ userId }) => userId))
+        const viewerPosition = Effect.map(ranking, ({ viewer: row }) => row!.position)
+        const positionBefore = yield* viewerPosition
 
-        expect(yield* ranked).toContain(leaving.userId)
         expect((yield* profile).name).toEqual(expect.any(String))
 
         yield* leaving.client.AccountDeletion.DeleteAccount()
 
-        expect(yield* ranked).not.toContain(leaving.userId)
-        expect(yield* ranked).toContain(viewer.userId)
+        const { entries } = yield* ranking
+
+        expect(entries.map(({ userId }) => userId)).not.toContain(leaving.userId)
+        expect(yield* viewerPosition).toBe(positionBefore - 1)
         expect(yield* Effect.flip(profile)).toEqual(new ProfileNotFound())
       }),
     )
