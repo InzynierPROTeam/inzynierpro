@@ -199,8 +199,34 @@ integration('SqlWorkItemReader', shared => {
           WorkItemEvent.FixPublished({ itemId: id, revisionId, at }),
         ])
 
+        const laterRevisionId = yield* WorkItemFixtures.uuid
+        const unpublishedRevisionId = yield* WorkItemFixtures.uuid
+        const later = DateTime.add(at, { hours: 1 })
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixLinked({
+            itemId: id,
+            type: 'written_question',
+            revisionId: laterRevisionId,
+            at,
+          }),
+          WorkItemEvent.FixPublished({ itemId: id, revisionId: laterRevisionId, at: later }),
+          WorkItemEvent.FixLinked({
+            itemId: id,
+            type: 'written_question',
+            revisionId: unpublishedRevisionId,
+            at: later,
+          }),
+          WorkItemEvent.FixLinked({
+            itemId: other,
+            type: 'written_question',
+            revisionId: unpublishedRevisionId,
+            at,
+          }),
+        ])
+
         expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
-          resolvingRevisionId: Option.some(revisionId),
+          resolvingRevisionId: Option.some(laterRevisionId),
         })
         expect(Option.getOrThrow(yield* workItemReader.find(other))).toMatchObject({
           resolvingRevisionId: Option.none(),
