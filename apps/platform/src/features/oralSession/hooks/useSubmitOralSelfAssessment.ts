@@ -1,5 +1,7 @@
-import type { SubmitOralSelfAssessmentRequest } from '@inzpro/api-client/modules/oral-study'
-import type { SubmitOralSelfAssessmentError } from '@inzpro/api-client/modules/oral-study'
+import type {
+  SubmitOralSelfAssessmentError,
+  SubmitOralSelfAssessmentRequest,
+} from '@inzpro/api-client/modules/oral-study'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import {

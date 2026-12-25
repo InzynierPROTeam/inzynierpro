@@ -11,8 +11,7 @@ import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { finishExam } from '../actions'
-import { openQuestionsOf, saveAnswerMutationKey } from '../utils'
-import { endAttemptErrorMessage } from '../utils'
+import { endAttemptErrorMessage, openQuestionsOf, saveAnswerMutationKey } from '../utils'
 
 export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
   const {
