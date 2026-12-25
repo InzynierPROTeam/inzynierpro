@@ -19,6 +19,7 @@ import { LearningContentRepository } from '../../testing/LearningContentFixtureW
 import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
 
 const districtChamberId = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
+const otherDistrictChamberId = DistrictChamberId.make('51000000-0000-7000-8000-000000000002')
 
 const subjects = SqlOralQuestionRepository.layer.pipe(Layer.provideMerge(Editors.editingRuntime))
 
@@ -184,6 +185,17 @@ integration('SqlOralQuestionRepository', shared => {
         yield* oralQuestionRepository.addRegionalLink(link)
 
         const linked = yield* oralQuestionRepository.regionalLinkContext(link)
+
+        const otherChamber = yield* oralQuestionRepository.regionalLinkContext({
+          ...link,
+          districtChamberId: otherDistrictChamberId,
+        })
+
+        const otherKind = yield* oralQuestionRepository.regionalLinkContext({
+          ...link,
+          sourceKind: Option.some('recollection'),
+        })
+
         const { pathId } = yield* categoryWithDrafts([])
         const statements = yield* contentRuleStatements
 
@@ -210,6 +222,8 @@ integration('SqlOralQuestionRepository', shared => {
 
         expect(before).toMatchObject(Option.some({ alreadyLinked: false }))
         expect(linked).toMatchObject(Option.some({ alreadyLinked: true }))
+        expect(otherChamber).toMatchObject(Option.some({ alreadyLinked: false }))
+        expect(otherKind).toMatchObject(Option.some({ alreadyLinked: false }))
         expect(yield* fromSet('oral')).toMatchObject(
           Option.some({ validSource: true, alreadyLinked: false }),
         )
