@@ -13,15 +13,6 @@ import { technicalConfiguration } from './Preparation.js'
 
 export const studySessionSpecialization = '60000000-0000-7000-8000-000000000011'
 
-const materialUpdateKind = '70000000-0000-7000-8000-000000000002'
-
-const materialUpdateSpecializations = {
-  materialUpdates: '60000000-0000-7000-8000-000000000006',
-  otherMaterialUpdates: '60000000-0000-7000-8000-000000000007',
-  writtenPublication: '60000000-0000-7000-8000-000000000003',
-  oralDrafts: studySessionSpecialization,
-} as const
-
 const resolveSeededPath = (configuration: typeof CompleteOnboardingPayload.Encoded) =>
   Effect.gen(function* () {
     const qualificationCatalogueReader = yield* QualificationCatalogueReader
@@ -91,7 +82,3 @@ export const createStudyFixture = (
       return { pathId, documentId, config }
     }),
   )
-
-export const createMaterialUpdateFixture = (
-  publisher: keyof typeof materialUpdateSpecializations,
-) => createStudyFixture(materialUpdateSpecializations[publisher], materialUpdateKind)

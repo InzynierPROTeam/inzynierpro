@@ -1,8 +1,8 @@
 import { expect } from '@effect/vitest'
 import { DateTime, Effect, Layer } from 'effect'
-import { TestClock } from 'effect/testing'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -23,9 +23,9 @@ integration('AccountCleanupRecoveryQueue', shared => {
         const isOffered = (day: string) =>
           jobBacklogReader.isPending({ queue: name, id: `account-cleanup-recovery-${day}` })
 
-        yield* TestClock.setTime(
-          DateTime.toEpochMillis(DateTime.makeUnsafe('2030-05-01T22:30:00.000Z')),
-        )
+        const businessClock = yield* BusinessClock
+
+        yield* businessClock.set(DateTime.makeUnsafe('2030-05-01T22:30:00.000Z'))
         yield* AccountCleanupRecoveryQueue.offerTodaysRecovery
         yield* AccountCleanupRecoveryQueue.offerTodaysRecovery
 
