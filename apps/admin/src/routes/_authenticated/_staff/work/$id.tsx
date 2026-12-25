@@ -62,18 +62,15 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
             .query(getReferenceCheckQueryOptions(apiHttpClient, session.user.id, { params }))
             .catch(constVoid)
         }
-
-        if (item.submissionCount > 0) {
-          void queryClient
-            .query(
-              listWorkSourcesQueryOptions(apiHttpClient, session.user.id, {
-                params,
-                query: { page: deps.sourcePage },
-              }),
-            )
-            .catch(constVoid)
-        }
       })
+      .catch(constVoid)
+    void queryClient
+      .query(
+        listWorkSourcesQueryOptions(apiHttpClient, session.user.id, {
+          params,
+          query: { page: deps.sourcePage },
+        }),
+      )
       .catch(constVoid)
     void queryClient
       .query(
