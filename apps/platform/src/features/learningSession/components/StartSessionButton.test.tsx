@@ -143,7 +143,7 @@ test('a cached preview cannot start a session while it is being refreshed', asyn
   queryClient.setQueryData(latestOptions.queryKey, null)
   queryClient.setQueryData(
     previewOptions.queryKey,
-    Schema.decodeSync(SessionPreviewResponse)(previewOf(5)),
+    Schema.decodeUnknownSync(SessionPreviewResponse)(previewOf(5)),
   )
   await queryClient.invalidateQueries()
 
