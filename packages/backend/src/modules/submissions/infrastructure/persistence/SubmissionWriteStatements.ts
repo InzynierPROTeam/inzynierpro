@@ -26,6 +26,8 @@ const otherReports = questionReports.as('other')
 
 const openStatuses = [receivedSubmission, inReviewSubmission]
 
+const beforeQueryAndFragment = '^[^?#]*'
+
 const StatusChange = Schema.Struct({
   id: Uuid,
   status: SubmissionStatus,
@@ -216,7 +218,8 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
     Request: UserId,
     execute: userId => sql`
       UPDATE ${appReports}
-      SET ${Table.names(appReports.userId)} = NULL
+      SET ${Table.names(appReports.userId)} = NULL,
+        ${Table.names(appReports.pageUrl)} = regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment})
       WHERE ${appReports.userId} = ${userId}
     `,
   }),

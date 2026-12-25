@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { AppReportPageUrl } from '@inzpro/domain/modules/submissions/app-report'
 import {
   appReportSubmission,
   EditorReply,
@@ -224,6 +225,72 @@ integration('SqlSubmissionRepository', shared => {
         expect(yield* locks(theirs)).toEqual(
           theirs.map(() => Option.some({ authorId: Option.some(other), status: 'received' })),
         )
+      }),
+    )
+
+    it.effect('normalizes the page address of an anonymized app report', () =>
+      Effect.gen(function* () {
+        const submissionRepository = yield* SubmissionRepository
+        const learner = yield* SubmissionFixtures.newAccount
+        const other = yield* SubmissionFixtures.newAccount
+
+        const submit = Effect.fnUntraced(function* (userId: typeof learner, pageUrl: string) {
+          const submissionId = yield* SubmissionFixtures.uuid
+
+          yield* submissionRepository.addAppReport(
+            userId,
+            {
+              ...SubmissionFixtures.appReportOf(submissionId),
+              pageUrl: AppReportPageUrl.make(pageUrl),
+            },
+            SubmissionFixtures.received(1),
+          )
+
+          return submissionId
+        })
+
+        const withQuery = yield* submit(learner, 'https://app.inzynierpro.pl/zrodla?q=test#part')
+        const withFragment = yield* submit(learner, 'https://app.inzynierpro.pl/pytania#part?q=1')
+        const plain = yield* submit(learner, 'https://app.inzynierpro.pl/nauka')
+        const theirs = yield* submit(other, 'https://app.inzynierpro.pl/zrodla?q=test#part')
+
+        const pageUrls = Effect.forEach(
+          [
+            [learner, withQuery],
+            [learner, withFragment],
+            [learner, plain],
+            [other, theirs],
+          ] as const,
+          ([userId, submissionId]) =>
+            submissionRepository
+              .findAppReport(userId, submissionId)
+              .pipe(Effect.map(found => Option.getOrThrow(found))),
+        )
+
+        const reports = yield* pageUrls
+
+        yield* submissionRepository.anonymizeAuthor(learner)
+
+        const submissionReader = yield* SubmissionReader
+
+        const records = yield* submissionReader.findByReferences(
+          reports.map(report => ({ type: appReportSubmission, id: report.id })),
+        )
+
+        expect(
+          Object.fromEntries(
+            records.flatMap(record =>
+              record.type === appReportSubmission
+                ? [[record.report.id, record.report.pageUrl]]
+                : [],
+            ),
+          ),
+        ).toEqual({
+          [reports[0]!.id]: 'https://app.inzynierpro.pl/zrodla',
+          [reports[1]!.id]: 'https://app.inzynierpro.pl/pytania',
+          [reports[2]!.id]: 'https://app.inzynierpro.pl/nauka',
+          [reports[3]!.id]: 'https://app.inzynierpro.pl/zrodla?q=test#part',
+        })
       }),
     )
   })
