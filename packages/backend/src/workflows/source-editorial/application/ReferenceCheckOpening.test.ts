@@ -1,7 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect } from 'effect'
-import { ReferenceChecks } from '~backend/modules/editorial-work/public.js'
-import { EditionComparisons } from '~backend/modules/sources/public.js'
 
 import {
   actorId,
@@ -20,12 +18,7 @@ describe('ReferenceCheckOpening', () => {
     })
 
     return Effect.gen(function* () {
-      yield* openReferenceChecks(
-        yield* EditionComparisons,
-        yield* ReferenceChecks,
-        actorId,
-        editions,
-      )
+      yield* openReferenceChecks(actorId, editions)
 
       expect(entries).toEqual(['compare', 'register 2'])
     }).pipe(Effect.provide(layer))

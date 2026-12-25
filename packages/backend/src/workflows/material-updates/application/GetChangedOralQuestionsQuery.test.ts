@@ -28,7 +28,9 @@ const stubs = ({ allowed = true, exists = true } = {}) => {
       require: (_, __, options) =>
         note(`require ${options?.part}`).pipe(
           Effect.andThen(
-            allowed ? Effect.succeed(LearnerFixtures.learnerPath) : Effect.fail(new PathPermissionDenied()),
+            allowed
+              ? Effect.succeed(LearnerFixtures.learnerPath)
+              : Effect.fail(new PathPermissionDenied()),
           ),
         ),
     }),

@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
 
-import { type MaterialUpdateRunId } from '../domain/MaterialUpdate.js'
+import type { MaterialUpdateRunId } from '../domain/MaterialUpdate.js'
 import { collectPathUpdate } from './PathMaterialUpdate.js'
 
 const pathBatchSize = 100
