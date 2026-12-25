@@ -95,6 +95,14 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       )}
     `,
   }),
+  limitEditionToMetadata: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: editionId => sql`
+      UPDATE ${documentEditions}
+      SET ${Table.names(documentEditions.availability)} = 'metadata_only'
+      WHERE ${documentEditions.id} = ${editionId}
+    `,
+  }),
   publishEdition: SqlSchema.void({
     Request: DocumentEditionId,
     execute: editionId => sql`

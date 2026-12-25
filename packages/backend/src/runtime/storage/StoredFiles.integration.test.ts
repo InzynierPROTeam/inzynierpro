@@ -151,6 +151,8 @@ integration('StoredFiles', it => {
       expect([tooLate, claimed, again]).toEqual([false, true, false])
       expect(yield* storedFiles.findPending(neighbour.storageKey)).toEqual(Option.some(neighbour))
       expect(yield* storedFiles.findPending(file.storageKey)).toEqual(Option.none())
+
+      yield* storedFiles.removePending(neighbour.storageKey)
     }).pipe(Effect.provide(storing)),
   )
 })

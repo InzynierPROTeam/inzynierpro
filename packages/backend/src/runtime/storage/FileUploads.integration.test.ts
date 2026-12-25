@@ -32,11 +32,12 @@ const storageRefusing = (refused: ReadonlySet<string>) =>
   )
 
 integration('the purge of stale uploads', it => {
-  it.effect('passes the files it cannot remove, keeps them for the next run and fails', () =>
+  it.effect('keeps recent uploads and files it cannot remove, passes the latter and fails', () =>
     Effect.gen(function* () {
       const businessClock = yield* BusinessClock
       const uploadedAt = DateTime.makeUnsafe('2000-01-01T00:00:00.000Z')
       const removable = 'purge-probe/removable'
+      const recent = 'purge-probe/recent'
 
       const pending = (storageKey: string, createdAt: DateTime.Utc): PendingFile => ({
         storageKey,
@@ -56,10 +57,16 @@ integration('the purge of stale uploads', it => {
       })
 
       yield* storedFiles.addPending(pending(removable, DateTime.add(uploadedAt, { seconds: 1 })))
+      yield* storedFiles.addPending(
+        pending(recent, DateTime.add(uploadedAt, { hours: 24, minutes: 1 })),
+      )
       const failure = yield* Effect.flip(fileUploads.purgeStale)
 
       expect(failure).toBeInstanceOf(InfrastructureError)
       expect(yield* storedFiles.findPending(removable)).toStrictEqual(Option.none())
+      expect(Option.isSome(yield* storedFiles.findPending(recent))).toBe(true)
+
+      yield* storedFiles.removePending(recent)
       expect(Option.isSome(yield* storedFiles.findPending('purge-probe/stuck/0'))).toBe(true)
     }).pipe(
       Effect.provide(

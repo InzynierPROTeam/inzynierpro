@@ -25,6 +25,9 @@ export const createEdition = (edition: DocumentEdition) =>
 export const saveSectionContent = (section: DocumentSectionContent) =>
   run(statements => statements.saveSectionContent(section))
 
+export const limitEditionToMetadata = (editionId: DocumentEditionId) =>
+  run(statements => statements.limitEditionToMetadata(editionId))
+
 export const publishEdition = (editionId: DocumentEditionId) =>
   run(statements => statements.publishEdition(editionId))
 
