@@ -12,7 +12,7 @@ An external integration declares its `Context.Service` in `application/<Name>Ser
 
 Commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts` and own the order of locks and writes. Services provide reusable operations that run inside the caller’s transaction. Other API entry points such as seeds use the same transaction service. Queries, policies and projections have no write access.
 
-The `submission-processing` module coordinates submission receipt and work item intake. The three submission commands write through `SubmissionReceiptService` and `WorkItemIntakeService` in one transaction. Work item commands call `SubmissionStatusService` inside their own transaction. This preserves the dependency direction from work items to submissions.
+The `submission-processing` module coordinates submission receipt and work item intake. The three submission commands write through `SubmissionIntake` and `WorkIntake` in one transaction. Work item commands call `SubmissionOutcomes` inside their own transaction. This preserves the dependency direction from work items to submissions.
 
 ## Wiring
 
