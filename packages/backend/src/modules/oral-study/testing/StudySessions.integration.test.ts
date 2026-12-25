@@ -8,7 +8,7 @@ import {
 } from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import { refusalOf, studyLearner } from './StudyLearner.js'
+import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
 integration('oral study sessions', shared => {
   shared.layer(examRuntime)(it => {
@@ -75,9 +75,9 @@ integration('oral study sessions', shared => {
 
     it.effect('takes no assessment of a withdrawn question and keeps ended results', () =>
       Effect.gen(function* () {
-        const { learner, categoryId } = yield* studyLearner(2)
+        const { learner, categoryId } = yield* studyLearner(3)
         const { id } = yield* learner.start(categoryId)
-        const [first, second] = yield* learner.questions(id, 2)
+        const [first, second, third] = yield* learner.questions(id, 3)
 
         yield* learner.assess(id, 1)
         yield* withdrawOralExamQuestion(second!.oralRevisionId)
@@ -91,11 +91,10 @@ integration('oral study sessions', shared => {
         const results = yield* learner.results(id)
 
         yield* withdrawOralExamQuestion(first!.oralRevisionId)
+        yield* withdrawOralExamQuestion(third!.oralRevisionId)
 
         expect(yield* learner.summary(id)).toEqual(summary)
-        expect((yield* learner.results(id)).data).toMatchObject(
-          results.data.map(({ position, selfAssessment }) => ({ position, selfAssessment })),
-        )
+        expect(yield* learner.results(id)).toEqual(results)
       }),
     )
 
@@ -108,10 +107,12 @@ integration('oral study sessions', shared => {
         expect((yield* learner.question(id, 1))!.oralRevisionId).toBe(questions[0]!.revisionId)
 
         yield* learner.end(id)
+        yield* atDay(1)
 
         const next = yield* learner.start(categoryId)
 
         expect((yield* learner.question(next.id, 1))!.oralRevisionId).toBe(revised.revisionId)
+        expect((yield* learner.latest(categoryId))!.id).toBe(next.id)
       }),
     )
 

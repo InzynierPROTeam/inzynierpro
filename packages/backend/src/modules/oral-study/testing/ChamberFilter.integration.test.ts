@@ -11,6 +11,8 @@ import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
 const opolskaEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000008')
 
+const lodzkaEngineers = DistrictChamberId.make('51000000-0000-7000-8000-000000000007')
+
 const questionScope = reportedInMyChamberOralQuestionScope
 
 integration('oral questions reported in my chamber', shared => {
@@ -31,6 +33,7 @@ integration('oral questions reported in my chamber', shared => {
         const [other, reported] = questions
 
         yield* reportOralExamQuestion(reported!.id, opolskaEngineers)
+        yield* reportOralExamQuestion(other!.id, lodzkaEngineers)
         yield* learner.client.Preparation.SetDistrictChamber({
           params: learner.path,
           payload: { districtChamberId: opolskaEngineers },
@@ -63,6 +66,10 @@ integration('oral questions reported in my chamber', shared => {
         yield* learner.end(id)
 
         const whole = yield* learner.start(categoryId)
+
+        expect(yield* learner.questions(whole.id, 2)).toContainEqual(
+          expect.objectContaining({ questionId: other!.id, myChamberSourceKinds: [] }),
+        )
 
         yield* learner.assessAll(whole.id, 2)
         yield* atDay(60)

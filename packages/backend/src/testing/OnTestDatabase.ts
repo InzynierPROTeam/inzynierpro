@@ -4,7 +4,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 
 import { TestDatabase } from './TestDatabase.js'
 
-const connections = 3
+const connections = 4
 
 export const onTestDatabase = <A, E, R>(moduleLayer: Layer.Layer<A, E, R>) =>
   Layer.fresh(

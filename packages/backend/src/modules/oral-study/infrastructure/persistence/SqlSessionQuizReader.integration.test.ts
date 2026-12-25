@@ -66,6 +66,22 @@ integration('SqlSessionQuizReader', shared => {
           { position: 1, isWithdrawn: false, answer: Option.none() },
           { position: 2, isWithdrawn: false, answer: Option.none() },
         ])
+
+        const { id: quizId } = Option.getOrThrow(yield* sessionQuizReader.quiz(key))
+        const drawn = (yield* sessionQuizReader.checks(key, {})).data
+
+        const answer = (index: number, isCorrect: boolean) =>
+          learner.answerCheck(sessionId, drawn[index]!.position, [
+            drawn[index]!.options.find(option => option.isCorrect === isCorrect)!.id,
+          ])
+
+        yield* answer(0, true)
+
+        expect(yield* sessionQuizReader.hasIncorrectAnswer(quizId)).toBe(false)
+
+        yield* answer(1, false)
+
+        expect(yield* sessionQuizReader.hasIncorrectAnswer(quizId)).toBe(true)
       }),
     )
   })

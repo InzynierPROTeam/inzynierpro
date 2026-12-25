@@ -1,9 +1,12 @@
 import { expect } from '@effect/vitest'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
+import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { pathResetConfirmation } from '@inzpro/domain/modules/path-reset/path-reset'
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
+import { UserLocks } from '~backend/modules/identity/public.js'
+import { PathAssignments } from '~backend/modules/preparation/public.js'
 import * as WrittenLearners from '~backend/modules/written-study/testing/StudyLearner.js'
 import { archiveExamPath, examRuntime, publishExam } from '~backend/testing/ExamContent.js'
 import {
@@ -283,6 +286,61 @@ integration('resetting the learning of one path', shared => {
 
         expect(answer._tag).toBe('Failure')
         expect(yield* learner.plan()).toMatchObject({ completedQuestionCount: 0 })
+      }),
+    )
+
+    it.effect('resets after the other changes of the account', () =>
+      Effect.gen(function* () {
+        const { learner, pathId } = yield* WrittenLearners.studyLearner(1, oralExamConfiguration)
+        const { version } = yield* assignmentOf(learner)
+
+        const [, result] = yield* overlap(
+          UserLocks.use(userLocks => userLocks.lockUser(learner.userId)),
+          ResetPathCommand.execute({ userId: learner.userId, pathId, expectedVersion: version }),
+        )
+
+        expect(result.version).toBe(version + 1)
+      }),
+    )
+
+    it.effect('takes the path before it removes anything, so an exam goes on meanwhile', () =>
+      Effect.gen(function* () {
+        const { learner, pathId } = yield* roundLearner
+
+        yield* publishExam({
+          sections: [{ drawn: 1 }],
+          passThreshold: 1,
+          configuration: oralExamConfiguration,
+        })
+
+        const attempt = yield* learner.client.MockExams.StartMockExamAttempt({
+          params: learner.path,
+        })
+
+        const { version } = yield* assignmentOf(learner)
+
+        yield* overlap(
+          PathAssignments.use(pathAssignments =>
+            pathAssignments.lockForShare(learner.userId, pathId),
+          ),
+          ResetPathCommand.execute({ userId: learner.userId, pathId, expectedVersion: version }),
+          {
+            whileWaiting: learner.client.MockExams.FlagAttemptQuestion({
+              params: {
+                ...learner.path,
+                attemptId: attempt.id,
+                position: AttemptQuestionPosition.make(1),
+              },
+              payload: { isFlagged: true },
+            }).pipe(Effect.timeout('10 seconds')),
+          },
+        )
+
+        expect(
+          yield* learner.client.MockExams.GetMockExamAttempt({
+            params: { ...learner.path, attemptId: attempt.id },
+          }),
+        ).toBeNull()
       }),
     )
 

@@ -1,8 +1,9 @@
 import { expect } from '@effect/vitest'
 import { Effect } from 'effect'
+import { mockExamAttempts } from '~backend/database/tables/mock-exams.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { examRuntime, publishExam } from '~backend/testing/ExamContent.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { lockTableWrites, overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import * as AbandonAttemptCommand from '../application/AbandonAttemptCommand.js'
@@ -109,7 +110,12 @@ integration('the locks of mock exam attempts', shared => {
         yield* learner.finish(key.attemptId)
 
         const retry = StartRetryCommand.execute(key)
-        const [first, second] = yield* overlap(retry, retry)
+
+        const [, [first, second]] = yield* overlapInTurn(
+          lockTableWrites(mockExamAttempts),
+          retry,
+          retry,
+        )
 
         expect(second).toEqual(first)
       }),

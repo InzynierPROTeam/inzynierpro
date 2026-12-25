@@ -167,6 +167,26 @@ integration('learning rewards', shared => {
       }),
     )
 
+    it.effect('earns one bridge for two exams passed on one day', () =>
+      Effect.gen(function* () {
+        const { userId, client } = yield* signedInVisitor
+
+        for (const attempt of [4, 5]) {
+          yield* record(
+            studied(userId, 0, {
+              answers: [],
+              finishedExam: Option.some({
+                attemptId: MockExamAttemptId.make(`0190a000-0000-7000-8000-00000000000${attempt}`),
+                passed: true,
+              }),
+            }),
+          )
+        }
+
+        expect(yield* client.Streak.GetStreak()).toMatchObject({ bridgeCount: 1 })
+      }),
+    )
+
     it.effect('counts both days of an exam answered on each side of Warsaw midnight', () =>
       Effect.gen(function* () {
         const { userId, client } = yield* signedInVisitor

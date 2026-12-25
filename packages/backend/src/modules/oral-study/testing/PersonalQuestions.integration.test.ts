@@ -1,10 +1,15 @@
 import { expect } from '@effect/vitest'
+import { cosmeticChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
-import { otherOralExamConfiguration } from '~backend/testing/OralExamContent.js'
+import {
+  otherOralExamConfiguration,
+  publishOralExamRevision,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
+import { atDay, learnerOn, refusalOf, studyLearner } from './StudyLearner.js'
 
 integration('oral personal questions', shared => {
   shared.layer(examRuntime)(it => {
@@ -57,6 +62,116 @@ integration('oral personal questions', shared => {
           questions[0]!.id,
           questions[2]!.id,
         ])
+      }),
+    )
+
+    it.effect('shows the marks and the note of a question to their author only', () =>
+      Effect.gen(function* () {
+        const { learner, pathId, categoryId, questions } = yield* studyLearner(1)
+        const reader = yield* learnerOn(pathId)
+        const questionId = questions[0]!.id
+
+        yield* learner.mark(questionId)
+        yield* learner.saveNote(questionId, 'Private')
+
+        const { id } = yield* reader.start(categoryId)
+        const inCategory = { params: { ...reader.path, categoryId }, query: {} }
+        const unmarked = { isFavorite: false, note: null }
+
+        expect(yield* reader.details(questionId)).toMatchObject(unmarked)
+        expect(yield* reader.question(id, 1)).toMatchObject(unmarked)
+        expect((yield* reader.study.GetOralCategoryQuestions(inCategory)).data).toMatchObject([
+          { questionId, isFavorite: false, hasNote: false },
+        ])
+
+        yield* reader.mark(questionId)
+
+        expect(
+          (yield* reader.study.GetOralFavoriteQuestions({ params: reader.path, query: {} })).data,
+        ).toMatchObject([{ questionId, hasNote: false }])
+
+        yield* reader.unmark(questionId)
+        yield* reader.saveNote(questionId, 'Theirs')
+
+        expect(
+          (yield* reader.study.GetOralQuestionNotes({ params: reader.path, query: {} })).data,
+        ).toMatchObject([{ questionId, isFavorite: false, note: { text: 'Theirs' } }])
+        expect(yield* learner.details(questionId)).toMatchObject({ note: { text: 'Private' } })
+      }),
+    )
+
+    it.effect('dates a note against the wording only across a substantive revision', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(1)
+        const questionId = questions[0]!.id
+
+        yield* learner.saveNote(questionId, 'First')
+
+        const { id } = yield* learner.start(categoryId)
+        const list = { params: learner.path, query: {} }
+
+        const wording = Effect.fnUntraced(function* () {
+          const notes = yield* learner.study.GetOralQuestionNotes(list)
+
+          return [
+            (yield* learner.details(questionId))!.note!.refersToEarlierWording,
+            (yield* learner.question(id, 1))!.note!.refersToEarlierWording,
+            notes.data[0]!.note.refersToEarlierWording,
+          ]
+        })
+
+        yield* publishOralExamRevision(questionId, cosmeticChange)
+
+        expect(yield* wording()).toEqual([false, false, false])
+
+        yield* publishOralExamRevision(questionId)
+
+        expect(yield* wording()).toEqual([true, true, true])
+
+        yield* learner.saveNote(questionId, 'Second')
+
+        expect(yield* wording()).toEqual([false, false, false])
+      }),
+    )
+
+    it.effect('lists notes last edited first and keeps those of withdrawn questions', () =>
+      Effect.gen(function* () {
+        const { learner, questions } = yield* studyLearner(2)
+        const [older, newer] = questions
+
+        const notes = Effect.map(
+          learner.study.GetOralQuestionNotes({ params: learner.path, query: {} }),
+          page => page.data.map(({ questionId, isWithdrawn }) => [questionId, isWithdrawn]),
+        )
+
+        yield* learner.saveNote(older!.id, 'Older')
+        yield* learner.saveNote(newer!.id, 'Newer')
+
+        expect(yield* notes).toEqual([
+          [newer!.id, false],
+          [older!.id, false],
+        ])
+
+        yield* learner.saveNote(older!.id, 'Edited')
+        yield* withdrawOralExamQuestion(newer!.revisionId)
+
+        expect(yield* notes).toEqual([
+          [older!.id, false],
+          [newer!.id, true],
+        ])
+      }),
+    )
+
+    it.effect('keeps a session of one category’s favourites apart from the path one', () =>
+      Effect.gen(function* () {
+        const { learner, categoryId, questions } = yield* studyLearner(1)
+
+        yield* learner.mark(questions[0]!.id)
+
+        const inCategory = yield* learner.startFavorites(categoryId)
+        const onPath = yield* learner.startFavorites()
+
+        expect(onPath.id).not.toBe(inCategory.id)
       }),
     )
 
