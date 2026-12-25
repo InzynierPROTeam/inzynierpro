@@ -4,13 +4,7 @@ How the backend is laid out and written. The decision and its trade-offs are in 
 
 ## Scope
 
-These standards apply to rewritten code: `packages/backend`, `apps/api` and `apps/worker`. The modules not yet rewritten are listed in `legacyModules` in the [architecture policy](../packages/tools/src/oxlint/architecture-policy.ts).
-
-A module in that list follows [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) and [ADR-0036](adr/0036-effect-service-composition.md) until it is rewritten. The boundary between the two works like this:
-
-- A rewritten module imports a legacy one only through its `public.ts`.
-- A legacy module never imports the inside of a rewritten one.
-- Rewriting a module removes it from `legacyModules`. The list only shrinks.
+These standards apply to `packages/backend`, `apps/api` and `apps/worker`.
 
 ## Reference implementations
 
@@ -44,7 +38,7 @@ The code to copy for each pattern. There are no example modules: every row is pr
 | Transactional enqueue                                                 | [DeleteAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.ts), [AccountCleanupQueue.ts](../packages/backend/src/workflows/account-deletion/infrastructure/jobs/AccountCleanupQueue.ts)                 | [DeleteAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.test.ts), [AttemptClock.integration.test.ts](../packages/backend/src/modules/mock-exams/testing/AttemptClock.integration.test.ts)                                                                                                                                                          |
 | Background job                                                        | [AttemptDeadlineHandler.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.ts), [AttemptDeadlineQueue.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.ts)                                  | [AttemptDeadlineHandler.test.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.test.ts), [AttemptDeadlineQueue.integration.test.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts)                                                                                                                                         |
 | Workflow across modules                                               | [account-deletion/CleanUpAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.ts)                                                                                                                       | [CleanUpAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.test.ts), [AccountDeletion.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountDeletion.integration.test.ts), [AccountInventory.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountInventory.integration.test.ts) |
-| Migration                                                             | [0014_mock_exams.ts](../packages/backend/src/database/migrations/0014_mock_exams.ts)                                                                                                                                                                       | [Migrator.test.ts](../packages/backend/src/database/Migrator.test.ts), [TableDefinitions.test.ts](../packages/backend/src/testing/legacy/TableDefinitions.test.ts)                                                                                                                                                                                                                                            |
+| Migration                                                             | [0014_mock_exams.ts](../packages/backend/src/database/migrations/0014_mock_exams.ts)                                                                                                                                                                       | [Migrator.test.ts](../packages/backend/src/database/Migrator.test.ts), [TableDefinitions.test.ts](../packages/backend/src/testing/TableDefinitions.integration.test.ts)                                                                                                                                                                                                                                       |
 
 ## Workspaces
 
@@ -205,7 +199,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
 - A span is named after the file and function: `SubmitAnswerCommand.execute`.
-- The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts). A module not yet rewritten keeps `api/modules/<module>/<Name>`.
+- The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts).
 
 ## Effect
 
@@ -295,7 +289,7 @@ A reader reaches no SQL that writes. A statements file that reads for a reader c
 
 `Sql*` adapters and `*Statements` are the only places with SQL. Queries are written as in [SQL](../CODING_STANDARDS.md#sql), with these names: statements in `<Topic>Statements.ts`, table definitions in `database/tables/<owner>.ts` ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)), pagination from `database/CursorPagination.ts` and `database/OffsetPagination.ts`. Pagination behaviour is in [ADR-0014](adr/0014-shared-http-contracts-and-client.md#paginated-collections).
 
-An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors.
+An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors. Writing the rows of one aggregate in one method is persistence; appending a history entry is its own method, `add…Event`, `add…Change` or `add…Activity`, which the command calls next to the write. A reader bounds every lookup and list and returns stored values: a command or query applies the rule to them, such as a deadline or a study day.
 
 ```ts
 markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
@@ -305,7 +299,7 @@ markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userI
 
 - Every table has one owner file, and a module imports only its own. A read model that joins another owner's tables is listed in the lint policy with its reason. Writes to another owner's data go through its public operations. The exception is a column listed in `crossOwnerWrites`, with its writer and reason: `staff` changes `users.role` ([ADR-0028](adr/0028-admin-application-roles-and-staff-permissions.md)).
 - A new table with learner data is classified for account deletion and path reset ([ADR-0023](adr/0023-account-deletion-and-retention.md)); a test fails for an unclassified one.
-- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until the refactor is merged a module edits its own migration and local databases are recreated with `pnpm db:reset`; after that, numbers only grow and merged files do not change.
+- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until a released database holds data to keep, a change edits its owner's file and local databases are recreated with `pnpm db:reset` ([Bootstrap migrations](architecture.md#bootstrap-migrations)); after that, numbers only grow and released files do not change.
 - Queue tables belong to Effect ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)).
 
 ## Transactions and concurrency
@@ -375,7 +369,7 @@ An unmapped business error does not compile. Write each endpoint's mappings out 
 
 ## Jobs and the worker
 
-The queue mechanics, retries and diagnosis are in [background-jobs.md](background-jobs.md). A job in a rewritten module has three parts:
+The queue mechanics, retries and diagnosis are in [background-jobs.md](background-jobs.md). A job has three parts:
 
 | File                                            | Role                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
@@ -401,7 +395,11 @@ A periodic job has no command to offer it. Next to the queue layer, `infrastruct
 
 ## Logs and telemetry
 
-[ADR-0022](adr/0022-diagnostics-and-telemetry.md) and the log level rules in [Backend responsibilities](../CODING_STANDARDS.md#backend-responsibilities) apply to all backend code. An error is logged once, where it is finally handled. A log call takes identifiers, never a whole request, payload or e-mail address.
+[ADR-0022](adr/0022-diagnostics-and-telemetry.md) applies to all backend code. An error is logged once, where it is finally handled.
+
+- Levels: `error` for a failure someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration.
+- A log message or annotation takes identifiers: never a whole request or payload, an e-mail or IP address, a token, a code or note content.
+- Span attributes follow the OpenTelemetry semantic conventions; our own take the `app.` prefix.
 
 ## Tests
 
@@ -412,9 +410,9 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 | `unit`        | `*.test.ts`             | None: passes without Docker or env files.  |
 | `integration` | `*.integration.test.ts` | Real PostgreSQL, Redis and object storage. |
 
-Until their modules are rewritten, the old HTTP tests run as a third project, `legacy`, over the tests of legacy modules and `testing/legacy/`. `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
+`apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
 
-`pnpm test:unit`, `pnpm test:integration` and `pnpm test:legacy` run one kind each across the repository. `pnpm test:coverage` measures the first two and leaves legacy modules out.
+`pnpm test:unit` and `pnpm test:integration` run one kind each across the repository, and `pnpm test:coverage` measures both.
 
 Every file with logic has its own test beside it, and scenario tests over several files come on top. `notifications` and `mock-exams` are the examples to copy; the paths below are inside `modules/mock-exams` unless they name another folder.
 
@@ -430,7 +428,7 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |
 | `runtime/`, `database/`          | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
 
-A module's own tests catch a broken rule in that module; a test of another module, or a `legacy` one, does not count. A test that protects a filter, a condition or a lock is checked once by removing that line and seeing it fail.
+A module's own tests catch a broken rule in that module; a test of another module does not count. A test that protects a filter, a condition or a lock is checked once by removing that line and seeing it fail.
 
 A test says something no other test of the module says. Scenarios call over HTTP, so they already prove what an endpoint answers in the states they set up; a handler test keeps only what they do not reach and does not repeat them. A use case test does not repeat the rules of its policy.
 
@@ -454,8 +452,7 @@ Exempt are:
 
 - a file with no function and no branch, such as a port, a model, an error, a constant or a table;
 - composition, as long as it does not branch: a module's or workflow's `layers.ts` and `public.ts`; `layers.ts`, `http.ts`, `worker.ts`, `database.ts` and `telemetry.ts` of the backend; `runtime/email/PrintSignInCode.ts`; and `layers.ts`, `main.ts`, `migrate.ts`, `server.ts`, `status.ts` and `worker.ts` of the applications;
-- `database/migrations/`, `seed/`, `testing/` and a module's `testing/`, except its `InMemory*` ports;
-- the modules still in `legacyModules`, until they are rewritten.
+- `database/migrations/`, `seed/`, `testing/` and a module's `testing/`, except its `InMemory*` ports.
 
 The list of composition files is in the test. A file gets on it only if it wires layers and starts processes and nothing else.
 

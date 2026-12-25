@@ -2,7 +2,6 @@ import { fileURLToPath } from 'node:url'
 
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { noFocusedTestsRule } from './no-focused-tests.ts'
 import { noGlobalCleanupRule } from './no-global-cleanup.ts'
 import { noTestDelaysRule } from './no-test-delays.ts'
@@ -12,18 +11,11 @@ import { testAssertionsRule } from './test-assertions.ts'
 import { unitTestBoundariesRule } from './unit-test-boundaries.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const module = '/repo/packages/backend/src/modules/gamification'
 const unit = `${module}/application/AwardCommand.test.ts`
 const integration = `${module}/application/AwardCommand.integration.test.ts`
 const fixtures = `${module}/testing/XpFixtures.ts`
-const production = `${module}/application/AwardCommand.ts`
-const legacyTest = `/repo/packages/backend/src/modules/${legacy}/http/old.test.ts`
-const oldApiTest = '/repo/packages/backend/src/modules/scratch-updates/http/Onboarding.test.ts'
-
-const elsewhere = (code: string) =>
-  [production, legacyTest, oldApiTest].map(filename => ({ filename, code }))
 
 const passing = (code: string) => ({ filename: unit, code })
 
@@ -34,12 +26,7 @@ const failing = (code: string, messageId: string, filename = unit) => ({
 })
 
 tester.run('conventions/no-focused-tests', noFocusedTestsRule, {
-  valid: [
-    passing("it('a', fn)"),
-    passing('store.only()'),
-    passing("it('a', { only: false }, fn)"),
-    ...elsewhere("it.only('a', fn)"),
-  ],
+  valid: [passing("it('a', fn)"), passing('store.only()'), passing("it('a', { only: false }, fn)")],
   invalid: [
     failing("it.only('a', fn)", 'focused'),
     failing("describe.only('a', fn)", 'focused'),
@@ -59,7 +46,6 @@ tester.run('conventions/skipped-test-issue', skippedTestIssueRule, {
     passing("it.effect.runIf(process.env.CI)('saves a draft', fn)"),
     passing("it.skipIf(true)('saves a draft (#4)', fn)"),
     passing('context.skip()'),
-    ...elsewhere("it.skip('a', fn)"),
   ],
   invalid: [
     failing("it.skip('saves a draft', fn)", 'issue'),
@@ -86,7 +72,6 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
     passing("it.layer(layer)('a', it => {})"),
     passing("it('a', runScenario)"),
     passing("it.todo('a')"),
-    ...elsewhere("it('a', () => {})"),
   ],
   invalid: [
     failing("it('a', () => { run() })", 'assertion'),
@@ -110,11 +95,7 @@ tester.run('conventions/test-assertions', testAssertionsRule, {
 })
 
 tester.run('conventions/no-test-delays', noTestDelaysRule, {
-  valid: [
-    passing('TestClock.adjust(duration)'),
-    passing('Schedule.delayed(schedule)'),
-    ...elsewhere('Effect.sleep(duration)'),
-  ],
+  valid: [passing('TestClock.adjust(duration)'), passing('Schedule.delayed(schedule)')],
   invalid: [
     failing('setTimeout(resolve, 10)', 'delay'),
     failing('globalThis.setTimeout(resolve, 10)', 'delay'),
@@ -131,7 +112,6 @@ tester.run('conventions/no-global-cleanup', noGlobalCleanupRule, {
     passing('sql`DELETE FROM ${users} WHERE ${users.id} = ${id}`'),
     passing('sql`SELECT 1 FROM users`'),
     passing("it('delete from the list removes it', fn)"),
-    ...elsewhere('sql`TRUNCATE users`'),
   ],
   invalid: [
     failing('sql`TRUNCATE ${users} CASCADE`', 'cleanup'),
@@ -178,8 +158,6 @@ tester.run('conventions/unit-test-boundaries', unitTestBoundariesRule, {
     passing("import { jobSkipped } from '~backend/runtime/jobs/JobQueue.js'"),
     { filename: integration, code: from('effect/sql') },
     { filename: fixtures, code: from('effect/sql') },
-    { filename: legacyTest, code: from('effect/sql') },
-    { filename: oldApiTest, code: from('effect/sql') },
   ],
   invalid: [
     { ...usingQueueHelper('StartedQueue'), errors: [{ messageId: 'infrastructure' }] },

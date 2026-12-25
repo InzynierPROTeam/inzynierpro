@@ -11,10 +11,7 @@ tester.run('anti-slop/no-module-mocking', noModuleMockingRule, {
   valid: [
     'const store = new InMemoryUserStore();',
     "vi.spyOn(store, 'save');",
-    {
-      filename: '/repo/packages/backend/src/testing/legacy/a.ts',
-      code: "vi.spyOn(store, 'save');",
-    },
+
     { filename, code: 'vi.fn(); store.spyOn()' },
     'const vi = { mock() {} }; vi.mock();',
     'function test(jest: { mock(): void }) { jest.mock(); }',

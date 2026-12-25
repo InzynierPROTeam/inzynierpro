@@ -16,7 +16,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 - Delivery is at least once. A handler must make its effect idempotent, keyed by the job ID, which stays the same on every delivery, for example with a unique key and `ON CONFLICT DO NOTHING`. Offering a job with an explicit `id` that already exists is ignored while that job is still in the table, that is, for 30 days after it completed.
 - A job keeps the trace of the operation that offered it: the worker's `JobQueue.process` span continues that trace, so an API request ID (the trace ID) leads to the jobs it created. This correlation needs the OTLP exporter: logs exported over OTLP carry the trace ID, while the production stdout JSON logs do not.
 
-`src/runtime/jobs/JobQueue.integration.test.ts` proves on PostgreSQL that a job follows the transaction that offers it: a rollback removes it, a failed write of the job removes the change, and no worker sees it before the commit. It also proves that a job comes again under the same ID when a worker stops before acknowledging it, and goes to one of two parallel workers. Until the refactor ends, `src/testing/legacy/JobQueue.test.ts` covers retries, a restart after a graceful stop, a worker process killed while it holds a job and trace correlation. The test beside the queue also covers the growing retry delays, the release of a job by a stopping worker without counting the attempt, and a consumer that fails when its queue does.
+`src/runtime/jobs/JobQueue.integration.test.ts` proves on PostgreSQL that a job follows the transaction that offers it: a rollback removes it, a failed write of the job removes the change, and no worker sees it before the commit. It also proves that a job comes again under the same ID when a worker stops before acknowledging it, and goes to one of two parallel workers. It covers retries and their growing delays, the release of a job by a stopping worker without counting the attempt, the job of a killed worker, trace correlation and a consumer that fails when its queue does.
 
 ### The job table belongs to Effect
 
@@ -36,12 +36,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 
 ## Adding a queue
 
-These steps describe modules not yet rewritten; [backend.md](backend.md#jobs-and-the-worker) places the files of a rewritten one.
-
-1. Declare the payload schema in `domain/`. Define the queue in `application/<Concept>Queue.ts` using `makeJobQueue` (name, schema, `maxAttempts`, optionally `retrySchedule`) and expose its `static readonly layer`.
-2. Register the queue once in the module’s `layers.ts`. In `packages/backend/src/layers.ts`, add the module’s queue group to `requestQueues` when HTTP can enqueue jobs. The worker already receives that group. Add worker-only queues directly to `workerApplication`.
-3. Offer the job from a command, optionally with a `delay` measured by the database clock. In `application/<Concept>Job.ts`, connect the queue’s `process` loop to the application operation. A handler receives the payload and `{ id, attempts }`. Make the effect idempotent by job ID.
-4. Add the process loop to `startJobConsumers` in `packages/backend/src/layers.ts` with `supervise('<name>', loop)`. The worker's `backgroundJobs` layer already receives `workerApplication`.
+[backend.md](backend.md#jobs-and-the-worker) places the files and says where a queue is registered. A queue is made with `makeJobQueue`: a name, the payload Schema, `maxAttempts` and optionally `retrySchedule`. A handler receives the payload and `{ id, attempts }`.
 
 Backlog reports, the gauge and `worker:status` cover every queue in the table, so they need no change. Payloads and failures are stored in the table and failures are logged, so they must not contain secrets or private content: pass IDs and load the data in the handler. A payload that no longer matches its schema, for example after a schema change, fails at once, without reaching the handler, with the decoding error as its last failure, and that error can quote the stored values; with ID-only payloads it quotes only IDs.
 

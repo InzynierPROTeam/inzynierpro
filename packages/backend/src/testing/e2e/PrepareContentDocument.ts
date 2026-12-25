@@ -1,24 +1,54 @@
-import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect, Schema } from 'effect'
+import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
+import {
+  ReferenceDocumentCode,
+  ReferenceDocumentId,
+  statuteDocument,
+} from '@inzpro/domain/modules/learning-content/reference-document'
+import { Effect, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { QualificationCatalogueReader } from '~backend/modules/qualifications/application/ports/QualificationCatalogueReader.js'
+import { runFixture } from '~backend/testing/RunFixture.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
-
-import { fixtureReferenceDocument } from '../legacy/ContentFixtures.js'
-import { technicalConfiguration } from '../legacy/Preparation.js'
-import { seededFixturePath } from '../legacy/PreparationFixtures.js'
-import { runFixture } from '../legacy/RunFixture.js'
 
 const [specializationId, title] = Schema.decodeUnknownSync(
   Schema.Tuple([Schema.String, Schema.String]),
 )(process.argv.slice(2))
 
-const { pathId } = await seededFixturePath({ ...technicalConfiguration, specializationId })
 const documentId = ReferenceDocumentId.make(SecureRandom.uuidV7Unsafe())
 
-await runFixture(
+const { id: pathId } = await runFixture(
   Effect.gen(function* () {
-    yield* SourceFixtures.createDocument(fixtureReferenceDocument(documentId, title))
-    yield* SourceFixtures.attachPathDocument(pathId, documentId)
+    const qualificationCatalogueReader = yield* QualificationCatalogueReader
+
+    const config = yield* Schema.decodeEffect(CompleteOnboardingPayload)({
+      specializationId,
+      qualificationKindId: '70000000-0000-7000-8000-000000000001',
+      qualificationScopeId: '80000000-0000-7000-8000-000000000001',
+      accessScope: 'both',
+      examSessionId: '90000000-0000-7000-8000-000000000001',
+      oralExamDate: null,
+    })
+
+    const path = yield* Effect.flatMap(
+      qualificationCatalogueReader.resolve(config),
+      Option.match({
+        onNone: () => Effect.die(new Error('Missing seeded fixture path')),
+        onSome: Effect.succeed,
+      }),
+    )
+
+    yield* SourceFixtures.createDocument({
+      id: documentId,
+      kind: statuteDocument,
+      code: ReferenceDocumentCode.make(`test-${documentId}`),
+      abbreviation: 'TEST',
+      title,
+      description: Option.none(),
+    })
+
+    yield* SourceFixtures.attachPathDocument(path.id, documentId)
+
+    return path
   }),
 )
 

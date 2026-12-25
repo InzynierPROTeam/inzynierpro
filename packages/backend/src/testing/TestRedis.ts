@@ -1,5 +1,7 @@
-import { layer as redisLayer, Redis } from '@inzpro/redis'
-import { Config, Context, Effect, Layer, Redacted } from 'effect'
+import { CommandTimeout, layer as redisLayer, Redis } from '@inzpro/redis'
+import { Config, Context, Duration, Effect, Layer, Redacted } from 'effect'
+
+export const patientRedisCommands = Layer.succeed(CommandTimeout, Duration.seconds(10))
 
 const flushDatabaseOfWorker = (url: Redacted.Redacted) =>
   Effect.flatMap(Redis, redis => Effect.tryPromise(() => redis.flushDb())).pipe(

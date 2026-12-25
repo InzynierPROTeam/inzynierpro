@@ -40,7 +40,7 @@ const problems = (changes: Record<string, string> = {}) => {
 
 const without = (line: string) => ({ [registry]: sources[registry].replace(line, 'ignored') })
 
-describe('the layer graph of rewritten modules', () => {
+describe('the layer graph of backend modules', () => {
   test('accepts a module that registers each layer once and implements each port once', () => {
     expect(problems()).toEqual([])
   })

@@ -6,7 +6,7 @@ import {
   type CrossOwnerRead,
   type CrossOwnerWrite,
 } from '../../architecture-policy.ts'
-import { importedBackendPath, importVisitor, rewrittenBackendSource } from '../../backend-source.ts'
+import { importedBackendPath, importVisitor, backendSource } from '../../backend-source.ts'
 import { memberPath } from './member-path.ts'
 import { constantTexts, isSqlTag, rawFragments } from './sql-tag.ts'
 
@@ -102,7 +102,7 @@ export const createTableOwnershipRule = (
       },
     },
     create(context) {
-      const source = rewrittenBackendSource(context.filename)
+      const source = backendSource(context.filename)
 
       if (source === undefined || source.test !== undefined || source.testing) {
         return {}

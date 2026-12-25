@@ -11,6 +11,7 @@ import { Digest, SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpServerRequest } from 'effect/http'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { patientRedisCommands } from '~backend/testing/TestRedis.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import {
@@ -28,7 +29,7 @@ const unavailableStore = Layer.succeed(RateLimiter, {
 
 const redisStore = Layer.unwrap(
   Effect.map(Config.Redacted('REDIS_URL'), url => redisLayer({ url })),
-)
+).pipe(Layer.provide(patientRedisCommands))
 
 const limiter = rateLimiterLayer.pipe(Layer.provide(redisStore))
 
@@ -110,6 +111,39 @@ describe('rate limiting', () => {
 })
 
 integration('a rate-limited endpoint', it => {
+  it.effect('limits a public read per client address and says when to retry', () =>
+    Effect.gen(function* () {
+      const httpClient = yield* HttpClient.HttpClient
+      const secureRandom = yield* SecureRandom.SecureRandom
+      const address = yield* secureRandom.uuidV7()
+
+      const list = (client: string) =>
+        httpClient.get('/api/v1/qualification-paths/specializations?limit=1', {
+          headers: { 'x-forwarded-for': client },
+        })
+
+      const first = yield* list(address)
+
+      expect(first.headers['x-ratelimit-limit']).toBe('120')
+      expect(first.headers['x-ratelimit-remaining']).toBe('119')
+
+      const limited = yield* list(address).pipe(
+        Effect.repeat({
+          until: response => response.status === httpStatus.tooManyRequests,
+          times: 200,
+        }),
+      )
+
+      expect(limited.status).toBe(httpStatus.tooManyRequests)
+      expect(yield* limited.json).toMatchObject({ type: 'rate_limit_exceeded' })
+      expect(limited.headers['x-ratelimit-remaining']).toBe('0')
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0)
+      expect((yield* list(yield* secureRandom.uuidV7())).status).not.toBe(
+        httpStatus.tooManyRequests,
+      )
+    }),
+  )
+
   it.effect('counts a request that does not decode', () =>
     Effect.gen(function* () {
       const httpClient = yield* HttpClient.HttpClient

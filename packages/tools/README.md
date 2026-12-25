@@ -15,7 +15,7 @@ Each rule's diagnostic states the convention, and its adjacent `*.test.ts` regre
 
 ## Backend layout rules
 
-The rules for `packages/backend` and `apps/worker` (file roles, imports, public exports, table ownership, names and test conventions) apply to the roots in `backendRoots`. A module listed in `legacyModules` is skipped by them and only its boundary with rewritten code is checked. Remove a module from the list when it is rewritten; a repository test fails on a listed module that no longer exists. A model that reads another owner's tables is listed in `crossOwnerReads` with its reason.
+The rules for `packages/backend` and `apps/worker` (file roles, imports, public exports, table ownership, names and test conventions) apply to the roots in `backendRoots`. A model that reads another owner's tables is listed in `crossOwnerReads` with its reason.
 
 ## TypeScript configs
 

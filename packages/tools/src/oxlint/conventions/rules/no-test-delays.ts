@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { importVisitor, rewrittenBackendSource } from '../../backend-source.ts'
+import { importVisitor, backendSource } from '../../backend-source.ts'
 
 const timers = /^(?:node:)?timers(?:\/promises)?$/
 const delays = ['sleep', 'setTimeout', 'setInterval']
@@ -31,7 +31,7 @@ export const noTestDelaysRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined || (source.test === undefined && !source.testing)) {
       return {}

@@ -29,7 +29,6 @@ import { layerRegistrationRule } from './rules/layer-registration.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { lockingStatementsRule } from './rules/locking-statements.ts'
 import { loggedValuesRule } from './rules/logged-values.ts'
-import { moduleLayersRule } from './rules/module-layers.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
 import { namespaceImportsRule } from './rules/namespace-imports.ts'
@@ -105,7 +104,6 @@ const conventionsPlugin = eslintCompatPlugin({
     'transaction-boundaries': transactionBoundariesRule,
     'effect-layers': effectLayersRule,
     'layer-registration': layerRegistrationRule,
-    'module-layers': moduleLayersRule,
     'file-roles': fileRolesRule,
     'date-boundaries': dateBoundariesRule,
     'prefer-duration': preferDurationRule,

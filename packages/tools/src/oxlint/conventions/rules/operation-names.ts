@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { rewrittenBackendSource, type BackendSource } from '../../backend-source.ts'
+import { backendSource, type BackendSource } from '../../backend-source.ts'
 
 type Operations = {
   readonly role: string
@@ -97,7 +97,7 @@ export const operationNamesRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined || source.test !== undefined || source.testing) {
       return {}

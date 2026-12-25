@@ -20,15 +20,15 @@ const source = scratchBackend({
     "import { execute } from './application/PublishCommand.js'\nimport * as RetireCommand from './application/RetireCommand.js'\nimport { CatalogueAccess } from './application/CatalogueAccess.js'\n\nexport { execute as publish, RetireCommand, CatalogueAccess }\n",
 })
 
-const rewritten = (name: string) => source('modules/work/application/' + name + '.ts')
+const workSource = (name: string) => source('modules/work/application/' + name + '.ts')
 const sources = "from '~backend/modules/sources/public.js'"
 const catalogue = "from '~backend/modules/catalogue/public.js'"
 const commandError = { messageId: 'command' }
 
 tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
   valid: [
-    { filename: rewritten('OpenWorkCommand'), code: `import { SourceAccess } ${sources}` },
-    { filename: rewritten('OpenWorkCommand'), code: `import type { importSource } ${sources}` },
+    { filename: workSource('OpenWorkCommand'), code: `import { SourceAccess } ${sources}` },
+    { filename: workSource('OpenWorkCommand'), code: `import type { importSource } ${sources}` },
     {
       filename: source('modules/work/jobs/OpenWorkHandler.ts'),
       code: `import { importSource } ${sources}`,
@@ -42,11 +42,11 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       code: "import type { SessionCommand } from '../../domain/SessionCommand.js'",
     },
     {
-      filename: rewritten('FinishSessionCommand'),
+      filename: workSource('FinishSessionCommand'),
       code: "import { SessionCommand } from '../domain/SessionCommand.js'",
     },
-    { filename: rewritten('OpenWorkCommand'), code: `import { SourceCommand } ${sources}` },
-    { filename: rewritten('OpenWorkCommand'), code: `import { CatalogueAccess } ${catalogue}` },
+    { filename: workSource('OpenWorkCommand'), code: `import { SourceCommand } ${sources}` },
+    { filename: workSource('OpenWorkCommand'), code: `import { CatalogueAccess } ${catalogue}` },
     {
       filename: file('Service'),
       code: "import type {Transaction} from '~backend/database/Transaction.js'",
@@ -61,37 +61,36 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     },
     { filename, code: transaction },
     { filename: '/repo/packages/backend/src/seed/accounts.ts', code: transaction },
-    { filename: file('Job'), code: imported },
     { filename, code: command + '; export const edit = (save) => save()' },
   ],
   invalid: [
     {
-      filename: rewritten('OpenWorkCommand'),
+      filename: workSource('OpenWorkCommand'),
       code: `import { importSource } ${sources}`,
       errors: [commandError],
     },
     {
-      filename: rewritten('OpenWorkCommand'),
+      filename: workSource('OpenWorkCommand'),
       code: `import { publish } ${catalogue}`,
       errors: [commandError],
     },
     {
-      filename: rewritten('OpenWorkCommand'),
+      filename: workSource('OpenWorkCommand'),
       code: `import { RetireCommand } ${catalogue}`,
       errors: [commandError],
     },
     {
-      filename: rewritten('OpenWorkCommand'),
+      filename: workSource('OpenWorkCommand'),
       code: `import * as Sources ${sources}`,
       errors: [commandError],
     },
     {
-      filename: rewritten('WorkIntake'),
+      filename: workSource('WorkIntake'),
       code: `import { importSource as load } ${sources}`,
       errors: [commandError],
     },
     {
-      filename: rewritten('WorkIntake'),
+      filename: workSource('WorkIntake'),
       code: "import * as CloseWorkCommand from './CloseWorkCommand.js'",
       errors: [commandError],
     },

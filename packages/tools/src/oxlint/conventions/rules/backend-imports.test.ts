@@ -1,10 +1,8 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { backendImportsRule } from './backend-imports.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const module = '/repo/packages/backend/src/modules/gamification'
 const workflow = '/repo/packages/backend/src/workflows/editorial-publishing'
@@ -59,15 +57,11 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
       '~backend/runtime/storage/ContentAssetService.js',
     ),
     from(`${module}/http/RankingHandlers.ts`, './SharedResponseMapper.js'),
-    from(`${source}/modules/${legacy}/http/SharedResponseMapper.ts`, '../domain/old.model.js'),
+
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/testing/StreakFixtures.ts`, 'effect/sql'),
     from('/repo/apps/api/src/modules/scratch-updates/domain/goal.model.ts', 'effect/sql'),
-    from(
-      `${source}/modules/${legacy}/domain/old.model.ts`,
-      '../infrastructure/old.reader.postgres.js',
-    ),
   ],
   invalid: [
     {
@@ -138,12 +132,7 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
       '~backend/runtime/http/RateLimit.js',
       'layer',
     ),
-    failing(
-      `${source}/modules/${legacy}/http/SharedResponseMapper.ts`,
-      '../application/old.command.js',
-      'layer',
-    ),
-    failing(`${source}/modules/${legacy}/http/SharedResponseMapper.ts`, 'effect/sql', 'library'),
+
     failing(`${module}/application/AwardCommand.ts`, '~backend/layers.js', 'layer'),
     failing(
       `${module}/application/AwardCommand.ts`,
@@ -246,10 +235,7 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       `${module}/http/SharedResponseMapper.ts`,
       '~backend/modules/notifications/http/SharedResponseMapper.js',
     ),
-    from(
-      `${source}/modules/${legacy}/http/Mappers.ts`,
-      '~backend/modules/gamification/http/SharedResponseMapper.js',
-    ),
+
     from(`${module}/application/AwardCommand.ts`, '../../identity/public.js'),
     from(`${module}/domain/Streak.ts`, '~backend/modules/learning/public.js'),
     from(`${workflow}/application/PublishCommand.ts`, '~backend/modules/sources/public.js'),
@@ -272,20 +258,8 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     ),
     from(`${source}/runtime/http/Boundary.test.ts`, '~backend/modules/gamification/public.js'),
     from(`${source}/database/tables/gamification.ts`, '../../modules/gamification/domain/Xp.js'),
-    from(
-      `${source}/modules/${legacy}/application/a.command.ts`,
-      '../../scratch-updates/domain/a.js',
-    ),
-    from(
-      `${source}/modules/${legacy}/application/a.command.ts`,
-      '~backend/modules/gamification/public.js',
-    ),
+
     from(`${source}/database/tables/identity.ts`, '../../modules/identity/domain/User.js'),
-    from(`${source}/layers.ts`, './modules/scratch-updates/infrastructure/SqlUserReader.js'),
-    from(
-      `${source}/seed/Catalogue.ts`,
-      '~backend/modules/scratch-updates/infrastructure/SqlUserReader.js',
-    ),
   ],
   invalid: [
     failing(
@@ -313,11 +287,7 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       '~backend/modules/sources/http/SharedResponseMapper.js',
       'dependency',
     ),
-    failing(
-      `${source}/modules/${legacy}/http/Mappers.ts`,
-      '~backend/modules/gamification/http/RankingResponseMapper.js',
-      'private',
-    ),
+
     failing(
       `${module}/application/AwardCommand.ts`,
       '~backend/modules/notifications/application/NotificationDelivery.js',
@@ -353,11 +323,7 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
       '~backend/modules/mock-exams/public.js',
       'dependency',
     ),
-    failing(
-      `${source}/modules/${legacy}/application/a.command.ts`,
-      '~backend/modules/gamification/application/LearningRewards.js',
-      'private',
-    ),
+
     failing(`${source}/database/Table.ts`, '../modules/gamification/public.js', 'shared'),
     failing(`${source}/runtime/jobs/JobQueue.ts`, '~backend/modules/identity/public.js', 'shared'),
     failing(

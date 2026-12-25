@@ -1,14 +1,7 @@
-import { defineRule, type ESTree } from '@oxlint/plugins'
+import { defineRule } from '@oxlint/plugins'
 
-import {
-  legacyModuleSource,
-  productionUnitSource,
-  sharedOrLegacySource,
-} from '../../backend-source.ts'
-import { apiFileRole } from '../../source-role-policy.ts'
+import { backendSource, productionUnitSource } from '../../backend-source.ts'
 import { effectUnitLayers } from './effect-unit-layers.ts'
-import { forwardedContext, isStaticLayer } from './layer-syntax.ts'
-import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
 
 export const effectLayersRule = defineRule({
@@ -36,214 +29,25 @@ export const effectLayersRule = defineRule({
   },
   create(context) {
     const path = normalizedPath(context.filename)
-    const moduleSource = legacyModuleSource(path)
-    const module = moduleSource?.unit.name
     const unitSource = productionUnitSource(path)
 
     if (unitSource !== undefined) {
       return effectUnitLayers(context, unitSource)
     }
 
-    if (sharedOrLegacySource(path) === undefined || /\.(test|spec)\.ts$/.test(path)) {
+    const source = backendSource(path)
+
+    const shared =
+      source !== undefined && source.unit.kind !== 'module' && source.unit.kind !== 'workflow'
+
+    if (!shared || /\.(test|spec)\.ts$/.test(path)) {
       return {}
     }
 
-    const checkName = (node: ESTree.VariableDeclarator) => {
-      if (node.id.type === 'Identifier' && /^[A-Z]\w*Live$/.test(node.id.name)) {
-        context.report({ node, messageId: 'live' })
-      }
-    }
-
-    if (!module) {
-      return { VariableDeclarator: checkName }
-    }
-
-    const { role, adapter } = apiFileRole(path)
-    const service = !adapter && role === 'service'
-    const queue = role === 'queue'
-    const persistence = !adapter && (role === 'reader' || role === 'repository')
-    const operation = role === 'command' || role === 'query'
-    const text = (node: ESTree.Node) => context.sourceCode.getText(node)
-
-    const registered = path.endsWith('/layers.ts')
-    let contract: ESTree.Node | undefined
-
     return {
-      VariableDeclarator: checkName,
-      Program(node) {
-        const exports = node.body.filter(item => item.type === 'ExportNamedDeclaration')
-
-        const classes = exports.flatMap(item =>
-          item.declaration?.type === 'ClassDeclaration' ? [item.declaration] : [],
-        )
-
-        const localImplementation =
-          service && classes.some(declaration => declaration.body.body.length > 0)
-
-        if ((service || queue) && classes.length !== 1) {
-          context.report({ node, messageId: 'service' })
-        }
-
-        for (const declaration of classes) {
-          const name = declaration.id?.name
-          const base = declaration.superClass
-
-          if (!base || !text(base).startsWith('Context.Service<')) {
-            if (service || queue) {
-              context.report({ node: declaration, messageId: 'service' })
-            }
-
-            continue
-          }
-
-          if (!service && !queue && !persistence) {
-            context.report({ node: declaration, messageId: 'placement' })
-          }
-
-          if (service || queue) {
-            contract = base
-          }
-
-          const expected = 'api/modules/' + module + '/' + name
-
-          if (
-            base.type !== 'CallExpression' ||
-            base.arguments[0]?.type !== 'Literal' ||
-            base.arguments[0].value !== expected
-          ) {
-            context.report({ node: base, messageId: 'identifier', data: { expected } })
-          }
-
-          const layers = declaration.body.body.filter(member => isStaticLayer(member, name))
-
-          if (
-            (queue || (service && declaration.body.body.length > 0)) &&
-            (layers.length !== 1 || declaration.body.body.length !== 1)
-          ) {
-            context.report({ node: declaration, messageId: 'service' })
-          }
-
-          if (persistence && declaration.body.body.length) {
-            context.report({ node: declaration, messageId: 'adapter' })
-          }
-        }
-
-        for (const item of exports) {
-          if (item.exportKind === 'type') {
-            continue
-          }
-
-          const value = item.declaration
-
-          if ((localImplementation || queue) && value?.type !== 'ClassDeclaration') {
-            context.report({ node: item, messageId: 'service' })
-          }
-
-          if (value?.type !== 'VariableDeclaration') {
-            continue
-          }
-
-          for (const d of value.declarations) {
-            if (d.id.type !== 'Identifier') {
-              continue
-            }
-
-            if (d.id.name.endsWith('RequestServices')) {
-              context.report({ node: d, messageId: 'composition' })
-            }
-
-            if (
-              d.init?.type === 'CallExpression' &&
-              ((adapter && memberPath(d.init.callee)?.startsWith('Layer.')) ||
-                memberPath(d.init.callee) === 'HttpApiBuilder.group') &&
-              d.id.name !== 'layer'
-            ) {
-              context.report({ node: d, messageId: 'adapter' })
-            }
-          }
-        }
-      },
-      ExportDefaultDeclaration(node) {
-        if (service || queue || registered || operation || adapter) {
-          context.report({ node, messageId: 'composition' })
-        }
-      },
-      YieldExpression(node) {
-        if (
-          (!service && !queue) ||
-          node.argument?.type !== 'Identifier' ||
-          !/^[A-Z]/.test(node.argument.name)
-        ) {
-          return
-        }
-
-        let parent: ESTree.Node | null = node.parent
-
-        while (parent && parent.type !== 'PropertyDefinition') {
-          if (
-            parent.type === 'CallExpression' &&
-            parent.callee.type === 'CallExpression' &&
-            memberPath(parent.callee.callee) === 'Effect.fn'
-          ) {
-            context.report({ node, messageId: 'contract' })
-
-            return
-          }
-
-          parent = parent.parent
-        }
-      },
-      TSTypeReference(node) {
-        if (
-          contract &&
-          node.start >= contract.start &&
-          node.end <= contract.end &&
-          text(node.typeName) === 'Effect.Effect' &&
-          node.typeArguments?.params[2] &&
-          !forwardedContext(node, text(node.typeArguments.params[2]), text)
-        ) {
-          context.report({ node, messageId: 'contract' })
-        }
-      },
-      ImportDeclaration(node) {
-        const source = node.source.value
-
-        const target = apiFileRole(source).role
-
-        if (
-          (role === 'job' && target === 'repository') ||
-          (role === 'projection' &&
-            (target === 'reader' || source.endsWith('/FileStorageService.js')))
-        ) {
-          context.report({ node, messageId: 'placement' })
-        }
-
-        if (
-          source.endsWith('/layers.js') ||
-          (path.includes('/http/') && source.includes('infrastructure/'))
-        ) {
-          context.report({ node, messageId: 'composition' })
-        }
-      },
-      CallExpression(node) {
-        const callee = node.callee
-
-        if (memberPath(callee) === 'makeJobQueue' && !queue) {
-          context.report({ node, messageId: 'placement' })
-        }
-
-        if (callee.type !== 'MemberExpression' || callee.object.type !== 'Identifier') {
-          return
-        }
-
-        const method = text(callee.property)
-
-        if (
-          (callee.object.name === 'Layer' &&
-            (method.startsWith('provide') || (method.startsWith('merge') && !registered))) ||
-          (callee.object.name === 'Effect' && method.startsWith('provide'))
-        ) {
-          context.report({ node, messageId: 'composition' })
+      VariableDeclarator(node) {
+        if (node.id.type === 'Identifier' && /^[A-Z]\w*Live$/.test(node.id.name)) {
+          context.report({ node, messageId: 'live' })
         }
       },
     }

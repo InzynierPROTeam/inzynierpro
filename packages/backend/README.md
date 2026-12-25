@@ -24,7 +24,6 @@ import { workerLayer } from '@inzpro/backend/worker'
 | `test`             | Runs all three test projects, inside `scripts/with-test-services.sh`.                |
 | `test:unit`        | Runs the unit tests, which need no services.                                         |
 | `test:integration` | Runs the integration tests, inside the same script.                                  |
-| `test:legacy`      | Runs the HTTP tests of modules not rewritten yet, inside the same script.            |
 | `db:seed`          | Seeds the technical catalogue with the settings of `apps/api/.env` (`pnpm db:seed`). |
 | `db:reset`         | Drops, migrates and seeds the development database (`pnpm db:reset`).                |
 | `otp`              | Prints the newest local sign-in code (`pnpm otp`).                                   |

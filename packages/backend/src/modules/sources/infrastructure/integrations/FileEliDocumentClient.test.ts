@@ -6,7 +6,7 @@ import { plainText } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { HttpClient } from 'effect/http'
 import { describe, expect, it, test } from 'vitest'
-import { recordedEli } from '~backend/testing/legacy/EliFixtures.js'
+import { recordedEli } from '~backend/testing/RecordedEli.js'
 
 import { EliBaseTextService } from '../../application/EliBaseTextService.js'
 import { EliDocumentClient } from '../../application/ports/EliDocumentClient.js'

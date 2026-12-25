@@ -17,7 +17,7 @@ export const backendFileRolesRule = defineRule({
   create(context) {
     const source = backendSource(context.filename)
 
-    if (source === undefined || source.legacy) {
+    if (source === undefined) {
       return {}
     }
 

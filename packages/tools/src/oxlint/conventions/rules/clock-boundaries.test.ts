@@ -19,11 +19,6 @@ tester.run('conventions/clock-boundaries', clockBoundariesRule, {
       filename: file('infrastructure/persistence/SessionStatements.integration.test.ts'),
       code: read,
     },
-    {
-      filename:
-        '/repo/packages/backend/src/modules/scratch-updates/infrastructure/persistence/a.ts',
-      code: read,
-    },
   ],
   invalid: [
     { filename: statements, code: 'const late = DateTime.isPast(at)', errors: [error] },

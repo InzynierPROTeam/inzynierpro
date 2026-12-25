@@ -1,10 +1,8 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { createTableOwnershipRule } from './table-ownership.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const rankingStatements = 'modules/gamification/infrastructure/persistence/RankingStatements.ts'
 
@@ -109,7 +107,6 @@ tester.run('conventions/table-ownership', rule, {
     ),
     from(`${source}/testing/Database.ts`, 'identity'),
     from(`${source}/seed/Catalogue.ts`, 'identity'),
-    from(`${source}/modules/${legacy}/infrastructure/a.reader.postgres.ts`, 'identity'),
   ],
   invalid: [
     ...rawWrites,

@@ -7,7 +7,7 @@ import {
   classifyBackendPath,
   importedBackendPath,
   importVisitor,
-  rewrittenBackendSource,
+  backendSource,
   type BackendUnit,
 } from '../../backend-source.ts'
 
@@ -33,7 +33,7 @@ export const backendImportPathsRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined || source.root !== 'packages/backend') {
       return {}

@@ -20,10 +20,6 @@ tester.run('conventions/logged-values', loggedValuesRule, {
     { filename: file, code: "const log = Effect.annotateLogs({ 'app.user.id': user.id })" },
     { filename: file, code: 'const log = Effect.logInfo(payload.id, redact(email))' },
     { filename: file, code: 'const sent = mailer.send(email)' },
-    {
-      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Command.ts',
-      code: 'const log = Effect.logInfo(payload)',
-    },
   ],
   invalid: [
     ...[

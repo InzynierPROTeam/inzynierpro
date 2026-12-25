@@ -52,16 +52,15 @@ Automated Google checks cover our authorization URL configuration and callback a
 
 ## Tests
 
-Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. The other test settings are in the tracked `packages/backend/.env.test` and `apps/worker/.env.test`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
+Test services run on free ports under a Docker project of their own for each checkout, so several worktrees can test at once. Run the E2E suite alone: next to another full suite its slowest tests exceed their time limits. The other test settings are in the tracked `packages/backend/.env.test` and `apps/worker/.env.test`. Integration tests connect to real PostgreSQL, Redis and MinIO; mail delivery uses an in-memory outbox. Auth tests cover our mounted routes, email sign-in into the protected API, durable session/cache integration, revocation, Redis outages, mail failures, rate-limit storage, logging and CORS. Google checks use test-only credentials to inspect authorization URLs and reject untrusted callbacks, without contacting Google. Better Auth's internal OTP and OAuth/linking behavior is left to the library's tests.
 
-| Command                 | Runs                                                               | Needs Docker |
-| ----------------------- | ------------------------------------------------------------------ | ------------ |
-| `pnpm test:unit`        | the unit tests of every workspace and of the deployment code       | no           |
-| `pnpm test:integration` | the integration tests                                              | yes          |
-| `pnpm test:legacy`      | the HTTP tests of backend modules not rewritten yet                | yes          |
-| `pnpm test`             | all of the above                                                   | yes          |
-| `pnpm test:e2e`         | Playwright against built applications                              | yes          |
-| `pnpm test:coverage`    | unit and integration tests with coverage, without the legacy tests | yes          |
+| Command                 | Runs                                                         | Needs Docker |
+| ----------------------- | ------------------------------------------------------------ | ------------ |
+| `pnpm test:unit`        | the unit tests of every workspace and of the deployment code | no           |
+| `pnpm test:integration` | the integration tests                                        | yes          |
+| `pnpm test`             | all of the above                                             | yes          |
+| `pnpm test:e2e`         | Playwright against built applications                        | yes          |
+| `pnpm test:coverage`    | unit and integration tests with coverage                     | yes          |
 
 A workspace with tests has a `test:unit` or a `test:integration` script, so that none is left out. Turbo passes a task only the environment variables `turbo.json` names for it: add a new one there.
 

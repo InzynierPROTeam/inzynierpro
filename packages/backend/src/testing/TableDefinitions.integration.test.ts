@@ -1,5 +1,5 @@
+import { expect } from '@effect/vitest'
 import { Effect, Match, Predicate, SchemaAST, String } from 'effect'
-import { expect, test } from 'vitest'
 import * as Table from '~backend/database/Table.js'
 import * as editorialWork from '~backend/database/tables/editorial-work.js'
 import * as gamification from '~backend/database/tables/gamification.js'
@@ -8,7 +8,7 @@ import * as learningContent from '~backend/database/tables/learning-content.js'
 import * as learning from '~backend/database/tables/learning.js'
 import * as materialUpdates from '~backend/database/tables/material-updates.js'
 import * as mockExams from '~backend/database/tables/mock-exams.js'
-import * as notifications from '~backend/database/tables/notifications.js'
+import { notifications } from '~backend/database/tables/notifications.js'
 import * as oralStudy from '~backend/database/tables/oral-study.js'
 import * as preparation from '~backend/database/tables/preparation.js'
 import * as qualifications from '~backend/database/tables/qualifications.js'
@@ -18,8 +18,8 @@ import * as storage from '~backend/database/tables/storage.js'
 import * as submissions from '~backend/database/tables/submissions.js'
 import * as writtenStudy from '~backend/database/tables/written-study.js'
 import { jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
-import { testDatabaseLayer } from '~backend/testing/DatabaseLayer.js'
-import { columnDefinitions, tableNames } from '~backend/testing/legacy/sql/DatabaseCatalogue.js'
+import { columnDefinitions, tableNames } from '~backend/testing/DatabaseCatalogueStatements.js'
+import { integration } from '~backend/testing/SharedApi.js'
 
 const definitions = [
   ...Object.values(editorialWork),
@@ -29,7 +29,7 @@ const definitions = [
   ...Object.values(learningContent),
   ...Object.values(materialUpdates),
   ...Object.values(mockExams),
-  ...Object.values(notifications),
+  notifications,
   ...Object.values(oralStudy),
   ...Object.values(preparation),
   ...Object.values(qualifications),
@@ -82,75 +82,76 @@ const describeColumn = (types: ReadonlyArray<string>, isNullable: boolean) => ({
   isNullable,
 })
 
-const migratedColumns = () =>
-  Effect.runPromise(
-    columnDefinitions(definitions.map(({ name }) => name)).pipe(
-      Effect.provide(testDatabaseLayer),
-      Effect.scoped,
-    ),
-  )
+const migratedColumns = Effect.suspend(() => columnDefinitions(definitions.map(({ name }) => name)))
 
-test('table definitions match the migrated columns', async () => {
-  const columns = await migratedColumns()
+integration('table definitions', it => {
+  it.effect('match the migrated columns', () =>
+    Effect.gen(function* () {
+      const columns = yield* migratedColumns
 
-  const migrated = Object.fromEntries(
-    columns.map(({ tableName, columnName, dataType, isNullable }) => [
-      `${tableName}.${columnName}`,
-      describeColumn(
-        encodedTypesByColumnType.get(dataType) ?? [dataType],
-        !views.has(tableName) && isNullable === 'YES',
-      ),
-    ]),
-  )
-
-  const defined = Object.fromEntries(
-    definitions.flatMap(({ name, model }) =>
-      Object.entries(model.fields).map(([field, schema]) => {
-        const column = `${name}.${String.camelToSnake(field)}`
-        const types = encodedTypes(SchemaAST.toEncoded(schema.ast))
-        const isJson = migrated[column]?.types.includes('json') === true
-
-        return [
-          column,
+      const migrated = Object.fromEntries(
+        columns.map(({ tableName, columnName, dataType, isNullable }) => [
+          `${tableName}.${columnName}`,
           describeColumn(
-            isJson ? ['json'] : types.filter(type => type !== 'Null'),
-            !views.has(name) && types.includes('Null'),
+            encodedTypesByColumnType.get(dataType) ?? [dataType],
+            !views.has(tableName) && isNullable === 'YES',
           ),
-        ]
-      }),
-    ),
-  )
+        ]),
+      )
 
-  expect(defined).toEqual(migrated)
-})
+      const defined = Object.fromEntries(
+        definitions.flatMap(({ name, model }) =>
+          Object.entries(model.fields).map(([field, schema]) => {
+            const column = `${name}.${String.camelToSnake(field)}`
+            const types = encodedTypes(SchemaAST.toEncoded(schema.ast))
+            const isJson = migrated[column]?.types.includes('json') === true
 
-test('columns omitted from inserts are filled by the database', async () => {
-  const columns = await migratedColumns()
+            return [
+              column,
+              describeColumn(
+                isJson ? ['json'] : types.filter(type => type !== 'Null'),
+                !views.has(name) && types.includes('Null'),
+              ),
+            ]
+          }),
+        ),
+      )
 
-  const filled = new Set(
-    columns.flatMap(({ tableName, columnName, isFilledByDatabase }) =>
-      isFilledByDatabase ? [`${tableName}.${columnName}`] : [],
-    ),
-  )
-
-  const unfilled = definitions.flatMap(({ name, model }) =>
-    Object.keys(model.fields).flatMap(field => {
-      const column = `${name}.${String.camelToSnake(field)}`
-
-      return field in model.insert.fields || filled.has(column) ? [] : [column]
+      expect(defined).toEqual(migrated)
     }),
   )
 
-  expect(unfilled).toEqual([])
-})
+  it.effect('omit from inserts only columns the database fills', () =>
+    Effect.gen(function* () {
+      const columns = yield* migratedColumns
 
-test('every application table has a definition', async () => {
-  const tables = await Effect.runPromise(
-    tableNames.pipe(Effect.provide(testDatabaseLayer), Effect.scoped),
+      const filled = new Set(
+        columns.flatMap(({ tableName, columnName, isFilledByDatabase }) =>
+          isFilledByDatabase ? [`${tableName}.${columnName}`] : [],
+        ),
+      )
+
+      const unfilled = definitions.flatMap(({ name, model }) =>
+        Object.keys(model.fields).flatMap(field => {
+          const column = `${name}.${String.camelToSnake(field)}`
+
+          return field in model.insert.fields || filled.has(column) ? [] : [column]
+        }),
+      )
+
+      expect(unfilled).toEqual([])
+    }),
   )
 
-  const defined = definitions.map(({ name }) => name)
+  it.effect('cover every application table', () =>
+    Effect.gen(function* () {
+      const tables = yield* tableNames
+      const defined = definitions.map(({ name }) => name)
 
-  expect(tables.filter(table => !libraryTables.has(table) && !defined.includes(table))).toEqual([])
-  expect(defined.filter(name => !views.has(name) && !tables.includes(name))).toEqual([])
+      expect(tables.filter(table => !libraryTables.has(table) && !defined.includes(table))).toEqual(
+        [],
+      )
+      expect(defined.filter(name => !views.has(name) && !tables.includes(name))).toEqual([])
+    }),
+  )
 })

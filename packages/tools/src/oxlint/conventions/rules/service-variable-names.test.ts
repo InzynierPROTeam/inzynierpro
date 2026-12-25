@@ -1,16 +1,10 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { serviceVariableNamesRule } from './service-variable-names.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'name' }
-const [legacy = ''] = legacyModules
 
-const command =
-  '/repo/packages/backend/src/modules/scratch-updates/application/ArchivePathCommand.ts'
-
-const legacyCommand = `/repo/packages/backend/src/modules/${legacy}/application/ACommand.ts`
 const backend = '/repo/packages/backend/src/modules/gamification/application/AwardCommand.ts'
 const worker = '/repo/apps/worker/src/worker.ts'
 
@@ -18,18 +12,6 @@ const run = (body: string) => `function* run() { ${body} }`
 
 tester.run('conventions/service-variable-names', serviceVariableNamesRule, {
   valid: [
-    {
-      filename: '/repo/packages/backend/src/testing/legacy/Fixtures.ts',
-      code: run('const tx = yield* Transaction'),
-    },
-    { filename: command, code: run('const preparationReader = yield* PreparationReader') },
-    {
-      filename: command,
-      code: run('const examCalendarRepository = yield* ExamCalendarRepository'),
-    },
-    { filename: command, code: run('const materialReader = yield* oralMaterialReader') },
-    { filename: command, code: run('const sql = yield* SqlClient.SqlClient') },
-    { filename: command, code: run('const tx = yield* Transaction') },
     {
       filename: '/repo/apps/platform/src/lib/client.ts',
       code: run('const reader = yield* PreparationReader'),
@@ -47,19 +29,6 @@ tester.run('conventions/service-variable-names', serviceVariableNamesRule, {
     { filename: backend, code: run('const result = yield* repository.find()') },
   ],
   invalid: [
-    {
-      filename: '/repo/packages/backend/src/testing/legacy/Fixtures.ts',
-      code: run('const repo = yield* ExamCalendarRepository'),
-      errors: [error],
-    },
-    { filename: command, code: run('const reader = yield* PreparationReader'), errors: [error] },
-    { filename: command, code: run('const repo = yield* ExamCalendarRepository'), errors: [error] },
-    { filename: command, code: run('const mail = yield* EmailService'), errors: [error] },
-    {
-      filename: legacyCommand,
-      code: run('const repo = yield* ExamCalendarRepository'),
-      errors: [error],
-    },
     {
       filename: backend,
       code: run('const tx = yield* Transaction; return tx.run(effect)'),

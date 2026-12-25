@@ -38,10 +38,7 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
     },
     { filename: file('database/migrations/0001_identity.ts'), code: sql },
     { filename: file('seed/Catalogue.ts'), code: sql },
-    {
-      filename: file('testing/legacy/sql/DatabaseCatalogue.ts'),
-      code: `import { SqlClient } from 'effect/sql'; ${sql}`,
-    },
+
     {
       filename: file('modules/study/http/Handlers.ts'),
       code: 'const value = "SELECT id FROM users"',
@@ -114,17 +111,7 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
       code: sql,
       errors: [{ messageId: 'sql' }],
     },
-    { filename: file('testing/legacy/Fixtures.ts'), code: sql, errors: [{ messageId: 'sql' }] },
-    {
-      filename: file('testing/legacy/sql/Fixtures.ts'),
-      code: `import { SqlClient } from 'effect/sql'; ${sql}`,
-      errors: [{ messageId: 'testSql' }, { messageId: 'testSql' }],
-    },
-    {
-      filename: file('testing/legacy/sql/nested/DatabaseCatalogue.ts'),
-      code: sql,
-      errors: [{ messageId: 'sql' }],
-    },
+
     {
       filename: file('modules/study/http/http.test.ts'),
       code: "import { SqlClient as Database } from 'effect/sql'",

@@ -7,7 +7,6 @@ import { parseSync, type Program, Visitor } from 'oxc-parser'
 import { describe, expect, it } from 'vitest'
 
 import { backendRoots } from '../oxlint/architecture-policy.ts'
-import { classifyBackendPath } from '../oxlint/backend-source.ts'
 
 const root = new URL('../../../../', import.meta.url)
 const everyName = '*'
@@ -133,11 +132,7 @@ const declaredExports = (program: Program) =>
 const isChecked = (file: string) => {
   const source = backendRoots.find(backendRoot => file.startsWith(`${backendRoot}/src/`))
 
-  return (
-    source !== undefined &&
-    !ownedByTools.test(file) &&
-    !classifyBackendPath(file.slice(`${source}/src/`.length)).legacy
-  )
+  return source !== undefined && !ownedByTools.test(file)
 }
 
 const deadExports = (sources: Sources) => {
@@ -214,7 +209,7 @@ describe('dead code', () => {
     ).toEqual([])
   })
 
-  it('finds no dead export in rewritten backend code', () => {
+  it('finds no dead export in backend code', () => {
     const sources = repositorySources()
 
     expect([...sources.keys()].filter(isChecked)).not.toEqual([])

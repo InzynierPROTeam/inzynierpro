@@ -1,11 +1,9 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules } from '../../architecture-policy.ts'
 import { namespaceImportsRule } from './namespace-imports.ts'
 import { scratchBackend } from './scratch-backend.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
 
 const module = '/repo/packages/backend/src/modules/gamification'
 const filename = `${module}/application/AwardAnswerCommand.ts`
@@ -45,10 +43,6 @@ tester.run('conventions/namespace-imports', namespaceImportsRule, {
     {
       filename,
       code: "import * as InMemoryXpRepository from '../testing/InMemoryXpRepository.js'",
-    },
-    {
-      filename: `/repo/packages/backend/src/modules/${legacy}/application/a.command.ts`,
-      code: "import { execute } from './PublishCommand.js'",
     },
   ],
   invalid: [

@@ -1,19 +1,11 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { backendUnitSource, type BackendLayer } from '../../backend-source.ts'
+import { backendUnitSource } from '../../backend-source.ts'
 import { effectBindings } from './effect-bindings.ts'
 import { memberPath } from './member-path.ts'
 
 const defectingMembers = new Set(['Layer.orDie', 'Stream.die', 'Stream.orDie'])
 const defectFunctions = new Set(['die', 'dieMessage', 'orDie', 'orDieWith'])
-
-const legacyLayers: ReadonlyArray<BackendLayer> = [
-  'domain',
-  'application',
-  'ports',
-  'http',
-  'shared-mapper',
-]
 
 export const noDefectsInCoreRule = defineRule({
   meta: {
@@ -32,10 +24,6 @@ export const noDefectsInCoreRule = defineRule({
     const source = backendUnitSource(context.filename)
 
     if (source?.layer === undefined || source.test !== undefined || source.testing) {
-      return {}
-    }
-
-    if (source.legacy && !legacyLayers.includes(source.layer)) {
       return {}
     }
 
@@ -72,11 +60,7 @@ export const noDefectsInCoreRule = defineRule({
           report(node)
         }
       },
-      ThrowStatement(node) {
-        if (!source.legacy) {
-          report(node)
-        }
-      },
+      ThrowStatement: report,
     }
   },
 })

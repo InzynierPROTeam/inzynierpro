@@ -58,7 +58,6 @@
     "conventions/effect-layers": "error",
     "conventions/layer-registration": "error",
     "conventions/transaction-boundaries": "error",
-    "conventions/module-layers": "error",
     "conventions/file-roles": "error",
     "conventions/date-boundaries": "error",
     "conventions/prefer-duration": "error",

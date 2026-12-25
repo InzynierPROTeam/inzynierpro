@@ -55,11 +55,6 @@
       ],
       "cache": false
     },
-    "test:legacy": {
-      "dependsOn": ["^build"],
-      "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "FILE_STORAGE_ENDPOINT", "VITEST_*"],
-      "cache": false
-    },
     "@inzpro/tools#test": {
       "dependsOn": ["^build"],
       "passThroughEnv": ["VITEST_*"],

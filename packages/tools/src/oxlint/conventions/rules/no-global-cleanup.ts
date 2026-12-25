@@ -1,7 +1,7 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 import { Predicate } from 'effect'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 
 const statement = /^\s*(?:DELETE|TRUNCATE|WITH)\b/i
 const truncate = /\bTRUNCATE\b/i
@@ -33,7 +33,7 @@ export const noGlobalCleanupRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(context.filename)
+    const source = backendSource(context.filename)
 
     if (source === undefined || (source.test === undefined && !source.testing)) {
       return {}

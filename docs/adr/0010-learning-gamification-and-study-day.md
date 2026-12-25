@@ -10,7 +10,7 @@ The account earns each badge once. The catalog covers the first ended study and 
 
 Learners see the full catalog, earning criteria and reward amounts on their own profile. The public profile displays only earned badges. Every awarded badge creates an in-app notification. Newly earned streak and first-round badges get a full-screen celebration. When one action grants several rewards together with a celebrated badge, it presents them together. Other actions use toasts.
 
-Additional badges cover the first completed daily study plan, the first completed written topic, perfect written sessions and oral mini-quizzes, five full mock exam passes on a path, unpaused submitted passes, and perfect mock exams. A completed plan awards the badge once per account through the XP ledger.
+Additional badges cover the first completed daily study plan, the first completed written topic, perfect written sessions and oral mini-quizzes, five full mock exam passes on a path, unpaused submitted passes, and perfect mock exams. A completed plan awards the badge once per account through the XP ledger, also when lowering the target below the answered count completed it.
 
 Separate exam feedback badges recognize completed surveys for each exam part after that exam.
 

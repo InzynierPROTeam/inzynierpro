@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { completeTestCall } from '../../test-calls.ts'
 
 const notATest = [
@@ -83,7 +83,7 @@ export const testAssertionsRule = defineRule({
     },
   },
   create(context) {
-    if (rewrittenBackendSource(context.filename)?.test === undefined) {
+    if (backendSource(context.filename)?.test === undefined) {
       return {}
     }
 

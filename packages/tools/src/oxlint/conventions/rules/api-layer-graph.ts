@@ -5,7 +5,6 @@ import { Predicate } from 'effect'
 import { parseSync, Visitor } from 'oxc-parser'
 
 import { classifyBackendPath } from '../../backend-source.ts'
-import { apiFileRole } from '../../source-role-policy.ts'
 
 export const layerFacts = (file: string, source: string) => {
   const { program, errors } = parseSync(file, source)
@@ -141,19 +140,10 @@ export const layerProblems = (root: string) => {
     .map(classifyBackendPath)
     .filter(source => !source.testing)
 
-  const legacy = sources.filter(source => source.legacy)
-  const rewritten = sources.filter(source => !source.legacy)
-
-  return [
-    ...checkLayerGraph(
-      legacy.map(source => source.path),
-      read,
-    ),
-    ...checkUnitLayerGraph(
-      rewritten.map(source => source.path),
-      read,
-    ),
-  ]
+  return checkUnitLayerGraph(
+    sources.map(source => source.path),
+    read,
+  )
 }
 
 export const checkUnitLayerGraph = (files: readonly string[], read: Read) => {
@@ -225,87 +215,6 @@ export const checkUnitLayerGraph = (files: readonly string[], read: Read) => {
   for (const port of ports) {
     if (adapters.get(port)?.size !== 1) {
       problems.push('Expected exactly one adapter for the port ' + port)
-    }
-  }
-
-  return problems
-}
-
-export const checkLayerGraph = (files: readonly string[], read: Read) => {
-  const roots = rootFiles.flatMap(file => read(file).uses)
-
-  const problems: string[] = []
-  const identifiers = new Map<string, string>()
-  const ports = new Set<string>()
-  const adapters: string[] = []
-  const registries = new Map<string, string[]>()
-  const registrations = new Map<string, string>()
-
-  for (const file of files) {
-    const [, module] = file.split('/')
-    const { role, adapter } = apiFileRole(file)
-    const registry = file.endsWith('/layers.ts')
-    const service = !adapter && role === 'service'
-    const queue = role === 'queue'
-    const persistence = !adapter && (role === 'reader' || role === 'repository')
-
-    if (!registry && !service && !queue && !persistence && !adapter) {
-      continue
-    }
-
-    const facts = read(file)
-
-    if (registry) {
-      registries.set(file, facts.uses)
-      problems.push(...unusedGroups(file, facts.groups, roots))
-
-      continue
-    }
-
-    for (const key of facts.keys) {
-      const previous = identifiers.get(key)
-
-      if (previous) {
-        problems.push(file + ' duplicates ' + key + ' from ' + previous)
-      }
-
-      identifiers.set(key, file)
-
-      if (persistence || (service && !facts.localLayers.has(key))) {
-        ports.add(module + '/' + key.split('/').at(-1))
-      }
-    }
-
-    if (adapter) {
-      for (const name of facts.implementations) {
-        adapters.push(module + '/' + name)
-      }
-    }
-
-    if (
-      queue ||
-      (service && facts.localLayers.size > 0) ||
-      (adapter && (facts.groups.has('layer') || facts.implementations.length))
-    ) {
-      registrations.set(file, 'modules/' + module + '/layers.ts')
-    }
-  }
-
-  for (const [file, registry] of registrations) {
-    const target = file
-      .replace(registry.replace('layers.ts', ''), './')
-      .replace(/\.ts$/, '.js#layer')
-
-    const uses = registries.get(registry)?.filter(path => path === target)
-
-    if (uses?.length !== 1) {
-      problems.push('Register ' + file + ' exactly once in ' + registry)
-    }
-  }
-
-  for (const name of new Set([...ports, ...adapters])) {
-    if (!ports.has(name) || adapters.filter(adapter => adapter === name).length !== 1) {
-      problems.push('Expected one port and one adapter for ' + name)
     }
   }
 

@@ -42,12 +42,8 @@ tester.run('architecture/workspace-imports', workspaceImports, {
     { filename: file('apps/worker'), code: 'import "@inzpro/backend/worker"' },
     { filename: file('packages/backend'), code: 'import "@inzpro/auth"' },
     {
-      filename: file('packages/backend', 'testing/legacy/TestAccounts.ts'),
+      filename: file('packages/backend', 'testing/TestAccounts.ts'),
       code: 'import "@inzpro/auth-client"',
-    },
-    {
-      filename: resolve('/repo/packages/backend/vitest.config.ts'),
-      code: 'import "@inzpro/tools/architecture-policy"',
     },
     {
       filename: file('packages/backend', 'modules/learning/testing/Fixtures.ts'),

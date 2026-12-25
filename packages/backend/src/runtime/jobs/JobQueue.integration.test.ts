@@ -1,3 +1,8 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+
 import { expect } from '@effect/vitest'
 import {
   Cause,
@@ -11,14 +16,17 @@ import {
   Logger,
   Metric,
   Option,
+  Redacted,
   Schedule,
   Schema,
+  Tracer,
 } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { PersistedQueue } from 'effect/persistence'
 import { Transaction } from '~backend/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { TestDatabase } from '~backend/testing/TestDatabase.js'
 import { jobEffectProbe, transactionProbe } from '~backend/testing/TransactionProbeStatements.js'
 
 import { ConsumedQueues } from './ConsumedQueues.js'
@@ -538,5 +546,100 @@ integration('a consumer of a queue that fails', it => {
 
       expect(failure).toContain('acknowledgement failed')
     }),
+  )
+})
+
+integration('the trace of a job', it => {
+  it.effect('is that of the operation that offered it', () =>
+    Effect.gen(function* () {
+      const spans: Array<Tracer.Span> = []
+
+      const tracer = Tracer.make({
+        span: options => {
+          const span = new Tracer.NativeSpan(options)
+
+          spans.push(span)
+
+          return span
+        },
+      })
+
+      yield* Effect.gen(function* () {
+        const queue = yield* makeJobQueue(yield* probeQueue('trace'))
+
+        const offeredIn = yield* queue
+          .offer({})
+          .pipe(Effect.andThen(Effect.currentSpan), Effect.withSpan('Test.request'))
+
+        const done = yield* Deferred.make<void>()
+
+        const worker = yield* Effect.forkChild(
+          queue.process(() => Deferred.succeed(done, undefined)),
+        )
+
+        yield* Deferred.await(done)
+        yield* Fiber.interrupt(worker)
+
+        const processed = spans.find(span => span.name === 'JobQueue.process')
+
+        expect(processed?.traceId).toBe(offeredIn.traceId)
+        expect(processed?.attributes.get('app.job.attempt')).toBe(1)
+      }).pipe(Effect.withTracer(tracer))
+    }).pipe(Effect.provide(queueing)),
+  )
+})
+
+const workerScript = fileURLToPath(new URL('../../testing/JobQueueWorker.ts', import.meta.url))
+
+const startedThenKilled = (queue: string, databaseUrl: string) =>
+  Effect.promise(async () => {
+    const worker = spawn(process.execPath, ['--import', 'tsx', workerScript, queue], {
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    })
+
+    const exited = once(worker, 'exit')
+
+    try {
+      for await (const line of createInterface({ input: worker.stdout })) {
+        if (line === 'JOB_STARTED') {
+          break
+        }
+      }
+    } finally {
+      worker.kill('SIGKILL')
+    }
+
+    await exited
+  })
+
+integration('a job held by a killed worker', it => {
+  it.effect('is taken again once its lock expires', () =>
+    Effect.gen(function* () {
+      const testDatabase = yield* TestDatabase
+      const queue = yield* makeJobQueue(yield* probeQueue('killed'))
+
+      yield* queue.offer({})
+      yield* startedThenKilled(queue.name, Redacted.value(testDatabase.url))
+
+      const redelivered = yield* Deferred.make<number>()
+
+      const next = yield* Effect.forkChild(
+        queue.process((_, job) => Deferred.succeed(redelivered, job.attempts)),
+      )
+
+      expect(yield* Deferred.await(redelivered)).toBe(2)
+
+      yield* Fiber.interrupt(next)
+    }).pipe(
+      Effect.provide(
+        Layer.fresh(
+          Layer.mergeAll(
+            jobQueueStoreLayer({ pollInterval, lockExpiration: '1 second' }),
+            SecureRandom.layerWebCrypto,
+          ),
+        ),
+      ),
+    ),
   )
 })

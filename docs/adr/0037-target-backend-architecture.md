@@ -8,7 +8,7 @@ Each module has one public entry, `public.ts`. Everything else, transport includ
 
 The core is functional: domain code is pure data and functions, application operations own transactions, and infrastructure sits behind ports. A Decider is used only where a lifecycle is complex: study sessions, mock exam attempts, work items and the editorial workflow. History that the product needs, such as learning evidence, the XP ledger and projections rebuilt from them, stays in the owning module's tables. There is no event store, no event bus and no engine that dispatches operations or workflows.
 
-The standards that follow from this are in [docs/backend.md](../backend.md). The rewrite is done module by module; until a module is rewritten, [ADR-0027](0027-schema-ownership-and-module-layers.md) and [ADR-0036](0036-effect-service-composition.md) describe it. This extends [ADR-0012](0012-modular-monolith-and-data-ownership.md), which already chose one business system with two processes.
+The standards that follow from this are in [docs/backend.md](../backend.md). The module layers and composition of [ADR-0027](0027-schema-ownership-and-module-layers.md) and [ADR-0036](0036-effect-service-composition.md) are replaced by these. This extends [ADR-0012](0012-modular-monolith-and-data-ownership.md), which already chose one business system with two processes.
 
 ## Trade-offs
 
@@ -16,7 +16,6 @@ The standards that follow from this are in [docs/backend.md](../backend.md). The
 - A port for every external need is more code than calling SQL directly. Tests do not pay for it twice: behaviour is tested against the database, and a port has an in-memory implementation only where a command or job test needs one.
 - A rule that rejects unknown files makes every new kind of file a change to the lint policy.
 - Without an event store, only the histories we designed for can be replayed or recalculated; a new question about the past cannot be answered from state alone.
-- Legacy and rewritten modules live side by side under two sets of rules until the last one moves.
 
 ## Considered options
 

@@ -2,7 +2,7 @@
 
 How the monorepo is split into workspaces and how they may depend on each other. Read it before adding a package, moving shared code or changing dependencies.
 
-Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers), [ADR-0036](adr/0036-effect-service-composition.md) (Effect services and composition) and [ADR-0037](adr/0037-target-backend-architecture.md) (target backend architecture). [backend.md](backend.md) holds the standards and module map of the rewritten backend. The table of [API modules](#api-modules) below lists every module of today, rewritten or not. Each package README describes its own API, runtime and usage.
+Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers), [ADR-0037](adr/0037-target-backend-architecture.md) (target backend architecture). [backend.md](backend.md) holds the standards and module map of the backend. The table of [API modules](#api-modules) below says what each module owns. Each package README describes its own API, runtime and usage.
 
 Application behaviour has its own documents:
 
@@ -50,9 +50,9 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A rewritten module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. A module not yet rewritten follows [ADR-0036](adr/0036-effect-service-composition.md). The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`.
+A module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`.
 
-What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies` for a rewritten module, `apiModuleDependencies` for the others), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
+What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies`, and `workflowDependencies` for a workflow), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
 
 | Module              | Owns                                                                                                                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

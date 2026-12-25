@@ -3,7 +3,6 @@ import { defineRule, type ESTree } from '@oxlint/plugins'
 import { backendSource } from '../../backend-source.ts'
 import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
 
-const suffixedService = /^[A-Z][A-Za-z0-9]*(?:Reader|Repository|Service)$/
 const tagName = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/
 const leadingCapitals = /^[A-Z]+(?![a-z0-9])|^[A-Z]/
 
@@ -47,15 +46,7 @@ export const serviceVariableNamesRule = defineRule({
       return {}
     }
 
-    const everyService = !source.legacy
-
     const serviceOf = (expression: ESTree.Expression) => {
-      if (!everyService) {
-        const suffixed = expression.type === 'Identifier' && suffixedService.test(expression.name)
-
-        return suffixed ? expression.name : undefined
-      }
-
       const tag = tagOf(expression)
 
       return tag !== undefined && tagName.test(tag) ? tag : undefined
@@ -89,7 +80,6 @@ export const serviceVariableNamesRule = defineRule({
         const [variable] = context.sourceCode.getDeclaredVariables(node)
 
         const fixable =
-          everyService &&
           variable !== undefined &&
           node.parent.parent?.type !== 'ExportNamedDeclaration' &&
           !context.sourceCode.getScope(node).set.has(expected) &&

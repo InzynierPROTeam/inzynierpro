@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { rewrittenBackendSource } from '../../backend-source.ts'
+import { backendSource } from '../../backend-source.ts'
 import { normalizedPath } from './path.ts'
 
 const isWrittenOut = (argument: ESTree.Argument) =>
@@ -17,7 +17,7 @@ export const writtenErrorMappingsRule = defineRule({
     },
   },
   create(context) {
-    const source = rewrittenBackendSource(normalizedPath(context.filename))
+    const source = backendSource(normalizedPath(context.filename))
 
     if (source?.layer !== 'http' || !source.name.endsWith('Handlers')) {
       return {}

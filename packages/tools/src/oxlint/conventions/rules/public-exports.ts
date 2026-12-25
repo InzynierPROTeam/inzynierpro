@@ -1,10 +1,8 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { temporaryPublicPorts } from '../../architecture-policy.ts'
 import { backendSource, importedBackendPath } from '../../backend-source.ts'
 
 const privateName = /^Sql[A-Z]|(?:Repository|Reader|Statements)$/
-const repositoryName = /Repository$/
 const privatePaths = /^(?:application\/ports|infrastructure|http|jobs|testing)\//
 
 const exportedName = (name: ESTree.ModuleExportName) =>
@@ -30,20 +28,6 @@ export const publicExportsRule = defineRule({
 
     if (source?.layer !== 'entry' || source.name !== 'public' || source.test !== undefined) {
       return {}
-    }
-
-    if (source.legacy) {
-      return {
-        ExportNamedDeclaration(node) {
-          const name = node.specifiers
-            .map(specifier => exportedName(specifier.local))
-            .find(exported => repositoryName.test(exported))
-
-          if (name !== undefined) {
-            context.report({ node, messageId: 'private', data: { name } })
-          }
-        },
-      }
     }
 
     const root = source.path.slice(0, -'public.ts'.length)
@@ -73,10 +57,6 @@ export const publicExportsRule = defineRule({
         const inside = path.slice(root.length)
         const file = inside.split('/').at(-1)?.replace(/\..*$/, '') ?? ''
         const names = node.specifiers.map(specifier => exportedName(specifier.local))
-
-        if (temporaryPublicPorts.some(({ port }) => port === path)) {
-          return
-        }
 
         const hidden = privatePaths.test(inside)
           ? inside

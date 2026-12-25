@@ -12,7 +12,7 @@ import { scratchBackend } from './scratch-backend.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
 
-const legacyQuery = fileURLToPath(
+const backendQuery = fileURLToPath(
   new URL(
     '../../../../../../packages/backend/src/modules/scratch-profiles/application/ReadQuery.ts',
     import.meta.url,
@@ -58,7 +58,7 @@ const writingMapper = {
 const scratch = mkdtempSync(join(tmpdir(), 'inzpro-queries-'))
 const source = (path: string) => join(scratch, 'packages/backend/src', path)
 
-const scratchLegacyQuery = source('modules/scratch-profiles/application/ReadQuery.ts')
+const scratchQuery = source('modules/scratch-profiles/application/ReadQuery.ts')
 
 const fixtures = {
   'modules/scratch-profiles/application/LearnerDataService.ts':
@@ -126,7 +126,7 @@ const statementsSource = scratchBackend({
 const workReader = statementsSource(`${persistence}/SqlWorkReader.ts`)
 const runtimeReader = statementsSource('runtime/jobs/BacklogReader.ts')
 
-const legacyReader = statementsSource(
+const sqlReader = statementsSource(
   'modules/submissions/infrastructure/persistence/SqlOralStudyReader.ts',
 )
 
@@ -151,7 +151,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       filename: workReader,
       code: "import { WorkReader } from '../../application/ports/WorkReader.js'",
     },
-    { filename: legacyReader, code: "import { findWork } from './MixedStatements.js'" },
+    { filename: sqlReader, code: "import { findWork } from './MixedStatements.js'" },
     {
       filename: filename,
       code: "import { ReviewSchedulerService } from './ReviewSchedulerService.js'; import type { SchedulerClock } from './SchedulerClock.js'",
@@ -165,7 +165,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       code: "import {FileStorage} from './FileStorage.js'; function* read(){ const storage = yield* FileStorage; yield* storage.signedGetUrl(key) }",
     },
     {
-      filename: legacyQuery,
+      filename: backendQuery,
       code: "import { StreakReader } from './StreakReader.js'",
     },
     { filename, code: "import { StudyReader } from './StudyReader.js'" },
@@ -216,7 +216,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [readerError],
     },
     {
-      filename: legacyReader,
+      filename: sqlReader,
       code: "import { WorkRepository } from '../../application/ports/WorkRepository.js'",
       errors: [error],
     },
@@ -251,7 +251,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [indirect],
     },
     {
-      filename: legacyQuery,
+      filename: backendQuery,
       code: "import { AccountSessions } from '~backend/modules/identity/application/AccountSessions.js'",
       errors: [{ messageId: 'indirect' }],
     },
@@ -261,17 +261,17 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
       errors: [error],
     },
     {
-      filename: legacyQuery,
+      filename: backendQuery,
       code: "import { Queue } from './ActivityQueue.js'",
       errors: [error],
     },
     {
-      filename: scratchLegacyQuery,
+      filename: scratchQuery,
       code: "import { StreakDataService } from './LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {
-      filename: scratchLegacyQuery.replace('Query.ts', 'Projection.ts'),
+      filename: scratchQuery.replace('Query.ts', 'Projection.ts'),
       code: "import { StreakDataService } from '~backend/modules/scratch-profiles/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },

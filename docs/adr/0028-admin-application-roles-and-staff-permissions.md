@@ -24,7 +24,7 @@ Admin endpoints form the `/admin/*` group of the same API and use the same `Auth
 
 ## First administrator
 
-`POST /admin/bootstrap` with `Authorization: Bearer <ADMIN_BOOTSTRAP_TOKEN>` gives the `admin` role to an existing account identified by e-mail. It is refused once any admin exists, does not exist (404) while the token is unset, and has its own per-client-address limit. The operator removes the token after use. Locally, the technical seed takes the account as an argument (`--admin <email>`), as it takes the demo learner (`--demo <email>`), instead of environment variables.
+`POST /admin/bootstrap` with `Authorization: Bearer <ADMIN_BOOTSTRAP_TOKEN>` gives the `admin` role to an existing account identified by e-mail. It is refused once any admin exists, including one waiting for account deletion, does not exist (404) while the token is unset, and has its own per-client-address limit. The operator removes the token after use. Locally, the technical seed takes the account as an argument (`--admin <email>`), as it takes the demo learner (`--demo <email>`), instead of environment variables.
 
 ## Decision trace and history
 

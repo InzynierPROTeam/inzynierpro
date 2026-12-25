@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import {
-  apiModuleDependencies,
   applicationDependencies,
   backendModuleDependencies,
-  legacyModules,
   packageDependencies,
   workflowDependencies,
 } from './architecture-policy.ts'
@@ -75,28 +73,6 @@ describe('workspace packages', () => {
   })
 })
 
-describe('API modules', () => {
-  test('depend on each other without cycles', () => {
-    expect(findCycle(apiModuleDependencies)).toBeUndefined()
-  })
-
-  test('depend only on modules not rewritten yet or rewritten ones', () => {
-    const rewritten = Object.keys(backendModuleDependencies).filter(
-      name => !legacyModules.includes(name),
-    )
-
-    const declared = [...Object.keys(apiModuleDependencies), ...rewritten]
-
-    expect(undeclaredTargets(apiModuleDependencies, declared)).toEqual([])
-  })
-
-  test('declare the dependencies of every module not rewritten yet', () => {
-    const declared = Object.keys(apiModuleDependencies)
-
-    expect(legacyModules.filter(name => !declared.includes(name))).toEqual([])
-  })
-})
-
 describe('backend modules and workflows', () => {
   const modules = Object.keys(backendModuleDependencies)
 
@@ -105,9 +81,7 @@ describe('backend modules and workflows', () => {
   })
 
   test('depend only on modules, never on workflows', () => {
-    const declared = [...modules, ...legacyModules]
-
-    expect(undeclaredTargets(backendModuleDependencies, declared)).toEqual([])
-    expect(undeclaredTargets(workflowDependencies, declared)).toEqual([])
+    expect(undeclaredTargets(backendModuleDependencies, modules)).toEqual([])
+    expect(undeclaredTargets(workflowDependencies, modules)).toEqual([])
   })
 })

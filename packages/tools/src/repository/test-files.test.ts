@@ -107,10 +107,6 @@ describe('test files', () => {
     ).toEqual([`${module}/public.ts only composes, so it must not branch`])
   })
 
-  it('leaves the legacy tests alone', () => {
-    expect(problemsOf({ 'packages/backend/src/testing/legacy/Streak.ts': logic })).toEqual([])
-  })
-
   it('accepts no double of a port under another name', () => {
     const doubles = [
       `${module}/testing/FakeXpRepository.ts`,

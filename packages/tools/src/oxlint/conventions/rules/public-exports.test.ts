@@ -1,44 +1,22 @@
 import { RuleTester } from 'oxlint/plugins-dev'
 
-import { legacyModules, temporaryPublicPorts } from '../../architecture-policy.ts'
 import { publicExportsRule } from './public-exports.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const [legacy = ''] = legacyModules
-
-const temporaryExports = temporaryPublicPorts.map(({ port }) => {
-  const [, module = '', ...inside] = port.split('/')
-  const file = inside.join('/').replace(/\.ts$/, '.js')
-
-  return {
-    filename: `/repo/packages/backend/src/modules/${module}/public.ts`,
-    code: `export { Port } from './${file}'`,
-  }
-})
 
 const filename = '/repo/packages/backend/src/modules/gamification/public.ts'
 const failing = (code: string, messageId: string) => ({ filename, code, errors: [{ messageId }] })
 
 tester.run('conventions/public-exports', publicExportsRule, {
   valid: [
-    ...temporaryExports,
     { filename, code: "export { LearningRewards } from './application/LearningRewards.js'" },
     { filename, code: "export type { Streak } from './domain/Streak.js'" },
     {
       filename: '/repo/packages/backend/src/modules/gamification/application/Rewards.ts',
       code: 'export const value = 1',
     },
-    {
-      filename: `/repo/packages/backend/src/modules/${legacy}/public.ts`,
-      code: "export * from './infrastructure/old.reader.postgres.js'",
-    },
   ],
   invalid: [
-    {
-      filename: `/repo/packages/backend/src/modules/${legacy}/public.ts`,
-      code: "export { GoalRepository } from './application/GoalRepository.js'",
-      errors: [{ messageId: 'private' }],
-    },
     failing("export * from './domain/Streak.js'", 'wildcard'),
     failing("export * as Streak from './domain/Streak.js'", 'wildcard'),
     failing('export const value = 1', 'direct'),
