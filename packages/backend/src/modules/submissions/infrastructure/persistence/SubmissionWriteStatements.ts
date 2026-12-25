@@ -64,6 +64,7 @@ const lockAuthored = (
       SELECT 1
       FROM ${table}
       WHERE ${table.userId} = ${userId}
+      ORDER BY ${table.id}
       FOR UPDATE
     `,
   })
@@ -184,6 +185,7 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
       JOIN ${recalledQuestions}
         ON ${recalledQuestions.recalledQuestionSetId} = ${recalledQuestionSets.id}
       WHERE ${recalledQuestionSets.userId} = ${userId}
+      ORDER BY ${recalledQuestionSets.id}, ${recalledQuestions.id}
       FOR UPDATE
     `,
   }),

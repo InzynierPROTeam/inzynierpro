@@ -1,4 +1,6 @@
 import { expect } from '@effect/vitest'
+import type { Uuid } from '@inzpro/domain/common/id'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { AppReportPageUrl } from '@inzpro/domain/modules/submissions/app-report'
 import {
   appReportSubmission,
@@ -14,7 +16,35 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { SubmissionReader } from '../../application/ports/SubmissionReader.js'
 import { SubmissionRepository } from '../../application/ports/SubmissionRepository.js'
+import type { SubmissionReference } from '../../domain/Submission.js'
 import * as SubmissionFixtures from '../../testing/SubmissionFixtures.js'
+
+const expectLocksInIdOrder = Effect.fnUntraced(function* <E, R>(
+  add: (userId: UserId, submissionId: Uuid) => Effect.Effect<SubmissionReference, E, R>,
+) {
+  const submissionRepository = yield* SubmissionRepository
+  const transaction = yield* Transaction
+  const learner = yield* SubmissionFixtures.newAccount
+  const [earlier, later] = [yield* SubmissionFixtures.uuid, yield* SubmissionFixtures.uuid]
+  const added = [yield* add(learner, later), yield* add(learner, earlier)]
+  const [lowest, highest] = added.toSorted((left, right) => left.id.localeCompare(right.id))
+
+  yield* submissionRepository.changeStatus(lowest!, 'in_review', Option.none())
+
+  yield* overlap(
+    submissionRepository.lock(lowest!),
+    transaction.run(submissionRepository.lockByAuthor(learner)),
+    {
+      whileWaiting: transaction
+        .run(submissionRepository.lock(highest!))
+        .pipe(Effect.timeout('5 seconds')),
+    },
+  )
+
+  expect(yield* submissionRepository.lock(highest!)).toEqual(
+    Option.some({ authorId: Option.some(learner), status: 'received' }),
+  )
+})
 
 integration('SqlSubmissionRepository', shared => {
   shared.layer(examRuntime)(it => {
@@ -153,6 +183,42 @@ integration('SqlSubmissionRepository', shared => {
         const [first, second] = yield* overlap(lock, transaction.run(lock))
 
         expect(second).toEqual(first)
+      }),
+    )
+
+    it.effect('takes the app reports of an author in id order', () =>
+      expectLocksInIdOrder((userId, submissionId) =>
+        SubmissionRepository.use(submissionRepository =>
+          submissionRepository.addAppReport(
+            userId,
+            SubmissionFixtures.appReportOf(submissionId),
+            SubmissionFixtures.received(1),
+          ),
+        ).pipe(
+          Effect.map(added => ({ type: appReportSubmission, id: Option.getOrThrow(added).id })),
+        ),
+      ),
+    )
+
+    it.effect('takes the recalled sets of an author in id order', () =>
+      Effect.gen(function* () {
+        const { pathId } = yield* SubmissionFixtures.reportedQuestion
+
+        yield* expectLocksInIdOrder((userId, submissionId) =>
+          SubmissionRepository.use(submissionRepository =>
+            submissionRepository.addRecalledQuestionSet(
+              userId,
+              pathId,
+              SubmissionFixtures.recalledSetOf(submissionId),
+              SubmissionFixtures.received(1),
+            ),
+          ).pipe(
+            Effect.map(added => ({
+              type: recalledQuestionSetSubmission,
+              id: Option.getOrThrow(added).id,
+            })),
+          ),
+        )
       }),
     )
 
