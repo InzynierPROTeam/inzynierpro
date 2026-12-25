@@ -18,9 +18,9 @@ import * as QualificationFixtures from '~backend/testing/QualificationFixtures.j
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
-const beforeWrittenExam = DateTime.makeUnsafe('2026-11-05T22:59:00.000Z')
+const beforeWrittenExam = DateTime.makeUnsafe('2031-11-05T22:59:00.000Z')
 
-const betweenExams = DateTime.makeUnsafe('2026-11-13T12:00:00.000Z')
+const betweenExams = DateTime.makeUnsafe('2031-11-13T12:00:00.000Z')
 
 const addFeedbackSession = Transaction.use(transaction =>
   transaction.run(
@@ -28,9 +28,9 @@ const addFeedbackSession = Transaction.use(transaction =>
       generalChamberId: Learners.engineersChamber,
       name: 'Feedback session',
       isConfirmed: true,
-      writtenAt: DateTime.makeUnsafe('2026-11-06T07:00:00.000Z'),
-      oralPlanningAt: DateTime.makeUnsafe('2026-11-26T23:00:00.000Z'),
-      selectionClosesAt: DateTime.makeUnsafe('2026-12-31T00:00:00.000Z'),
+      writtenAt: DateTime.makeUnsafe('2031-11-06T07:00:00.000Z'),
+      oralPlanningAt: DateTime.makeUnsafe('2031-11-26T23:00:00.000Z'),
+      selectionClosesAt: DateTime.makeUnsafe('2031-12-31T00:00:00.000Z'),
     }),
   ),
 )
