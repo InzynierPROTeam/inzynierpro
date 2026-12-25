@@ -3,7 +3,7 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { moduleLayersRule } from './module-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => `/repo/packages/backend/src/modules/profiles/${name}`
+const file = (name: string) => `/repo/packages/backend/src/modules/scratch-reset/${name}`
 
 tester.run('conventions/module-layers', moduleLayersRule, {
   valid: [
@@ -102,18 +102,18 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { PreparationReaderLive } from '../../preparation/infrastructure/SqlPreparationReader.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/source-editorial/http/Handlers.test.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-editorial/http/Handlers.test.ts',
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/content-catalogue/http/StudyMappers.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-catalogue/http/StudyMappers.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
     },
   ],
   invalid: [
     {
       filename:
-        '/repo/packages/backend/src/modules/content-catalogue/application/StartSessionCommand.ts',
+        '/repo/packages/backend/src/modules/scratch-catalogue/application/StartSessionCommand.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
       errors: [{ messageId: 'inward' }],
     },
@@ -129,8 +129,8 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
-      code: "import { StudyAccess } from '~backend/modules/written-study/public.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import { StudyAccess } from '~backend/modules/sources/public.js'",
+      errors: [{ messageId: 'module', data: { module: 'scratch-reset', target: 'sources' } }],
     },
     {
       filename: file('application/ChangeGoalCommand.ts'),
@@ -243,7 +243,7 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('http/Handlers.ts'),
-      code: "import { PreparationRepository } from '~backend/modules/profiles/application/PreparationRepository.js'",
+      code: "import { PreparationRepository } from '~backend/modules/scratch-reset/application/PreparationRepository.js'",
       errors: [{ messageId: 'repository' }],
     },
     {
@@ -263,19 +263,19 @@ tester.run('conventions/module-layers', moduleLayersRule, {
     },
     {
       filename: file('application/ArchivePathCommand.ts'),
-      code: "import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import { StudyReader } from '~backend/modules/sources/application/StudyReader.js'",
+      errors: [{ messageId: 'module', data: { module: 'scratch-reset', target: 'sources' } }],
     },
     {
       filename: file('domain/PreparationModel.ts'),
-      code: "import type { SessionId } from '../../written-study/domain/StudySessionModel.js'",
-      errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
+      code: "import type { SessionId } from '../../sources/domain/StudySessionModel.js'",
+      errors: [{ messageId: 'module', data: { module: 'scratch-reset', target: 'sources' } }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/content-catalogue/http/Handlers.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-catalogue/http/Handlers.ts',
       code: "import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'",
       errors: [
-        { messageId: 'module', data: { module: 'content-catalogue', target: 'preparation' } },
+        { messageId: 'module', data: { module: 'scratch-catalogue', target: 'preparation' } },
       ],
     },
   ],

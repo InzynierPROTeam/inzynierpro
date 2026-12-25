@@ -14,7 +14,7 @@ tester.run('conventions/error-declarations', errorDeclarationsRule, {
     { filename: file('testing/StudyFixtures.ts'), code: "const failure = new Error('refused')" },
     { filename: file('domain/StudyErrors.ts'), code: 'const failure = new StudyError()' },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/domain/Errors.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-updates/domain/Errors.ts',
       code: "class Missing extends Data.TaggedError('Missing') {}",
     },
     {

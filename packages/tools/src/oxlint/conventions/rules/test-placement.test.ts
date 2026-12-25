@@ -31,7 +31,10 @@ tester.run('conventions/test-placement', testPlacementRule, {
     { code, filename: join(domain, 'Streak.integration.test.ts') },
     { code, filename: join(domain, 'Missing.ts') },
     { code, filename: join(testing, 'StreakLifecycle.integration.test.ts') },
-    { code, filename: '/repo/packages/backend/src/modules/profiles/http/Onboarding.test.ts' },
+    {
+      code,
+      filename: '/repo/packages/backend/src/modules/scratch-updates/http/Onboarding.test.ts',
+    },
   ],
   invalid: [
     failing(join(domain, 'StreakRules.test.ts')),

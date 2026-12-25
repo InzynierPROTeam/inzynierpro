@@ -57,10 +57,7 @@ export const applicationDependencies = {
   mobile: [...clientDependencies, 'mobile-ui'],
 } as const
 
-export const apiModuleDependencies = {
-  'content-catalogue': ['learning-content', 'sources', 'staff'],
-  profiles: ['identity', 'gamification', 'preparation'],
-} as const satisfies Record<string, ReadonlyArray<string>>
+export const apiModuleDependencies: Record<string, ReadonlyArray<string>> = {}
 
 export const universalPackages = [
   'utils',
@@ -78,7 +75,7 @@ export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
 export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
 
-export const legacyModules: ReadonlyArray<string> = ['content-catalogue', 'profiles']
+export const legacyModules: Array<string> = []
 
 const studyModuleDependencies = [
   'identity',
@@ -111,15 +108,7 @@ export const backendModuleDependencies = {
   ],
   'editorial-work': ['staff', 'qualifications', 'learning-content'],
   'public-profile': ['identity', 'preparation', 'gamification'],
-  'content-catalogue': [
-    'staff',
-    'qualifications',
-    'sources',
-    'learning-content',
-    'editorial-work',
-    'written-study',
-    'oral-study',
-  ],
+  'content-catalogue': ['staff', 'sources', 'learning-content'],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
 export const workflowDependencies = {
@@ -169,6 +158,43 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['learning-content', 'sources'],
     reason:
       'A material update collects what was published or withdrawn on a path and lists those questions in study order.',
+  },
+  {
+    reader: 'modules/content-catalogue/infrastructure/persistence/CatalogueReadStatements.ts',
+    owners: [
+      'editorial-work',
+      'identity',
+      'learning-content',
+      'qualifications',
+      'sources',
+      'submissions',
+    ],
+    reason: 'The team sees the open work, the cited editions and the paths of any content.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/WrittenCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'identity', 'learning-content', 'sources', 'written-study'],
+    reason:
+      'The written catalogue filters questions by state and open work and shows learner statistics.',
+  },
+  {
+    reader: 'modules/content-catalogue/infrastructure/persistence/OralCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'identity', 'learning-content', 'oral-study', 'qualifications'],
+    reason:
+      'The oral catalogue filters questions by state and open work and shows learner statistics.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/KnowledgeCheckCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'learning-content'],
+    reason: 'Knowledge checks are listed with their open work and whether they need reapproval.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/ReferenceCatalogueReadStatements.ts',
+    owners: ['sources', 'storage'],
+    reason: 'The team picks documents, units and paths when it writes a question.',
   },
   {
     reader: 'modules/editorial-work/infrastructure/persistence/WorkItemReadStatements.ts',

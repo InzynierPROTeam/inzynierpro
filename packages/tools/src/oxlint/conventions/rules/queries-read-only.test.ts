@@ -14,7 +14,7 @@ const filename = '/repo/packages/backend/src/modules/study/DocumentsQuery.ts'
 
 const legacyQuery = fileURLToPath(
   new URL(
-    '../../../../../../packages/backend/src/modules/profiles/application/ReadQuery.ts',
+    '../../../../../../packages/backend/src/modules/scratch-profiles/application/ReadQuery.ts',
     import.meta.url,
   ),
 )
@@ -58,10 +58,10 @@ const writingMapper = {
 const scratch = mkdtempSync(join(tmpdir(), 'inzpro-queries-'))
 const source = (path: string) => join(scratch, 'packages/backend/src', path)
 
-const scratchLegacyQuery = source('modules/profiles/application/ReadQuery.ts')
+const scratchLegacyQuery = source('modules/scratch-profiles/application/ReadQuery.ts')
 
 const fixtures = {
-  'modules/profiles/application/LearnerDataService.ts':
+  'modules/scratch-profiles/application/LearnerDataService.ts':
     "import { LearnerRepository } from './ports/LearnerRepository.js'\n\nexport const StreakDataService = LearnerRepository\n",
   'modules/sources/public.ts':
     "export { SourceAccess } from './application/SourceAccess.js'\nexport { SourceIntake } from './application/SourceIntake.js'\n",
@@ -272,7 +272,7 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
     },
     {
       filename: scratchLegacyQuery.replace('Query.ts', 'Projection.ts'),
-      code: "import { StreakDataService } from '~backend/modules/profiles/application/LearnerDataService.js'",
+      code: "import { StreakDataService } from '~backend/modules/scratch-profiles/application/LearnerDataService.js'",
       errors: [{ messageId: 'indirect' }],
     },
     {

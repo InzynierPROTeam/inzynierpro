@@ -4,10 +4,13 @@ import { tracedBackendOperationsRule } from './traced-backend-operations.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 
-const command = '/repo/packages/backend/src/modules/profiles/application/SelectPathCommand.ts'
+const command =
+  '/repo/packages/backend/src/modules/scratch-updates/application/SelectPathCommand.ts'
+
 const query = '/repo/packages/backend/src/modules/exam-calendar/application/GoalOptionsQuery.ts'
 
-const reader = '/repo/packages/backend/src/modules/profiles/infrastructure/SqlStudyReader.ts'
+const reader =
+  '/repo/packages/backend/src/modules/scratch-profiles/infrastructure/SqlStudyReader.ts'
 
 const module = '/repo/packages/backend/src/modules/mock-exams'
 const finish = `${module}/application/FinishAttemptCommand.ts`
@@ -58,7 +61,7 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       code: contract('StoredFiles', "Effect.fn('StoredFiles.check')(fn)"),
     },
     {
-      code: "export const selectPath = Effect.fn('Profiles.selectPath')(function* () {})",
+      code: "export const selectPath = Effect.fn('ScratchUpdates.selectPath')(function* () {})",
       filename: command,
     },
     {
@@ -75,7 +78,8 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     },
     {
       code: 'export const requirePathAccess = () => Effect.void',
-      filename: '/repo/packages/backend/src/modules/profiles/application/PathAccessPolicy.ts',
+      filename:
+        '/repo/packages/backend/src/modules/scratch-updates/application/PathAccessPolicy.ts',
     },
     { filename: adapter, code: implemented(`return AttemptReader.of(${find})`) },
     {
@@ -130,7 +134,7 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     },
     {
       filename: command.replace('Command.ts', 'Service.ts'),
-      code: "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/profiles/Access') {static readonly layer = Layer.succeed(Access, Access.of({check: () => Effect.void}))}",
+      code: "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/scratch-updates/Access') {static readonly layer = Layer.succeed(Access, Access.of({check: () => Effect.void}))}",
       errors: [{ messageId: 'untraced' }],
     },
     {
@@ -147,16 +151,18 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     ),
     {
       filename: command.replace('Command.ts', 'Service.ts'),
-      code: "export class Access extends Context.Service<Access, {readonly one: () => Effect.Effect<void>, readonly two: () => Effect.Effect<void>}>()('api/modules/profiles/Access') {static readonly layer = Layer.succeed(Access, Access.of({one: Effect.fn('Access.two')(fn), two: Effect.fn('Access.one')(fn)}))}",
+      code: "export class Access extends Context.Service<Access, {readonly one: () => Effect.Effect<void>, readonly two: () => Effect.Effect<void>}>()('api/modules/scratch-updates/Access') {static readonly layer = Layer.succeed(Access, Access.of({one: Effect.fn('Access.two')(fn), two: Effect.fn('Access.one')(fn)}))}",
       errors: [{ messageId: 'misnamed' }, { messageId: 'misnamed' }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/application/reminders/SendJob.ts',
+      filename:
+        '/repo/packages/backend/src/modules/scratch-updates/application/reminders/SendJob.ts',
       code: 'export const sendReminder = () => Effect.gen(function* () {})',
       errors: [{ messageId: 'untraced' }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/application/goals/ChangeCommand.ts',
+      filename:
+        '/repo/packages/backend/src/modules/scratch-updates/application/goals/ChangeCommand.ts',
       code: 'export const changeGoal = () => Effect.gen(function* () {})',
       errors: [{ messageId: 'untraced' }],
     },
@@ -167,7 +173,7 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       errors: [
         {
           messageId: 'untraced',
-          data: { name: 'selectPath', span: 'Profiles.selectPath' },
+          data: { name: 'selectPath', span: 'ScratchUpdates.selectPath' },
         },
       ],
     },

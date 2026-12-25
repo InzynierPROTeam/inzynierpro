@@ -13,7 +13,7 @@ tester.run('conventions/no-promises-in-core', noPromisesInCoreRule, {
     { filename: file('application/StartSessionCommand.test.ts'), code: asyncArrow },
     { filename: '/repo/packages/backend/src/runtime/email/Delivery.ts', code: asyncArrow },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/application/Load.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Load.ts',
       code: asyncArrow,
     },
     {

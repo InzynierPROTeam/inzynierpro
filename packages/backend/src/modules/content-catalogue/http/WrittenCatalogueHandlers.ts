@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CatalogueQuestionNotFound } from '@inzpro/api-contracts/modules/content-catalogue/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -6,29 +7,28 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import {
-  getWrittenQuestion,
-  getWrittenRevision,
-  listWrittenPathChanges,
-  listWrittenQuestions,
-  listWrittenRevisions,
-  listWrittenWorkItems,
-} from '../application/WrittenCatalogueQuery.js'
-import { toRevisionSummaryDto, toWorkItemDto } from './CatalogueMappers.js'
-import { catalogueQuestionNotFound } from './Errors.js'
-import {
-  toWrittenPathChangeEntryDto,
-  toWrittenQuestionDetailsDto,
-  toWrittenQuestionSummaryDto,
-  toWrittenRevisionDto,
-} from './WrittenCatalogueMappers.js'
+import * as GetWrittenQuestionQuery from '../application/GetWrittenQuestionQuery.js'
+import * as GetWrittenRevisionQuery from '../application/GetWrittenRevisionQuery.js'
+import * as ListWrittenPathChangesQuery from '../application/ListWrittenPathChangesQuery.js'
+import * as ListWrittenQuestionsQuery from '../application/ListWrittenQuestionsQuery.js'
+import * as ListWrittenRevisionsQuery from '../application/ListWrittenRevisionsQuery.js'
+import * as ListWrittenWorkItemsQuery from '../application/ListWrittenWorkItemsQuery.js'
+import * as CatalogueResponseMapper from './CatalogueResponseMapper.js'
+import * as WrittenCatalogueResponseMapper from './WrittenCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handlers =>
   handlers
     .handle('ListWrittenQuestions', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listWrittenQuestions(user.id, query)),
-        Effect.map(page => mapOffsetPage(page, toWrittenQuestionSummaryDto)),
+        Effect.flatMap(user =>
+          ListWrittenQuestionsQuery.execute({
+            actorId: user.id,
+            filter: query,
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenQuestionSummaryDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -36,18 +36,29 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
     )
     .handle('GetWrittenQuestion', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getWrittenQuestion(user.id, params.questionId)),
-        Effect.map(toWrittenQuestionDetailsDto),
+        Effect.flatMap(user =>
+          GetWrittenQuestionQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+          }),
+        ),
+        Effect.map(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsDto),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
+          CatalogueQuestionNotFound: () => Effect.fail(new CatalogueQuestionNotFound()),
         }),
       ),
     )
     .handle('ListWrittenRevisions', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listWrittenRevisions(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toRevisionSummaryDto)),
+        Effect.flatMap(user =>
+          ListWrittenRevisionsQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toRevisionSummaryDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -55,20 +66,37 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
     )
     .handle('GetWrittenRevision', ({ params }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => getWrittenRevision(user.id, params.questionId, params.revisionId)),
+        Effect.flatMap(user =>
+          GetWrittenRevisionQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            revisionId: params.revisionId,
+          }),
+        ),
         Effect.flatMap(
-          withContentAssetAddresses(revision => [revision.explanation], toWrittenRevisionDto),
+          withContentAssetAddresses(
+            revision => [revision.explanation],
+            WrittenCatalogueResponseMapper.toWrittenRevisionDto,
+          ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          UnknownCatalogueQuestion: () => catalogueQuestionNotFound,
+          CatalogueQuestionNotFound: () => Effect.fail(new CatalogueQuestionNotFound()),
         }),
       ),
     )
     .handle('ListWrittenPathChanges', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listWrittenPathChanges(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toWrittenPathChangeEntryDto)),
+        Effect.flatMap(user =>
+          ListWrittenPathChangesQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenPathChangeEntryDto),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -76,8 +104,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
     )
     .handle('ListWrittenWorkItems', ({ params, query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => listWrittenWorkItems(user.id, params.questionId, query)),
-        Effect.map(page => mapOffsetPage(page, toWorkItemDto)),
+        Effect.flatMap(user =>
+          ListWrittenWorkItemsQuery.execute({
+            actorId: user.id,
+            questionId: params.questionId,
+            page: query,
+          }),
+        ),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toWorkItemDto)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

@@ -2,9 +2,12 @@ import {
   DocumentEditionId,
   type DocumentPageCount,
 } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionStatus } from '@inzpro/domain/modules/learning-content/document-section-status'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { type Option } from 'effect'
-import { type DocumentSection } from '~backend/modules/sources/public.js'
+import { RichContent } from '@inzpro/rich-content/rich-content'
+import { type Option, Schema } from 'effect'
+import type { DocumentSection } from '~backend/modules/sources/public.js'
 
 import { ContentPath } from './CatalogueModel.js'
 
@@ -28,4 +31,15 @@ export type DocumentFragment = {
   readonly sections: ReadonlyArray<DocumentSection>
 }
 
-export type DocumentFragmentSource = DocumentFragment & { readonly root: DocumentSection }
+export type DocumentFragmentSource = DocumentFragment & {
+  readonly root: DocumentSection
+}
+
+export const fragmentSectionFields = {
+  address: DocumentSectionAddress,
+  parentAddress: Schema.OptionFromNullOr(DocumentSectionAddress),
+  title: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  marker: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  status: DocumentSectionStatus,
+  content: Schema.OptionFromNullOr(RichContent),
+}

@@ -2,10 +2,6 @@ import { Effect, Layer } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import { Transaction } from '~backend/database/Transaction.js'
-import * as KnowledgeCheckCatalogueHandlers from '~backend/modules/content-catalogue/http/KnowledgeCheckCatalogueHandlers.js'
-import * as OralCatalogueHandlers from '~backend/modules/content-catalogue/http/OralCatalogueHandlers.js'
-import * as ReferenceCatalogueHandlers from '~backend/modules/content-catalogue/http/ReferenceCatalogueHandlers.js'
-import * as WrittenCatalogueHandlers from '~backend/modules/content-catalogue/http/WrittenCatalogueHandlers.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as EditorialWork from '~backend/modules/editorial-work/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
@@ -16,7 +12,7 @@ import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
 import * as OralStudy from '~backend/modules/oral-study/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
-import * as ProfilesHandlers from '~backend/modules/profiles/http/Handlers.js'
+import * as PublicProfile from '~backend/modules/public-profile/layers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
@@ -135,17 +131,14 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       OralStudy.handlers,
       MockExams.handlers,
       Qualifications.handlers,
-      ProfilesHandlers.layer,
+      PublicProfile.handlers,
       Gamification.handlers,
       PathReset.handlers,
       Sources.handlers,
       SourceEditorial.handlers,
       LearningContent.handlers,
       EditorialPublishing.handlers,
-      ReferenceCatalogueHandlers.layer,
-      WrittenCatalogueHandlers.layer,
-      OralCatalogueHandlers.layer,
-      KnowledgeCheckCatalogueHandlers.layer,
+      ContentCatalogue.handlers,
       Submissions.handlers,
       SubmissionProcessing.handlers,
       Notifications.handlers,

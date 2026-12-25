@@ -52,33 +52,6 @@ export const addFixtureAsset = () =>
     }),
   )
 
-export const fixturePdfBytes = new TextEncoder().encode('%PDF-1.4\n%test-only document\n')
-
-export const addFixturePdfAsset = ({ pageCount = 1 }: { readonly pageCount?: number } = {}) =>
-  runFixture(
-    Effect.gen(function* () {
-      const storedFiles = yield* StoredFiles
-      const fileStorage = yield* FileStorage
-
-      const asset = yield* Schema.decodeEffect(ContentAsset)({
-        id: SecureRandom.uuidV7Unsafe(),
-        storageKey: `test/${SecureRandom.uuidV7Unsafe()}.pdf`,
-        mediaType: 'application/pdf',
-        size: fixturePdfBytes.byteLength,
-        pageCount,
-      })
-
-      yield* fileStorage.put({
-        key: asset.storageKey,
-        mediaType: asset.mediaType,
-        body: fixturePdfBytes,
-      })
-      yield* storedFiles.add(asset)
-
-      return asset.id
-    }),
-  )
-
 export const contentWithImage = (assetId: string) =>
   ({
     version: 1,

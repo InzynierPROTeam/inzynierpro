@@ -31,8 +31,14 @@ export const ContentPath = Schema.Struct({
     name: Schema.NonEmptyString,
     description: Schema.NullOr(Schema.NonEmptyString),
   }),
-  kind: Schema.Struct({ code: QualificationKindCode, name: Schema.NonEmptyString }),
-  scope: Schema.Struct({ code: QualificationScopeCode, name: Schema.NonEmptyString }),
+  kind: Schema.Struct({
+    code: QualificationKindCode,
+    name: Schema.NonEmptyString,
+  }),
+  scope: Schema.Struct({
+    code: QualificationScopeCode,
+    name: Schema.NonEmptyString,
+  }),
 })
 
 export type ContentPath = typeof ContentPath.Type

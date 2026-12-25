@@ -24,7 +24,8 @@ tester.run('conventions/locking-statements', lockingStatementsRule, {
       code: 'const run = statements.findSession(id)',
     },
     {
-      filename: '/repo/packages/backend/src/modules/profiles/infrastructure/PathStatements.ts',
+      filename:
+        '/repo/packages/backend/src/modules/scratch-updates/infrastructure/PathStatements.ts',
       code: statement('findPath', 'FOR UPDATE'),
     },
   ],

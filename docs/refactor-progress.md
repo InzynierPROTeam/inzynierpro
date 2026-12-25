@@ -92,9 +92,15 @@ Agreed by the owner on 2026-12-23:
 - A worker sweeps expired originals every hour (`redaction-purges`), in place of one delayed job per redaction.
 - Fixed bugs from the audit: a reopening that a newer open report blocks is a conflict, not a 500; a merge keeps the prepared fix; a moved report brings its question to the item; an expired original cannot stay stored forever; a saved recalled set is not answered with an error.
 
+## Step 6e: `public-profile`, `content-catalogue`
+
+- `public-profile` replaces `profiles`, and it and `content-catalogue` are off `legacyModules`, with tests written from scratch. Both only read, export no `public.ts`, and keep their endpoints and contracts.
+- `content-catalogue` has one query per endpoint, each asking `StaffAccess` for a content permission, and four reader ports: written, oral, knowledge checks and reference material. Its statements read the tables of other owners, listed in `crossOwnerReads`.
+- The body of a question in the oral list, and its search, use the stored plain text. A phrase split by formatting is now found, and the listed text no longer gains a space where formatting changes.
+
 ## Step 6f: workflows
 
-- `editorial-publishing`, `source-editorial`, `submission-processing`, `material-updates`, `path-reset` and `account-deletion` are in `packages/backend/src/workflows`, with tests written from scratch. `work-drafts` is gone. `legacyModules` holds only `content-catalogue` and `profiles`, which step 6e rewrites. Endpoints and their contracts are unchanged.
+- `editorial-publishing`, `source-editorial`, `submission-processing`, `material-updates`, `path-reset` and `account-deletion` are in `packages/backend/src/workflows`, with tests written from scratch. `work-drafts` is gone. With step 6e, `legacyModules` is empty. Endpoints and their contracts are unchanged.
 - `editorial-publishing` has no decider of its own: publishing is not a separate lifecycle. `QuestionLifecycleDecider` and `KnowledgeCheckDecider` in `learning-content` are the editorial workflow of decision 6, `WorkItemDecider` decides the work item, and the workflow composes them in one transaction.
 - A question report and a recalled question set check access to the path inside their transaction, after the user lock.
 - An account cleanup that did not finish is offered again once a day, one job for each account and Warsaw day, for accounts marked for more than an hour (`account-cleanup-recoveries`).
@@ -116,16 +122,14 @@ Commit `6c520b06`: `pnpm test` passes, with 1099 API tests in 146 files. 110 of 
 
 ## Open items
 
-- **Step 6:** the `public.ts` of a legacy module exports only from `application/` and `domain/`. Legacy modules still import each other's `http/` and `infrastructure/`; rewriting the owner moves what others need behind `public.ts`.
-- **Step 6:** a rewritten module that uses a module not yet rewritten declares that dependency in the policy.
 - **Step 6b, `sources`, product questions:** whether the page count check of a consolidation should apply to the package list, and whether the addresses of a relocation are checked against the sections of the two editions.
 - **Step 6b, `learning-content`, open product questions:** the owner keeps today's behaviour until decided. Only the current revision of a written question or a knowledge check can be withdrawn, so an older published one cannot. A draft verified against an edition can be published after that edition was replaced. After a withdrawal, a cosmetic change publishes a revision that keeps the substantive revision of the withdrawn one. A reference of the `topic` kind can be marked essential. Publishing a question that fixes several work items resolves only the one it was opened from. A written question can be published without an explanation.
 - **Step 6d, `editorial-work`, open product questions:** the owner keeps today's behaviour until decided. The reason for dismissing a task without submissions, or for closing a reference check, is not stored. A report about a question whose item was merged into a task opens a new issue, and a task cannot start a fix. A detached submission is no longer shown to editors. One recalled item can be developed into more than one question.
 - **Step 6, study modules:** they can read `available_written_questions` and `available_oral_questions` in place of repeating their conditions.
 - **Step 6b, streak bridges, open product questions:** the owner keeps today's behaviour until decided. A bridge already spent is not returned when a late exam fills the missed day. A seven-day bridge is not granted when a late exam completes the seventh day after later days already counted.
-- **Step 6e, `public-profile`:** `profiles` holds only the public profile. The account settings, the visibility rule (`canViewProfile`) and the profile lookup (`UserProfiles`) are in `identity`.
 - **Open product question, `preparation`:** an unpublished checklist item is hidden and cannot be ticked, and its tick is not carried to the next checklist, so it is lost even if the item is published again.
 - **Step 6, jobs:** a rewritten module chooses for each of its queues whether the ID of a failed job can be offered again (`deduplicate`) and how many jobs run at once; every queue still runs one.
+- **Step 7, legacy machinery:** `legacyModules` and `apiModuleDependencies` are empty. Remove them with the lint rules, exemptions and documentation that apply only to legacy modules.
 - **Step 7, table definitions:** `testing/legacy/TableDefinitions.test.ts` is the only comparison of `database/tables` with the migrated database ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)). Move it, with the catalogue statements it reads, out of `testing/legacy/` before the old tests are removed. It names each table file, so a new owner file is added to it.
 - **Step 7, account deletion and sessions:** a sign-in that happens while the account is being deleted keeps its session if the server or Redis also fails before sessions are ended the second time. Two ways to close it: the worker gets Redis and the sign-in configuration and the cleanup job ends the sessions again (a deployment change), or every authenticated request checks the account in the database (one more query per request). Nothing changes until then.
 - **Step 7, branch protection:** `dev` cannot require the full CI until that workflow is on it; add it to the required checks for the final pull request.
@@ -167,7 +171,7 @@ The clean migrations keep the shape the old modules read. The step that rewrites
 | 6b. `preparation`, `gamification`, `sources`, `learning-content`                        | Done    |
 | 6c. `written-study`, `oral-study`                                                       | Done    |
 | 6d. `submissions`, `editorial-work`                                                     | Done    |
-| 6e. `public-profile`, `content-catalogue`                                               | Pending |
+| 6e. `public-profile`, `content-catalogue`                                               | Done    |
 | 6f. Workflows: publishing, source editorial, submissions, updates, reset, deletion      | Done    |
 | 6f+. Personal data follow-up, agreed by the owner on 2026-12-25                         | Pending |
 | 6g. Frontend review against the new backend                                             | Pending |

@@ -185,13 +185,10 @@ describe('application files', () => {
 
 describe('backend layout', () => {
   it('reports a file of any type that has no role', () => {
-    const [legacy = ''] = legacyModules
-
     expect(
       withoutRole('packages/backend', [
         'packages/backend/src/modules/gamification/domain/Streak.ts',
         'packages/backend/src/seed/assets/excerpt.pdf',
-        `packages/backend/src/modules/${legacy}/domain/old.model.ts`,
         'packages/backend/src/modules/gamification/domain/streaks.json',
         'packages/backend/src/modules/gamification/infrastructure/persistence/Streak.sql',
         'packages/backend/src/styles.css',
