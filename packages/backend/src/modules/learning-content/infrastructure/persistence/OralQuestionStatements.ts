@@ -111,7 +111,7 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${oralQuestions.id}
       FROM ${oralQuestions}
       WHERE ${oralQuestions.id} = ${questionId}
-      FOR UPDATE
+      FOR NO KEY UPDATE
     `,
   }),
   findEditableQuestion: SqlSchema.findOneOption({
@@ -136,7 +136,7 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
       JOIN ${questions} ON ${questions.categoryId} = ${categories.id}
       WHERE ${questions.id} = ${questionId}
       LIMIT 1
-      FOR UPDATE OF c
+      FOR NO KEY UPDATE OF c
     `,
   }),
   findPublishableContent: SqlSchema.findOneOption({
@@ -168,7 +168,7 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${category.columns}
       FROM ${oralQuestionCategories}
       WHERE ${oralQuestionCategories.id} = ${categoryId}
-      FOR UPDATE
+      FOR NO KEY UPDATE
     `,
   }),
   findCategoryPaths: SqlSchema.findAll({

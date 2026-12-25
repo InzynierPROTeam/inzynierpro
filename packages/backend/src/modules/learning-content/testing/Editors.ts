@@ -12,6 +12,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { section } from '~backend/modules/sources/testing/SourceSamples.js'
 import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import {
   addExamDocument,
@@ -72,7 +73,7 @@ export const citedUnit = Effect.fnUntraced(function* (pathId: QualificationPathI
   const documentId = yield* SourceWorld.storedDocument(code)
   const editionId = yield* SourceWorld.storedEdition(documentId, { availability: 'full_content' })
 
-  yield* SourceWorld.storedSections(editionId)
+  yield* SourceWorld.storedSections(editionId, [section('art:1'), section('art:2')])
   yield* SourceFixtures.publishEdition(editionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
   yield* SourceFixtures.attachPathDocument(pathId, documentId)

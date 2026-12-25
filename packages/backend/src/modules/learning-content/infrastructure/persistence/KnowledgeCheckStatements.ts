@@ -73,7 +73,7 @@ export const makeKnowledgeCheckStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${oralKnowledgeChecks.id}
       FROM ${oralKnowledgeChecks}
       WHERE ${oralKnowledgeChecks.id} = ${checkId}
-      FOR UPDATE
+      FOR NO KEY UPDATE
     `,
   }),
   findEditableCheck: SqlSchema.findOneOption({
