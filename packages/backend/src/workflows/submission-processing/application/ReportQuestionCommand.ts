@@ -41,23 +41,23 @@ export const execute = Effect.fn('ReportQuestionCommand.execute')(function* ({
     return yield* new QuestionReportCommentRequired()
   }
 
-  if (!(yield* publishedQuestionRevisions.isPublishedOnPath(pathId, report.target))) {
-    return yield* new QuestionReportTargetNotFound()
-  }
-
-  const previews = yield* editorialQuestions.previews([report.target.revisionId], [])
-  const question = Arr.head(previews)
-
-  if (Option.isNone(question)) {
-    return yield* new QuestionReportTargetNotFound()
-  }
-
-  const { questionId } = question.value
-
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
       yield* preparationAccess.require(userId, pathId, { part: examPartOfTarget(report.target) })
+
+      if (!(yield* publishedQuestionRevisions.isPublishedOnPath(pathId, report.target))) {
+        return yield* new QuestionReportTargetNotFound()
+      }
+
+      const previews = yield* editorialQuestions.previews([report.target.revisionId], [])
+      const question = Arr.head(previews)
+
+      if (Option.isNone(question)) {
+        return yield* new QuestionReportTargetNotFound()
+      }
+
+      const { questionId } = question.value
 
       const { isInReview } = yield* workIntake.lockQuestionIssue(questionId)
 

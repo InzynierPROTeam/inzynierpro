@@ -92,7 +92,11 @@ describe('SubmitRecalledQuestionSetCommand', () => {
       const elsewhere = submit({ onPath: false })
 
       expect(yield* Effect.flip(elsewhere.effect)).toBe('RecalledQuestionSetContextInvalid')
-      expect(elsewhere.entries).toEqual([])
+      expect(elsewhere.entries).toEqual(['begin', 'lock user', 'require access', 'rollback'])
+
+      const neither = submit({ hasAccess: false, onPath: false })
+
+      expect(yield* Effect.flip(neither.effect)).toBe('PathPermissionDenied')
     }),
   )
 })

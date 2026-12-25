@@ -30,21 +30,21 @@ export const execute = Effect.fn('SubmitRecalledQuestionSetCommand.execute')(fun
   const submissionIntake = yield* SubmissionIntake
   const workIntake = yield* WorkIntake
 
-  const { examSessionId, districtChamberId } = set.context
-
-  const isChamberOnPath = yield* Option.match(districtChamberId, {
-    onNone: () => Effect.succeed(true),
-    onSome: id => examCalendar.isDistrictChamberOnPath(pathId, id),
-  })
-
-  if (!isChamberOnPath || !(yield* examCalendar.isSessionOnPath(pathId, examSessionId))) {
-    return yield* new RecalledQuestionSetContextInvalid()
-  }
-
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* userLocks.lockUser(userId)
       yield* preparationAccess.require(userId, pathId)
+
+      const { examSessionId, districtChamberId } = set.context
+
+      const isChamberOnPath = yield* Option.match(districtChamberId, {
+        onNone: () => Effect.succeed(true),
+        onSome: id => examCalendar.isDistrictChamberOnPath(pathId, id),
+      })
+
+      if (!isChamberOnPath || !(yield* examCalendar.isSessionOnPath(pathId, examSessionId))) {
+        return yield* new RecalledQuestionSetContextInvalid()
+      }
 
       const received = yield* submissionIntake.receiveRecalledSet(userId, pathId, set)
 

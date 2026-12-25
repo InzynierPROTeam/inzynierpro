@@ -123,18 +123,31 @@ describe('ReportQuestionCommand', () => {
     }),
   )
 
-  it.effect('refuses a report without its comment or about an unknown question', () =>
+  it.effect('refuses a report without its comment before reading anything', () =>
     Effect.gen(function* () {
-      for (const [options, refusal] of [
-        [{ kind: 'other' }, 'QuestionReportCommentRequired'],
-        [{ published: false }, 'QuestionReportTargetNotFound'],
-        [{ known: false }, 'QuestionReportTargetNotFound'],
-      ] as const) {
+      const { entries, effect } = report({ kind: 'other' })
+
+      expect(yield* Effect.flip(effect)).toBe('QuestionReportCommentRequired')
+      expect(entries).toEqual([])
+    }),
+  )
+
+  it.effect('refuses a report about a question that is not on the path', () =>
+    Effect.gen(function* () {
+      for (const options of [{ published: false }, { known: false }]) {
         const { entries, effect } = report(options)
 
-        expect(yield* Effect.flip(effect)).toBe(refusal)
-        expect(entries).toEqual([])
+        expect(yield* Effect.flip(effect)).toBe('QuestionReportTargetNotFound')
+        expect(entries).toEqual(['begin', 'lock user', 'require access', 'rollback'])
       }
+    }),
+  )
+
+  it.effect('tells someone without access nothing about the question', () =>
+    Effect.gen(function* () {
+      const { effect } = report({ hasAccess: false, published: false })
+
+      expect(yield* Effect.flip(effect)).toBe('PathPermissionDenied')
     }),
   )
 })
