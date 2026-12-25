@@ -92,14 +92,14 @@ A module owns a business area and the writes to its data.
 
 A workflow owns a process that crosses modules and has no natural owner among them. Using several modules is not enough: submitting a written answer stays in `written-study`.
 
-| Workflow                | Coordinates                                              | Today's modules         |
-| ----------------------- | -------------------------------------------------------- | ----------------------- |
-| `editorial-publishing`  | Drafts, revisions and publication with their work items. | `work-drafts`           |
-| `source-editorial`      | Source changes with the editorial work they cause.       | `source-editorial`      |
-| `submission-processing` | Receiving a submission and opening its work item.        | `submission-processing` |
-| `material-updates`      | Material changes, their effect and the notices.          | `material-updates`      |
-| `path-reset`            | Deleting a learner's private state of one path.          | `path-reset`            |
-| `account-deletion`      | Deletion request, cleanup, anonymization and retention.  | `account-deletion`      |
+| Workflow                | Coordinates                                              |
+| ----------------------- | -------------------------------------------------------- |
+| `editorial-publishing`  | Drafts, revisions and publication with their work items. |
+| `source-editorial`      | Source changes with the editorial work they cause.       |
+| `submission-processing` | Receiving a submission and opening its work item.        |
+| `material-updates`      | Material changes, their effect and the notices.          |
+| `path-reset`            | Deleting a learner's private state of one path.          |
+| `account-deletion`      | Deletion request, cleanup, anonymization and retention.  |
 
 `background-jobs` becomes `runtime/jobs`, `health` becomes `runtime/http`.
 

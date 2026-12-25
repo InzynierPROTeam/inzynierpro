@@ -1,0 +1,88 @@
+import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { DateTime, Duration, Effect, Option } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import {
+  addExamDocument,
+  addExamQuestion,
+  examRuntime,
+  pathOf,
+  withdrawExamQuestion,
+} from '~backend/testing/ExamContent.js'
+import {
+  addOralExamCategory,
+  addOralExamQuestion,
+  oralExamConfiguration,
+  otherOralExamConfiguration,
+  withdrawOralExamQuestion,
+} from '~backend/testing/OralExamContent.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import { MaterialUpdateReader } from '../../application/ports/MaterialUpdateReader.js'
+import { MaterialUpdateRepository } from '../../application/ports/MaterialUpdateRepository.js'
+import { MaterialUpdateRunId } from '../../domain/MaterialUpdate.js'
+
+const limit = PageLimit.make(10)
+
+integration('SqlMaterialUpdateReader', shared => {
+  shared.layer(examRuntime)(it => {
+    it.effect('reads the events of a window and the questions recorded for it', () =>
+      Effect.gen(function* () {
+        const materialUpdateReader = yield* MaterialUpdateReader
+        const materialUpdateRepository = yield* MaterialUpdateRepository
+        const secureRandom = yield* SecureRandom.SecureRandom
+        const pathId = yield* pathOf(oralExamConfiguration)
+        const documentId = yield* addExamDocument(pathId)
+        const before = yield* DateTime.now
+        const written = yield* addExamQuestion(pathId, documentId)
+        const oral = yield* addOralExamQuestion(pathId, yield* addOralExamCategory(), 1)
+
+        yield* withdrawExamQuestion(written.revisionId)
+        yield* withdrawOralExamQuestion(oral.revisionId)
+
+        const update = Option.getOrThrow(
+          yield* materialUpdateRepository.start(
+            pathId,
+            MaterialUpdateRunId.make(yield* secureRandom.uuidV7()),
+            Duration.days(1),
+          ),
+        )
+
+        const events = yield* materialUpdateReader.questionEvents(pathId, update.window)
+
+        const kindsOf = (found: ReadonlyArray<{ questionId: string; kind: string }>, id: string) =>
+          found.flatMap(event => (event.questionId === id ? [event.kind] : [])).toSorted()
+
+        const earlier = yield* materialUpdateReader.questionEvents(pathId, {
+          from: DateTime.subtract(before, { days: 3 }),
+          until: DateTime.subtract(before, { days: 2 }),
+        })
+
+        expect(kindsOf(events.written, written.id)).toEqual(['initial', 'withdrawal'])
+        expect(kindsOf(events.oral, oral.id)).toEqual(['initial', 'withdrawal'])
+        expect(earlier).toEqual({ written: [], oral: [] })
+
+        const recorded = { pathId, materialUpdateId: update.id }
+
+        yield* materialUpdateRepository.recordChanges(update.id, {
+          written: [{ questionId: written.id, change: 'withdrawn' }],
+          oral: [{ questionId: oral.id, change: 'withdrawn' }],
+        })
+
+        expect(yield* materialUpdateReader.exists(recorded)).toBe(true)
+        expect(
+          yield* materialUpdateReader.exists({
+            ...recorded,
+            pathId: yield* pathOf(otherOralExamConfiguration),
+          }),
+        ).toBe(false)
+        expect(
+          (yield* materialUpdateReader.writtenQuestions(recorded, { limit })).data,
+        ).toMatchObject([{ questionId: written.id, change: 'withdrawn', isWithdrawn: true }])
+        expect((yield* materialUpdateReader.oralQuestions(recorded, { limit })).data).toMatchObject(
+          [{ questionId: oral.id, change: 'withdrawn', isWithdrawn: true }],
+        )
+      }),
+    )
+  })
+})

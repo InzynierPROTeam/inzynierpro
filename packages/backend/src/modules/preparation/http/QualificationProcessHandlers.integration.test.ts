@@ -3,10 +3,9 @@ import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Effect } from 'effect'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { anonymousClient } from '~backend/modules/qualifications/testing/CatalogueVisitor.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
-import { signedInVisitor } from '~backend/testing/TestVisitor.js'
+import { anonymousClient, signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as Learners from '../testing/Learners.js'
 

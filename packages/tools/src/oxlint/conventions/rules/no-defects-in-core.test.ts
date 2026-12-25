@@ -5,7 +5,7 @@ import { noDefectsInCoreRule } from './no-defects-in-core.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 const error = { messageId: 'defect' }
 const file = (path: string) => `/repo/packages/backend/src/modules/study/${path}`
-const legacy = (path: string) => `/repo/packages/backend/src/modules/material-updates/${path}`
+const legacy = (path: string) => `/repo/packages/backend/src/modules/scratch-updates/${path}`
 
 tester.run('conventions/no-defects-in-core', noDefectsInCoreRule, {
   valid: [

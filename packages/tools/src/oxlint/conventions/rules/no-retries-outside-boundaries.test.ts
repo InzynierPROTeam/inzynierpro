@@ -15,7 +15,7 @@ tester.run('conventions/no-retries-outside-boundaries', noRetriesOutsideBoundari
     { filename: file('application/StartSessionCommand.test.ts'), code: retried },
     { filename: '/repo/packages/backend/src/runtime/email/Delivery.ts', code: retried },
     {
-      filename: '/repo/packages/backend/src/modules/material-updates/application/Load.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-updates/application/Load.ts',
       code: retried,
     },
     {

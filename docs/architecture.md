@@ -54,29 +54,35 @@ A rewritten module in `packages/backend/src/modules` has the layout of [backend.
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies` for a rewritten module, `apiModuleDependencies` for the others), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
 
-| Module                  | Owns                                                                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content-catalogue`     | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                   |
-| `editorial-work`        | The editorial work item queue: its lifecycle, history, fixes and reference checks (ADR-0029).                                                                                            |
-| `gamification`          | Append-only XP ledger and its period projections, rewards, badges, the account streak with its bridges, and rankings.                                                                    |
-| `identity`              | Mounts authentication, the session and login sessions, the account's name and privacy, profile visibility, user locks, and marking and removing accounts.                                |
-| `learning`              | What both study modes share: session and round rules, review scheduling and the daily plan.                                                                                              |
-| `learning-content`      | Shared material: written and oral questions, the team's question editing, the questions linked to a document, image uploads ([rich-content.md](rich-content.md#image-upload), ADR-0030). |
-| `material-updates`      | The daily MaterialUpdate job and its notice pages (ADR-0021).                                                                                                                            |
-| `mock-exams`            | Exam blueprints and written mock exam attempts ([mock-exams.md](mock-exams.md)).                                                                                                         |
-| `notifications`         | The in-app notification centre.                                                                                                                                                          |
-| `oral-study`            | Oral learning, including the post-session mini-quiz, and its anonymous statistics ([oral-study.md](oral-study.md)).                                                                      |
-| `path-reset`            | The explicit PathReset command and the deletion of private path state.                                                                                                                   |
-| `preparation`           | A learner's paths, goals, dates, access to learning on a path, and the personal checklist and process guide (ADR-0024).                                                                  |
-| `public-profile`        | The public profile read.                                                                                                                                                                 |
-| `qualifications`        | Paths, specializations, exam sessions, chambers and their contacts, and the official process stages, dates and checklist items.                                                          |
-| `sources`               | Official documents, editions, their files and sections, and the ELI import and builds.                                                                                                   |
-| `staff`                 | Team roles, permissions, access history and the staff activity log (ADR-0028).                                                                                                           |
-| `source-editorial`      | Coordinates ELI build reviews and the reference checks triggered by an edition change.                                                                                                   |
-| `submission-processing` | Coordinates learner submissions and work item intake in one transaction. Owns the Submissions HTTP group.                                                                                |
-| `submissions`           | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                 |
-| `work-drafts`           | Coordinates question creation, draft opening and publication with work items (ADR-0029, ADR-0030).                                                                                       |
-| `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                   |
+| Module              | Owns                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content-catalogue` | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                   |
+| `editorial-work`    | The editorial work item queue: its lifecycle, history, fixes and reference checks (ADR-0029).                                                                                            |
+| `gamification`      | Append-only XP ledger and its period projections, rewards, badges, the account streak with its bridges, and rankings.                                                                    |
+| `identity`          | Mounts authentication, the session and login sessions, the account's name and privacy, profile visibility, user locks, and marking and removing accounts.                                |
+| `learning`          | What both study modes share: session and round rules, review scheduling and the daily plan.                                                                                              |
+| `learning-content`  | Shared material: written and oral questions, the team's question editing, the questions linked to a document, image uploads ([rich-content.md](rich-content.md#image-upload), ADR-0030). |
+| `mock-exams`        | Exam blueprints and written mock exam attempts ([mock-exams.md](mock-exams.md)).                                                                                                         |
+| `notifications`     | The in-app notification centre.                                                                                                                                                          |
+| `oral-study`        | Oral learning, including the post-session mini-quiz, and its anonymous statistics ([oral-study.md](oral-study.md)).                                                                      |
+| `preparation`       | A learner's paths, goals, dates, access to learning on a path, and the personal checklist and process guide (ADR-0024).                                                                  |
+| `public-profile`    | The public profile read.                                                                                                                                                                 |
+| `qualifications`    | Paths, specializations, exam sessions, chambers and their contacts, and the official process stages, dates and checklist items.                                                          |
+| `sources`           | Official documents, editions, their files and sections, and the ELI import and builds.                                                                                                   |
+| `staff`             | Team roles, permissions, access history and the staff activity log (ADR-0028).                                                                                                           |
+| `submissions`       | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                 |
+| `written-study`     | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                   |
+
+A workflow in `packages/backend/src/workflows` coordinates modules and owns no business data of theirs. No module and no other workflow imports it.
+
+| Workflow                | Coordinates                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `account-deletion`      | The deletion request and the cleanup of an account.                                    |
+| `editorial-publishing`  | Question creation, draft opening and publication with work items (ADR-0029, ADR-0030). |
+| `material-updates`      | The daily MaterialUpdate job and its notice pages (ADR-0021).                          |
+| `path-reset`            | The explicit PathReset command and the deletion of private path state.                 |
+| `source-editorial`      | ELI build reviews and the reference checks triggered by an edition change.             |
+| `submission-processing` | Learner submissions and work item intake in one transaction.                           |
 
 `packages/backend/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), and the migrations in `database/migrations`.
 
@@ -87,10 +93,10 @@ Rules that no single module shows:
 - **Reading is not learning.** Opening question details records no learning event, review evidence, XP, streak, daily plan progress or coverage.
 - **Lock order.** A command that answers, creates, settles or ends learning work on a path takes `lockUser` first. One that only changes a mock exam attempt in progress (a draft, a flag, pause or resume) takes a shared lock on the assignment row before locking the attempt. A note or a favourite is one statement and takes no lock. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Attaching a document or oral category to a path appends it under an exclusive lock on the path. Notification delivery takes a key share lock on each recipient's account until its transaction ends, so cleanup cannot delete a recipient in between, and delivery waits while another transaction holds `lockUser` on one.
 - **What a path reset keeps.** XP, streak, notes, favourites, anonymous statistics, submissions, exam feedback and notifications.
-- **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup reuses the `path-reset` deletions.
+- **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup and path reset both call each owner's account data service.
 - **Anonymous statistics** (ADR-0023) have no user column or foreign key to private data, are updated in the answer transaction and survive resets and account deletion.
 - **Pending deletion.** The deletion request ends every session, then marks the user and offers the cleanup job in one transaction, and ends the sessions once more after the commit. The `account-deletion` workflow in `packages/backend/src/workflows` owns the request and the cleanup. Such a user cannot get a sign-in code or a session, and rankings, public profiles and notifications skip them.
-- **Drafts and work items.** Commands in `work-drafts` call the learning content and work item services inside one editing transaction. Work items own the links, history and prepared fixes. The queue read side uses the learning content reader for question previews. Only one question issue can be active per identity. Publication uses the latest link to an active issue.
+- **Drafts and work items.** Commands in `editorial-publishing` call the learning content and work item services inside one editing transaction. Work items own the links, history and prepared fixes. The queue read side uses the learning content reader for question previews. Only one question issue can be active per identity. Publication uses the latest link to an active issue.
 - **Staff access.** The role is a `users` column that Better Auth does not know about, and `StaffAccess` reads it from the database. A staff endpoint sits behind `Authentication` alone, so its command or query checks the permission; route guards and navigation only hide pages. Access changes take one advisory lock, so two concurrent changes cannot remove the last admin.
 - **Profile names** change only through `identity`. Better Auth's `/update-user` route stays disabled so names cannot bypass validation.
 - **Time.** Business days are Europe/Warsaw days computed from the API clock.

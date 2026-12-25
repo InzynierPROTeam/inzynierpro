@@ -33,7 +33,7 @@ tester.run('conventions/test-placement', testPlacementRule, {
     { code, filename: join(testing, 'StreakLifecycle.integration.test.ts') },
     {
       code,
-      filename: '/repo/packages/backend/src/modules/material-updates/http/Onboarding.test.ts',
+      filename: '/repo/packages/backend/src/modules/scratch-updates/http/Onboarding.test.ts',
     },
   ],
   invalid: [

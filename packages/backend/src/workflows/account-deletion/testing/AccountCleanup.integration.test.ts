@@ -1,14 +1,17 @@
 import { expect } from '@effect/vitest'
 import type { Email } from '@inzpro/domain/common/email'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Layer } from 'effect'
+import { formatWarsawIsoDate } from '@inzpro/utils/date'
+import { DateTime, Effect, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { commands } from '~backend/layers.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer, jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
+import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -16,13 +19,15 @@ import { staffModule } from '~backend/testing/StaffVisitors.js'
 import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
 import * as CleanUpAccountCommand from '../application/CleanUpAccountCommand.js'
+import * as RecoverAccountDeletionsCommand from '../application/RecoverAccountDeletionsCommand.js'
+import { AccountCleanupQueue } from '../infrastructure/jobs/AccountCleanupQueue.js'
 import * as AccountDeletionLayers from '../layers.js'
 import { anonymizedColumns, removedColumns } from './AccountInventory.js'
 import { accountRecordStatements } from './AccountRecordStatements.js'
 import { studiedAccount } from './StudiedAccount.js'
 
 const services = onTestDatabase(
-  Layer.mergeAll(commands, staffModule).pipe(
+  Layer.mergeAll(commands, staffModule, JobBacklogReader.layer).pipe(
     Layer.provideMerge(AccountDeletionLayers.queues),
     Layer.provideMerge(jobQueueStoreLayer()),
   ),
@@ -199,6 +204,32 @@ integration('account cleanup', shared => {
           ).toEqual([true, false])
         }),
       60_000,
+    )
+
+    it.effect('offers the cleanup again only once the first attempts have had their hour', () =>
+      Effect.gen(function* () {
+        const businessClock = yield* BusinessClock
+        const jobBacklogReader = yield* JobBacklogReader
+        const { name } = yield* AccountCleanupQueue
+        const { userId } = yield* signedInVisitor
+
+        yield* requestDeletion(userId)
+
+        const requestedAt = yield* DateTime.now
+        const id = `account-cleanup-${userId}-${formatWarsawIsoDate(requestedAt)}`
+        const isOfferedAgain = jobBacklogReader.isPending({ queue: name, id })
+
+        yield* RecoverAccountDeletionsCommand.execute()
+
+        expect(yield* isOfferedAgain).toBe(false)
+
+        yield* businessClock.set(DateTime.add(requestedAt, { hours: 2 }))
+        yield* RecoverAccountDeletionsCommand.execute()
+
+        expect(yield* isOfferedAgain).toBe(true)
+
+        yield* businessClock.reset
+      }),
     )
   })
 })

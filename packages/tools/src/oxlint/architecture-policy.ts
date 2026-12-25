@@ -57,46 +57,7 @@ export const applicationDependencies = {
   mobile: [...clientDependencies, 'mobile-ui'],
 } as const
 
-export const apiModuleDependencies = {
-  learning: [],
-  staff: [],
-  'written-study': [
-    'identity',
-    'preparation',
-    'learning-content',
-    'learning',
-    'gamification',
-    'notifications',
-  ],
-  'oral-study': [
-    'identity',
-    'gamification',
-    'notifications',
-    'preparation',
-    'learning-content',
-    'learning',
-  ],
-  'submission-processing': [
-    'submissions',
-    'editorial-work',
-    'preparation',
-    'learning-content',
-    'qualifications',
-    'staff',
-    'gamification',
-  ],
-  'source-editorial': ['sources', 'staff', 'editorial-work'],
-  'work-drafts': ['learning-content', 'staff', 'editorial-work'],
-  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualifications'],
-  'path-reset': [
-    'identity',
-    'preparation',
-    'learning',
-    'written-study',
-    'oral-study',
-    'mock-exams',
-  ],
-} as const satisfies Record<string, ReadonlyArray<string>>
+export const apiModuleDependencies: Record<string, ReadonlyArray<string>> = {}
 
 export const universalPackages = [
   'utils',
@@ -114,13 +75,7 @@ export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
 
 export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
 
-export const legacyModules: ReadonlyArray<string> = [
-  'material-updates',
-  'path-reset',
-  'source-editorial',
-  'submission-processing',
-  'work-drafts',
-]
+export const legacyModules: Array<string> = []
 
 const studyModuleDependencies = [
   'identity',
@@ -171,14 +126,7 @@ export const workflowDependencies = {
     'editorial-work',
   ],
   'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
-  'path-reset': [
-    'identity',
-    'qualifications',
-    'preparation',
-    'written-study',
-    'oral-study',
-    'mock-exams',
-  ],
+  'path-reset': ['identity', 'preparation', 'written-study', 'oral-study', 'mock-exams'],
   'account-deletion': [
     'identity',
     'staff',
@@ -191,7 +139,6 @@ export const workflowDependencies = {
     'notifications',
     'submissions',
     'editorial-work',
-    'path-reset',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
@@ -206,6 +153,12 @@ export type CrossOwnerRead = {
 }
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'workflows/material-updates/infrastructure/persistence/MaterialUpdateReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'A material update collects what was published or withdrawn on a path and lists those questions in study order.',
+  },
   {
     reader: 'modules/content-catalogue/infrastructure/persistence/CatalogueReadStatements.ts',
     owners: [

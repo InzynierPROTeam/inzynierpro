@@ -3,18 +3,18 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { effectLayersRule } from './effect-layers.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const file = (name: string) => '/repo/packages/backend/src/modules/submission-processing/' + name
+const file = (name: string) => '/repo/packages/backend/src/modules/scratch-profiles/' + name
 const filename = file('application/AccessService.ts')
 
 const service =
-  "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/submission-processing/Access') {static readonly layer = Layer.effect(Access, Effect.gen(function*(){return Access.of({check: Effect.fn('Access.check')(() => Effect.void)})}))}"
+  "export class Access extends Context.Service<Access, {readonly check: () => Effect.Effect<void>}>()('api/modules/scratch-profiles/Access') {static readonly layer = Layer.effect(Access, Effect.gen(function*(){return Access.of({check: Effect.fn('Access.check')(() => Effect.void)})}))}"
 
 tester.run('conventions/effect-layers', effectLayersRule, {
   valid: [
     { filename, code: service },
     {
       filename,
-      code: "export class Access extends Context.Service<Access, {}>()('api/modules/submission-processing/Access') {}",
+      code: "export class Access extends Context.Service<Access, {}>()('api/modules/scratch-profiles/Access') {}",
     },
     {
       filename,
@@ -51,7 +51,7 @@ tester.run('conventions/effect-layers', effectLayersRule, {
     },
     {
       filename: file('application/StaffJob.ts'),
-      code: "export class Staff extends Context.Service<Staff,{}>()('api/modules/submission-processing/Staff') {}",
+      code: "export class Staff extends Context.Service<Staff,{}>()('api/modules/scratch-profiles/Staff') {}",
       errors: [{ messageId: 'placement' }],
     },
     {
@@ -77,7 +77,7 @@ tester.run('conventions/effect-layers', effectLayersRule, {
     },
     {
       filename,
-      code: service.replace('submission-processing/', 'other/'),
+      code: service.replace('scratch-profiles/', 'other/'),
       errors: [{ messageId: 'identifier' }],
     },
     {

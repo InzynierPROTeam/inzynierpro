@@ -23,7 +23,7 @@ const local = `packages/tools/src/oxlint/${name}`
 const featurePath = `apps/platform/src/features/${name.replaceAll('-', '')}`
 const backend = 'packages/backend/src'
 const gamification = `${backend}/modules/gamification`
-const preparation = `${backend}/modules/material-updates`
+const preparation = `${backend}/modules/preparation`
 const probeName = `Probe${name.slice(-12)}`
 const notifications = `${backend}/modules/notifications`
 const runtime = `${backend}/runtime`
@@ -372,17 +372,17 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
   {
     path: `${preparation}/application/${probeName}Command.ts`,
     code: "import { StudyReader } from '~backend/modules/written-study/application/StudyReader.js'\n\nexport const reader = StudyReader\nexport const save = Effect.gen(run)\n",
-    rules: ['module-layers', 'traced-backend-operations'],
+    rules: ['operation-names'],
   },
   {
     path: `${preparation}/application/${probeName}Helpers.ts`,
     code: 'export const rows = sql`SELECT id FROM users`\n',
-    rules: ['file-roles', 'backend-boundaries'],
+    rules: ['backend-boundaries'],
   },
   {
     path: `${preparation}/application/${probeName}Service.ts`,
     code: "import { PreparationRepository } from './PreparationRepository.js'\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const value = [PreparationRepository, Transaction]\n",
-    rules: ['effect-layers', 'transaction-boundaries'],
+    rules: ['transaction-boundaries'],
   },
   {
     path: `${preparation}/application/${probeName}Query.ts`,

@@ -190,12 +190,6 @@ describe('lint configuration', () => {
 
 describe('modules the backend rules skip', () => {
   it('are only the listed ones', () => {
-    expect(legacyModules).toEqual([
-      'material-updates',
-      'path-reset',
-      'source-editorial',
-      'submission-processing',
-      'work-drafts',
-    ])
+    expect(legacyModules).toEqual([])
   })
 })

@@ -1,4 +1,5 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { Context, Effect, Layer, Schema } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { makeJobQueue } from '~backend/runtime/jobs/JobQueue.js'
@@ -23,6 +24,11 @@ export const layer = Layer.effectContext(
     const scheduler = AccountCleanupScheduler.of({
       schedule: Effect.fn('AccountCleanupQueue.schedule')(function* (userId) {
         yield* queue.offer({ userId }, { id: `account-cleanup-${userId}` })
+      }, InfrastructureError.wrap('AccountCleanupQueue')),
+      scheduleAgain: Effect.fn('AccountCleanupQueue.scheduleAgain')(function* (userId, at) {
+        const day = formatWarsawIsoDate(at)
+
+        yield* queue.offer({ userId }, { id: `account-cleanup-${userId}-${day}` })
       }, InfrastructureError.wrap('AccountCleanupQueue')),
     })
 

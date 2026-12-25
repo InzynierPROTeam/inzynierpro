@@ -25,7 +25,7 @@ tester.run('conventions/locking-statements', lockingStatementsRule, {
     },
     {
       filename:
-        '/repo/packages/backend/src/modules/material-updates/infrastructure/PathStatements.ts',
+        '/repo/packages/backend/src/modules/scratch-updates/infrastructure/PathStatements.ts',
       code: statement('findPath', 'FOR UPDATE'),
     },
   ],

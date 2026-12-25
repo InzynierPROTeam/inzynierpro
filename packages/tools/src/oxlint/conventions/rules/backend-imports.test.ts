@@ -63,7 +63,7 @@ tester.run('conventions/backend-imports layers', backendImportsRule, {
     from(`${module}/application/AwardCommand.test.ts`, '../testing/InMemoryStreakRepository.js'),
     from(`${module}/testing/StreakFixtures.ts`, '../infrastructure/persistence/SqlStreakReader.js'),
     from(`${module}/testing/StreakFixtures.ts`, 'effect/sql'),
-    from('/repo/apps/api/src/modules/material-updates/domain/goal.model.ts', 'effect/sql'),
+    from('/repo/apps/api/src/modules/scratch-updates/domain/goal.model.ts', 'effect/sql'),
     from(
       `${source}/modules/${legacy}/domain/old.model.ts`,
       '../infrastructure/old.reader.postgres.js',
@@ -274,17 +274,17 @@ tester.run('conventions/backend-imports modules', backendImportsRule, {
     from(`${source}/database/tables/gamification.ts`, '../../modules/gamification/domain/Xp.js'),
     from(
       `${source}/modules/${legacy}/application/a.command.ts`,
-      '../../material-updates/domain/a.js',
+      '../../scratch-updates/domain/a.js',
     ),
     from(
       `${source}/modules/${legacy}/application/a.command.ts`,
       '~backend/modules/gamification/public.js',
     ),
     from(`${source}/database/tables/identity.ts`, '../../modules/identity/domain/User.js'),
-    from(`${source}/layers.ts`, './modules/material-updates/infrastructure/SqlUserReader.js'),
+    from(`${source}/layers.ts`, './modules/scratch-updates/infrastructure/SqlUserReader.js'),
     from(
       `${source}/seed/Catalogue.ts`,
-      '~backend/modules/material-updates/infrastructure/SqlUserReader.js',
+      '~backend/modules/scratch-updates/infrastructure/SqlUserReader.js',
     ),
   ],
   invalid: [

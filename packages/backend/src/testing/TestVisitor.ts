@@ -43,6 +43,18 @@ export const signedOutDevice = Effect.gen(function* () {
   return { sendSignInCode, signIn, jar, baseUrl }
 })
 
+const clientFor = (baseUrl: string, jar: ReturnType<typeof makeCookieJar>) =>
+  HttpApiClient.make(Api, { baseUrl }).pipe(
+    Effect.provide(FetchHttpClient.layer),
+    Effect.provideService(FetchHttpClient.Fetch, jar.fetch),
+  )
+
+export const anonymousClient = Effect.gen(function* () {
+  const { baseUrl, jar } = yield* signedOutDevice
+
+  return yield* clientFor(baseUrl, jar)
+})
+
 export const signedInVisitor = Effect.gen(function* () {
   const testMailbox = yield* TestMailbox
   const secureRandom = yield* SecureRandom.SecureRandom
@@ -60,10 +72,7 @@ export const signedInVisitor = Effect.gen(function* () {
 
   const userId = yield* Schema.decodeEffect(UserId)(signedIn.data.user.id)
 
-  const client = yield* HttpApiClient.make(Api, { baseUrl }).pipe(
-    Effect.provide(FetchHttpClient.layer),
-    Effect.provideService(FetchHttpClient.Fetch, jar.fetch),
-  )
+  const client = yield* clientFor(baseUrl, jar)
 
   return { userId, email, client, jar, baseUrl }
 })

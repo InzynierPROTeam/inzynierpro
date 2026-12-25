@@ -8,7 +8,7 @@ const error = { messageId: 'name' }
 const [legacy = ''] = legacyModules
 
 const command =
-  '/repo/packages/backend/src/modules/material-updates/application/ArchivePathCommand.ts'
+  '/repo/packages/backend/src/modules/scratch-updates/application/ArchivePathCommand.ts'
 
 const legacyCommand = `/repo/packages/backend/src/modules/${legacy}/application/ACommand.ts`
 const backend = '/repo/packages/backend/src/modules/gamification/application/AwardCommand.ts'

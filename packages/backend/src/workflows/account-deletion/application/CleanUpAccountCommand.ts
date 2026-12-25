@@ -3,9 +3,9 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
+import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
-import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
@@ -15,7 +15,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
   const preparationAccountData = yield* PreparationAccountData
-  const pathLearningStateService = yield* PathLearningStateService
+  const mockExamAccountData = yield* MockExamAccountData
   const writtenStudyAccountData = yield* WrittenStudyAccountData
   const oralStudyAccountData = yield* OralStudyAccountData
   const gamificationAccountData = yield* GamificationAccountData
@@ -32,7 +32,10 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
       const pathIds = yield* preparationAccountData.lockAssignedPaths(userId)
 
       for (const pathId of pathIds) {
-        yield* pathLearningStateService.deletePathLearningState(userId, pathId)
+        yield* mockExamAccountData.resetPath(userId, pathId)
+        yield* writtenStudyAccountData.resetPath(userId, pathId)
+        yield* oralStudyAccountData.resetPath(userId, pathId)
+        yield* preparationAccountData.resetPath(userId, pathId)
       }
 
       yield* writtenStudyAccountData.forgetAccount(userId)

@@ -8,7 +8,7 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Model } from 'effect/schema'
 import * as Table from '~backend/database/Table.js'
-import { MaterialUpdateRunId } from '~backend/modules/material-updates/domain/MaterialUpdateModel.js'
+import { MaterialUpdateRunId } from '~backend/workflows/material-updates/domain/MaterialUpdate.js'
 
 class MaterialUpdatesRow extends Model.Class<MaterialUpdatesRow>(
   'backend/database/MaterialUpdatesRow',

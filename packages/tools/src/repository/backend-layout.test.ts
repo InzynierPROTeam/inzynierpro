@@ -16,6 +16,7 @@ import { backendFileRole } from '../oxlint/source-role-policy.ts'
 
 const root = new URL('../../../../', import.meta.url)
 const moduleFolder = 'packages/backend/src/modules'
+const workflowFolder = 'packages/backend/src/workflows'
 const writeModel = /\/infrastructure\/persistence\/(?:Sql\w*Repository|\w*Statements)\.ts$/
 const readModel = /\/infrastructure\/persistence\/(?:Sql\w*Reader|\w*Statements)\.ts$/
 
@@ -68,6 +69,11 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
       !classifyBackendPath(path.slice('packages/backend/src/'.length)).legacy &&
       accountDataContribution.test(readFileSync(new URL(path, root), 'utf8')),
   )
+
+const workflowHelpers = {
+  'material-updates': ['PathMaterialUpdate'],
+  'source-editorial': ['ReferenceCheckOpening', 'ReferenceCheckResolution'],
+}
 
 const helpers = {
   'editorial-work': [
@@ -162,9 +168,14 @@ describe('application files', () => {
   })
 
   it('has no role suffix only where listed, as such a file is not checked to be read-only', () => {
-    const expected = Object.entries(helpers).flatMap(([name, files]) =>
-      files.map(file => `${moduleFolder}/${name}/application/${file}.ts`),
-    )
+    const expected = [
+      ...Object.entries(helpers).flatMap(([name, files]) =>
+        files.map(file => `${moduleFolder}/${name}/application/${file}.ts`),
+      ),
+      ...Object.entries(workflowHelpers).flatMap(([name, files]) =>
+        files.map(file => `${workflowFolder}/${name}/application/${file}.ts`),
+      ),
+    ]
 
     expect(unsuffixedApplicationFiles(sourceFiles('packages/backend')).toSorted()).toEqual(
       expected.toSorted(),
@@ -174,13 +185,10 @@ describe('application files', () => {
 
 describe('backend layout', () => {
   it('reports a file of any type that has no role', () => {
-    const [legacy = ''] = legacyModules
-
     expect(
       withoutRole('packages/backend', [
         'packages/backend/src/modules/gamification/domain/Streak.ts',
         'packages/backend/src/seed/assets/excerpt.pdf',
-        `packages/backend/src/modules/${legacy}/domain/old.model.ts`,
         'packages/backend/src/modules/gamification/domain/streaks.json',
         'packages/backend/src/modules/gamification/infrastructure/persistence/Streak.sql',
         'packages/backend/src/styles.css',
