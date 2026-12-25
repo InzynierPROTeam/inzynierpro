@@ -171,13 +171,15 @@ const hasTarget = (item: WorkItem, targetId: Uuid) =>
 const move = (from: WorkItem, to: WorkItem, source: AttachedSource) =>
   WorkItemEvent.SourceMoved({ itemId: from.id, toItemId: to.id, source })
 
-const addedQuestions = (to: WorkItem, sources: ReadonlyArray<AttachedSource>) =>
-  Arr.dedupeWith(
-    sources.flatMap(source => Option.toArray(source.question)),
-    (left, right) => left.targetId === right.targetId,
-  )
+const addedQuestion = (to: WorkItem, source: AttachedSource) =>
+  Option.toArray(source.question)
     .filter(question => !hasTarget(to, question.targetId))
     .map(target => WorkItemEvent.TargetAdded({ itemId: to.id, target }))
+
+const questionsOf = (item: WorkItem) => [
+  ...item.targets,
+  ...item.sources.flatMap(source => Option.toArray(source.question)),
+]
 
 const moveSource = Effect.fnUntraced(function* (
   item: WorkItem,
@@ -187,7 +189,7 @@ const moveSource = Effect.fnUntraced(function* (
 
   yield* requireTransfer(item, to, [source])
 
-  return [move(item, to, source), ...addedQuestions(to, [source])]
+  return [move(item, to, source)]
 })
 
 const merge = Effect.fnUntraced(function* (item: WorkItem, { to }: Command<'Merge'>) {
@@ -249,7 +251,7 @@ const deciders: Deciders = {
 
     return [
       WorkItemEvent.SourceAttached({ itemId: item.id, source, pathId }),
-      ...addedQuestions(item, [source]),
+      ...addedQuestion(item, source),
     ]
   }),
   DetachSource: Effect.fnUntraced(function* (item, { sourceId }) {
@@ -284,11 +286,11 @@ const deciders: Deciders = {
   RecordRestoration: (item, { _tag, ...restored }) =>
     Effect.succeed([WorkItemEvent.TextRestored({ itemId: item.id, ...restored })]),
   LinkFix: Effect.fnUntraced(function* (item, { type, questionId, revisionId, at }) {
-    const targeted = item.targets.some(
-      target => target.type === type && target.targetId === questionId,
+    const concerned = questionsOf(item).some(
+      question => question.type === type && question.targetId === questionId,
     )
 
-    if (!takesQuestionFix(item.kind) || !targeted) {
+    if (!takesQuestionFix(item.kind) || !concerned) {
       return yield* refuse('fix_not_accepted')
     }
 

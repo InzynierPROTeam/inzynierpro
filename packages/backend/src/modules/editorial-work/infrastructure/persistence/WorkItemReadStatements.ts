@@ -169,6 +169,18 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
     LEFT JOIN ${assignees} ON ${assignees.id} = ${items.assigneeId}
   `
 
+  const questionsOf = (itemId: typeof WorkItemId.Encoded) => sql`(
+    SELECT ${workTargets.type}, ${workTargets.targetId}
+    FROM ${workTargets}
+    WHERE ${workTargets.itemId} = ${itemId}
+      AND ${workTargets.type} IN ${sql.in(questionContentRevisionKindValues)}
+    UNION
+    SELECT ${sources.questionType} AS type, ${sources.questionId} AS target_id
+    FROM ${sources}
+    WHERE ${sources.itemId} = ${itemId}
+      AND ${sources.questionId} IS NOT NULL
+  ) AS questions`
+
   const matchingAssignees = (filter: typeof AssigneeFilter.Encoded) => {
     const search = filter.search?.trim()
 
@@ -298,16 +310,14 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
       Request: TargetFilter,
       Result: TargetRow,
       sort: {
-        columns: { type: workTargets.type },
+        columns: { type: sql`type` },
         defaultColumn: 'type',
-        uniqueColumn: workTargets.targetId,
+        uniqueColumn: sql`target_id`,
       },
       rows: ({ itemId, targetId }) => sql`
-        SELECT ${workTargets.type}, ${workTargets.targetId}
-        FROM ${workTargets}
-        WHERE ${workTargets.itemId} = ${itemId}
-          AND ${workTargets.type} IN ${sql.in(questionContentRevisionKindValues)}
-          AND ${targetId ? sql`${workTargets.targetId} = ${targetId}` : sql`TRUE`}
+        SELECT type, target_id
+        FROM ${questionsOf(itemId)}
+        WHERE ${targetId ? sql`target_id = ${targetId}` : sql`TRUE`}
       `,
     }),
     findEditionReview: SqlSchema.findOneOption({

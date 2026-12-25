@@ -6,9 +6,12 @@ import {
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import { SubmissionReader } from '../../application/ports/SubmissionReader.js'
 import { SubmissionRepository } from '../../application/ports/SubmissionRepository.js'
 import * as SubmissionFixtures from '../../testing/SubmissionFixtures.js'
 
@@ -131,9 +134,31 @@ integration('SqlSubmissionRepository', shared => {
       }),
     )
 
+    it.effect('makes a second change wait for the row of the submission', () =>
+      Effect.gen(function* () {
+        const submissionRepository = yield* SubmissionRepository
+        const transaction = yield* Transaction
+
+        const report = Option.getOrThrow(
+          yield* submissionRepository.addAppReport(
+            yield* SubmissionFixtures.newAccount,
+            SubmissionFixtures.appReportOf(yield* SubmissionFixtures.uuid),
+            SubmissionFixtures.received(1),
+          ),
+        )
+
+        const lock = submissionRepository.lock({ type: appReportSubmission, id: report.id })
+
+        const [first, second] = yield* overlap(lock, transaction.run(lock))
+
+        expect(second).toEqual(first)
+      }),
+    )
+
     it.effect('changes the status of the submission and forgets only its author', () =>
       Effect.gen(function* () {
         const submissionRepository = yield* SubmissionRepository
+        const submissionReader = yield* SubmissionReader
         const { pathId, revisionId } = yield* SubmissionFixtures.reportedQuestion
 
         const [learner, other] = [
@@ -145,7 +170,10 @@ integration('SqlSubmissionRepository', shared => {
           const question = yield* submissionRepository.addQuestionReport(
             userId,
             pathId,
-            SubmissionFixtures.questionReportOf(revisionId),
+            {
+              ...SubmissionFixtures.questionReportOf(revisionId),
+              locationId: Option.some(yield* SubmissionFixtures.uuid),
+            },
             SubmissionFixtures.received(1),
           )
 
@@ -182,6 +210,13 @@ integration('SqlSubmissionRepository', shared => {
         }
 
         yield* submissionRepository.anonymizeAuthor(learner)
+
+        const records = yield* submissionReader.findByReferences([mine[0], theirs[0]])
+        const placed = records.filter(record => Option.isSome(record.locationId))
+
+        expect(placed.map(record => record.type === 'question_report' && record.report.id)).toEqual(
+          [theirs[0].id],
+        )
 
         expect(yield* locks(mine)).toEqual(
           mine.map(() => Option.some({ authorId: Option.none(), status: 'in_review' })),

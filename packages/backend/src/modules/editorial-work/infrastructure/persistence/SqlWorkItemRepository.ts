@@ -82,8 +82,8 @@ export const layer = Layer.effect(
       lockLatestIssue: Effect.fn('SqlWorkItemRepository.lockLatestIssue')(function* (questionId) {
         return yield* statements.lockLatestIssue(questionId)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      lockLatestFix: Effect.fn('SqlWorkItemRepository.lockLatestFix')(function* (revisionId) {
-        return Option.map(yield* statements.lockLatestFix(revisionId), row => row.id)
+      findLatestFix: Effect.fn('SqlWorkItemRepository.findLatestFix')(function* (revisionId) {
+        return Option.map(yield* statements.findLatestFix(revisionId), row => row.id)
       }, InfrastructureError.wrap('WorkItemRepository')),
       lockEditionReviews: Effect.fn('SqlWorkItemRepository.lockEditionReviews')(function* (
         editionId,

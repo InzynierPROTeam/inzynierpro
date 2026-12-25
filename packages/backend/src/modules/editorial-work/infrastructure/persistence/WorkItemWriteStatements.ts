@@ -152,14 +152,15 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
       execute: questionId => sql`
         SELECT ${latestIssue.columns}
         FROM ${workItems}
-        WHERE ${workItems.questionId} = ${questionId}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
+        WHERE ${workTargets.targetId} = ${questionId}
           AND ${workItems.kind} = ${workKindQuestionIssue}
         ORDER BY (${workItems.status} IN ${sql.in(activeStatuses)}) DESC, ${workItems.id} DESC
         LIMIT 1
-        FOR NO KEY UPDATE
+        FOR NO KEY UPDATE OF ${workItems}
       `,
     }),
-    lockLatestFix: SqlSchema.findOneOption({
+    findLatestFix: SqlSchema.findOneOption({
       Request: Uuid,
       Result: itemId.Result,
       execute: revisionId => sql`
@@ -170,7 +171,6 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
           AND ${workItems.status} IN ${sql.in(activeStatuses)}
         ORDER BY ${workItemFixes.linkedAt} DESC, ${workItems.id} DESC
         LIMIT 1
-        FOR NO KEY UPDATE OF ${workItems}
       `,
     }),
     lockEditionReviews: SqlSchema.findAll({

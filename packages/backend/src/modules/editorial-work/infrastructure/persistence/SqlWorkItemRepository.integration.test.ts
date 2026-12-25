@@ -5,7 +5,9 @@ import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Option } from 'effect'
+import { Transaction } from '~backend/database/Transaction.js'
 import { examConfiguration, examRuntime, pathOf } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { WorkItemReader } from '../../application/ports/WorkItemReader.js'
@@ -74,6 +76,19 @@ integration('SqlWorkItemRepository', shared => {
       }),
     )
 
+    it.effect('makes a second command wait for the row of the item', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const transaction = yield* Transaction
+        const id = yield* WorkItemFixtures.createItem('app_issue')
+        const lock = workItemRepository.lock(id)
+
+        const [first, second] = yield* overlap(lock, transaction.run(lock))
+
+        expect(second).toEqual(first)
+      }),
+    )
+
     it.effect('moves and detaches only the named source', () =>
       Effect.gen(function* () {
         const workItemRepository = yield* WorkItemRepository
@@ -123,7 +138,20 @@ integration('SqlWorkItemRepository', shared => {
           previousId: Option.some(closed),
         })
 
+        const bystander = yield* WorkItemFixtures.createItem('app_issue')
+        const bystanderRevisionId = yield* WorkItemFixtures.uuid
         const target = yield* WorkItemFixtures.createItem('task')
+
+        yield* workItemRepository.save(
+          [revisionId, bystanderRevisionId].map(linked =>
+            WorkItemEvent.FixLinked({
+              itemId: bystander,
+              type: 'written_question',
+              revisionId: linked,
+              at: DateTime.subtract(at, { hours: 1 }),
+            }),
+          ),
+        )
 
         yield* workItemRepository.save(
           [closed, open].map(itemId =>
@@ -138,13 +166,13 @@ integration('SqlWorkItemRepository', shared => {
           Option.some({ id: open, status: 'open' }),
         )
         expect((yield* lockItem(closed)).hasActiveSuccessor).toBe(true)
-        expect(yield* workItemRepository.lockLatestFix(revisionId)).toEqual(Option.none())
+        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(bystander))
 
         yield* workItemRepository.save([
           WorkItemEvent.FixLinked({ itemId: open, type: 'written_question', revisionId, at }),
         ])
 
-        expect(yield* workItemRepository.lockLatestFix(revisionId)).toEqual(Option.some(open))
+        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(open))
 
         yield* workItemRepository.save([
           WorkItemEvent.FixPublished({ itemId: open, revisionId, at }),
@@ -153,8 +181,49 @@ integration('SqlWorkItemRepository', shared => {
 
         expect(yield* lockItem(open)).toMatchObject({ status: 'merged', hasPublishedFix: true })
         expect(yield* lockItem(target)).toMatchObject({ hasPublishedFix: true })
-        expect(yield* workItemRepository.lockLatestFix(revisionId)).toEqual(Option.some(target))
+        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(target))
+        expect(yield* workItemRepository.findLatestFix(bystanderRevisionId)).toEqual(
+          Option.some(bystander),
+        )
+        expect((yield* lockItem(bystander)).hasPublishedFix).toBe(false)
         expect((yield* lockItem(closed)).hasActiveSuccessor).toBe(false)
+      }),
+    )
+
+    it.effect('finds the issue a question was merged into', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const [first, second] = [yield* WorkItemFixtures.uuid, yield* WorkItemFixtures.uuid]
+
+        const issueOf = Effect.fnUntraced(function* (questionId: typeof first) {
+          const itemId = yield* WorkItemFixtures.createItem('question_issue', {
+            questionId: Option.some(questionId),
+          })
+
+          yield* workItemRepository.save([
+            WorkItemEvent.TargetAdded({
+              itemId,
+              target: { type: 'written_question', targetId: questionId },
+            }),
+          ])
+
+          return itemId
+        })
+
+        const from = yield* issueOf(first)
+        const into = yield* issueOf(second)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.TargetAdded({
+            itemId: into,
+            target: { type: 'written_question', targetId: first },
+          }),
+          WorkItemEvent.Merged({ itemId: from, toItemId: into }),
+        ])
+
+        expect(yield* workItemRepository.lockLatestIssue(first)).toEqual(
+          Option.some({ id: into, status: 'open' }),
+        )
       }),
     )
 
