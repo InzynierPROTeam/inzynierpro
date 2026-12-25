@@ -12,5 +12,6 @@ export const useRemoveRegionalLink = (onRemoved: VoidFunction) => {
       onRemoved()
       await invalidateQuestion(params.questionId)
     },
+    onError: (_, { params }) => invalidateQuestion(params.questionId),
   })
 }

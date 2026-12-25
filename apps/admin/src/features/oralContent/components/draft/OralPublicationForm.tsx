@@ -63,7 +63,9 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
         success: { title: m['content.publicationDone']() },
         error: (error: PublishOralDraftError) => ({
           title: Match.value(error).pipe(
-            Match.tag('OralDraftConflict', 'ChangeKindMismatch', () => m['content.conflict']()),
+            Match.tag('OralDraftConflict', 'OralQuestionNotFound', 'ChangeKindMismatch', () =>
+              m['content.conflict'](),
+            ),
             Match.tag('OralDraftNotVerified', () => m['content.publishNotVerified']()),
             Match.tag('OralDraftContentInvalid', () => m['oralContent.invalidDraftContent']()),
             Match.orElse(() => m['content.publishFailed']()),

@@ -46,7 +46,7 @@ export const DiscardOralDraft: React.FC<DiscardOralDraftProps> = ({
       success: { title: m['content.discarded']() },
       error: (error: DiscardOralDraftError) => ({
         title: Match.value(error).pipe(
-          Match.tag('OralDraftConflict', () => m['content.conflict']()),
+          Match.tag('OralDraftConflict', 'OralQuestionNotFound', () => m['content.conflict']()),
           Match.orElse(() => m['content.discardFailed']()),
         ),
       }),

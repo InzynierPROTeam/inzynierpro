@@ -41,7 +41,9 @@ export const DiscardDraft: React.FC<DiscardDraftProps> = ({
         success: { title: m['content.discarded']() },
         error: (error: DiscardWrittenDraftError) => ({
           title: Match.value(error).pipe(
-            Match.tag('WrittenDraftConflict', () => m['content.conflict']()),
+            Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
+              m['content.conflict'](),
+            ),
             Match.orElse(() => m['content.discardFailed']()),
           ),
         }),
