@@ -82,9 +82,22 @@ const carried = [
   'const found = yield* Effect.partition(ids, find).pipe(Effect.map(parts => parts[0])); use(found)',
   'const found = yield* transaction.run(Effect.partition(ids, find)).pipe(Effect.map(([found]) => found)); use(found)',
   'const [found] = yield* transaction.run(Effect.partition(ids, find)); use(found)',
+  "yield* Effect.forEach(ids, Effect.fn('save')(function* (id) { return yield* Effect.exit(save(id)) }), { discard: true })",
+  "yield* Effect.fn('save')(function* () { return yield* Effect.exit(write) })()",
+  'yield* Effect.fnUntraced(function* () { return yield* Effect.exit(write) })()',
+  'yield* Effect.exit(write).pipe(Effect.flatMap(Effect.fnUntraced(function* () { yield* save })))',
+  "const [_first, _second] = yield* Effect.all([write, write], { mode: 'result' })",
+  "const { _first } = yield* Effect.all({ first: write }, { mode: 'result' })",
+  'yield* Effect.exit(write).pipe(Effect.when(condition))',
+  'yield* Effect.when(Effect.exit(write), condition)',
 ].map(code => ({ filename: command, code: `function* run() { ${code} }`, errors: [error] }))
 
 const keeping = [
+  'yield* Effect.exit(write).pipe(Effect.flatMap(Effect.fnUntraced(function* (exit) { yield* record(exit) })))',
+  "yield* Effect.exit(write).pipe(Effect.flatMap(Effect.fn('record')(function* (exit) { yield* record(exit) })))",
+  "yield* Effect.all([write, write], { mode: 'result' }).pipe(Effect.flatMap(Effect.forEach(record, { discard: true })))",
+  "const [first, second] = yield* Effect.all([write, write], { mode: 'result' }); yield* report(first)",
+  "yield* Effect.fn('save')(function* () { return yield* Effect.exit(write) }, Effect.flatMap(record))()",
   'const outcome = yield* write.pipe(Effect.andThen(Effect.exit(write))); return outcome',
   'const outcome = yield* write.pipe(Effect.andThen(Effect.exit(write))); yield* report(outcome)',
   "const outcome = yield* transaction.run(Effect.exit(write)).pipe(Effect.withLogSpan('save')); yield* report(outcome)",

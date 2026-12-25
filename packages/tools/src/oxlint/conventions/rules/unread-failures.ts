@@ -9,7 +9,9 @@ const sequencing = new Set(['andThen', 'flatMap', 'map'])
 const reading = new Set([...sequencing, 'match', 'matchEffect', 'tap'])
 const observing = new Set(['tap', 'tapCause', 'tapError'])
 const collecting = new Set(['all', 'forEach'])
-const generators = new Set(['fn', 'fnUntraced', 'fnUntracedEager', 'gen'])
+const functionMakers = new Set(['fn', 'fnUntraced', 'fnUntracedEager'])
+const generators = new Set([...functionMakers, 'gen'])
+const iterating = new Set(['filter', 'findFirst', 'forEach', 'partition', 'validate'])
 const runners = new Set(['perform', 'run', 'withTransaction'])
 const failuresIndex = 1
 const performedIndex = 2
@@ -52,6 +54,7 @@ const preserving = new Set([
   'timeout',
   'uninterruptible',
   'updateService',
+  'when',
   'withConcurrency',
   'withLogSpan',
   'withParentSpan',
@@ -177,6 +180,27 @@ export const unreadFailures = ({ context, effectMember, resolved, reports }: Opt
     return generators.has(effectMember(made) ?? '') && parent.arguments[0] !== node
   }
 
+  const madeFunction = (node: ESTree.Node) => {
+    if (node.type !== 'CallExpression') {
+      return
+    }
+
+    const maker = node.callee.type === 'CallExpression' ? node.callee.callee : node.callee
+    const [body] = node.arguments
+
+    return functionMakers.has(effectMember(maker) ?? '') &&
+      body !== undefined &&
+      body.type !== 'SpreadElement' &&
+      isFunction(body)
+      ? { body, pipeables: node.arguments.slice(1) }
+      : undefined
+  }
+
+  const isDataLast = (node: ESTree.Node) =>
+    node.type === 'CallExpression' &&
+    iterating.has(effectMember(node.callee) ?? '') &&
+    (node.arguments.length === 1 || node.arguments[1]?.type === 'ObjectExpression')
+
   const variableOf = (node: ESTree.Node & { readonly name: string }) => {
     let scope: Scope | null = context.sourceCode.getScope(node)
 
@@ -216,13 +240,12 @@ export const unreadFailures = ({ context, effectMember, resolved, reports }: Opt
       return bindsFailures(pattern.elements[failuresIndex], declaring, 'whole')
     }
 
-    if (pattern.type !== 'Identifier') {
-      return true
-    }
-
     return context.sourceCode
       .getDeclaredVariables(declaring)
-      .some(variable => variable.name === pattern.name && isRead(variable, outcome))
+      .filter(variable =>
+        variable.defs.some(({ name }) => name.start >= pattern.start && name.end <= pattern.end),
+      )
+      .some(variable => isRead(variable, outcome))
   }
 
   const passedOn = (node: ESTree.Node): Outcome => {
@@ -255,6 +278,12 @@ export const unreadFailures = ({ context, effectMember, resolved, reports }: Opt
       return
     }
 
+    const made = madeFunction(node)
+
+    if (made !== undefined) {
+      return made.pipeables.reduce<Outcome>(apply, resultOf(made.body))
+    }
+
     const handler = resolved(node)
 
     if (followed.has(handler)) {
@@ -275,15 +304,15 @@ export const unreadFailures = ({ context, effectMember, resolved, reports }: Opt
       return outcome
     }
 
-    if (handler.type === 'CallExpression' && generators.has(memberOf(handler) ?? '')) {
-      return resultOf(handler.arguments[0])
-    }
-
     return reifying.has(effectMember(handler) ?? '') ? 'whole' : undefined
   }
 
   const consumes = (handler: ESTree.Node, outcome: Outcome) => {
-    const resolvedHandler = resolved(handler)
+    const resolvedHandler = madeFunction(handler)?.body ?? resolved(handler)
+
+    if (isDataLast(resolvedHandler)) {
+      return true
+    }
 
     if (!isFunction(resolvedHandler)) {
       return memberOf(resolvedHandler) === undefined && outcomeOf(resolvedHandler) === undefined
@@ -394,6 +423,10 @@ export const unreadFailures = ({ context, effectMember, resolved, reports }: Opt
   }
 
   const called = (node: ESTree.CallExpression): Outcome => {
+    if (madeFunction(node.callee) !== undefined) {
+      return resultOf(node.callee)
+    }
+
     const run = runnerOf(node.callee)
 
     if (run !== undefined) {
