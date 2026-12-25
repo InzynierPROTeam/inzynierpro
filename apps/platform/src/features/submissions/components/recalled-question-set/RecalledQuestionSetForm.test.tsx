@@ -245,6 +245,7 @@ it('sends the context prefilled from the path, goal and chamber with the trimmed
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
   expect(sent).toEqual([
     {
+      submissionId: expect.any(String),
       examSessionId: sessionId,
       districtChamberId: chamberId,
       examPart: 'written',
