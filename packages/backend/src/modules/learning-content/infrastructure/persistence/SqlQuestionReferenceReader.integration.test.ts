@@ -1,6 +1,8 @@
 import { expect } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
+import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { QuestionReferenceReader } from '../../application/ports/QuestionReferenceReader.js'
 import * as Editors from '../../testing/Editors.js'
@@ -27,6 +29,59 @@ integration('SqlQuestionReferenceReader', shared => {
         expect([...writtenReferences.keys()]).toEqual([written.revisionId])
         expect(writtenReferences.get(written.revisionId)).toHaveLength(1)
         expect(oralReferences.get(oral.revisionId)).toHaveLength(1)
+      }),
+    )
+
+    it.effect('quotes an edition only while its full content may be shown', () =>
+      Effect.gen(function* () {
+        const questionReferenceReader = yield* QuestionReferenceReader
+        const { pathId, editionId, written } = yield* PublishedQuestions.citingQuestions
+
+        const read = questionReferenceReader
+          .writtenRevisionReferences(pathId, [written.revisionId])
+          .pipe(Effect.map(references => references.get(written.revisionId)!))
+
+        const licensed = yield* read
+
+        yield* SourceFixtures.limitEditionToMetadata(editionId)
+
+        const restricted = yield* read
+
+        expect(licensed[0]!.siblingOrderedSections).not.toEqual([])
+        expect(restricted).toMatchObject([{ siblingOrderedSections: [] }])
+      }),
+    )
+
+    it.effect('quotes no excerpt for a reference that is only an aid', () =>
+      Effect.gen(function* () {
+        const questionReferenceReader = yield* QuestionReferenceReader
+        const { client } = yield* Editors.editor
+        const pathId = yield* pathOf(examConfiguration)
+        const { documentId } = yield* Editors.citedUnit(pathId)
+
+        const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
+          payload: {
+            documentId,
+            ...Editors.writtenContent('Pytanie z pomocą'),
+            references: [
+              {
+                documentId,
+                address: Editors.citedAddress,
+                page: null,
+                kind: 'aid',
+                isCritical: false,
+              },
+            ],
+          },
+        })
+
+        const references = yield* questionReferenceReader.writtenRevisionReferences(pathId, [
+          draft.revisionId,
+        ])
+
+        expect(references.get(draft.revisionId)).toMatchObject([
+          { isLinked: true, siblingOrderedSections: [] },
+        ])
       }),
     )
   })

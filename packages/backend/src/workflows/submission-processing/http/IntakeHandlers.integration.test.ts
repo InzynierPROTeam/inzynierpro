@@ -16,6 +16,7 @@ import { layer as redisLayer, Redis } from '@inzpro/redis'
 import { Effect, Layer, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
+import { UserLocks } from '~backend/modules/identity/public.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import { NewAppReport } from '~backend/modules/submissions/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -25,6 +26,7 @@ import {
   examConfiguration,
   examRuntime,
 } from '~backend/testing/ExamContent.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { TestRedis } from '~backend/testing/TestRedis.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
@@ -170,6 +172,19 @@ integration('submission intake endpoints', shared => {
 
         expect(second).toEqual(first)
         expect((yield* client.Submissions.GetMySubmissions({ query: {} })).data).toEqual([first])
+      }),
+    )
+
+    it.effect('receive a question report only after a change of the account in flight', () =>
+      Effect.gen(function* () {
+        const { client, params, userId, report } = yield* reportingLearner
+
+        const [, reported] = yield* overlap(
+          UserLocks.use(userLocks => userLocks.lockUser(userId)),
+          client.SubmissionIntake.ReportQuestion({ params, payload: report }),
+        )
+
+        expect(reported.status).toBe('received')
       }),
     )
 

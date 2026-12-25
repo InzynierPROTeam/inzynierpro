@@ -95,6 +95,14 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       )}
     `,
   }),
+  limitEditionToMetadata: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: editionId => sql`
+      UPDATE ${documentEditions}
+      SET ${Table.names(documentEditions.availability)} = 'metadata_only'
+      WHERE ${documentEditions.id} = ${editionId}
+    `,
+  }),
   publishEdition: SqlSchema.void({
     Request: DocumentEditionId,
     execute: editionId => sql`
@@ -113,6 +121,15 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       'reason',
     ),
     execute: values => sql`INSERT INTO ${sectionRelocations} ${sql.insert(values)}`,
+  }),
+  backdateSectionRelocation: SqlSchema.void({
+    Request: sectionRelocations.insertSchema('editionId', 'fromAddress'),
+    execute: ({ editionId, fromAddress }) => sql`
+      UPDATE ${sectionRelocations}
+      SET ${Table.names(sectionRelocations.createdAt)} = ${sectionRelocations.createdAt} - INTERVAL '1 day'
+      WHERE ${sectionRelocations.editionId} = ${editionId}
+        AND ${sectionRelocations.fromAddress} = ${fromAddress}
+    `,
   }),
   makeCurrentEdition: SqlSchema.void({
     Request: Schema.Struct({ documentId: ReferenceDocumentId, editionId: DocumentEditionId }),

@@ -1,23 +1,26 @@
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
+import { examConfiguration, otherExamConfiguration, pathOf } from '~backend/testing/ExamContent.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import * as Editors from './Editors.js'
 
-export const citingQuestions = Effect.gen(function* () {
+const citing = Effect.fnUntraced(function* (unit: {
+  readonly pathId: QualificationPathId
+  readonly documentId: ReferenceDocumentId
+  readonly editionId: DocumentEditionId
+  readonly address: DocumentSectionAddress
+}) {
   const { client } = yield* Editors.editor
-  const pathId = yield* pathOf(examConfiguration)
-  const { documentId, editionId, code } = yield* Editors.citedUnit(pathId)
-  const categoryId = yield* Editors.oralCategoryOn(pathId)
+  const { documentId, editionId, address } = unit
+  const categoryId = yield* Editors.oralCategoryOn(unit.pathId)
 
   const references = [
-    {
-      documentId,
-      address: Editors.citedAddress,
-      page: null,
-      kind: 'direct_basis',
-      isCritical: true,
-    },
+    { documentId, address, page: null, kind: 'direct_basis', isCritical: true },
   ] as const
 
   const verification = {
@@ -57,5 +60,27 @@ export const citingQuestions = Effect.gen(function* () {
     payload: { version: oral.version, changeKind: null },
   })
 
-  return { pathId, documentId, editionId, code, written, oral }
+  return { written, oral }
+})
+
+export const citingQuestionsOf = Effect.fnUntraced(function* (address: DocumentSectionAddress) {
+  const pathId = yield* pathOf(examConfiguration)
+  const { documentId, editionId, code } = yield* Editors.citedUnit(pathId)
+  const questions = yield* citing({ pathId, documentId, editionId, address })
+
+  return { pathId, documentId, editionId, code, ...questions }
+})
+
+export const citingQuestions = citingQuestionsOf(Editors.citedAddress)
+
+export const citingOnAnotherPath = Effect.fnUntraced(function* (unit: {
+  readonly documentId: ReferenceDocumentId
+  readonly editionId: DocumentEditionId
+  readonly address: DocumentSectionAddress
+}) {
+  const pathId = yield* pathOf(otherExamConfiguration)
+
+  yield* SourceFixtures.attachPathDocument(pathId, unit.documentId)
+
+  return { pathId, ...(yield* citing({ pathId, ...unit })) }
 })

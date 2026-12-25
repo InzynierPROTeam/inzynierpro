@@ -7,13 +7,15 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
-import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
+import { contentRuleStatements } from '~backend/testing/ContentRuleStatements.js'
+import { examConfiguration, otherExamConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { OralQuestionRepository } from '../../application/ports/OralQuestionRepository.js'
 import * as OralQuestionOrderPolicy from '../../domain/OralQuestionOrderPolicy.js'
 import * as Editors from '../../testing/Editors.js'
+import { LearningContentRepository } from '../../testing/LearningContentFixtureWrites.js'
 import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
 
 const districtChamberId = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
@@ -112,6 +114,15 @@ integration('SqlOralQuestionRepository', shared => {
           'Trzecie',
         ])
 
+        const learningContentRepository = yield* LearningContentRepository
+        const otherPathId = yield* pathOf(otherExamConfiguration)
+
+        yield* learningContentRepository.attachOralCategory(
+          otherPathId,
+          categoryId,
+          yield* learningContentRepository.nextOralCategoryPosition(otherPathId),
+        )
+
         const [first, second, third] = drafts.map(draft => draft.questionId)
 
         const move = OralQuestionOrderPolicy.oralQuestionMove(
@@ -132,7 +143,7 @@ integration('SqlOralQuestionRepository', shared => {
           ]),
         )
 
-        yield* oralQuestionRepository.assignPaths(first!, categoryId, [pathId])
+        yield* oralQuestionRepository.assignPaths(first!, categoryId, [pathId, otherPathId])
         yield* oralQuestionRepository.assignPaths(second!, categoryId, [pathId])
         yield* oralQuestionRepository.addStructureChange({
           questionId: first!,
@@ -144,9 +155,11 @@ integration('SqlOralQuestionRepository', shared => {
         yield* oralQuestionRepository.unassignPaths(first!, [pathId])
         yield* transaction.run(oralQuestionRepository.removeUnpublishedQuestion(third!))
 
-        expect(yield* oralQuestionRepository.pathIdsWithCategory(categoryId)).toEqual([pathId])
+        expect(yield* oralQuestionRepository.pathIdsWithCategory(categoryId)).toEqual(
+          expect.arrayContaining([pathId, otherPathId]),
+        )
         expect(yield* oralQuestionRepository.pathNames([pathId])).toMatchObject([{ pathId }])
-        expect(yield* oralQuestionRepository.assignedPathIds(first!)).toEqual([])
+        expect(yield* oralQuestionRepository.assignedPathIds(first!)).toEqual([otherPathId])
         expect(yield* oralQuestionRepository.assignedPathIds(second!)).toEqual([pathId])
         expect(yield* oralQuestionRepository.lockQuestion(third!)).toEqual(Option.none())
         expect(Option.isSome(yield* oralQuestionRepository.lockQuestion(first!))).toBe(true)
@@ -171,6 +184,23 @@ integration('SqlOralQuestionRepository', shared => {
         yield* oralQuestionRepository.addRegionalLink(link)
 
         const linked = yield* oralQuestionRepository.regionalLinkContext(link)
+        const { pathId } = yield* categoryWithDrafts([])
+        const statements = yield* contentRuleStatements
+
+        const fromSet = Effect.fnUntraced(function* (examPart: 'written' | 'oral') {
+          const set = yield* statements.addRecalledSet({
+            pathId,
+            examSessionId: examConfiguration.examSessionId,
+            districtChamberId,
+            examPart,
+          })
+
+          return yield* oralQuestionRepository.regionalLinkContext({
+            ...link,
+            recalledSetId: Option.some(set.id),
+          })
+        })
+
         const refused = yield* Effect.flip(oralQuestionRepository.addRegionalLink(link))
 
         const absent = yield* oralQuestionRepository.removeRegionalLink(
@@ -180,6 +210,10 @@ integration('SqlOralQuestionRepository', shared => {
 
         expect(before).toMatchObject(Option.some({ alreadyLinked: false }))
         expect(linked).toMatchObject(Option.some({ alreadyLinked: true }))
+        expect(yield* fromSet('oral')).toMatchObject(
+          Option.some({ validSource: true, alreadyLinked: false }),
+        )
+        expect(yield* fromSet('written')).toMatchObject(Option.some({ validSource: false }))
         expect(refused._tag).toBe('InfrastructureError')
         expect(absent).toEqual(Option.none())
       }),

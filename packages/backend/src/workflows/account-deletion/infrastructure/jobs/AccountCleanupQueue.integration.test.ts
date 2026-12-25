@@ -4,7 +4,9 @@ import { DateTime, Effect, Layer, Ref, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { isKeptAfterFailure } from '~backend/testing/JobRetries.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { onOwnServer } from '~backend/testing/OwnServer.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { AccountCleanupScheduler } from '../../application/ports/AccountCleanupScheduler.js'
@@ -71,4 +73,15 @@ integration('AccountCleanupQueue', shared => {
       }),
     )
   })
+})
+
+integration('a failed job of the account cleanups', it => {
+  it.effect('is kept for another attempt', () =>
+    Effect.gen(function* () {
+      const accountCleanupQueue = yield* AccountCleanupQueue.AccountCleanupQueue
+      const userId = UserId.make('0198a000-0000-7000-8000-0000000000c1')
+
+      expect(yield* isKeptAfterFailure(accountCleanupQueue, { userId })).toBe(true)
+    }).pipe(Effect.provide(onOwnServer('retry_cleanups', queueing))),
+  )
 })

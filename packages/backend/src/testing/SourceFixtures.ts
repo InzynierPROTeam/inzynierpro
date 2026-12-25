@@ -1,5 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -25,11 +26,19 @@ export const createEdition = (edition: DocumentEdition) =>
 export const saveSectionContent = (section: DocumentSectionContent) =>
   run(statements => statements.saveSectionContent(section))
 
+export const limitEditionToMetadata = (editionId: DocumentEditionId) =>
+  run(statements => statements.limitEditionToMetadata(editionId))
+
 export const publishEdition = (editionId: DocumentEditionId) =>
   run(statements => statements.publishEdition(editionId))
 
 export const recordSectionRelocation = (relocation: SectionRelocation) =>
   run(statements => statements.addSectionRelocation(relocation))
+
+export const backdateSectionRelocation = (
+  editionId: DocumentEditionId,
+  fromAddress: DocumentSectionAddress,
+) => run(statements => statements.backdateSectionRelocation({ editionId, fromAddress }))
 
 export const makeCurrentEdition = (documentId: ReferenceDocumentId, editionId: DocumentEditionId) =>
   run(statements => statements.makeCurrentEdition({ documentId, editionId }))

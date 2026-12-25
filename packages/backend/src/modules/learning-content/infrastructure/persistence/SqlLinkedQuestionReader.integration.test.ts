@@ -47,6 +47,34 @@ integration('SqlLinkedQuestionReader', shared => {
       }),
     )
 
+    it.effect('counts a unit by its subunits and leaves out questions of other paths', () =>
+      Effect.gen(function* () {
+        const linkedQuestionReader = yield* LinkedQuestionReader
+        const address = Editors.citedSubunitAddress
+
+        const { pathId, documentId, editionId, oral } =
+          yield* PublishedQuestions.citingQuestionsOf(address)
+
+        yield* PublishedQuestions.citingOnAnotherPath({ documentId, editionId, address })
+
+        const document = { pathId, documentId }
+
+        const counts = yield* linkedQuestionReader.unitQuestionCounts(document, 'oral', editionId)
+
+        const listed = yield* linkedQuestionReader.linkedOralQuestions(
+          document,
+          Editors.citedAddress,
+          { limit: PageLimit.make(10) },
+        )
+
+        expect(counts).toMatchObject([
+          { address: Editors.citedAddress, oralQuestionCount: 1 },
+          { address, oralQuestionCount: 1 },
+        ])
+        expect(listed.data).toMatchObject([{ questionId: oral.questionId }])
+      }),
+    )
+
     it.effect('leaves withdrawn revisions out of the lists and counts', () =>
       Effect.gen(function* () {
         const linkedQuestionReader = yield* LinkedQuestionReader

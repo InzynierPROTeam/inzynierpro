@@ -4,6 +4,7 @@ import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-ident
 import { Effect, Option } from 'effect'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { EditionRepository } from '../../application/ports/EditionRepository.js'
 import { SourceReader } from '../../application/ports/SourceReader.js'
@@ -148,6 +149,42 @@ integration('the SQL source reader', shared => {
             [move('art:1', 'art:2')],
             [move('art:2', 'art:3')],
           ])
+        }),
+      ),
+    )
+
+    it.effect('compares a unit merged from several by the relocation recorded first', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const sourceReader = yield* SourceReader
+          const editionRepository = yield* EditionRepository
+          const { draft, newest } = yield* world
+
+          yield* editionRepository.addRelocation(newest, Option.some(draft), move('art:9', 'art:3'))
+          yield* SourceFixtures.backdateSectionRelocation(newest, address('art:9'))
+
+          expect(yield* sourceReader.comparisonRelocations(newest)).toEqual([
+            move('art:9', 'art:3'),
+          ])
+        }),
+      ),
+    )
+
+    it.effect('matches no edition that has no PDF of its own', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const sourceReader = yield* SourceReader
+          const { documentId } = yield* world
+          const stateDate = day('2001-03-01')
+
+          yield* SourceWorld.storedEdition(documentId, {
+            baseText: Option.some(identifier),
+            stateDate: Option.some(stateDate),
+          })
+
+          expect(
+            yield* sourceReader.matchingBaseEdition(documentId, identifier, stateDate, []),
+          ).toEqual(Option.none())
         }),
       ),
     )

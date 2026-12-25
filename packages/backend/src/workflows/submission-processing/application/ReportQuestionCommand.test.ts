@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
+import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option } from 'effect'
@@ -37,6 +38,7 @@ type Options = {
   readonly published?: boolean
   readonly known?: boolean
   readonly hasAccess?: boolean
+  readonly target?: typeof questionReport.target
 }
 
 const report = ({
@@ -44,6 +46,7 @@ const report = ({
   published = true,
   known = true,
   hasAccess = true,
+  target = questionReport.target,
 }: Options = {}) => {
   const { entries, note, transaction } = makeJournal()
 
@@ -51,7 +54,7 @@ const report = ({
     userId,
     pathId,
     report: {
-      target: questionReport.target,
+      target,
       kind,
       comment: Option.none(),
       location: 'written_session',
@@ -70,8 +73,8 @@ const report = ({
         }),
         Layer.mock(UserLocks)({ lockUser: () => note('lock user') }),
         Layer.mock(PreparationAccess)({
-          require: () =>
-            note('require access').pipe(
+          require: (_userId, _pathId, access) =>
+            note(`require ${access?.part ?? 'any'} access`).pipe(
               Effect.andThen(
                 hasAccess ? Effect.succeed(learnerPath) : Effect.fail(new PathPermissionDenied()),
               ),
@@ -105,7 +108,7 @@ describe('ReportQuestionCommand', () => {
       expect(entries).toEqual([
         'begin',
         'lock user',
-        'require access',
+        'require written access',
         'lock issue',
         'receive',
         'attach',
@@ -114,12 +117,24 @@ describe('ReportQuestionCommand', () => {
     }),
   )
 
+  it.effect('asks for the exam part of the reported question', () =>
+    Effect.gen(function* () {
+      const { entries, effect } = report({
+        target: { kind: 'oral_question', revisionId: OralRevisionId.make(idOf(61)) },
+      })
+
+      yield* effect
+
+      expect(entries).toContain('require oral access')
+    }),
+  )
+
   it.effect('stores nothing for someone who lost access to the path', () =>
     Effect.gen(function* () {
       const { entries, effect } = report({ hasAccess: false })
 
       expect(yield* Effect.flip(effect)).toBe('PathPermissionDenied')
-      expect(entries).toEqual(['begin', 'lock user', 'require access', 'rollback'])
+      expect(entries).toEqual(['begin', 'lock user', 'require written access', 'rollback'])
     }),
   )
 
@@ -138,7 +153,7 @@ describe('ReportQuestionCommand', () => {
         const { entries, effect } = report(options)
 
         expect(yield* Effect.flip(effect)).toBe('QuestionReportTargetNotFound')
-        expect(entries).toEqual(['begin', 'lock user', 'require access', 'rollback'])
+        expect(entries).toEqual(['begin', 'lock user', 'require written access', 'rollback'])
       }
     }),
   )
