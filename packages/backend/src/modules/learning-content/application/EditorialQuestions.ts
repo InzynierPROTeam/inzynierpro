@@ -1,10 +1,26 @@
+import type { Uuid } from '@inzpro/domain/common/id'
 import { Context, Effect, Layer } from 'effect'
+import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
+import type {
+  EditorialPreview,
+  EditorialQuestion,
+  EditorialSearch,
+} from '../domain/EditorialQuestion.js'
 import { EditorialReader } from './ports/EditorialReader.js'
 
 export class EditorialQuestions extends Context.Service<
   EditorialQuestions,
-  (typeof EditorialReader)['Service']
+  {
+    readonly search: (
+      filter: EditorialSearch & OffsetPageRequest<never>,
+    ) => Effect.Effect<OffsetPage<EditorialQuestion>, InfrastructureError>
+    readonly previews: (
+      ids: ReadonlyArray<Uuid>,
+      targets: ReadonlyArray<Uuid>,
+    ) => Effect.Effect<ReadonlyArray<EditorialPreview>, InfrastructureError>
+  }
 >()('backend/learning-content/EditorialQuestions') {
   static readonly layer = Layer.effect(
     EditorialQuestions,
