@@ -1,19 +1,13 @@
-import type { PauseMockExamAttemptError } from '@inzpro/api-client/modules/mock-exams'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Predicate } from 'effect'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { pauseExam, resumeExam } from '../actions'
-
-const changeErrorMessage = (error: PauseMockExamAttemptError | Error, failure: string) =>
-  Predicate.isTagged(error, 'MockExamAttemptNotInProgress')
-    ? 'To podejście już się zakończyło.'
-    : failure
+import { endAttemptErrorMessage } from '../utils'
 
 const useChangeAttemptPause = (
   attemptId: MockExamAttemptId,
@@ -39,7 +33,7 @@ const useChangeAttemptPause = (
       client.setQueryData(attempt.queryKey, result)
     },
     onError: error => {
-      toast.error(changeErrorMessage(error, failure))
+      toast.error(endAttemptErrorMessage(error, failure))
 
       return client.invalidateQueries(attempt)
     },

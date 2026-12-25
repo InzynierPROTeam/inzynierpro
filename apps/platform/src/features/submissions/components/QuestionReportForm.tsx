@@ -72,6 +72,10 @@ const reportErrorMessage = (error: ReportQuestionError | Error) => {
     return 'Ten problem z pytaniem został już przez Ciebie zgłoszony.'
   }
 
+  if (Predicate.isTagged(error, 'QuestionReportTargetNotFound')) {
+    return 'Tego pytania nie można już zgłosić. Odśwież stronę.'
+  }
+
   return Predicate.isTagged(error, 'RateLimitExceeded')
     ? 'Wysłano dziś zbyt wiele zgłoszeń. Spróbuj ponownie jutro.'
     : 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'

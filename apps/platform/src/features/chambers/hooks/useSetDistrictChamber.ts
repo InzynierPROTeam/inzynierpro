@@ -24,6 +24,10 @@ export const useSetDistrictChamber = (userId: UserId) => {
           queryKey: oralStudyKeys.path(userId, receipt.qualificationPathId),
         }),
         client.invalidateQueries({
+          queryKey: oralStudyKeys.oralQuestions(userId),
+          refetchType: 'none',
+        }),
+        client.invalidateQueries({
           queryKey: qualificationProcessKeys.path(userId, receipt.qualificationPathId),
         }),
         client.invalidateQueries({

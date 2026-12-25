@@ -1,4 +1,5 @@
 import type { SubmitOralSelfAssessmentRequest } from '@inzpro/api-client/modules/oral-study'
+import type { SubmitOralSelfAssessmentError } from '@inzpro/api-client/modules/oral-study'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import {
@@ -20,6 +21,16 @@ const sessionQueries = (userId: UserId, { params }: SubmitOralSelfAssessmentRequ
     params: { qualificationPathId: params.qualificationPathId, sessionId: params.sessionId },
   }),
 })
+
+const submitErrorMessage = (error: SubmitOralSelfAssessmentError | Error) => {
+  if (Predicate.isTagged(error, 'StudySessionEnded')) {
+    return 'Ta sesja już się zakończyła.'
+  }
+
+  return Predicate.isTagged(error, 'OralSelfAssessmentAlreadySubmitted')
+    ? 'Samoocena tego pytania została już zapisana.'
+    : 'Nie udało się zapisać samooceny. Spróbuj ponownie.'
+}
 
 export const useSubmitOralSelfAssessment = (userId: UserId) => {
   const client = useQueryClient()
@@ -45,12 +56,7 @@ export const useSubmitOralSelfAssessment = (userId: UserId) => {
             : { ...current, isWithdrawn: true, selfAssessment: null },
         )
       } else {
-        toast({
-          type: 'error',
-          title: Predicate.isTagged(error, 'OralSelfAssessmentAlreadySubmitted')
-            ? 'Samoocena tego pytania została już zapisana.'
-            : 'Nie udało się zapisać samooceny. Spróbuj ponownie.',
-        })
+        toast.error(submitErrorMessage(error))
       }
 
       await Promise.all([client.invalidateQueries(question), client.invalidateQueries(session)])
