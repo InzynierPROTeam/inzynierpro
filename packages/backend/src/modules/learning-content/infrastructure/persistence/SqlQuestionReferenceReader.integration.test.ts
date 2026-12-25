@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
+import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
@@ -48,6 +49,39 @@ integration('SqlQuestionReferenceReader', shared => {
 
         expect(licensed[0]!.siblingOrderedSections).not.toEqual([])
         expect(restricted).toMatchObject([{ siblingOrderedSections: [] }])
+      }),
+    )
+
+    it.effect('quotes no excerpt for a reference that is only an aid', () =>
+      Effect.gen(function* () {
+        const questionReferenceReader = yield* QuestionReferenceReader
+        const { client } = yield* Editors.editor
+        const pathId = yield* pathOf(examConfiguration)
+        const { documentId } = yield* Editors.citedUnit(pathId)
+
+        const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
+          payload: {
+            documentId,
+            ...Editors.writtenContent('Pytanie z pomocą'),
+            references: [
+              {
+                documentId,
+                address: Editors.citedAddress,
+                page: null,
+                kind: 'aid',
+                isCritical: false,
+              },
+            ],
+          },
+        })
+
+        const references = yield* questionReferenceReader.writtenRevisionReferences(pathId, [
+          draft.revisionId,
+        ])
+
+        expect(references.get(draft.revisionId)).toMatchObject([
+          { isLinked: true, siblingOrderedSections: [] },
+        ])
       }),
     )
   })

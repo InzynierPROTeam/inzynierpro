@@ -67,12 +67,18 @@ export const expertCheck = {
 
 export const citedAddress = DocumentSectionAddress.make('art:1')
 
+export const citedSubunitAddress = DocumentSectionAddress.make('art:1/ust:1')
+
 export const citedUnit = Effect.fnUntraced(function* (pathId: QualificationPathId) {
   const code = ReferenceDocumentCode.make(`cited-${yield* uuid}`)
   const documentId = yield* SourceWorld.storedDocument(code)
   const editionId = yield* SourceWorld.storedEdition(documentId, { availability: 'full_content' })
 
-  yield* SourceWorld.storedSections(editionId, [section('art:1'), section('art:2')])
+  yield* SourceWorld.storedSections(editionId, [
+    section(citedAddress),
+    section(citedSubunitAddress, { parent: citedAddress }),
+    section('art:2'),
+  ])
   yield* SourceFixtures.publishEdition(editionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
   yield* SourceFixtures.attachPathDocument(pathId, documentId)

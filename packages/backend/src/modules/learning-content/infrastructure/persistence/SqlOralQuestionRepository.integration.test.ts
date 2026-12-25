@@ -7,6 +7,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
+import { contentRuleStatements } from '~backend/testing/ContentRuleStatements.js'
 import { examConfiguration, otherExamConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -183,6 +184,23 @@ integration('SqlOralQuestionRepository', shared => {
         yield* oralQuestionRepository.addRegionalLink(link)
 
         const linked = yield* oralQuestionRepository.regionalLinkContext(link)
+        const { pathId } = yield* categoryWithDrafts([])
+        const statements = yield* contentRuleStatements
+
+        const fromSet = Effect.fnUntraced(function* (examPart: 'written' | 'oral') {
+          const set = yield* statements.addRecalledSet({
+            pathId,
+            examSessionId: examConfiguration.examSessionId,
+            districtChamberId,
+            examPart,
+          })
+
+          return yield* oralQuestionRepository.regionalLinkContext({
+            ...link,
+            recalledSetId: Option.some(set.id),
+          })
+        })
+
         const refused = yield* Effect.flip(oralQuestionRepository.addRegionalLink(link))
 
         const absent = yield* oralQuestionRepository.removeRegionalLink(
@@ -192,6 +210,10 @@ integration('SqlOralQuestionRepository', shared => {
 
         expect(before).toMatchObject(Option.some({ alreadyLinked: false }))
         expect(linked).toMatchObject(Option.some({ alreadyLinked: true }))
+        expect(yield* fromSet('oral')).toMatchObject(
+          Option.some({ validSource: true, alreadyLinked: false }),
+        )
+        expect(yield* fromSet('written')).toMatchObject(Option.some({ validSource: false }))
         expect(refused._tag).toBe('InfrastructureError')
         expect(absent).toEqual(Option.none())
       }),

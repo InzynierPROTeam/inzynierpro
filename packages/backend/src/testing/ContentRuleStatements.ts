@@ -182,9 +182,10 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
       pathId: QualificationPathId,
       examSessionId: ExamSessionId,
       districtChamberId: DistrictChamberId,
+      examPart: Schema.optional(Schema.Literals(['written', 'oral'])),
     }),
     Result: recalledSet.Result,
-    execute: ({ pathId, examSessionId, districtChamberId }) => sql`
+    execute: ({ pathId, examSessionId, districtChamberId, examPart = 'oral' }) => sql`
       INSERT INTO ${recalledQuestionSets} (${Table.names(
         recalledQuestionSets.qualificationPathId,
         recalledQuestionSets.examSessionId,
@@ -192,7 +193,7 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
         recalledQuestionSets.examPart,
         recalledQuestionSets.submissionId,
       )})
-      VALUES (${pathId}, ${examSessionId}, ${districtChamberId}, 'oral', uuidv7())
+      VALUES (${pathId}, ${examSessionId}, ${districtChamberId}, ${examPart}, uuidv7())
       RETURNING ${recalledSet.columns}
     `,
   }),
