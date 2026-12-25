@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Auth } from '@inzpro/auth'
+import { SessionRevocation } from '@inzpro/auth'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Layer } from 'effect'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -12,22 +12,23 @@ import * as AuthLoginSessionRepository from './AuthLoginSessionRepository.js'
 
 const userId = UserId.make('0190a000-0000-7000-8000-000000000009')
 
-const authFailing = (failures: number) => {
+const revocationFailing = (failures: number) => {
   const revoked: Array<string> = []
   let remaining = failures
 
-  const deleteUserSessions = async (id: string) => {
-    if (remaining-- > 0) {
-      throw new Error('unavailable')
-    }
+  const layer = AuthLoginSessionRepository.layer.pipe(
+    Layer.provide(
+      Layer.succeed(SessionRevocation, {
+        revokeAll: async id => {
+          if (remaining-- > 0) {
+            throw new Error('unavailable')
+          }
 
-    revoked.push(id)
-  }
-
-  const context = Promise.resolve({ internalAdapter: { deleteUserSessions } })
-  // SAFETY: the adapter reads only internalAdapter.deleteUserSessions from the auth context.
-  const auth = { $context: context } as never
-  const layer = AuthLoginSessionRepository.layer.pipe(Layer.provide(Layer.succeed(Auth, auth)))
+          revoked.push(id)
+        },
+      }),
+    ),
+  )
 
   return { revoked, layer }
 }
@@ -36,7 +37,7 @@ const revokeAll = LoginSessionRepository.use(repository => repository.revokeAll(
 
 describe('AuthLoginSessionRepository retries', () => {
   it.live('tries a failed revocation again', () => {
-    const { revoked, layer } = authFailing(2)
+    const { revoked, layer } = revocationFailing(2)
 
     return Effect.gen(function* () {
       yield* revokeAll
@@ -46,7 +47,7 @@ describe('AuthLoginSessionRepository retries', () => {
   })
 
   it.live('gives up after the third failure', () => {
-    const { revoked, layer } = authFailing(3)
+    const { revoked, layer } = revocationFailing(3)
 
     return Effect.gen(function* () {
       const error = yield* Effect.flip(revokeAll)

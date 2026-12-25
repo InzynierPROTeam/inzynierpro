@@ -4,6 +4,8 @@ import type { Email } from '@inzpro/domain/common/email'
 import { Effect, Layer, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { commands } from '~backend/layers.js'
+import { AccountDeletion } from '~backend/modules/identity/public.js'
+import { accountStatements } from '~backend/modules/identity/testing/AccountStatements.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -13,9 +15,11 @@ import { TestMailbox } from '~backend/testing/TestMailbox.js'
 import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
 import { AccountCleanupQueue } from '../infrastructure/jobs/AccountCleanupQueue.js'
+import * as AccountCleanupHandler from '../jobs/AccountCleanupHandler.js'
 import * as AccountDeletionLayers from '../layers.js'
 import { deletionCommitStatements } from './DeletionCommitStatements.js'
 import { answerWrittenQuestion, configuration, type Visitor } from './StudiedAccount.js'
+import { workerSessions } from './WorkerSessions.js'
 
 const pollInterval = '50 millis'
 
@@ -67,7 +71,7 @@ const learnerWithXp = Effect.gen(function* () {
 })
 
 integration('account deletion', shared => {
-  shared.layer(Layer.mergeAll(worker, SecureRandom.layerWebCrypto))(it => {
+  shared.layer(Layer.mergeAll(worker, workerSessions, SecureRandom.layerWebCrypto))(it => {
     it.effect('signs every session out at once and refuses that e-mail until cleanup', () =>
       Effect.gen(function* () {
         const phone = yield* signedInVisitor
@@ -108,6 +112,27 @@ integration('account deletion', shared => {
 
         expect(yield* laptop.session).toBeNull()
       }),
+    )
+
+    it.effect.each([{ records: 'kept' }, { records: 'removed' }])(
+      'leaves no session of a cleaned up account, with its records $records',
+      ({ records }) =>
+        Effect.gen(function* () {
+          const statements = yield* accountStatements
+          const phone = yield* signedInVisitor
+          const laptop = yield* signInOnAnotherDevice(phone.email)
+
+          yield* AccountDeletion.use(accountDeletion => accountDeletion.request(phone.userId))
+
+          if (records === 'removed') {
+            yield* statements.removeSessionRecords(phone.userId)
+          }
+
+          yield* AccountCleanupHandler.handle({ userId: phone.userId })
+
+          expect(yield* sessionOf(phone)).toBeNull()
+          expect(yield* laptop.session).toBeNull()
+        }),
     )
 
     it.effect('removes the account from rankings and its public profile at once', () =>

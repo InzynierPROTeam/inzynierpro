@@ -30,6 +30,8 @@ const logByLevel = {
 
 export const authBasePath = '/api/v1/auth'
 
+export type SessionRevocationConfig = Pick<AuthConfig, 'secret' | 'baseUrl'>
+
 export type AuthConfig = {
   readonly secret: Redacted.Redacted
   readonly baseUrl: URL
@@ -60,6 +62,43 @@ const incrementWithTtl = `
 
 const decodeEmail = Schema.decodeUnknownSync(Email)
 
+const sessionStorageOptions = (redis: RedisClient) => ({
+  secondaryStorage: {
+    get: (key: string) => redis.get(key),
+    set: async (key: string, value: string, ttl?: number) => {
+      await (ttl === undefined
+        ? redis.set(key, value)
+        : redis.set(key, value, { expiration: { type: 'EX', value: ttl } }))
+    },
+    delete: async (key: string) => {
+      await redis.del(key)
+    },
+    getAndDelete: (key: string) => redis.getDel(key),
+    increment: async (key: string, ttl: number) =>
+      Number(await redis.eval(incrementWithTtl, { keys: [key], arguments: [String(ttl)] })),
+  },
+  session: {
+    modelName: 'auth_sessions',
+    storeSessionInDatabase: true,
+    fields: {
+      userId: 'user_id',
+      expiresAt: 'expires_at',
+      ipAddress: 'ip_address',
+      userAgent: 'user_agent',
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    },
+  },
+})
+
+const loggerOptions = (runPromise: <A, E>(effect: Effect.Effect<A, E>) => Promise<A>) => ({
+  level: 'warn' as const,
+  // EXTERNAL: Better Auth logger arguments may contain sign-in codes; forward only the message.
+  log: (level: keyof typeof logByLevel, message: string) => {
+    void runPromise(logByLevel[level]('[Auth]:', message))
+  },
+})
+
 const sendSignInCodePath = '/email-otp/send-verification-otp'
 
 const SignInCodeRequest = Schema.Struct({ email: Schema.String })
@@ -86,8 +125,10 @@ const makeAuth = (
   emails: EmailServiceClient,
   runPromise: <A, E>(effect: Effect.Effect<A, E>) => Promise<A>,
   runPromiseExit: <A, E>(effect: Effect.Effect<A, E>) => Promise<Exit.Exit<A, E>>,
-) =>
-  betterAuth({
+) => {
+  const sessionStorage = sessionStorageOptions(redis)
+
+  return betterAuth({
     appName,
     secret: Redacted.value(config.secret),
     baseURL: config.baseUrl.origin,
@@ -104,6 +145,7 @@ const makeAuth = (
       }),
     }),
     database: pool,
+    secondaryStorage: sessionStorage.secondaryStorage,
     databaseHooks: {
       user: {
         create: {
@@ -146,20 +188,7 @@ const makeAuth = (
         },
       },
     },
-    secondaryStorage: {
-      get: key => redis.get(key),
-      set: async (key, value, ttl) => {
-        await (ttl === undefined
-          ? redis.set(key, value)
-          : redis.set(key, value, { expiration: { type: 'EX', value: ttl } }))
-      },
-      delete: async key => {
-        await redis.del(key)
-      },
-      getAndDelete: key => redis.getDel(key),
-      increment: async (key, ttl) =>
-        Number(await redis.eval(incrementWithTtl, { keys: [key], arguments: [String(ttl)] })),
-    },
+    session: sessionStorage.session,
     rateLimit: {
       // EXTERNAL: Better Auth enables rate limiting only in production by default.
       enabled: true,
@@ -234,18 +263,6 @@ const makeAuth = (
         },
       },
     },
-    session: {
-      modelName: 'auth_sessions',
-      storeSessionInDatabase: true,
-      fields: {
-        userId: 'user_id',
-        expiresAt: 'expires_at',
-        ipAddress: 'ip_address',
-        userAgent: 'user_agent',
-        createdAt: 'created_at',
-        updatedAt: 'updated_at',
-      },
-    },
     account: {
       modelName: 'auth_accounts',
       accountLinking: {
@@ -301,35 +318,71 @@ const makeAuth = (
     },
     disabledPaths: ['/update-user'],
     telemetry: { enabled: false },
-    logger: {
-      level: 'warn',
-      // EXTERNAL: Better Auth logger arguments may contain sign-in codes; forward only the message.
-      log: (level, message) => {
-        void runPromise(logByLevel[level]('[Auth]:', message))
-      },
-    },
+    logger: loggerOptions(runPromise),
   })
+}
 
 export type BetterAuth = ReturnType<typeof makeAuth>
 
 export class Auth extends Context.Service<Auth, BetterAuth>()('Auth') {}
 
+export class SessionRevocation extends Context.Service<
+  SessionRevocation,
+  { readonly revokeAll: (userId: string) => Promise<void> }
+>()('SessionRevocation') {}
+
+type SessionOwner = {
+  readonly $context: Promise<{
+    readonly internalAdapter: {
+      readonly deleteUserSessions: (userId: string) => Promise<void>
+    }
+  }>
+}
+
+const revocationBy = (auth: SessionOwner) =>
+  SessionRevocation.of({
+    revokeAll: async userId => (await auth.$context).internalAdapter.deleteUserSessions(userId),
+  })
+
 export const layer = (config: AuthConfig) =>
-  Layer.effect(
-    Auth,
+  Layer.effectContext(
     Effect.gen(function* () {
       const pgPool = yield* PgPool
       const redis = yield* Redis
       const emailService = yield* EmailService
       const context = yield* Effect.context()
 
-      return makeAuth(
+      const auth = makeAuth(
         config,
         pgPool,
         redis,
         emailService,
         Effect.runPromiseWith(context),
         Effect.runPromiseExitWith(context),
+      )
+
+      return Context.make(Auth, auth).pipe(Context.add(SessionRevocation, revocationBy(auth)))
+    }),
+  )
+
+export const sessionRevocationLayer = (config: SessionRevocationConfig) =>
+  Layer.effect(
+    SessionRevocation,
+    Effect.gen(function* () {
+      const pgPool = yield* PgPool
+      const redis = yield* Redis
+      const context = yield* Effect.context()
+
+      return revocationBy(
+        betterAuth({
+          appName,
+          secret: Redacted.value(config.secret),
+          baseURL: config.baseUrl.origin,
+          database: pgPool,
+          ...sessionStorageOptions(redis),
+          telemetry: { enabled: false },
+          logger: loggerOptions(Effect.runPromiseWith(context)),
+        }),
       )
     }),
   )

@@ -12,13 +12,18 @@ const storageVariables = {
   FILE_STORAGE_SECRET_ACCESS_KEY: 'secret',
 }
 
-const apiVariables = {
-  ...processVariables,
-  ...storageVariables,
-  TRUSTED_ORIGINS: ' http://a.local , http://b.local',
+const loginSessionVariables = {
   REDIS_URL: 'redis://redis',
   BETTER_AUTH_URL: 'http://api.local',
   BETTER_AUTH_SECRET: 'auth-secret',
+}
+
+const workerVariables = { ...processVariables, ...loginSessionVariables }
+
+const apiVariables = {
+  ...workerVariables,
+  ...storageVariables,
+  TRUSTED_ORIGINS: ' http://a.local , http://b.local',
 }
 
 const read = <A>(config: Config.Config<A>, variables: Record<string, string>) =>
@@ -37,7 +42,7 @@ describe('Environment', () => {
 
   it.effect('gives a worker its release and heartbeat file', () =>
     Effect.gen(function* () {
-      expect(yield* read(workerEnv, processVariables)).toMatchObject({
+      expect(yield* read(workerEnv, workerVariables)).toMatchObject({
         RELEASE_SHA: 'development',
         WORKER_HEARTBEAT_FILE: '/tmp/inzpro-worker-heartbeat.json',
       })

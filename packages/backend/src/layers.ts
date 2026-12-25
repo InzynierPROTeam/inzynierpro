@@ -1,3 +1,6 @@
+import { sessionRevocationLayer } from '@inzpro/auth'
+import { pgPoolLayer } from '@inzpro/db/pool'
+import { layer as RedisLayer } from '@inzpro/redis'
 import { Effect, Layer } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
@@ -18,7 +21,7 @@ import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
 import * as WrittenStudy from '~backend/modules/written-study/layers.js'
-import type { Env } from '~backend/runtime/config/Environment.js'
+import type { Env, WorkerEnv } from '~backend/runtime/config/Environment.js'
 import * as Authentication from '~backend/runtime/http/Authentication.js'
 import * as HealthHandlers from '~backend/runtime/http/HealthHandlers.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
@@ -157,6 +160,27 @@ export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE
 
 export const adminBootstrapToken = (config: Env) =>
   Staff.bootstrapToken(config.ADMIN_BOOTSTRAP_TOKEN)
+
+const sessionConnections = 2
+
+type AccountSessionsConfig = Pick<
+  WorkerEnv,
+  'DATABASE_URL' | 'REDIS_URL' | 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL'
+>
+
+export const accountSessions = (config: AccountSessionsConfig) =>
+  Identity.sessions.pipe(
+    Layer.provide(
+      sessionRevocationLayer({
+        secret: config.BETTER_AUTH_SECRET,
+        baseUrl: config.BETTER_AUTH_URL,
+      }),
+    ),
+    Layer.provide([
+      pgPoolLayer({ url: config.DATABASE_URL, maxConnections: sessionConnections }),
+      RedisLayer({ url: config.REDIS_URL }),
+    ]),
+  )
 
 export const startJobConsumers = (supervise: Supervise) =>
   Effect.all([

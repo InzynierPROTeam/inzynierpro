@@ -3,7 +3,7 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
-import { AccountDeletion } from '~backend/modules/identity/public.js'
+import { AccountDeletion, AccountSessions } from '~backend/modules/identity/public.js'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
@@ -15,6 +15,7 @@ import { WrittenStudyAccountData } from '~backend/modules/written-study/public.j
 export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (userId: UserId) {
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
+  const accountSessions = yield* AccountSessions
   const preparationAccountData = yield* PreparationAccountData
   const mockExamAccountData = yield* MockExamAccountData
   const writtenStudyAccountData = yield* WrittenStudyAccountData
@@ -24,6 +25,12 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
   const workIntake = yield* WorkIntake
   const notificationAccountData = yield* NotificationAccountData
   const staffAccountData = yield* StaffAccountData
+
+  if (!(yield* transaction.run(accountDeletion.lockPending(userId)))) {
+    return false
+  }
+
+  yield* accountSessions.revokeAll(userId)
 
   return yield* transaction.run(
     Effect.gen(function* () {
