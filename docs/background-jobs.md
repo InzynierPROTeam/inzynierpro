@@ -25,7 +25,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 ## Queues
 
 - `mock-exam-attempt-deadlines` (`mock-exams`): finishes a mock exam attempt at its deadline when nobody returns to it ([mock-exams.md](mock-exams.md#clock-and-timeout)).
-- `account-cleanups` (`account-deletion` workflow): removes a deleted account's private data and then the account itself ([architecture.md](architecture.md#api-modules)). The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
+- `account-cleanups` (`account-deletion` workflow): ends a deleted account's login sessions, then removes its private data and the account itself ([architecture.md](architecture.md#api-modules)). The account is removed only after its sessions have ended, so while Redis is unavailable the job fails and is retried. The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
 - `account-cleanup-recoveries` (`account-deletion` workflow): offers the cleanup again for every account that has waited for it for more than an hour, so one that failed every attempt does not stay blocked. The worker offers the run every hour with the job ID `account-cleanup-recovery-<Warsaw date>`, and each cleanup it offers has the job ID `account-cleanup-<user ID>-<Warsaw date>`, so an account gets one new round of attempts a day.
 - `material-update-runs` (`material-updates`): collects each path's MaterialUpdate and notifies its learners once a day. The worker offers the day's run every hour with the job ID `material-update-run-<Warsaw date>`, delayed until 06:00 Europe/Warsaw, so restarts and several workers offer it once.
 
@@ -62,6 +62,8 @@ With development services up and migrations applied, and `apps/worker/.env` pres
 pnpm dev:worker
 ```
 
+The worker connects to Redis as it starts, as the API does: until Redis answers, no job runs and no heartbeat is written. A later Redis outage leaves the worker healthy and fails only the jobs that need Redis. The login sessions have a PostgreSQL pool of two connections of their own, next to `DATABASE_POOL_SIZE`.
+
 The worker checks that it can read the queue table before starting cleanup and job processing. A failed check, for example on a database that was never migrated, stops startup instead of repeatedly polling an unavailable schema. The worker logs `Worker started`; with `LOG_LEVEL=Debug` it also logs the backlog of each queue every minute. Check the queues from another terminal:
 
 ```sh
@@ -70,7 +72,7 @@ pnpm --filter @inzpro/worker worker:status
 
 ## Deployment
 
-`apps/worker/Dockerfile` builds the worker image, which runs `node dist/main.js`, serves no HTTP and applies no migrations. Its health check reads the heartbeat file. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `FILE_STORAGE_*` variables of the API and the optional `DATABASE_POOL_SIZE`, `WORKER_HEARTBEAT_FILE` and `OTEL_*` variables. `worker:status` runs in the worker container as `node dist/status.js`.
+`apps/worker/Dockerfile` builds the worker image, which runs `node dist/main.js`, serves no HTTP and applies no migrations. Its health check reads the heartbeat file. The worker needs `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL`, the `REDIS_URL` and `FILE_STORAGE_*` variables of the API and the optional `DATABASE_POOL_SIZE`, `WORKER_HEARTBEAT_FILE` and `OTEL_*` variables. `worker:status` runs in the worker container as `node dist/status.js`.
 
 ## Diagnosis
 

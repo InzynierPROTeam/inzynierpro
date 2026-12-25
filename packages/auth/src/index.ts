@@ -10,10 +10,11 @@ import { getSender } from '@inzpro/email/lib/address'
 import { SignInCode, signInCodeSubject } from '@inzpro/email/templates/sign-in-code'
 import { Redis } from '@inzpro/redis'
 import { betterAuth } from 'better-auth'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { emailOTP } from 'better-auth/plugins'
 import { Context, Duration, Effect, Exit, Layer, Option, Redacted, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { Base64 } from 'effect/encoding'
 // EXTERNAL: Better Auth endpoint declarations reference zod internals; this import makes them nameable in emitted declarations.
 import type {} from 'zod/v4/core'
 
@@ -50,6 +51,18 @@ type EmailServiceClient = (typeof EmailService)['Service']
 
 const signInCodeLifetime = Duration.minutes(5)
 
+const rejectedSessionStatus = 'UNAUTHORIZED'
+
+// EXTERNAL: Better Auth warns without an origin, although revocation makes no request.
+const revocationOrigin = 'http://session-revocation.invalid'
+const revocationSecretBytes = 32
+
+const generateRevocationSecret = SecureRandom.SecureRandom.pipe(
+  Effect.flatMap(secureRandom => secureRandom.randomBytes(revocationSecretBytes)),
+  Effect.map(Base64.encode),
+  Effect.provide(SecureRandom.layerWebCrypto),
+)
+
 const incrementWithTtl = `
   local value = redis.call('INCR', KEYS[1])
   if value == 1 then
@@ -59,6 +72,43 @@ const incrementWithTtl = `
 `
 
 const decodeEmail = Schema.decodeUnknownSync(Email)
+
+const sessionStorageOptions = (redis: RedisClient) => ({
+  secondaryStorage: {
+    get: (key: string) => redis.get(key),
+    set: async (key: string, value: string, ttl?: number) => {
+      await (ttl === undefined
+        ? redis.set(key, value)
+        : redis.set(key, value, { expiration: { type: 'EX', value: ttl } }))
+    },
+    delete: async (key: string) => {
+      await redis.del(key)
+    },
+    getAndDelete: (key: string) => redis.getDel(key),
+    increment: async (key: string, ttl: number) =>
+      Number(await redis.eval(incrementWithTtl, { keys: [key], arguments: [String(ttl)] })),
+  },
+  session: {
+    modelName: 'auth_sessions',
+    storeSessionInDatabase: true,
+    fields: {
+      userId: 'user_id',
+      expiresAt: 'expires_at',
+      ipAddress: 'ip_address',
+      userAgent: 'user_agent',
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    },
+  },
+})
+
+const loggerOptions = (runPromise: <A, E>(effect: Effect.Effect<A, E>) => Promise<A>) => ({
+  level: 'warn' as const,
+  // EXTERNAL: Better Auth logger arguments may contain sign-in codes; forward only the message.
+  log: (level: keyof typeof logByLevel, message: string) => {
+    void runPromise(logByLevel[level]('[Auth]:', message))
+  },
+})
 
 const sendSignInCodePath = '/email-otp/send-verification-otp'
 
@@ -86,8 +136,10 @@ const makeAuth = (
   emails: EmailServiceClient,
   runPromise: <A, E>(effect: Effect.Effect<A, E>) => Promise<A>,
   runPromiseExit: <A, E>(effect: Effect.Effect<A, E>) => Promise<Exit.Exit<A, E>>,
-) =>
-  betterAuth({
+) => {
+  const sessionStorage = sessionStorageOptions(redis)
+
+  return betterAuth({
     appName,
     secret: Redacted.value(config.secret),
     baseURL: config.baseUrl.origin,
@@ -104,6 +156,7 @@ const makeAuth = (
       }),
     }),
     database: pool,
+    secondaryStorage: sessionStorage.secondaryStorage,
     databaseHooks: {
       user: {
         create: {
@@ -144,22 +197,38 @@ const makeAuth = (
             }
           },
         },
+        update: {
+          // EXTERNAL: Better Auth renews the Redis entry before it updates the database row.
+          before: async (_session, context) => {
+            const token = context?.context.session?.session.token
+
+            if (context === null || token === undefined) {
+              return true
+            }
+
+            const record = await context.context.adapter.findOne({
+              model: 'session',
+              where: [{ field: 'token', value: token }],
+            })
+
+            if (record !== null) {
+              return true
+            }
+
+            await context.context.internalAdapter.deleteSession(token)
+
+            return false
+          },
+        },
+        delete: {
+          // EXTERNAL: Better Auth removes the Redis entry before the database row, not after it.
+          after: async session => {
+            await sessionStorage.secondaryStorage.delete(session.token)
+          },
+        },
       },
     },
-    secondaryStorage: {
-      get: key => redis.get(key),
-      set: async (key, value, ttl) => {
-        await (ttl === undefined
-          ? redis.set(key, value)
-          : redis.set(key, value, { expiration: { type: 'EX', value: ttl } }))
-      },
-      delete: async key => {
-        await redis.del(key)
-      },
-      getAndDelete: key => redis.getDel(key),
-      increment: async (key, ttl) =>
-        Number(await redis.eval(incrementWithTtl, { keys: [key], arguments: [String(ttl)] })),
-    },
+    session: sessionStorage.session,
     rateLimit: {
       // EXTERNAL: Better Auth enables rate limiting only in production by default.
       enabled: true,
@@ -234,18 +303,6 @@ const makeAuth = (
         },
       },
     },
-    session: {
-      modelName: 'auth_sessions',
-      storeSessionInDatabase: true,
-      fields: {
-        userId: 'user_id',
-        expiresAt: 'expires_at',
-        ipAddress: 'ip_address',
-        userAgent: 'user_agent',
-        createdAt: 'created_at',
-        updatedAt: 'updated_at',
-      },
-    },
     account: {
       modelName: 'auth_accounts',
       accountLinking: {
@@ -301,29 +358,44 @@ const makeAuth = (
     },
     disabledPaths: ['/update-user'],
     telemetry: { enabled: false },
-    logger: {
-      level: 'warn',
-      // EXTERNAL: Better Auth logger arguments may contain sign-in codes; forward only the message.
-      log: (level, message) => {
-        void runPromise(logByLevel[level]('[Auth]:', message))
-      },
-    },
+    logger: loggerOptions(runPromise),
   })
+}
 
 export type BetterAuth = ReturnType<typeof makeAuth>
 
 export class Auth extends Context.Service<Auth, BetterAuth>()('Auth') {}
 
+export class SessionRevocation extends Context.Service<
+  SessionRevocation,
+  { readonly revokeAll: (userId: string) => Promise<void> }
+>()('SessionRevocation') {}
+
+type SessionOwner = {
+  readonly $context: Promise<{
+    readonly internalAdapter: {
+      readonly deleteUserSessions: (userId: string) => Promise<void>
+    }
+  }>
+}
+
+const revocationBy = (auth: SessionOwner) =>
+  SessionRevocation.of({
+    revokeAll: async userId => (await auth.$context).internalAdapter.deleteUserSessions(userId),
+  })
+
+export const isSessionRejected = (error: Error) =>
+  isAPIError(error) && error.status === rejectedSessionStatus
+
 export const layer = (config: AuthConfig) =>
-  Layer.effect(
-    Auth,
+  Layer.effectContext(
     Effect.gen(function* () {
       const pgPool = yield* PgPool
       const redis = yield* Redis
       const emailService = yield* EmailService
       const context = yield* Effect.context()
 
-      return makeAuth(
+      const auth = makeAuth(
         config,
         pgPool,
         redis,
@@ -331,5 +403,29 @@ export const layer = (config: AuthConfig) =>
         Effect.runPromiseWith(context),
         Effect.runPromiseExitWith(context),
       )
+
+      return Context.make(Auth, auth).pipe(Context.add(SessionRevocation, revocationBy(auth)))
     }),
   )
+
+export const sessionRevocationLayer = Layer.effect(
+  SessionRevocation,
+  Effect.gen(function* () {
+    const pgPool = yield* PgPool
+    const redis = yield* Redis
+    const context = yield* Effect.context()
+    const secret = yield* generateRevocationSecret
+
+    return revocationBy(
+      betterAuth({
+        appName,
+        secret,
+        baseURL: revocationOrigin,
+        database: pgPool,
+        ...sessionStorageOptions(redis),
+        telemetry: { enabled: false },
+        logger: loggerOptions(Effect.runPromiseWith(context)),
+      }),
+    )
+  }),
+)

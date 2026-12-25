@@ -25,10 +25,9 @@ export const adapters = Layer.mergeAll(
 
 export const services = Layer.mergeAll(AccountDeletion.layer, UserLocks.layer, UserProfiles.layer)
 
-export const auth = Layer.mergeAll(
-  AuthAccountRepository.layer,
-  AccountSessions.layer.pipe(Layer.provide(AuthLoginSessionRepository.layer)),
-)
+export const sessions = AccountSessions.layer.pipe(Layer.provide(AuthLoginSessionRepository.layer))
+
+export const auth = Layer.mergeAll(AuthAccountRepository.layer, sessions)
 
 export const handlers = Layer.mergeAll(IdentityHandlers.layer, ProfileSettingsHandlers.layer)
 

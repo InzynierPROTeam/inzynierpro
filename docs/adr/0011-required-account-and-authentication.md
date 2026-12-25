@@ -30,7 +30,7 @@ An e-mail code signs in to the existing account with that address or creates a v
 
 ## Sessions and Redis
 
-PostgreSQL is the durable store for sign-in sessions and codes; codes are stored hashed. Redis caches sessions and holds rate-limit counters, and is never the only copy of a session. When Redis is unavailable the API fails closed with a server error: it does not send codes without limits, confirm sign-out or report a signed-in user as signed out. Sessions keep working once Redis returns. Integration tests cover this.
+PostgreSQL is the durable store for sign-in sessions and codes; codes are stored hashed. Redis caches sessions and holds rate-limit counters, and is never the only copy of a session. When Redis is unavailable the API fails closed with a server error: it does not send codes without limits, confirm sign-out or report a signed-in user as signed out. Sessions keep working once Redis returns. Integration tests cover this. A session is renewed only while PostgreSQL holds its record; otherwise its Redis entry is removed and the caller is signed out.
 
 The platform reads sign-in state through our typed session endpoint, which returns `200 null` for a guest. Endpoints that require authentication return `401` without a valid session.
 

@@ -58,5 +58,10 @@ export const accountStatements = Effect.gen(function* () {
     `,
   })
 
-  return { linkProvider, recordsOf, requestDates, expireSessions }
+  const removeSessionRecords = SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`DELETE FROM auth_sessions WHERE user_id = ${userId}`,
+  })
+
+  return { linkProvider, recordsOf, requestDates, expireSessions, removeSessionRecords }
 })

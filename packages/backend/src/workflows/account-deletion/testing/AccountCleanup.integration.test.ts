@@ -35,6 +35,7 @@ import * as AccountDeletionLayers from '../layers.js'
 import { anonymizedColumns, removedColumns } from './AccountInventory.js'
 import { accountRecordStatements } from './AccountRecordStatements.js'
 import { studiedAccount } from './StudiedAccount.js'
+import { workerSessions } from './WorkerSessions.js'
 
 const services = onTestDatabase(
   Layer.mergeAll(commands, staffModule, JobBacklogReader.layer).pipe(
@@ -125,7 +126,7 @@ const filledAccount = Effect.gen(function* () {
 })
 
 integration('account cleanup', shared => {
-  shared.layer(Layer.mergeAll(services, SecureRandom.layerWebCrypto))(it => {
+  shared.layer(Layer.mergeAll(services, workerSessions, SecureRandom.layerWebCrypto))(it => {
     it.effect(
       'removes or anonymizes every record of the account and keeps anonymous statistics',
       () =>
@@ -197,7 +198,12 @@ integration('account cleanup', shared => {
           )
 
           expect(failed).toBe(failure)
-          expect(yield* rowsOfUser(userId)).toEqual(before)
+          expect(yield* rowsOfUser(userId)).toEqual(
+            before.map(([column, count]) => [
+              column,
+              column === 'auth_sessions.user_id' ? 0 : count,
+            ]),
+          )
           expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
           expect(columnsWithRows(yield* rowsOfUser(userId))).toEqual([])
         }),

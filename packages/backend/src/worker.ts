@@ -3,6 +3,7 @@ import { databaseLayer } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import {
+  accountSessions,
   eliBuild,
   eliBuildSources,
   queueReadiness,
@@ -45,6 +46,7 @@ export const workerLayer = (config: WorkerEnv) =>
   }).pipe(
     Layer.provide(eliBuild),
     Layer.provide(eliBuildSources),
+    Layer.provide(accountSessions(config)),
     Layer.provide([SecureRandom.layerWebCrypto, NodeFileSystem.layer]),
     Layer.provideMerge(queueReadiness),
     Layer.provideMerge(backgroundJobs(config)),

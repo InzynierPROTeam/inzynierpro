@@ -74,7 +74,7 @@ Stop applications with Ctrl+C. Stop development services with `pnpm services:dow
 
 ## Background jobs
 
-The worker is a separate application running the same backend: `pnpm dev:worker`, with its settings in `apps/worker/.env`. Jobs are durable in PostgreSQL. [docs/background-jobs.md](docs/background-jobs.md) describes how to add a queue, deployment and diagnosis.
+The worker is a separate application running the same backend: `pnpm dev:worker`, with its settings in `apps/worker/.env`, including the API's Redis address. Jobs are durable in PostgreSQL. [docs/background-jobs.md](docs/background-jobs.md) describes how to add a queue, deployment and diagnosis.
 
 ## Deployment and images
 

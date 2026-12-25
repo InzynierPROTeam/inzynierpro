@@ -1,11 +1,31 @@
 import { describe, expect, it } from '@effect/vitest'
 import { databaseLayerFromConfig, migrate } from '@inzpro/backend/database'
-import { Config, Deferred, Effect, Layer, Logger, Redacted, References } from 'effect'
+import {
+  Config,
+  ConfigProvider,
+  Deferred,
+  Effect,
+  Fiber,
+  Layer,
+  Logger,
+  Option,
+  Redacted,
+  References,
+} from 'effect'
 
 import * as Worker from './worker.js'
 
 const scheduledOnStartUp = ['content-upload-purges', 'account-cleanup-recoveries']
 const migrationConnections = 1
+const stopTimeout = '5 seconds'
+
+const closedPort = (url: URL) => {
+  url.port = '1'
+}
+
+const wrongPassword = (url: URL) => {
+  url.password = 'wrong'
+}
 
 const migrateDatabase = migrate.pipe(Effect.provide(databaseLayerFromConfig(migrationConnections)))
 
@@ -45,6 +65,40 @@ describe('worker', () => {
       expect(messages).toContain('Worker started')
       expect(messages).toContain('Worker stopped')
       expect(messages).not.toContain('Worker consumer failed and will restart')
+    }),
+  )
+
+  it.live.each([
+    { redis: 'is unreachable', change: closedPort },
+    { redis: 'refuses the password', change: wrongPassword },
+  ])('stops while it starts and Redis $redis', ({ change }) =>
+    Effect.gen(function* () {
+      const connecting = yield* Deferred.make<void>()
+
+      const recorder = Logger.make(({ message }) => {
+        if (String(message).startsWith('[Redis]: Connection error.')) {
+          Deferred.doneUnsafe(connecting, Effect.void)
+        }
+      })
+
+      const url = new URL(Redacted.value(yield* Config.Redacted('REDIS_URL')))
+
+      change(url)
+
+      const starting = yield* Layer.build(Worker.layer).pipe(
+        Effect.scoped,
+        Effect.provideService(
+          ConfigProvider.ConfigProvider,
+          ConfigProvider.fromEnv({ env: { ...process.env, REDIS_URL: url.href } }),
+        ),
+        Effect.provide(Logger.layer([recorder])),
+        Effect.forkChild,
+      )
+
+      yield* Deferred.await(connecting)
+      const stopped = yield* Fiber.interrupt(starting).pipe(Effect.timeoutOption(stopTimeout))
+
+      expect(Option.isSome(stopped)).toBe(true)
     }),
   )
 })

@@ -4,7 +4,7 @@ import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import { Effect, Layer, Option } from 'effect'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
-import { AccountDeletion } from '~backend/modules/identity/public.js'
+import { AccountDeletion, AccountSessions } from '~backend/modules/identity/public.js'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
@@ -38,6 +38,7 @@ export const cleanupStubs = () => {
 
   const layer = Layer.mergeAll(
     journal.transaction,
+    Layer.mock(AccountSessions)({ revokeAll: () => journal.note('end sessions') }),
     Layer.mock(AccountDeletion)({
       lockPending: () => journal.note('lock account').pipe(Effect.map(() => isPending)),
       deleteUser: () =>

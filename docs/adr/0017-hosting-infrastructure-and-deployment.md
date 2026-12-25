@@ -2,7 +2,7 @@
 
 ## Hosting
 
-As in V1, the backend, PostgreSQL and Redis run on a VPS managed with Dokploy, and web clients run on Cloudflare. We rejected preferring managed PostgreSQL in favour of the known operating model. HTTP and worker run on Node 26 using the latest `node:26-alpine` patch image, with matching local and CI configuration. The worker is a separate application with its own image, running the same backend (ADR-0012, ADR-0037). Cloudflare client runtimes have their own configuration. Admin is a static SPA served from Cloudflare assets with no Worker code (ADR-0028); it is built and released like the platform, behind the same API readiness gate.
+As in V1, the backend, PostgreSQL and Redis run on a VPS managed with Dokploy, and web clients run on Cloudflare. We rejected preferring managed PostgreSQL in favour of the known operating model. HTTP and worker run on Node 26 using the latest `node:26-alpine` patch image, with matching local and CI configuration. The worker is a separate application with its own image, running the same backend (ADR-0012, ADR-0037). Besides PostgreSQL and file storage it connects to Redis, only to end login sessions during account cleanup (ADR-0023); it gets no auth secret, e-mail or sign-in provider credentials. Cloudflare client runtimes have their own configuration. Admin is a static SPA served from Cloudflare assets with no Worker code (ADR-0028); it is built and released like the platform, behind the same API readiness gate.
 
 ## Infrastructure as code
 

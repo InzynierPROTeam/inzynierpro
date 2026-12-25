@@ -37,15 +37,17 @@ export const make = (config: RedisConfig) =>
         runFork(Effect.logWarning('[Redis]: Connection error.', error.name))
       })
 
+      // EXTERNAL: node-redis retries a failed first connection forever and only destroy() ends it.
       yield* Effect.tryPromise({
         try: () => client.connect(),
         catch: cause => new RedisError({ cause }),
-      })
+      }).pipe(Effect.onInterrupt(() => Effect.sync(() => client.destroy())))
 
       return client
     }),
     // EXTERNAL: node-redis close() throws synchronously when its connection has already closed.
     client => Effect.tryPromise(() => client.close()).pipe(Effect.ignore),
+    { interruptible: true },
   )
 
 export const layer = (config: RedisConfig) =>

@@ -74,7 +74,12 @@
     },
     "@inzpro/worker#test": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["WORKER_TEST_DATABASE_URL", "FILE_STORAGE_ENDPOINT", "VITEST_*"],
+      "passThroughEnv": [
+        "WORKER_TEST_DATABASE_URL",
+        "REDIS_URL",
+        "FILE_STORAGE_ENDPOINT",
+        "VITEST_*"
+      ],
       "outputs": ["coverage/**"],
       "cache": false
     },

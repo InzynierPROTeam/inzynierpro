@@ -32,6 +32,7 @@ start() {
     --env FILE_STORAGE_BUCKET=inzpro-files-test \
     --env FILE_STORAGE_ACCESS_KEY_ID=inzpro_test \
     --env FILE_STORAGE_SECRET_ACCESS_KEY=inzpro_test \
+    --env REDIS_URL=redis://:password@redis-test:6379 \
     "$@" > /dev/null
 }
 
@@ -70,7 +71,6 @@ compose up --detach --wait
 
 echo "API: $api_image"
 start \
-  --env REDIS_URL=redis://:password@redis-test:6379 \
   --env BETTER_AUTH_URL=http://localhost:4000 \
   --env BETTER_AUTH_SECRET=smoke-test-secret-that-protects-nothing \
   --env TRUSTED_ORIGINS=http://localhost:8001 \
