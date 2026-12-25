@@ -1,6 +1,9 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
-import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  RecalledQuestionNote,
+  RecalledQuestionPosition,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   appReportSubmission,
   questionReportSubmission,
@@ -118,6 +121,32 @@ integration('SqlSubmissionReader', shared => {
 
         expect(yield* found).toEqual([])
         expect(yield* submissionReader.findWithFreeText(neighbour.learner)).toHaveLength(2)
+
+        const submissionRepository = yield* SubmissionRepository
+        const author = yield* SubmissionFixtures.newAccount
+        const noted = SubmissionFixtures.recalledSetOf(yield* SubmissionFixtures.uuid)
+
+        const { id } = Option.getOrThrow(
+          yield* submissionRepository.addRecalledQuestionSet(
+            author,
+            (yield* SubmissionFixtures.reportedQuestion).pathId,
+            {
+              ...noted,
+              items: noted.items.map(item => ({
+                ...item,
+                note: Option.some(RecalledQuestionNote.make('Pytał pan Kowalski.')),
+              })),
+            },
+            SubmissionFixtures.received(4),
+          ),
+        )
+
+        const notedReference = { type: recalledQuestionSetSubmission, id } as const
+
+        yield* redact(notedReference, 1, 'text')
+        yield* redact(notedReference, 2, 'text')
+
+        expect(yield* submissionReader.findWithFreeText(author)).toMatchObject([{ id }])
       }),
     )
 
