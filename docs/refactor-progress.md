@@ -80,7 +80,7 @@ Agreed by the owner on 2026-12-23:
 - `learning-content` is rewritten and off `legacyModules`, with tests written from scratch. It decides the lifecycle of questions and knowledge checks, their editing, the questions linked to a document and image uploads. Creating, opening and publishing a question draft stays with `work-drafts`, which calls `WrittenQuestionDrafts` and `OralQuestionDrafts`.
 - The other question editing endpoints form the `WrittenQuestionEditing` and `OralQuestionEditing` contract groups. Their paths are unchanged, and so is every other contract.
 - Other modules use `WrittenQuestionDrafts`, `OralQuestionDrafts`, `PublishedQuestionRevisions`, `EditorialQuestions` and `QuestionReferencesService`.
-- A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case.
+- A regional link that repeats a question, chamber and source is now refused by the database too. An oral draft has no `change_kind` until it is published. The editorial search matches the question text only, and an identifier regardless of letter case. Deleting a recalled set keeps its regional links without a set, and deletes a link that would then repeat another.
 
 ## Way of working
 
