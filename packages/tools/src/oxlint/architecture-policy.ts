@@ -150,7 +150,6 @@ export const workflowDependencies = {
     'notifications',
     'submissions',
     'editorial-work',
-    'path-reset',
   ],
 } as const satisfies Record<string, ReadonlyArray<string>>
 
