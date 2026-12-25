@@ -33,14 +33,18 @@ export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
     const reviewHistoryRepository = yield* ReviewHistoryRepository
     const { userId, qualificationPathId: pathId } = learner
     const { questionId } = evidence
-    const eventIds = yield* reviewHistoryRepository.addEvents(learner, [evidence])
+
+    const eventIds = yield* reviewHistoryRepository.addEvents(
+      learner,
+      [evidence],
+      WrittenReviewPolicy.writtenReviewRulesVersion,
+    )
 
     const state = {
       userId,
       qualificationPathId: pathId,
       questionId,
       substantiveRevisionId: evidence.questionRevisionId,
-      learningEventId: eventIds.get(questionId)!,
       rulesVersion: WrittenReviewPolicy.writtenReviewRulesVersion,
       card: {
         dueAt: DateTime.add(evidence.answeredAt, { days: 1 }),
@@ -57,19 +61,21 @@ export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
       },
     }
 
-    return { reviewHistoryRepository, userId, pathId, questionId, evidence, state }
+    const eventId = eventIds.get(questionId)!
+
+    return { reviewHistoryRepository, userId, pathId, questionId, evidence, state, eventId }
   })
 
   const answered = Effect.flatMap(given, record)
 
   it.effect('keeps the answers of a learner for the questions asked about', () =>
     Effect.gen(function* () {
-      const { reviewHistoryRepository, userId, pathId, questionId, evidence, state } =
+      const { reviewHistoryRepository, userId, pathId, questionId, evidence, eventId } =
         yield* answered
 
       expect(yield* reviewHistoryRepository.events(userId, pathId, [questionId])).toEqual([
         {
-          id: state.learningEventId,
+          id: eventId,
           questionId,
           substantiveRevisionId: evidence.questionRevisionId,
           answeredAt: evidence.answeredAt,
@@ -142,7 +148,7 @@ export const reviewHistoryRepositoryContract = <Sheet extends Given, E, R>(
       for (const other of kept) {
         expect(
           yield* reviewHistoryRepository.events(other.userId, other.pathId, [other.questionId]),
-        ).toMatchObject([{ id: other.state.learningEventId }])
+        ).toMatchObject([{ id: other.eventId }])
         expect(
           yield* reviewHistoryRepository.cards(other.userId, other.pathId, [other.questionId]),
         ).toEqual(new Map([[other.questionId, other.state.card]]))

@@ -125,7 +125,11 @@ integration('SqlReviewHistoryRepository', shared => {
         const { reviewHistoryRepository, learner, evidence } = yield* answeredSheet
         const { userId, qualificationPathId } = learner
         const { questionId, questionRevisionId } = evidence
-        const eventIds = yield* reviewHistoryRepository.addEvents(learner, [evidence])
+        yield* reviewHistoryRepository.addEvents(
+          learner,
+          [evidence],
+          WrittenReviewPolicy.writtenReviewRulesVersion,
+        )
 
         yield* reviewHistoryRepository.storeStates([
           {
@@ -133,7 +137,6 @@ integration('SqlReviewHistoryRepository', shared => {
             qualificationPathId,
             questionId,
             substantiveRevisionId: questionRevisionId,
-            learningEventId: eventIds.get(questionId)!,
             rulesVersion: WrittenReviewPolicy.writtenReviewRulesVersion,
             card: {
               dueAt: daysIn(1),

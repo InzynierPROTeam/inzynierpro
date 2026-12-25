@@ -319,7 +319,6 @@ export type OralQuizCheck = typeof OralQuizCheck.Type
 export const OralQuizChecksResponse = CursorPaginatedResponse(OralQuizCheck)
 
 export const OralSessionQuiz = Schema.Struct({
-  earnedXp: LearningXp,
   id: OralSessionQuizId,
   sessionId: OralStudySessionId,
   checkCount: QuestionCount,

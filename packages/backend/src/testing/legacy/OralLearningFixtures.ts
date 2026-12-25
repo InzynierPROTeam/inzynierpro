@@ -16,7 +16,6 @@ import {
   type RegionalSourceKind,
   recollectionRegionalSource,
 } from '@inzpro/domain/modules/learning-content/regional-question-link'
-import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
@@ -38,49 +37,29 @@ import {
   assignOralQuestion,
   createOralQuestion,
 } from '~backend/modules/learning-content/testing/OralQuestionFixtures.js'
-import { LearningRoundNumber } from '~backend/modules/learning/public.js'
-import { OralSessionQuizReader } from '~backend/modules/oral-study/application/OralSessionQuizReader.js'
-import { OralStudyReader } from '~backend/modules/oral-study/application/OralStudyReader.js'
-import { OralStudyRepository } from '~backend/modules/oral-study/application/OralStudyRepository.js'
+import { StudyMaterialReader } from '~backend/modules/oral-study/application/ports/StudyMaterialReader.js'
 import { runFixture } from '~backend/testing/legacy/RunFixture.js'
-import { selfAssessmentXpOf } from '~backend/testing/OralStudyStatements.js'
+import {
+  checkStatisticsOf,
+  reviewStateOf,
+  selfAssessmentStatisticsOf,
+} from '~backend/testing/OralStudyStatements.js'
 
 export const storedOralLearningRound = (userId: UserId, pathId: QualificationPathId) =>
   runFixture(
     Effect.gen(function* () {
-      const oralStudyReader = yield* OralStudyReader
-      const progress = yield* oralStudyReader.learningRound(userId, pathId)
+      const studyMaterialReader = yield* StudyMaterialReader
+      const progress = yield* studyMaterialReader.learningRound(userId, pathId)
 
       return progress.round
     }),
   )
 
-export const startFixtureOralLearningRound = (
-  userId: UserId,
-  pathId: QualificationPathId,
-  round: number,
-) =>
-  runFixture(
-    OralStudyRepository.use(oralStudyRepository =>
-      oralStudyRepository.storeLearningRound(userId, pathId, LearningRoundNumber.make(round)),
-    ),
-  )
-
-export const storedSelfAssessmentXp = (sessionId: OralStudySessionId) =>
-  runFixture(selfAssessmentXpOf(sessionId))
-
 export const currentOralReviewState = (
   userId: UserId,
   pathId: QualificationPathId,
   questionId: OralQuestionId,
-) =>
-  runFixture(
-    Effect.gen(function* () {
-      const oralStudyReader = yield* OralStudyReader
-
-      return yield* oralStudyReader.reviewState(userId, pathId, questionId)
-    }),
-  )
+) => runFixture(reviewStateOf(userId, pathId, questionId))
 
 export const addFixtureOralCategory = (name = 'Test-only oral category') =>
   runFixture(
@@ -242,17 +221,8 @@ export const addFixtureKnowledgeCheck = (
   )
 
 export const oralSelfAssessmentStatistics = (oralRevisionId: OralRevisionId) =>
-  runFixture(
-    OralStudyReader.use(oralStudyReader =>
-      oralStudyReader.selfAssessmentStatistics(oralRevisionId),
-    ),
-  )
+  runFixture(selfAssessmentStatisticsOf(oralRevisionId))
 
 export const oralKnowledgeCheckStatistics = (
   knowledgeCheckRevisionId: OralKnowledgeCheckRevisionId,
-) =>
-  runFixture(
-    OralSessionQuizReader.use(oralSessionQuizReader =>
-      oralSessionQuizReader.checkStatistics(knowledgeCheckRevisionId),
-    ),
-  )
+) => runFixture(checkStatisticsOf(knowledgeCheckRevisionId))

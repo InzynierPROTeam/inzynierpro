@@ -25,6 +25,7 @@ export const makeReviewWriteStatements = (sql: SqlClient.SqlClient) => ({
         'isCorrect',
         'assistance',
         'answeredAt',
+        'rulesVersion',
         'studySessionId',
         'position',
         'mockExamAttemptId',
@@ -44,7 +45,6 @@ export const makeReviewWriteStatements = (sql: SqlClient.SqlClient) => ({
         'qualificationPathId',
         'questionId',
         'substantiveRevisionId',
-        'learningEventId',
         'rulesVersion',
         'dueAt',
         'lastReviewAt',
@@ -68,7 +68,6 @@ export const makeReviewWriteStatements = (sql: SqlClient.SqlClient) => ({
         )}) DO UPDATE
         SET ${Table.assignExcluded(
           writtenReviewStates.substantiveRevisionId,
-          writtenReviewStates.learningEventId,
           writtenReviewStates.rulesVersion,
           writtenReviewStates.dueAt,
           writtenReviewStates.lastReviewAt,

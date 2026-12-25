@@ -38,7 +38,11 @@ export const layer = Layer.effect(
         (userId, pathId, questionIds) => reads.findEvents({ userId, pathId, questionIds }),
         InfrastructureError.wrap('ReviewHistoryRepository'),
       ),
-      addEvents: Effect.fn('SqlReviewHistoryRepository.addEvents')(function* (learner, evidence) {
+      addEvents: Effect.fn('SqlReviewHistoryRepository.addEvents')(function* (
+        learner,
+        evidence,
+        rulesVersion,
+      ) {
         const events = yield* writes.addLearningEvent(
           Arr.map(evidence, answer => ({
             userId: learner.userId,
@@ -50,6 +54,7 @@ export const layer = Layer.effect(
             isCorrect: answer.isCorrect,
             assistance: answer.assistance,
             answeredAt: answer.answeredAt,
+            rulesVersion,
             ...sourceColumns(answer.source),
           })),
         )

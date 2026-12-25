@@ -28,7 +28,6 @@ export type NewReviewState = {
   readonly qualificationPathId: QualificationPathId
   readonly questionId: WrittenQuestionId
   readonly substantiveRevisionId: QuestionRevisionId
-  readonly learningEventId: LearningEventId
   readonly rulesVersion: string
   readonly card: ReviewCard
 }
@@ -47,6 +46,7 @@ export class ReviewHistoryRepository extends Context.Service<
     readonly addEvents: (
       learner: WrittenLearner,
       evidence: Arr.NonEmptyReadonlyArray<AnswerEvidence>,
+      rulesVersion: string,
     ) => Effect.Effect<ReadonlyMap<WrittenQuestionId, LearningEventId>, InfrastructureError>
     readonly cards: (
       userId: UserId,

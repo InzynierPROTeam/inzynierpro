@@ -60,7 +60,11 @@ export class WrittenEvidence extends Context.Service<
           questionIds,
         )
 
-        const eventIds = yield* reviewHistoryRepository.addEvents(learner, evidence)
+        const eventIds = yield* reviewHistoryRepository.addEvents(
+          learner,
+          evidence,
+          WrittenReviewPolicy.writtenReviewRulesVersion,
+        )
 
         const states = evidence.flatMap((answer): ReadonlyArray<NewReviewState> => {
           const { questionId, questionRevisionId } = answer
@@ -85,13 +89,13 @@ export class WrittenEvidence extends Context.Service<
             [...earlier, { ...answer, id: learningEventId }],
             (card, rating, at) => reviewScheduler.review(questionId, card, rating, at),
           ).pipe(
-            Option.map(projection => ({
+            Option.map(card => ({
               userId,
               qualificationPathId,
               questionId,
               substantiveRevisionId: content.substantiveRevisionId,
               rulesVersion: WrittenReviewPolicy.writtenReviewRulesVersion,
-              ...projection,
+              card,
             })),
             Option.toArray,
           )

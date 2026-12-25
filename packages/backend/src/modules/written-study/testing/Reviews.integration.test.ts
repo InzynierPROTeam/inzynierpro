@@ -359,7 +359,7 @@ integration('written reviews', shared => {
         )
 
         const stored = Option.getOrThrow(yield* reviewCardOf(learner.userId, pathId, questionId))
-        const { dueAt, ...card } = Option.getOrThrow(replayed).card
+        const { dueAt, ...card } = Option.getOrThrow(replayed)
 
         expect(events).toHaveLength(3)
         expect(stored).toMatchObject({ ...card, reps: 3 })

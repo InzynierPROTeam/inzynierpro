@@ -3,7 +3,7 @@ import { Effect, Layer } from 'effect'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
-import { OralStudyDataService } from '~backend/modules/oral-study/public.js'
+import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
 import { PathLearningStateService } from '~backend/modules/path-reset/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
@@ -41,7 +41,7 @@ export const cleanupStubs = () => {
       deletePathLearningState: (_userId, pathId) => journal.note(`delete path state of ${pathId}`),
     }),
     Layer.mock(WrittenStudyAccountData)({ forgetAccount: forgetting('written study') }),
-    Layer.mock(OralStudyDataService)({ forgetAccount: forgetting('oral study') }),
+    Layer.mock(OralStudyAccountData)({ forgetAccount: forgetting('oral study') }),
     Layer.mock(GamificationAccountData)({ forgetAccount: forgetting('gamification') }),
     Layer.mock(SubmissionsAccountData)({ forgetAccount: forgetting('submissions') }),
     Layer.mock(NotificationAccountData)({ forgetAccount: forgetting('notifications') }),

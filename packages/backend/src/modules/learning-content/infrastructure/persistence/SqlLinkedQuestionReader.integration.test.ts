@@ -46,5 +46,40 @@ integration('SqlLinkedQuestionReader', shared => {
         expect(oralLinked.data).toMatchObject([{ questionId: oral.questionId }])
       }),
     )
+
+    it.effect('leaves withdrawn revisions out of the lists and counts', () =>
+      Effect.gen(function* () {
+        const linkedQuestionReader = yield* LinkedQuestionReader
+        const { client } = yield* Editors.editor
+
+        const { pathId, documentId, editionId, written, oral } =
+          yield* PublishedQuestions.citingQuestions
+
+        const payload = { reason: 'Nieaktualne' }
+
+        yield* client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params: { questionId: written.questionId, revisionId: written.revisionId },
+          payload,
+        })
+        yield* client.OralQuestionEditing.WithdrawOralRevision({
+          params: { questionId: oral.questionId, revisionId: oral.revisionId },
+          payload,
+        })
+
+        const document = { pathId, documentId }
+        const page = { limit: PageLimit.make(10) }
+        const { citedAddress } = Editors
+
+        const counts = yield* linkedQuestionReader.unitQuestionCounts(document, 'both', editionId)
+
+        expect(counts).toEqual([])
+        expect(
+          (yield* linkedQuestionReader.linkedWrittenQuestions(document, citedAddress, page)).data,
+        ).toEqual([])
+        expect(
+          (yield* linkedQuestionReader.linkedOralQuestions(document, citedAddress, page)).data,
+        ).toEqual([])
+      }),
+    )
   })
 })

@@ -20,7 +20,6 @@ import * as MaterialUpdatesHandlers from '~backend/modules/material-updates/http
 import * as MaterialUpdates from '~backend/modules/material-updates/layers.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
-import * as OralStudyHandlers from '~backend/modules/oral-study/http/Handlers.js'
 import * as OralStudy from '~backend/modules/oral-study/layers.js'
 import * as PathResetHandlers from '~backend/modules/path-reset/http/Handlers.js'
 import * as PathReset from '~backend/modules/path-reset/layers.js'
@@ -116,9 +115,7 @@ export const services = Layer.mergeAll(
   WrittenStudy.services.pipe(Layer.provide(Learning.services)),
 )
 
-const dependentServices = Layer.mergeAll(OralStudy.workflows, PathReset.workflows)
-
-export const workflows = dependentServices
+export const workflows = PathReset.workflows
 
 export const applicationServices = workflows.pipe(Layer.provideMerge(services))
 
@@ -152,7 +149,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       Identity.handlers,
       Preparation.handlers,
       WrittenStudy.handlers,
-      OralStudyHandlers.layer,
+      OralStudy.handlers,
       MockExams.handlers,
       Qualifications.handlers,
       ProfilesHandlers.layer,

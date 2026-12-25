@@ -29,11 +29,6 @@ export type ReviewEvent = {
   readonly assistance: AssistanceLevel
 }
 
-export type ReviewProjection = {
-  readonly card: ReviewCard
-  readonly learningEventId: LearningEventId
-}
-
 export type ScheduleReview = (
   card: Option.Option<ReviewCard>,
   rating: ReviewRating,
@@ -81,13 +76,12 @@ const inRecordingOrder = Order.mapInput(Order.String, (event: ReviewEvent) => ev
 export const replayReviews = (
   events: ReadonlyArray<ReviewEvent>,
   schedule: ScheduleReview,
-): Option.Option<ReviewProjection> => {
-  let projection = Option.none<ReviewProjection>()
+): Option.Option<ReviewCard> => {
+  let card = Option.none<ReviewCard>()
   const answeredStudyDays = new Set<number>()
 
   for (const event of Arr.sort(events, inRecordingOrder)) {
     const studyDay = studyDayOf(event.answeredAt).start.epochMilliseconds
-    const card = Option.map(projection, ({ card: current }) => current)
 
     const newerReviewAt = card.pipe(
       Option.flatMap(({ lastReviewAt }) => lastReviewAt),
@@ -105,16 +99,15 @@ export const replayReviews = (
     answeredStudyDays.add(studyDay)
 
     if (Option.isSome(rating)) {
-      projection = Option.some({
-        card: schedule(
+      card = Option.some(
+        schedule(
           card,
           rating.value,
           Option.getOrElse(newerReviewAt, () => event.answeredAt),
         ),
-        learningEventId: event.id,
-      })
+      )
     }
   }
 
-  return projection
+  return card
 }
