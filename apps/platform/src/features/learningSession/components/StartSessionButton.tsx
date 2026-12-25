@@ -4,8 +4,10 @@ import type {
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { SessionQuestionSelection } from '@inzpro/domain/modules/learning/study-session'
+import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
+import { useIsFetching } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
 import type React from 'react'
@@ -33,6 +35,10 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
 
   const mutation = useStartSession(user.id)
   const navigate = useNavigate()
+
+  const refreshingCount = useIsFetching({
+    queryKey: writtenStudyKeys.progress(user.id, selectedPath.id),
+  })
 
   const startSession = () =>
     toast.promise(
@@ -73,7 +79,7 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
 
   return (
     <Button
-      disabled={disabled || mutation.isPending}
+      disabled={disabled || mutation.isPending || refreshingCount > 0}
       onClick={startSession}
     >
       Zacznij sesję
