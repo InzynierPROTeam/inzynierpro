@@ -10,7 +10,7 @@ import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
-import { Effect, Layer } from 'effect'
+import { Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { section } from '~backend/modules/sources/testing/SourceSamples.js'
 import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
@@ -20,15 +20,14 @@ import {
   examRuntime,
   pathOf,
 } from '~backend/testing/ExamContent.js'
-import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
-import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
+import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 import { LearningContentRepository } from './LearningContentFixtureWrites.js'
 
 const uuid = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7())
 
-export const editingRuntime = Layer.merge(examRuntime, onTestDatabase(staffModule))
+export const editingRuntime = examRuntime
 
 export const editorialAccess = {
   role: staffRole,

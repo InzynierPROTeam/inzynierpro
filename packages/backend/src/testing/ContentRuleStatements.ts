@@ -143,6 +143,25 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
       DELETE FROM ${sectionRelocations} WHERE ${sectionRelocations.editionId} = ${id}
     `,
   }),
+  addCoverage: SqlSchema.void({
+    Request: Schema.Struct({
+      userId: UserId,
+      pathId: QualificationPathId,
+      questionId: WrittenQuestionId,
+      revisionId: QuestionRevisionId,
+    }),
+    execute: ({ userId, pathId, questionId, revisionId }) => sql`
+      INSERT INTO ${writtenQuestionCoverage}
+        (${Table.names(
+          writtenQuestionCoverage.userId,
+          writtenQuestionCoverage.qualificationPathId,
+          writtenQuestionCoverage.questionId,
+          writtenQuestionCoverage.questionRevisionId,
+          writtenQuestionCoverage.roundNumber,
+        )})
+      VALUES (${userId}, ${pathId}, ${questionId}, ${revisionId}, 1)
+    `,
+  }),
   findCoverage: SqlSchema.findAll({
     Request: Schema.Struct({
       userId: UserId,
