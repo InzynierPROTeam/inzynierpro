@@ -6,7 +6,7 @@ import { transactionBoundariesRule } from './transaction-boundaries.ts'
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
 
 const file = (role: string) =>
-  '/repo/packages/backend/src/modules/submission-processing/application/Save' + role + '.ts'
+  '/repo/packages/backend/src/modules/profiles/application/Save' + role + '.ts'
 
 const filename = file('Command')
 const command = "export const save = Effect.fn('Staff.save')(fn)"
@@ -96,8 +96,7 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       errors: [commandError],
     },
     {
-      filename:
-        '/repo/packages/backend/src/modules/submission-processing/infrastructure/SqlStaffRepository.ts',
+      filename: '/repo/packages/backend/src/modules/profiles/infrastructure/SqlStaffRepository.ts',
       code: 'sql.withTransaction(statements.add(id))',
       errors: [{ messageId: 'rawTransaction' }],
     },

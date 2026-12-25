@@ -108,9 +108,9 @@ describe('test files', () => {
   })
 
   it('leaves legacy modules alone', () => {
-    expect(
-      problemsOf({ 'packages/backend/src/modules/submission-processing/domain/Streak.ts': logic }),
-    ).toEqual([])
+    expect(problemsOf({ 'packages/backend/src/modules/profiles/domain/Streak.ts': logic })).toEqual(
+      [],
+    )
   })
 
   it('accepts no double of a port under another name', () => {

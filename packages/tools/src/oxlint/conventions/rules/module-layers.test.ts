@@ -106,14 +106,14 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       code: "import { startTestApi } from '~backend/modules/written-study/http/Handlers.js'",
     },
     {
-      filename: '/repo/packages/backend/src/modules/submission-processing/http/StudyMappers.ts',
+      filename: '/repo/packages/backend/src/modules/content-catalogue/http/StudyMappers.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
     },
   ],
   invalid: [
     {
       filename:
-        '/repo/packages/backend/src/modules/submission-processing/application/StartSessionCommand.ts',
+        '/repo/packages/backend/src/modules/content-catalogue/application/StartSessionCommand.ts',
       code: "import { toResolvedRichContentDto } from '~backend/modules/learning-content/http/SharedResponseMapper.js'",
       errors: [{ messageId: 'inward' }],
     },
@@ -272,10 +272,10 @@ tester.run('conventions/module-layers', moduleLayersRule, {
       errors: [{ messageId: 'module', data: { module: 'profiles', target: 'written-study' } }],
     },
     {
-      filename: '/repo/packages/backend/src/modules/source-editorial/http/Handlers.ts',
+      filename: '/repo/packages/backend/src/modules/content-catalogue/http/Handlers.ts',
       code: "import { pathAccessDenied } from '~backend/modules/preparation/http/Errors.js'",
       errors: [
-        { messageId: 'module', data: { module: 'source-editorial', target: 'preparation' } },
+        { messageId: 'module', data: { module: 'content-catalogue', target: 'preparation' } },
       ],
     },
   ],
