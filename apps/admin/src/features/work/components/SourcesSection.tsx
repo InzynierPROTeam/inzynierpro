@@ -57,7 +57,7 @@ const SourcesContent = () => {
                 <SectionHeader>
                   <SectionHeaderContent>
                     <SectionHeaderTitle id="work-count">
-                      {m['work.count']()} ({item.submissionCount})
+                      {m['work.count']()} ({meta.total})
                     </SectionHeaderTitle>
                   </SectionHeaderContent>
                 </SectionHeader>
