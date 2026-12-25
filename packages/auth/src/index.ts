@@ -220,6 +220,12 @@ const makeAuth = (
             return false
           },
         },
+        delete: {
+          // EXTERNAL: Better Auth removes the Redis entry before the database row, not after it.
+          after: async session => {
+            await sessionStorage.secondaryStorage.delete(session.token)
+          },
+        },
       },
     },
     session: sessionStorage.session,
