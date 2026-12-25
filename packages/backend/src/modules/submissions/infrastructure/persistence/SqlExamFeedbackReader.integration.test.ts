@@ -21,15 +21,26 @@ integration('SqlExamFeedbackReader', shared => {
       Effect.gen(function* () {
         const examFeedbackRepository = yield* ExamFeedbackRepository
         const examFeedbackReader = yield* ExamFeedbackReader
-        const [userId, otherUserId] = [yield* SubmissionFixtures.newAccount, yield* SubmissionFixtures.newAccount]
+
+        const [userId, otherUserId] = [
+          yield* SubmissionFixtures.newAccount,
+          yield* SubmissionFixtures.newAccount,
+        ]
+
         const pathId = yield* pathOf(examConfiguration)
         const otherPathId = yield* pathOf(otherExamConfiguration)
         const otherSessionId = ExamSessionId.make('90000000-0000-7000-8000-000000000002')
         const key = { userId, pathId, examSessionId, examPart: 'written' as const }
 
         yield* examFeedbackRepository.dismiss(key, SubmissionFixtures.sentAt(1))
-        yield* examFeedbackRepository.dismiss({ ...key, userId: otherUserId }, SubmissionFixtures.sentAt(1))
-        yield* examFeedbackRepository.dismiss({ ...key, pathId: otherPathId }, SubmissionFixtures.sentAt(1))
+        yield* examFeedbackRepository.dismiss(
+          { ...key, userId: otherUserId },
+          SubmissionFixtures.sentAt(1),
+        )
+        yield* examFeedbackRepository.dismiss(
+          { ...key, pathId: otherPathId },
+          SubmissionFixtures.sentAt(1),
+        )
         yield* examFeedbackRepository.dismiss(
           { ...key, examSessionId: otherSessionId, examPart: 'oral' },
           SubmissionFixtures.sentAt(1),

@@ -38,7 +38,10 @@ describe('ReferenceCheckRecords', () => {
       expect(yield* referenceCheckRecords.find(itemIdOf(1))).toEqual(Option.none())
       expect(yield* referenceCheckRecords.isRevisionCurrent(affected)).toBe(true)
       expect(
-        yield* referenceCheckRecords.essentialAddresses(ReferenceDocumentId.make(idOf(40)), idOf(60)),
+        yield* referenceCheckRecords.essentialAddresses(
+          ReferenceDocumentId.make(idOf(40)),
+          idOf(60),
+        ),
       ).toEqual([])
       expect(yield* referenceCheckRecords.decisions(editions)).toEqual([])
       expect(yield* referenceCheckRecords.verification(itemIdOf(1))).toEqual(Option.none())

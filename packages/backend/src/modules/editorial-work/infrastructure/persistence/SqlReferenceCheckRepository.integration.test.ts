@@ -24,7 +24,10 @@ integration('SqlReferenceCheckRepository', shared => {
           yield* WorkItemFixtures.createItem('reference_check'),
         )
 
-        yield* ReferenceCheckFixtures.openCheck(other, yield* WorkItemFixtures.createItem('reference_check'))
+        yield* ReferenceCheckFixtures.openCheck(
+          other,
+          yield* WorkItemFixtures.createItem('reference_check'),
+        )
 
         expect(yield* referenceCheckRepository.lockActive(checked.editions, ['open'])).toEqual([
           open,

@@ -72,7 +72,10 @@ integration('SqlExamFeedbackRepository', shared => {
 
         const dismissed = yield* examFeedbackRepository.dismiss(key, SubmissionFixtures.sentAt(1))
 
-        yield* examFeedbackRepository.dismiss({ ...key, examPart: 'oral' }, SubmissionFixtures.sentAt(2))
+        yield* examFeedbackRepository.dismiss(
+          { ...key, examPart: 'oral' },
+          SubmissionFixtures.sentAt(2),
+        )
         yield* examFeedbackRepository.dismiss(other, SubmissionFixtures.sentAt(3))
 
         expect(dismissed).toMatchObject({ isDismissed: true, isCompleted: false, answers })

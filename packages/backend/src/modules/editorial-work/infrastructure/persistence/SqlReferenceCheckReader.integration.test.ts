@@ -18,7 +18,11 @@ integration('SqlReferenceCheckReader', shared => {
         expect(yield* referenceCheckReader.affected(documentId, [address])).toEqual([
           { ...question, address },
         ])
-        expect(yield* referenceCheckReader.affected(documentId, [ReferenceCheckFixtures.uncheckedAddress])).toEqual([])
+        expect(
+          yield* referenceCheckReader.affected(documentId, [
+            ReferenceCheckFixtures.uncheckedAddress,
+          ]),
+        ).toEqual([])
         expect(yield* referenceCheckReader.essentialAddresses(documentId, revisionId)).toEqual([
           address,
         ])

@@ -26,7 +26,11 @@ const scenario = Effect.gen(function* () {
   const setSubmissionId = yield* SubmissionFixtures.uuid
 
   const app = Option.getOrThrow(
-    yield* submissionRepository.addAppReport(learner, SubmissionFixtures.appReportOf(appSubmissionId), SubmissionFixtures.received(1)),
+    yield* submissionRepository.addAppReport(
+      learner,
+      SubmissionFixtures.appReportOf(appSubmissionId),
+      SubmissionFixtures.received(1),
+    ),
   )
 
   const set = Option.getOrThrow(
@@ -85,7 +89,12 @@ integration('SqlRedactionRepository', shared => {
       Effect.gen(function* () {
         const redactionRepository = yield* RedactionRepository
         const { setReference, redact, setItems, appText, redactionsOf } = yield* scenario
-        const [itemId, otherItemId] = [yield* SubmissionFixtures.workItem, yield* SubmissionFixtures.workItem]
+
+        const [itemId, otherItemId] = [
+          yield* SubmissionFixtures.workItem,
+          yield* SubmissionFixtures.workItem,
+        ]
+
         const before = yield* setItems
         const untouched = yield* appText
 
@@ -98,15 +107,17 @@ integration('SqlRedactionRepository', shared => {
         expect(
           yield* redact(itemId, setReference, { position: 1, field: redactionFieldNote }),
         ).toEqual(Option.none())
-        expect(yield* redactionRepository.restore(otherItemId, id, SubmissionFixtures.sentAt(10))).toEqual(
-          Option.none(),
-        )
-        expect(yield* redactionRepository.restore(itemId, id, SubmissionFixtures.sentAt(30))).toEqual(Option.none())
+        expect(
+          yield* redactionRepository.restore(otherItemId, id, SubmissionFixtures.sentAt(10)),
+        ).toEqual(Option.none())
+        expect(
+          yield* redactionRepository.restore(itemId, id, SubmissionFixtures.sentAt(30)),
+        ).toEqual(Option.none())
         expect(yield* redactionsOf(itemId)).toEqual([id])
 
-        expect(yield* redactionRepository.restore(itemId, id, SubmissionFixtures.sentAt(10))).toEqual(
-          Option.some({ field: 'text', position: 1, sourceId: setReference.id }),
-        )
+        expect(
+          yield* redactionRepository.restore(itemId, id, SubmissionFixtures.sentAt(10)),
+        ).toEqual(Option.some({ field: 'text', position: 1, sourceId: setReference.id }))
         expect(yield* setItems).toEqual(before)
         expect(yield* redactionsOf(itemId)).toEqual([])
       }),
@@ -116,7 +127,13 @@ integration('SqlRedactionRepository', shared => {
       Effect.gen(function* () {
         const redactionRepository = yield* RedactionRepository
         const { appReference, setReference, redact, redactionsOf } = yield* scenario
-        const [from, to, bystander] = [yield* SubmissionFixtures.workItem, yield* SubmissionFixtures.workItem, yield* SubmissionFixtures.workItem]
+
+        const [from, to, bystander] = [
+          yield* SubmissionFixtures.workItem,
+          yield* SubmissionFixtures.workItem,
+          yield* SubmissionFixtures.workItem,
+        ]
+
         const ofApp = Option.getOrThrow(yield* redact(from, appReference))
         const ofSet = Option.getOrThrow(yield* redact(from, setReference, { position: 1 }))
         const other = Option.getOrThrow(yield* redact(bystander, setReference, { position: 2 }))
@@ -143,7 +160,10 @@ integration('SqlRedactionRepository', shared => {
         yield* redact(itemId, appReference, { expiresAt: SubmissionFixtures.sentAt(10) })
 
         const kept = Option.getOrThrow(
-          yield* redact(itemId, setReference, { position: 1, expiresAt: SubmissionFixtures.sentAt(11) }),
+          yield* redact(itemId, setReference, {
+            position: 1,
+            expiresAt: SubmissionFixtures.sentAt(11),
+          }),
         )
 
         yield* redactionRepository.purgeExpired(SubmissionFixtures.sentAt(10))
