@@ -8,10 +8,10 @@ import type {
   WorkPriority,
   WorkStatus,
 } from '@inzpro/domain/modules/work-items/work-item'
-import { Context, type Effect, type Option } from 'effect'
+import { type Array as Arr, Context, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { WorkItem } from '../../domain/WorkItem.js'
+import type { CheckedSource, WorkItem } from '../../domain/WorkItem.js'
 import type { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import type { HistoryEntry } from '../../domain/WorkItemHistory.js'
 
@@ -47,6 +47,10 @@ export class WorkItemRepository extends Context.Service<
     readonly addBuildSource: (
       id: WorkItemId,
       buildId: EliBuildId,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly addCheckedSources: (
+      id: WorkItemId,
+      sources: Arr.NonEmptyReadonlyArray<CheckedSource>,
     ) => Effect.Effect<void, InfrastructureError>
     readonly save: (
       events: ReadonlyArray<WorkItemEvent>,

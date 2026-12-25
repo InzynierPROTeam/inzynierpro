@@ -1,3 +1,4 @@
+import { workKindPersonalDataCheck } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
   listWorkSourcesQueryOptions,
@@ -39,18 +40,10 @@ const SourcesContent = () => {
   return (
     <SuspenseQuery
       options={getWorkItemQueryOptions(apiHttpClient, session.user.id, { params })}
-      isDataEmpty={item => !item.submissionCount}
-      noDataFallback={null}
+      isDataEmpty={() => false}
     >
       {item => (
         <>
-          <SectionHeader>
-            <SectionHeaderContent>
-              <SectionHeaderTitle id="work-count">
-                {m['work.count']()} ({item.submissionCount})
-              </SectionHeaderTitle>
-            </SectionHeaderContent>
-          </SectionHeader>
           <SuspenseQuery
             options={listWorkSourcesQueryOptions(apiHttpClient, session.user.id, {
               params,
@@ -61,11 +54,19 @@ const SourcesContent = () => {
           >
             {({ data, meta }) => (
               <>
+                <SectionHeader>
+                  <SectionHeaderContent>
+                    <SectionHeaderTitle id="work-count">
+                      {m['work.count']()} ({item.submissionCount})
+                    </SectionHeaderTitle>
+                  </SectionHeaderContent>
+                </SectionHeader>
                 {data.map(source => (
                   <SourceItem
                     key={source.id}
                     source={source}
                     status={item.status}
+                    detached={!source.attached && item.kind !== workKindPersonalDataCheck}
                   />
                 ))}
 

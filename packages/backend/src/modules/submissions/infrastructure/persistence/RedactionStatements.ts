@@ -1,5 +1,6 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   appReportSubmission,
   questionReportSubmission,
@@ -18,6 +19,7 @@ import {
   appReports,
   questionReports,
   recalledQuestions,
+  recalledQuestionSets,
   submissionRedactions,
 } from '~backend/database/tables/submissions.js'
 
@@ -214,6 +216,25 @@ export const makeRedactionStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${submissionRedactions.itemId} = ${from}
         AND ${submissionRedactions.sourceId} = ${sourceId}
         AND ${submissionRedactions.type} = ${type}
+    `,
+  }),
+  purgeByAuthor: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      DELETE FROM ${submissionRedactions}
+      WHERE ${submissionRedactions.sourceId} IN (
+        SELECT ${questionReports.id}
+        FROM ${questionReports}
+        WHERE ${questionReports.userId} = ${userId}
+        UNION ALL
+        SELECT ${recalledQuestionSets.id}
+        FROM ${recalledQuestionSets}
+        WHERE ${recalledQuestionSets.userId} = ${userId}
+        UNION ALL
+        SELECT ${appReports.id}
+        FROM ${appReports}
+        WHERE ${appReports.userId} = ${userId}
+      )
     `,
   }),
   purgeExpired: SqlSchema.void({

@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE work_items (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','reference_check')),
+    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','reference_check','personal_data_check')),
     title text CHECK ((kind='task') = (title IS NOT NULL)),
     description text NOT NULL DEFAULT '',
     status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','done','dismissed','merged')),
@@ -45,6 +45,13 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX work_sources_item ON work_sources(item_id)`
   yield* sql`CREATE UNIQUE INDEX work_sources_one_build_per_review
     ON work_sources (item_id) WHERE type = 'eli_build'`
+  yield* sql`CREATE TABLE work_unattached_sources (
+    item_id uuid NOT NULL REFERENCES work_items,
+    type text NOT NULL CHECK (type IN ('question_report','recalled_question_set','app_report')),
+    source_id uuid NOT NULL,
+    path_id uuid REFERENCES qualification_paths,
+    PRIMARY KEY (item_id,source_id)
+  )`
   yield* sql`CREATE TABLE work_events (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     item_id uuid NOT NULL REFERENCES work_items,

@@ -1,6 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type {
   Assessment,
@@ -28,6 +29,10 @@ export type AttachedSource = WorkSourceRef & {
   readonly question: Option.Option<QuestionTarget>
 }
 
+export type CheckedSource = WorkSourceRef & {
+  readonly pathId: Option.Option<QualificationPathId>
+}
+
 export type RecallPosition = {
   readonly sourceId: Uuid
   readonly position: RecalledQuestionPosition
@@ -41,6 +46,7 @@ export type WorkItem = {
   readonly assigneeId: Option.Option<UserId>
   readonly targets: ReadonlyArray<ItemTarget>
   readonly sources: ReadonlyArray<AttachedSource>
+  readonly unattached: ReadonlyArray<WorkSourceRef>
   readonly candidates: ReadonlyArray<RecallPosition>
   readonly hasPublishedFix: boolean
   readonly hasActiveSuccessor: boolean
@@ -73,6 +79,7 @@ export type WorkItemSource = {
   readonly type: WorkSource
   readonly id: Uuid
   readonly path: Option.Option<string>
+  readonly attached: boolean
 }
 
 export type RecallAssessment = {

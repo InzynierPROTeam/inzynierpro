@@ -279,7 +279,9 @@ const deciders: Deciders = {
     return [WorkItemEvent.RecallAssessed({ itemId: item.id, ...assessed })]
   }),
   RecordRedaction: Effect.fnUntraced(function* (item, { _tag, ...redacted }) {
-    yield* attachedSource(item, redacted.sourceId)
+    if (![...item.sources, ...item.unattached].some(source => source.id === redacted.sourceId)) {
+      return yield* refuse('source_not_attached')
+    }
 
     return [WorkItemEvent.TextRedacted({ itemId: item.id, ...redacted })]
   }),
@@ -359,7 +361,10 @@ export const evolve = (item: WorkItem, event: WorkItemEvent): WorkItem => {
     Prioritized: ({ priority }) => ({ ...item, priority }),
     StatusChanged: ({ status }) => ({ ...item, status }),
     SourceAttached: ({ source }) => ({ ...item, sources: [...item.sources, source] }),
-    SourceDetached: ({ sourceId }) => withoutSource(item, sourceId),
+    SourceDetached: ({ sourceId }) => ({
+      ...withoutSource(item, sourceId),
+      unattached: [...item.unattached, ...item.sources.filter(source => source.id === sourceId)],
+    }),
     SourceMoved: ({ source }) => withoutSource(item, source.id),
     Merged: (): WorkItem => ({ ...item, status: workStatusMerged }),
     TargetAdded: ({ target }) => ({ ...item, targets: [...item.targets, target] }),

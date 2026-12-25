@@ -1,3 +1,4 @@
+import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import { Uuid } from '@inzpro/domain/common/id'
 import { EditorReply, editorReplyMaxLength } from '@inzpro/domain/modules/submissions/submission'
 import { workStatusDismissed } from '@inzpro/domain/modules/work-items/work-item'
@@ -30,11 +31,13 @@ const CloseDraft = Schema.Struct({
 
 type CloseFormProps = {
   outcomes?: ReadonlyArray<(typeof CloseDraft.Type)['status']>
+  attachedCount: WorkItem['submissionCount']
   close: () => void
 }
 
 export const CloseForm = ({
   close,
+  attachedCount,
   outcomes = CloseDraft.fields.status.literals,
 }: CloseFormProps) => {
   const params = detailRoute.useParams()
@@ -146,6 +149,7 @@ export const CloseForm = ({
         {page => (
           <ReplyOverrides
             page={page}
+            attachedCount={attachedCount}
             onPageChange={next => form.setFieldValue('page', next)}
           >
             {sourceId => (

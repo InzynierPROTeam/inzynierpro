@@ -180,7 +180,7 @@ integration('SqlWorkItemReader', shared => {
 
         expect((yield* workItemReader.sources(id, { limit })).data).toEqual([])
         expect((yield* workItemReader.sources(other, { limit })).data).toEqual([
-          { type: 'app_report', id: sourceId, path: Option.none() },
+          { type: 'app_report', id: sourceId, path: Option.none(), attached: true },
         ])
         expect(yield* workItemReader.editionReview(id)).toEqual(Option.some({ editionId, buildId }))
         expect(yield* workItemReader.editionReview(other)).toEqual(Option.none())
@@ -200,6 +200,79 @@ integration('SqlWorkItemReader', shared => {
         ])
 
         expect((yield* workItemReader.targets(other, { limit })).data).toEqual([reported, target])
+      }),
+    )
+
+    it.effect('shows a detached source on its item only, without counting it', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const { userId } = yield* WorkItemFixtures.handlerVisitor
+        const pathId = yield* pathOf(examConfiguration)
+
+        const [id, neighbour] = [
+          yield* WorkItemFixtures.createItem('app_issue'),
+          yield* WorkItemFixtures.createItem('app_issue'),
+        ]
+
+        const attach = Effect.fnUntraced(function* (itemId: typeof id) {
+          const sourceId = yield* WorkItemFixtures.uuid
+
+          yield* workItemRepository.save([
+            WorkItemEvent.SourceAttached({
+              itemId,
+              source: { type: 'app_report', id: sourceId, question: Option.none() },
+              pathId: Option.some(pathId),
+            }),
+          ])
+
+          return sourceId
+        })
+
+        const [detached, kept, other] = [
+          yield* attach(id),
+          yield* attach(id),
+          yield* attach(neighbour),
+        ]
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceDetached({ itemId: id, sourceId: detached }),
+        ])
+
+        const path = expect.anything()
+
+        expect((yield* workItemReader.sources(id, { limit })).data).toEqual([
+          { type: 'app_report', id: kept, path, attached: true },
+          { type: 'app_report', id: detached, path, attached: false },
+        ])
+        expect((yield* workItemReader.sources(neighbour, { limit })).data).toEqual([
+          { type: 'app_report', id: other, path, attached: true },
+        ])
+        expect(Option.getOrThrow(yield* workItemReader.find(id))).toMatchObject({
+          submissionCount: 1,
+        })
+
+        const found = yield* workItemReader.list(userId, { sourceId: detached, limit })
+
+        expect(found.data.map(item => item.id)).toEqual([id])
+
+        yield* workItemRepository.save([
+          WorkItemEvent.SourceDetached({ itemId: id, sourceId: kept }),
+        ])
+
+        expect(
+          (yield* workItemReader.list(userId, { sourceId: kept, pathId, limit })).data,
+        ).toEqual([])
+
+        const check = yield* WorkItemFixtures.createItem('personal_data_check')
+
+        yield* workItemRepository.addCheckedSources(check, [
+          { type: 'app_report', id: kept, pathId: Option.some(pathId) },
+        ])
+
+        const listed = yield* workItemReader.list(userId, { sourceId: kept, pathId, limit })
+
+        expect(listed.data.map(item => item.id)).toEqual([check])
       }),
     )
 

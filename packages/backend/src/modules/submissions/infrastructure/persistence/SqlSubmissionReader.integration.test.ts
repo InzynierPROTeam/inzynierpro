@@ -1,6 +1,9 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
-import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  RecalledQuestionNote,
+  RecalledQuestionPosition,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   appReportSubmission,
   questionReportSubmission,
@@ -13,7 +16,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { RedactionRepository } from '../../application/ports/RedactionRepository.js'
 import { SubmissionReader } from '../../application/ports/SubmissionReader.js'
 import { SubmissionRepository } from '../../application/ports/SubmissionRepository.js'
-import type { Submission } from '../../domain/Submission.js'
+import type { Submission, SubmissionReference } from '../../domain/Submission.js'
 import * as SubmissionFixtures from '../../testing/SubmissionFixtures.js'
 
 const typeOf = ({ type }: Submission) => type
@@ -74,6 +77,76 @@ integration('SqlSubmissionReader', shared => {
           { type: recalledQuestionSetSubmission, set },
           { type: questionReportSubmission, report: question },
         ])
+      }),
+    )
+
+    it.effect('finds the submissions of one learner that still hold typed text', () =>
+      Effect.gen(function* () {
+        const submissionReader = yield* SubmissionReader
+        const redactionRepository = yield* RedactionRepository
+        const { learner, question, set, app } = yield* learnerWithThreeSubmissions
+        const neighbour = yield* learnerWithThreeSubmissions
+        const itemId = yield* SubmissionFixtures.workItem
+
+        const found = submissionReader
+          .findWithFreeText(learner)
+          .pipe(Effect.map(references => references.map(reference => reference.id).toSorted()))
+
+        const redact = (
+          submission: SubmissionReference,
+          position: number,
+          field: 'text' | 'comment',
+        ) =>
+          redactionRepository.redact({
+            itemId,
+            position,
+            field,
+            submission,
+            actorId: learner,
+            expiresAt: SubmissionFixtures.sentAt(30),
+            replacement: '[redacted]',
+          })
+
+        expect(yield* found).toEqual([set.id, app.id].map(String).toSorted())
+        expect(yield* found).not.toContain(question.id)
+
+        const setReference = { type: recalledQuestionSetSubmission, id: set.id } as const
+
+        yield* redact({ type: appReportSubmission, id: app.id }, 0, 'text')
+        yield* redact(setReference, 1, 'text')
+
+        expect(yield* found).toEqual([set.id])
+
+        yield* redact(setReference, 2, 'text')
+
+        expect(yield* found).toEqual([])
+        expect(yield* submissionReader.findWithFreeText(neighbour.learner)).toHaveLength(2)
+
+        const submissionRepository = yield* SubmissionRepository
+        const author = yield* SubmissionFixtures.newAccount
+        const noted = SubmissionFixtures.recalledSetOf(yield* SubmissionFixtures.uuid)
+
+        const { id } = Option.getOrThrow(
+          yield* submissionRepository.addRecalledQuestionSet(
+            author,
+            (yield* SubmissionFixtures.reportedQuestion).pathId,
+            {
+              ...noted,
+              items: noted.items.map(item => ({
+                ...item,
+                note: Option.some(RecalledQuestionNote.make('Pytał pan Kowalski.')),
+              })),
+            },
+            SubmissionFixtures.received(4),
+          ),
+        )
+
+        const notedReference = { type: recalledQuestionSetSubmission, id } as const
+
+        yield* redact(notedReference, 1, 'text')
+        yield* redact(notedReference, 2, 'text')
+
+        expect(yield* submissionReader.findWithFreeText(author)).toMatchObject([{ id }])
       }),
     )
 

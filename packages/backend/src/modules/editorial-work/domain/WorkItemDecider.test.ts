@@ -318,6 +318,34 @@ describe('WorkItemDecider', () => {
     }),
   )
 
+  it.effect('shows a detached source for redaction without treating it as attached', () =>
+    Effect.gen(function* () {
+      const after = WorkItemDecider.evolve(
+        reported,
+        WorkItemEvent.SourceDetached({ itemId: itemIdOf(1), sourceId: reportSource.id }),
+      )
+
+      expect(after).toMatchObject({ sources: [], unattached: [reportSource] })
+      expect(
+        yield* WorkItemDecider.decide(
+          { ...after, status: 'done' },
+          WorkItemCommand.RecordRedaction(redaction),
+        ),
+      ).toEqual([WorkItemEvent.TextRedacted({ itemId: itemIdOf(1), ...redaction })])
+
+      yield* expectRefusal(
+        after,
+        WorkItemCommand.MoveSource({ to: target, sourceId: reportSource.id }),
+        'source_not_attached',
+      )
+      yield* expectRefusal(
+        after,
+        WorkItemCommand.DetachSource({ sourceId: reportSource.id }),
+        'source_not_attached',
+      )
+    }),
+  )
+
   it.effect('links a fix of a targeted question to active question work', () =>
     Effect.gen(function* () {
       expect(yield* WorkItemDecider.decide(linked, fix)).toEqual([

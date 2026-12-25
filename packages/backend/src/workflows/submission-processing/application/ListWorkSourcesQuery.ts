@@ -110,6 +110,7 @@ const detailsOf = (
   id: source.id,
   type: source.type,
   path: source.path,
+  attached: source.attached,
   clientVersion: submission.clientVersion,
   locationId: submission.locationId,
   examSession: submission.examSession,

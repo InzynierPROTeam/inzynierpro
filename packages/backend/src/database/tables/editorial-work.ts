@@ -12,6 +12,7 @@ import {
   WorkItemId,
   WorkKind,
   WorkPriority,
+  WorkSource,
   WorkSourceType,
   WorkStatus,
   WorkTargetType,
@@ -58,6 +59,15 @@ class WorkSourcesRow extends Model.Class<WorkSourcesRow>('backend/database/WorkS
   questionId: Model.FieldOption(Uuid),
 }) {}
 
+class WorkUnattachedSourcesRow extends Model.Class<WorkUnattachedSourcesRow>(
+  'backend/database/WorkUnattachedSourcesRow',
+)({
+  itemId: WorkItemId,
+  type: WorkSource,
+  sourceId: Uuid,
+  pathId: Model.FieldOption(QualificationPathId),
+}) {}
+
 class WorkItemFixesRow extends Model.Class<WorkItemFixesRow>('backend/database/WorkItemFixesRow')({
   itemId: WorkItemId,
   revisionId: Uuid,
@@ -85,6 +95,8 @@ export const workItems = Table.make('work_items', WorkItemsRow)
 export const workEvents = Table.make('work_events', WorkEventsRow)
 
 export const workSources = Table.make('work_sources', WorkSourcesRow)
+
+export const workUnattachedSources = Table.make('work_unattached_sources', WorkUnattachedSourcesRow)
 
 export const workTargets = Table.make('work_targets', WorkTargetsRow)
 

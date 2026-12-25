@@ -48,6 +48,7 @@ const scenario = Effect.gen(function* () {
   const setReference = { type: recalledQuestionSetSubmission, id: set.id } as const
 
   return {
+    learner,
     appReference,
     setReference,
     anotherApp: Effect.gen(function* () {
@@ -180,6 +181,24 @@ integration('SqlRedactionRepository', shared => {
         expect(yield* redactionsOf(from)).toEqual([])
         expect(yield* redactionsOf(to)).toEqual([ofApp, ofSet, ofOtherApp].toSorted())
         expect(yield* redactionsOf(bystander)).toEqual([other])
+      }),
+    )
+
+    it.effect('purges every original of one author and leaves those of others', () =>
+      Effect.gen(function* () {
+        const redactionRepository = yield* RedactionRepository
+        const author = yield* scenario
+        const neighbour = yield* scenario
+        const itemId = yield* SubmissionFixtures.workItem
+
+        yield* author.redact(itemId, author.appReference)
+        yield* author.redact(itemId, author.setReference, { position: 1 })
+
+        const kept = Option.getOrThrow(yield* neighbour.redact(itemId, neighbour.appReference))
+
+        yield* redactionRepository.purgeByAuthor(author.learner)
+
+        expect(yield* author.redactionsOf(itemId)).toEqual([kept])
       }),
     )
 

@@ -34,6 +34,7 @@ export class RedactionRepository extends Context.Service<
       submission: SubmissionReference,
     ) => Stored<void>
     readonly moveAll: (from: WorkItemId, to: WorkItemId) => Stored<void>
+    readonly purgeByAuthor: (userId: UserId) => Stored<void>
     readonly purgeExpired: (now: DateTime.Utc) => Stored<void>
   }
 >()('backend/submissions/RedactionRepository') {}

@@ -1,10 +1,8 @@
 import type { WorkRecall } from '@inzpro/api-contracts/modules/work-items/responses'
-import { assessmentCandidate } from '@inzpro/domain/modules/work-items/work-item'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { m } from '~admin/paraglide/messages.js'
 
 import { label } from '../utils'
-import { AssessmentControls } from './AssessmentControls'
 import { PrivateText } from './PrivateText'
 
 type RecalledQuestionProps = { recall: WorkRecall; locked: boolean; children: React.ReactNode }
@@ -34,7 +32,6 @@ export const RecalledQuestion: React.FC<RecalledQuestionProps> = ({ recall, lock
         {recall.questionId}
       </p>
     )}
-    {!locked && <AssessmentControls recall={recall} />}
-    {recall.assessment === assessmentCandidate && children}
+    {children}
   </div>
 )

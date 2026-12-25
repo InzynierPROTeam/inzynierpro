@@ -12,6 +12,7 @@ import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagi
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
+  AuthoredSubmission,
   Submission,
   SubmissionRecord,
   SubmissionRedaction,
@@ -30,6 +31,7 @@ export class SubmissionReader extends Context.Service<
     readonly findByReferences: (
       references: ReadonlyArray<SubmissionReference>,
     ) => Stored<ReadonlyArray<SubmissionRecord>>
+    readonly findWithFreeText: (userId: UserId) => Stored<ReadonlyArray<AuthoredSubmission>>
     readonly findRecalledQuestion: (
       setId: Uuid,
       position: RecalledQuestionPosition,

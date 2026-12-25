@@ -37,6 +37,7 @@ export const itemOf = (changes: Partial<WorkItem> = {}): WorkItem => ({
   assigneeId: Option.none(),
   targets: [],
   sources: [],
+  unattached: [],
   candidates: [],
   hasPublishedFix: false,
   hasActiveSuccessor: false,

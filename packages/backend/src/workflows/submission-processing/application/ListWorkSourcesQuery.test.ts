@@ -33,9 +33,14 @@ const submissions = [
 ]
 
 const sources = [
-  { type: 'question_report' as const, id: questionReport.id, path: Option.none() },
-  { type: 'recalled_question_set' as const, id: recalledSet.id, path: Option.none() },
-  { type: 'app_report' as const, id: idOf(90), path: Option.none() },
+  { type: 'question_report' as const, id: questionReport.id, path: Option.none(), attached: true },
+  {
+    type: 'recalled_question_set' as const,
+    id: recalledSet.id,
+    path: Option.none(),
+    attached: true,
+  },
+  { type: 'app_report' as const, id: idOf(90), path: Option.none(), attached: true },
 ]
 
 const preview = {

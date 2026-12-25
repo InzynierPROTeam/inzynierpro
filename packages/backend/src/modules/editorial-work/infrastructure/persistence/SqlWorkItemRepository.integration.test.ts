@@ -65,6 +65,7 @@ integration('SqlWorkItemRepository', shared => {
           assigneeId: Option.some(userId),
           targets: [question],
           sources: [source],
+          unattached: [],
           candidates: [],
           hasPublishedFix: false,
           hasActiveSuccessor: false,
@@ -116,8 +117,69 @@ integration('SqlWorkItemRepository', shared => {
           WorkItemEvent.SourceDetached({ itemId: from, sourceId: detached.id }),
         ])
 
-        expect((yield* lockItem(from)).sources).toEqual([kept])
-        expect((yield* lockItem(to)).sources).toEqual([moved])
+        expect(yield* lockItem(from)).toMatchObject({
+          sources: [kept],
+          unattached: [{ type: 'app_report', id: detached.id }],
+        })
+        expect(yield* lockItem(to)).toMatchObject({ sources: [moved], unattached: [] })
+      }),
+    )
+
+    it.effect('carries the detached sources of a merged item, and no others, to its target', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+
+        const [merged, into, bystander] = [
+          yield* WorkItemFixtures.createItem('app_issue'),
+          yield* WorkItemFixtures.createItem('app_issue'),
+          yield* WorkItemFixtures.createItem('app_issue'),
+        ]
+
+        const detach = Effect.fnUntraced(function* (itemId: WorkItemId) {
+          const id = yield* WorkItemFixtures.uuid
+
+          yield* workItemRepository.save([
+            WorkItemEvent.SourceAttached({
+              itemId,
+              source: { type: 'app_report', id, question: Option.none() },
+              pathId: Option.none(),
+            }),
+            WorkItemEvent.SourceDetached({ itemId, sourceId: id }),
+          ])
+
+          return { type: 'app_report' as const, id }
+        })
+
+        const [carried, kept] = [yield* detach(merged), yield* detach(bystander)]
+
+        yield* workItemRepository.save([WorkItemEvent.Merged({ itemId: merged, toItemId: into })])
+
+        expect((yield* lockItem(merged)).unattached).toEqual([])
+        expect((yield* lockItem(into)).unattached).toEqual([carried])
+        expect((yield* lockItem(bystander)).unattached).toEqual([kept])
+      }),
+    )
+
+    it.effect('stores the submissions a check lists on that item only, as unattached', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+
+        const [check, bystander] = [
+          yield* WorkItemFixtures.createItem('personal_data_check'),
+          yield* WorkItemFixtures.createItem('personal_data_check'),
+        ]
+
+        const id = yield* WorkItemFixtures.uuid
+
+        yield* workItemRepository.addCheckedSources(check, [
+          { type: 'app_report', id, pathId: Option.none() },
+        ])
+
+        expect(yield* lockItem(check)).toMatchObject({
+          sources: [],
+          unattached: [{ type: 'app_report', id }],
+        })
+        expect((yield* lockItem(bystander)).unattached).toEqual([])
       }),
     )
 

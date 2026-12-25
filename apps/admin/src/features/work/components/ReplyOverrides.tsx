@@ -1,3 +1,4 @@
+import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import type { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
 import { listWorkSourcesQueryOptions } from '@inzpro/queries/modules/work-items/queries'
@@ -11,6 +12,7 @@ import { detailRoute } from '../utils'
 
 type ReplyOverridesProps = {
   page: number
+  attachedCount: WorkItem['submissionCount']
   onPageChange: (next: number) => void
   children: (id: Uuid) => React.ReactNode
 }
@@ -21,7 +23,12 @@ export const ReplyOverrides: React.FC<ReplyOverridesProps> = props => (
   </SuspenseQueryWrapper>
 )
 
-const ReplyOverridesContent: React.FC<ReplyOverridesProps> = ({ page, onPageChange, children }) => {
+const ReplyOverridesContent: React.FC<ReplyOverridesProps> = ({
+  page,
+  attachedCount,
+  onPageChange,
+  children,
+}) => {
   const { session } = staffRouteApi.useRouteContext()
   const params = detailRoute.useParams()
 
@@ -35,9 +42,9 @@ const ReplyOverridesContent: React.FC<ReplyOverridesProps> = ({ page, onPageChan
     >
       {({ data, meta }) => (
         <>
-          {data.map(source => children(source.id))}
+          {data.filter(source => source.attached).map(source => children(source.id))}
           <PageControls
-            meta={meta}
+            meta={{ ...meta, total: attachedCount }}
             onPageChange={onPageChange}
           />
         </>

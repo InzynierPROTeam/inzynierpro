@@ -1,6 +1,11 @@
 import { expect } from '@effect/vitest'
 import type { Email } from '@inzpro/domain/common/email'
+import { Uuid } from '@inzpro/domain/common/id'
+import { PageLimit } from '@inzpro/domain/common/pagination'
+import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
+import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { DateTime, Effect, Layer } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -15,7 +20,7 @@ import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
-import { staffModule } from '~backend/testing/StaffVisitors.js'
+import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
 import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
 import * as CleanUpAccountCommand from '../application/CleanUpAccountCommand.js'
@@ -137,7 +142,14 @@ integration('account cleanup', shared => {
 
           expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
           expect(columnsWithRows(yield* rowsOfUser(userId))).toEqual([])
-          expect(yield* rowTotals(anonymizedColumns)).toEqual(anonymizedBefore)
+          expect(yield* rowTotals(anonymizedColumns)).toEqual(
+            anonymizedBefore.map(([table, count]) => [
+              table,
+              count +
+                (table === 'work_items' ? 1 : 0) -
+                (table === 'submission_redactions' ? 1 : 0),
+            ]),
+          )
           expect(yield* anonymousStatistics).toEqual(statisticsBefore)
           expect(yield* tablesMentioning(userId)).toEqual([jobQueueTable])
           expect(yield* tablesMentioning(email)).toEqual([])
@@ -202,6 +214,130 @@ integration('account cleanup', shared => {
               transaction.run(CleanUpAccountCommand.execute(userId)),
             ),
           ).toEqual([true, false])
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'asks editors once to check the texts a deleted account leaves behind, and nobody else’s',
+      () =>
+        Effect.gen(function* () {
+          const account = yield* studiedAccount
+          const neighbour = yield* signedInVisitor
+          const editor = yield* staffVisitor({ role: adminRole, permissions: [] })
+          const outsider = yield* staffVisitor({ role: staffRole, permissions: [] })
+          const limit = PageLimit.make(20)
+          const secureRandom = yield* SecureRandom.SecureRandom
+
+          const reportFrom = Effect.fnUntraced(function* (client: typeof neighbour.client) {
+            const report = yield* client.SubmissionIntake.SubmitAppReport({
+              payload: {
+                submissionId: Uuid.make(yield* secureRandom.uuidV7()),
+                category: 'bug',
+                text: AppReportText.make('Test-only report'),
+                pageUrl: AppReportPageUrl.make('https://app.inzynierpro.pl/'),
+                clientVersion: ClientVersion.make('web-test'),
+              },
+            })
+
+            return Uuid.make(report.id)
+          })
+
+          const kept = yield* reportFrom(neighbour.client)
+          const appId = yield* reportFrom(account.client)
+
+          const submitted = yield* account.client.Submissions.GetMySubmissions({
+            query: { limit },
+          })
+
+          const idsOf = (type: string) =>
+            submitted.data.flatMap(submission =>
+              submission.type === type ? [Uuid.make(submission.id)] : [],
+            )
+
+          const redactedId = idsOf('app_report').find(id => id !== appId)
+          const [setId] = idsOf('recalled_question_set')
+          const [uncommentedId] = idsOf('question_report')
+
+          const checksOf = (sourceId: Uuid) =>
+            editor.client.WorkItems.ListWorkItems({
+              query: { sourceId, kind: 'personal_data_check', limit },
+            }).pipe(Effect.map(page => page.data))
+
+          yield* requestDeletion(account.userId)
+
+          const failure = new InfrastructureError({ service: 'StaffRepository', cause: 'test' })
+
+          yield* CleanUpAccountCommand.execute(account.userId).pipe(
+            Effect.provideService(
+              StaffAccountData,
+              StaffAccountData.of({ forgetAccount: () => Effect.fail(failure) }),
+            ),
+            Effect.flip,
+          )
+
+          expect(yield* checksOf(appId)).toEqual([])
+
+          yield* CleanUpAccountCommand.execute(account.userId)
+          yield* CleanUpAccountCommand.execute(account.userId)
+
+          const checks = yield* checksOf(appId)
+          const [check] = checks
+          const params = { id: check!.id }
+
+          expect(checks).toMatchObject([
+            { status: 'open', title: null, description: '', submissionCount: 2 },
+          ])
+          expect(yield* checksOf(setId!)).toEqual(checks)
+          expect(yield* checksOf(redactedId!)).toEqual([])
+          expect(yield* checksOf(uncommentedId!)).toEqual([])
+          expect(yield* checksOf(kept)).toEqual([])
+
+          const sources = yield* editor.client.WorkSubmissions.ListWorkSources({
+            params,
+            query: { limit },
+          })
+
+          expect(sources.data).toHaveLength(2)
+          expect(sources.data).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({ id: appId, attached: false }),
+              expect.objectContaining({ id: setId, attached: false }),
+            ]),
+          )
+
+          const field = { sourceId: appId, position: 0, field: 'text' as const }
+
+          const refusals = yield* Effect.all(
+            [
+              outsider.client.WorkSubmissions.ListWorkSources({ params, query: { limit } }),
+              outsider.client.WorkSubmissions.RedactField({ params, payload: field }),
+              outsider.client.WorkSubmissions.ChangeWorkStatus({
+                params,
+                payload: { status: 'done', reply: null, overrides: [] },
+              }),
+            ],
+            { mode: 'result' },
+          )
+
+          expect(refusals.map(refusal => refusal._tag)).toEqual(['Failure', 'Failure', 'Failure'])
+
+          yield* editor.client.WorkSubmissions.RedactField({ params, payload: field })
+          yield* editor.client.WorkSubmissions.ChangeWorkStatus({
+            params,
+            payload: { status: 'done', reply: null, overrides: [] },
+          })
+
+          const redactions = yield* editor.client.WorkSubmissions.ListWorkRedactions({
+            params,
+            query: { limit },
+          })
+
+          expect(redactions.data).toMatchObject([{ sourceId: appId, field: 'text' }])
+          expect(yield* checksOf(appId)).toMatchObject([{ status: 'done' }])
+          expect(
+            yield* neighbour.client.Submissions.GetMySubmissions({ query: { limit } }),
+          ).toMatchObject({ data: [{ status: 'received', text: 'Test-only report' }] })
         }),
       60_000,
     )

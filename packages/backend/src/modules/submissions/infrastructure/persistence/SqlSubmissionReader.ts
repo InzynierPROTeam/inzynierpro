@@ -106,6 +106,9 @@ export const layer = Layer.effect(
       findByReferences: Effect.fn('SqlSubmissionReader.findByReferences')(function* (references) {
         return yield* findAll(references)
       }, InfrastructureError.wrap('SubmissionReader')),
+      findWithFreeText: Effect.fn('SqlSubmissionReader.findWithFreeText')(function* (userId) {
+        return yield* statements.findWithFreeText(userId)
+      }, InfrastructureError.wrap('SubmissionReader')),
       findRecalledQuestion: Effect.fn('SqlSubmissionReader.findRecalledQuestion')(function* (
         setId,
         position,

@@ -27,6 +27,7 @@ import {
   workItems,
   workSources,
   workTargets,
+  workUnattachedSources,
 } from '~backend/database/tables/editorial-work.js'
 
 const originals = workTargets.as('original')
@@ -46,6 +47,8 @@ const latestIssue = Table.select(workItems.pick('id', 'status'))
 const target = Table.select(workTargets.pick('type', 'targetId'))
 
 const source = Table.select(workSources.pick('type', 'sourceId', 'questionType', 'questionId'))
+
+const unattachedSource = Table.select(workUnattachedSources.pick('type', 'sourceId'))
 
 const CandidateRow = Schema.Struct({ sourceId: Uuid, position: RecalledQuestionPosition })
 
@@ -105,6 +108,16 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         WHERE ${workSources.itemId} = ${id}
           AND ${workSources.type} IN ${sql.in(workSourceValues)}
         ORDER BY ${workSources.sourceId}
+      `,
+    }),
+    findUnattachedSources: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: unattachedSource.Result,
+      execute: id => sql`
+        SELECT ${unattachedSource.columns}
+        FROM ${workUnattachedSources}
+        WHERE ${workUnattachedSources.itemId} = ${id}
+        ORDER BY ${workUnattachedSources.sourceId}
       `,
     }),
     findCandidates: SqlSchema.findAll({
@@ -236,6 +249,30 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
       execute: values => sql`
         INSERT INTO ${workTargets} ${sql.insert(values)}
         ON CONFLICT DO NOTHING
+      `,
+    }),
+    addUnattachedSources: SqlSchema.void({
+      Request: Schema.NonEmptyArray(
+        workUnattachedSources.insertSchema('itemId', 'type', 'sourceId', 'pathId'),
+      ),
+      execute: values => sql`INSERT INTO ${workUnattachedSources} ${sql.insert(values)}`,
+    }),
+    keepDetachedSource: SqlSchema.void({
+      Request: ItemSource,
+      execute: ({ itemId, sourceId }) => sql`
+        INSERT INTO ${workUnattachedSources} (${Table.names(workUnattachedSources.itemId, workUnattachedSources.type, workUnattachedSources.sourceId, workUnattachedSources.pathId)})
+        SELECT ${workSources.itemId}, ${workSources.type}, ${workSources.sourceId}, ${workSources.pathId}
+        FROM ${workSources}
+        WHERE ${workSources.itemId} = ${itemId}
+          AND ${workSources.sourceId} = ${sourceId}
+      `,
+    }),
+    moveUnattachedSources: SqlSchema.void({
+      Request: Schema.Struct({ from: WorkItemId, to: WorkItemId }),
+      execute: ({ from, to }) => sql`
+        UPDATE ${workUnattachedSources}
+        SET ${Table.names(workUnattachedSources.itemId)} = ${to}
+        WHERE ${workUnattachedSources.itemId} = ${from}
       `,
     }),
     deleteSource: SqlSchema.void({
