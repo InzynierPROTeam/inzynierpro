@@ -103,6 +103,11 @@ test.each(searches)('searching %s puts the text in the address', async (_, path,
   await act(() => vi.advanceTimersByTimeAsync(searchDelayMilliseconds))
 
   expect(router.latestLocation.search).toMatchObject({ search: 'jan' })
+
+  await type('jan k')
+  await act(() => vi.advanceTimersByTimeAsync(searchDelayMilliseconds))
+
+  expect(router.latestLocation.search).toMatchObject({ search: 'jan k' })
 })
 
 test.each(searches)(
