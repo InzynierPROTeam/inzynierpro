@@ -51,7 +51,14 @@ export const layer = Layer.effect(
 
     return Authentication.of(httpEffect =>
       Effect.gen(function* () {
-        const session = yield* readSession(auth).pipe(Effect.orDie)
+        const session = yield* readSession(auth).pipe(
+          Effect.tapError(error =>
+            Effect.logWarning('Stored session cannot be read').pipe(
+              Effect.annotateLogs({ service: error.service, cause: error.cause }),
+            ),
+          ),
+          Effect.mapError(() => unauthenticated),
+        )
 
         if (Option.isNone(session)) {
           return yield* unauthenticated
