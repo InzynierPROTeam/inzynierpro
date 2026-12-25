@@ -3,6 +3,8 @@ import { PageLimit } from '@inzpro/domain/common/pagination'
 import { Effect } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import {
+  addOralExamCategory,
+  addOralExamQuestion,
   publishOralExamRevision,
   withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
@@ -116,6 +118,24 @@ integration('oral study sessions', shared => {
 
         expect((yield* learner.question(next.id, 1))!.oralRevisionId).toBe(revised.revisionId)
         expect((yield* learner.latest(categoryId))!.id).toBe(next.id)
+      }),
+    )
+
+    it.effect('returns the session worked on last across categories', () =>
+      Effect.gen(function* () {
+        const { learner, pathId, categoryId } = yield* studyLearner(2)
+        const laterCategoryId = yield* addOralExamCategory()
+
+        yield* addOralExamQuestion(pathId, laterCategoryId, 1)
+
+        const older = yield* learner.start(categoryId)
+        const newer = yield* learner.start(laterCategoryId)
+
+        expect((yield* learner.latest())!.id).toBe(newer.id)
+
+        yield* learner.assess(older.id, 1)
+
+        expect((yield* learner.latest())!.id).toBe(older.id)
       }),
     )
 
