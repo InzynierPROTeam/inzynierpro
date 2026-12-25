@@ -3,6 +3,7 @@ import { Effect, Layer, Ref } from 'effect'
 
 import { userId } from '../testing/SubmissionSamples.js'
 import { ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
+import { RedactionRepository } from './ports/RedactionRepository.js'
 import { SubmissionReader } from './ports/SubmissionReader.js'
 import { SubmissionRepository } from './ports/SubmissionRepository.js'
 import { SubmissionsAccountData } from './SubmissionsAccountData.js'
@@ -21,6 +22,7 @@ describe('SubmissionsAccountData', () => {
             Layer.provide(
               Layer.mergeAll(
                 Layer.mock(SubmissionReader)({}),
+                Layer.mock(RedactionRepository)({ purgeByAuthor: id => note('originals', id) }),
                 Layer.mock(ExamFeedbackRepository)({ forget: id => note('feedback', id) }),
                 Layer.mock(SubmissionRepository)({
                   anonymizeAuthor: id => note('submissions', id),
@@ -33,6 +35,7 @@ describe('SubmissionsAccountData', () => {
 
       expect(yield* Ref.get(calls)).toEqual([
         ['feedback', userId],
+        ['originals', userId],
         ['submissions', userId],
       ])
     }),

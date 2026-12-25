@@ -56,6 +56,9 @@ export const layer = Layer.effect(
       moveAll: Effect.fn('SqlRedactionRepository.moveAll')(function* (from, to) {
         yield* redactions.moveAll({ from, to })
       }, InfrastructureError.wrap('RedactionRepository')),
+      purgeByAuthor: Effect.fn('SqlRedactionRepository.purgeByAuthor')(function* (userId) {
+        yield* redactions.purgeByAuthor(userId)
+      }, InfrastructureError.wrap('RedactionRepository')),
       purgeExpired: Effect.fn('SqlRedactionRepository.purgeExpired')(function* (now) {
         yield* redactions.purgeExpired(now)
       }, InfrastructureError.wrap('RedactionRepository')),

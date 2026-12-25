@@ -4,6 +4,7 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 
 import type { AuthoredSubmission } from '../domain/Submission.js'
 import { ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
+import { RedactionRepository } from './ports/RedactionRepository.js'
 import { SubmissionReader } from './ports/SubmissionReader.js'
 import { SubmissionRepository } from './ports/SubmissionRepository.js'
 
@@ -20,6 +21,7 @@ export class SubmissionsAccountData extends Context.Service<
     SubmissionsAccountData,
     Effect.gen(function* () {
       const examFeedbackRepository = yield* ExamFeedbackRepository
+      const redactionRepository = yield* RedactionRepository
       const submissionReader = yield* SubmissionReader
       const submissionRepository = yield* SubmissionRepository
 
@@ -29,6 +31,7 @@ export class SubmissionsAccountData extends Context.Service<
         ),
         forgetAccount: Effect.fn('SubmissionsAccountData.forgetAccount')(function* (userId) {
           yield* examFeedbackRepository.forget(userId)
+          yield* redactionRepository.purgeByAuthor(userId)
           yield* submissionRepository.anonymizeAuthor(userId)
         }),
       })

@@ -145,7 +145,9 @@ integration('account cleanup', shared => {
           expect(yield* rowTotals(anonymizedColumns)).toEqual(
             anonymizedBefore.map(([table, count]) => [
               table,
-              table === 'work_items' ? count + 1 : count,
+              count +
+                (table === 'work_items' ? 1 : 0) -
+                (table === 'submission_redactions' ? 1 : 0),
             ]),
           )
           expect(yield* anonymousStatistics).toEqual(statisticsBefore)
