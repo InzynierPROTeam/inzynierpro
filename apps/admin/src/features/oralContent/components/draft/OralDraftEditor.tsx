@@ -68,7 +68,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
         success: { title: m['content.saved']() },
         error: (error: SaveOralDraftError) => ({
           title: Match.value(error).pipe(
-            Match.tag('OralDraftConflict', () => m['content.conflict']()),
+            Match.tag('OralDraftConflict', 'OralQuestionNotFound', () => m['content.conflict']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
             Match.orElse(() => m['content.saveFailed']()),

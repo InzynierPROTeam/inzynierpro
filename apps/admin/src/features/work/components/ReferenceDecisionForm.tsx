@@ -32,7 +32,7 @@ export const ReferenceDecisionForm = ({ onResolve, close }: ReferenceDecisionFor
     },
     onSubmit: async ({ value }) => {
       await toast.promise(
-        onResolve(VerificationReasoning.make(value.reasoning.trim())).then(invalidate),
+        onResolve(VerificationReasoning.make(value.reasoning.trim())).finally(invalidate),
         {
           loading: { title: m['work.saving']() },
           success: { title: m['work.referenceSaved']() },

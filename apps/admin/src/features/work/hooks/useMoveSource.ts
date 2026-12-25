@@ -9,6 +9,6 @@ export const useMoveSource = () => {
   return useMutation({
     mutationKey: ['moveSource'],
     mutationFn: moveSource,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

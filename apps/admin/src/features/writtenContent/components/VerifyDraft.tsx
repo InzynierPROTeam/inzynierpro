@@ -32,7 +32,9 @@ export const VerifyDraft: React.FC<VerifyDraftProps> = ({ revision, disabled }) 
       success: { title: m['content.verified']() },
       error: (error: VerifyWrittenDraftError) => ({
         title: Match.value(error).pipe(
-          Match.tag('WrittenDraftConflict', () => m['content.conflict']()),
+          Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
+            m['content.conflict'](),
+          ),
           Match.tag('WrittenDraftVerificationMismatch', () => m['content.conflict']()),
           Match.tag('QuestionReferenceUnavailable', () => m['content.referenceUnavailable']()),
           Match.tag('QuestionReferenceUnlocated', () => m['content.referenceUnlocated']()),

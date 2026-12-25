@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
+import { WrittenQuestionNotFound } from '@inzpro/api-contracts/modules/written-content/errors'
 import { contentVerifyPermission } from '@inzpro/domain/common/permission'
+import { Toaster } from '@inzpro/ui/components/toast'
+import { Schema } from 'effect'
 import React, { act, useEffect, useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { dialog, press, type } from '~admin/features/content/test/RouteHarness'
@@ -36,10 +39,13 @@ const verification = (initial: Parameters<typeof revision>[0]) => () => {
   }, [])
 
   return (
-    <VerifyDraft
-      revision={current}
-      disabled={false}
-    />
+    <>
+      <VerifyDraft
+        revision={current}
+        disabled={false}
+      />
+      <Toaster closeLabel="Zamknij" />
+    </>
   )
 }
 
@@ -92,4 +98,21 @@ test('a verification states the version that was read when the dialog opened', a
   await press('Zweryfikuj', dialog())
 
   await vi.waitFor(async () => expect(await page.sentPayload()).toMatchObject({ version: 1 }))
+})
+
+test('a question removed in the meantime reads as a changed draft', async () => {
+  page.api.mockResolvedValue(
+    Response.json(Schema.encodeSync(WrittenQuestionNotFound)(new WrittenQuestionNotFound()), {
+      status: 404,
+    }),
+  )
+  await page.render(verification({}), contentVerifyPermission)
+  await press('Zweryfikuj')
+
+  await type(reasoning(), 'Praktyka budowlana.')
+  await press('Zweryfikuj', dialog())
+
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain('Ktoś w międzyczasie zmienił tę wersję roboczą.'),
+  )
 })

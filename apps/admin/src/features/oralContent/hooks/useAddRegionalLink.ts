@@ -12,5 +12,6 @@ export const useAddRegionalLink = (onAdded: VoidFunction) => {
       onAdded()
       await invalidateQuestion(params.questionId)
     },
+    onError: (_, { params }) => invalidateQuestion(params.questionId),
   })
 }
