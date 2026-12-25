@@ -16,10 +16,13 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
-import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  ReferenceDocumentCode,
+  type ReferenceDocumentId,
+} from '@inzpro/domain/modules/learning-content/reference-document'
 import { workKindEditionReview, workStatusDone } from '@inzpro/domain/modules/work-items/work-item'
-import { paragraphs, plainText } from '@inzpro/rich-content/rich-content'
-import { DateTime, Effect, Layer, Option, Schedule, Schema } from 'effect'
+import { paragraphs, plainText, RichContent } from '@inzpro/rich-content/rich-content'
+import { Array as Arr, DateTime, Effect, Layer, Option, Schedule, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { HttpClient, HttpClientResponse } from 'effect/http'
 import { processEliBuilds, workerApplication } from '~backend/layers.js'
@@ -205,13 +208,13 @@ const editionCount = ({ client }: Visitor, documentId: ReferenceDocumentId) =>
 const listedAmendments = (
   identifier: string,
   stateDate: string,
-  provisions: ReadonlyArray<readonly [string, string]>,
+  provisions: Arr.NonEmptyReadonlyArray<readonly [string, string]>,
 ): typeof StartEliBuildPayload.Encoded => ({
   identifier,
   amendments: {
     mode: 'listed',
     stateDate,
-    provisions: provisions.map(([amending, article]) => ({ identifier: amending, article })),
+    provisions: Arr.map(provisions, ([amending, article]) => ({ identifier: amending, article })),
   },
 })
 
@@ -532,7 +535,7 @@ integration('ELI edition pipeline', shared => {
             ),
           ).toBe('SourceConflict')
 
-          const save = (content: ReturnType<typeof paragraphs> | null) =>
+          const save = (content: RichContent | null) =>
             editor.client.AdminSources.SaveUnit({
               params,
               payload: {
@@ -548,7 +551,9 @@ integration('ELI edition pipeline', shared => {
               },
             })
 
-          expect(yield* tagOf(save(unit.content?.content ?? null))).toBe('SourceConflict')
+          const unedited = yield* Schema.decodeUnknownEffect(RichContent)(unit.content!.content)
+
+          expect(yield* tagOf(save(unedited))).toBe('SourceConflict')
 
           yield* save(paragraphs('Poprawiona treść'))
 
@@ -613,6 +618,8 @@ integration('ELI edition pipeline', shared => {
           const [warning] = tree.warnings
           const unit = tree.sections.find(row => row.address === 'art:1')!
 
+          const content = yield* Schema.decodeUnknownEffect(RichContent)(unit.content!.content)
+
           yield* editor.client.AdminSources.SaveUnit({
             params: { editionId },
             payload: {
@@ -623,7 +630,7 @@ integration('ELI edition pipeline', shared => {
               title: unit.title,
               marker: unit.marker,
               status: unit.status,
-              content: unit.content?.content ?? null,
+              content,
               warning: { buildId: warning!.buildId, index: warning!.index },
             },
           })
@@ -641,7 +648,7 @@ integration('ELI edition pipeline', shared => {
 
           const learner = yield* signedInVisitor
           const qualificationPathId = yield* pathOf(examConfiguration)
-          const code = 'eli-du-2025-9996'
+          const code = ReferenceDocumentCode.make('eli-du-2025-9996')
 
           yield* learner.client.Preparation.CompleteOnboarding({ payload: examConfiguration })
           yield* SourceFixtures.attachPathDocument(

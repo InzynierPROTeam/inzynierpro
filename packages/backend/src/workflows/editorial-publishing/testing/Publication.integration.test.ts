@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import {
   contentEditPermission,
@@ -8,7 +9,10 @@ import {
 import { staffRole } from '@inzpro/domain/common/role'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  RecalledQuestionPosition,
+  RecalledQuestionText,
+} from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option, Result } from 'effect'
@@ -218,12 +222,18 @@ integration('publishing drafts with their editorial work', shared => {
           const { id } = yield* learner.client.SubmissionIntake.SubmitRecalledQuestionSet({
             params: learner.params,
             payload: {
-              submissionId: yield* uuid,
+              submissionId: Uuid.make(yield* uuid),
               examSessionId: examConfiguration.examSessionId,
               districtChamberId: null,
               examPart: 'written',
               examDate: null,
-              items: [{ text: 'Odbiór robót', wordingCertainty: 'verbatim', note: null }],
+              items: [
+                {
+                  text: RecalledQuestionText.make('Odbiór robót'),
+                  wordingCertainty: 'verbatim',
+                  note: null,
+                },
+              ],
             },
           })
 

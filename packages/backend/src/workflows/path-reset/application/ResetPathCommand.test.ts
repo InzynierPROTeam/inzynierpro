@@ -12,6 +12,7 @@ import {
   PreparationAccess,
   PreparationAccountData,
 } from '~backend/modules/preparation/public.js'
+import * as LearnerFixtures from '~backend/modules/preparation/testing/LearnerFixtures.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
@@ -39,7 +40,7 @@ const stubs = ({ assigned = true }: { readonly assigned?: boolean } = {}) => {
         note(`require access, archived ${options?.includeArchived}`).pipe(
           Effect.andThen(
             assigned
-              ? Effect.succeed({ version, accessScope: 'both', isArchived: false } as const)
+              ? Effect.succeed({ ...LearnerFixtures.learnerPath, version })
               : Effect.fail(new PathPermissionDenied()),
           ),
         ),

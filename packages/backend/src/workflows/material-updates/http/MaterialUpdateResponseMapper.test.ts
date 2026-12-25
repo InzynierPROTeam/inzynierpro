@@ -4,7 +4,7 @@ import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
-import { DateTime, HashMap } from 'effect'
+import { DateTime } from 'effect'
 
 import * as MaterialUpdateResponseMapper from './MaterialUpdateResponseMapper.js'
 
@@ -36,7 +36,7 @@ describe('MaterialUpdateResponseMapper', () => {
     }
 
     expect(
-      MaterialUpdateResponseMapper.toChangedOralQuestionDto(question, HashMap.empty()),
+      MaterialUpdateResponseMapper.toChangedOralQuestionDto(question, new Map()),
     ).toMatchObject({
       questionId: id,
       changedAt: '2026-12-01T10:00:00.000Z',

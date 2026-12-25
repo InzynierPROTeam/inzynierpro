@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { ResetPathPayload } from '@inzpro/api-contracts/modules/path-reset/requests'
 import { pathResetConfirmation } from '@inzpro/domain/modules/path-reset/path-reset'
 import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import { Effect } from 'effect'
@@ -11,9 +12,14 @@ const firstVersion = UserQualificationPathVersion.make(1)
 const tagOf = <A, E extends { readonly _tag: string }, R>(operation: Effect.Effect<A, E, R>) =>
   Effect.map(Effect.flip(operation), ({ _tag }) => _tag)
 
+const payload: ResetPathPayload = {
+  confirmation: pathResetConfirmation,
+  expectedVersion: firstVersion,
+}
+
 const request = Effect.map(pathOf(examConfiguration), pathId => ({
   params: { qualificationPathId: pathId },
-  payload: { confirmation: pathResetConfirmation, expectedVersion: firstVersion },
+  payload,
 }))
 
 integration('the path reset endpoint', shared => {

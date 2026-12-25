@@ -4,6 +4,7 @@ import {
   contentPublishPermission,
   contentVerifyPermission,
   sourcesManagePermission,
+  type UserAccess,
   workItemsHandlePermission,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
@@ -13,6 +14,7 @@ import {
   SectionPosition,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
+import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
@@ -34,7 +36,7 @@ import { setStaffAccess, staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 import * as ConfirmReferenceCheckCommand from '../application/ConfirmReferenceCheckCommand.js'
 
-const editorialAccess = {
+const editorialAccess: UserAccess = {
   role: staffRole,
   permissions: [
     contentEditPermission,
@@ -128,7 +130,7 @@ const editorialWorld = Effect.gen(function* () {
           ? {
               kind: 'sources',
               references: addresses.map((_, index) => ({
-                position: index + 1,
+                position: QuestionReferencePosition.make(index + 1),
                 editionId: fromEditionId,
                 reasoning: 'Checked source.',
               })),

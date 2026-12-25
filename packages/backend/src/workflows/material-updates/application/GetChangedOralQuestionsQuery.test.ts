@@ -2,10 +2,10 @@ import { describe, expect, it } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
-import { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
 import { PathPermissionDenied, PreparationAccess } from '~backend/modules/preparation/public.js'
+import * as LearnerFixtures from '~backend/modules/preparation/testing/LearnerFixtures.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as GetChangedOralQuestionsQuery from './GetChangedOralQuestionsQuery.js'
@@ -18,7 +18,7 @@ const input = {
   page: { limit: PageLimit.make(10) },
 }
 
-const emptyPage = { data: [], meta: { hasMore: false, nextCursor: null } } as const
+const emptyPage = { data: [], meta: { hasMore: false } } as const
 
 const stubs = ({ allowed = true, exists = true } = {}) => {
   const { entries, note } = makeJournal()
@@ -28,13 +28,7 @@ const stubs = ({ allowed = true, exists = true } = {}) => {
       require: (_, __, options) =>
         note(`require ${options?.part}`).pipe(
           Effect.andThen(
-            allowed
-              ? Effect.succeed({
-                  version: UserQualificationPathVersion.make(1),
-                  accessScope: 'both',
-                  isArchived: false,
-                } as const)
-              : Effect.fail(new PathPermissionDenied()),
+            allowed ? Effect.succeed(LearnerFixtures.learnerPath) : Effect.fail(new PathPermissionDenied()),
           ),
         ),
     }),
