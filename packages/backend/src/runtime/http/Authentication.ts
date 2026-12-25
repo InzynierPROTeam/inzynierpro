@@ -2,19 +2,29 @@ import { Authentication } from '@inzpro/api-contracts/middleware/authentication/
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
 import { SessionIdentity } from '@inzpro/api-contracts/modules/identity/responses'
-import { Auth } from '@inzpro/auth'
+import { Auth, isSessionRejected } from '@inzpro/auth'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { Cookies, HttpEffect, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 const unauthenticated = new Unauthenticated()
 
+const rejectedSession = { headers: new Headers(), response: null }
+
 export const readSession = (auth: Auth['Service']) =>
   Effect.gen(function* () {
     const httpServerRequest = yield* HttpServerRequest.HttpServerRequest
 
     const { headers, response: session } = yield* Effect.promise(() =>
-      auth.api.getSession({ headers: new Headers(httpServerRequest.headers), returnHeaders: true }),
+      auth.api
+        .getSession({ headers: new Headers(httpServerRequest.headers), returnHeaders: true })
+        .catch((error: Error) => {
+          if (isSessionRejected(error)) {
+            return rejectedSession
+          }
+
+          throw error
+        }),
     )
 
     yield* HttpEffect.appendPreResponseHandler((_request, response) =>

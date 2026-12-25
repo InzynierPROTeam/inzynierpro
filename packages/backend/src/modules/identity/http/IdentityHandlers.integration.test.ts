@@ -2,12 +2,18 @@ import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
-import { Effect } from 'effect'
+import { Duration, Effect } from 'effect'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { setStaffAccess, staffModule } from '~backend/testing/StaffVisitors.js'
 import { platformOrigin, signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
+import { accountStatements } from '../testing/AccountStatements.js'
+import {
+  cachedSecondsLeft,
+  makeSessionDueForRenewal,
+  renewalWindow,
+} from '../testing/CachedSessions.js'
 import { request, signInAgain } from '../testing/Devices.js'
 
 integration('the identity endpoints', shared => {
@@ -83,6 +89,36 @@ integration('the identity endpoints', shared => {
         const response = yield* request(visitor, 'identity/sessions?cursor=nonsense')
 
         expect(response.status).toBe(400)
+      }),
+    )
+
+    it.effect('renew a session that is due', () =>
+      Effect.gen(function* () {
+        const visitor = yield* signedInVisitor
+        const token = yield* makeSessionDueForRenewal(visitor.userId)
+        const response = yield* request(visitor, 'identity/sessions')
+
+        expect(response.status).toBe(200)
+        expect(yield* cachedSecondsLeft(token)).toBeGreaterThan(Duration.toSeconds(renewalWindow))
+      }),
+    )
+
+    it.effect.each([
+      { path: 'identity/sessions', status: 401 },
+      { path: 'identity/session', status: 200 },
+      { path: 'auth/get-session', status: 401 },
+    ])('renew a session only from its record, answering $path', ({ path, status }) =>
+      Effect.gen(function* () {
+        const statements = yield* accountStatements
+        const visitor = yield* signedInVisitor
+        const token = yield* makeSessionDueForRenewal(visitor.userId)
+
+        yield* statements.removeSessionRecords(visitor.userId)
+
+        const response = yield* request(visitor, path)
+
+        expect(response.status).toBe(status)
+        expect(yield* cachedSecondsLeft(token)).toBe(-2)
       }),
     )
 

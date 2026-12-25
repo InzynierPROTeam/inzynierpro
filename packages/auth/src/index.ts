@@ -10,7 +10,7 @@ import { getSender } from '@inzpro/email/lib/address'
 import { SignInCode, signInCodeSubject } from '@inzpro/email/templates/sign-in-code'
 import { Redis } from '@inzpro/redis'
 import { betterAuth } from 'better-auth'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { emailOTP } from 'better-auth/plugins'
 import { Context, Duration, Effect, Exit, Layer, Option, Redacted, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -51,6 +51,8 @@ type RedisClient = (typeof Redis)['Service']
 type EmailServiceClient = (typeof EmailService)['Service']
 
 const signInCodeLifetime = Duration.minutes(5)
+
+const rejectedSessionStatus = 'UNAUTHORIZED'
 
 const incrementWithTtl = `
   local value = redis.call('INCR', KEYS[1])
@@ -184,6 +186,29 @@ const makeAuth = (
             ) {
               throw APIError.from('FORBIDDEN', accountDeletedError)
             }
+          },
+        },
+        update: {
+          // EXTERNAL: Better Auth renews the Redis entry before it updates the database row.
+          before: async (_session, context) => {
+            const token = context?.context.session?.session.token
+
+            if (context === null || token === undefined) {
+              return true
+            }
+
+            const record = await context.context.adapter.findOne({
+              model: 'session',
+              where: [{ field: 'token', value: token }],
+            })
+
+            if (record !== null) {
+              return true
+            }
+
+            await context.context.internalAdapter.deleteSession(token)
+
+            return false
           },
         },
       },
@@ -343,6 +368,9 @@ const revocationBy = (auth: SessionOwner) =>
   SessionRevocation.of({
     revokeAll: async userId => (await auth.$context).internalAdapter.deleteUserSessions(userId),
   })
+
+export const isSessionRejected = (error: Error) =>
+  isAPIError(error) && error.status === rejectedSessionStatus
 
 export const layer = (config: AuthConfig) =>
   Layer.effectContext(
