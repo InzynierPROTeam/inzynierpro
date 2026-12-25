@@ -2,7 +2,7 @@ import { expect } from '@effect/vitest'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { onOwnServer } from '~backend/testing/OwnServer.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { MaterialUpdateRepository } from '../../application/ports/MaterialUpdateRepository.js'
@@ -18,7 +18,7 @@ const newRunId = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuid
 )
 
 integration('SqlMaterialUpdateRepository', shared => {
-  shared.layer(onTestDatabase(SqlMaterialUpdateRepository.layer))(it => {
+  shared.layer(onOwnServer('material_update_windows', SqlMaterialUpdateRepository.layer))(it => {
     it.effect('opens each window where the last one of the path ended', () =>
       Effect.gen(function* () {
         const materialUpdateRepository = yield* MaterialUpdateRepository
