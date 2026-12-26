@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import type { Email } from '@inzpro/domain/common/email'
 import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
@@ -10,6 +11,7 @@ import {
   AppReportText,
 } from '@inzpro/domain/modules/submissions/app-report'
 import { appReportSubmission, ClientVersion } from '@inzpro/domain/modules/submissions/submission'
+import { workStatusInProgress } from '@inzpro/domain/modules/work-items/work-item'
 import { formatWarsawIsoDate } from '@inzpro/utils/date'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -18,12 +20,13 @@ import { commands } from '~backend/layers.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { StaffAccountData } from '~backend/modules/staff/public.js'
 import { SubmissionRedactions } from '~backend/modules/submissions/public.js'
+import { lockSubmission } from '~backend/modules/submissions/testing/SubmissionCleanupSteps.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer, jobQueueTable } from '~backend/runtime/jobs/JobQueue.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
 import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
@@ -400,6 +403,57 @@ integration('account cleanup', shared => {
           })
 
           expect(checks.data).toHaveLength(1)
+        }),
+      60_000,
+    )
+
+    it.effect(
+      'removes a staff account while a work item assigned to it changes status',
+      () =>
+        Effect.gen(function* () {
+          const assignee = yield* staffVisitor({
+            role: staffRole,
+            permissions: [workItemsHandlePermission],
+          })
+
+          const editor = yield* staffVisitor({ role: adminRole, permissions: [] })
+          const secureRandom = yield* SecureRandom.SecureRandom
+
+          const report = yield* assignee.client.SubmissionIntake.SubmitAppReport({
+            payload: {
+              submissionId: Uuid.make(yield* secureRandom.uuidV7()),
+              category: 'bug',
+              text: AppReportText.make('Test-only report'),
+              pageUrl: AppReportPageUrl.make('https://app.inzynierpro.pl/'),
+              clientVersion: ClientVersion.make('web-test'),
+            },
+          })
+
+          const item = yield* editor.client.WorkItems.CreateTask({
+            payload: { title: 'Zadanie', description: '', priority: 'normal', targets: [] },
+          })
+
+          const params = { id: item.id }
+
+          yield* editor.client.WorkItems.AssignWork({
+            params,
+            payload: { assigneeId: assignee.userId },
+          })
+          yield* requestDeletion(assignee.userId)
+
+          yield* overlapInTurn(
+            lockSubmission({ type: appReportSubmission, id: AppReportId.make(report.id) }),
+            CleanUpAccountCommand.execute(assignee.userId),
+            editor.client.WorkSubmissions.ChangeWorkStatus({
+              params,
+              payload: { status: workStatusInProgress, reply: null, overrides: [] },
+            }),
+          )
+
+          expect(yield* editor.client.WorkItems.GetWorkItem({ params })).toMatchObject({
+            status: workStatusInProgress,
+            assigneeId: null,
+          })
         }),
       60_000,
     )

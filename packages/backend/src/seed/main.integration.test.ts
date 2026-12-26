@@ -5,11 +5,11 @@ import { promisify } from 'node:util'
 import { NodeServices } from '@effect/platform-node'
 import { expect } from '@effect/vitest'
 import { databaseLayer } from '@inzpro/db'
-import { Effect, Layer, Redacted, Schema } from 'effect'
-import { SqlClient, SqlSchema } from 'effect/sql'
+import { Effect, Layer, Redacted } from 'effect'
 import { migrate } from '~backend/database/Migrator.js'
 import { processEnv } from '~backend/runtime/config/Environment.js'
 import { templateNameOf, withDatabaseName } from '~backend/testing/DatabaseUrl.js'
+import { rowCountStatements } from '~backend/testing/RowCountStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { recreateDatabase } from '~backend/testing/TestDatabase.js'
 
@@ -18,27 +18,16 @@ const seedRunsTimeout = 120_000
 
 const workspace = fileURLToPath(new URL('../..', import.meta.url))
 
-const countRows = Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient
-
-  return yield* SqlSchema.findAll({
-    Request: Schema.Void,
-    Result: Schema.Struct({ name: Schema.String, rows: Schema.Int }),
-    execute: () => sql`
-      SELECT tablename AS name,
-        (xpath('/row/count/text()', query_to_xml(format('SELECT count(*) FROM %I', tablename), false, true, '')))[1]::text::int AS rows
-      FROM pg_tables
-      WHERE schemaname = 'public'
-      ORDER BY tablename
-    `,
-  })(undefined)
-})
+const countRows = rowCountStatements.pipe(
+  Effect.flatMap(statements => statements.countRowsOfTables()),
+)
 
 const seed = (url: Redacted.Redacted, args: ReadonlyArray<string>) =>
-  Effect.tryPromise(() =>
+  Effect.tryPromise(signal =>
     promisify(execFile)(process.execPath, ['--import', 'tsx', 'src/seed/main.ts', ...args], {
       cwd: workspace,
       env: { ...process.env, DATABASE_URL: Redacted.value(url) },
+      signal,
     }),
   )
 

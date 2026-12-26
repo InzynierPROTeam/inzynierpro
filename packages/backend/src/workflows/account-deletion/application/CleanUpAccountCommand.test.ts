@@ -23,16 +23,17 @@ describe('CleanUpAccountCommand', () => {
 
       return Effect.gen(function* () {
         expect(yield* CleanUpAccountCommand.execute(userId)).toBe(true)
-        expect(journal.entries.slice(0, 6)).toEqual([
+        expect(journal.entries.slice(0, 7)).toEqual([
           'begin',
           'lock account',
           'commit',
           'end sessions',
           'begin',
+          'lock staff access',
           'lock account',
         ])
         expect(journal.entries.slice(-2)).toEqual(['delete user', 'commit'])
-        expect(journal.entries.slice(6, -2).toSorted()).toEqual(
+        expect(journal.entries.slice(7, -2).toSorted()).toEqual(
           [
             'lock paths',
             ...pathDeletions,
