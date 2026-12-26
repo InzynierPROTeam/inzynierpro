@@ -7,7 +7,7 @@ import { EditionPublication } from './EditionPublication.js'
 
 type Input = { readonly actorId: UserId; readonly editionId: DocumentEditionId }
 
-export const execute = Effect.fn('PublishEditionCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.PublishEditionCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
 
   const editionPublication = yield* EditionPublication

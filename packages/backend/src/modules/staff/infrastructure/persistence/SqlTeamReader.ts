@@ -49,17 +49,17 @@ export const layer = Layer.effect(
     })
 
     return TeamReader.of({
-      findMemberPage: Effect.fn('SqlTeamReader.findMemberPage')(function* (request) {
+      findMemberPage: Effect.fn('Staff.SqlTeamReader.findMemberPage')(function* (request) {
         const page = yield* statements.paginateMembers({ search: request.search ?? '' }, request)
 
         return { ...page, data: yield* withPermissions(page.data) }
       }, InfrastructureError.wrap('TeamReader')),
-      findMember: Effect.fn('SqlTeamReader.findMember')(function* (userId) {
+      findMember: Effect.fn('Staff.SqlTeamReader.findMember')(function* (userId) {
         const account = yield* statements.findMember(userId)
 
         return Arr.head(yield* withPermissions(Option.toArray(account)))
       }, InfrastructureError.wrap('TeamReader')),
-      findActivityPage: Effect.fn('SqlTeamReader.findActivityPage')(function* (request) {
+      findActivityPage: Effect.fn('Staff.SqlTeamReader.findActivityPage')(function* (request) {
         const page = yield* statements.paginateActivity({ actorId: request.actorId }, request)
 
         return mapOffsetPage(page, row => ({
@@ -71,7 +71,7 @@ export const layer = Layer.effect(
           actorAccount: actorAccount(row),
         }))
       }, InfrastructureError.wrap('TeamReader')),
-      findAccessHistoryPage: Effect.fn('SqlTeamReader.findAccessHistoryPage')(function* (
+      findAccessHistoryPage: Effect.fn('Staff.SqlTeamReader.findAccessHistoryPage')(function* (
         userId,
         request,
       ) {

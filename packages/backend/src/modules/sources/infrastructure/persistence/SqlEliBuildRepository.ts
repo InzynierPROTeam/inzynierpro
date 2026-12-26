@@ -15,10 +15,10 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('EliBuildRepository')
 
     return EliBuildRepository.of({
-      create: Effect.fn('SqlEliBuildRepository.create')(function* (input) {
+      create: Effect.fn('Sources.SqlEliBuildRepository.create')(function* (input) {
         return yield* statements.create({ ...input, actorId: Option.some(input.actorId) })
       }, wrap),
-      complete: Effect.fn('SqlEliBuildRepository.complete')(function* (
+      complete: Effect.fn('Sources.SqlEliBuildRepository.complete')(function* (
         id,
         editionId,
         { warnings, changes, ...summary },
@@ -55,10 +55,15 @@ export const layer = Layer.effect(
           yield* statements.addInstructions(batch)
         }
       }, wrap),
-      recordFailure: Effect.fn('SqlEliBuildRepository.recordFailure')(function* (id, reason) {
+      recordFailure: Effect.fn('Sources.SqlEliBuildRepository.recordFailure')(function* (
+        id,
+        reason,
+      ) {
         yield* statements.recordFailure({ id, failureReason: Option.some(reason) })
       }, wrap),
-      updateWarnings: Effect.fn('SqlEliBuildRepository.updateWarnings')(function* (warnings) {
+      updateWarnings: Effect.fn('Sources.SqlEliBuildRepository.updateWarnings')(function* (
+        warnings,
+      ) {
         for (const { buildId, index, handled, address, resolutionAddress } of warnings) {
           yield* statements.updateWarning({
             buildId,

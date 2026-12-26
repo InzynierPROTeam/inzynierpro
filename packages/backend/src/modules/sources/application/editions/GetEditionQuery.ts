@@ -15,7 +15,7 @@ type Input = {
   readonly editionId: DocumentEditionId
 }
 
-export const execute = Effect.fn('GetEditionQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.GetEditionQuery.execute')(function* (input: Input) {
   const staffAccess = yield* StaffAccess
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)

@@ -15,7 +15,7 @@ type Input = {
   readonly documentId: ReferenceDocumentId
 }
 
-export const execute = Effect.fn('GetDocumentQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetDocumentQuery.execute')(function* ({
   userId,
   pathId,
   documentId,

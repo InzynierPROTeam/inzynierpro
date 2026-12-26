@@ -139,7 +139,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
 
   return {
     name: options.name,
-    offer: Effect.fn('JobQueue.offer', { attributes: { 'app.job.queue': options.name } })(
+    offer: Effect.fn('Jobs.JobQueue.offer', { attributes: { 'app.job.queue': options.name } })(
       function* (
         payload: A,
         offerOptions: { readonly id?: string; readonly delay?: Duration.Duration } = {},
@@ -192,7 +192,7 @@ export const makeJobQueue = Effect.fnUntraced(function* <A>(options: JobQueueOpt
                       : Effect.logWarning('Background job failed and will be retried', cause)
                   }),
                   Effect.annotateLogs(annotations(job)),
-                  Effect.withSpan('JobQueue.process', {
+                  Effect.withSpan('Jobs.JobQueue.process', {
                     kind: 'consumer',
                     attributes: annotations(job),
                   }),

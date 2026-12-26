@@ -47,7 +47,7 @@ export class DailyPlans extends Context.Service<
           .findSettings(key)
           .pipe(Effect.map(Option.getOrElse(() => defaultDailyPlanSettings)))
 
-      const freeze = Effect.fn('DailyPlans.freeze')(function* (input: TodayOfRound) {
+      const freeze = Effect.fn('Learning.DailyPlans.freeze')(function* (input: TodayOfRound) {
         const studyDay = studyDayOf(input.now).start
         const frozen = yield* dailyPlanRepository.findPlan(input, studyDay)
 
@@ -71,7 +71,7 @@ export class DailyPlans extends Context.Service<
 
       return DailyPlans.of({
         freeze,
-        open: Effect.fn('DailyPlans.open')(function* (input) {
+        open: Effect.fn('Learning.DailyPlans.open')(function* (input) {
           const record = yield* freeze(input)
           const settings = yield* settingsOf(input)
 
@@ -85,7 +85,7 @@ export class DailyPlans extends Context.Service<
 
           return DailyPlanPolicy.dailyPlanOf({ ...input, record, paceStart, settings })
         }),
-        recordAnswer: Effect.fn('DailyPlans.recordAnswer')(function* (input) {
+        recordAnswer: Effect.fn('Learning.DailyPlans.recordAnswer')(function* (input) {
           const studyDay = studyDayOf(input.now).start
 
           const counted = DailyPlanPolicy.isCountedPlanAnswer(input.coverage)
@@ -101,7 +101,7 @@ export class DailyPlans extends Context.Service<
             Option.exists(closed, DailyPlanPolicy.closesRoundShortOfTarget)
           )
         }),
-        changeSettings: Effect.fn('DailyPlans.changeSettings')(function* (input) {
+        changeSettings: Effect.fn('Learning.DailyPlans.changeSettings')(function* (input) {
           const changed = yield* DailyPlanPolicy.changedDailyPlanSettings({
             now: input.now,
             examAt: input.examAt,
@@ -131,7 +131,7 @@ export class DailyPlans extends Context.Service<
             yield* dailyPlanRepository.replan(input, replanned.value)
           }
         }),
-        reset: Effect.fn('DailyPlans.reset')(key => dailyPlanRepository.deletePath(key)),
+        reset: Effect.fn('Learning.DailyPlans.reset')(key => dailyPlanRepository.deletePath(key)),
       })
     }),
   )

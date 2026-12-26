@@ -20,7 +20,9 @@ type Input = {
   readonly content: OralDraftContent
 }
 
-export const execute = Effect.fn('SaveOralDraftCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.SaveOralDraftCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const storedFiles = yield* StoredFiles
   const referenceDocuments = yield* ReferenceDocuments

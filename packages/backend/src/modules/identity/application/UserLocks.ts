@@ -19,9 +19,11 @@ export class UserLocks extends Context.Service<
       const userLockRepository = yield* UserLockRepository
 
       return UserLocks.of({
-        lockUser: Effect.fn('UserLocks.lockUser')(userId => userLockRepository.lockUser(userId)),
-        lockUsersNotPendingDeletion: Effect.fn('UserLocks.lockUsersNotPendingDeletion')(userIds =>
-          userLockRepository.lockUsersNotPendingDeletion(userIds),
+        lockUser: Effect.fn('Identity.UserLocks.lockUser')(userId =>
+          userLockRepository.lockUser(userId),
+        ),
+        lockUsersNotPendingDeletion: Effect.fn('Identity.UserLocks.lockUsersNotPendingDeletion')(
+          userIds => userLockRepository.lockUsersNotPendingDeletion(userIds),
         ),
       })
     }),

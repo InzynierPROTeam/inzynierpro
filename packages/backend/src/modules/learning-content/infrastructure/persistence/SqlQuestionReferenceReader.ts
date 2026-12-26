@@ -37,34 +37,33 @@ export const layer = Layer.effect(
     const writtenStatements = makeQuestionReferenceReadStatements(sql, 'writtenRevisionId')
     const oralStatements = makeQuestionReferenceReadStatements(sql, 'oralRevisionId')
 
-    const revisionReferences = Effect.fn('SqlQuestionReferenceReader.revisionReferences')(
-      function* <Id extends QuestionRevisionId | OralRevisionId>(
-        statements: QuestionReferenceStatements,
-        pathId: QualificationPathId,
-        revisionIds: Arr.NonEmptyReadonlyArray<Id>,
-      ) {
-        const references = yield* statements.findReferences({ pathId, revisionIds })
-        const excerptSections = yield* statements.findExcerptSections({ pathId, revisionIds })
+    const revisionReferences = Effect.fn(
+      'LearningContent.SqlQuestionReferenceReader.revisionReferences',
+    )(function* <Id extends QuestionRevisionId | OralRevisionId>(
+      statements: QuestionReferenceStatements,
+      pathId: QualificationPathId,
+      revisionIds: Arr.NonEmptyReadonlyArray<Id>,
+    ) {
+      const references = yield* statements.findReferences({ pathId, revisionIds })
+      const excerptSections = yield* statements.findExcerptSections({ pathId, revisionIds })
 
-        return new Map(
-          revisionIds.map(id => [
-            id,
-            references
-              .filter(reference => reference.revisionId === id)
-              .map(reference => toCitedReference(reference, excerptSections)),
-          ]),
-        )
-      },
-      InfrastructureError.wrap('QuestionReferenceReader'),
-    )
+      return new Map(
+        revisionIds.map(id => [
+          id,
+          references
+            .filter(reference => reference.revisionId === id)
+            .map(reference => toCitedReference(reference, excerptSections)),
+        ]),
+      )
+    }, InfrastructureError.wrap('QuestionReferenceReader'))
 
     return QuestionReferenceReader.of({
-      writtenRevisionReferences: Effect.fn('SqlQuestionReferenceReader.writtenRevisionReferences')(
-        (pathId, revisionIds) => revisionReferences(writtenStatements, pathId, revisionIds),
-      ),
-      oralRevisionReferences: Effect.fn('SqlQuestionReferenceReader.oralRevisionReferences')(
-        (pathId, revisionIds) => revisionReferences(oralStatements, pathId, revisionIds),
-      ),
+      writtenRevisionReferences: Effect.fn(
+        'LearningContent.SqlQuestionReferenceReader.writtenRevisionReferences',
+      )((pathId, revisionIds) => revisionReferences(writtenStatements, pathId, revisionIds)),
+      oralRevisionReferences: Effect.fn(
+        'LearningContent.SqlQuestionReferenceReader.oralRevisionReferences',
+      )((pathId, revisionIds) => revisionReferences(oralStatements, pathId, revisionIds)),
     })
   }),
 )

@@ -19,7 +19,9 @@ import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const execute = Effect.fn('StartRetryCommand.execute')(function* (source: AttemptKey) {
+export const execute = Effect.fn('MockExams.StartRetryCommand.execute')(function* (
+  source: AttemptKey,
+) {
   const preparationAccess = yield* PreparationAccess
   const { userId, pathId } = source
   const transaction = yield* Transaction

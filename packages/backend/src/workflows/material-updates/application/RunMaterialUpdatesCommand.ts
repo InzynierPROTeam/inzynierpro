@@ -8,7 +8,7 @@ import { collectPathUpdate } from './PathMaterialUpdate.js'
 
 const pathBatchSize = 100
 
-export const execute = Effect.fn('RunMaterialUpdatesCommand.execute')(function* (
+export const execute = Effect.fn('MaterialUpdates.RunMaterialUpdatesCommand.execute')(function* (
   runId: MaterialUpdateRunId,
 ) {
   const transaction = yield* Transaction

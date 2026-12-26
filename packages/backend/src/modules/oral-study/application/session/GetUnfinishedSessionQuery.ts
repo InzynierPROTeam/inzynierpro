@@ -15,7 +15,7 @@ type Input = {
   readonly categoryId: Option.Option<OralQuestionCategoryId>
 }
 
-export const execute = Effect.fn('GetUnfinishedSessionQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetUnfinishedSessionQuery.execute')(function* ({
   userId,
   pathId,
   kind,

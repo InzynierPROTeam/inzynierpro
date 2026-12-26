@@ -29,13 +29,13 @@ export const layer = Layer.effectContext(
     const wrap = InfrastructureError.wrap('EliBuildQueue')
 
     const scheduler = EliBuildScheduler.of({
-      offer: Effect.fn('EliBuildQueue.offer')(function* (id) {
+      offer: Effect.fn('Sources.EliBuildQueue.offer')(function* (id) {
         yield* queue.offer({ id }, { id })
       }, wrap),
     })
 
     const backlogReader = EliBuildBacklogReader.of({
-      isQueued: Effect.fn('EliBuildQueue.isQueued')(function* (id) {
+      isQueued: Effect.fn('Sources.EliBuildQueue.isQueued')(function* (id) {
         return yield* jobBacklogReader.isPending({ queue: eliBuildQueueName, id })
       }, wrap),
     })

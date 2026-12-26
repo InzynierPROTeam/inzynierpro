@@ -24,39 +24,35 @@ type Input = {
   readonly overrides: ReadonlyArray<ReplyOverride>
 }
 
-export const execute = Effect.fn('ChangeWorkStatusCommand.execute')(function* ({
-  actorId,
-  itemId,
-  status,
-  reply,
-  overrides,
-}: Input) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const workItems = yield* WorkItems
-  const submissionOutcomes = yield* SubmissionOutcomes
+export const execute = Effect.fn('SubmissionProcessing.ChangeWorkStatusCommand.execute')(
+  function* ({ actorId, itemId, status, reply, overrides }: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const workItems = yield* WorkItems
+    const submissionOutcomes = yield* SubmissionOutcomes
 
-  yield* transaction.run(
-    staffChanges.perform(
-      actorId,
-      workItemsHandlePermission,
-      workItems.lock(itemId).pipe(
-        Effect.flatMap(item =>
-          Effect.gen(function* () {
-            yield* workItems.apply(
-              Option.some(actorId),
-              item,
-              WorkItemCommand.ChangeStatus({ status, reply, overrides }),
-            )
-            yield* submissionOutcomes.apply(
-              statusOutcomes(item, status, reply, overrides).map(
-                SubmissionReferencePolicy.toSubmissionOutcome,
-              ),
-            )
-          }),
+    yield* transaction.run(
+      staffChanges.perform(
+        actorId,
+        workItemsHandlePermission,
+        workItems.lock(itemId).pipe(
+          Effect.flatMap(item =>
+            Effect.gen(function* () {
+              yield* workItems.apply(
+                Option.some(actorId),
+                item,
+                WorkItemCommand.ChangeStatus({ status, reply, overrides }),
+              )
+              yield* submissionOutcomes.apply(
+                statusOutcomes(item, status, reply, overrides).map(
+                  SubmissionReferencePolicy.toSubmissionOutcome,
+                ),
+              )
+            }),
+          ),
         ),
+        () => ({ operation: changeWorkStatusOperation, resourceId: itemId }),
       ),
-      () => ({ operation: changeWorkStatusOperation, resourceId: itemId }),
-    ),
-  )
-})
+    )
+  },
+)

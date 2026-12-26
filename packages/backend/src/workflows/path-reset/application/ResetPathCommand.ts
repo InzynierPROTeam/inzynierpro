@@ -22,7 +22,7 @@ type Input = {
   readonly expectedVersion: UserQualificationPathVersion
 }
 
-export const execute = Effect.fn('ResetPathCommand.execute')(function* ({
+export const execute = Effect.fn('PathReset.ResetPathCommand.execute')(function* ({
   userId,
   pathId,
   expectedVersion,

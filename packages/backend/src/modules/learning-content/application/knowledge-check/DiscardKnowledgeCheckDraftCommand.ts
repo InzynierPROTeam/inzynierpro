@@ -16,33 +16,36 @@ type Input = {
   readonly target: KnowledgeCheckDraftRef
 }
 
-export const execute = Effect.fn('DiscardKnowledgeCheckDraftCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.DiscardKnowledgeCheckDraftCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        const { check } = yield* lockKnowledgeCheck(input.target)
-        yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.DiscardDraft(input.target),
-        )
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          const { check } = yield* lockKnowledgeCheck(input.target)
+          yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.DiscardDraft(input.target),
+          )
 
-        if (check.published) {
-          yield* knowledgeCheckRepository.discardDraft(input.target.revisionId)
-        } else {
-          yield* knowledgeCheckRepository.removeCheck(input.target.checkId)
-        }
+          if (check.published) {
+            yield* knowledgeCheckRepository.discardDraft(input.target.revisionId)
+          } else {
+            yield* knowledgeCheckRepository.removeCheck(input.target.checkId)
+          }
 
-        return { checkRemoved: !check.published }
-      }),
-      () => ({ operation: discardKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
-    ),
-  )
-})
+          return { checkRemoved: !check.published }
+        }),
+        () => ({
+          operation: discardKnowledgeCheckDraftOperation,
+          resourceId: input.target.checkId,
+        }),
+      ),
+    )
+  },
+)

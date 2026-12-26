@@ -22,7 +22,7 @@ const errorResponse = (error: typeof FrameworkError.Type, status: number) =>
     headers: { 'cache-control': 'no-store' },
   })
 
-const normalizeError = Effect.fn('Http.normalizeError')(function* (
+const normalizeError = Effect.fn('Http.ApiErrorMiddleware.normalizeError')(function* (
   status: number,
   cause: Cause.Cause<unknown>,
 ) {

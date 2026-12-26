@@ -12,11 +12,13 @@ export const layer = Layer.effect(
     const statements = makeQualificationLockStatements(sql)
 
     return ExamCalendarRepository.of({
-      lockSession: Effect.fn('SqlExamCalendarRepository.lockSession')(
+      lockSession: Effect.fn('Qualifications.SqlExamCalendarRepository.lockSession')(
         id => statements.lockSession(id),
         InfrastructureError.wrap('ExamCalendarRepository'),
       ),
-      lockDistrictChamber: Effect.fn('SqlExamCalendarRepository.lockDistrictChamber')(
+      lockDistrictChamber: Effect.fn(
+        'Qualifications.SqlExamCalendarRepository.lockDistrictChamber',
+      )(
         id => statements.lockDistrictChamber(id),
         InfrastructureError.wrap('ExamCalendarRepository'),
       ),

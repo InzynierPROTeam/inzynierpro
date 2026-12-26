@@ -190,7 +190,7 @@ export const layer = Layer.effect(
       )
 
     return EliClient.of({
-      publication: Effect.fn('HttpEliClient.publication')(function* (identifier) {
+      publication: Effect.fn('Sources.HttpEliClient.publication')(function* (identifier) {
         const body = yield* fetchAct(identifier, '', readText(maxMetadataSize))
 
         const act = yield* Schema.decodeEffect(ActResponse)(body).pipe(
@@ -203,10 +203,10 @@ export const layer = Layer.effect(
 
         return toPublication(act)
       }),
-      html: Effect.fn('HttpEliClient.html')(function* (identifier) {
+      html: Effect.fn('Sources.HttpEliClient.html')(function* (identifier) {
         return yield* fetchAct(identifier, '/text.html', readText(maxHtmlSize))
       }),
-      pdf: Effect.fn('HttpEliClient.pdf')(function* (identifier, reference) {
+      pdf: Effect.fn('Sources.HttpEliClient.pdf')(function* (identifier, reference) {
         return yield* fetchAct(
           identifier,
           `/text/${reference.category}/${reference.name}`,

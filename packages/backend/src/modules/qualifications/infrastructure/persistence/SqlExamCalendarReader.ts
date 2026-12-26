@@ -16,25 +16,26 @@ export const layer = Layer.effect(
     const lookups = makeExamCalendarLookups(sql)
 
     return ExamCalendarReader.of({
-      sessionsForSpecialization: Effect.fn('SqlExamCalendarReader.sessionsForSpecialization')(
+      sessionsForSpecialization: Effect.fn(
+        'Qualifications.SqlExamCalendarReader.sessionsForSpecialization',
+      )(
         (specializationId, criteria, page) =>
           statements.paginateSessions({ ...criteria, specializationId }, page),
         wrap,
       ),
-      sessionsForPath: Effect.fn('SqlExamCalendarReader.sessionsForPath')(
+      sessionsForPath: Effect.fn('Qualifications.SqlExamCalendarReader.sessionsForPath')(
         (pathId, criteria, page) => statements.paginatePathSessions({ ...criteria, pathId }, page),
         wrap,
       ),
-      isSelectableSession: Effect.fn('SqlExamCalendarReader.isSelectableSession')(function* (
-        pathId,
-        sessionId,
-        criteria,
-      ) {
-        const found = yield* statements.findSelectableSession({ ...criteria, pathId, sessionId })
+      isSelectableSession: Effect.fn('Qualifications.SqlExamCalendarReader.isSelectableSession')(
+        function* (pathId, sessionId, criteria) {
+          const found = yield* statements.findSelectableSession({ ...criteria, pathId, sessionId })
 
-        return Option.isSome(found)
-      }, wrap),
-      isSessionOnPath: Effect.fn('SqlExamCalendarReader.isSessionOnPath')(function* (
+          return Option.isSome(found)
+        },
+        wrap,
+      ),
+      isSessionOnPath: Effect.fn('Qualifications.SqlExamCalendarReader.isSessionOnPath')(function* (
         pathId,
         sessionId,
       ) {
@@ -42,41 +43,40 @@ export const layer = Layer.effect(
 
         return Option.isSome(found)
       }, wrap),
-      isDistrictChamberOnPath: Effect.fn('SqlExamCalendarReader.isDistrictChamberOnPath')(
-        function* (pathId, districtChamberId) {
-          const found = yield* statements.findPathDistrictChamber({ pathId, districtChamberId })
+      isDistrictChamberOnPath: Effect.fn(
+        'Qualifications.SqlExamCalendarReader.isDistrictChamberOnPath',
+      )(function* (pathId, districtChamberId) {
+        const found = yield* statements.findPathDistrictChamber({ pathId, districtChamberId })
 
-          return Option.isSome(found)
-        },
-        wrap,
-      ),
-      findSession: Effect.fn('SqlExamCalendarReader.findSession')(
+        return Option.isSome(found)
+      }, wrap),
+      findSession: Effect.fn('Qualifications.SqlExamCalendarReader.findSession')(
         function* (sessionId) {
           return yield* lookups.session(sessionId)
         },
         Effect.catchNoSuchElement,
         wrap,
       ),
-      findDistrictChamber: Effect.fn('SqlExamCalendarReader.findDistrictChamber')(
+      findDistrictChamber: Effect.fn('Qualifications.SqlExamCalendarReader.findDistrictChamber')(
         function* (districtChamberId) {
           return yield* lookups.districtChamber(districtChamberId)
         },
         Effect.catchNoSuchElement,
         wrap,
       ),
-      districtChambers: Effect.fn('SqlExamCalendarReader.districtChambers')(function* (
-        generalChamberId,
-        request,
-      ) {
-        const page = yield* statements.paginateDistrictChambers({ generalChamberId }, request)
+      districtChambers: Effect.fn('Qualifications.SqlExamCalendarReader.districtChambers')(
+        function* (generalChamberId, request) {
+          const page = yield* statements.paginateDistrictChambers({ generalChamberId }, request)
 
-        return mapCursorPage(page, ({ id, code, name, shortName }) => ({
-          id,
-          code,
-          name,
-          shortName,
-        }))
-      }, wrap),
+          return mapCursorPage(page, ({ id, code, name, shortName }) => ({
+            id,
+            code,
+            name,
+            shortName,
+          }))
+        },
+        wrap,
+      ),
     })
   }),
 )

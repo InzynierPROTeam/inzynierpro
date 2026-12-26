@@ -25,18 +25,20 @@ export class StaffAccess extends Context.Service<
     Effect.gen(function* () {
       const staffAccessReader = yield* StaffAccessReader
 
-      const accessOf = Effect.fn('StaffAccess.accessOf')(function* (userId: UserId) {
+      const accessOf = Effect.fn('Staff.StaffAccess.accessOf')(function* (userId: UserId) {
         return Option.getOrElse(yield* staffAccessReader.findAccess(userId), () => noTeamAccess)
       })
 
       return StaffAccess.of({
         accessOf,
-        require: Effect.fn('StaffAccess.require')(function* (userId, permission) {
+        require: Effect.fn('Staff.StaffAccess.require')(function* (userId, permission) {
           yield* StaffAccessPolicy.requirePermission(yield* accessOf(userId), permission)
         }),
-        requireContentAccess: Effect.fn('StaffAccess.requireContentAccess')(function* (userId) {
-          yield* StaffAccessPolicy.requireContentAccess(yield* accessOf(userId))
-        }),
+        requireContentAccess: Effect.fn('Staff.StaffAccess.requireContentAccess')(
+          function* (userId) {
+            yield* StaffAccessPolicy.requireContentAccess(yield* accessOf(userId))
+          },
+        ),
       })
     }),
   )

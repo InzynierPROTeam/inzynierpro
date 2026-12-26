@@ -39,7 +39,7 @@ export class JobBacklogReader extends Context.Service<
         )
 
       return JobBacklogReader.of({
-        isPending: Effect.fn('JobBacklogReader.isPending')(function* (job) {
+        isPending: Effect.fn('Jobs.JobBacklogReader.isPending')(function* (job) {
           return Option.isSome(yield* statements.findPending(job))
         }, wrap),
         backlog: statements.findBacklog().pipe(
@@ -56,13 +56,13 @@ export class JobBacklogReader extends Context.Service<
             })),
           ),
           wrap,
-          Effect.withSpan('JobBacklogReader.backlog'),
+          Effect.withSpan('Jobs.JobBacklogReader.backlog'),
         ),
         failedJobs: failures(statements.findFailedJobs).pipe(
-          Effect.withSpan('JobBacklogReader.failedJobs'),
+          Effect.withSpan('Jobs.JobBacklogReader.failedJobs'),
         ),
         recentFailures: failures(statements.findRecentFailures).pipe(
-          Effect.withSpan('JobBacklogReader.recentFailures'),
+          Effect.withSpan('Jobs.JobBacklogReader.recentFailures'),
         ),
       })
     }),

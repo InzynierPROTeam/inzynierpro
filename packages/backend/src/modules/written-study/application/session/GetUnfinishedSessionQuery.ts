@@ -15,7 +15,7 @@ type Input = {
   readonly documentId: Option.Option<ReferenceDocumentId>
 }
 
-export const execute = Effect.fn('GetUnfinishedSessionQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetUnfinishedSessionQuery.execute')(function* ({
   userId,
   pathId,
   kind,

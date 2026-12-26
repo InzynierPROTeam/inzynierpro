@@ -26,7 +26,7 @@ type Input = {
   readonly sessionId: OralStudySessionId
 }
 
-export const execute = Effect.fn('GetSessionNextStepQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetSessionNextStepQuery.execute')(function* ({
   userId,
   pathId,
   sessionId,

@@ -12,7 +12,7 @@ type Input = {
   readonly page: CataloguePageRequest
 }
 
-export const execute = Effect.fn('ListOralWorkItemsQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListOralWorkItemsQuery.execute')(function* ({
   actorId,
   questionId,
   page,

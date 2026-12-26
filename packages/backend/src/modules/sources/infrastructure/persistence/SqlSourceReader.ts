@@ -13,13 +13,16 @@ export const layer = Layer.effect(
     const lookups = makeSourceLookups(sql)
 
     return SourceReader.of({
-      hasRelocation: Effect.fn('SqlSourceReader.hasRelocation')(function* (editionId, fromAddress) {
+      hasRelocation: Effect.fn('Sources.SqlSourceReader.hasRelocation')(function* (
+        editionId,
+        fromAddress,
+      ) {
         return Option.isSome(yield* statements.firstRelocation({ editionId, fromAddress }))
       }, InfrastructureError.wrap('SourceReader')),
-      relocations: Effect.fn('SqlSourceReader.relocations')(function* (id, request) {
+      relocations: Effect.fn('Sources.SqlSourceReader.relocations')(function* (id, request) {
         return yield* statements.paginateRelocations(id, request)
       }, InfrastructureError.wrap('SourceReader')),
-      relocationsBetween: Effect.fn('SqlSourceReader.relocationsBetween')(function* (
+      relocationsBetween: Effect.fn('Sources.SqlSourceReader.relocationsBetween')(function* (
         documentId,
         older,
         newer,
@@ -42,22 +45,26 @@ export const layer = Layer.effect(
           ),
         }))
       }, InfrastructureError.wrap('SourceReader')),
-      editionRelocations: Effect.fn('SqlSourceReader.editionRelocations')(function* (id) {
+      editionRelocations: Effect.fn('Sources.SqlSourceReader.editionRelocations')(function* (id) {
         return yield* statements.editionRelocations(id)
       }, InfrastructureError.wrap('SourceReader')),
-      comparisonRelocations: Effect.fn('SqlSourceReader.comparisonRelocations')(function* (id) {
+      comparisonRelocations: Effect.fn('Sources.SqlSourceReader.comparisonRelocations')(function* (
+        id,
+      ) {
         return yield* statements.comparisonRelocations(id)
       }, InfrastructureError.wrap('SourceReader')),
-      byEliIdentifier: Effect.fn('SqlSourceReader.byEliIdentifier')(function* (identifier) {
+      byEliIdentifier: Effect.fn('Sources.SqlSourceReader.byEliIdentifier')(function* (identifier) {
         return yield* statements.byEliIdentifier(identifier)
       }, InfrastructureError.wrap('SourceReader')),
-      officialFiles: Effect.fn('SqlSourceReader.officialFiles')(function* (editionId) {
+      officialFiles: Effect.fn('Sources.SqlSourceReader.officialFiles')(function* (editionId) {
         return yield* statements.officialFiles(editionId)
       }, InfrastructureError.wrap('SourceReader')),
-      hasOfficialFiles: Effect.fn('SqlSourceReader.hasOfficialFiles')(function* (editionId) {
+      hasOfficialFiles: Effect.fn('Sources.SqlSourceReader.hasOfficialFiles')(function* (
+        editionId,
+      ) {
         return Option.isSome(yield* statements.firstOfficialFile(editionId))
       }, InfrastructureError.wrap('SourceReader')),
-      matchingBaseEdition: Effect.fn('SqlSourceReader.matchingBaseEdition')(function* (
+      matchingBaseEdition: Effect.fn('Sources.SqlSourceReader.matchingBaseEdition')(function* (
         documentId,
         identifier,
         stateDate,
@@ -70,37 +77,36 @@ export const layer = Layer.effect(
           provisions,
         })
       }, InfrastructureError.wrap('SourceReader')),
-      previousStructuredEdition: Effect.fn('SqlSourceReader.previousStructuredEdition')(function* (
-        documentId,
-        effectiveFrom,
-        exclude,
-      ) {
-        return yield* statements.previousStructuredEdition({ documentId, effectiveFrom, exclude })
-      }, InfrastructureError.wrap('SourceReader')),
-      hasSections: Effect.fn('SqlSourceReader.hasSections')(function* (id) {
+      previousStructuredEdition: Effect.fn('Sources.SqlSourceReader.previousStructuredEdition')(
+        function* (documentId, effectiveFrom, exclude) {
+          return yield* statements.previousStructuredEdition({ documentId, effectiveFrom, exclude })
+        },
+        InfrastructureError.wrap('SourceReader'),
+      ),
+      hasSections: Effect.fn('Sources.SqlSourceReader.hasSections')(function* (id) {
         return Option.isSome(yield* statements.firstSection(id))
       }, InfrastructureError.wrap('SourceReader')),
-      editions: Effect.fn('SqlSourceReader.editions')(function* (documentId, request) {
+      editions: Effect.fn('Sources.SqlSourceReader.editions')(function* (documentId, request) {
         return yield* statements.paginateEditions(documentId, request)
       }, InfrastructureError.wrap('SourceReader')),
-      edition: Effect.fn('SqlSourceReader.edition')(
+      edition: Effect.fn('Sources.SqlSourceReader.edition')(
         function* (id) {
           return yield* lookups.edition(id)
         },
         Effect.catchNoSuchElement,
         InfrastructureError.wrap('SourceReader'),
       ),
-      list: Effect.fn('SqlSourceReader.list')(function* (request) {
+      list: Effect.fn('Sources.SqlSourceReader.list')(function* (request) {
         return yield* statements.paginateDocuments(undefined, request)
       }, InfrastructureError.wrap('SourceReader')),
-      find: Effect.fn('SqlSourceReader.find')(
+      find: Effect.fn('Sources.SqlSourceReader.find')(
         function* (id) {
           return yield* lookups.find(id)
         },
         Effect.catchNoSuchElement,
         InfrastructureError.wrap('SourceReader'),
       ),
-      byCode: Effect.fn('SqlSourceReader.byCode')(function* (code) {
+      byCode: Effect.fn('Sources.SqlSourceReader.byCode')(function* (code) {
         return yield* statements.byCode(code)
       }, InfrastructureError.wrap('SourceReader')),
     })

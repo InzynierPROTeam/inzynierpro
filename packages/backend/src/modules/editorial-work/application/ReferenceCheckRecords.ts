@@ -41,18 +41,20 @@ export class ReferenceCheckRecords extends Context.Service<
       const referenceCheckReader = yield* ReferenceCheckReader
 
       return ReferenceCheckRecords.of({
-        find: Effect.fn('ReferenceCheckRecords.find')(id => referenceCheckReader.find(id)),
-        isRevisionCurrent: Effect.fn('ReferenceCheckRecords.isRevisionCurrent')(question =>
-          referenceCheckReader.isRevisionCurrent(question),
+        find: Effect.fn('EditorialWork.ReferenceCheckRecords.find')(id =>
+          referenceCheckReader.find(id),
         ),
-        essentialAddresses: Effect.fn('ReferenceCheckRecords.essentialAddresses')(
+        isRevisionCurrent: Effect.fn('EditorialWork.ReferenceCheckRecords.isRevisionCurrent')(
+          question => referenceCheckReader.isRevisionCurrent(question),
+        ),
+        essentialAddresses: Effect.fn('EditorialWork.ReferenceCheckRecords.essentialAddresses')(
           (documentId, revisionId) =>
             referenceCheckReader.essentialAddresses(documentId, revisionId),
         ),
-        decisions: Effect.fn('ReferenceCheckRecords.decisions')(editions =>
+        decisions: Effect.fn('EditorialWork.ReferenceCheckRecords.decisions')(editions =>
           referenceCheckReader.decisions(editions),
         ),
-        verification: Effect.fn('ReferenceCheckRecords.verification')(id =>
+        verification: Effect.fn('EditorialWork.ReferenceCheckRecords.verification')(id =>
           referenceCheckReader.verification(id),
         ),
       })

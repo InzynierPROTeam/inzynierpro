@@ -20,43 +20,46 @@ type Input = {
   readonly oralRevisionId: OralRevisionId
 }
 
-export const execute = Effect.fn('PublishKnowledgeCheckDraftCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.PublishKnowledgeCheckDraftCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentPublishPermission,
-      Effect.gen(function* () {
-        const { question, check } = yield* lockKnowledgeCheck(input.target)
-        const { revisionId } = input.target
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentPublishPermission,
+        Effect.gen(function* () {
+          const { question, check } = yield* lockKnowledgeCheck(input.target)
+          const { revisionId } = input.target
 
-        const events = yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.PublishDraft({
-            ...input.target,
-            basis: question,
+          const events = yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.PublishDraft({
+              ...input.target,
+              basis: question,
+              oralRevisionId: input.oralRevisionId,
+            }),
+          )
+
+          const content = yield* knowledgeCheckRepository.publishableContent(revisionId)
+
+          if (!Option.exists(content, ContentValidityPolicy.isPublishableCheckContent)) {
+            return yield* new InvalidDraftContent()
+          }
+
+          yield* knowledgeCheckRepository.publishDraft({
+            checkId: input.target.checkId,
+            revisionId: events.reduce(KnowledgeCheckDecider.evolve, check).currentRevisionId,
             oralRevisionId: input.oralRevisionId,
-          }),
-        )
-
-        const content = yield* knowledgeCheckRepository.publishableContent(revisionId)
-
-        if (!Option.exists(content, ContentValidityPolicy.isPublishableCheckContent)) {
-          return yield* new InvalidDraftContent()
-        }
-
-        yield* knowledgeCheckRepository.publishDraft({
-          checkId: input.target.checkId,
-          revisionId: events.reduce(KnowledgeCheckDecider.evolve, check).currentRevisionId,
-          oralRevisionId: input.oralRevisionId,
-        })
-      }),
-      () => ({ operation: publishKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
-    ),
-  )
-})
+          })
+        }),
+        () => ({
+          operation: publishKnowledgeCheckDraftOperation,
+          resourceId: input.target.checkId,
+        }),
+      ),
+    )
+  },
+)

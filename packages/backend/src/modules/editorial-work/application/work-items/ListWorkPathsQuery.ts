@@ -10,7 +10,7 @@ type Input = {
   readonly filter: WorkPathFilter
 }
 
-export const execute = Effect.fn('ListWorkPathsQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.ListWorkPathsQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

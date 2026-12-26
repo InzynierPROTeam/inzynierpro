@@ -18,7 +18,7 @@ type Input = {
   readonly edition: EditionDetails
 }
 
-export const execute = Effect.fn('EditEditionCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.EditEditionCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const editionRepository = yield* EditionRepository

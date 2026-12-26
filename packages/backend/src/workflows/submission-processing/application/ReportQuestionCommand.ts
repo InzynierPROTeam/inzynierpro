@@ -24,7 +24,7 @@ type Input = {
   readonly report: NewQuestionReport
 }
 
-export const execute = Effect.fn('ReportQuestionCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.ReportQuestionCommand.execute')(function* ({
   userId,
   pathId,
   report,

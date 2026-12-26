@@ -18,26 +18,26 @@ export const layer = Layer.effect(
     const statements = makeQuestionRevisionReadStatements(sql)
 
     return QuestionRevisionReader.of({
-      isPublishedOnPath: Effect.fn('SqlQuestionRevisionReader.isPublishedOnPath')(function* (
-        pathId,
-        revision,
-      ) {
-        const published = yield* Match.value(revision).pipe(
-          Match.when({ kind: writtenQuestionRevision }, ({ revisionId }) =>
-            statements.findWrittenOnPath({ revisionId, pathId }),
-          ),
-          Match.when({ kind: oralQuestionRevision }, ({ revisionId }) =>
-            statements.findOralOnPath({ revisionId, pathId }),
-          ),
-          Match.when({ kind: knowledgeCheckRevision }, ({ revisionId }) =>
-            statements.findCheckOnPath({ revisionId, pathId }),
-          ),
-          Match.exhaustive,
-        )
+      isPublishedOnPath: Effect.fn('LearningContent.SqlQuestionRevisionReader.isPublishedOnPath')(
+        function* (pathId, revision) {
+          const published = yield* Match.value(revision).pipe(
+            Match.when({ kind: writtenQuestionRevision }, ({ revisionId }) =>
+              statements.findWrittenOnPath({ revisionId, pathId }),
+            ),
+            Match.when({ kind: oralQuestionRevision }, ({ revisionId }) =>
+              statements.findOralOnPath({ revisionId, pathId }),
+            ),
+            Match.when({ kind: knowledgeCheckRevision }, ({ revisionId }) =>
+              statements.findCheckOnPath({ revisionId, pathId }),
+            ),
+            Match.exhaustive,
+          )
 
-        return Option.isSome(published)
-      }, InfrastructureError.wrap('QuestionRevisionReader')),
-      texts: Effect.fn('SqlQuestionRevisionReader.texts')(function* (revisions) {
+          return Option.isSome(published)
+        },
+        InfrastructureError.wrap('QuestionRevisionReader'),
+      ),
+      texts: Effect.fn('LearningContent.SqlQuestionRevisionReader.texts')(function* (revisions) {
         const writtenIds = revisions.flatMap(revision =>
           revision.kind === writtenQuestionRevision ? [revision.revisionId] : [],
         )

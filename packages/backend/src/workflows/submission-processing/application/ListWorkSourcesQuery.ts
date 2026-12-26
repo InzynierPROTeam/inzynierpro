@@ -117,7 +117,7 @@ const detailsOf = (
   chamber: submission.chamber,
 })
 
-export const execute = Effect.fn('ListWorkSourcesQuery.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.ListWorkSourcesQuery.execute')(function* ({
   actorId,
   itemId,
   page,

@@ -9,7 +9,7 @@ type Input = {
   readonly filter: OralCategoryFilter
 }
 
-export const execute = Effect.fn('ListOralCategoriesQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListOralCategoriesQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

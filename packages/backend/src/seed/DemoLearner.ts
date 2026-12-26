@@ -213,7 +213,9 @@ const seedStreakHistory = (userId: UserId, now: DateTime.Utc) =>
 
 const LearnerRow = Schema.Tuple([Schema.Struct({ id: UserId })])
 
-export const seedDemoLearner = Effect.fn('Seed.seedDemoLearner')(function* (email: Email) {
+export const seedDemoLearner = Effect.fn('Seed.DemoLearner.seedDemoLearner')(function* (
+  email: Email,
+) {
   const sql = yield* SqlClient.SqlClient
   const now = yield* DateTime.now
   const normalizedEmail = email.toLowerCase()

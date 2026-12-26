@@ -23,16 +23,16 @@ export class AccountDeletion extends Context.Service<
       const accountDeletionReader = yield* AccountDeletionReader
 
       return AccountDeletion.of({
-        request: Effect.fn('AccountDeletion.request')(function* (userId) {
+        request: Effect.fn('Identity.AccountDeletion.request')(function* (userId) {
           yield* accountDeletionRepository.requestDeletion(userId, yield* DateTime.now)
         }),
-        lockPending: Effect.fn('AccountDeletion.lockPending')(userId =>
+        lockPending: Effect.fn('Identity.AccountDeletion.lockPending')(userId =>
           accountDeletionRepository.lockAccountPendingDeletion(userId),
         ),
-        deleteUser: Effect.fn('AccountDeletion.deleteUser')(userId =>
+        deleteUser: Effect.fn('Identity.AccountDeletion.deleteUser')(userId =>
           accountDeletionRepository.deleteUser(userId),
         ),
-        findPending: Effect.fn('AccountDeletion.findPending')(pending =>
+        findPending: Effect.fn('Identity.AccountDeletion.findPending')(pending =>
           accountDeletionReader.findPending(pending),
         ),
       })

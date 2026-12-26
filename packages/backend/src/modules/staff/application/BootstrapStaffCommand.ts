@@ -10,7 +10,7 @@ import * as StaffAccessSaving from './StaffAccessSaving.js'
 import { StaffAccountNotFound, StaffAlreadyBootstrapped } from './StaffApplicationErrors.js'
 import { StaffChanges } from './StaffChanges.js'
 
-export const execute = Effect.fn('BootstrapStaffCommand.execute')(function* (email: Email) {
+export const execute = Effect.fn('Staff.BootstrapStaffCommand.execute')(function* (email: Email) {
   const staffAccessReader = yield* StaffAccessReader
   const staffChanges = yield* StaffChanges
   const transaction = yield* Transaction

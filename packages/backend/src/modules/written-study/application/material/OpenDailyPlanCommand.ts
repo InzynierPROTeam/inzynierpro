@@ -14,7 +14,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('OpenDailyPlanCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.OpenDailyPlanCommand.execute')(function* ({
   userId,
   pathId,
 }: Input) {

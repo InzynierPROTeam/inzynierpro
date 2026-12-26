@@ -19,7 +19,7 @@ export class UserProfiles extends Context.Service<
       const profileReader = yield* ProfileReader
 
       return UserProfiles.of({
-        findProfile: Effect.fn('UserProfiles.findProfile')(userId =>
+        findProfile: Effect.fn('Identity.UserProfiles.findProfile')(userId =>
           profileReader.findProfile(userId),
         ),
       })

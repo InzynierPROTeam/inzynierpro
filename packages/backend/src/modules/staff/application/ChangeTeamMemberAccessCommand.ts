@@ -15,7 +15,9 @@ type Input = {
   readonly access: UserAccess
 }
 
-export const execute = Effect.fn('ChangeTeamMemberAccessCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Staff.ChangeTeamMemberAccessCommand.execute')(function* (
+  input: Input,
+) {
   const staffChanges = yield* StaffChanges
   const teamReader = yield* TeamReader
   const transaction = yield* Transaction

@@ -16,7 +16,7 @@ import { isConfirmable } from '~backend/runtime/storage/UploadRules.js'
 
 type Input = { readonly actorId: UserId; readonly assetId: ContentAssetId }
 
-export const execute = Effect.fn('ConfirmSourcePdfCommand.execute')(function* ({
+export const execute = Effect.fn('Sources.ConfirmSourcePdfCommand.execute')(function* ({
   actorId,
   assetId,
 }: Input) {

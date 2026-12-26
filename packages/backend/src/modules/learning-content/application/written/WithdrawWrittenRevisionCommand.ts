@@ -21,27 +21,27 @@ type Input = {
   readonly reason: string
 }
 
-export const execute = Effect.fn('WithdrawWrittenRevisionCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const writtenQuestionRepository = yield* WrittenQuestionRepository
+export const execute = Effect.fn('LearningContent.WithdrawWrittenRevisionCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const writtenQuestionRepository = yield* WrittenQuestionRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentPublishPermission,
-      Effect.gen(function* () {
-        const withdrawal = { revisionId: input.revisionId, reason: input.reason }
-        const question = yield* lockWrittenQuestion(input.questionId)
-        yield* QuestionLifecycleDecider.decide(
-          question,
-          QuestionLifecycleCommand.WithdrawCurrentRevision(withdrawal),
-        )
-        yield* writtenQuestionRepository.withdrawRevision(withdrawal)
-      }),
-      () => ({ operation: withdrawWrittenRevisionOperation, resourceId: input.questionId }),
-    ),
-  )
-})
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentPublishPermission,
+        Effect.gen(function* () {
+          const withdrawal = { revisionId: input.revisionId, reason: input.reason }
+          const question = yield* lockWrittenQuestion(input.questionId)
+          yield* QuestionLifecycleDecider.decide(
+            question,
+            QuestionLifecycleCommand.WithdrawCurrentRevision(withdrawal),
+          )
+          yield* writtenQuestionRepository.withdrawRevision(withdrawal)
+        }),
+        () => ({ operation: withdrawWrittenRevisionOperation, resourceId: input.questionId }),
+      ),
+    )
+  },
+)

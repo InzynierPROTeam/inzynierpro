@@ -86,7 +86,7 @@ const settle = Effect.fnUntraced(function* (attempt: FinishedAttempt) {
   return rewards
 })
 
-export const finishAttempt = Effect.fn('AttemptFinalization.finishAttempt')(function* (
+export const finishAttempt = Effect.fn('MockExams.AttemptFinalization.finishAttempt')(function* (
   attempt: MockExamAttempt,
   events: ReadonlyArray<AttemptEvent>,
 ) {

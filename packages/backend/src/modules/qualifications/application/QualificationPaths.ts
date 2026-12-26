@@ -29,16 +29,16 @@ export class QualificationPaths extends Context.Service<
       const qualificationPathRepository = yield* QualificationPathRepository
 
       return QualificationPaths.of({
-        resolve: Effect.fn('QualificationPaths.resolve')(selection =>
+        resolve: Effect.fn('Qualifications.QualificationPaths.resolve')(selection =>
           qualificationCatalogueReader.resolve(selection),
         ),
-        page: Effect.fn('QualificationPaths.page')((after, limit) =>
+        page: Effect.fn('Qualifications.QualificationPaths.page')((after, limit) =>
           qualificationCatalogueReader.pathIds(after, limit),
         ),
-        lockShared: Effect.fn('QualificationPaths.lockShared')(pathId =>
+        lockShared: Effect.fn('Qualifications.QualificationPaths.lockShared')(pathId =>
           qualificationPathRepository.lockShared(pathId),
         ),
-        lockExclusive: Effect.fn('QualificationPaths.lockExclusive')(pathId =>
+        lockExclusive: Effect.fn('Qualifications.QualificationPaths.lockExclusive')(pathId =>
           qualificationPathRepository.lockExclusive(pathId),
         ),
       })

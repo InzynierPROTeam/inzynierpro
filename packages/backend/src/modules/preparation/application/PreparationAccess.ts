@@ -25,15 +25,17 @@ export class PreparationAccess extends Context.Service<
       const pathReader = yield* PathReader
 
       return PreparationAccess.of({
-        require: Effect.fn('PreparationAccess.require')(function* (userId, pathId, access) {
-          const path = yield* pathReader.find(userId, pathId)
+        require: Effect.fn('Preparation.PreparationAccess.require')(
+          function* (userId, pathId, access) {
+            const path = yield* pathReader.find(userId, pathId)
 
-          if (Option.isNone(path) || !PathAccessPolicy.allowsPathAccess(path.value, access)) {
-            return yield* new PathPermissionDenied()
-          }
+            if (Option.isNone(path) || !PathAccessPolicy.allowsPathAccess(path.value, access)) {
+              return yield* new PathPermissionDenied()
+            }
 
-          return path.value
-        }),
+            return path.value
+          },
+        ),
       })
     }),
   )

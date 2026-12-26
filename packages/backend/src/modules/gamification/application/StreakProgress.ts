@@ -94,7 +94,7 @@ export const makeAdvance = Effect.gen(function* () {
     return Option.some(record.value.currentStreak)
   })
 
-  return Effect.fn('StreakProgress.advance')(function* ({
+  return Effect.fn('Gamification.StreakProgress.advance')(function* ({
     userId,
     pathId,
     occurredAt,

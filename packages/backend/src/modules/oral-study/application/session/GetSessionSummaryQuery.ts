@@ -13,7 +13,7 @@ type Input = {
   readonly sessionId: OralStudySessionId
 }
 
-export const execute = Effect.fn('GetSessionSummaryQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetSessionSummaryQuery.execute')(function* ({
   userId,
   pathId,
   sessionId,

@@ -18,7 +18,7 @@ type Input = {
   readonly document: DocumentDetails
 }
 
-export const execute = Effect.fn('EditDocumentCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.EditDocumentCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const referenceDocumentRepository = yield* ReferenceDocumentRepository

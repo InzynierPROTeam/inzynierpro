@@ -13,7 +13,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('RestorePathCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.RestorePathCommand.execute')(function* ({
   userId,
   pathId,
 }: Input) {

@@ -11,7 +11,9 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('ListPackageCandidatesQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.ListPackageCandidatesQuery.execute')(function* (
+  input: Input,
+) {
   const preparationAccess = yield* PreparationAccess
 
   yield* preparationAccess.require(input.userId, input.pathId)

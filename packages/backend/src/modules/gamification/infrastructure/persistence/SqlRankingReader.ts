@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeRankingReadStatements(sql)
 
     return RankingReader.of({
-      standings: Effect.fn('SqlRankingReader.standings')(function* (period, viewerId) {
+      standings: Effect.fn('Gamification.SqlRankingReader.standings')(function* (period, viewerId) {
         const rows = yield* statements.findStandings({ viewerId, ...period })
 
         return {

@@ -12,15 +12,13 @@ type Input = {
   readonly page: OffsetPageRequest<never>
 }
 
-export const execute = Effect.fn('ListWorkRedactionsQuery.execute')(function* ({
-  actorId,
-  itemId,
-  page,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const submissionsForEditors = yield* SubmissionsForEditors
+export const execute = Effect.fn('SubmissionProcessing.ListWorkRedactionsQuery.execute')(
+  function* ({ actorId, itemId, page }: Input) {
+    const staffAccess = yield* StaffAccess
+    const submissionsForEditors = yield* SubmissionsForEditors
 
-  yield* staffAccess.require(actorId, workItemsHandlePermission)
+    yield* staffAccess.require(actorId, workItemsHandlePermission)
 
-  return yield* submissionsForEditors.redactions(itemId, page)
-})
+    return yield* submissionsForEditors.redactions(itemId, page)
+  },
+)

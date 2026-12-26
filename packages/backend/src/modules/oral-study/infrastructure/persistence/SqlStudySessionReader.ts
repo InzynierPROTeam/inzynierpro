@@ -42,25 +42,25 @@ export const layer = Layer.effect(
     const statements = makeSessionReadStatements(sql)
 
     return StudySessionReader.of({
-      find: Effect.fn('SqlStudySessionReader.find')(
+      find: Effect.fn('OralStudy.SqlStudySessionReader.find')(
         key => statements.findSession(key),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      unfinished: Effect.fn('SqlStudySessionReader.unfinished')(
+      unfinished: Effect.fn('OralStudy.SqlStudySessionReader.unfinished')(
         (userId, pathId, kind, categoryId) =>
           statements.findUnfinished({ userId, pathId, kind, categoryId }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      latest: Effect.fn('SqlStudySessionReader.latest')(
+      latest: Effect.fn('OralStudy.SqlStudySessionReader.latest')(
         (userId, pathId, kind, categoryId) =>
           statements.findLatest({ userId, pathId, kind, categoryId }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      latestUnfinished: Effect.fn('SqlStudySessionReader.latestUnfinished')(
+      latestUnfinished: Effect.fn('OralStudy.SqlStudySessionReader.latestUnfinished')(
         (userId, pathId, kind) => statements.findLatestUnfinished({ userId, pathId, kind }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      question: Effect.fn('SqlStudySessionReader.question')(function* (
+      question: Effect.fn('OralStudy.SqlStudySessionReader.question')(function* (
         key,
         position,
         districtChamberId,
@@ -69,11 +69,11 @@ export const layer = Layer.effect(
 
         return Option.map(found, toSessionQuestion)
       }, InfrastructureError.wrap('StudySessionReader')),
-      results: Effect.fn('SqlStudySessionReader.results')(
+      results: Effect.fn('OralStudy.SqlStudySessionReader.results')(
         (key, request) => statements.paginateResults(key, request),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      resultCounts: Effect.fn('SqlStudySessionReader.resultCounts')(
+      resultCounts: Effect.fn('OralStudy.SqlStudySessionReader.resultCounts')(
         sessionId => statements.findResultCounts(sessionId),
         InfrastructureError.wrap('StudySessionReader'),
       ),

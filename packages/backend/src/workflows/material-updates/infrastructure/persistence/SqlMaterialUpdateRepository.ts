@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeMaterialUpdateWriteStatements(sql)
 
     return MaterialUpdateRepository.of({
-      start: Effect.fn('SqlMaterialUpdateRepository.start')(function* (
+      start: Effect.fn('MaterialUpdates.SqlMaterialUpdateRepository.start')(function* (
         pathId,
         runId,
         firstLookback,
@@ -30,30 +30,30 @@ export const layer = Layer.effect(
           window: { from: row.changesFrom, until: row.changesUntil },
         }))
       }, InfrastructureError.wrap('MaterialUpdateRepository')),
-      recordChanges: Effect.fn('SqlMaterialUpdateRepository.recordChanges')(function* (
-        materialUpdateId,
-        changes,
-      ) {
-        const written = changes.written.map(({ questionId, change }) => ({
-          materialUpdateId,
-          questionId,
-          change,
-        }))
+      recordChanges: Effect.fn('MaterialUpdates.SqlMaterialUpdateRepository.recordChanges')(
+        function* (materialUpdateId, changes) {
+          const written = changes.written.map(({ questionId, change }) => ({
+            materialUpdateId,
+            questionId,
+            change,
+          }))
 
-        const oral = changes.oral.map(({ questionId, change }) => ({
-          materialUpdateId,
-          questionId,
-          change,
-        }))
+          const oral = changes.oral.map(({ questionId, change }) => ({
+            materialUpdateId,
+            questionId,
+            change,
+          }))
 
-        if (Arr.isArrayNonEmpty(written)) {
-          yield* statements.addWrittenQuestions(written)
-        }
+          if (Arr.isArrayNonEmpty(written)) {
+            yield* statements.addWrittenQuestions(written)
+          }
 
-        if (Arr.isArrayNonEmpty(oral)) {
-          yield* statements.addOralQuestions(oral)
-        }
-      }, InfrastructureError.wrap('MaterialUpdateRepository')),
+          if (Arr.isArrayNonEmpty(oral)) {
+            yield* statements.addOralQuestions(oral)
+          }
+        },
+        InfrastructureError.wrap('MaterialUpdateRepository'),
+      ),
     })
   }),
 )

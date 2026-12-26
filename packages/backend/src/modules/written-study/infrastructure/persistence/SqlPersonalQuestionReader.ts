@@ -16,7 +16,7 @@ export const layer = Layer.effect(
     const notes = makeNotesReadStatements(sql)
 
     return PersonalQuestionReader.of({
-      favoriteCount: Effect.fn('SqlPersonalQuestionReader.favoriteCount')(function* (
+      favoriteCount: Effect.fn('WrittenStudy.SqlPersonalQuestionReader.favoriteCount')(function* (
         userId,
         pathId,
         documentId,
@@ -29,15 +29,15 @@ export const layer = Layer.effect(
 
         return favoriteQuestionCount
       }, InfrastructureError.wrap('PersonalQuestionReader')),
-      favoriteCandidates: Effect.fn('SqlPersonalQuestionReader.favoriteCandidates')(function* (
-        userId,
-        pathId,
-        documentId,
-        limit,
-      ) {
-        return toCandidates(yield* favorites.findCandidates({ userId, pathId, documentId, limit }))
-      }, InfrastructureError.wrap('PersonalQuestionReader')),
-      favorites: Effect.fn('SqlPersonalQuestionReader.favorites')(function* (
+      favoriteCandidates: Effect.fn('WrittenStudy.SqlPersonalQuestionReader.favoriteCandidates')(
+        function* (userId, pathId, documentId, limit) {
+          return toCandidates(
+            yield* favorites.findCandidates({ userId, pathId, documentId, limit }),
+          )
+        },
+        InfrastructureError.wrap('PersonalQuestionReader'),
+      ),
+      favorites: Effect.fn('WrittenStudy.SqlPersonalQuestionReader.favorites')(function* (
         userId,
         pathId,
         documentId,
@@ -56,7 +56,7 @@ export const layer = Layer.effect(
           hasNote: row.hasNote,
         }))
       }, InfrastructureError.wrap('PersonalQuestionReader')),
-      notes: Effect.fn('SqlPersonalQuestionReader.notes')(function* (
+      notes: Effect.fn('WrittenStudy.SqlPersonalQuestionReader.notes')(function* (
         userId,
         pathId,
         documentId,
@@ -81,7 +81,7 @@ export const layer = Layer.effect(
           },
         }))
       }, InfrastructureError.wrap('PersonalQuestionReader')),
-      annotations: Effect.fn('SqlPersonalQuestionReader.annotations')(function* (
+      annotations: Effect.fn('WrittenStudy.SqlPersonalQuestionReader.annotations')(function* (
         userId,
         questionIds,
       ) {

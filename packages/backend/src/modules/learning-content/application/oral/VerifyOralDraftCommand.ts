@@ -17,7 +17,9 @@ type Input = {
   readonly verification: DraftVerification
 }
 
-export const execute = Effect.fn('VerifyOralDraftCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.VerifyOralDraftCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const oralQuestionRepository = yield* OralQuestionRepository

@@ -10,7 +10,7 @@ type Input = {
   readonly name: string
 }
 
-export const execute = Effect.fn('RenameProfileCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Identity.RenameProfileCommand.execute')(function* (input: Input) {
   const accountRepository = yield* AccountRepository
 
   const name = yield* Schema.decodeEffect(ProfileName)(input.name.trim()).pipe(

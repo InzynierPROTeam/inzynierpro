@@ -189,7 +189,7 @@ export class EliImportStoring extends Context.Service<
       })
 
       return EliImportStoring.of({
-        store: Effect.fn('EliImportStoring.store')(function* (loaded) {
+        store: Effect.fn('Sources.EliImportStoring.store')(function* (loaded) {
           const { id, act, sections } = loaded
 
           for (const identifier of [...new Set([act.identifier, act.documentIdentifier])].sort()) {
@@ -268,13 +268,15 @@ export class EliImportStoring extends Context.Service<
 
           return Option.some({ editionId, published })
         }),
-        recordFailure: Effect.fn('EliImportStoring.recordFailure')(function* (buildId, error) {
-          const reason = failureReason(error)
+        recordFailure: Effect.fn('Sources.EliImportStoring.recordFailure')(
+          function* (buildId, error) {
+            const reason = failureReason(error)
 
-          if (Option.isSome(reason)) {
-            yield* eliBuildRepository.recordFailure(buildId, reason.value)
-          }
-        }),
+            if (Option.isSome(reason)) {
+              yield* eliBuildRepository.recordFailure(buildId, reason.value)
+            }
+          },
+        ),
       })
     }),
   )

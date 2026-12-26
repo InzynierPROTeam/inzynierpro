@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const statements = makeStatisticsWriteStatements(sql)
 
     return AnswerStatisticsRepository.of({
-      record: Effect.fn('SqlAnswerStatisticsRepository.record')(function* (answers) {
+      record: Effect.fn('WrittenStudy.SqlAnswerStatisticsRepository.record')(function* (answers) {
         const byRevision = Arr.sortWith(answers, answer => answer.questionRevisionId, Order.String)
 
         yield* statements.addQuestionAnswers(

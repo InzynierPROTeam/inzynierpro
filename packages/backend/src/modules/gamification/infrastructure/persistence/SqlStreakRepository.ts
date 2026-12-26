@@ -13,34 +13,36 @@ export const layer = Layer.effect(
     const statements = makeStreakStatements(sql)
 
     return StreakRepository.of({
-      addDailyAnswers: Effect.fn('SqlStreakRepository.addDailyAnswers')(function* (
+      addDailyAnswers: Effect.fn('Gamification.SqlStreakRepository.addDailyAnswers')(function* (
         userId,
         studyDay,
         answerCount,
       ) {
         return yield* statements.addDailyAnswers({ userId, studyDay, answerCount })
       }, InfrastructureError.wrap('StreakRepository')),
-      markQualifyingDay: Effect.fn('SqlStreakRepository.markQualifyingDay')(function* (
+      markQualifyingDay: Effect.fn('Gamification.SqlStreakRepository.markQualifyingDay')(function* (
         userId,
         studyDay,
         qualifiedAt,
       ) {
         yield* statements.markQualifyingDay({ userId, studyDay, qualifiedAt })
       }, InfrastructureError.wrap('StreakRepository')),
-      findStreak: Effect.fn('SqlStreakRepository.findStreak')(function* (userId) {
+      findStreak: Effect.fn('Gamification.SqlStreakRepository.findStreak')(function* (userId) {
         return yield* statements.findStreak(userId)
       }, InfrastructureError.wrap('StreakRepository')),
-      qualifyingDays: Effect.fn('SqlStreakRepository.qualifyingDays')(function* (userId) {
+      qualifyingDays: Effect.fn('Gamification.SqlStreakRepository.qualifyingDays')(function* (
+        userId,
+      ) {
         const days = yield* statements.findQualifyingDays(userId)
 
         return days.map(({ studyDay }) => studyDay)
       }, InfrastructureError.wrap('StreakRepository')),
-      bridgedDays: Effect.fn('SqlStreakRepository.bridgedDays')(function* (userId) {
+      bridgedDays: Effect.fn('Gamification.SqlStreakRepository.bridgedDays')(function* (userId) {
         const days = yield* statements.findBridgedDays(userId)
 
         return days.map(({ studyDay }) => studyDay)
       }, InfrastructureError.wrap('StreakRepository')),
-      bridgeCount: Effect.fn('SqlStreakRepository.bridgeCount')(function* (userId) {
+      bridgeCount: Effect.fn('Gamification.SqlStreakRepository.bridgeCount')(function* (userId) {
         const found = yield* statements.findBridgeCount(userId)
 
         return Option.match(found, {
@@ -48,10 +50,13 @@ export const layer = Layer.effect(
           onSome: ({ bridgeCount }) => bridgeCount,
         })
       }, InfrastructureError.wrap('StreakRepository')),
-      storeStreak: Effect.fn('SqlStreakRepository.storeStreak')(function* (userId, record) {
+      storeStreak: Effect.fn('Gamification.SqlStreakRepository.storeStreak')(function* (
+        userId,
+        record,
+      ) {
         yield* statements.storeStreak({ userId, ...record })
       }, InfrastructureError.wrap('StreakRepository')),
-      recordBridgeEvent: Effect.fn('SqlStreakRepository.recordBridgeEvent')(function* (
+      recordBridgeEvent: Effect.fn('Gamification.SqlStreakRepository.recordBridgeEvent')(function* (
         userId,
         { key, ...event },
       ) {
@@ -59,13 +64,15 @@ export const layer = Layer.effect(
 
         return Option.isSome(recorded)
       }, InfrastructureError.wrap('StreakRepository')),
-      storeBridgeCount: Effect.fn('SqlStreakRepository.storeBridgeCount')(function* (
+      storeBridgeCount: Effect.fn('Gamification.SqlStreakRepository.storeBridgeCount')(function* (
         userId,
         bridgeCount,
       ) {
         yield* statements.storeBridgeCount({ userId, bridgeCount })
       }, InfrastructureError.wrap('StreakRepository')),
-      deleteAccount: Effect.fn('SqlStreakRepository.deleteAccount')(function* (userId) {
+      deleteAccount: Effect.fn('Gamification.SqlStreakRepository.deleteAccount')(function* (
+        userId,
+      ) {
         yield* statements.deleteBridgeEvents(userId)
         yield* statements.deleteBridgeBalance(userId)
         yield* statements.deleteStreak(userId)

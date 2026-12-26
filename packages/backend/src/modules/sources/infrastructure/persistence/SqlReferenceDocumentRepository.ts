@@ -12,15 +12,16 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('ReferenceDocumentRepository')
 
     return ReferenceDocumentRepository.of({
-      lockEliIdentifier: Effect.fn('SqlReferenceDocumentRepository.lockEliIdentifier')(function* (
-        identifier,
-      ) {
-        yield* statements.lockEliIdentifier(identifier)
-      }, wrap),
-      create: Effect.fn('SqlReferenceDocumentRepository.create')(function* (input) {
+      lockEliIdentifier: Effect.fn('Sources.SqlReferenceDocumentRepository.lockEliIdentifier')(
+        function* (identifier) {
+          yield* statements.lockEliIdentifier(identifier)
+        },
+        wrap,
+      ),
+      create: Effect.fn('Sources.SqlReferenceDocumentRepository.create')(function* (input) {
         return yield* statements.create(input)
       }, wrap),
-      edit: Effect.fn('SqlReferenceDocumentRepository.edit')(function* (input) {
+      edit: Effect.fn('Sources.SqlReferenceDocumentRepository.edit')(function* (input) {
         yield* statements.edit(input)
       }, wrap),
     })

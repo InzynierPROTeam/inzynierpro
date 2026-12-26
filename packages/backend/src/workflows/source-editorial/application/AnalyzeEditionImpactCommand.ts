@@ -13,7 +13,7 @@ type Input = {
   readonly editions: EditionPair
 }
 
-export const execute = Effect.fn('AnalyzeEditionImpactCommand.execute')(function* ({
+export const execute = Effect.fn('SourceEditorial.AnalyzeEditionImpactCommand.execute')(function* ({
   actorId,
   editions,
 }: Input) {

@@ -17,7 +17,7 @@ type Input = {
   readonly editionId: Option.Option<DocumentEditionId>
 }
 
-export const execute = Effect.fn('GetDocumentPdfQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.GetDocumentPdfQuery.execute')(function* (input: Input) {
   const preparationAccess = yield* PreparationAccess
 
   yield* preparationAccess.require(input.userId, input.pathId)

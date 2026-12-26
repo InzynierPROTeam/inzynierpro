@@ -16,10 +16,12 @@ export const layer = Layer.effect(
     const catalogueStatements = makeCatalogueStatements(sql)
 
     return OralCatalogueReader.of({
-      questions: Effect.fn('SqlOralCatalogueReader.questions')(function* (filter) {
+      questions: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.questions')(function* (filter) {
         return yield* statements.paginateQuestions(filter, filter)
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      question: Effect.fn('SqlOralCatalogueReader.question')(function* (questionId) {
+      question: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.question')(function* (
+        questionId,
+      ) {
         const head = yield* statements.findQuestion(questionId)
 
         if (Option.isNone(head)) {
@@ -38,10 +40,16 @@ export const layer = Layer.effect(
 
         return Option.some({ ...head.value, questionId, paths })
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      revisions: Effect.fn('SqlOralCatalogueReader.revisions')(function* (questionId, page) {
+      revisions: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.revisions')(function* (
+        questionId,
+        page,
+      ) {
         return yield* statements.paginateRevisions(questionId, page)
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      revision: Effect.fn('SqlOralCatalogueReader.revision')(function* (questionId, revisionId) {
+      revision: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.revision')(function* (
+        questionId,
+        revisionId,
+      ) {
         const head = yield* statements.findRevision({ questionId, revisionId })
 
         if (Option.isNone(head)) {
@@ -52,28 +60,33 @@ export const layer = Layer.effect(
 
         return Option.some({ ...head.value, references })
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      structureChanges: Effect.fn('SqlOralCatalogueReader.structureChanges')(function* (
+      structureChanges: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.structureChanges')(
+        function* (questionId, page) {
+          return yield* statements.paginateStructureChanges(questionId, page)
+        },
+        InfrastructureError.wrap('OralCatalogueReader'),
+      ),
+      workItems: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.workItems')(function* (
         questionId,
         page,
       ) {
-        return yield* statements.paginateStructureChanges(questionId, page)
-      }, InfrastructureError.wrap('OralCatalogueReader')),
-      workItems: Effect.fn('SqlOralCatalogueReader.workItems')(function* (questionId, page) {
         return yield* catalogueStatements.paginateWorkItems(
           { kind: oralQuestionRevision, questionId },
           page,
         )
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      regionalLinks: Effect.fn('SqlOralCatalogueReader.regionalLinks')(function* (
+      regionalLinks: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.regionalLinks')(function* (
         questionId,
         page,
       ) {
         return yield* statements.paginateRegionalLinks(questionId, page)
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      chambers: Effect.fn('SqlOralCatalogueReader.chambers')(function* (filter) {
+      chambers: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.chambers')(function* (filter) {
         return yield* statements.paginateChambers(filter, filter)
       }, InfrastructureError.wrap('OralCatalogueReader')),
-      categories: Effect.fn('SqlOralCatalogueReader.categories')(function* (filter) {
+      categories: Effect.fn('ContentCatalogue.SqlOralCatalogueReader.categories')(function* (
+        filter,
+      ) {
         const categories = yield* statements.paginateCategories(filter, filter)
 
         const categoryIds = categories.data.map(category => category.id)

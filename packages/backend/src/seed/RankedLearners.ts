@@ -182,7 +182,7 @@ export const seedLearnerXp = (now: DateTime.Utc, learner: SeededXp) =>
     }
   })
 
-export const seedRankedLearners = Effect.fn('Seed.seedRankedLearners')(function* () {
+export const seedRankedLearners = Effect.fn('Seed.RankedLearners.seedRankedLearners')(function* () {
   const sql = yield* SqlClient.SqlClient
   const now = yield* DateTime.now
 

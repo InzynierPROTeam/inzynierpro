@@ -30,15 +30,17 @@ export class WrittenStudyAccountData extends Context.Service<
       const dailyPlans = yield* DailyPlans
 
       return WrittenStudyAccountData.of({
-        forgetAccount: Effect.fn('WrittenStudyAccountData.forgetAccount')(userId =>
+        forgetAccount: Effect.fn('WrittenStudy.WrittenStudyAccountData.forgetAccount')(userId =>
           personalQuestionRepository.deleteAccount(userId),
         ),
-        resetPath: Effect.fn('WrittenStudyAccountData.resetPath')(function* (userId, pathId) {
-          yield* reviewHistoryRepository.deletePath(userId, pathId)
-          yield* studySessionRepository.deletePath(userId, pathId)
-          yield* studyProgressRepository.deletePath(userId, pathId)
-          yield* dailyPlans.reset({ userId, pathId, part: writtenExamAccess })
-        }),
+        resetPath: Effect.fn('WrittenStudy.WrittenStudyAccountData.resetPath')(
+          function* (userId, pathId) {
+            yield* reviewHistoryRepository.deletePath(userId, pathId)
+            yield* studySessionRepository.deletePath(userId, pathId)
+            yield* studyProgressRepository.deletePath(userId, pathId)
+            yield* dailyPlans.reset({ userId, pathId, part: writtenExamAccess })
+          },
+        ),
       })
     }),
   )

@@ -13,7 +13,7 @@ type Input = {
   readonly sessionId: StudySessionId
 }
 
-export const execute = Effect.fn('GetSessionSummaryQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetSessionSummaryQuery.execute')(function* ({
   userId,
   pathId,
   sessionId,

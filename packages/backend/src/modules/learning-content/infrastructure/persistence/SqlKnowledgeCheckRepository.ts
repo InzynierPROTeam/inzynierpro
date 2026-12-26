@@ -30,7 +30,7 @@ export const layer = Layer.effect(
     })
 
     return KnowledgeCheckRepository.of({
-      lockCheck: Effect.fn('SqlKnowledgeCheckRepository.lockCheck')(function* (
+      lockCheck: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.lockCheck')(function* (
         questionId,
         checkId,
       ) {
@@ -50,7 +50,7 @@ export const layer = Layer.effect(
           }),
         }))
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      createCheck: Effect.fn('SqlKnowledgeCheckRepository.createCheck')(function* ({
+      createCheck: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.createCheck')(function* ({
         questionId,
         oralRevisionId,
         authorId,
@@ -78,9 +78,9 @@ export const layer = Layer.effect(
 
         return { questionId, checkId, ...draft }
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      publishableContent: Effect.fn('SqlKnowledgeCheckRepository.publishableContent')(function* (
-        revisionId,
-      ) {
+      publishableContent: Effect.fn(
+        'LearningContent.SqlKnowledgeCheckRepository.publishableContent',
+      )(function* (revisionId) {
         const revision = yield* statements.findPublishableRevision(revisionId)
 
         if (Option.isNone(revision)) {
@@ -91,17 +91,20 @@ export const layer = Layer.effect(
 
         return Option.some({ ...revision.value, options })
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      copyRevision: Effect.fn('SqlKnowledgeCheckRepository.copyRevision')(function* (copy) {
-        const draft = yield* statements.copyRevision(copy)
+      copyRevision: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.copyRevision')(
+        function* (copy) {
+          const draft = yield* statements.copyRevision(copy)
 
-        yield* statements.copyOptions({
-          revisionId: draft.revisionId,
-          sourceRevisionId: copy.sourceRevisionId,
-        })
+          yield* statements.copyOptions({
+            revisionId: draft.revisionId,
+            sourceRevisionId: copy.sourceRevisionId,
+          })
 
-        return draft
-      }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      saveDraft: Effect.fn('SqlKnowledgeCheckRepository.saveDraft')(function* ({
+          return draft
+        },
+        InfrastructureError.wrap('KnowledgeCheckRepository'),
+      ),
+      saveDraft: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.saveDraft')(function* ({
         revisionId,
         oralRevisionId,
         content,
@@ -119,30 +122,35 @@ export const layer = Layer.effect(
 
         return version
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      discardDraft: Effect.fn('SqlKnowledgeCheckRepository.discardDraft')(function* (revisionId) {
-        yield* statements.deleteDraft(revisionId)
-      }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      removeCheck: Effect.fn('SqlKnowledgeCheckRepository.removeCheck')(function* (checkId) {
+      discardDraft: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.discardDraft')(
+        function* (revisionId) {
+          yield* statements.deleteDraft(revisionId)
+        },
+        InfrastructureError.wrap('KnowledgeCheckRepository'),
+      ),
+      removeCheck: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.removeCheck')(function* (
+        checkId,
+      ) {
         yield* statements.clearCurrentRevision(checkId)
         yield* statements.deleteRevisions(checkId)
         yield* statements.deleteCheck(checkId)
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      withdrawRevision: Effect.fn('SqlKnowledgeCheckRepository.withdrawRevision')(function* (
-        withdrawal,
-      ) {
-        yield* statements.withdrawRevision(withdrawal)
-      }, InfrastructureError.wrap('KnowledgeCheckRepository')),
-      publishDraft: Effect.fn('SqlKnowledgeCheckRepository.publishDraft')(function* ({
-        checkId,
-        revisionId,
-        oralRevisionId,
-      }) {
-        yield* statements.publishDraft({ revisionId, oralRevisionId })
-        yield* statements.makeCurrentRevision({
-          id: checkId,
-          currentRevisionId: Option.some(revisionId),
-        })
-      }, InfrastructureError.wrap('KnowledgeCheckRepository')),
+      withdrawRevision: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.withdrawRevision')(
+        function* (withdrawal) {
+          yield* statements.withdrawRevision(withdrawal)
+        },
+        InfrastructureError.wrap('KnowledgeCheckRepository'),
+      ),
+      publishDraft: Effect.fn('LearningContent.SqlKnowledgeCheckRepository.publishDraft')(
+        function* ({ checkId, revisionId, oralRevisionId }) {
+          yield* statements.publishDraft({ revisionId, oralRevisionId })
+          yield* statements.makeCurrentRevision({
+            id: checkId,
+            currentRevisionId: Option.some(revisionId),
+          })
+        },
+        InfrastructureError.wrap('KnowledgeCheckRepository'),
+      ),
     })
   }),
 )

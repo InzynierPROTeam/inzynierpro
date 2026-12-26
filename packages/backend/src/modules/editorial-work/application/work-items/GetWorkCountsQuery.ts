@@ -5,7 +5,9 @@ import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import { WorkItemReader } from '../ports/WorkItemReader.js'
 
-export const execute = Effect.fn('GetWorkCountsQuery.execute')(function* (actorId: UserId) {
+export const execute = Effect.fn('EditorialWork.GetWorkCountsQuery.execute')(function* (
+  actorId: UserId,
+) {
   const staffAccess = yield* StaffAccess
   const workItemReader = yield* WorkItemReader
 

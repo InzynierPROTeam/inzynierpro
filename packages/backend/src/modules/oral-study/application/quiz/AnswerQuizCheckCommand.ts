@@ -33,7 +33,7 @@ type Input = {
   readonly optionIds: ReadonlyArray<OralKnowledgeCheckOptionId>
 }
 
-export const execute = Effect.fn('AnswerQuizCheckCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.AnswerQuizCheckCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

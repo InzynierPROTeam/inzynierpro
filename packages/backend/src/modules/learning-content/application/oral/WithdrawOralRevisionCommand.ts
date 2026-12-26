@@ -21,7 +21,9 @@ type Input = {
   readonly reason: string
 }
 
-export const execute = Effect.fn('WithdrawOralRevisionCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.WithdrawOralRevisionCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const oralQuestionRepository = yield* OralQuestionRepository

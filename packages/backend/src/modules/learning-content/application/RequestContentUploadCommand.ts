@@ -16,7 +16,9 @@ type Input = {
   readonly size: ByteSize
 }
 
-export const execute = Effect.fn('RequestContentUploadCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.RequestContentUploadCommand.execute')(function* (
+  input: Input,
+) {
   const { actorId: userId, mediaType, size } = input
   const { purpose, permission, request } = ContentImagePolicy.imageUploadPolicy
   const staffChanges = yield* StaffChanges

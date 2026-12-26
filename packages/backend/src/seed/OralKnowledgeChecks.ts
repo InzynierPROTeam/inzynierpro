@@ -95,7 +95,9 @@ const explanationJson = (text: string) =>
     doc: { type: 'doc', content: [paragraph(plain(text))] },
   }).pipe(Effect.map(content => JSON.stringify(content)))
 
-export const seedOralKnowledgeChecks = Effect.fn('seedOralKnowledgeChecks')(function* () {
+export const seedOralKnowledgeChecks = Effect.fn(
+  'Seed.OralKnowledgeChecks.seedOralKnowledgeChecks',
+)(function* () {
   const sql = yield* SqlClient.SqlClient
 
   for (const [index, check] of knowledgeChecks.entries()) {

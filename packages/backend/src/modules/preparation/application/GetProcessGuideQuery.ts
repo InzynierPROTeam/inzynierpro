@@ -12,7 +12,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('GetProcessGuideQuery.execute')(function* ({
+export const execute = Effect.fn('Preparation.GetProcessGuideQuery.execute')(function* ({
   userId,
   pathId,
 }: Input) {

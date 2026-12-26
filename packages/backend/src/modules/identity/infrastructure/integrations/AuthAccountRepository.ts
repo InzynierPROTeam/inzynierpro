@@ -20,10 +20,10 @@ export const layer = Layer.effect(
       )
 
     return AccountRepository.of({
-      rename: Effect.fn('AuthAccountRepository.rename')((userId, name) =>
+      rename: Effect.fn('Identity.AuthAccountRepository.rename')((userId, name) =>
         updateUser(userId, { name }),
       ),
-      setPrivacy: Effect.fn('AuthAccountRepository.setPrivacy')((userId, privateProfile) =>
+      setPrivacy: Effect.fn('Identity.AuthAccountRepository.setPrivacy')((userId, privateProfile) =>
         updateUser(userId, { privateProfile }),
       ),
     })

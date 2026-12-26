@@ -28,7 +28,7 @@ const make = Effect.gen(function* () {
   const fileUploads = yield* FileUploads
 
   return {
-    load: Effect.fn('EliImportLoading.load')(function* (id: EliBuildId) {
+    load: Effect.fn('Sources.EliImportLoading.load')(function* (id: EliBuildId) {
       const run = yield* eliBuildReader.find(id)
 
       if (Option.isNone(run) || Option.isSome(run.value.editionId)) {

@@ -21,7 +21,7 @@ type Input = {
   readonly access: UserAccess
 }
 
-export const execute = Effect.fn('AddTeamMemberCommand.execute')(function* ({
+export const execute = Effect.fn('Staff.AddTeamMemberCommand.execute')(function* ({
   actorId,
   email,
   access,

@@ -23,7 +23,7 @@ type Input = {
   readonly address: DocumentSectionAddress
 }
 
-export const execute = Effect.fn('RemoveUnitCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.RemoveUnitCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const eliBuildReader = yield* EliBuildReader

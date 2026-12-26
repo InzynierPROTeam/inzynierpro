@@ -56,10 +56,10 @@ export class ReferenceDocuments extends Context.Service<
       const sourceReader = yield* SourceReader
 
       return ReferenceDocuments.of({
-        exist: Effect.fn('ReferenceDocuments.exist')(function* (documentIds) {
+        exist: Effect.fn('Sources.ReferenceDocuments.exist')(function* (documentIds) {
           return yield* referenceDocumentReader.documentsExist(documentIds)
         }),
-        requireFullContent: Effect.fn('ReferenceDocuments.requireFullContent')(
+        requireFullContent: Effect.fn('Sources.ReferenceDocuments.requireFullContent')(
           function* (pathId, code, editionId) {
             const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
 
@@ -74,19 +74,23 @@ export class ReferenceDocuments extends Context.Service<
             return document.value
           },
         ),
-        requireEdition: Effect.fn('ReferenceDocuments.requireEdition')(function* (editionId) {
-          const edition = yield* sourceReader.edition(editionId)
+        requireEdition: Effect.fn('Sources.ReferenceDocuments.requireEdition')(
+          function* (editionId) {
+            const edition = yield* sourceReader.edition(editionId)
 
-          if (Option.isNone(edition)) {
-            return yield* new ReferenceDocumentNotFound()
-          }
+            if (Option.isNone(edition)) {
+              return yield* new ReferenceDocumentNotFound()
+            }
 
-          return edition.value
-        }),
-        sectionsAt: Effect.fn('ReferenceDocuments.sectionsAt')(function* (editionId, addresses) {
-          return yield* referenceDocumentReader.editionSectionsAt(editionId, addresses)
-        }),
-        siblingOrderedSections: Effect.fn('ReferenceDocuments.siblingOrderedSections')(
+            return edition.value
+          },
+        ),
+        sectionsAt: Effect.fn('Sources.ReferenceDocuments.sectionsAt')(
+          function* (editionId, addresses) {
+            return yield* referenceDocumentReader.editionSectionsAt(editionId, addresses)
+          },
+        ),
+        siblingOrderedSections: Effect.fn('Sources.ReferenceDocuments.siblingOrderedSections')(
           function* (editionId) {
             return yield* referenceDocumentReader.siblingOrderedEditionSections(editionId)
           },

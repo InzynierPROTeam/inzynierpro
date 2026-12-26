@@ -13,7 +13,7 @@ type Input = {
   readonly questionId: OralQuestionId
 }
 
-export const execute = Effect.fn('UnmarkFavoriteCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.UnmarkFavoriteCommand.execute')(function* ({
   userId,
   pathId,
   questionId,

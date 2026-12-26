@@ -25,7 +25,7 @@ type Input = {
   readonly questionCount: QuestionCount
 }
 
-export const execute = Effect.fn('StartFavoritesSessionCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.StartFavoritesSessionCommand.execute')(function* ({
   userId,
   pathId,
   categoryId,

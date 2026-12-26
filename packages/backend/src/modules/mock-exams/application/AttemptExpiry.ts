@@ -12,7 +12,9 @@ import { finishAttempt } from './AttemptFinalization.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-const expireAttempt = Effect.fn('AttemptExpiry.expireAttempt')(function* (key: AttemptKey) {
+const expireAttempt = Effect.fn('MockExams.AttemptExpiry.expireAttempt')(function* (
+  key: AttemptKey,
+) {
   const userLocks = yield* UserLocks
   const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
@@ -30,7 +32,7 @@ const expireAttempt = Effect.fn('AttemptExpiry.expireAttempt')(function* (key: A
   }
 })
 
-export const expireDueAttempt = Effect.fn('AttemptExpiry.expireDueAttempt')(function* (
+export const expireDueAttempt = Effect.fn('MockExams.AttemptExpiry.expireDueAttempt')(function* (
   transaction: Transaction['Service'],
   userId: UserId,
   pathId: QualificationPathId,

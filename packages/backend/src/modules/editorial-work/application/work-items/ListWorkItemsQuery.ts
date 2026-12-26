@@ -10,7 +10,7 @@ type Input = {
   readonly filter: QueueFilter
 }
 
-export const execute = Effect.fn('ListWorkItemsQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.ListWorkItemsQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

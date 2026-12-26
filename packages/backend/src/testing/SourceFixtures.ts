@@ -51,7 +51,7 @@ export const createEliBuild = (build: { identifier: EliIdentifier; actorId: User
 export const findBuildFailure = (buildId: EliBuildId) =>
   run(statements => statements.findBuildFailure(buildId))
 
-export const attachPathDocument = Effect.fn('SourceFixtures.attachPathDocument')(function* (
+export const attachPathDocument = Effect.fn('Testing.SourceFixtures.attachPathDocument')(function* (
   pathId: QualificationPathId,
   documentId: ReferenceDocumentId,
 ) {

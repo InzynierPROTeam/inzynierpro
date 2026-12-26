@@ -14,7 +14,7 @@ type Input = {
   readonly changeKind: Option.Option<RevisionChangeKind>
 }
 
-export const execute = Effect.fn('PublishOralDraftCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialPublishing.PublishOralDraftCommand.execute')(function* ({
   actorId,
   target,
   changeKind,

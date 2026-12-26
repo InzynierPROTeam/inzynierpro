@@ -6,7 +6,7 @@ import { UserLocks } from '~backend/modules/identity/public.js'
 import * as XpPeriodPolicy from '../domain/XpPeriodPolicy.js'
 import { XpLedgerRepository } from './ports/XpLedgerRepository.js'
 
-export const execute = Effect.fn('RebuildPeriodXpCommand.execute')(function* () {
+export const execute = Effect.fn('Gamification.RebuildPeriodXpCommand.execute')(function* () {
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
   const xpLedgerRepository = yield* XpLedgerRepository

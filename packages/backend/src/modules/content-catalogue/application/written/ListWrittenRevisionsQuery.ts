@@ -12,7 +12,7 @@ type Input = {
   readonly page: CataloguePageRequest
 }
 
-export const execute = Effect.fn('ListWrittenRevisionsQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListWrittenRevisionsQuery.execute')(function* ({
   actorId,
   questionId,
   page,

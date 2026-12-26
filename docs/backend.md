@@ -214,7 +214,7 @@ A mapper converts in one direction and is named for it: `*ResponseMapper.ts` tur
 - Import a module of operations as a namespace with the file's name (`import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'`). Import services, schemas, errors and constants by name.
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
-- A span is named after the file and function: `SubmitAnswerCommand.execute`.
+- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`), by `Database` or `Seed`, and by `Api` or `Worker` in the applications. A name is written out as text and used once. Spans in test files are free.
 - The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts).
 
 ## Effect

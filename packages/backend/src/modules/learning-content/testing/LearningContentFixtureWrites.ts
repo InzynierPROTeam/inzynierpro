@@ -96,10 +96,9 @@ type LearningContentWrites = {
 export const LearningContentRepository = Effect.gen(function* () {
   const learningContentStatements = yield* LearningContentStatements
 
-  const insertReferences = Effect.fn('LearningContentRepository.insertReferences')(function* (
-    revision: ReferenceRevision,
-    references: ReadonlyArray<NewQuestionReference>,
-  ) {
+  const insertReferences = Effect.fn(
+    'LearningContent.LearningContentFixtureWrites.insertReferences',
+  )(function* (revision: ReferenceRevision, references: ReadonlyArray<NewQuestionReference>) {
     const writtenRevisionId =
       'writtenRevisionId' in revision ? Option.some(revision.writtenRevisionId) : Option.none()
 
@@ -121,77 +120,78 @@ export const LearningContentRepository = Effect.gen(function* () {
   })
 
   return {
-    attachQuestion: Effect.fn('LearningContentRepository.attachQuestion')(function* (
-      pathId,
-      documentId,
-      questionId,
-    ) {
-      yield* learningContentStatements.attachQuestion({
-        qualificationPathId: pathId,
-        documentId,
-        questionId,
-      })
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    createQuestion: Effect.fn('LearningContentRepository.createQuestion')(function* (
-      question,
-      changeKind,
-    ) {
-      yield* learningContentStatements.addWrittenQuestion({
-        id: question.id,
-        documentId: question.documentId,
-      })
-      yield* learningContentStatements.addInitialWrittenRevision({
-        changeKind: Option.some(changeKind),
-        id: question.revisionId,
-        questionId: question.id,
-        body: question.body,
-        explanation: question.explanation,
-      })
+    attachQuestion: Effect.fn('LearningContent.LearningContentFixtureWrites.attachQuestion')(
+      function* (pathId, documentId, questionId) {
+        yield* learningContentStatements.attachQuestion({
+          qualificationPathId: pathId,
+          documentId,
+          questionId,
+        })
+      },
+      InfrastructureError.wrap('LearningContentRepository'),
+    ),
+    createQuestion: Effect.fn('LearningContent.LearningContentFixtureWrites.createQuestion')(
+      function* (question, changeKind) {
+        yield* learningContentStatements.addWrittenQuestion({
+          id: question.id,
+          documentId: question.documentId,
+        })
+        yield* learningContentStatements.addInitialWrittenRevision({
+          changeKind: Option.some(changeKind),
+          id: question.revisionId,
+          questionId: question.id,
+          body: question.body,
+          explanation: question.explanation,
+        })
 
-      for (const answer of question.answers) {
-        yield* learningContentStatements.addAnswer(answer)
-      }
+        for (const answer of question.answers) {
+          yield* learningContentStatements.addAnswer(answer)
+        }
 
-      yield* insertReferences({ writtenRevisionId: question.revisionId }, question.references)
+        yield* insertReferences({ writtenRevisionId: question.revisionId }, question.references)
 
-      if (question.published) {
-        yield* learningContentStatements.publishWrittenRevision(question.revisionId)
-      }
+        if (question.published) {
+          yield* learningContentStatements.publishWrittenRevision(question.revisionId)
+        }
 
-      yield* learningContentStatements.makeCurrentWrittenRevision({
-        id: question.id,
-        currentRevisionId: Option.some(question.revisionId),
-      })
-      yield* learningContentStatements.attachQuestion({
-        qualificationPathId: question.qualificationPathId,
-        documentId: question.documentId,
-        questionId: question.id,
-      })
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    publishRevision: Effect.fn('LearningContentRepository.publishRevision')(function* (revision) {
-      yield* learningContentStatements.addWrittenRevision({
-        id: revision.revisionId,
-        questionId: revision.questionId,
-        body: revision.body,
-        explanation: revision.explanation,
-        changeKind: revision.changeKind,
-      })
+        yield* learningContentStatements.makeCurrentWrittenRevision({
+          id: question.id,
+          currentRevisionId: Option.some(question.revisionId),
+        })
+        yield* learningContentStatements.attachQuestion({
+          qualificationPathId: question.qualificationPathId,
+          documentId: question.documentId,
+          questionId: question.id,
+        })
+      },
+      InfrastructureError.wrap('LearningContentRepository'),
+    ),
+    publishRevision: Effect.fn('LearningContent.LearningContentFixtureWrites.publishRevision')(
+      function* (revision) {
+        yield* learningContentStatements.addWrittenRevision({
+          id: revision.revisionId,
+          questionId: revision.questionId,
+          body: revision.body,
+          explanation: revision.explanation,
+          changeKind: revision.changeKind,
+        })
 
-      for (const answer of revision.answers) {
-        yield* learningContentStatements.addAnswer(answer)
-      }
+        for (const answer of revision.answers) {
+          yield* learningContentStatements.addAnswer(answer)
+        }
 
-      yield* insertReferences({ writtenRevisionId: revision.revisionId }, revision.references)
-      yield* learningContentStatements.publishWrittenRevision(revision.revisionId)
-      yield* learningContentStatements.makeCurrentWrittenRevision({
-        id: revision.questionId,
-        currentRevisionId: Option.some(revision.revisionId),
-      })
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    addWrittenReference: Effect.fn('LearningContentRepository.addWrittenReference')(function* (
-      revisionId,
-      reference,
-    ) {
+        yield* insertReferences({ writtenRevisionId: revision.revisionId }, revision.references)
+        yield* learningContentStatements.publishWrittenRevision(revision.revisionId)
+        yield* learningContentStatements.makeCurrentWrittenRevision({
+          id: revision.questionId,
+          currentRevisionId: Option.some(revision.revisionId),
+        })
+      },
+      InfrastructureError.wrap('LearningContentRepository'),
+    ),
+    addWrittenReference: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.addWrittenReference',
+    )(function* (revisionId, reference) {
       yield* learningContentStatements.appendWrittenReference({
         revisionId,
         documentId: reference.documentId,
@@ -201,20 +201,20 @@ export const LearningContentRepository = Effect.gen(function* () {
         isCritical: reference.isCritical,
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    withdrawRevision: Effect.fn('LearningContentRepository.withdrawRevision')(function* (
-      withdrawal,
-    ) {
-      yield* learningContentStatements.withdrawWrittenRevision(withdrawal)
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    createOralCategory: Effect.fn('LearningContentRepository.createOralCategory')(function* (
-      category,
-    ) {
+    withdrawRevision: Effect.fn('LearningContent.LearningContentFixtureWrites.withdrawRevision')(
+      function* (withdrawal) {
+        yield* learningContentStatements.withdrawWrittenRevision(withdrawal)
+      },
+      InfrastructureError.wrap('LearningContentRepository'),
+    ),
+    createOralCategory: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.createOralCategory',
+    )(function* (category) {
       yield* learningContentStatements.addOralCategory(category)
     }, InfrastructureError.wrap('LearningContentRepository')),
-    createOralQuestion: Effect.fn('LearningContentRepository.createOralQuestion')(function* (
-      question,
-      changeKind,
-    ) {
+    createOralQuestion: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.createOralQuestion',
+    )(function* (question, changeKind) {
       yield* learningContentStatements.addOralQuestion({
         id: question.id,
         categoryId: question.categoryId,
@@ -239,59 +239,60 @@ export const LearningContentRepository = Effect.gen(function* () {
         currentRevisionId: Option.some(question.revisionId),
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    hasOralCategory: Effect.fn('LearningContentRepository.hasOralCategory')(function* (
-      pathId,
-      categoryId,
-    ) {
-      return Option.isSome(
-        yield* learningContentStatements.findOralCategory({ pathId, categoryId }),
-      )
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    nextOralCategoryPosition: Effect.fn('LearningContentRepository.nextOralCategoryPosition')(
-      function* (pathId) {
-        const { position } = yield* learningContentStatements.findNextOralCategoryPosition(pathId)
-
-        return position
+    hasOralCategory: Effect.fn('LearningContent.LearningContentFixtureWrites.hasOralCategory')(
+      function* (pathId, categoryId) {
+        return Option.isSome(
+          yield* learningContentStatements.findOralCategory({ pathId, categoryId }),
+        )
       },
       InfrastructureError.wrap('LearningContentRepository'),
     ),
-    attachOralCategory: Effect.fn('LearningContentRepository.attachOralCategory')(function* (
-      pathId,
-      categoryId,
-      position,
-    ) {
+    nextOralCategoryPosition: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.nextOralCategoryPosition',
+    )(function* (pathId) {
+      const { position } = yield* learningContentStatements.findNextOralCategoryPosition(pathId)
+
+      return position
+    }, InfrastructureError.wrap('LearningContentRepository')),
+    attachOralCategory: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.attachOralCategory',
+    )(function* (pathId, categoryId, position) {
       yield* learningContentStatements.attachOralCategory({
         qualificationPathId: pathId,
         categoryId,
         position,
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    assignOralQuestion: Effect.fn('LearningContentRepository.assignOralQuestion')(function* (
-      pathId,
-      question,
-    ) {
+    assignOralQuestion: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.assignOralQuestion',
+    )(function* (pathId, question) {
       yield* learningContentStatements.assignOralQuestion({
         qualificationPathId: pathId,
         categoryId: question.categoryId,
         questionId: question.id,
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    linkOralQuestionToChamber: Effect.fn('LearningContentRepository.linkOralQuestionToChamber')(
-      function* (link) {
-        yield* learningContentStatements.addRegionalLink({
-          ...link,
-          sourceKind: Option.some(link.sourceKind),
-          recalledQuestionSetId: Option.none(),
+    linkOralQuestionToChamber: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.linkOralQuestionToChamber',
+    )(function* (link) {
+      yield* learningContentStatements.addRegionalLink({
+        ...link,
+        sourceKind: Option.some(link.sourceKind),
+        recalledQuestionSetId: Option.none(),
+      })
+    }, InfrastructureError.wrap('LearningContentRepository')),
+    editOralDraft: Effect.fn('LearningContent.LearningContentFixtureWrites.editOralDraft')(
+      function* (edit) {
+        yield* learningContentStatements.editOralRevision({
+          ...edit,
+          bodyText: plainText(edit.body),
         })
       },
       InfrastructureError.wrap('LearningContentRepository'),
     ),
-    editOralDraft: Effect.fn('LearningContentRepository.editOralDraft')(function* (edit) {
-      yield* learningContentStatements.editOralRevision({ ...edit, bodyText: plainText(edit.body) })
-    }, InfrastructureError.wrap('LearningContentRepository')),
-    publishOralRevision: Effect.fn('LearningContentRepository.publishOralRevision')(function* (
-      revision,
-    ) {
+    publishOralRevision: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.publishOralRevision',
+    )(function* (revision) {
       yield* learningContentStatements.addOralRevision({
         bodyText: plainText(revision.body),
         id: revision.revisionId,
@@ -307,9 +308,9 @@ export const LearningContentRepository = Effect.gen(function* () {
         currentRevisionId: Option.some(revision.revisionId),
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    createKnowledgeCheck: Effect.fn('LearningContentRepository.createKnowledgeCheck')(function* (
-      check,
-    ) {
+    createKnowledgeCheck: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.createKnowledgeCheck',
+    )(function* (check) {
       const options = check.options.map((option, index) => ({
         id: option.id,
         knowledgeCheckRevisionId: check.revisionId,
@@ -345,9 +346,9 @@ export const LearningContentRepository = Effect.gen(function* () {
         currentRevisionId: Option.some(check.revisionId),
       })
     }, InfrastructureError.wrap('LearningContentRepository')),
-    withdrawOralRevision: Effect.fn('LearningContentRepository.withdrawOralRevision')(function* (
-      withdrawal,
-    ) {
+    withdrawOralRevision: Effect.fn(
+      'LearningContent.LearningContentFixtureWrites.withdrawOralRevision',
+    )(function* (withdrawal) {
       yield* learningContentStatements.withdrawOralRevision(withdrawal)
     }, InfrastructureError.wrap('LearningContentRepository')),
   } satisfies LearningContentWrites

@@ -12,7 +12,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetGoalOptionsQuery.execute')(function* ({
+export const execute = Effect.fn('Preparation.GetGoalOptionsQuery.execute')(function* ({
   userId,
   pathId,
   page,

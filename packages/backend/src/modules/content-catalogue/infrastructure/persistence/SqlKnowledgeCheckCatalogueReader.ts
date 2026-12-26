@@ -37,27 +37,29 @@ export const layer = Layer.effect(
     })
 
     return KnowledgeCheckCatalogueReader.of({
-      checks: Effect.fn('SqlKnowledgeCheckCatalogueReader.checks')(function* (filter) {
+      checks: Effect.fn('ContentCatalogue.SqlKnowledgeCheckCatalogueReader.checks')(function* (
+        filter,
+      ) {
         return yield* statements.paginateChecks(filter, filter)
       }, InfrastructureError.wrap('KnowledgeCheckCatalogueReader')),
-      questionChecks: Effect.fn('SqlKnowledgeCheckCatalogueReader.questionChecks')(function* (
-        questionId,
-        page,
-      ) {
-        const checks = yield* statements.paginateQuestionChecks(questionId, page)
+      questionChecks: Effect.fn('ContentCatalogue.SqlKnowledgeCheckCatalogueReader.questionChecks')(
+        function* (questionId, page) {
+          const checks = yield* statements.paginateQuestionChecks(questionId, page)
 
-        const revisions = yield* revisionsOf(checks.data.map(check => check.checkId))
+          const revisions = yield* revisionsOf(checks.data.map(check => check.checkId))
 
-        return mapOffsetPage(checks, check => {
-          const own = revisions.filter(revision => revision.checkId === check.checkId)
+          return mapOffsetPage(checks, check => {
+            const own = revisions.filter(revision => revision.checkId === check.checkId)
 
-          return {
-            ...check,
-            published: Option.fromUndefinedOr(own.find(revision => revision.published)),
-            draft: Option.fromUndefinedOr(own.find(revision => !revision.published)),
-          }
-        })
-      }, InfrastructureError.wrap('KnowledgeCheckCatalogueReader')),
+            return {
+              ...check,
+              published: Option.fromUndefinedOr(own.find(revision => revision.published)),
+              draft: Option.fromUndefinedOr(own.find(revision => !revision.published)),
+            }
+          })
+        },
+        InfrastructureError.wrap('KnowledgeCheckCatalogueReader'),
+      ),
     })
   }),
 )

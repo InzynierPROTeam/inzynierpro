@@ -19,7 +19,9 @@ type Input = {
   readonly sharing: EditionSharing
 }
 
-export const execute = Effect.fn('ChangeEditionSharingCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.ChangeEditionSharingCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const editionRepository = yield* EditionRepository

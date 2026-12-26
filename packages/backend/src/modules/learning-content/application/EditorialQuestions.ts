@@ -28,8 +28,10 @@ export class EditorialQuestions extends Context.Service<
       const editorialReader = yield* EditorialReader
 
       return EditorialQuestions.of({
-        search: Effect.fn('EditorialQuestions.search')(filter => editorialReader.search(filter)),
-        previews: Effect.fn('EditorialQuestions.previews')((ids, targets) =>
+        search: Effect.fn('LearningContent.EditorialQuestions.search')(filter =>
+          editorialReader.search(filter),
+        ),
+        previews: Effect.fn('LearningContent.EditorialQuestions.previews')((ids, targets) =>
           editorialReader.previews(ids, targets),
         ),
       })

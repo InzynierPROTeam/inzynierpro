@@ -29,7 +29,7 @@ type Input = {
   readonly amendments: Option.Option<EliAmendments>
 }
 
-export const execute = Effect.fn('StartEliBuildCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.StartEliBuildCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const eliBuildReader = yield* EliBuildReader

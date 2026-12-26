@@ -29,7 +29,7 @@ export const layer = Layer.effectContext(
     const queue = yield* makeAttemptDeadlineQueue
 
     const scheduler = AttemptDeadlineScheduler.of({
-      schedule: Effect.fn('AttemptDeadlineQueue.schedule')(function* (job) {
+      schedule: Effect.fn('MockExams.AttemptDeadlineQueue.schedule')(function* (job) {
         const now = yield* DateTime.now
 
         yield* queue.offer(job, {

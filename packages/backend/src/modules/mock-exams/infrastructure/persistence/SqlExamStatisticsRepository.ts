@@ -13,20 +13,18 @@ export const layer = Layer.effect(
     const statements = makeExamStatisticsStatements(sql)
 
     return ExamStatisticsRepository.of({
-      recordFinishedExam: Effect.fn('SqlExamStatisticsRepository.recordFinishedExam')(function* ({
-        isPassed,
-        percent,
-        activeSeconds,
-        ...day
-      }) {
-        yield* statements.addFinishedExam({
-          ...day,
-          activeSeconds,
-          finishedCount: StatisticCount.make(1),
-          passedCount: StatisticCount.make(isPassed ? 1 : 0),
-        })
-        yield* statements.addScore({ ...day, percent, attemptCount: StatisticCount.make(1) })
-      }, InfrastructureError.wrap('ExamStatisticsRepository')),
+      recordFinishedExam: Effect.fn('MockExams.SqlExamStatisticsRepository.recordFinishedExam')(
+        function* ({ isPassed, percent, activeSeconds, ...day }) {
+          yield* statements.addFinishedExam({
+            ...day,
+            activeSeconds,
+            finishedCount: StatisticCount.make(1),
+            passedCount: StatisticCount.make(isPassed ? 1 : 0),
+          })
+          yield* statements.addScore({ ...day, percent, attemptCount: StatisticCount.make(1) })
+        },
+        InfrastructureError.wrap('ExamStatisticsRepository'),
+      ),
     })
   }),
 )

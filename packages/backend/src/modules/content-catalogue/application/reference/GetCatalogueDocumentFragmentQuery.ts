@@ -14,26 +14,24 @@ type Input = {
   readonly address: DocumentSectionAddress
 }
 
-export const execute = Effect.fn('GetCatalogueDocumentFragmentQuery.execute')(function* ({
-  actorId,
-  documentId,
-  address,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const referenceCatalogueReader = yield* ReferenceCatalogueReader
+export const execute = Effect.fn('ContentCatalogue.GetCatalogueDocumentFragmentQuery.execute')(
+  function* ({ actorId, documentId, address }: Input) {
+    const staffAccess = yield* StaffAccess
+    const referenceCatalogueReader = yield* ReferenceCatalogueReader
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  const found = yield* referenceCatalogueReader.fragmentSource(documentId, address)
+    const found = yield* referenceCatalogueReader.fragmentSource(documentId, address)
 
-  if (Option.isNone(found)) {
-    return yield* new CatalogueDocumentMaterialNotFound()
-  }
+    if (Option.isNone(found)) {
+      return yield* new CatalogueDocumentMaterialNotFound()
+    }
 
-  const { root, edition, sections } = found.value
+    const { root, edition, sections } = found.value
 
-  return {
-    edition,
-    sections: documentTree(sections).unitWithDescendants(root),
-  }
-})
+    return {
+      edition,
+      sections: documentTree(sections).unitWithDescendants(root),
+    }
+  },
+)

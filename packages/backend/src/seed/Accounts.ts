@@ -7,7 +7,7 @@ import type { SeedArguments } from './Arguments.js'
 import { seedDemoLearner } from './DemoLearner.js'
 import { seedRankedLearners } from './RankedLearners.js'
 
-export const seedAccounts = Effect.fn('Seed.seedAccounts')(function* ({
+export const seedAccounts = Effect.fn('Seed.Accounts.seedAccounts')(function* ({
   admin,
   demo,
 }: SeedArguments) {

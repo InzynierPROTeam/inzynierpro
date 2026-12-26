@@ -18,7 +18,7 @@ type Input = AttemptKey & {
   readonly expectedVersion: AttemptQuestionVersion
 }
 
-export const execute = Effect.fn('SaveAttemptDraftCommand.execute')(function* ({
+export const execute = Effect.fn('MockExams.SaveAttemptDraftCommand.execute')(function* ({
   position,
   answerId,
   expectedVersion,

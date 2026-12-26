@@ -22,7 +22,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('StartAttemptCommand.execute')(function* ({
+export const execute = Effect.fn('MockExams.StartAttemptCommand.execute')(function* ({
   userId,
   pathId,
 }: Input) {

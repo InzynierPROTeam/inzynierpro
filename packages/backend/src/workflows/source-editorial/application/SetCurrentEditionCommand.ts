@@ -11,7 +11,7 @@ type Input = {
   readonly editionId: DocumentEditionId
 }
 
-export const execute = Effect.fn('SetCurrentEditionCommand.execute')(function* ({
+export const execute = Effect.fn('SourceEditorial.SetCurrentEditionCommand.execute')(function* ({
   actorId,
   editionId,
 }: Input) {

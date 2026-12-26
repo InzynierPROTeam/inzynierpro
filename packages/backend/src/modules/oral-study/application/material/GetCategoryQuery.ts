@@ -15,7 +15,7 @@ type Input = {
   readonly categoryId: OralQuestionCategoryId
 }
 
-export const execute = Effect.fn('GetCategoryQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetCategoryQuery.execute')(function* ({
   userId,
   pathId,
   categoryId,

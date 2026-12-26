@@ -16,7 +16,7 @@ type Input = {
   readonly priority: WorkPriority
 }
 
-export const execute = Effect.fn('PrioritizeWorkItemCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.PrioritizeWorkItemCommand.execute')(function* ({
   actorId,
   itemId,
   priority,

@@ -66,36 +66,44 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('PathReader')
 
     return PathReader.of({
-      find: Effect.fn('SqlPathReader.find')(function* (userId, pathId) {
+      find: Effect.fn('Preparation.SqlPathReader.find')(function* (userId, pathId) {
         const found = yield* statements.findPath({ userId, pathId })
 
         return Option.map(found, pathFromRow)
       }, wrap),
-      page: Effect.fn('SqlPathReader.page')(function* (userId, request) {
+      page: Effect.fn('Preparation.SqlPathReader.page')(function* (userId, request) {
         const page = yield* statements.paginatePaths({ userId }, request)
 
         return mapCursorPage(page, pathFromRow)
       }, wrap),
-      active: Effect.fn('SqlPathReader.active')(function* (userId) {
+      active: Effect.fn('Preparation.SqlPathReader.active')(function* (userId) {
         const rows = yield* statements.findActivePaths(userId)
 
         return rows.map(pathFromRow)
       }, wrap),
-      count: Effect.fn('SqlPathReader.count')(function* (userId) {
+      count: Effect.fn('Preparation.SqlPathReader.count')(function* (userId) {
         const { assignmentCount } = yield* statements.countAssignments(userId)
 
         return assignmentCount
       }, wrap),
-      activeLearners: Effect.fn('SqlPathReader.activeLearners')(
+      activeLearners: Effect.fn('Preparation.SqlPathReader.activeLearners')(
         (pathId, after, limit) => statements.findActiveLearners({ pathId, after, limit }),
         wrap,
       ),
-      findGoal: Effect.fn('SqlPathReader.findGoal')(function* (userId, pathId, version) {
+      findGoal: Effect.fn('Preparation.SqlPathReader.findGoal')(function* (
+        userId,
+        pathId,
+        version,
+      ) {
         const found = yield* statements.findGoal({ userId, pathId, version })
 
         return Option.map(found, goalFromRow)
       }, wrap),
-      goalHistory: Effect.fn('SqlPathReader.goalHistory')(function* (userId, pathId, request) {
+      goalHistory: Effect.fn('Preparation.SqlPathReader.goalHistory')(function* (
+        userId,
+        pathId,
+        request,
+      ) {
         const page = yield* statements.paginateGoals({ userId, pathId }, request)
 
         return mapCursorPage(page, goalFromRow)

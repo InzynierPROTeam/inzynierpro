@@ -23,7 +23,7 @@ type Input = {
   readonly field: RedactionField
 }
 
-export const execute = Effect.fn('RedactFieldCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.RedactFieldCommand.execute')(function* ({
   actorId,
   itemId,
   sourceId,

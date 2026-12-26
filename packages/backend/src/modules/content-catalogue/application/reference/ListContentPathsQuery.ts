@@ -9,7 +9,7 @@ type Input = {
   readonly filter: PathFilter
 }
 
-export const execute = Effect.fn('ListContentPathsQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListContentPathsQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

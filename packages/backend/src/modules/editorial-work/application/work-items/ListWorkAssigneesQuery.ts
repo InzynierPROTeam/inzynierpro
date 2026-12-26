@@ -10,7 +10,7 @@ type Input = {
   readonly filter: AssigneeFilter
 }
 
-export const execute = Effect.fn('ListWorkAssigneesQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.ListWorkAssigneesQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

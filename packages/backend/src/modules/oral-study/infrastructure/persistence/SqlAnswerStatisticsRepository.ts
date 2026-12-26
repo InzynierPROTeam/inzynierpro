@@ -12,11 +12,11 @@ export const layer = Layer.effect(
     const statements = makeStatisticsWriteStatements(sql)
 
     return AnswerStatisticsRepository.of({
-      recordAssessment: Effect.fn('SqlAnswerStatisticsRepository.recordAssessment')(
+      recordAssessment: Effect.fn('OralStudy.SqlAnswerStatisticsRepository.recordAssessment')(
         statistic => statements.addAssessmentStatistic(statistic),
         InfrastructureError.wrap('AnswerStatisticsRepository'),
       ),
-      recordCheck: Effect.fn('SqlAnswerStatisticsRepository.recordCheck')(function* ({
+      recordCheck: Effect.fn('OralStudy.SqlAnswerStatisticsRepository.recordCheck')(function* ({
         knowledgeCheckRevisionId,
         isCorrect,
         studyDay,

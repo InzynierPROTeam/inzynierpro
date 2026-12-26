@@ -12,7 +12,7 @@ type Input = {
   readonly userId: UserId
 }
 
-export const execute = Effect.fn('RemoveTeamMemberCommand.execute')(function* ({
+export const execute = Effect.fn('Staff.RemoveTeamMemberCommand.execute')(function* ({
   actorId,
   userId,
 }: Input) {

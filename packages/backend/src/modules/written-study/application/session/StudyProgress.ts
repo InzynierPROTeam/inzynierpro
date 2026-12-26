@@ -27,65 +27,73 @@ type RegularAnswer = {
   readonly answeredAt: DateTime.Utc
 }
 
-export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgress')(function* ({
-  userId,
-  pathId,
-  documentId,
-  questionId,
-  questionRevisionId,
-  examAt,
-  answeredAt,
-}: RegularAnswer) {
-  const studyMaterialReader = yield* StudyMaterialReader
-  const studyProgressRepository = yield* StudyProgressRepository
-  const dailyPlans = yield* DailyPlans
-  const completedRounds: Array<CompletedRound> = []
-  const achievements: Array<LearningAchievement> = []
+export const advanceStudyProgress = Effect.fn('WrittenStudy.StudyProgress.advanceStudyProgress')(
+  function* ({
+    userId,
+    pathId,
+    documentId,
+    questionId,
+    questionRevisionId,
+    examAt,
+    answeredAt,
+  }: RegularAnswer) {
+    const studyMaterialReader = yield* StudyMaterialReader
+    const studyProgressRepository = yield* StudyProgressRepository
+    const dailyPlans = yield* DailyPlans
+    const completedRounds: Array<CompletedRound> = []
+    const achievements: Array<LearningAchievement> = []
 
-  const closeFinishedRound = Effect.fnUntraced(function* (progress: LearningRoundProgress) {
-    const closing = roundToClose(progress)
+    const closeFinishedRound = Effect.fnUntraced(function* (progress: LearningRoundProgress) {
+      const closing = roundToClose(progress)
 
-    if (Option.isSome(closing)) {
-      completedRounds.push({ part: writtenExamAccess, round: closing.value.round })
-      yield* studyProgressRepository.storeRound(userId, pathId, closing.value.next)
-    }
-  })
+      if (Option.isSome(closing)) {
+        completedRounds.push({ part: writtenExamAccess, round: closing.value.round })
+        yield* studyProgressRepository.storeRound(userId, pathId, closing.value.next)
+      }
+    })
 
-  yield* closeFinishedRound(yield* studyMaterialReader.learningRound(userId, pathId))
+    yield* closeFinishedRound(yield* studyMaterialReader.learningRound(userId, pathId))
 
-  const before = yield* studyMaterialReader.learningRound(userId, pathId)
-  const part: ExamPart = writtenExamAccess
-  const plan = { userId, pathId, part, now: answeredAt }
+    const before = yield* studyMaterialReader.learningRound(userId, pathId)
+    const part: ExamPart = writtenExamAccess
+    const plan = { userId, pathId, part, now: answeredAt }
 
-  yield* dailyPlans.freeze({ ...plan, examAt, progress: before })
-  yield* studyProgressRepository.cover(userId, pathId, questionId, questionRevisionId, before.round)
-
-  const after = yield* studyMaterialReader.learningRound(userId, pathId)
-
-  if (yield* dailyPlans.recordAnswer({ ...plan, coverage: { before, after } })) {
-    achievements.push(LearningAchievement.CompletedDailyPlan())
-  }
-
-  if (Option.isSome(documentId)) {
-    const document = yield* studyMaterialReader.document(
+    yield* dailyPlans.freeze({ ...plan, examAt, progress: before })
+    yield* studyProgressRepository.cover(
       userId,
       pathId,
+      questionId,
+      questionRevisionId,
       before.round,
-      documentId.value,
     )
 
-    if (
-      Option.exists(
-        document,
-        ({ availableQuestionCount, completedQuestionCount }) =>
-          availableQuestionCount > 0 && availableQuestionCount === completedQuestionCount,
-      )
-    ) {
-      achievements.push(LearningAchievement.CompletedTopic())
+    const after = yield* studyMaterialReader.learningRound(userId, pathId)
+
+    if (yield* dailyPlans.recordAnswer({ ...plan, coverage: { before, after } })) {
+      achievements.push(LearningAchievement.CompletedDailyPlan())
     }
-  }
 
-  yield* closeFinishedRound(after)
+    if (Option.isSome(documentId)) {
+      const document = yield* studyMaterialReader.document(
+        userId,
+        pathId,
+        before.round,
+        documentId.value,
+      )
 
-  return { completedRounds, achievements }
-})
+      if (
+        Option.exists(
+          document,
+          ({ availableQuestionCount, completedQuestionCount }) =>
+            availableQuestionCount > 0 && availableQuestionCount === completedQuestionCount,
+        )
+      ) {
+        achievements.push(LearningAchievement.CompletedTopic())
+      }
+    }
+
+    yield* closeFinishedRound(after)
+
+    return { completedRounds, achievements }
+  },
+)

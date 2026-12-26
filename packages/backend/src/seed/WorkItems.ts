@@ -13,7 +13,9 @@ import { publishedQuestionFix } from './WrittenContent.js'
 
 const question = 'e2030000-0000-7000-8000-000000000001'
 
-const seedWorkItemExamples = Effect.fn('Seed.seedWorkItemExamples')(function* (admin: UserId) {
+const seedWorkItemExamples = Effect.fn('Seed.WorkItems.seedWorkItemExamples')(function* (
+  admin: UserId,
+) {
   const sql = yield* SqlClient.SqlClient
   const recall = 'e2030000-0000-7000-8000-000000000002'
   const app = 'e2030000-0000-7000-8000-000000000003'
@@ -72,7 +74,7 @@ INSERT INTO work_sources(item_id,type,source_id) SELECT ${app},'app_report',id F
  VALUES(${merged},${admin},'merged','out',${task}),(${task},${admin},'merged','in',${merged}),(${app},${admin},'status','done',NULL),(${question},${admin},'status','in_progress',NULL),(${dismissed},${admin},'status','dismissed',NULL)`
 })
 
-export const seedWorkItems = Effect.fn('Seed.seedWorkItems')(function* (admin: UserId) {
+export const seedWorkItems = Effect.fn('Seed.WorkItems.seedWorkItems')(function* (admin: UserId) {
   const sql = yield* SqlClient.SqlClient
   const { revisionId } = publishedQuestionFix
 

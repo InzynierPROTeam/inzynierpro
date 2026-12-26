@@ -34,7 +34,7 @@ export class EditionComparisons extends Context.Service<
       const sourceReader = yield* SourceReader
 
       return EditionComparisons.of({
-        compare: Effect.fn('EditionComparisons.compare')(function* ({
+        compare: Effect.fn('Sources.EditionComparisons.compare')(function* ({
           fromEditionId,
           toEditionId,
         }) {

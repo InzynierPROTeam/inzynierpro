@@ -16,7 +16,7 @@ type Input = {
   readonly note: string
 }
 
-export const execute = Effect.fn('AddWorkNoteCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.AddWorkNoteCommand.execute')(function* ({
   actorId,
   itemId,
   note,

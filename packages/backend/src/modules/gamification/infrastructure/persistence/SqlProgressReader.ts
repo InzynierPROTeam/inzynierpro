@@ -14,7 +14,7 @@ export const layer = Layer.effect(
     const statements = makeProgressReadStatements(sql)
 
     return ProgressReader.of({
-      learningXp: Effect.fn('SqlProgressReader.learningXp')(function* (userId) {
+      learningXp: Effect.fn('Gamification.SqlProgressReader.learningXp')(function* (userId) {
         const rows = yield* statements.findLearningXp(userId)
 
         return {
@@ -24,7 +24,10 @@ export const layer = Layer.effect(
           ),
         }
       }, InfrastructureError.wrap('ProgressReader')),
-      streakState: Effect.fn('SqlProgressReader.streakState')(function* (userId, today) {
+      streakState: Effect.fn('Gamification.SqlProgressReader.streakState')(function* (
+        userId,
+        today,
+      ) {
         const { currentStreak, longestStreak, lastQualifyingDay, ...state } =
           yield* statements.findStreakState({ userId, today })
 
@@ -37,7 +40,7 @@ export const layer = Layer.effect(
           }),
         }
       }, InfrastructureError.wrap('ProgressReader')),
-      xpHistory: Effect.fn('SqlProgressReader.xpHistory')(function* (userId, request) {
+      xpHistory: Effect.fn('Gamification.SqlProgressReader.xpHistory')(function* (userId, request) {
         const page = yield* statements.paginateXpHistory({ userId }, request)
 
         return mapCursorPage(page, ({ badgeKey: _badgeKey, ...entry }) => entry)

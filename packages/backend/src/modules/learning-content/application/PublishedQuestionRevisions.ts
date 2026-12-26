@@ -26,10 +26,10 @@ export class PublishedQuestionRevisions extends Context.Service<
       const questionRevisionReader = yield* QuestionRevisionReader
 
       return PublishedQuestionRevisions.of({
-        isPublishedOnPath: Effect.fn('PublishedQuestionRevisions.isPublishedOnPath')(
-          (pathId, revision) => questionRevisionReader.isPublishedOnPath(pathId, revision),
-        ),
-        texts: Effect.fn('PublishedQuestionRevisions.texts')(revisions =>
+        isPublishedOnPath: Effect.fn(
+          'LearningContent.PublishedQuestionRevisions.isPublishedOnPath',
+        )((pathId, revision) => questionRevisionReader.isPublishedOnPath(pathId, revision)),
+        texts: Effect.fn('LearningContent.PublishedQuestionRevisions.texts')(revisions =>
           questionRevisionReader.texts(revisions),
         ),
       })

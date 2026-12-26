@@ -36,7 +36,7 @@ type Input = {
   readonly selfAssessment: OralSelfAssessment
 }
 
-export const execute = Effect.fn('SubmitSelfAssessmentCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.SubmitSelfAssessmentCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

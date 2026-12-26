@@ -17,7 +17,7 @@ type Input = {
   readonly districtChamberId: Option.Option<DistrictChamberId>
 }
 
-export const execute = Effect.fn('SetDistrictChamberCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.SetDistrictChamberCommand.execute')(function* ({
   userId,
   pathId,
   districtChamberId,

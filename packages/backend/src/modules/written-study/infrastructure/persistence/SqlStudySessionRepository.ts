@@ -34,7 +34,7 @@ export const layer = Layer.effect(
     const writes = makeSessionWriteStatements(sql)
 
     return StudySessionRepository.of({
-      findUnfinished: Effect.fn('SqlStudySessionRepository.findUnfinished')(function* (
+      findUnfinished: Effect.fn('WrittenStudy.SqlStudySessionRepository.findUnfinished')(function* (
         userId,
         pathId,
         kind,
@@ -44,7 +44,7 @@ export const layer = Layer.effect(
 
         return Option.map(found, ({ id, currentPosition }) => ({ id, currentPosition }))
       }, InfrastructureError.wrap('StudySessionRepository')),
-      create: Effect.fn('SqlStudySessionRepository.create')(function* (session) {
+      create: Effect.fn('WrittenStudy.SqlStudySessionRepository.create')(function* (session) {
         const { id: studySessionId } = yield* writes.createSession({
           userId: session.userId,
           qualificationPathId: session.qualificationPathId,
@@ -81,7 +81,7 @@ export const layer = Layer.effect(
 
         return studySessionId
       }, InfrastructureError.wrap('StudySessionRepository')),
-      find: Effect.fn('SqlStudySessionRepository.find')(function* (key, optionsAt) {
+      find: Effect.fn('WrittenStudy.SqlStudySessionRepository.find')(function* (key, optionsAt) {
         const session = yield* reads.findSheetSession(key)
 
         if (Option.isNone(session)) {
@@ -105,7 +105,7 @@ export const layer = Layer.effect(
           })),
         })
       }, InfrastructureError.wrap('StudySessionRepository')),
-      save: Effect.fn('SqlStudySessionRepository.save')(function* (sessionId, events) {
+      save: Effect.fn('WrittenStudy.SqlStudySessionRepository.save')(function* (sessionId, events) {
         for (const event of events) {
           yield* SessionEvent.$match(event, {
             QuestionAnswered: ({
@@ -134,7 +134,7 @@ export const layer = Layer.effect(
           })
         }
       }, InfrastructureError.wrap('StudySessionRepository')),
-      deletePath: Effect.fn('SqlStudySessionRepository.deletePath')(
+      deletePath: Effect.fn('WrittenStudy.SqlStudySessionRepository.deletePath')(
         (userId, pathId) => writes.deletePathSessions({ userId, pathId }),
         InfrastructureError.wrap('StudySessionRepository'),
       ),

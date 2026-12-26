@@ -38,7 +38,7 @@ export class WorkItems extends Context.Service<
       const workItemRepository = yield* WorkItemRepository
       const staffAccess = yield* StaffAccess
 
-      const lock = Effect.fn('WorkItems.lock')(function* (id: WorkItemId) {
+      const lock = Effect.fn('EditorialWork.WorkItems.lock')(function* (id: WorkItemId) {
         yield* workItemRepository.lockTargetsOf(id)
         const item = yield* workItemRepository.lock(id)
 
@@ -49,7 +49,9 @@ export class WorkItems extends Context.Service<
         return item.value
       })
 
-      const apply = Effect.fn('WorkItems.apply')(function* <Tag extends WorkItemCommand['_tag']>(
+      const apply = Effect.fn('EditorialWork.WorkItems.apply')(function* <
+        Tag extends WorkItemCommand['_tag'],
+      >(
         actorId: Option.Option<UserId>,
         item: WorkItem,
         command: Extract<WorkItemCommand, { readonly _tag: Tag }>,
@@ -65,7 +67,7 @@ export class WorkItems extends Context.Service<
       return WorkItems.of({
         lock,
         apply,
-        publishFix: Effect.fn('WorkItems.publishFix')(
+        publishFix: Effect.fn('EditorialWork.WorkItems.publishFix')(
           function* (actorId, revisionId) {
             const id = yield* workItemRepository.findLatestFix(revisionId)
 

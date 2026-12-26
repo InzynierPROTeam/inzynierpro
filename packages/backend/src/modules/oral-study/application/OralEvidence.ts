@@ -27,7 +27,7 @@ const toReviewEvent = ({ selfAssessment, isCorrect, answeredAt }: StoredReviewEv
       OralReviewPolicy.ReviewEvent.SelfAssessment({ selfAssessment: value, answeredAt }),
   })
 
-export const replayReviewState = Effect.fn('OralEvidence.replayReviewState')(function* (
+export const replayReviewState = Effect.fn('OralStudy.OralEvidence.replayReviewState')(function* (
   userId: UserId,
   pathId: QualificationPathId,
   questionId: OralQuestionId,
@@ -67,30 +67,29 @@ export const replayReviewState = Effect.fn('OralEvidence.replayReviewState')(fun
   }
 })
 
-export const recordSelfAssessment = Effect.fn('OralEvidence.recordSelfAssessment')(function* (
-  learner: OralLearner,
-  evidence: AssessmentEvidence,
-) {
-  const reviewHistoryRepository = yield* ReviewHistoryRepository
-  const answerStatisticsRepository = yield* AnswerStatisticsRepository
-  const { userId, qualificationPathId } = learner
+export const recordSelfAssessment = Effect.fn('OralStudy.OralEvidence.recordSelfAssessment')(
+  function* (learner: OralLearner, evidence: AssessmentEvidence) {
+    const reviewHistoryRepository = yield* ReviewHistoryRepository
+    const answerStatisticsRepository = yield* AnswerStatisticsRepository
+    const { userId, qualificationPathId } = learner
 
-  yield* reviewHistoryRepository.addEvent(
-    learner,
-    evidence,
-    OralReviewPolicy.oralReviewRulesVersion,
-  )
+    yield* reviewHistoryRepository.addEvent(
+      learner,
+      evidence,
+      OralReviewPolicy.oralReviewRulesVersion,
+    )
 
-  yield* replayReviewState(
-    userId,
-    qualificationPathId,
-    evidence.questionId,
-    evidence.oralRevisionId,
-  )
+    yield* replayReviewState(
+      userId,
+      qualificationPathId,
+      evidence.questionId,
+      evidence.oralRevisionId,
+    )
 
-  yield* answerStatisticsRepository.recordAssessment({
-    oralRevisionId: evidence.oralRevisionId,
-    selfAssessment: evidence.selfAssessment,
-    studyDay: studyDayOf(evidence.answeredAt).start,
-  })
-})
+    yield* answerStatisticsRepository.recordAssessment({
+      oralRevisionId: evidence.oralRevisionId,
+      selfAssessment: evidence.selfAssessment,
+      studyDay: studyDayOf(evidence.answeredAt).start,
+    })
+  },
+)

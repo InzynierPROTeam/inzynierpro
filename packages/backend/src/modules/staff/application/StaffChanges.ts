@@ -27,16 +27,18 @@ export class StaffChanges extends Context.Service<
       const staffRepository = yield* StaffRepository
       const staffAccess = yield* StaffAccess
 
-      const lockAccess = staffRepository.lockAccess.pipe(Effect.withSpan('StaffChanges.lockAccess'))
+      const lockAccess = staffRepository.lockAccess.pipe(
+        Effect.withSpan('Staff.StaffChanges.lockAccess'),
+      )
 
-      const record = Effect.fn('StaffChanges.record')(function* (activity: StaffActivity) {
+      const record = Effect.fn('Staff.StaffChanges.record')(function* (activity: StaffActivity) {
         yield* staffRepository.addActivity(activityRecord(activity, yield* DateTime.now))
       })
 
       return StaffChanges.of({
         lockAccess,
         record,
-        perform: Effect.fn('StaffChanges.perform')(function* <A, E, R>(
+        perform: Effect.fn('Staff.StaffChanges.perform')(function* <A, E, R>(
           actorId: UserId,
           permission: Permission,
           operation: Effect.Effect<A, E, R>,

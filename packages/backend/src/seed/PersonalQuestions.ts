@@ -18,7 +18,9 @@ const oralNotes = [
   'Komisja dopytuje zwykle o obowiązki kierownika budowy przy odbiorach.',
 ]
 
-export const seedDemoFavoritesAndNotes = Effect.fn('Seed.seedDemoFavoritesAndNotes')(function* (
+export const seedDemoFavoritesAndNotes = Effect.fn(
+  'Seed.PersonalQuestions.seedDemoFavoritesAndNotes',
+)(function* (
   userId: UserId,
   now: DateTime.Utc,
   paths: { readonly written: string; readonly oral: string },

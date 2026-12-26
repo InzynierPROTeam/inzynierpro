@@ -53,13 +53,13 @@ export const layer = Layer.effect(
     })
 
     return WorkItemRepository.of({
-      lockTargetsOf: Effect.fn('SqlWorkItemRepository.lockTargetsOf')(function* (id) {
+      lockTargetsOf: Effect.fn('EditorialWork.SqlWorkItemRepository.lockTargetsOf')(function* (id) {
         yield* statements.lockTargetsOf(id)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      lockTarget: Effect.fn('SqlWorkItemRepository.lockTarget')(function* (targetId) {
+      lockTarget: Effect.fn('EditorialWork.SqlWorkItemRepository.lockTarget')(function* (targetId) {
         yield* statements.lockTarget(targetId)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      lock: Effect.fn('SqlWorkItemRepository.lock')(function* (id) {
+      lock: Effect.fn('EditorialWork.SqlWorkItemRepository.lock')(function* (id) {
         const item = yield* statements.lockItem(id)
 
         if (Option.isNone(item)) {
@@ -87,49 +87,56 @@ export const layer = Layer.effect(
           hasActiveSuccessor: successors.length > 0,
         })
       }, InfrastructureError.wrap('WorkItemRepository')),
-      lockLatestIssue: Effect.fn('SqlWorkItemRepository.lockLatestIssue')(function* (questionId) {
+      lockLatestIssue: Effect.fn('EditorialWork.SqlWorkItemRepository.lockLatestIssue')(function* (
+        questionId,
+      ) {
         return yield* statements.lockLatestIssue(questionId)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      findLatestFix: Effect.fn('SqlWorkItemRepository.findLatestFix')(function* (revisionId) {
+      findLatestFix: Effect.fn('EditorialWork.SqlWorkItemRepository.findLatestFix')(function* (
+        revisionId,
+      ) {
         return Option.map(yield* statements.findLatestFix(revisionId), row => row.id)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      lockEditionReviews: Effect.fn('SqlWorkItemRepository.lockEditionReviews')(function* (
-        editionId,
+      lockEditionReviews: Effect.fn('EditorialWork.SqlWorkItemRepository.lockEditionReviews')(
+        function* (editionId) {
+          return (yield* statements.lockEditionReviews(editionId)).map(row => row.id)
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
+      hasBuildReview: Effect.fn('EditorialWork.SqlWorkItemRepository.hasBuildReview')(function* (
+        buildId,
       ) {
-        return (yield* statements.lockEditionReviews(editionId)).map(row => row.id)
-      }, InfrastructureError.wrap('WorkItemRepository')),
-      hasBuildReview: Effect.fn('SqlWorkItemRepository.hasBuildReview')(function* (buildId) {
         return (yield* statements.findBuildReview(buildId)).length > 0
       }, InfrastructureError.wrap('WorkItemRepository')),
-      create: Effect.fn('SqlWorkItemRepository.create')(function* (item) {
+      create: Effect.fn('EditorialWork.SqlWorkItemRepository.create')(function* (item) {
         return (yield* statements.addItem(item)).id
       }, InfrastructureError.wrap('WorkItemRepository')),
-      addCheckedSources: Effect.fn('SqlWorkItemRepository.addCheckedSources')(function* (
-        itemId,
-        sources,
-      ) {
-        yield* statements.addUnattachedSources(
-          Arr.map(sources, ({ type, id, pathId }) => ({ itemId, type, sourceId: id, pathId })),
-        )
-      }, InfrastructureError.wrap('WorkItemRepository')),
-      addBuildSource: Effect.fn('SqlWorkItemRepository.addBuildSource')(function* (
+      addCheckedSources: Effect.fn('EditorialWork.SqlWorkItemRepository.addCheckedSources')(
+        function* (itemId, sources) {
+          yield* statements.addUnattachedSources(
+            Arr.map(sources, ({ type, id, pathId }) => ({ itemId, type, sourceId: id, pathId })),
+          )
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
+      addBuildSource: Effect.fn('EditorialWork.SqlWorkItemRepository.addBuildSource')(function* (
         itemId,
         buildId,
       ) {
         yield* statements.addBuildSource({ itemId, sourceId: buildId })
       }, InfrastructureError.wrap('WorkItemRepository')),
-      save: Effect.fn('SqlWorkItemRepository.save')(function* (events) {
+      save: Effect.fn('EditorialWork.SqlWorkItemRepository.save')(function* (events) {
         yield* Effect.forEach(events, persist, { discard: true })
       }, InfrastructureError.wrap('WorkItemRepository')),
-      addHistoryEvents: Effect.fn('SqlWorkItemRepository.addHistoryEvents')(function* (
-        actorId,
-        entries,
-      ) {
-        for (const entry of entries) {
-          yield* statements.touchItem(entry.itemId)
-          yield* statements.addEvent({ ...entry, actorId })
-        }
-      }, InfrastructureError.wrap('WorkItemRepository')),
+      addHistoryEvents: Effect.fn('EditorialWork.SqlWorkItemRepository.addHistoryEvents')(
+        function* (actorId, entries) {
+          for (const entry of entries) {
+            yield* statements.touchItem(entry.itemId)
+            yield* statements.addEvent({ ...entry, actorId })
+          }
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
     })
   }),
 )

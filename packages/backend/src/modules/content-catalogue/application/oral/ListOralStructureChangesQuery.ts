@@ -12,15 +12,13 @@ type Input = {
   readonly page: CataloguePageRequest
 }
 
-export const execute = Effect.fn('ListOralStructureChangesQuery.execute')(function* ({
-  actorId,
-  questionId,
-  page,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const oralCatalogueReader = yield* OralCatalogueReader
+export const execute = Effect.fn('ContentCatalogue.ListOralStructureChangesQuery.execute')(
+  function* ({ actorId, questionId, page }: Input) {
+    const staffAccess = yield* StaffAccess
+    const oralCatalogueReader = yield* OralCatalogueReader
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  return yield* oralCatalogueReader.structureChanges(questionId, page)
-})
+    return yield* oralCatalogueReader.structureChanges(questionId, page)
+  },
+)

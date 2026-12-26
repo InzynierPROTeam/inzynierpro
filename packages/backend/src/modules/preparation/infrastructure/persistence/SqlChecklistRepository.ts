@@ -13,7 +13,11 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('ChecklistRepository')
 
     return ChecklistRepository.of({
-      add: Effect.fn('SqlChecklistRepository.add')(function* (userId, pathId, checklist) {
+      add: Effect.fn('Preparation.SqlChecklistRepository.add')(function* (
+        userId,
+        pathId,
+        checklist,
+      ) {
         const { id } = yield* statements.addChecklist({
           userId,
           qualificationPathId: pathId,
@@ -22,14 +26,21 @@ export const layer = Layer.effect(
 
         return { id, ...checklist }
       }, wrap),
-      addMarks: Effect.fn('SqlChecklistRepository.addMarks')(function* (userId, pathId, marks) {
+      addMarks: Effect.fn('Preparation.SqlChecklistRepository.addMarks')(function* (
+        userId,
+        pathId,
+        marks,
+      ) {
         const rows = marks.map(mark => ({ userId, qualificationPathId: pathId, ...mark }))
 
         if (Arr.isReadonlyArrayNonEmpty(rows)) {
           yield* statements.addMarks(rows)
         }
       }, wrap),
-      resetPath: Effect.fn('SqlChecklistRepository.resetPath')(function* (userId, pathId) {
+      resetPath: Effect.fn('Preparation.SqlChecklistRepository.resetPath')(function* (
+        userId,
+        pathId,
+      ) {
         yield* statements.deleteMarks({ userId, pathId })
         yield* statements.deleteChecklists({ userId, pathId })
       }, wrap),

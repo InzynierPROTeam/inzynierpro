@@ -25,7 +25,7 @@ type Input = {
   readonly sessionId: StudySessionId
 }
 
-export const execute = Effect.fn('GetSessionNextStepQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetSessionNextStepQuery.execute')(function* ({
   userId,
   pathId,
   sessionId,

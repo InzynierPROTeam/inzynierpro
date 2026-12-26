@@ -4,7 +4,7 @@ import { SqlClient } from 'effect/sql'
 
 const Presence = Schema.Tuple([Schema.Struct({ present: Schema.Boolean })])
 
-export const seedDemoAppReports = Effect.fn('Seed.seedDemoAppReports')(function* (
+export const seedDemoAppReports = Effect.fn('Seed.AppReports.seedDemoAppReports')(function* (
   userId: UserId,
   now: DateTime.Utc,
 ) {

@@ -33,30 +33,30 @@ export class QuestionReferencesService extends Context.Service<
     Effect.gen(function* () {
       const questionReferenceReader = yield* QuestionReferenceReader
 
-      const writtenMany = Effect.fn('QuestionReferencesService.writtenMany')(function* (
-        pathId: QualificationPathId,
-        revisionIds: ReadonlyArray<QuestionRevisionId>,
-      ) {
-        const cited = Arr.isReadonlyArrayNonEmpty(revisionIds)
-          ? yield* questionReferenceReader.writtenRevisionReferences(pathId, revisionIds)
-          : new Map<QuestionRevisionId, ReadonlyArray<CitedQuestionReference>>()
+      const writtenMany = Effect.fn('LearningContent.QuestionReferencesService.writtenMany')(
+        function* (pathId: QualificationPathId, revisionIds: ReadonlyArray<QuestionRevisionId>) {
+          const cited = Arr.isReadonlyArrayNonEmpty(revisionIds)
+            ? yield* questionReferenceReader.writtenRevisionReferences(pathId, revisionIds)
+            : new Map<QuestionRevisionId, ReadonlyArray<CitedQuestionReference>>()
 
-        return new Map(
-          [...cited].map(([revisionId, references]) => [
-            revisionId,
-            references.map(ReferenceExcerptPolicy.withExcerpt),
-          ]),
-        )
-      })
+          return new Map(
+            [...cited].map(([revisionId, references]) => [
+              revisionId,
+              references.map(ReferenceExcerptPolicy.withExcerpt),
+            ]),
+          )
+        },
+      )
 
       return QuestionReferencesService.of({
-        written: Effect.fn('QuestionReferencesService.written')((pathId, revisionId) =>
-          writtenMany(pathId, [revisionId]).pipe(
-            Effect.map(references => references.get(revisionId) ?? []),
-          ),
+        written: Effect.fn('LearningContent.QuestionReferencesService.written')(
+          (pathId, revisionId) =>
+            writtenMany(pathId, [revisionId]).pipe(
+              Effect.map(references => references.get(revisionId) ?? []),
+            ),
         ),
         writtenMany,
-        oral: Effect.fn('QuestionReferencesService.oral')((pathId, revisionId) =>
+        oral: Effect.fn('LearningContent.QuestionReferencesService.oral')((pathId, revisionId) =>
           questionReferenceReader
             .oralRevisionReferences(pathId, [revisionId])
             .pipe(

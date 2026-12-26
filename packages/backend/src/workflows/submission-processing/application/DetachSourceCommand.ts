@@ -23,7 +23,7 @@ type Input = {
   readonly reply: EditorReply
 }
 
-export const execute = Effect.fn('DetachSourceCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.DetachSourceCommand.execute')(function* ({
   actorId,
   itemId,
   sourceId,

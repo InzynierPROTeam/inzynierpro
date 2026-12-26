@@ -17,7 +17,7 @@ type Input = {
   readonly categoryId: Option.Option<OralQuestionCategoryId>
 }
 
-export const execute = Effect.fn('GetFavoritesPreviewQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetFavoritesPreviewQuery.execute')(function* ({
   userId,
   pathId,
   categoryId,

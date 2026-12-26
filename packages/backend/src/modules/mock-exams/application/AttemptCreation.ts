@@ -12,7 +12,7 @@ import {
   type NewMockExamAttempt,
 } from './ports/MockExamAttemptRepository.js'
 
-export const createAttempt = Effect.fn('AttemptCreation.createAttempt')(function* (
+export const createAttempt = Effect.fn('MockExams.AttemptCreation.createAttempt')(function* (
   attempt: Pick<
     NewMockExamAttempt,
     'userId' | 'pathId' | 'goalVersion' | 'blueprintId' | 'blueprintVersion' | 'retryOf'

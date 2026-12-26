@@ -5,7 +5,9 @@ import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { readAttemptView } from './AttemptView.js'
 
-export const execute = Effect.fn('GetMockExamAttemptQuery.execute')(function* (key: AttemptKey) {
+export const execute = Effect.fn('MockExams.GetMockExamAttemptQuery.execute')(function* (
+  key: AttemptKey,
+) {
   const preparationAccess = yield* PreparationAccess
   yield* preparationAccess.require(key.userId, key.pathId, { part: writtenExamAccess })
 

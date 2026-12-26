@@ -45,7 +45,7 @@ export class ExamCalendar extends Context.Service<
       const examCalendarReader = yield* ExamCalendarReader
 
       return ExamCalendar.of({
-        sessionsForPath: Effect.fn('ExamCalendar.sessionsForPath')(
+        sessionsForPath: Effect.fn('Qualifications.ExamCalendar.sessionsForPath')(
           function* (pathId, accessScope, page) {
             const criteria = SessionSelectionPolicy.selectionCriteria(
               accessScope,
@@ -55,18 +55,18 @@ export class ExamCalendar extends Context.Service<
             return yield* examCalendarReader.sessionsForPath(pathId, criteria, page)
           },
         ),
-        isSessionOnPath: Effect.fn('ExamCalendar.isSessionOnPath')((pathId, sessionId) =>
-          examCalendarReader.isSessionOnPath(pathId, sessionId),
+        isSessionOnPath: Effect.fn('Qualifications.ExamCalendar.isSessionOnPath')(
+          (pathId, sessionId) => examCalendarReader.isSessionOnPath(pathId, sessionId),
         ),
-        isDistrictChamberOnPath: Effect.fn('ExamCalendar.isDistrictChamberOnPath')(
+        isDistrictChamberOnPath: Effect.fn('Qualifications.ExamCalendar.isDistrictChamberOnPath')(
           (pathId, districtChamberId) =>
             examCalendarReader.isDistrictChamberOnPath(pathId, districtChamberId),
         ),
-        findSession: Effect.fn('ExamCalendar.findSession')(sessionId =>
+        findSession: Effect.fn('Qualifications.ExamCalendar.findSession')(sessionId =>
           examCalendarReader.findSession(sessionId),
         ),
-        findDistrictChamber: Effect.fn('ExamCalendar.findDistrictChamber')(districtChamberId =>
-          examCalendarReader.findDistrictChamber(districtChamberId),
+        findDistrictChamber: Effect.fn('Qualifications.ExamCalendar.findDistrictChamber')(
+          districtChamberId => examCalendarReader.findDistrictChamber(districtChamberId),
         ),
       })
     }),

@@ -13,12 +13,12 @@ export const layer = Layer.effect(
     const statements = makeReviewReadStatements(sql)
 
     return ReviewQueueReader.of({
-      queue: Effect.fn('SqlReviewQueueReader.queue')(
+      queue: Effect.fn('WrittenStudy.SqlReviewQueueReader.queue')(
         (userId, pathId, documentId, { today, at }) =>
           statements.findQueue({ userId, pathId, documentId, today, at }),
         InfrastructureError.wrap('ReviewQueueReader'),
       ),
-      candidates: Effect.fn('SqlReviewQueueReader.candidates')(function* (
+      candidates: Effect.fn('WrittenStudy.SqlReviewQueueReader.candidates')(function* (
         userId,
         pathId,
         documentId,

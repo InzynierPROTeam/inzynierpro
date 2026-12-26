@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const sessionRevocation = yield* SessionRevocation
 
     return LoginSessionRepository.of({
-      revokeAll: Effect.fn('AuthLoginSessionRepository.revokeAll')(userId =>
+      revokeAll: Effect.fn('Identity.AuthLoginSessionRepository.revokeAll')(userId =>
         Effect.tryPromise({
           try: () => sessionRevocation.revokeAll(userId),
           catch: cause => new InfrastructureError({ service: 'LoginSessionRepository', cause }),

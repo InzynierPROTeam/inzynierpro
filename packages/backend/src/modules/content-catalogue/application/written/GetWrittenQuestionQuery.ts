@@ -11,7 +11,7 @@ type Input = {
   readonly questionId: WrittenQuestionId
 }
 
-export const execute = Effect.fn('GetWrittenQuestionQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.GetWrittenQuestionQuery.execute')(function* ({
   actorId,
   questionId,
 }: Input) {

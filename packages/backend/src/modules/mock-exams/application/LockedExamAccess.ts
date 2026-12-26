@@ -4,13 +4,13 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect } from 'effect'
 import { PathAssignments, PreparationAccess } from '~backend/modules/preparation/public.js'
 
-export const requireLockedExamAccess = Effect.fn('LockedExamAccess.requireLockedExamAccess')(
-  function* (userId: UserId, pathId: QualificationPathId) {
-    const pathAssignments = yield* PathAssignments
-    const preparationAccess = yield* PreparationAccess
+export const requireLockedExamAccess = Effect.fn(
+  'MockExams.LockedExamAccess.requireLockedExamAccess',
+)(function* (userId: UserId, pathId: QualificationPathId) {
+  const pathAssignments = yield* PathAssignments
+  const preparationAccess = yield* PreparationAccess
 
-    yield* pathAssignments.lockForShare(userId, pathId)
+  yield* pathAssignments.lockForShare(userId, pathId)
 
-    return yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
-  },
-)
+  return yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
+})

@@ -36,7 +36,7 @@ export const configured = (config: FileStorageS3Config) =>
       return url
     }
 
-    const sign = Effect.fn('FileStorage.sign')(function* (
+    const sign = Effect.fn('Storage.S3FileStorage.sign')(function* (
       url: URL,
       lifetime: Duration.Duration,
       request: RequestInit,
@@ -54,7 +54,10 @@ export const configured = (config: FileStorageS3Config) =>
     const signGet = (url: URL, lifetime: Duration.Duration) =>
       sign(url, lifetime, { method: 'GET' })
 
-    const send = Effect.fn('FileStorage.send')(function* (key: string, request: RequestInit) {
+    const send = Effect.fn('Storage.S3FileStorage.send')(function* (
+      key: string,
+      request: RequestInit,
+    ) {
       return yield* Effect.tryPromise({
         try: interruption =>
           client.fetch(objectUrl(key), {
@@ -75,7 +78,7 @@ export const configured = (config: FileStorageS3Config) =>
       })
 
     return FileStorage.of({
-      put: Effect.fn('FileStorage.put')(function* (file) {
+      put: Effect.fn('Storage.S3FileStorage.put')(function* (file) {
         const response = yield* send(file.key, {
           method: 'PUT',
           headers: { 'content-type': file.mediaType },
@@ -86,7 +89,7 @@ export const configured = (config: FileStorageS3Config) =>
           return yield* refused('PutObject', response)
         }
       }),
-      storedSize: Effect.fn('FileStorage.storedSize')(function* (key) {
+      storedSize: Effect.fn('Storage.S3FileStorage.storedSize')(function* (key) {
         const response = yield* send(key, { method: 'HEAD' })
 
         if (response.status === missingObjectStatus) {
@@ -103,7 +106,7 @@ export const configured = (config: FileStorageS3Config) =>
 
         return Option.some(size)
       }),
-      read: Effect.fn('FileStorage.read')(function* (key) {
+      read: Effect.fn('Storage.S3FileStorage.read')(function* (key) {
         const response = yield* send(key, { method: 'GET' })
 
         if (!response.ok) {
@@ -117,40 +120,43 @@ export const configured = (config: FileStorageS3Config) =>
 
         return new Uint8Array(body)
       }),
-      remove: Effect.fn('FileStorage.remove')(function* (key) {
+      remove: Effect.fn('Storage.S3FileStorage.remove')(function* (key) {
         const response = yield* send(key, { method: 'DELETE' })
 
         if (!response.ok) {
           return yield* refused('DeleteObject', response)
         }
       }),
-      signedPutUrl: Effect.fn('FileStorage.signedPutUrl')(({ key, mediaType, size }, lifetime) =>
-        sign(objectUrl(key), lifetime, {
-          method: 'PUT',
-          headers: { 'content-type': mediaType, 'content-length': String(size) },
-        }),
+      signedPutUrl: Effect.fn('Storage.S3FileStorage.signedPutUrl')(
+        ({ key, mediaType, size }, lifetime) =>
+          sign(objectUrl(key), lifetime, {
+            method: 'PUT',
+            headers: { 'content-type': mediaType, 'content-length': String(size) },
+          }),
       ),
-      signedGetUrl: Effect.fn('FileStorage.signedGetUrl')((key, lifetime) =>
+      signedGetUrl: Effect.fn('Storage.S3FileStorage.signedGetUrl')((key, lifetime) =>
         signGet(objectUrl(key), lifetime),
       ),
-      signedDownloadUrl: Effect.fn('FileStorage.signedDownloadUrl')((key, lifetime, fileName) => {
-        const url = objectUrl(key)
-        const asciiName = fileName.replace(/[^\x20-\x7e]|["\\]/gu, '_')
+      signedDownloadUrl: Effect.fn('Storage.S3FileStorage.signedDownloadUrl')(
+        (key, lifetime, fileName) => {
+          const url = objectUrl(key)
+          const asciiName = fileName.replace(/[^\x20-\x7e]|["\\]/gu, '_')
 
-        const encodedName = encodeURIComponent(fileName).replace(
-          /[!'()*]/gu,
-          character => `%${character.charCodeAt(0).toString(hexadecimal).toUpperCase()}`,
-        )
+          const encodedName = encodeURIComponent(fileName).replace(
+            /[!'()*]/gu,
+            character => `%${character.charCodeAt(0).toString(hexadecimal).toUpperCase()}`,
+          )
 
-        url.searchParams.set(
-          'response-content-disposition',
-          asciiName === fileName
-            ? `attachment; filename="${asciiName}"`
-            : `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`,
-        )
+          url.searchParams.set(
+            'response-content-disposition',
+            asciiName === fileName
+              ? `attachment; filename="${asciiName}"`
+              : `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`,
+          )
 
-        return signGet(url, lifetime)
-      }),
+          return signGet(url, lifetime)
+        },
+      ),
     })
   })
 

@@ -16,7 +16,7 @@ type Input = {
   readonly change: DailyPlanSettingsChange
 }
 
-export const execute = Effect.fn('ChangeDailyPlanSettingsCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.ChangeDailyPlanSettingsCommand.execute')(function* ({
   userId,
   pathId,
   change,

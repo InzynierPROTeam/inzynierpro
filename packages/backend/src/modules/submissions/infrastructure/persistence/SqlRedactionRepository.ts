@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const textOf = makeRedactedTextStatements(sql)
 
     return RedactionRepository.of({
-      redact: Effect.fn('SqlRedactionRepository.redact')(function* (redaction) {
+      redact: Effect.fn('Submissions.SqlRedactionRepository.redact')(function* (redaction) {
         const { submission, itemId, position, field, replacement } = redaction
         const text = textOf(submission.type, redaction)
         const source = { sourceId: submission.id, position }
@@ -37,7 +37,7 @@ export const layer = Layer.effect(
 
         return Option.some(id)
       }, InfrastructureError.wrap('RedactionRepository')),
-      restore: Effect.fn('SqlRedactionRepository.restore')(function* (itemId, id, now) {
+      restore: Effect.fn('Submissions.SqlRedactionRepository.restore')(function* (itemId, id, now) {
         const found = yield* redactions.find({ id, itemId, now })
 
         if (Option.isNone(found)) {
@@ -58,16 +58,18 @@ export const layer = Layer.effect(
 
         return restored.length ? Option.some({ field, position, sourceId }) : Option.none()
       }, InfrastructureError.wrap('RedactionRepository')),
-      move: Effect.fn('SqlRedactionRepository.move')(function* (from, to, submission) {
+      move: Effect.fn('Submissions.SqlRedactionRepository.move')(function* (from, to, submission) {
         yield* redactions.move({ from, to, sourceId: submission.id, type: submission.type })
       }, InfrastructureError.wrap('RedactionRepository')),
-      moveAll: Effect.fn('SqlRedactionRepository.moveAll')(function* (from, to) {
+      moveAll: Effect.fn('Submissions.SqlRedactionRepository.moveAll')(function* (from, to) {
         yield* redactions.moveAll({ from, to })
       }, InfrastructureError.wrap('RedactionRepository')),
-      purgeByAuthor: Effect.fn('SqlRedactionRepository.purgeByAuthor')(function* (userId) {
+      purgeByAuthor: Effect.fn('Submissions.SqlRedactionRepository.purgeByAuthor')(function* (
+        userId,
+      ) {
         yield* redactions.purgeByAuthor(userId)
       }, InfrastructureError.wrap('RedactionRepository')),
-      purgeExpired: Effect.fn('SqlRedactionRepository.purgeExpired')(function* (now) {
+      purgeExpired: Effect.fn('Submissions.SqlRedactionRepository.purgeExpired')(function* (now) {
         yield* redactions.purgeExpired(now)
       }, InfrastructureError.wrap('RedactionRepository')),
     })

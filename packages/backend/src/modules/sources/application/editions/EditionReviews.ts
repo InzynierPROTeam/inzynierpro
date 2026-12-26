@@ -139,7 +139,7 @@ export class EditionReviews extends Context.Service<
       })
 
       return EditionReviews.of({
-        read: Effect.fn('EditionReviews.read')(function* (editionId, buildId) {
+        read: Effect.fn('Sources.EditionReviews.read')(function* (editionId, buildId) {
           const [edition, { after, comparison, comparisonAvailable }] = yield* Effect.all(
             [referenceDocuments.requireEdition(editionId), compare(editionId, buildId)],
             { concurrency: 'unbounded' },
@@ -170,7 +170,7 @@ export class EditionReviews extends Context.Service<
             warnings,
           }
         }),
-        listChanges: Effect.fn('EditionReviews.listChanges')(
+        listChanges: Effect.fn('Sources.EditionReviews.listChanges')(
           function* (editionId, buildId, request) {
             const { after, before, comparison, buildIdentifier, instructions, manualInstructions } =
               yield* compare(editionId, buildId)

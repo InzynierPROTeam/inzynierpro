@@ -580,7 +580,7 @@ integration('the trace of a job', it => {
         yield* Deferred.await(done)
         yield* Fiber.interrupt(worker)
 
-        const processed = spans.find(span => span.name === 'JobQueue.process')
+        const processed = spans.find(span => span.name === 'Jobs.JobQueue.process')
 
         expect(processed?.traceId).toBe(offeredIn.traceId)
         expect(processed?.attributes.get('app.job.attempt')).toBe(1)

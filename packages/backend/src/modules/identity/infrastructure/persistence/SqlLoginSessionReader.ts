@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeLoginSessionReadStatements(sql)
 
     return LoginSessionReader.of({
-      sessions: Effect.fn('SqlLoginSessionReader.sessions')(function* (userId, page) {
+      sessions: Effect.fn('Identity.SqlLoginSessionReader.sessions')(function* (userId, page) {
         return yield* statements.paginateSessions({ userId }, page)
       }, InfrastructureError.wrap('LoginSessionReader')),
     })

@@ -9,7 +9,10 @@ import { RankingReader } from './ports/RankingReader.js'
 
 type Input = { readonly userId: UserId; readonly scope: RankingScope }
 
-export const execute = Effect.fn('GetRankingQuery.execute')(function* ({ userId, scope }: Input) {
+export const execute = Effect.fn('Gamification.GetRankingQuery.execute')(function* ({
+  userId,
+  scope,
+}: Input) {
   const rankingReader = yield* RankingReader
   const period = RankingPolicy.rankingXpPeriod(scope, yield* DateTime.now)
   const { top, viewer } = yield* rankingReader.standings(period, userId)

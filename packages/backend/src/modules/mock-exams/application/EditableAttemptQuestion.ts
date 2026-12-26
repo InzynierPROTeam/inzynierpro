@@ -10,16 +10,16 @@ import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 const required = <A>(found: Option.Option<A>) =>
   Effect.fromOption(found).pipe(Effect.mapError(() => new AttemptQuestionNotFound()))
 
-export const lockEditableQuestion = Effect.fn('EditableAttemptQuestion.lockEditableQuestion')(
-  function* (key: AttemptKey, position: AttemptQuestionPosition) {
-    const mockExamAttemptRepository = yield* MockExamAttemptRepository
+export const lockEditableQuestion = Effect.fn(
+  'MockExams.EditableAttemptQuestion.lockEditableQuestion',
+)(function* (key: AttemptKey, position: AttemptQuestionPosition) {
+  const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
-    yield* requireLockedExamAccess(key.userId, key.pathId)
+  yield* requireLockedExamAccess(key.userId, key.pathId)
 
-    const attempt = yield* required(yield* mockExamAttemptRepository.lock(key))
+  const attempt = yield* required(yield* mockExamAttemptRepository.lock(key))
 
-    yield* AttemptDraftPolicy.requireEditable(attempt, yield* DateTime.now)
+  yield* AttemptDraftPolicy.requireEditable(attempt, yield* DateTime.now)
 
-    return yield* required(yield* mockExamAttemptRepository.question(attempt.id, position))
-  },
-)
+  return yield* required(yield* mockExamAttemptRepository.question(attempt.id, position))
+})

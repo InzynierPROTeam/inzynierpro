@@ -49,7 +49,7 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeSessionQuizReadStatements(sql)
 
-    const withOptions = Effect.fn('SqlSessionQuizReader.withOptions')(function* (
+    const withOptions = Effect.fn('OralStudy.SqlSessionQuizReader.withOptions')(function* (
       rows: ReadonlyArray<typeof CheckRow.Type>,
     ) {
       const quizId = Arr.head(rows).pipe(Option.map(row => row.quizId))
@@ -65,24 +65,31 @@ export const layer = Layer.effect(
     })
 
     return SessionQuizReader.of({
-      hasIncorrectAnswer: Effect.fn('SqlSessionQuizReader.hasIncorrectAnswer')(function* (quizId) {
+      hasIncorrectAnswer: Effect.fn('OralStudy.SqlSessionQuizReader.hasIncorrectAnswer')(function* (
+        quizId,
+      ) {
         const found = yield* statements.findIncorrectAnswer(quizId)
 
         return Option.isSome(found)
       }, InfrastructureError.wrap('SessionQuizReader')),
-      availableFormats: Effect.fn('SqlSessionQuizReader.availableFormats')(function* (sessionId) {
+      availableFormats: Effect.fn('OralStudy.SqlSessionQuizReader.availableFormats')(function* (
+        sessionId,
+      ) {
         const rows = yield* statements.findAvailableFormats(sessionId)
 
         return rows.map(row => row.format)
       }, InfrastructureError.wrap('SessionQuizReader')),
-      candidates: Effect.fn('SqlSessionQuizReader.candidates')(function* (sessionId, formats) {
+      candidates: Effect.fn('OralStudy.SqlSessionQuizReader.candidates')(function* (
+        sessionId,
+        formats,
+      ) {
         if (!Arr.isReadonlyArrayNonEmpty(formats)) {
           return []
         }
 
         return toCandidates(yield* statements.findCandidates({ sessionId, formats }))
       }, InfrastructureError.wrap('SessionQuizReader')),
-      quiz: Effect.fn('SqlSessionQuizReader.quiz')(function* (key) {
+      quiz: Effect.fn('OralStudy.SqlSessionQuizReader.quiz')(function* (key) {
         const found = yield* statements.findQuiz(key)
 
         if (Option.isNone(found)) {
@@ -93,12 +100,12 @@ export const layer = Layer.effect(
 
         return Option.some({ ...found.value, formats: formatRows.map(row => row.format) })
       }, InfrastructureError.wrap('SessionQuizReader')),
-      checks: Effect.fn('SqlSessionQuizReader.checks')(function* (key, request) {
+      checks: Effect.fn('OralStudy.SqlSessionQuizReader.checks')(function* (key, request) {
         const page = yield* statements.paginateChecks(key, request)
 
         return { ...page, data: yield* withOptions(page.data) }
       }, InfrastructureError.wrap('SessionQuizReader')),
-      check: Effect.fn('SqlSessionQuizReader.check')(function* (key, position) {
+      check: Effect.fn('OralStudy.SqlSessionQuizReader.check')(function* (key, position) {
         const found = yield* statements.findCheck({ ...key, position })
 
         return Arr.head(yield* withOptions(Option.toArray(found)))

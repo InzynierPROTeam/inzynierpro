@@ -13,40 +13,42 @@ export const layer = Layer.effect(
     const statements = makeMaterialUpdateReadStatements(sql)
 
     return MaterialUpdateReader.of({
-      questionEvents: Effect.fn('SqlMaterialUpdateReader.questionEvents')(function* (
-        pathId,
-        window,
-      ) {
-        const request = { pathId, from: window.from, until: window.until }
-        const written = yield* statements.findWrittenEvents(request)
-        const oral = yield* statements.findOralEvents(request)
+      questionEvents: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.questionEvents')(
+        function* (pathId, window) {
+          const request = { pathId, from: window.from, until: window.until }
+          const written = yield* statements.findWrittenEvents(request)
+          const oral = yield* statements.findOralEvents(request)
 
-        return { written, oral }
-      }, InfrastructureError.wrap('MaterialUpdateReader')),
-      exists: Effect.fn('SqlMaterialUpdateReader.exists')(function* (materialUpdate) {
+          return { written, oral }
+        },
+        InfrastructureError.wrap('MaterialUpdateReader'),
+      ),
+      exists: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.exists')(function* (
+        materialUpdate,
+      ) {
         const found = yield* statements.findPathUpdate(materialUpdate)
 
         return Option.isSome(found)
       }, InfrastructureError.wrap('MaterialUpdateReader')),
-      writtenQuestions: Effect.fn('SqlMaterialUpdateReader.writtenQuestions')(function* (
-        { pathId, materialUpdateId },
-        request,
-      ) {
-        const page = yield* statements.paginateWrittenQuestions(
-          { pathId, materialUpdateId },
-          request,
-        )
+      writtenQuestions: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.writtenQuestions')(
+        function* ({ pathId, materialUpdateId }, request) {
+          const page = yield* statements.paginateWrittenQuestions(
+            { pathId, materialUpdateId },
+            request,
+          )
 
-        return mapCursorPage(page, row => ({
-          questionId: row.questionId,
-          change: row.change,
-          changedAt: row.changedAt,
-          isWithdrawn: row.isWithdrawn,
-          body: row.body,
-          document: { code: row.documentCode, title: row.documentTitle },
-        }))
-      }, InfrastructureError.wrap('MaterialUpdateReader')),
-      oralQuestions: Effect.fn('SqlMaterialUpdateReader.oralQuestions')(function* (
+          return mapCursorPage(page, row => ({
+            questionId: row.questionId,
+            change: row.change,
+            changedAt: row.changedAt,
+            isWithdrawn: row.isWithdrawn,
+            body: row.body,
+            document: { code: row.documentCode, title: row.documentTitle },
+          }))
+        },
+        InfrastructureError.wrap('MaterialUpdateReader'),
+      ),
+      oralQuestions: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.oralQuestions')(function* (
         { pathId, materialUpdateId },
         request,
       ) {

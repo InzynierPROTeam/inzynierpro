@@ -11,7 +11,7 @@ const adminName = 'Anna Nowak'
 
 const AccountRow = Schema.Tuple([Schema.Struct({ id: UserId })])
 
-export const seedAdmin = Effect.fn('Seed.seedAdmin')(function* (email: Email) {
+export const seedAdmin = Effect.fn('Seed.Admin.seedAdmin')(function* (email: Email) {
   const sql = yield* SqlClient.SqlClient
   const normalizedEmail = email.toLowerCase()
 

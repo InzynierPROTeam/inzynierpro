@@ -43,20 +43,20 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('DailyPlanRepository')
 
     return DailyPlanRepository.of({
-      findPlan: Effect.fn('SqlDailyPlanRepository.findPlan')(
+      findPlan: Effect.fn('Learning.SqlDailyPlanRepository.findPlan')(
         (key, studyDay) => statements.findPlan({ ...key, studyDay }),
         wrap,
       ),
-      findFirstPlanOfPace: Effect.fn('SqlDailyPlanRepository.findFirstPlanOfPace')(
+      findFirstPlanOfPace: Effect.fn('Learning.SqlDailyPlanRepository.findFirstPlanOfPace')(
         (key, round, settingsVersion) =>
           statements.findFirstPlanOfPace({ ...key, round, settingsVersion }),
         wrap,
       ),
-      findSettings: Effect.fn('SqlDailyPlanRepository.findSettings')(
+      findSettings: Effect.fn('Learning.SqlDailyPlanRepository.findSettings')(
         key => Effect.map(statements.findSettings(key), Option.map(settingsOf)),
         wrap,
       ),
-      createPlan: Effect.fn('SqlDailyPlanRepository.createPlan')(
+      createPlan: Effect.fn('Learning.SqlDailyPlanRepository.createPlan')(
         (key, plan) =>
           statements.createPlan({
             userId: key.userId,
@@ -71,7 +71,7 @@ export const layer = Layer.effect(
           }),
         wrap,
       ),
-      replan: Effect.fn('SqlDailyPlanRepository.replan')(
+      replan: Effect.fn('Learning.SqlDailyPlanRepository.replan')(
         (key, plan) =>
           statements.replan({
             ...key,
@@ -82,7 +82,7 @@ export const layer = Layer.effect(
           }),
         wrap,
       ),
-      addSettings: Effect.fn('SqlDailyPlanRepository.addSettings')(
+      addSettings: Effect.fn('Learning.SqlDailyPlanRepository.addSettings')(
         (key, { version, preference }) =>
           statements.addSettings({
             userId: key.userId,
@@ -101,15 +101,15 @@ export const layer = Layer.effect(
           }),
         wrap,
       ),
-      countAnswer: Effect.fn('SqlDailyPlanRepository.countAnswer')(
+      countAnswer: Effect.fn('Learning.SqlDailyPlanRepository.countAnswer')(
         (key, studyDay) => statements.countAnswer({ ...key, studyDay }),
         wrap,
       ),
-      completeRound: Effect.fn('SqlDailyPlanRepository.completeRound')(
+      completeRound: Effect.fn('Learning.SqlDailyPlanRepository.completeRound')(
         (key, studyDay, completedAt) => statements.completeRound({ ...key, studyDay, completedAt }),
         wrap,
       ),
-      deletePath: Effect.fn('SqlDailyPlanRepository.deletePath')(function* (key) {
+      deletePath: Effect.fn('Learning.SqlDailyPlanRepository.deletePath')(function* (key) {
         yield* statements.deletePlans(key)
         yield* statements.deleteSettings(key)
       }, wrap),

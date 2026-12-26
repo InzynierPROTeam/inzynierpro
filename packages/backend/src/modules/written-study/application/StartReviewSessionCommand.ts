@@ -31,7 +31,7 @@ type Input = {
   readonly questionCount: QuestionCount
 }
 
-export const execute = Effect.fn('StartReviewSessionCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.StartReviewSessionCommand.execute')(function* ({
   userId,
   pathId,
   documentId,

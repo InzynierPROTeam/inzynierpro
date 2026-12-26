@@ -16,7 +16,7 @@ type Input = {
   readonly assigneeId: Option.Option<UserId>
 }
 
-export const execute = Effect.fn('AssignWorkItemCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.AssignWorkItemCommand.execute')(function* ({
   actorId,
   itemId,
   assigneeId,

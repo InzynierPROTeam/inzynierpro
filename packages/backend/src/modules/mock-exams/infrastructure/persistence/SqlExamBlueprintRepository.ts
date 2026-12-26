@@ -15,28 +15,32 @@ export const layer = Layer.effect(
     const writes = makeBlueprintWriteStatements(sql)
 
     return ExamBlueprintRepository.of({
-      createIfMissing: Effect.fn('SqlExamBlueprintRepository.createIfMissing')(
+      createIfMissing: Effect.fn('MockExams.SqlExamBlueprintRepository.createIfMissing')(
         blueprintId => writes.createBlueprint({ id: blueprintId }),
         InfrastructureError.wrap('ExamBlueprintRepository'),
       ),
-      lock: Effect.fn('SqlExamBlueprintRepository.lock')(
+      lock: Effect.fn('MockExams.SqlExamBlueprintRepository.lock')(
         blueprintId => writes.lockBlueprint(blueprintId),
         InfrastructureError.wrap('ExamBlueprintRepository'),
       ),
-      latest: Effect.fn('SqlExamBlueprintRepository.latest')(function* (blueprintId) {
+      latest: Effect.fn('MockExams.SqlExamBlueprintRepository.latest')(function* (blueprintId) {
         return yield* readBlueprint(reads, yield* reads.findLatestVersion(blueprintId))
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
-      assignedPaths: Effect.fn('SqlExamBlueprintRepository.assignedPaths')(function* (blueprintId) {
+      assignedPaths: Effect.fn('MockExams.SqlExamBlueprintRepository.assignedPaths')(function* (
+        blueprintId,
+      ) {
         const paths = yield* reads.findAssignedPaths(blueprintId)
 
         return paths.map(path => path.qualificationPathId)
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
-      pathDocumentIds: Effect.fn('SqlExamBlueprintRepository.pathDocumentIds')(function* (pathId) {
+      pathDocumentIds: Effect.fn('MockExams.SqlExamBlueprintRepository.pathDocumentIds')(function* (
+        pathId,
+      ) {
         const documents = yield* reads.findPathDocuments(pathId)
 
         return documents.map(document => document.documentId)
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
-      addVersion: Effect.fn('SqlExamBlueprintRepository.addVersion')(function* (
+      addVersion: Effect.fn('MockExams.SqlExamBlueprintRepository.addVersion')(function* (
         blueprintId,
         version,
         draft,
@@ -73,7 +77,7 @@ export const layer = Layer.effect(
           yield* writes.addSectionDocuments(documents)
         }
       }, InfrastructureError.wrap('ExamBlueprintRepository')),
-      assign: Effect.fn('SqlExamBlueprintRepository.assign')(
+      assign: Effect.fn('MockExams.SqlExamBlueprintRepository.assign')(
         (pathId, blueprintId) =>
           writes.assignBlueprint({ qualificationPathId: pathId, blueprintId }),
         InfrastructureError.wrap('ExamBlueprintRepository'),

@@ -12,7 +12,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('GetLatestMockExamAttemptQuery.execute')(function* ({
+export const execute = Effect.fn('MockExams.GetLatestMockExamAttemptQuery.execute')(function* ({
   userId,
   pathId,
 }: Input) {

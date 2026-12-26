@@ -30,15 +30,15 @@ export const layer = Layer.effect(
     const writes = makeReviewWriteStatements(sql)
 
     return ReviewHistoryRepository.of({
-      contents: Effect.fn('SqlReviewHistoryRepository.contents')(
+      contents: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.contents')(
         questionRevisionIds => reads.findRevisionContents(questionRevisionIds),
         InfrastructureError.wrap('ReviewHistoryRepository'),
       ),
-      events: Effect.fn('SqlReviewHistoryRepository.events')(
+      events: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.events')(
         (userId, pathId, questionIds) => reads.findEvents({ userId, pathId, questionIds }),
         InfrastructureError.wrap('ReviewHistoryRepository'),
       ),
-      addEvents: Effect.fn('SqlReviewHistoryRepository.addEvents')(function* (
+      addEvents: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.addEvents')(function* (
         learner,
         evidence,
         rulesVersion,
@@ -61,15 +61,24 @@ export const layer = Layer.effect(
 
         return new Map(events.map(event => [event.questionId, event.id]))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      cards: Effect.fn('SqlReviewHistoryRepository.cards')(function* (userId, pathId, questionIds) {
+      cards: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.cards')(function* (
+        userId,
+        pathId,
+        questionIds,
+      ) {
         const rows = yield* reads.findCards({ userId, pathId, questionIds })
 
         return new Map(rows.map(({ questionId, ...card }) => [questionId, card]))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      storeStates: Effect.fn('SqlReviewHistoryRepository.storeStates')(function* (states) {
+      storeStates: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.storeStates')(function* (
+        states,
+      ) {
         yield* writes.storeStates(Arr.map(states, ({ card, ...state }) => ({ ...card, ...state })))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      deletePath: Effect.fn('SqlReviewHistoryRepository.deletePath')(function* (userId, pathId) {
+      deletePath: Effect.fn('WrittenStudy.SqlReviewHistoryRepository.deletePath')(function* (
+        userId,
+        pathId,
+      ) {
         yield* writes.deletePathStates({ userId, pathId })
         yield* writes.deletePathLearningEvents({ userId, pathId })
       }, InfrastructureError.wrap('ReviewHistoryRepository')),

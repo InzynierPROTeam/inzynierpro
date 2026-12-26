@@ -147,9 +147,9 @@ export const questionDraftReferences = (
 
   return {
     insertReferences,
-    essentialReferences: Effect.fn('QuestionDraftReferences.essentialReferences')(function* (
-      revisionId: RevisionId,
-    ) {
+    essentialReferences: Effect.fn(
+      'LearningContent.QuestionReferenceWriteStatements.essentialReferences',
+    )(function* (revisionId: RevisionId) {
       const rows = yield* statements.findEssential(revisionId)
 
       return rows.map(({ currentEditionId, ...row }) => ({
@@ -157,18 +157,18 @@ export const questionDraftReferences = (
         currentEditionId: Option.fromNullOr(currentEditionId),
       }))
     }),
-    recordReferenceVerification: Effect.fn('QuestionDraftReferences.recordReferenceVerification')(
-      function* (
-        revisionId: RevisionId,
-        { position, editionId, reasoning }: ReferenceVerification,
-      ) {
-        yield* statements.recordVerification({
-          revisionId,
-          position,
-          verifiedEditionId: Option.some(editionId),
-          verificationReasoning: Option.some(reasoning),
-        })
-      },
-    ),
+    recordReferenceVerification: Effect.fn(
+      'LearningContent.QuestionReferenceWriteStatements.recordReferenceVerification',
+    )(function* (
+      revisionId: RevisionId,
+      { position, editionId, reasoning }: ReferenceVerification,
+    ) {
+      yield* statements.recordVerification({
+        revisionId,
+        position,
+        verifiedEditionId: Option.some(editionId),
+        verificationReasoning: Option.some(reasoning),
+      })
+    }),
   }
 }

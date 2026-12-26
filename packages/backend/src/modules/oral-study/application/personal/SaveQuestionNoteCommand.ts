@@ -17,7 +17,7 @@ type Input = {
   readonly text: QuestionNoteText
 }
 
-export const execute = Effect.fn('SaveQuestionNoteCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.SaveQuestionNoteCommand.execute')(function* ({
   userId,
   pathId,
   questionId,

@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeProfileReadStatements(sql)
 
     return ProfileReader.of({
-      findProfile: Effect.fn('SqlProfileReader.findProfile')(function* (userId) {
+      findProfile: Effect.fn('Identity.SqlProfileReader.findProfile')(function* (userId) {
         return yield* statements.findProfile(userId)
       }, InfrastructureError.wrap('ProfileReader')),
     })

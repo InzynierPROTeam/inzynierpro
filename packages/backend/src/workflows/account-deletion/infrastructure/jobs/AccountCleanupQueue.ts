@@ -22,10 +22,13 @@ export const layer = Layer.effectContext(
     const queue = yield* makeAccountCleanupQueue
 
     const scheduler = AccountCleanupScheduler.of({
-      schedule: Effect.fn('AccountCleanupQueue.schedule')(function* (userId) {
+      schedule: Effect.fn('AccountDeletion.AccountCleanupQueue.schedule')(function* (userId) {
         yield* queue.offer({ userId }, { id: `account-cleanup-${userId}` })
       }, InfrastructureError.wrap('AccountCleanupQueue')),
-      scheduleAgain: Effect.fn('AccountCleanupQueue.scheduleAgain')(function* (userId, at) {
+      scheduleAgain: Effect.fn('AccountDeletion.AccountCleanupQueue.scheduleAgain')(function* (
+        userId,
+        at,
+      ) {
         const day = formatWarsawIsoDate(at)
 
         yield* queue.offer({ userId }, { id: `account-cleanup-${userId}-${day}` })

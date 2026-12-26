@@ -25,9 +25,9 @@ export class LearnerPaths extends Context.Service<
       const pathReader = yield* PathReader
 
       return LearnerPaths.of({
-        active: Effect.fn('LearnerPaths.active')(userId => pathReader.active(userId)),
-        activeLearners: Effect.fn('LearnerPaths.activeLearners')((pathId, after, limit) =>
-          pathReader.activeLearners(pathId, after, limit),
+        active: Effect.fn('Preparation.LearnerPaths.active')(userId => pathReader.active(userId)),
+        activeLearners: Effect.fn('Preparation.LearnerPaths.activeLearners')(
+          (pathId, after, limit) => pathReader.activeLearners(pathId, after, limit),
         ),
       })
     }),

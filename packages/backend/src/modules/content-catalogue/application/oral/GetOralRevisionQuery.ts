@@ -15,7 +15,7 @@ type Input = {
   readonly revisionId: OralRevisionId
 }
 
-export const execute = Effect.fn('GetOralRevisionQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.GetOralRevisionQuery.execute')(function* ({
   actorId,
   questionId,
   revisionId,

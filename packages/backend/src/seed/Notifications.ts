@@ -50,9 +50,9 @@ const ResolvedReportRow = Schema.Union([
 
 const EarnedBadgeRow = Schema.Struct({ badgeCode: BadgeCode, awardedAt: DateTimeUtc })
 
-export const seedDemoBadgeNotifications = Effect.fn('Seed.seedDemoBadgeNotifications')(function* (
-  userId: UserId,
-) {
+export const seedDemoBadgeNotifications = Effect.fn(
+  'Seed.Notifications.seedDemoBadgeNotifications',
+)(function* (userId: UserId) {
   const sql = yield* SqlClient.SqlClient
 
   const [notifications] =
@@ -81,7 +81,7 @@ export const seedDemoBadgeNotifications = Effect.fn('Seed.seedDemoBadgeNotificat
 })
 
 export const seedDemoReportResolvedNotifications = Effect.fn(
-  'Seed.seedDemoReportResolvedNotifications',
+  'Seed.Notifications.seedDemoReportResolvedNotifications',
 )(function* (userId: UserId) {
   const sql = yield* SqlClient.SqlClient
 
