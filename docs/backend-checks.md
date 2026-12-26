@@ -61,6 +61,7 @@ A file that has no role in the table fails, so a new kind of file cannot escape 
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of `Effect.fn`                  | `conventions/traced-backend-operations`, `conventions/typed-effect-fn-parameters`, `effecttsgo/effect-fn-opportunity`, `effecttsgo/effect-fn-implicit-any` |
 | Operation names                     | `conventions/operation-names`                                                                                                                              |
+| Span names                          | `conventions/span-names`, `conventions/traced-backend-operations`                                                                                          |
 | Full names of service variables     | `conventions/service-variable-names`                                                                                                                       |
 | Running Effects only at boundaries  | `conventions/no-runtime-outside-boundaries`, `effecttsgo/run-effect-inside-effect`                                                                         |
 | No `async` or `await`, no `Promise` | `conventions/no-promises-in-core`                                                                                                                          |

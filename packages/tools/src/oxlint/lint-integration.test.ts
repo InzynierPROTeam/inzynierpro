@@ -588,6 +588,11 @@ export const announce = Effect.fn('Jobs.JobQueue.announce')(function* (
     rules: [],
   },
   {
+    path: `${runtime}/jobs/${probeName}Announcer.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const announced = Effect.void.pipe(Effect.withSpan('Announcer.announce'))\n",
+    rules: ['span-names'],
+  },
+  {
     path: `${gamification}/domain/${probeName}Stored.test.ts`,
     code: `import { expect, it } from 'vitest'
 

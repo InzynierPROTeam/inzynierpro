@@ -88,6 +88,7 @@
     "conventions/inline-contract-values": "error",
     "conventions/request-schemas": "error",
     "conventions/traced-backend-operations": "error",
+    "conventions/span-names": "error",
     "conventions/infinite-query-names": "error",
     "conventions/named-component-props": "error",
     "conventions/prefer-gap": "error",
