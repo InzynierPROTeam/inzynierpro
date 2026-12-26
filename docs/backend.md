@@ -43,7 +43,7 @@ The code to copy for each pattern. There are no example modules: every row is pr
 ## Workspaces
 
 ```text
-apps/api/src/        main.ts server.ts layers.ts migrate.ts rebuild.ts
+apps/api/src/        main.ts server.ts layers.ts migrate.ts
 apps/worker/src/     main.ts worker.ts layers.ts status.ts
 packages/backend/src/
   http.ts worker.ts database.ts telemetry.ts   the only package exports
@@ -197,7 +197,7 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 ## Naming
 
 - Files are PascalCase and say their role: `SubmitAnswerCommand.ts`, `SqlStudySessionRepository.ts`. Directories are kebab-case. No dot suffixes such as `.command.ts`.
-- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `rebuild`, `layers`, `public`, the package entries, tables, migrations and tool configuration.
+- Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, the package entries, tables, migrations and tool configuration.
 - A test is `X.test.ts` or `X.integration.test.ts` beside `X.ts`. A scenario over several files lives in `testing/`.
 
 | File            | Exports                     |
@@ -474,7 +474,7 @@ The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/
 Exempt are:
 
 - a file with no function and no branch, such as a port, a model, an error, a constant or a table;
-- composition, as long as it does not branch: a module's or workflow's `layers.ts` and `public.ts`; `layers.ts`, `http.ts`, `worker.ts`, `database.ts` and `telemetry.ts` of the backend; `runtime/email/PrintSignInCode.ts`; and `layers.ts`, `main.ts`, `migrate.ts`, `rebuild.ts`, `server.ts`, `status.ts` and `worker.ts` of the applications;
+- composition, as long as it does not branch: a module's or workflow's `layers.ts` and `public.ts`; `layers.ts`, `http.ts`, `worker.ts`, `database.ts` and `telemetry.ts` of the backend; `runtime/email/PrintSignInCode.ts`; and `layers.ts`, `main.ts`, `migrate.ts`, `server.ts`, `status.ts` and `worker.ts` of the applications;
 - `database/migrations/`, `seed/`, `testing/` and a module's `testing/`, except its `InMemory*` ports.
 
 The list of composition files is in the test. A file gets on it only if it wires layers and starts processes and nothing else.
