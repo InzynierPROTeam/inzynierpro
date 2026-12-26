@@ -16,10 +16,11 @@ export const lockDraft = Effect.fnUntraced(function* (id: DocumentEditionId) {
   return yield* EditionRules.requireDraft(yield* referenceDocuments.requireEdition(id))
 })
 
-export const requireFile = Effect.fnUntraced(function* (settings: EditionRules.FileSettings) {
+export const requireFileIn = Effect.fnUntraced(function* (
+  storedFiles: typeof StoredFiles.Service,
+  settings: EditionRules.FileSettings,
+) {
   yield* EditionRules.requireConsistentFile(settings)
-
-  const storedFiles = yield* StoredFiles
 
   if (
     Option.isSome(settings.pdfAssetId) &&
@@ -27,4 +28,8 @@ export const requireFile = Effect.fnUntraced(function* (settings: EditionRules.F
   ) {
     return yield* new SourceConflict()
   }
+})
+
+export const requireFile = Effect.fnUntraced(function* (settings: EditionRules.FileSettings) {
+  return yield* requireFileIn(yield* StoredFiles, settings)
 })

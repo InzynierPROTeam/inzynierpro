@@ -17,6 +17,7 @@ import { EditionRepository } from '../ports/EditionRepository.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
 import { SourceReader } from '../ports/SourceReader.js'
 import { ReferenceDocuments } from '../ReferenceDocuments.js'
+import * as EditionDraft from './EditionDraft.js'
 
 type PublicationError =
   | InfrastructureError
@@ -72,14 +73,7 @@ export class EditionPublication extends Context.Service<
               hasOpenWarning: yield* eliBuildReader.hasOpenWarning(id, Option.none()),
               structured: yield* sourceReader.hasSections(id),
             })
-            yield* EditionRules.requireConsistentFile(edition)
-
-            if (
-              Option.isSome(edition.pdfAssetId) &&
-              Option.isNone(yield* storedFiles.pdf(edition.pdfAssetId.value))
-            ) {
-              return yield* new SourceConflict()
-            }
+            yield* EditionDraft.requireFileIn(storedFiles, edition)
 
             yield* editionRepository.publish(id)
 
