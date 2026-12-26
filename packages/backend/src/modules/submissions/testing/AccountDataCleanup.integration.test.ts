@@ -16,7 +16,7 @@ import {
   redactionFieldText,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'

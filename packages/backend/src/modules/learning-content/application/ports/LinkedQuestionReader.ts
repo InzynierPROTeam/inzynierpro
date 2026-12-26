@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -5,10 +6,9 @@ import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-ac
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

@@ -2,8 +2,8 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { userChecklistMarks, userChecklists } from '~backend/database/tables/preparation.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const insertedChecklist = Table.select(userChecklists.pick('id'))
 

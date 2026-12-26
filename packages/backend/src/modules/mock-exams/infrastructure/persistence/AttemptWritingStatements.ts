@@ -7,7 +7,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   examBlueprintVersions,
   mockExamAttemptAnswerOptions,
@@ -15,6 +14,7 @@ import {
   mockExamAttemptQuestions,
   mockExamAttempts,
 } from '~backend/database/tables/mock-exams.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { attemptColumns, PathAttempts } from './AttemptRecordStatements.js'
 

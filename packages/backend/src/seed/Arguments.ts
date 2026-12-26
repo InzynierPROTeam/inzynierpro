@@ -16,7 +16,7 @@ export class InvalidSeedArguments extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('InvalidSeedArguments', { message: Schema.String, cause: Schema.Defect() }) {}
 
-const usage = 'Usage: seed [--reset] [--admin <email>] [--demo <email>]'
+const usage = 'Usage: db:seed [--reset] [--admin <email>] [--demo <email>]'
 
 export const readSeedArguments = (args: ReadonlyArray<string>) =>
   Effect.try({

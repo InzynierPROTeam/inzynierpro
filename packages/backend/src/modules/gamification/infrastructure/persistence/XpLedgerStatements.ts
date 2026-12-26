@@ -1,9 +1,9 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import { userPeriodXp, xpEvents } from '~backend/database/tables/gamification.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { DailyXpAwardLimit, xpPeriodKinds } from '../../domain/XpAward.js'
 
@@ -26,14 +26,6 @@ const recordedAward = Table.select(xpEvents.pick('awardKey'))
 const periodTotal = Table.select(userPeriodXp.pick('total', 'reachedAt'))
 
 const excludedTotal = userPeriodXp.as('excluded')
-
-const ledgerUser = Table.select(xpEvents.pick('userId'))
-
-const ledgerEntry = Table.select(
-  xpEvents.pick('amount', 'awardedAt', 'examSessionId', 'recordedAt'),
-)
-
-const standing = Table.select(userPeriodXp.pick('periodKind', 'periodKey', 'total', 'reachedAt'))
 
 export const makeXpLedgerStatements = (sql: SqlClient.SqlClient) => ({
   addAwardEvent: SqlSchema.findAll({
@@ -101,40 +93,6 @@ export const makeXpLedgerStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${userPeriodXp.userId} = ${userId}
         AND ${userPeriodXp.periodKind} = ${kind}
         AND ${userPeriodXp.periodKey} = ${key}
-    `,
-  }),
-  findUserIds: SqlSchema.findAll({
-    Request: Schema.Void,
-    Result: ledgerUser.Result,
-    execute: () => sql`
-      SELECT ${ledgerUser.columns}
-      FROM ${xpEvents}
-      UNION
-      SELECT ${userPeriodXp.userId}
-      FROM ${userPeriodXp}
-      ORDER BY 1
-    `,
-  }),
-  lockPeriodTotals: SqlSchema.void({
-    Request: Schema.Void,
-    execute: () => sql`LOCK TABLE ${userPeriodXp} IN EXCLUSIVE MODE`,
-  }),
-  findLedger: SqlSchema.findAll({
-    Request: UserId,
-    Result: ledgerEntry.Result,
-    execute: userId => sql`
-      SELECT ${ledgerEntry.columns}
-      FROM ${xpEvents}
-      WHERE ${xpEvents.userId} = ${userId}
-    `,
-  }),
-  findStandings: SqlSchema.findAll({
-    Request: UserId,
-    Result: standing.Result,
-    execute: userId => sql`
-      SELECT ${standing.columns}
-      FROM ${userPeriodXp}
-      WHERE ${userPeriodXp.userId} = ${userId}
     `,
   }),
   deletePeriodXp: SqlSchema.void({

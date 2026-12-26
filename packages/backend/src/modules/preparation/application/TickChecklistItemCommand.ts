@@ -5,8 +5,8 @@ import type {
   UserQualificationChecklistId,
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as ChecklistPolicy from '../domain/ChecklistPolicy.js'
 import { openCurrentChecklist } from './CurrentChecklist.js'

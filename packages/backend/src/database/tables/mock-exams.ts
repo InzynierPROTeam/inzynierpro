@@ -34,8 +34,8 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { nullableJsonColumn } from '~backend/database/JsonColumn.js'
-import * as Table from '~backend/database/Table.js'
+import { nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class ExamBlueprintsRow extends Model.Class<ExamBlueprintsRow>(
   'backend/database/ExamBlueprintsRow',

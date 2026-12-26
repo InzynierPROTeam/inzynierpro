@@ -7,12 +7,12 @@ import {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { type SqlClient as SqlClientService, SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckStatistics,
   oralReviewStates,
   oralSelfAssessmentStatistics,
 } from '~backend/database/tables/oral-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const selfAssessmentStatistic = Table.select(
   oralSelfAssessmentStatistics.pick('studyDay', 'selfAssessment', 'assessmentCount'),

@@ -4,7 +4,6 @@ import type { VerificationReasoning } from '@inzpro/domain/modules/learning-cont
 import { decideNoReferenceImpactOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { type WorkItemId, workStatusDone } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   allFragmentsDecided,
   type FragmentAddresses,
@@ -19,6 +18,7 @@ import {
 } from '~backend/modules/editorial-work/public.js'
 import { EditionComparisons } from '~backend/modules/sources/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { canResolveReferenceCheck } from './ReferenceCheckResolution.js'
 

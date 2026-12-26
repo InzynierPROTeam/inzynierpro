@@ -1,7 +1,7 @@
 import type { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { DateTime, Effect } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import * as SessionSelectionPolicy from '../domain/SessionSelectionPolicy.js'
 import { ExamCalendarReader } from './ports/ExamCalendarReader.js'

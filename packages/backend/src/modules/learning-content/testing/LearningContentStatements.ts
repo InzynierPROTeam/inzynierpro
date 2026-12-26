@@ -13,7 +13,6 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckOptions,
   oralKnowledgeCheckRevisions,
@@ -30,6 +29,7 @@ import {
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const written = writtenQuestions.as('q')
 

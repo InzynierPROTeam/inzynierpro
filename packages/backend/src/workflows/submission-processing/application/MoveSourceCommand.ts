@@ -4,7 +4,6 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { moveSourceOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   transferOutcomes,
   WorkItemCommand,
@@ -12,6 +11,7 @@ import {
 } from '~backend/modules/editorial-work/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionOutcomes, SubmissionRedactions } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as SubmissionReferencePolicy from '../domain/SubmissionReferencePolicy.js'
 

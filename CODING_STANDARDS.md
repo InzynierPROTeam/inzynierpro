@@ -120,7 +120,7 @@ findAnswerCount: SqlSchema.findOneOption({
 - An existence check is `SELECT 1` with `Result: Schema.Struct({})`, and a query without input has `Request: Schema.Void`. A reader that needs a row's type takes it from the selection (`typeof answerCount.Result.Type`).
 - `SqlResolver.findById` serves shared reference data by id, so concurrent lookups become one query. A read that filters by owner or access stays an `SqlSchema` query with those predicates.
 - Outside a transaction, run independent reads concurrently. Inside one, run statements in order.
-- A paginated query is one `paginate<Subject>` declaration in the statements file, built with `cursorQuery` (`~backend/database/CursorPagination.js`) or `offsetQuery` (`~backend/database/OffsetPagination.js`). Its `rows` statement selects the matching rows; the helper owns ordering, the window, the cursor and the total. A reader maps the page with `mapCursorPage` or `mapOffsetPage`. `conventions/paginated-queries` checks this.
+- A paginated query is one `paginate<Subject>` declaration in the statements file, built with `cursorQuery` (`~backend/runtime/database/CursorPagination.js`) or `offsetQuery` (`~backend/runtime/database/OffsetPagination.js`). Its `rows` statement selects the matching rows; the helper owns ordering, the window, the cursor and the total. A reader maps the page with `mapCursorPage` or `mapOffsetPage`. `conventions/paginated-queries` checks this.
 
 ### Tables and columns
 

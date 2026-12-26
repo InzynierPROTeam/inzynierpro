@@ -43,7 +43,7 @@ import {
 import { RedactionField, WorkItemId, WorkSource } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class QuestionReportRow extends Model.Class<QuestionReportRow>(
   'backend/database/QuestionReportRow',

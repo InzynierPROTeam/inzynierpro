@@ -8,13 +8,13 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   appReports,
   questionReports,
   recalledQuestions,
   recalledQuestionSets,
 } from '~backend/database/tables/submissions.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const insertedReport = Table.select(questionReports.pick('id'))
 

@@ -2,9 +2,9 @@ import { adminRole } from '@inzpro/domain/common/role'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { users } from '~backend/database/tables/identity.js'
 import { staffPermissions } from '~backend/database/tables/staff.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const accounts = users.as('u')
 

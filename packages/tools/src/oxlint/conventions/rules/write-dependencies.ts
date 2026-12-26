@@ -56,6 +56,8 @@ const guardedServices = [
 
 const readableRuntime = new Set([
   'InfrastructureError',
+  'database/CursorPagination',
+  'database/OffsetPagination',
   'storage/ContentAssetAddressesProjection',
   'storage/ContentAssetService',
   'storage/FileStorage',

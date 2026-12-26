@@ -3,8 +3,6 @@ import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-ident
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
-import * as Table from '~backend/database/Table.js'
 import {
   documentEditions as editions,
   documentSectionContents,
@@ -12,6 +10,8 @@ import {
   referenceDocuments as documents,
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
+import { advisoryLockKey } from '~backend/runtime/database/AdvisoryLock.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 

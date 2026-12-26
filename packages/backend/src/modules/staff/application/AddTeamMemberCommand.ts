@@ -3,7 +3,7 @@ import { teamManagePermission, type UserAccess } from '@inzpro/domain/common/per
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { addTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { AccessActor } from '../domain/AccessChange.js'

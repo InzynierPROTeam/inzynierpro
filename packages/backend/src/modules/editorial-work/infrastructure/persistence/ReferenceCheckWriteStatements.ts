@@ -2,13 +2,13 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { WorkStatus } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   fragmentImpactDecisions,
   referenceCheckVerifications,
   referenceChecks,
   workItems,
 } from '~backend/database/tables/editorial-work.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const check = Table.select(
   referenceChecks.pick(

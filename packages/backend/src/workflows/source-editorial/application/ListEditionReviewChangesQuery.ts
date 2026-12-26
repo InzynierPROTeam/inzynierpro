@@ -2,10 +2,10 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect } from 'effect'
-import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import { EditionReviewItems } from '~backend/modules/editorial-work/public.js'
 import { EditionReviews } from '~backend/modules/sources/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 
 type Input = {
   readonly actorId: UserId

@@ -9,9 +9,9 @@ import {
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { EditorialQuestions } from '~backend/modules/learning-content/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { WorkChangeRefused } from '../../domain/WorkItemErrors.js'

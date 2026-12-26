@@ -13,7 +13,7 @@ const composition = [
   new RegExp(`^${unit}(?:layers|public)\\.ts$`),
   new RegExp(`^${backend}(?:layers|http|worker|database|telemetry)\\.ts$`),
   new RegExp(`^${backend}runtime/email/PrintSignInCode\\.ts$`),
-  /^apps\/(?:api|worker)\/src\/(?:layers|main|migrate|rebuild|server|status|worker)\.ts$/,
+  /^apps\/(?:api|worker)\/src\/(?:layers|main|migrate|server|status|worker)\.ts$/,
 ]
 
 const outsideTheStandard = [

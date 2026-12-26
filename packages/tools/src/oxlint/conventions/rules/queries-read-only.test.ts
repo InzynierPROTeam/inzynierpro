@@ -141,6 +141,10 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   valid: [
     ...readingRuntime,
     {
+      filename: query,
+      code: "import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'",
+    },
+    {
       filename: '/repo/packages/backend/src/modules/work/application/WorkStatusQuery.ts',
       code: "import { SessionCommand } from '../domain/SessionCommand.js'",
     },
@@ -181,6 +185,11 @@ tester.run('conventions/queries-read-only', queriesReadOnlyRule, {
   ],
   invalid: [
     ...writingRuntime,
+    {
+      filename: query,
+      code: "import { Transaction } from '~backend/runtime/database/Transaction.js'",
+      errors: [error],
+    },
     writingMapper,
     ...[
       ...Object.keys(writeClauses).map(name => importing(`${name}Statements`)),

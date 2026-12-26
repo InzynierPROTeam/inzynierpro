@@ -8,7 +8,9 @@ const fiberModules = new Set(['FiberSet', 'FiberMap', 'FiberHandle'])
 const fiberModulePath = /^effect\/(?:FiberSet|FiberMap|FiberHandle)$/
 
 const mayFork = (source: BackendSource) =>
-  source.layer === 'jobs' || source.path.startsWith('runtime/') || source.path === 'layers.ts'
+  source.layer === 'jobs' ||
+  /^runtime\/(?!database\/)/.test(source.path) ||
+  source.path === 'layers.ts'
 
 export const noForksOutsideBoundariesRule = defineRule({
   meta: {

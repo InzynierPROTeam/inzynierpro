@@ -20,12 +20,12 @@ tester.run('conventions/backend-import-paths', backendImportPathsRule, {
     { filename, code: from('./ports/XpRepository.js') },
     { filename, code: from('../domain/Streak.js') },
     { filename, code: from('~backend/modules/identity/public.js') },
-    { filename, code: from('~backend/database/Transaction.js') },
+    { filename, code: from('~backend/runtime/database/Transaction.js') },
     { filename, code: from('effect') },
     { filename: `${source}/runtime/http/Boundary.ts`, code: from('../jobs/JobQueue.js') },
     {
       filename: `${source}/runtime/http/Boundary.ts`,
-      code: from('~backend/database/Transaction.js'),
+      code: from('~backend/runtime/database/Transaction.js'),
     },
   ],
   invalid: [
@@ -44,8 +44,8 @@ tester.run('conventions/backend-import-paths', backendImportPathsRule, {
     fixed(filename, '../../identity/public.js', '~backend/modules/identity/public.js', 'alias'),
     fixed(
       filename,
-      '../../../database/Transaction.js',
-      '~backend/database/Transaction.js',
+      '../../../runtime/database/Transaction.js',
+      '~backend/runtime/database/Transaction.js',
       'alias',
     ),
     fixed(

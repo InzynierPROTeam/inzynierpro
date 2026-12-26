@@ -1,5 +1,5 @@
 import type { AttemptReviewQuestion } from '@inzpro/api-contracts/modules/mock-exams/responses'
-import type { CursorPage } from '@inzpro/api-contracts/utils/pagination'
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'

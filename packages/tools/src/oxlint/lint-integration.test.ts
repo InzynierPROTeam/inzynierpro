@@ -83,7 +83,7 @@ const probes: ReadonlyArray<Probe> = [
   },
   {
     path: `${gamification}/application/${probeName}Names.ts`,
-    code: "import { Effect } from 'effect'\n\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const program = Effect.gen(function* () {\n  const tx = yield* Transaction\n\n  return tx\n})\n",
+    code: "import { Effect } from 'effect'\n\nimport { Transaction } from '~backend/runtime/database/Transaction.js'\n\nexport const program = Effect.gen(function* () {\n  const tx = yield* Transaction\n\n  return tx\n})\n",
     rules: ['service-variable-names'],
   },
   {
@@ -391,7 +391,7 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
   },
   {
     path: `${preparation}/application/${probeName}Service.ts`,
-    code: "import { PreparationRepository } from './PreparationRepository.js'\nimport { Transaction } from '~backend/database/Transaction.js'\n\nexport const value = [PreparationRepository, Transaction]\n",
+    code: "import { PreparationRepository } from './PreparationRepository.js'\nimport { Transaction } from '~backend/runtime/database/Transaction.js'\n\nexport const value = [PreparationRepository, Transaction]\n",
     rules: ['transaction-boundaries'],
   },
   {
@@ -435,7 +435,7 @@ export const labels = [1, 2].values().filter(Boolean).map(String).toArray()
     rules: ['file-roles'],
   },
   {
-    path: `${backend}/database/Transaction.ts`,
+    path: `${backend}/runtime/database/Transaction.ts`,
     code: "export const value = sql`SELECT json_build_object('a', 1)`\n",
     rules: ['flat-sql-selects'],
   },

@@ -4,8 +4,8 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { setOralQuestionPathsOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { lockOralQuestion } from '../EditedQuestions.js'
 import { changeOralQuestionPaths } from '../QuestionPaths.js'

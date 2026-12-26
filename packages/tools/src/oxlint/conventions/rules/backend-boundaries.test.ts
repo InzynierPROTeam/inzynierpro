@@ -29,7 +29,7 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
     { filename: file('modules/study/infrastructure/SqlStudyRepository.ts'), code: sql },
     { filename: file('modules/study/infrastructure/StudyStatements.ts'), code: sql },
     {
-      filename: file('database/Transaction.ts'),
+      filename: file('runtime/database/Transaction.ts'),
       code: "import { SqlClient } from 'effect/sql'",
     },
     {
@@ -67,14 +67,18 @@ tester.run('conventions/backend-boundaries', backendBoundariesRule, {
       code: sql,
       errors: [{ messageId: 'sql' }],
     },
-    { filename: file('database/Transaction.ts'), code: sql, errors: [{ messageId: 'sql' }] },
     {
-      filename: file('database/Table.ts'),
+      filename: file('runtime/database/Transaction.ts'),
+      code: sql,
+      errors: [{ messageId: 'sql' }],
+    },
+    {
+      filename: file('runtime/database/Table.ts'),
       code: "import { SqlClient } from 'effect/sql'",
       errors: [{ messageId: 'sql' }],
     },
     {
-      filename: file('database/nested/Transaction.ts'),
+      filename: file('runtime/database/nested/Transaction.ts'),
       code: "import { SqlClient } from 'effect/sql'",
       errors: [{ messageId: 'sql' }],
     },

@@ -25,8 +25,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionCategories,
   oralQuestionRegionalLinks,
@@ -40,6 +38,8 @@ import {
   oralStudySessionQuestions,
   oralStudySessions,
 } from '~backend/database/tables/oral-study.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { StudySession, StudySessionResultCounts } from '../../../domain/session/StudySession.js'
 

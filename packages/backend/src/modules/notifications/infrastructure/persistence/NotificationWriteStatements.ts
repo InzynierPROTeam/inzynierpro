@@ -3,8 +3,8 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { NotificationId } from '@inzpro/domain/modules/notifications/notification'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { notifications } from '~backend/database/tables/notifications.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const markedNotification = Table.select(notifications.pick('id'))
 

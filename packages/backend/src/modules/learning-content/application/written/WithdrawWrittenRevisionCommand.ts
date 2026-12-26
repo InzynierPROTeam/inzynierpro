@@ -6,8 +6,8 @@ import type {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { withdrawWrittenRevisionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'

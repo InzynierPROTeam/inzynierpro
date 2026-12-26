@@ -3,8 +3,8 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, type Option } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import { PersonalQuestionReader } from '../ports/PersonalQuestionReader.js'
 

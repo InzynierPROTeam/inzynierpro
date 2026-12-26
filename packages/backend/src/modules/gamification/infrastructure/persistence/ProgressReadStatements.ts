@@ -6,9 +6,6 @@ import { badgeXpReason, XpAwardCount, XpReason } from '@inzpro/domain/modules/le
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import {
   dailyLearningActivity,
   learningStreaks,
@@ -16,6 +13,9 @@ import {
   userPeriodXp,
   xpEvents,
 } from '~backend/database/tables/gamification.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { allTimeXpPeriod } from '../../domain/XpAward.js'
 

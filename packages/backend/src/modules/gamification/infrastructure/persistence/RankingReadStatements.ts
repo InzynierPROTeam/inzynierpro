@@ -2,9 +2,9 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { rankingSize, RankingPosition } from '@inzpro/domain/modules/rankings/ranking'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { userPeriodXp } from '~backend/database/tables/gamification.js'
 import { users } from '~backend/database/tables/identity.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { xpPeriodKinds } from '../../domain/XpAward.js'
 

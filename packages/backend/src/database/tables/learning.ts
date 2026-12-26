@@ -9,9 +9,9 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Model } from 'effect/schema'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import { LearningRoundNumber } from '~backend/modules/learning/domain/LearningRound.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class DailyPlanSettingsRow extends Model.Class<DailyPlanSettingsRow>(
   'backend/database/DailyPlanSettingsRow',

@@ -1,7 +1,6 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
@@ -11,6 +10,7 @@ import {
   RecalledQuestionSetContextInvalid,
   SubmissionIntake,
 } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly userId: UserId

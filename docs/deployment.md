@@ -98,10 +98,6 @@ Once per environment, after the first deployment ([ADR-0028](adr/0028-admin-appl
 4. Remove `ADMIN_BOOTSTRAP_TOKEN` and redeploy. The endpoint refuses anyway once someone is an admin.
 5. Open the admin origin and add the rest of the team in the Team section.
 
-## Rebuilding XP totals
-
-`user_period_xp`, which the rankings read, is a projection of the `xp_events` ledger. To verify it and rebuild what differs, run `node dist/rebuild.js` in the API container, or `pnpm xp:rebuild` locally. Each rebuilt account is logged when its transaction commits, so a run that fails part way still names what it changed, and a last line counts the accounts checked; none rebuilt means the two agree. It is safe while the application runs: each account is rebuilt in its own transaction, which takes the account's lock and then the totals table's ([lock order](architecture.md#api-modules)), so that account's learning actions and cleanup wait for it or it for them, and other XP awards wait while the table is held.
-
 ## Rollback
 
 Migrations only go forward. To return to an earlier version, revert the change and merge it through `dev` and `main`, as any other change. In an emergency, point the Dokploy application at an earlier `<image>:<sha>` tag, as long as that version works with the current schema; restore the `latest` tag before the next deployment.

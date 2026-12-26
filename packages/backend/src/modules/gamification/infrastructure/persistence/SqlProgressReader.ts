@@ -1,7 +1,7 @@
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ProgressReader } from '../../application/ports/ProgressReader.js'

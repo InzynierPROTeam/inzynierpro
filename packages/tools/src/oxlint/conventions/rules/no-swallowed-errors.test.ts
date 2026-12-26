@@ -230,7 +230,7 @@ tester.run('conventions/no-swallowed-errors', noSwallowedErrorsRule, {
       errors: [error],
     },
     {
-      filename: file('database/Transaction.ts'),
+      filename: file('runtime/database/Transaction.ts'),
       code: 'const value = load.pipe(Effect.catch(Effect.succeed))',
       errors: [error],
     },

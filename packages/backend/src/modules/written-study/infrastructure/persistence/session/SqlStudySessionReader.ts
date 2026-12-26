@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { StudySessionReader } from '../../../application/ports/StudySessionReader.js'

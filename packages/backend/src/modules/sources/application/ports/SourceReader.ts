@@ -1,3 +1,4 @@
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type {
   DocumentEditionId,
   DocumentPageCount,
@@ -8,7 +9,7 @@ import type {
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

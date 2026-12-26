@@ -6,8 +6,8 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type {
   ReferenceDocument,

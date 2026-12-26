@@ -1,7 +1,7 @@
 import { expect } from '@effect/vitest'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Deferred, Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'

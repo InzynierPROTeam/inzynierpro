@@ -12,7 +12,6 @@ import { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/ques
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionRegionalLinks,
   oralQuestions,
@@ -20,6 +19,7 @@ import {
   pathOralQuestions,
   questionReferences,
 } from '~backend/database/tables/learning-content.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const questions = oralQuestions.as('q')
 

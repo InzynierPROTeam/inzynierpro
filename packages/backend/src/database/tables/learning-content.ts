@@ -52,8 +52,8 @@ import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recall
 import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~backend/database/JsonColumn.js'
-import * as Table from '~backend/database/Table.js'
+import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class QuestionReferencesRow extends Model.Class<QuestionReferencesRow>(
   'backend/database/QuestionReferencesRow',

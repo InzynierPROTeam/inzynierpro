@@ -2,14 +2,14 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import {
   dailyLearningActivity,
   learningStreaks,
   streakBridgeBalances,
   streakBridgeEvents,
 } from '~backend/database/tables/gamification.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { missedDayBridge } from '../../domain/Streak.js'
 

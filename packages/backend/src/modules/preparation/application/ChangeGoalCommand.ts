@@ -1,9 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { ExamSelection, QualificationPaths } from '~backend/modules/qualifications/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as GoalChangePolicy from '../domain/GoalChangePolicy.js'
 import type { GoalChange } from '../domain/GoalChangePolicy.js'

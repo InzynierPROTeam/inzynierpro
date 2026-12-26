@@ -3,10 +3,10 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { type RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { publishOralDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { WorkItems } from '~backend/modules/editorial-work/public.js'
 import { OralQuestionDrafts, type OralDraftRef } from '~backend/modules/learning-content/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly actorId: UserId

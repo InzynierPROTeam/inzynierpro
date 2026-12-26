@@ -4,8 +4,8 @@ import type {
   ImageMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
 import * as ContentImagePolicy from '../domain/ContentImagePolicy.js'

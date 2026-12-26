@@ -3,9 +3,9 @@ import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { oralQuestions } from '~backend/database/tables/learning-content.js'
 import { oralQuestionNotes } from '~backend/database/tables/oral-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const questions = oralQuestions.as('q')
 

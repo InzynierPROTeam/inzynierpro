@@ -17,7 +17,7 @@ import {
   rejectedSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { DateTime, Effect, Option } from 'effect'
-import { InvalidCursor } from '~backend/database/CursorPagination.js'
+import { InvalidCursor } from '~backend/runtime/database/CursorPagination.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'

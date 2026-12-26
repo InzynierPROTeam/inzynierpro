@@ -9,10 +9,11 @@ import {
   workTargetTypeValues,
 } from '@inzpro/domain/modules/work-items/work-item'
 
-const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+const database = new URL('../../database/', import.meta.url)
+const read = (path: string) => readFileSync(new URL(path, database), 'utf8')
 
 const sourceFiles = (directory: string) =>
-  readdirSync(new URL(`./${directory}/`, import.meta.url))
+  readdirSync(new URL(`./${directory}/`, database))
     .filter(file => file.endsWith('.ts') && file !== 'index.ts')
     .toSorted()
     .map(file => ({ name: file.slice(0, -'.ts'.length), source: read(`./${directory}/${file}`) }))

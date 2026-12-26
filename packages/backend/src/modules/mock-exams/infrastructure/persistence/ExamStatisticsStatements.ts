@@ -1,6 +1,6 @@
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { mockExamScoreStatistics, mockExamStatistics } from '~backend/database/tables/mock-exams.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const excludedStatistics = mockExamStatistics.as('excluded')
 

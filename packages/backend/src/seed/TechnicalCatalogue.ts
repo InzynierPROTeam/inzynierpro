@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { seedChamberContacts } from './ChamberContacts.js'
 import { seedMockExamCatalogue } from './MockExamCatalogue.js'

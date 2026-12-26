@@ -4,7 +4,6 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
@@ -16,6 +15,7 @@ import {
   mockExamAttemptQuestions,
   mockExamAttempts,
 } from '~backend/database/tables/mock-exams.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { PathAttempts } from './AttemptRecordStatements.js'
 

@@ -71,8 +71,8 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
 const tableLayers: ReadonlyArray<BackendLayer> = ['infrastructure', 'testing', 'entry']
 
 const readerPort = /\/application\/ports\/[A-Za-z0-9]+Reader\.ts$/
-const transaction = /^database\/Transaction\.ts$/
-const pagination = /^database\/(?:Cursor|Offset)Pagination\.ts$/
+const transaction = /^runtime\/database\/Transaction\.ts$/
+const pagination = /^runtime\/database\/(?:Cursor|Offset)Pagination\.ts$/
 const infrastructureError = /^runtime\/InfrastructureError\.ts$/
 const storage = /^runtime\/storage\/(?!S3|[A-Za-z0-9]*Statements\.ts$)/
 
@@ -80,7 +80,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   domain: [],
   ports: [infrastructureError, pagination],
   application: [infrastructureError, pagination, transaction, storage],
-  infrastructure: [/^runtime\//],
+  infrastructure: [/^runtime\/(?!database\/)/],
   http: [/^runtime\/http\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
   'shared-mapper': [storage],

@@ -1,12 +1,12 @@
 import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import {
   EditorialQuestions,
   type EditorialSearch,
 } from '~backend/modules/learning-content/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 
 type Input = {
   readonly actorId: UserId

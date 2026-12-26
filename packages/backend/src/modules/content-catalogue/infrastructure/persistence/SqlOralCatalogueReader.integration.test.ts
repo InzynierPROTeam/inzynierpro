@@ -7,10 +7,10 @@ import {
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { OralQuestionDrafts } from '~backend/modules/learning-content/public.js'
 import { oralCategoryOn } from '~backend/modules/learning-content/testing/Editors.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import {
   examConfiguration,
   examRuntime,

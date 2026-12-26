@@ -30,7 +30,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class OralStudySessionsRow extends Model.Class<OralStudySessionsRow>(
   'backend/database/OralStudySessionsRow',

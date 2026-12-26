@@ -6,8 +6,6 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestions,
   oralRevisions,
@@ -18,6 +16,8 @@ import {
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import { documentSectionContents } from '~backend/database/tables/sources.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { UnitQuestionCount } from '../../domain/LinkedQuestion.js'
 

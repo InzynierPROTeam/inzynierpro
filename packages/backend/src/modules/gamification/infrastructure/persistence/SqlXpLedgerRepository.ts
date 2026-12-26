@@ -26,8 +26,6 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     const statements = makeXpLedgerStatements(sql)
-    const findUserIds = statements.findUserIds()
-    const lockPeriodTotals = statements.lockPeriodTotals()
 
     return XpLedgerRepository.of({
       recordAwards: Effect.fn('Gamification.SqlXpLedgerRepository.recordAwards')(function* <
@@ -80,47 +78,6 @@ export const layer = Layer.effect(
       ) {
         yield* statements.deletePeriodXp(userId)
         yield* statements.deleteEvents(userId)
-      }, InfrastructureError.wrap('XpLedgerRepository')),
-      userIds: findUserIds.pipe(
-        Effect.map(Arr.map(({ userId }) => userId)),
-        InfrastructureError.wrap('XpLedgerRepository'),
-        Effect.withSpan('Gamification.SqlXpLedgerRepository.userIds'),
-      ),
-      lockPeriodTotals: lockPeriodTotals.pipe(
-        InfrastructureError.wrap('XpLedgerRepository'),
-        Effect.withSpan('Gamification.SqlXpLedgerRepository.lockPeriodTotals'),
-      ),
-      ledger: Effect.fn('Gamification.SqlXpLedgerRepository.ledger')(function* (userId) {
-        return yield* statements.findLedger(userId)
-      }, InfrastructureError.wrap('XpLedgerRepository')),
-      periodStandings: Effect.fn('Gamification.SqlXpLedgerRepository.periodStandings')(function* (
-        userId,
-      ) {
-        const rows = yield* statements.findStandings(userId)
-
-        return rows.map(({ periodKind, periodKey, total, reachedAt }) => ({
-          kind: periodKind,
-          key: periodKey,
-          total,
-          reachedAt,
-        }))
-      }, InfrastructureError.wrap('XpLedgerRepository')),
-      replacePeriodStandings: Effect.fn(
-        'Gamification.SqlXpLedgerRepository.replacePeriodStandings',
-      )(function* (userId, standings) {
-        yield* statements.deletePeriodXp(userId)
-
-        if (Arr.isReadonlyArrayNonEmpty(standings)) {
-          yield* statements.addPeriodXp(
-            Arr.map(standings, ({ kind, key, total, reachedAt }) => ({
-              userId,
-              periodKind: kind,
-              periodKey: key,
-              total,
-              reachedAt,
-            })),
-          )
-        }
       }, InfrastructureError.wrap('XpLedgerRepository')),
     })
   }),

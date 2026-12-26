@@ -7,7 +7,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Effect, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
@@ -21,6 +20,7 @@ import {
   examBlueprintVersions,
 } from '~backend/database/tables/mock-exams.js'
 import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { ExamBlueprint } from '../../domain/ExamBlueprint.js'
 

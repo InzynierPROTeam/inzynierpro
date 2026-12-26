@@ -1,8 +1,8 @@
 import { NodeServices } from '@effect/platform-node'
 import { databaseLayer } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
-import { migrate } from '~backend/database/Migrator.js'
 import { processEnv } from '~backend/runtime/config/Environment.js'
+import { migrate } from '~backend/runtime/database/Migrator.js'
 
 import { templateNameOf, withDatabaseName } from './DatabaseUrl.js'
 import { seedCatalogue } from './SeededCatalogue.js'

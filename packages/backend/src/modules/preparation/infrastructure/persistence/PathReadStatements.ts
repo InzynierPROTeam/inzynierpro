@@ -25,8 +25,6 @@ import {
 } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Option, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import { userExamGoals, userQualificationPaths } from '~backend/database/tables/preparation.js'
 import {
   districtChambers,
@@ -36,6 +34,8 @@ import {
   qualificationScopes,
   specializations,
 } from '~backend/database/tables/qualifications.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 export const GoalRow = Schema.Struct({
   version: UserExamGoalVersion,

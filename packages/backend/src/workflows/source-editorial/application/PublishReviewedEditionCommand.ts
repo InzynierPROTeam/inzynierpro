@@ -2,10 +2,10 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { EditionReviewItems, EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import { EditionPublication } from '~backend/modules/sources/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly actorId: UserId

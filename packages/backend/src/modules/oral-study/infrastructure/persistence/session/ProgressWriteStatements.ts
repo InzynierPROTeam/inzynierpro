@@ -6,9 +6,9 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { oralLearningRounds, oralQuestionCoverage } from '~backend/database/tables/oral-study.js'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const PathLearner = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
 

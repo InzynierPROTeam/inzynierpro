@@ -7,7 +7,6 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~backend/database/Transaction.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewOralKnowledgeCheck,
@@ -16,6 +15,7 @@ import {
   type NewQuestionReference,
 } from '~backend/modules/learning-content/testing/LearningContentModel.js'
 import * as OralQuestionFixtures from '~backend/modules/learning-content/testing/OralQuestionFixtures.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as Statements from './CatalogueFixtureStatements.js'
 

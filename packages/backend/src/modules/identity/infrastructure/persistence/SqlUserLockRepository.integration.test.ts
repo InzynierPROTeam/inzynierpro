@@ -1,7 +1,7 @@
 import { expect } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'

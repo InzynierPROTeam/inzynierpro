@@ -8,10 +8,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { BridgeCount, DailyAnswerCount, StreakLength } from '@inzpro/domain/modules/streak/streak'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import { StreakBridgeReason } from '~backend/modules/gamification/domain/Streak.js'
 import { xpPeriodKinds } from '~backend/modules/gamification/domain/XpAward.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const timestamps = {
   createdAt: Model.GeneratedByDb(DateTimeUtc),

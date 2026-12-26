@@ -18,13 +18,13 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { mapCursorPage } from '~backend/database/CursorPagination.js'
 import * as SharedResponseMapper from '~backend/modules/gamification/http/SharedResponseMapper.js'
 import {
   questionReferenceContents,
   type WithQuestionReferences,
   withWrittenQuestionReferences,
 } from '~backend/modules/learning-content/public.js'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import type { GroupHandlers } from '~backend/runtime/http/GroupHandlers.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'

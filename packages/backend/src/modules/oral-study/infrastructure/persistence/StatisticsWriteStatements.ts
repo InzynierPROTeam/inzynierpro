@@ -4,11 +4,11 @@ import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-que
 import { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckStatistics,
   oralSelfAssessmentStatistics,
 } from '~backend/database/tables/oral-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 export const makeStatisticsWriteStatements = (sql: SqlClient.SqlClient) => ({
   addAssessmentStatistic: SqlSchema.void({

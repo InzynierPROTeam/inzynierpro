@@ -2,9 +2,9 @@ import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect } from 'effect'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { EditorialQuestions } from '~backend/modules/learning-content/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 
 import { type TargetFilter, WorkItemReader } from '../ports/WorkItemReader.js'
 

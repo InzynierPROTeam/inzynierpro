@@ -15,7 +15,9 @@ const outsideBoundaries = (filename: string) => {
 
   const source = productionBackendSource(filename)
 
-  return source !== undefined && source.name !== 'main' && !source.path.startsWith('runtime/')
+  return (
+    source !== undefined && source.name !== 'main' && !/^runtime\/(?!database\/)/.test(source.path)
+  )
 }
 
 export const noRuntimeOutsideBoundariesRule = defineRule({

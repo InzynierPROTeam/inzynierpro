@@ -1,7 +1,7 @@
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { runFixture } from '~backend/testing/RunFixture.js'
 import { collectPathUpdate } from '~backend/workflows/material-updates/application/PathMaterialUpdate.js'
 import { MaterialUpdateRunId } from '~backend/workflows/material-updates/domain/MaterialUpdate.js'

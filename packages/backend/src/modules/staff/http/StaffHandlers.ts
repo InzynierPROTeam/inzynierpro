@@ -12,7 +12,7 @@ import type { UserAccess } from '@inzpro/domain/common/permission'
 import { adminRole } from '@inzpro/domain/common/role'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as AddTeamMemberCommand from '../application/AddTeamMemberCommand.js'

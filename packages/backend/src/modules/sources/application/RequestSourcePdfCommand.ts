@@ -7,8 +7,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { requestSourcePdfOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
 type Input = { readonly actorId: UserId; readonly size: ByteSize }
