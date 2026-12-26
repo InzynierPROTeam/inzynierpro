@@ -71,3 +71,21 @@ export const syllabusRefusals = [
 export const SyllabusRefusal = Schema.Literals(syllabusRefusals)
 
 export type SyllabusRefusal = typeof SyllabusRefusal.Type
+
+export const unreadableCitationProblem = 'unreadableCitation'
+export const unreadableAmendmentProblem = 'unreadableAmendment'
+export const unknownMarkingProblem = 'unknownMarking'
+export const noApplicabilityProblem = 'noApplicability'
+export const unknownCitationProblem = 'unknownCitation'
+
+export const syllabusReadingProblems = [
+  unreadableCitationProblem,
+  unreadableAmendmentProblem,
+  unknownMarkingProblem,
+  noApplicabilityProblem,
+  unknownCitationProblem,
+] as const
+
+export const SyllabusReadingProblem = Schema.Literals(syllabusReadingProblems)
+
+export type SyllabusReadingProblem = typeof SyllabusReadingProblem.Type
