@@ -11,6 +11,7 @@ import {
   getSyllabusEditionQueryOptions,
   getSyllabusOptionsQueryOptions,
   listSyllabusEditionsQueryOptions,
+  lookupCitationQueryOptions,
 } from './queries.js'
 
 const user = UserId.make('10000000-0000-7000-8000-000000000001')
@@ -52,5 +53,11 @@ test('options and edition pages are read for one account', () =>
         expect(
           getSyllabusEditionQueryOptions(httpClient, user, { params: { editionId } }).queryKey,
         ).toEqual(adminSyllabiKeys.getSyllabusEdition(user, { params: { editionId } }))
+
+        const citation = { query: { citation: 'DU/2025/418' } }
+
+        expect(lookupCitationQueryOptions(httpClient, user, citation).queryKey).toEqual(
+          adminSyllabiKeys.lookupCitation(user, citation),
+        )
       }),
   ))

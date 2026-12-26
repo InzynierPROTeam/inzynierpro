@@ -11,6 +11,8 @@ export const adminSyllabiKeys = {
     [...adminSyllabiKeys.account(userId), 'getSyllabusOptions', req] as const,
   listSyllabusEditions: (userId: UserId, req: Syllabi.ListSyllabusEditionsRequest) =>
     [...adminSyllabiKeys.editionLists(userId), 'listSyllabusEditions', req] as const,
+  lookupCitation: (userId: UserId, req: Syllabi.LookupCitationRequest) =>
+    [...adminSyllabiKeys.account(userId), 'lookupCitation', req] as const,
   getSyllabusEdition: (userId: UserId, req: Syllabi.GetSyllabusEditionRequest) =>
     [...adminSyllabiKeys.account(userId), 'getSyllabusEdition', req] as const,
 }

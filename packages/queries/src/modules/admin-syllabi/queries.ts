@@ -37,3 +37,14 @@ export const getSyllabusEditionQueryOptions = (
     syllabi.getSyllabusEdition(req),
     client,
   )
+
+export const lookupCitationQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: syllabi.LookupCitationRequest,
+) =>
+  effectQueryOptions(
+    adminSyllabiKeys.lookupCitation(userId, req),
+    syllabi.lookupCitation(req),
+    client,
+  )

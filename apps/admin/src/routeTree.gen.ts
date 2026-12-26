@@ -17,6 +17,7 @@ import { Route as NotauthenticatedSignInRouteImport } from './routes/_notauthent
 import { Route as NotauthenticatedVerifyCodeRouteImport } from './routes/_notauthenticated/verify-code'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/_staff/index'
 import { Route as AuthenticatedStaffSourcesRouteImport } from './routes/_authenticated/_staff/sources'
+import { Route as AuthenticatedStaffSyllabiRouteImport } from './routes/_authenticated/_staff/syllabi'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/_staff/team'
 import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authenticated/_staff/work'
 import { Route as AuthenticatedStaffContentKnowledgeChecksRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks'
@@ -26,6 +27,10 @@ import { Route as AuthenticatedStaffSourcesIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedStaffSourcesDocumentIdRouteImport } from './routes/_authenticated/_staff/sources/$documentId'
 import { Route as AuthenticatedStaffSourcesAddRouteImport } from './routes/_authenticated/_staff/sources/add'
 import { Route as AuthenticatedStaffSourcesAddEliRouteImport } from './routes/_authenticated/_staff/sources/add-eli'
+import { Route as AuthenticatedStaffSyllabiIndexRouteImport } from './routes/_authenticated/_staff/syllabi/index'
+import { Route as AuthenticatedStaffSyllabiEditionIdRouteImport } from './routes/_authenticated/_staff/syllabi/$editionId'
+import { Route as AuthenticatedStaffSyllabiAddRouteImport } from './routes/_authenticated/_staff/syllabi/add'
+import { Route as AuthenticatedStaffSyllabiAddSeriesRouteImport } from './routes/_authenticated/_staff/syllabi/add-series'
 import { Route as AuthenticatedStaffTeamIndexRouteImport } from './routes/_authenticated/_staff/team/index'
 import { Route as AuthenticatedStaffTeamUserIdRouteImport } from './routes/_authenticated/_staff/team/$userId'
 import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authenticated/_staff/team/add'
@@ -85,6 +90,12 @@ const AuthenticatedStaffSourcesRoute =
     path: '/sources',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
+const AuthenticatedStaffSyllabiRoute =
+  AuthenticatedStaffSyllabiRouteImport.update({
+    id: '/syllabi',
+    path: '/syllabi',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffTeamRoute = AuthenticatedStaffTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -136,6 +147,30 @@ const AuthenticatedStaffSourcesAddEliRoute =
     id: '/add-eli',
     path: '/add-eli',
     getParentRoute: () => AuthenticatedStaffSourcesRoute,
+  } as any)
+const AuthenticatedStaffSyllabiIndexRoute =
+  AuthenticatedStaffSyllabiIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffSyllabiRoute,
+  } as any)
+const AuthenticatedStaffSyllabiEditionIdRoute =
+  AuthenticatedStaffSyllabiEditionIdRouteImport.update({
+    id: '/$editionId',
+    path: '/$editionId',
+    getParentRoute: () => AuthenticatedStaffSyllabiRoute,
+  } as any)
+const AuthenticatedStaffSyllabiAddRoute =
+  AuthenticatedStaffSyllabiAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffSyllabiRoute,
+  } as any)
+const AuthenticatedStaffSyllabiAddSeriesRoute =
+  AuthenticatedStaffSyllabiAddSeriesRouteImport.update({
+    id: '/add-series',
+    path: '/add-series',
+    getParentRoute: () => AuthenticatedStaffSyllabiRoute,
   } as any)
 const AuthenticatedStaffTeamIndexRoute =
   AuthenticatedStaffTeamIndexRouteImport.update({
@@ -260,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
+  '/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/work': typeof AuthenticatedStaffWorkRouteWithChildren
   '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
@@ -268,11 +304,15 @@ export interface FileRoutesByFullPath {
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
+  '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
+  '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
   '/sources/': typeof AuthenticatedStaffSourcesIndexRoute
+  '/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/work/': typeof AuthenticatedStaffWorkIndexRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
@@ -297,11 +337,15 @@ export interface FileRoutesByTo {
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
+  '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
+  '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
   '/sources': typeof AuthenticatedStaffSourcesIndexRoute
+  '/syllabi': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team': typeof AuthenticatedStaffTeamIndexRoute
   '/work': typeof AuthenticatedStaffWorkIndexRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
@@ -326,6 +370,7 @@ export interface FileRoutesById {
   '/_notauthenticated/sign-in': typeof NotauthenticatedSignInRoute
   '/_notauthenticated/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/_authenticated/_staff/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
+  '/_authenticated/_staff/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/_authenticated/_staff/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/_authenticated/_staff/work': typeof AuthenticatedStaffWorkRouteWithChildren
   '/_authenticated/_staff/': typeof AuthenticatedStaffIndexRoute
@@ -335,11 +380,15 @@ export interface FileRoutesById {
   '/_authenticated/_staff/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/_authenticated/_staff/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/_authenticated/_staff/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/_authenticated/_staff/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
+  '/_authenticated/_staff/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
+  '/_authenticated/_staff/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
   '/_authenticated/_staff/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/_authenticated/_staff/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/_authenticated/_staff/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/_authenticated/_staff/work/add': typeof AuthenticatedStaffWorkAddRoute
   '/_authenticated/_staff/sources/': typeof AuthenticatedStaffSourcesIndexRoute
+  '/_authenticated/_staff/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/_authenticated/_staff/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/_authenticated/_staff/work/': typeof AuthenticatedStaffWorkIndexRoute
   '/_authenticated/_staff/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
@@ -364,6 +413,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/verify-code'
     | '/sources'
+    | '/syllabi'
     | '/team'
     | '/work'
     | '/content/knowledge-checks'
@@ -372,11 +422,15 @@ export interface FileRouteTypes {
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
+    | '/syllabi/$editionId'
+    | '/syllabi/add'
+    | '/syllabi/add-series'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
     | '/work/add'
     | '/sources/'
+    | '/syllabi/'
     | '/team/'
     | '/work/'
     | '/content/oral-questions/$questionId'
@@ -401,11 +455,15 @@ export interface FileRouteTypes {
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
+    | '/syllabi/$editionId'
+    | '/syllabi/add'
+    | '/syllabi/add-series'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
     | '/work/add'
     | '/sources'
+    | '/syllabi'
     | '/team'
     | '/work'
     | '/content/oral-questions/$questionId'
@@ -429,6 +487,7 @@ export interface FileRouteTypes {
     | '/_notauthenticated/sign-in'
     | '/_notauthenticated/verify-code'
     | '/_authenticated/_staff/sources'
+    | '/_authenticated/_staff/syllabi'
     | '/_authenticated/_staff/team'
     | '/_authenticated/_staff/work'
     | '/_authenticated/_staff/'
@@ -438,11 +497,15 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/sources/$documentId'
     | '/_authenticated/_staff/sources/add'
     | '/_authenticated/_staff/sources/add-eli'
+    | '/_authenticated/_staff/syllabi/$editionId'
+    | '/_authenticated/_staff/syllabi/add'
+    | '/_authenticated/_staff/syllabi/add-series'
     | '/_authenticated/_staff/team/$userId'
     | '/_authenticated/_staff/team/add'
     | '/_authenticated/_staff/work/$id'
     | '/_authenticated/_staff/work/add'
     | '/_authenticated/_staff/sources/'
+    | '/_authenticated/_staff/syllabi/'
     | '/_authenticated/_staff/team/'
     | '/_authenticated/_staff/work/'
     | '/_authenticated/_staff/content/oral-questions/$questionId'
@@ -523,6 +586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffSourcesRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/syllabi': {
+      id: '/_authenticated/_staff/syllabi'
+      path: '/syllabi'
+      fullPath: '/syllabi'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/team': {
       id: '/_authenticated/_staff/team'
       path: '/team'
@@ -585,6 +655,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/sources/add-eli'
       preLoaderRoute: typeof AuthenticatedStaffSourcesAddEliRouteImport
       parentRoute: typeof AuthenticatedStaffSourcesRoute
+    }
+    '/_authenticated/_staff/syllabi/': {
+      id: '/_authenticated/_staff/syllabi/'
+      path: '/'
+      fullPath: '/syllabi/'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffSyllabiRoute
+    }
+    '/_authenticated/_staff/syllabi/$editionId': {
+      id: '/_authenticated/_staff/syllabi/$editionId'
+      path: '/$editionId'
+      fullPath: '/syllabi/$editionId'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiEditionIdRouteImport
+      parentRoute: typeof AuthenticatedStaffSyllabiRoute
+    }
+    '/_authenticated/_staff/syllabi/add': {
+      id: '/_authenticated/_staff/syllabi/add'
+      path: '/add'
+      fullPath: '/syllabi/add'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiAddRouteImport
+      parentRoute: typeof AuthenticatedStaffSyllabiRoute
+    }
+    '/_authenticated/_staff/syllabi/add-series': {
+      id: '/_authenticated/_staff/syllabi/add-series'
+      path: '/add-series'
+      fullPath: '/syllabi/add-series'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiAddSeriesRouteImport
+      parentRoute: typeof AuthenticatedStaffSyllabiRoute
     }
     '/_authenticated/_staff/team/': {
       id: '/_authenticated/_staff/team/'
@@ -770,6 +868,28 @@ const AuthenticatedStaffSourcesRouteWithChildren =
     AuthenticatedStaffSourcesRouteChildren,
   )
 
+interface AuthenticatedStaffSyllabiRouteChildren {
+  AuthenticatedStaffSyllabiEditionIdRoute: typeof AuthenticatedStaffSyllabiEditionIdRoute
+  AuthenticatedStaffSyllabiAddRoute: typeof AuthenticatedStaffSyllabiAddRoute
+  AuthenticatedStaffSyllabiAddSeriesRoute: typeof AuthenticatedStaffSyllabiAddSeriesRoute
+  AuthenticatedStaffSyllabiIndexRoute: typeof AuthenticatedStaffSyllabiIndexRoute
+}
+
+const AuthenticatedStaffSyllabiRouteChildren: AuthenticatedStaffSyllabiRouteChildren =
+  {
+    AuthenticatedStaffSyllabiEditionIdRoute:
+      AuthenticatedStaffSyllabiEditionIdRoute,
+    AuthenticatedStaffSyllabiAddRoute: AuthenticatedStaffSyllabiAddRoute,
+    AuthenticatedStaffSyllabiAddSeriesRoute:
+      AuthenticatedStaffSyllabiAddSeriesRoute,
+    AuthenticatedStaffSyllabiIndexRoute: AuthenticatedStaffSyllabiIndexRoute,
+  }
+
+const AuthenticatedStaffSyllabiRouteWithChildren =
+  AuthenticatedStaffSyllabiRoute._addFileChildren(
+    AuthenticatedStaffSyllabiRouteChildren,
+  )
+
 interface AuthenticatedStaffTeamRouteChildren {
   AuthenticatedStaffTeamUserIdRoute: typeof AuthenticatedStaffTeamUserIdRoute
   AuthenticatedStaffTeamAddRoute: typeof AuthenticatedStaffTeamAddRoute
@@ -868,6 +988,7 @@ const AuthenticatedStaffContentWrittenQuestionsRouteWithChildren =
 
 interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffSourcesRoute: typeof AuthenticatedStaffSourcesRouteWithChildren
+  AuthenticatedStaffSyllabiRoute: typeof AuthenticatedStaffSyllabiRouteWithChildren
   AuthenticatedStaffTeamRoute: typeof AuthenticatedStaffTeamRouteWithChildren
   AuthenticatedStaffWorkRoute: typeof AuthenticatedStaffWorkRouteWithChildren
   AuthenticatedStaffIndexRoute: typeof AuthenticatedStaffIndexRoute
@@ -878,6 +999,7 @@ interface AuthenticatedStaffRouteChildren {
 
 const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
   AuthenticatedStaffSourcesRoute: AuthenticatedStaffSourcesRouteWithChildren,
+  AuthenticatedStaffSyllabiRoute: AuthenticatedStaffSyllabiRouteWithChildren,
   AuthenticatedStaffTeamRoute: AuthenticatedStaffTeamRouteWithChildren,
   AuthenticatedStaffWorkRoute: AuthenticatedStaffWorkRouteWithChildren,
   AuthenticatedStaffIndexRoute: AuthenticatedStaffIndexRoute,

@@ -33,6 +33,11 @@ export type KnowledgeDepth = typeof KnowledgeDepth.Type
 
 export const actSyllabusItem = 'act'
 export const documentSyllabusItem = 'document'
+export const syllabusItemKinds = [actSyllabusItem, documentSyllabusItem] as const
+
+export const SyllabusItemKind = Schema.Literals(syllabusItemKinds)
+
+export type SyllabusItemKind = typeof SyllabusItemKind.Type
 
 export const listedAmendmentMode = 'listed'
 export const byDateAmendmentMode = 'by_date'
