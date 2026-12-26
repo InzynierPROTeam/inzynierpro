@@ -333,7 +333,6 @@ snapshots:
 				"@inzpro/api-client": "workspace:*",
 				"@inzpro/api-contracts": "workspace:*",
 				"@inzpro/auth-client": "workspace:*",
-				"@inzpro/browser-utils": "workspace:*",
 				"@inzpro/config": "workspace:*",
 				"@inzpro/domain": "workspace:*",
 				"@inzpro/queries": "workspace:*",

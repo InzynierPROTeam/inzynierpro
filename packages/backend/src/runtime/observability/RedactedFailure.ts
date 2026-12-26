@@ -1,6 +1,6 @@
 import { Cause, Context, Predicate, Schema, SchemaIssue } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
-import { SqlError } from 'effect/sql'
+import { Migrator, SqlError } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 const stackFrame = /^\s+at /
@@ -61,6 +61,14 @@ export const redactFailure = <Failure>(failure: Failure): Failure | Error => {
   if (failure instanceof InfrastructureError) {
     return new InfrastructureError({
       service: failure.service,
+      cause: redactFailure(failure.cause),
+    })
+  }
+
+  if (failure instanceof Migrator.MigrationError) {
+    return new Migrator.MigrationError({
+      kind: failure.kind,
+      message: failure.message,
       cause: redactFailure(failure.cause),
     })
   }

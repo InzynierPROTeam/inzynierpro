@@ -4,7 +4,7 @@ import { defineRule } from '@oxlint/plugins'
 
 import { backendSource, type BackendSource } from '../../backend-source.ts'
 import {
-  apiLayerRoles,
+  sharedAdapterFile,
   contractFileRoles,
   contractFolderRoles,
   featureFileRoles,
@@ -238,7 +238,7 @@ const expectedSharedRole = ({ path }: BackendSource) => {
 
   return sharedMechanismFolders.includes(parts[0] ?? '') &&
     !sharedTableMechanisms.test(path) &&
-    apiLayerRoles.infrastructure.pattern.test(parts.at(-1) ?? '')
+    sharedAdapterFile.test(parts.at(-1) ?? '')
     ? 'repository, reader and port adapters in the owning module infrastructure/'
     : undefined
 }

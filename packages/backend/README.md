@@ -21,7 +21,7 @@ import { workerLayer } from '@inzpro/backend/worker'
 
 | Script             | Does                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
-| `test`             | Runs all three test projects, inside `scripts/with-test-services.sh`.                |
+| `test`             | Runs both test projects, inside `scripts/with-test-services.sh`.                     |
 | `test:unit`        | Runs the unit tests, which need no services.                                         |
 | `test:integration` | Runs the integration tests, inside the same script.                                  |
 | `db:seed`          | Seeds the technical catalogue with the settings of `apps/api/.env` (`pnpm db:seed`). |
