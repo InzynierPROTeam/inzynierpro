@@ -10,13 +10,16 @@ export const execute = Effect.fn('Qualifications.GetPathCatalogueQuery.execute')
   readonly actorId: UserId
 }) {
   const staffAccess = yield* StaffAccess
-  const pathCatalogueReader = yield* PathCatalogueReader
-  const qualificationDirectoryReader = yield* QualificationDirectoryReader
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)
 
-  return {
-    chambers: yield* qualificationDirectoryReader.chambers,
-    ...(yield* pathCatalogueReader.catalogue),
-  }
+  const [chambers, catalogue] = yield* Effect.all(
+    [
+      QualificationDirectoryReader.use(reader => reader.chambers),
+      PathCatalogueReader.use(reader => reader.catalogue),
+    ],
+    { concurrency: 'unbounded' },
+  )
+
+  return { chambers, ...catalogue }
 })

@@ -1,10 +1,7 @@
 import { ExamBlueprintPayload } from '@inzpro/api-contracts/modules/exam-blueprints/requests'
 import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
-import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { maxExamSectionNameLength } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
-import { requiredText } from '~admin/features/content/validation'
-import { m } from '~admin/paraglide/messages.js'
 
 export type BlueprintSectionValue = {
   key: number
@@ -42,27 +39,6 @@ export const toFormValue = (
       }))
     : [emptySection()],
 })
-
-const positiveNumber = () =>
-  Schema.String.check(
-    Schema.isPattern(/^[1-9][0-9]{0,4}$/, { message: m['mockExamBlueprints.positiveNumber']() }),
-  )
-
-export const blueprintFormSchema = () =>
-  Schema.Struct({
-    durationMinutes: positiveNumber(),
-    passThreshold: positiveNumber(),
-    sections: Schema.mutable(
-      Schema.Array(
-        Schema.Struct({
-          key: Schema.Finite,
-          name: requiredText(maxExamSectionNameLength, m['mockExamBlueprints.nameRequired']()),
-          questionCount: positiveNumber(),
-          documentIds: Schema.Array(ReferenceDocumentId),
-        }),
-      ),
-    ),
-  })
 
 export const toPayload = (value: BlueprintFormValue) =>
   Schema.decodeSync(ExamBlueprintPayload)({

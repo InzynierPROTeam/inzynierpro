@@ -10,16 +10,23 @@ export const execute = Effect.fn('MockExams.GetManagedExamBlueprintsQuery.execut
   function* (input: { readonly actorId: UserId }) {
     const staffAccess = yield* StaffAccess
     const examBlueprintReader = yield* ExamBlueprintReader
-    const qualificationDirectory = yield* QualificationDirectory
 
     yield* staffAccess.require(input.actorId, sourcesManagePermission)
 
-    const paths = yield* qualificationDirectory.paths
+    const { paths, blueprints } = yield* Effect.all(
+      {
+        paths: QualificationDirectory.use(directory => directory.paths),
+        blueprints: ExamBlueprintReader.use(reader => reader.managed),
+      },
+      { concurrency: 'unbounded' },
+    )
+
     const listed = yield* examBlueprintReader.scopeDocuments(paths.map(path => path.id))
+
     const byDocument = Map.groupBy(listed, document => document.documentId)
 
     return {
-      blueprints: yield* examBlueprintReader.managed,
+      blueprints,
       paths,
       documents: [...byDocument]
         .map(([id, rows]) => ({

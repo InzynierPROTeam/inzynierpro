@@ -1,10 +1,12 @@
 import { describe, expect, it } from '@effect/vitest'
 import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
 import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { AppliedScopeDocument } from '../../domain/PathScopeModel.js'
+import type { SyllabusInterpretation } from '../../domain/syllabi/SyllabusModel.js'
 import {
   buildId,
   day,
@@ -31,6 +33,8 @@ import { SyllabusReader } from '../ports/SyllabusReader.js'
 import { SyllabusRepository } from '../ports/SyllabusRepository.js'
 import { SyllabusReviews } from './SyllabusReviews.js'
 
+const removedPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000099')
+
 const kept: AppliedScopeDocument = {
   documentId: otherDocumentId,
   kind: 'standard',
@@ -51,9 +55,15 @@ type Given = {
   readonly published?: boolean
   readonly confirmed?: boolean
   readonly applying?: ReadonlyArray<AppliedScopeDocument>
+  readonly confirmedBefore?: Option.Option<SyllabusInterpretation>
 }
 
-const layerOf = ({ published = true, confirmed = false, applying = [] }: Given = {}) => {
+const layerOf = ({
+  published = true,
+  confirmed = false,
+  applying = [],
+  confirmedBefore = Option.none(),
+}: Given = {}) => {
   const journal = makeJournal()
 
   const layer = SyllabusReviews.layer.pipe(
@@ -69,7 +79,7 @@ const layerOf = ({ published = true, confirmed = false, applying = [] }: Given =
           findEdition: () => Effect.succeedSome(syllabusEditionSample),
           findSeries: () => Effect.succeedSome(syllabusSeriesSample),
           latestInterpretation: () => Effect.succeedSome(interpretationSample([actItem])),
-          latestConfirmedInterpretation: () => Effect.succeedNone,
+          latestConfirmedInterpretation: () => Effect.succeed(confirmedBefore),
           reading: () => Effect.succeedNone,
           confirmedAt: () =>
             Effect.succeed(confirmed ? Option.some(day('2026-02-01')) : Option.none()),
@@ -132,6 +142,29 @@ describe('SyllabusReviews', () => {
         { addedDocumentIds: [documentId], droppedDocumentIds: [otherDocumentId] },
       ])
       expect(review.differences).toEqual([{ change: 'added', title: 'Act', aspects: [] }])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('drops the documents of a path the new list no longer names', () => {
+    const { layer } = layerOf({
+      applying: [earlierAct],
+      confirmedBefore: Option.some(
+        interpretationSample([
+          { ...actItem, paths: [{ pathId: removedPathId, depth: Option.none() }] },
+        ]),
+      ),
+    })
+
+    return Effect.gen(function* () {
+      const review = yield* SyllabusReviews.use(reviews => reviews.review(syllabusEditionId))
+
+      expect(review.paths).toContainEqual(
+        expect.objectContaining({
+          pathId: removedPathId,
+          documents: [],
+          droppedDocumentIds: [documentId],
+        }),
+      )
     }).pipe(Effect.provide(layer))
   })
 })

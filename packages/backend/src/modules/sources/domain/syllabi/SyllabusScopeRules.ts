@@ -49,6 +49,15 @@ export const listedByPath = (
   return paths
 }
 
+export const withRemovedPaths = (
+  listed: ReadonlyMap<QualificationPathId, ReadonlyArray<ScopeDocument>>,
+  confirmedItems: ReadonlyArray<SyllabusItem>,
+): ReadonlyMap<QualificationPathId, ReadonlyArray<ScopeDocument>> =>
+  new Map([
+    ...confirmedItems.flatMap(item => item.paths.map(({ pathId }) => [pathId, []] as const)),
+    ...listed,
+  ])
+
 export const merge = (
   previous: ReadonlyArray<ScopeDocument>,
   listed: ReadonlyArray<ScopeDocument>,

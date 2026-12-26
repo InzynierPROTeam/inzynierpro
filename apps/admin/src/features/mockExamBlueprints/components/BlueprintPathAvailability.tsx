@@ -68,6 +68,7 @@ export const BlueprintPathAvailability = ({
       )}
       <Button
         type="button"
+        variant="outline"
         className="self-start"
         disabled={assigned || preview.violation !== null || mutation.isPending}
         onClick={assign}

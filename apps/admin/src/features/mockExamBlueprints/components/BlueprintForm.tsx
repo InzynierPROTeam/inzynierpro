@@ -1,17 +1,43 @@
 import type { PublishExamBlueprintRequest } from '@inzpro/api-client/modules/admin-exam-blueprints'
 import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
-import { maxExamSections } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  maxExamSectionNameLength,
+  maxExamSections,
+} from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { Plus } from 'lucide-react'
+import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { blueprintFormSchema, emptySection, toFormValue, toPayload } from '../lib/blueprint-form'
+import { emptySection, toFormValue, toPayload } from '../lib/blueprint-form'
 import { refusalTitle } from '../utils'
 import { BlueprintNumberField } from './BlueprintNumberField'
 import { BlueprintSectionFields } from './BlueprintSectionFields'
+
+const positiveNumber = () =>
+  Schema.String.check(
+    Schema.isPattern(/^[1-9][0-9]{0,4}$/, { message: m['mockExamBlueprints.positiveNumber']() }),
+  )
+
+const blueprintFormSchema = () =>
+  Schema.Struct({
+    durationMinutes: positiveNumber(),
+    passThreshold: positiveNumber(),
+    sections: Schema.mutable(
+      Schema.Array(
+        Schema.Struct({
+          key: Schema.Finite,
+          name: requiredText(maxExamSectionNameLength, m['mockExamBlueprints.nameRequired']()),
+          questionCount: positiveNumber(),
+          documentIds: Schema.Array(ReferenceDocumentId),
+        }),
+      ),
+    ),
+  })
 
 type BlueprintFormProps = {
   blueprint?: ManagedExamBlueprints['blueprints'][number]

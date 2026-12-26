@@ -142,7 +142,12 @@ export default Effect.gen(function* () {
     ORDER BY EXISTS (
       SELECT 1 FROM path_scope_version_sessions s
       WHERE s.scope_version_id = v.id AND s.exam_session_id = session
-    ) DESC, v.version DESC
+    ) DESC, (
+      SELECT MAX(e.written_at)
+      FROM path_scope_version_sessions s
+      JOIN exam_sessions e ON e.id = s.exam_session_id
+      WHERE s.scope_version_id = v.id
+    ) DESC NULLS LAST, v.version DESC
     LIMIT 1
   $$`
   yield* sql`CREATE FUNCTION learner_exam_session(learner uuid, path uuid) RETURNS uuid LANGUAGE sql STABLE AS $$

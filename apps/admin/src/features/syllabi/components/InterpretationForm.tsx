@@ -9,13 +9,16 @@ import {
   documentSyllabusItem,
   listedAmendmentMode,
 } from '@inzpro/domain/modules/learning-content/syllabus'
+import { Alert, AlertDescription } from '@inzpro/ui/components/alert'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
+import { formatDate } from '@inzpro/utils/date'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { Option, Schema } from 'effect'
 import { FileSearch, Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
+import { getLocale } from '~admin/paraglide/runtime.js'
 
 import { readSyllabusEdition, saveSyllabusInterpretation } from '../actions'
 import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
@@ -79,6 +82,12 @@ export const InterpretationForm = ({ details, paths }: InterpretationFormProps) 
 
   const reading = useMutation({ mutationFn: readSyllabusEdition })
 
+  const readStateDate = reading.data?.stateDate
+
+  const readDate = readStateDate ? formatDate(readStateDate, undefined, getLocale()) : undefined
+
+  const editionDate = formatDate(details.edition.stateDate, undefined, getLocale())
+
   const listed = details.interpretation?.items ?? []
 
   const form = useForm({
@@ -125,6 +134,11 @@ export const InterpretationForm = ({ details, paths }: InterpretationFormProps) 
       onSubmit={submit}
       className="flex min-w-0 flex-col gap-4"
     >
+      {readDate !== undefined && readDate !== editionDate && (
+        <Alert>
+          <AlertDescription>{m['syllabi.stateDateMismatch']({ date: readDate })}</AlertDescription>
+        </Alert>
+      )}
       <form.Field
         name="items"
         mode="array"

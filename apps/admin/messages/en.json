@@ -950,7 +950,8 @@
     "listSessions": "Sessions: {sessions}",
     "noListSessions": "Not bound to a session",
     "listDocuments": "Documents: {count}",
-    "noPathList": "This path has no document list yet."
+    "noPathList": "This path has no document list yet.",
+    "stateDateMismatch": "The file is stated as of {date}, but the edition has another date. Check it before confirming."
   },
   "pathCatalogue": {
     "title": "Path catalogue",

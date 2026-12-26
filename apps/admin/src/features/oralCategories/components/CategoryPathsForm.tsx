@@ -53,6 +53,7 @@ export const CategoryPathsForm = ({ category, paths }: CategoryPathsFormProps) =
       </div>
       <Button
         type="button"
+        variant="outline"
         className="self-start"
         disabled={mutation.isPending}
         onClick={save}

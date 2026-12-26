@@ -13,10 +13,10 @@ import { useMutation } from '@tanstack/react-query'
 import { Array as Arr } from 'effect'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
+import { movedBy } from '~admin/utils/moved-by'
 
 import { reorderPathDocuments } from '../actions'
 import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
-import { movedBy } from '../utils'
 
 type PathDocumentOrderProps = {
   pathId: QualificationPathId

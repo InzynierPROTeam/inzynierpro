@@ -954,7 +954,8 @@
     "listSessions": "Sesje: {sessions}",
     "noListSessions": "Nieprzypisany do sesji",
     "listDocuments": "Dokumenty: {count}",
-    "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów."
+    "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów.",
+    "stateDateMismatch": "Plik podaje stan na {date}, a wydanie ma inną datę. Sprawdź ją przed zatwierdzeniem."
   },
   "pathCatalogue": {
     "title": "Katalog ścieżek",
