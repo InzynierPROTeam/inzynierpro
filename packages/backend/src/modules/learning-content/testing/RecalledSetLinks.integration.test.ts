@@ -5,18 +5,20 @@ import { contentRuleStatements } from '~backend/testing/ContentRuleStatements.js
 import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import { OralQuestionRepository } from '../application/ports/OralQuestionRepository.js'
-import * as SqlOralQuestionRepository from '../infrastructure/persistence/SqlOralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../application/ports/OralQuestionStructureRepository.js'
+import * as SqlOralQuestionStructureRepository from '../infrastructure/persistence/SqlOralQuestionStructureRepository.js'
 import * as Editors from './Editors.js'
 import * as QuestionDrivers from './QuestionDrivers.js'
 
 const chamber = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
 const otherChamber = DistrictChamberId.make('51000000-0000-7000-8000-000000000002')
 
-const subjects = SqlOralQuestionRepository.layer.pipe(Layer.provideMerge(Editors.editingRuntime))
+const subjects = SqlOralQuestionStructureRepository.layer.pipe(
+  Layer.provideMerge(Editors.editingRuntime),
+)
 
 const linkedQuestion = Effect.gen(function* () {
-  const oralQuestionRepository = yield* OralQuestionRepository
+  const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
   const statements = yield* contentRuleStatements
   const { client } = yield* Editors.editor
   const pathId = yield* pathOf(examConfiguration)
@@ -33,7 +35,7 @@ const linkedQuestion = Effect.gen(function* () {
       .pipe(Effect.map(added => added.id))
 
   const linkTo = (recalledSetId: Option.Option<Effect.Success<ReturnType<typeof set>>>) =>
-    oralQuestionRepository.addRegionalLink({
+    oralQuestionStructureRepository.addRegionalLink({
       questionId,
       districtChamberId: chamber,
       recalledSetId,
@@ -98,11 +100,11 @@ integration('the regional links of recalled sets', shared => {
 
     it.effect('take only a set of the linked chamber as their source', () =>
       Effect.gen(function* () {
-        const oralQuestionRepository = yield* OralQuestionRepository
+        const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
         const { questionId, set } = yield* linkedQuestion
 
         const sourceValidity = Effect.fnUntraced(function* (districtChamberId: typeof chamber) {
-          const context = yield* oralQuestionRepository.regionalLinkContext({
+          const context = yield* oralQuestionStructureRepository.regionalLinkContext({
             questionId,
             districtChamberId: chamber,
             recalledSetId: Option.some(yield* set(districtChamberId)),

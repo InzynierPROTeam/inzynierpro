@@ -9,6 +9,7 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import type { EditableOralQuestion } from '../../domain/QuestionDraft.js'
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import { OralQuestionDrafts } from './OralQuestionDrafts.js'
 
 const draft = { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fix.version }
@@ -27,15 +28,17 @@ const subject = (
       Layer.mock(StoredFiles, { imageLocations: () => Effect.succeed([]) }),
       recorder.staff(),
       Layer.mock(OralQuestionRepository, {
-        lockCategory: recorder.answers('lock category', categoryExists),
         createQuestion: recorder.answers('create', draft),
+        lockQuestion: recorder.answers('lock', question),
+        publishableContent: recorder.answers('content', Option.some(content)),
+        publishDraft: recorder.answers('publish', undefined),
+      }),
+      Layer.mock(OralQuestionStructureRepository, {
+        lockCategory: recorder.answers('lock category', categoryExists),
         pathIdsWithCategory: recorder.answers('available', [fix.firstPathId]),
         assignPaths: recorder.answers('assign', undefined),
         pathNames: recorder.answers('names', [{ pathId: fix.firstPathId, name: 'Ścieżka' }]),
         addStructureChange: recorder.answers('history', undefined),
-        lockQuestion: recorder.answers('lock', question),
-        publishableContent: recorder.answers('content', Option.some(content)),
-        publishDraft: recorder.answers('publish', undefined),
       }),
     ]),
   )

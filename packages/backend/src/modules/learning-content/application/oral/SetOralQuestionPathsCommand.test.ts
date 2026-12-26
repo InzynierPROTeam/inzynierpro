@@ -4,6 +4,7 @@ import { Effect, Layer, Option } from 'effect'
 
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import * as SetOralQuestionPathsCommand from './SetOralQuestionPathsCommand.js'
 
 const world = () => {
@@ -12,8 +13,10 @@ const world = () => {
   const layer = Layer.mergeAll(
     recorder.staff(),
     Layer.mock(OralQuestionRepository, {
-      lockQuestionCategory: recorder.answers('lockQuestionCategory', true),
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
+    }),
+    Layer.mock(OralQuestionStructureRepository, {
+      lockQuestionCategory: recorder.answers('lockQuestionCategory', true),
       pathIdsWithCategory: recorder.answers('available', [fix.firstPathId, fix.secondPathId]),
       assignedPathIds: recorder.answers('assignedPathIds', [fix.firstPathId]),
       assignPaths: recorder.answers('assignPaths', undefined),

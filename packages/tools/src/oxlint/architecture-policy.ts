@@ -224,7 +224,8 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reason: 'A written question takes its paths from the document it belongs to.',
   },
   {
-    reader: 'modules/learning-content/infrastructure/persistence/OralQuestionStatements.ts',
+    reader:
+      'modules/learning-content/infrastructure/persistence/OralQuestionStructureStatements.ts',
     owners: ['qualifications', 'submissions'],
     reason:
       'A regional link names the district chamber and checks the recalled question set it comes from.',

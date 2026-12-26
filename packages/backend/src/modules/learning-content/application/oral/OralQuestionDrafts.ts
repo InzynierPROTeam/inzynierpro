@@ -36,6 +36,7 @@ import {
   OralQuestionNotFound,
 } from '../LearningContentApplicationErrors.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 
 export class OralQuestionDrafts extends Context.Service<
   OralQuestionDrafts,
@@ -74,6 +75,7 @@ export class OralQuestionDrafts extends Context.Service<
     OralQuestionDrafts,
     Effect.gen(function* () {
       const oralQuestionRepository = yield* OralQuestionRepository
+      const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
       const referenceDocuments = yield* ReferenceDocuments
       const storedFiles = yield* StoredFiles
       const staffChanges = yield* StaffChanges
@@ -84,7 +86,7 @@ export class OralQuestionDrafts extends Context.Service<
           { categoryId, pathIds, ...content },
           origin,
         ) {
-          if (!(yield* oralQuestionRepository.lockCategory(categoryId))) {
+          if (!(yield* oralQuestionStructureRepository.lockCategory(categoryId))) {
             return yield* new OralCategoryNotFound()
           }
 
@@ -99,7 +101,7 @@ export class OralQuestionDrafts extends Context.Service<
             changeKind: initialRevision,
           })
 
-          const available = yield* oralQuestionRepository.pathIdsWithCategory(categoryId)
+          const available = yield* oralQuestionStructureRepository.pathIdsWithCategory(categoryId)
 
           const { added } = yield* PathAssignmentPolicy.pathChanges({
             chosen: pathIds ?? available,
@@ -109,10 +111,10 @@ export class OralQuestionDrafts extends Context.Service<
 
           if (added.length > 0) {
             const changedAt = yield* DateTime.now
-            yield* oralQuestionRepository.assignPaths(draft.questionId, categoryId, added)
+            yield* oralQuestionStructureRepository.assignPaths(draft.questionId, categoryId, added)
 
-            for (const { name } of yield* oralQuestionRepository.pathNames(added)) {
-              yield* oralQuestionRepository.addStructureChange({
+            for (const { name } of yield* oralQuestionStructureRepository.pathNames(added)) {
+              yield* oralQuestionStructureRepository.addStructureChange({
                 questionId: draft.questionId,
                 actorId,
                 changedAt,

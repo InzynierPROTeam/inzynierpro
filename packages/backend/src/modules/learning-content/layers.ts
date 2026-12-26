@@ -14,6 +14,7 @@ import * as SqlEditorialReader from './infrastructure/persistence/SqlEditorialRe
 import * as SqlKnowledgeCheckRepository from './infrastructure/persistence/SqlKnowledgeCheckRepository.js'
 import * as SqlLinkedQuestionReader from './infrastructure/persistence/SqlLinkedQuestionReader.js'
 import * as SqlOralQuestionRepository from './infrastructure/persistence/SqlOralQuestionRepository.js'
+import * as SqlOralQuestionStructureRepository from './infrastructure/persistence/SqlOralQuestionStructureRepository.js'
 import * as SqlQuestionReferenceReader from './infrastructure/persistence/SqlQuestionReferenceReader.js'
 import * as SqlQuestionRevisionReader from './infrastructure/persistence/SqlQuestionRevisionReader.js'
 import * as SqlWrittenQuestionRepository from './infrastructure/persistence/SqlWrittenQuestionRepository.js'
@@ -23,6 +24,7 @@ export const adapters = Layer.mergeAll(
   SqlKnowledgeCheckRepository.layer,
   SqlLinkedQuestionReader.layer,
   SqlOralQuestionRepository.layer,
+  SqlOralQuestionStructureRepository.layer,
   SqlQuestionReferenceReader.layer,
   SqlQuestionRevisionReader.layer,
   SqlWrittenQuestionRepository.layer,

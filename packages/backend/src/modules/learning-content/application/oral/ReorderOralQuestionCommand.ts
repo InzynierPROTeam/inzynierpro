@@ -15,6 +15,7 @@ import * as OralQuestionOrderPolicy from '../../domain/OralQuestionOrderPolicy.j
 import { lockOralQuestion } from '../EditedQuestions.js'
 import { OralQuestionNotFound } from '../LearningContentApplicationErrors.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 
 type Input = {
   readonly actorId: UserId
@@ -27,13 +28,14 @@ export const execute = Effect.fn('ReorderOralQuestionCommand.execute')(function*
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const oralQuestionRepository = yield* OralQuestionRepository
+  const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
 
   return yield* transaction.run(
     staffChanges.perform(
       input.actorId,
       contentEditPermission,
       Effect.gen(function* () {
-        if (!(yield* oralQuestionRepository.lockQuestionCategory(input.questionId))) {
+        if (!(yield* oralQuestionStructureRepository.lockQuestionCategory(input.questionId))) {
           return yield* new OralQuestionNotFound()
         }
 
@@ -55,13 +57,13 @@ export const execute = Effect.fn('ReorderOralQuestionCommand.execute')(function*
         )
 
         const moved = Option.isSome(move)
-          ? yield* oralQuestionRepository.moveQuestion(question, move.value)
+          ? yield* oralQuestionStructureRepository.moveQuestion(question, move.value)
           : []
 
         const changedAt = yield* DateTime.now
 
         for (const { id, previousPosition, position } of moved) {
-          yield* oralQuestionRepository.addStructureChange({
+          yield* oralQuestionStructureRepository.addStructureChange({
             questionId: id,
             actorId: input.actorId,
             changedAt,

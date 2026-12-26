@@ -44,11 +44,6 @@ export const layer = Layer.effect(
           ),
         }))
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      lockQuestionCategory: Effect.fn('SqlOralQuestionRepository.lockQuestionCategory')(function* (
-        questionId,
-      ) {
-        return Option.isSome(yield* statements.lockQuestionCategory(questionId))
-      }, InfrastructureError.wrap('OralQuestionRepository')),
       publishableContent: Effect.fn('SqlOralQuestionRepository.publishableContent')(function* (
         revisionId,
       ) {
@@ -64,23 +59,6 @@ export const layer = Layer.effect(
         withdrawal,
       ) {
         yield* statements.withdrawRevision(withdrawal)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      lockCategory: Effect.fn('SqlOralQuestionRepository.lockCategory')(function* (categoryId) {
-        return Option.isSome(yield* statements.lockCategory(categoryId))
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      pathIdsWithCategory: Effect.fn('SqlOralQuestionRepository.pathIdsWithCategory')(function* (
-        categoryId,
-      ) {
-        const rows = yield* statements.findCategoryPaths(categoryId)
-
-        return rows.map(row => row.pathId)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      assignedPathIds: Effect.fn('SqlOralQuestionRepository.assignedPathIds')(function* (
-        questionId,
-      ) {
-        const rows = yield* statements.findAssignedPaths(questionId)
-
-        return rows.map(row => row.pathId)
       }, InfrastructureError.wrap('OralQuestionRepository')),
       createQuestion: Effect.fn('SqlOralQuestionRepository.createQuestion')(function* ({
         categoryId,
@@ -183,68 +161,6 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('OralQuestionRepository'),
       ),
-      pathNames: Effect.fn('SqlOralQuestionRepository.pathNames')(function* (pathIds) {
-        if (pathIds.length === 0) {
-          return []
-        }
-
-        return yield* statements.findPathNames(pathIds)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      assignPaths: Effect.fn('SqlOralQuestionRepository.assignPaths')(function* (
-        questionId,
-        categoryId,
-        pathIds,
-      ) {
-        for (const pathId of pathIds) {
-          yield* statements.assignPath({ qualificationPathId: pathId, categoryId, questionId })
-        }
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      unassignPaths: Effect.fn('SqlOralQuestionRepository.unassignPaths')(function* (
-        questionId,
-        pathIds,
-      ) {
-        for (const pathId of pathIds) {
-          yield* statements.unassignPath({ questionId, pathId })
-        }
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      moveQuestion: Effect.fn('SqlOralQuestionRepository.moveQuestion')(
-        ({ id, categoryId }, move) => statements.moveQuestions({ id, categoryId, ...move }),
-        InfrastructureError.wrap('OralQuestionRepository'),
-      ),
-      regionalLinkContext: Effect.fn('SqlOralQuestionRepository.regionalLinkContext')(function* (
-        link,
-      ) {
-        return yield* statements.findRegionalLinkContext(link)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      addRegionalLink: Effect.fn('SqlOralQuestionRepository.addRegionalLink')(function* (link) {
-        yield* statements.addRegionalLink({
-          questionId: link.questionId,
-          districtChamberId: link.districtChamberId,
-          sourceKind: link.sourceKind,
-          recalledQuestionSetId: link.recalledSetId,
-        })
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      removeRegionalLink: Effect.fn('SqlOralQuestionRepository.removeRegionalLink')(function* (
-        questionId,
-        linkId,
-      ) {
-        const chamber = yield* statements.removeRegionalLink({ questionId, linkId })
-
-        return Option.map(chamber, value => value.name)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      addStructureChange: Effect.fn('SqlOralQuestionRepository.addStructureChange')(function* (
-        change,
-      ) {
-        yield* statements.addStructureChange({
-          questionId: change.questionId,
-          actorId: Option.some(change.actorId),
-          changedAt: change.changedAt,
-          kind: change.kind,
-          label: Option.fromUndefinedOr(change.label),
-          previousPosition: Option.fromUndefinedOr(change.previousPosition),
-          position: Option.fromUndefinedOr(change.position),
-        })
-      }, InfrastructureError.wrap('OralQuestionRepository')),
     })
   }),
 )

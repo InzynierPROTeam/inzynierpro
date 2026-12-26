@@ -6,6 +6,7 @@ import { Effect, Layer, Option } from 'effect'
 
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import * as AddOralRegionalLinkCommand from './AddOralRegionalLinkCommand.js'
 
 const link = {
@@ -18,10 +19,12 @@ const link = {
 const world = (context = { chamberName: 'Izba', validSource: true, alreadyLinked: false }) => {
   const recorder = fix.makeRecorder()
 
-  const layer = Layer.merge(
+  const layer = Layer.mergeAll(
     recorder.staff(),
     Layer.mock(OralQuestionRepository, {
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
+    }),
+    Layer.mock(OralQuestionStructureRepository, {
       regionalLinkContext: recorder.answers('regionalLinkContext', Option.some(context)),
       addRegionalLink: recorder.answers('addRegionalLink', undefined),
       addStructureChange: recorder.answers('addStructureChange', undefined),

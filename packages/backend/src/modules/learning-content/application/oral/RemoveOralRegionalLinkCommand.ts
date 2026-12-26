@@ -11,7 +11,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 
 import { lockOralQuestion } from '../EditedQuestions.js'
-import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 
 type Input = {
   readonly actorId: UserId
@@ -22,7 +22,7 @@ type Input = {
 export const execute = Effect.fn('RemoveOralRegionalLinkCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
-  const oralQuestionRepository = yield* OralQuestionRepository
+  const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
 
   return yield* transaction.run(
     staffChanges.perform(
@@ -31,13 +31,13 @@ export const execute = Effect.fn('RemoveOralRegionalLinkCommand.execute')(functi
       Effect.gen(function* () {
         yield* lockOralQuestion(input.questionId)
 
-        const chamber = yield* oralQuestionRepository.removeRegionalLink(
+        const chamber = yield* oralQuestionStructureRepository.removeRegionalLink(
           input.questionId,
           input.linkId,
         )
 
         if (Option.isSome(chamber)) {
-          yield* oralQuestionRepository.addStructureChange({
+          yield* oralQuestionStructureRepository.addStructureChange({
             questionId: input.questionId,
             actorId: input.actorId,
             changedAt: yield* DateTime.now,

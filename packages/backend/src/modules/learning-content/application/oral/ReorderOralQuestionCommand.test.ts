@@ -6,6 +6,7 @@ import { Effect, Layer, Option } from 'effect'
 
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import * as ReorderOralQuestionCommand from './ReorderOralQuestionCommand.js'
 
 const neighbor = { ...fix.oralQuestion, id: fix.neighborId, position: OralCategoryPosition.make(2) }
@@ -13,14 +14,16 @@ const neighbor = { ...fix.oralQuestion, id: fix.neighborId, position: OralCatego
 const world = () => {
   const recorder = fix.makeRecorder()
 
-  const layer = Layer.merge(
+  const layer = Layer.mergeAll(
     recorder.staff(),
     Layer.mock(OralQuestionRepository, {
-      lockQuestionCategory: recorder.answers('lockQuestionCategory', true),
       lockQuestion: id =>
         recorder
           .note('lockQuestion')
           .pipe(Effect.as(Option.some(id === fix.neighborId ? neighbor : fix.oralQuestion))),
+    }),
+    Layer.mock(OralQuestionStructureRepository, {
+      lockQuestionCategory: recorder.answers('lockQuestionCategory', true),
       moveQuestion: recorder.answers('moveQuestion', [
         {
           id: fix.oralId,
