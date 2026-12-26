@@ -18,7 +18,9 @@ type Input = {
   readonly relocation: EditionRelocation
 }
 
-export const execute = Effect.fn('RecordRelocationCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.RecordRelocationCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const editionRepository = yield* EditionRepository

@@ -13,69 +13,66 @@ import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 
-export const requirePathCategory = Effect.fn('StudySessionStart.requirePathCategory')(function* (
-  userId: UserId,
-  pathId: QualificationPathId,
-  categoryId: Option.Option<OralQuestionCategoryId>,
-) {
-  if (Option.isNone(categoryId)) {
-    return
-  }
-
-  const studyMaterialReader = yield* StudyMaterialReader
-  const round = currentLearningRound(yield* studyMaterialReader.learningRound(userId, pathId))
-
-  const category = yield* studyMaterialReader.category(
-    userId,
-    pathId,
-    round,
-    categoryId.value,
-    Option.none(),
-  )
-
-  if (Option.isNone(category)) {
-    return yield* new StudyCategoryNotFound()
-  }
-})
-
-export const refuseUnfinishedSession = Effect.fn('StudySessionStart.refuseUnfinishedSession')(
+export const requirePathCategory = Effect.fn('OralStudy.StudySessionStart.requirePathCategory')(
   function* (
     userId: UserId,
     pathId: QualificationPathId,
-    kind: StudySessionKind,
     categoryId: Option.Option<OralQuestionCategoryId>,
   ) {
-    const studySessionRepository = yield* StudySessionRepository
+    if (Option.isNone(categoryId)) {
+      return
+    }
 
-    const unfinished = yield* studySessionRepository.findUnfinished(
+    const studyMaterialReader = yield* StudyMaterialReader
+    const round = currentLearningRound(yield* studyMaterialReader.learningRound(userId, pathId))
+
+    const category = yield* studyMaterialReader.category(
       userId,
       pathId,
-      kind,
-      categoryId,
+      round,
+      categoryId.value,
+      Option.none(),
     )
 
-    if (Option.isSome(unfinished)) {
-      return yield* new UnfinishedSessionExists({
-        sessionId: unfinished.value.id,
-        currentPosition: unfinished.value.currentPosition,
-      })
+    if (Option.isNone(category)) {
+      return yield* new StudyCategoryNotFound()
     }
   },
 )
 
-export const createStudySession = Effect.fn('StudySessionStart.createStudySession')(function* (
-  session: NewStudySession,
-  questionCount: QuestionCount,
+export const refuseUnfinishedSession = Effect.fn(
+  'OralStudy.StudySessionStart.refuseUnfinishedSession',
+)(function* (
+  userId: UserId,
+  pathId: QualificationPathId,
+  kind: StudySessionKind,
+  categoryId: Option.Option<OralQuestionCategoryId>,
 ) {
   const studySessionRepository = yield* StudySessionRepository
 
-  if (session.questions.length !== questionCount) {
-    return yield* new StaleSessionScope()
+  const unfinished = yield* studySessionRepository.findUnfinished(userId, pathId, kind, categoryId)
+
+  if (Option.isSome(unfinished)) {
+    return yield* new UnfinishedSessionExists({
+      sessionId: unfinished.value.id,
+      currentPosition: unfinished.value.currentPosition,
+    })
   }
+})
 
-  const sessionId = yield* studySessionRepository.create(session)
-  const studySessionReader = yield* StudySessionReader
-  const { userId, qualificationPathId: pathId } = session
+export const createStudySession = Effect.fn('OralStudy.StudySessionStart.createStudySession')(
+  function* (session: NewStudySession, questionCount: QuestionCount) {
+    const studySessionRepository = yield* StudySessionRepository
 
-  return yield* Effect.fromOption(yield* studySessionReader.find({ userId, pathId, sessionId }))
-}, InfrastructureError.wrap('StudySessionStart'))
+    if (session.questions.length !== questionCount) {
+      return yield* new StaleSessionScope()
+    }
+
+    const sessionId = yield* studySessionRepository.create(session)
+    const studySessionReader = yield* StudySessionReader
+    const { userId, qualificationPathId: pathId } = session
+
+    return yield* Effect.fromOption(yield* studySessionReader.find({ userId, pathId, sessionId }))
+  },
+  InfrastructureError.wrap('StudySessionStart'),
+)

@@ -57,7 +57,7 @@ export class SubmissionOutcomes extends Context.Service<
       )
 
       return SubmissionOutcomes.of({
-        apply: Effect.fn('SubmissionOutcomes.apply')(outcomes =>
+        apply: Effect.fn('Submissions.SubmissionOutcomes.apply')(outcomes =>
           Effect.forEach(Arr.sort(outcomes, inLockOrder), applyOne, { discard: true }),
         ),
       })

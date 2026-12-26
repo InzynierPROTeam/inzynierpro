@@ -14,13 +14,13 @@ const wrap = InfrastructureError.wrap('FileEliDocumentClient')
 export const layer = Layer.succeed(
   EliDocumentClient,
   EliDocumentClient.of({
-    amendments: Effect.fn('FileEliDocumentClient.amendments')(function* (...input) {
+    amendments: Effect.fn('Sources.FileEliDocumentClient.amendments')(function* (...input) {
       return yield* Effect.try({
         try: () => FileEliAmendmentParsing.readEliAmendingArticles(...input),
         catch: unreadable,
       })
     }, wrap),
-    sections: Effect.fn('FileEliDocumentClient.sections')(function* (html, source) {
+    sections: Effect.fn('Sources.FileEliDocumentClient.sections')(function* (html, source) {
       const sections = yield* Effect.try({
         try: () =>
           FileEliStructureParsing.importEliStructure(html, source.textKind, source.stateDate),
@@ -29,7 +29,7 @@ export const layer = Layer.succeed(
 
       return yield* Effect.mapError(Effect.fromResult(sections), unreadable)
     }, wrap),
-    inspectPdf: Effect.fn('FileEliDocumentClient.inspectPdf')(function* (body, source) {
+    inspectPdf: Effect.fn('Sources.FileEliDocumentClient.inspectPdf')(function* (body, source) {
       return yield* Effect.tryPromise({
         try: () =>
           FileEliPdfParsing.inspectPdf(

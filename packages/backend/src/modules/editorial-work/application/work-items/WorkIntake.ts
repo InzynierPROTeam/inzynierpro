@@ -119,37 +119,41 @@ export class WorkIntake extends Context.Service<
       })
 
       return WorkIntake.of({
-        lockQuestionIssue: Effect.fn('WorkIntake.lockQuestionIssue')(function* (questionId) {
-          const latest = yield* lockLatestIssue(questionId)
+        lockQuestionIssue: Effect.fn('EditorialWork.WorkIntake.lockQuestionIssue')(
+          function* (questionId) {
+            const latest = yield* lockLatestIssue(questionId)
 
-          return {
-            isInReview: Option.exists(latest, issue => issue.status === workStatusInProgress),
-          }
-        }),
-        attachQuestionReport: Effect.fn('WorkIntake.attachQuestionReport')(function* (report) {
-          const { authorId, reportId, reportKind, questionType, questionId, pathId } = report
+            return {
+              isInReview: Option.exists(latest, issue => issue.status === workStatusInProgress),
+            }
+          },
+        ),
+        attachQuestionReport: Effect.fn('EditorialWork.WorkIntake.attachQuestionReport')(
+          function* (report) {
+            const { authorId, reportId, reportKind, questionType, questionId, pathId } = report
 
-          const latest = yield* lockLatestIssue(questionId)
-          const active = Option.filter(latest, issue => isActiveWork(issue.status))
+            const latest = yield* lockLatestIssue(questionId)
+            const active = Option.filter(latest, issue => isActiveWork(issue.status))
 
-          const source: AttachedSource = {
-            type: questionReportSubmission,
-            id: reportId,
-            question: Option.some({ type: questionType, targetId: questionId }),
-          }
+            const source: AttachedSource = {
+              type: questionReportSubmission,
+              id: reportId,
+              question: Option.some({ type: questionType, targetId: questionId }),
+            }
 
-          const id = Option.isSome(active)
-            ? active.value.id
-            : yield* open(
-                workKindQuestionIssue,
-                workKinds.question_issue.priority(reportKind),
-                Option.map(latest, issue => issue.id),
-                Option.some(questionId),
-              )
+            const id = Option.isSome(active)
+              ? active.value.id
+              : yield* open(
+                  workKindQuestionIssue,
+                  workKinds.question_issue.priority(reportKind),
+                  Option.map(latest, issue => issue.id),
+                  Option.some(questionId),
+                )
 
-          yield* attach(id, authorId, source, Option.some(pathId))
-        }),
-        openRecalledQuestions: Effect.fn('WorkIntake.openRecalledQuestions')(
+            yield* attach(id, authorId, source, Option.some(pathId))
+          },
+        ),
+        openRecalledQuestions: Effect.fn('EditorialWork.WorkIntake.openRecalledQuestions')(
           function* (authorId, setId, pathId) {
             const id = yield* open(
               workKindRecalledQuestions,
@@ -166,21 +170,23 @@ export class WorkIntake extends Context.Service<
             )
           },
         ),
-        openPersonalDataCheck: Effect.fn('WorkIntake.openPersonalDataCheck')(function* (sources) {
-          if (!Arr.isReadonlyArrayNonEmpty(sources)) {
-            return
-          }
+        openPersonalDataCheck: Effect.fn('EditorialWork.WorkIntake.openPersonalDataCheck')(
+          function* (sources) {
+            if (!Arr.isReadonlyArrayNonEmpty(sources)) {
+              return
+            }
 
-          const id = yield* open(
-            workKindPersonalDataCheck,
-            workKinds.personal_data_check.priority(),
-            Option.none(),
-            Option.none(),
-          )
+            const id = yield* open(
+              workKindPersonalDataCheck,
+              workKinds.personal_data_check.priority(),
+              Option.none(),
+              Option.none(),
+            )
 
-          yield* workItemRepository.addCheckedSources(id, sources)
-        }),
-        openAppIssue: Effect.fn('WorkIntake.openAppIssue')(
+            yield* workItemRepository.addCheckedSources(id, sources)
+          },
+        ),
+        openAppIssue: Effect.fn('EditorialWork.WorkIntake.openAppIssue')(
           function* (authorId, reportId, category) {
             const id = yield* open(
               workKindAppIssue,

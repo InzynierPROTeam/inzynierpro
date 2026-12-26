@@ -60,7 +60,7 @@ export class EliAmendmentsService extends Context.Service<
       const eliDocumentClient = yield* EliDocumentClient
 
       return EliAmendmentsService.of({
-        build: Effect.fn('EliAmendmentsService.build')(function* (
+        build: Effect.fn('Sources.EliAmendmentsService.build')(function* (
           base: EliBaseText,
           document: EliMetadata,
           request: EliAmendments,

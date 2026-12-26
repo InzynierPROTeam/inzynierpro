@@ -87,13 +87,15 @@ export class EditionPublication extends Context.Service<
       })
 
       return EditionPublication.of({
-        publish: Effect.fn('EditionPublication.publish')(function* (actorId, id) {
+        publish: Effect.fn('Sources.EditionPublication.publish')(function* (actorId, id) {
           return yield* publishAs(actorId, id, false)
         }),
-        publishReviewed: Effect.fn('EditionPublication.publishReviewed')(function* (actorId, id) {
-          return yield* publishAs(actorId, id, true)
-        }),
-        makeCurrent: Effect.fn('EditionPublication.makeCurrent')(function* (actorId, id) {
+        publishReviewed: Effect.fn('Sources.EditionPublication.publishReviewed')(
+          function* (actorId, id) {
+            return yield* publishAs(actorId, id, true)
+          },
+        ),
+        makeCurrent: Effect.fn('Sources.EditionPublication.makeCurrent')(function* (actorId, id) {
           return yield* staffChanges.perform(
             actorId,
             sourcesManagePermission,

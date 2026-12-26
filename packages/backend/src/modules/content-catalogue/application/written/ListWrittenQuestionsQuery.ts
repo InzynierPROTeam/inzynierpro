@@ -12,7 +12,7 @@ type Input = {
   readonly filter: WrittenCatalogueFilter
 }
 
-export const execute = Effect.fn('ListWrittenQuestionsQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListWrittenQuestionsQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

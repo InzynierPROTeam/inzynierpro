@@ -46,47 +46,47 @@ export const layer = Layer.effect(
     }
 
     return SubmissionRepository.of({
-      addQuestionReport: Effect.fn('SqlSubmissionRepository.addQuestionReport')(function* (
-        userId,
-        pathId,
-        report,
-        { status, createdAt },
-      ) {
-        const { target } = report
+      addQuestionReport: Effect.fn('Submissions.SqlSubmissionRepository.addQuestionReport')(
+        function* (userId, pathId, report, { status, createdAt }) {
+          const { target } = report
 
-        const inserted = yield* statements.addQuestionReport({
-          userId: Option.some(userId),
-          qualificationPathId: pathId,
-          questionRevisionId:
-            target.kind === writtenQuestionRevision
-              ? Option.some(target.revisionId)
-              : Option.none(),
-          oralRevisionId:
-            target.kind === oralQuestionRevision ? Option.some(target.revisionId) : Option.none(),
-          knowledgeCheckRevisionId:
-            target.kind === knowledgeCheckRevision ? Option.some(target.revisionId) : Option.none(),
-          kind: report.kind,
-          comment: report.comment,
-          location: report.location,
-          locationId: report.locationId,
-          clientVersion: report.clientVersion,
-          status,
-          createdAt,
-        })
+          const inserted = yield* statements.addQuestionReport({
+            userId: Option.some(userId),
+            qualificationPathId: pathId,
+            questionRevisionId:
+              target.kind === writtenQuestionRevision
+                ? Option.some(target.revisionId)
+                : Option.none(),
+            oralRevisionId:
+              target.kind === oralQuestionRevision ? Option.some(target.revisionId) : Option.none(),
+            knowledgeCheckRevisionId:
+              target.kind === knowledgeCheckRevision
+                ? Option.some(target.revisionId)
+                : Option.none(),
+            kind: report.kind,
+            comment: report.comment,
+            location: report.location,
+            locationId: report.locationId,
+            clientVersion: report.clientVersion,
+            status,
+            createdAt,
+          })
 
-        return Option.map(inserted, ({ id }) => ({
-          id,
-          qualificationPathId: pathId,
-          target,
-          kind: report.kind,
-          comment: report.comment,
-          location: report.location,
-          status,
-          editorReply: Option.none(),
-          createdAt,
-        }))
-      }, InfrastructureError.wrap('SubmissionRepository')),
-      addAppReport: Effect.fn('SqlSubmissionRepository.addAppReport')(function* (
+          return Option.map(inserted, ({ id }) => ({
+            id,
+            qualificationPathId: pathId,
+            target,
+            kind: report.kind,
+            comment: report.comment,
+            location: report.location,
+            status,
+            editorReply: Option.none(),
+            createdAt,
+          }))
+        },
+        InfrastructureError.wrap('SubmissionRepository'),
+      ),
+      addAppReport: Effect.fn('Submissions.SqlSubmissionRepository.addAppReport')(function* (
         userId,
         report,
         { status, createdAt },
@@ -108,7 +108,7 @@ export const layer = Layer.effect(
           createdAt,
         }))
       }, InfrastructureError.wrap('SubmissionRepository')),
-      findAppReport: Effect.fn('SqlSubmissionRepository.findAppReport')(function* (
+      findAppReport: Effect.fn('Submissions.SqlSubmissionRepository.findAppReport')(function* (
         userId,
         submissionId,
       ) {
@@ -116,64 +116,62 @@ export const layer = Layer.effect(
 
         return Option.map(found, toAppReport)
       }, InfrastructureError.wrap('SubmissionRepository')),
-      addRecalledQuestionSet: Effect.fn('SqlSubmissionRepository.addRecalledQuestionSet')(
-        function* (userId, pathId, { submissionId, context, items }, { status, createdAt }) {
-          const inserted = yield* statements.addRecalledSet({
-            userId: Option.some(userId),
-            submissionId,
-            qualificationPathId: pathId,
-            ...context,
-            status,
-            createdAt,
-          })
+      addRecalledQuestionSet: Effect.fn(
+        'Submissions.SqlSubmissionRepository.addRecalledQuestionSet',
+      )(function* (userId, pathId, { submissionId, context, items }, { status, createdAt }) {
+        const inserted = yield* statements.addRecalledSet({
+          userId: Option.some(userId),
+          submissionId,
+          qualificationPathId: pathId,
+          ...context,
+          status,
+          createdAt,
+        })
 
-          if (Option.isNone(inserted)) {
-            return Option.none()
-          }
+        if (Option.isNone(inserted)) {
+          return Option.none()
+        }
 
-          const { id } = inserted.value
+        const { id } = inserted.value
 
-          const rows = items.map((item, index) => ({
-            recalledQuestionSetId: id,
-            position: index + 1,
-            ...item,
-            createdAt,
-          }))
+        const rows = items.map((item, index) => ({
+          recalledQuestionSetId: id,
+          position: index + 1,
+          ...item,
+          createdAt,
+        }))
 
-          if (Arr.isReadonlyArrayNonEmpty(rows)) {
-            yield* statements.addRecalledQuestions(rows)
-          }
+        if (Arr.isReadonlyArrayNonEmpty(rows)) {
+          yield* statements.addRecalledQuestions(rows)
+        }
 
-          return Option.some({
-            id,
-            qualificationPathId: pathId,
-            context,
-            items,
-            status,
-            editorReply: Option.none(),
-            createdAt,
-          })
-        },
-        InfrastructureError.wrap('SubmissionRepository'),
-      ),
-      findRecalledQuestionSet: Effect.fn('SqlSubmissionRepository.findRecalledQuestionSet')(
-        function* (userId, submissionId) {
-          const found = yield* records.findRecalledSetBySubmission({ userId, submissionId })
+        return Option.some({
+          id,
+          qualificationPathId: pathId,
+          context,
+          items,
+          status,
+          editorReply: Option.none(),
+          createdAt,
+        })
+      }, InfrastructureError.wrap('SubmissionRepository')),
+      findRecalledQuestionSet: Effect.fn(
+        'Submissions.SqlSubmissionRepository.findRecalledQuestionSet',
+      )(function* (userId, submissionId) {
+        const found = yield* records.findRecalledSetBySubmission({ userId, submissionId })
 
-          if (Option.isNone(found)) {
-            return Option.none()
-          }
+        if (Option.isNone(found)) {
+          return Option.none()
+        }
 
-          const items = yield* records.findRecalledQuestions([found.value.id])
+        const items = yield* records.findRecalledQuestions([found.value.id])
 
-          return Option.some(toRecalledQuestionSet(found.value, items))
-        },
-        InfrastructureError.wrap('SubmissionRepository'),
-      ),
-      lock: Effect.fn('SqlSubmissionRepository.lock')(function* (submission) {
+        return Option.some(toRecalledQuestionSet(found.value, items))
+      }, InfrastructureError.wrap('SubmissionRepository')),
+      lock: Effect.fn('Submissions.SqlSubmissionRepository.lock')(function* (submission) {
         return yield* tables[submission.type].lock(submission.id)
       }, InfrastructureError.wrap('SubmissionRepository')),
-      changeStatus: Effect.fn('SqlSubmissionRepository.changeStatus')(function* (
+      changeStatus: Effect.fn('Submissions.SqlSubmissionRepository.changeStatus')(function* (
         submission,
         status,
         editorReply,
@@ -190,12 +188,16 @@ export const layer = Layer.effect(
 
         return true
       }, InfrastructureError.wrap('SubmissionRepository')),
-      lockByAuthor: Effect.fn('SqlSubmissionRepository.lockByAuthor')(function* (userId) {
+      lockByAuthor: Effect.fn('Submissions.SqlSubmissionRepository.lockByAuthor')(function* (
+        userId,
+      ) {
         for (const type of submissionKindsInLockOrder) {
           yield* tables[type].lockByAuthor(userId)
         }
       }, InfrastructureError.wrap('SubmissionRepository')),
-      anonymizeAuthor: Effect.fn('SqlSubmissionRepository.anonymizeAuthor')(function* (userId) {
+      anonymizeAuthor: Effect.fn('Submissions.SqlSubmissionRepository.anonymizeAuthor')(function* (
+        userId,
+      ) {
         yield* statements.clearQuestionReportAuthor(userId)
 
         yield* statements.anonymizeRecalledSets(userId)

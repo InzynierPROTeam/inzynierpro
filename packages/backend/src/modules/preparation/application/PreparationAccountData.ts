@@ -26,13 +26,13 @@ export class PreparationAccountData extends Context.Service<
       const checklistRepository = yield* ChecklistRepository
 
       return PreparationAccountData.of({
-        lockAssignedPaths: Effect.fn('PreparationAccountData.lockAssignedPaths')(userId =>
-          assignmentRepository.lockAll(userId),
+        lockAssignedPaths: Effect.fn('Preparation.PreparationAccountData.lockAssignedPaths')(
+          userId => assignmentRepository.lockAll(userId),
         ),
-        forgetAccount: Effect.fn('PreparationAccountData.forgetAccount')(userId =>
+        forgetAccount: Effect.fn('Preparation.PreparationAccountData.forgetAccount')(userId =>
           assignmentRepository.deleteAccount(userId),
         ),
-        resetPath: Effect.fn('PreparationAccountData.resetPath')((userId, pathId) =>
+        resetPath: Effect.fn('Preparation.PreparationAccountData.resetPath')((userId, pathId) =>
           checklistRepository.resetPath(userId, pathId),
         ),
       })

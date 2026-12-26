@@ -13,14 +13,18 @@ export const layer = Layer.effect(
     const statements = makeNotificationWriteStatements(sql)
 
     return NotificationRepository.of({
-      add: Effect.fn('SqlNotificationRepository.add')(function* (recipientIds, content, createdAt) {
+      add: Effect.fn('Notifications.SqlNotificationRepository.add')(function* (
+        recipientIds,
+        content,
+        createdAt,
+      ) {
         const { kind, ...payload } = yield* Schema.encodeEffect(NotificationContent)(content)
 
         yield* statements.add(
           Arr.map(recipientIds, userId => ({ userId, kind, payload, createdAt })),
         )
       }, InfrastructureError.wrap('NotificationRepository')),
-      markRead: Effect.fn('SqlNotificationRepository.markRead')(function* (
+      markRead: Effect.fn('Notifications.SqlNotificationRepository.markRead')(function* (
         userId,
         notificationId,
         readAt,
@@ -29,14 +33,18 @@ export const layer = Layer.effect(
 
         return Option.isSome(marked)
       }, InfrastructureError.wrap('NotificationRepository')),
-      markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
+      markAllRead: Effect.fn('Notifications.SqlNotificationRepository.markAllRead')(function* (
+        userId,
+        readAt,
+      ) {
         yield* statements.markAllRead({ userId, readAt })
       }, InfrastructureError.wrap('NotificationRepository')),
-      deleteByRecipient: Effect.fn('SqlNotificationRepository.deleteByRecipient')(function* (
-        userId,
-      ) {
-        yield* statements.deleteByRecipient(userId)
-      }, InfrastructureError.wrap('NotificationRepository')),
+      deleteByRecipient: Effect.fn('Notifications.SqlNotificationRepository.deleteByRecipient')(
+        function* (userId) {
+          yield* statements.deleteByRecipient(userId)
+        },
+        InfrastructureError.wrap('NotificationRepository'),
+      ),
     })
   }),
 )

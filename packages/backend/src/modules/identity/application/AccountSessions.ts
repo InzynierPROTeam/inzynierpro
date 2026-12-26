@@ -16,7 +16,7 @@ export class AccountSessions extends Context.Service<
       const loginSessionRepository = yield* LoginSessionRepository
 
       return AccountSessions.of({
-        revokeAll: Effect.fn('AccountSessions.revokeAll')(userId =>
+        revokeAll: Effect.fn('Identity.AccountSessions.revokeAll')(userId =>
           loginSessionRepository.revokeAll(userId),
         ),
       })

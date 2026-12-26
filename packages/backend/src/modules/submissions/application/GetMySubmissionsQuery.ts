@@ -15,7 +15,7 @@ import { describeQuestionReports, describeRecalledSet } from './SubmissionDescri
 
 type Input = { readonly userId: UserId; readonly page: CursorPageRequest }
 
-export const execute = Effect.fn('GetMySubmissionsQuery.execute')(function* ({
+export const execute = Effect.fn('Submissions.GetMySubmissionsQuery.execute')(function* ({
   userId,
   page,
 }: Input) {

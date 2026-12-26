@@ -12,18 +12,17 @@ export const layer = Layer.effect(
     const statements = makeUserLockStatements(sql)
 
     return UserLockRepository.of({
-      lockUser: Effect.fn('SqlUserLockRepository.lockUser')(
+      lockUser: Effect.fn('Identity.SqlUserLockRepository.lockUser')(
         userId => statements.lockUser(userId),
         InfrastructureError.wrap('UserLockRepository'),
       ),
-      lockUsersNotPendingDeletion: Effect.fn('SqlUserLockRepository.lockUsersNotPendingDeletion')(
-        function* (userIds) {
-          const locked = yield* statements.lockUsersNotPendingDeletion(userIds)
+      lockUsersNotPendingDeletion: Effect.fn(
+        'Identity.SqlUserLockRepository.lockUsersNotPendingDeletion',
+      )(function* (userIds) {
+        const locked = yield* statements.lockUsersNotPendingDeletion(userIds)
 
-          return locked.map(user => user.id)
-        },
-        InfrastructureError.wrap('UserLockRepository'),
-      ),
+        return locked.map(user => user.id)
+      }, InfrastructureError.wrap('UserLockRepository')),
     })
   }),
 )

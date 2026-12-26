@@ -20,7 +20,7 @@ import { day, section } from './SourceSamples.js'
 
 export const database = onTestDatabase(Layer.mergeAll(Sources.adapters, StoredFiles.layer))
 
-export const storedDocument = Effect.fn('SourceWorld.storedDocument')(function* (
+export const storedDocument = Effect.fn('Sources.SourceWorld.storedDocument')(function* (
   code: string,
   fields: Partial<DocumentDetails> = {},
 ) {
@@ -53,7 +53,7 @@ export const editionDetails = (fields: Partial<EditionDetails> = {}): EditionDet
   ...fields,
 })
 
-export const storedEdition = Effect.fn('SourceWorld.storedEdition')(function* (
+export const storedEdition = Effect.fn('Sources.SourceWorld.storedEdition')(function* (
   documentId: ReferenceDocumentId,
   fields: Partial<EditionDetails> = {},
 ) {
@@ -63,7 +63,7 @@ export const storedEdition = Effect.fn('SourceWorld.storedEdition')(function* (
   return id
 })
 
-export const storedSections = Effect.fn('SourceWorld.storedSections')(function* (
+export const storedSections = Effect.fn('Sources.SourceWorld.storedSections')(function* (
   editionId: DocumentEditionId,
   sections: ReadonlyArray<DocumentSection> = [section('art:1')],
 ) {
@@ -72,7 +72,7 @@ export const storedSections = Effect.fn('SourceWorld.storedSections')(function* 
   yield* editionRepository.replaceSections(editionId, positionSections(sections))
 })
 
-export const storedPdf = Effect.fn('SourceWorld.storedPdf')(function* (last: number) {
+export const storedPdf = Effect.fn('Sources.SourceWorld.storedPdf')(function* (last: number) {
   const id = ContentAssetId.make(
     `0198a000-0000-7000-8000-0000000009${String(last).padStart(2, '0')}`,
   )

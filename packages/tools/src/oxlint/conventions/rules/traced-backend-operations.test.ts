@@ -27,8 +27,9 @@ const construction = { messageId: 'construction' }
 const literal = { messageId: 'literal' }
 const transition = `${module}/application/AttemptTransition.ts`
 const policy = `${module}/domain/AttemptClockPolicy.ts`
+const decider = `${module}/domain/MockExamAttemptDecider.ts`
 const importPort = "import { AttemptReader } from '../../application/ports/AttemptReader.js'\n"
-const find = "{ find: Effect.fn('SqlAttemptReader.find')(fn) }"
+const find = "{ find: Effect.fn('MockExams.SqlAttemptReader.find')(fn) }"
 
 const implemented = (value: string) =>
   `${importPort}export const layer = Layer.effect(AttemptReader, Effect.gen(function* () { ${value} }))`
@@ -37,22 +38,25 @@ const misnamed = { messageId: 'misnamed' }
 
 tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule, {
   valid: [
-    { filename: finish, code: traced('execute', 'FinishAttemptCommand.execute') },
-    { filename: handler, code: traced('handle', 'AttemptDeadlineHandler.handle') },
+    { filename: finish, code: traced('execute', 'MockExams.FinishAttemptCommand.execute') },
+    { filename: handler, code: traced('handle', 'MockExams.AttemptDeadlineHandler.handle') },
     {
       filename: adapter,
       code:
         "import { Effect, Option } from 'effect'; " +
-        port("Effect.fn('SqlAttemptReader.find')(fn)"),
+        port("Effect.fn('MockExams.SqlAttemptReader.find')(fn)"),
     },
     {
       filename: adapter,
-      code: "AttemptReader.of({ find: query.pipe(Effect.withSpan('SqlAttemptReader.find')) })",
+      code: "AttemptReader.of({ find: query.pipe(Effect.withSpan('MockExams.SqlAttemptReader.find')) })",
     },
-    { filename: service, code: contract('LearnerData', "Effect.fn('LearnerData.check')(fn)") },
+    {
+      filename: service,
+      code: contract('LearnerData', "Effect.fn('MockExams.LearnerData.check')(fn)"),
+    },
     {
       filename: runtimeService,
-      code: contract('StoredFiles', "Effect.fn('StoredFiles.check')(fn)"),
+      code: contract('StoredFiles', "Effect.fn('Storage.StoredFiles.check')(fn)"),
     },
 
     {
@@ -76,11 +80,13 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     },
     {
       filename: transition,
-      code: "export const transitionAttempt = Effect.fn('AttemptTransition.transitionAttempt')(run)",
+      code: "export const transitionAttempt = Effect.fn('MockExams.AttemptTransition.transitionAttempt')(run)",
     },
     { filename: transition, code: "const expire = Effect.fn('expire')(run)" },
     { filename: policy, code: 'export const changeAnswer = Effect.fnUntraced(run)' },
     { filename: policy, code: 'export const deadlineOf = (attempt) => attempt.deadline' },
+    { filename: decider, code: traced('decide', 'MockExams.MockExamAttemptDecider.decide') },
+    { filename: decider, code: 'export const evolve = (attempt, event) => attempt' },
   ],
   invalid: [
     { filename: finish, code: 'export const execute = () => Effect.void', errors: [untraced] },
@@ -88,12 +94,35 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       `const methods = ${find}\nreturn AttemptReader.of(methods)`,
       'return AttemptReader.of(makeMethods())',
       'return AttemptReader.of({ ...methods })',
-      `return AttemptReader.of({ [name]: Effect.fn('SqlAttemptReader.find')(fn) })`,
-      `return AttemptReader.of({ 'find': Effect.fn('SqlAttemptReader.find')(fn) })`,
+      `return AttemptReader.of({ [name]: Effect.fn('MockExams.SqlAttemptReader.find')(fn) })`,
+      `return AttemptReader.of({ 'find': Effect.fn('MockExams.SqlAttemptReader.find')(fn) })`,
     ].map(value => ({ filename: adapter, code: implemented(value), errors: [literal] })),
     { filename: finish, code: 'export function execute() {}', errors: [untraced] },
     { filename: finish, code: traced('execute', 'FinishAttempt.execute'), errors: [misnamed] },
     { filename: handler, code: 'export const handle = run', errors: [untraced] },
+    {
+      filename: finish,
+      code: traced('execute', 'FinishAttemptCommand.execute'),
+      errors: [misnamed],
+    },
+    {
+      filename: decider,
+      code: 'export const decide = (attempt, command) => deciders[command._tag](attempt)',
+      errors: [untraced],
+    },
+    {
+      filename: decider,
+      code: traced('decide', 'MockExamAttemptDecider.decide'),
+      errors: [misnamed],
+    },
+    {
+      filename: decider,
+      code: [
+        traced('decide', 'MockExams.MockExamAttemptDecider.decide'),
+        traced('evolve', 'MockExams.MockExamAttemptDecider.wrongName'),
+      ].join('\n'),
+      errors: [misnamed],
+    },
     {
       filename: adapter,
       code: "import { Effect, Option } from 'effect'; " + port('() => Effect.void'),
@@ -136,7 +165,7 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     {
       filename: service,
       code:
-        contract('LearnerData', "Effect.fn('LearnerData.check')(fn)") +
+        contract('LearnerData', "Effect.fn('MockExams.LearnerData.check')(fn)") +
         "\nexport const forget = Effect.fn('forget')(run)",
       errors: [misnamed],
     },

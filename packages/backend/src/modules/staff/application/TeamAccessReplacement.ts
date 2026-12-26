@@ -14,7 +14,7 @@ type Input = {
   readonly access: UserAccess
 }
 
-export const replace = Effect.fn('TeamAccessReplacement.replace')(function* ({
+export const replace = Effect.fn('Staff.TeamAccessReplacement.replace')(function* ({
   actorId,
   userId,
   access,

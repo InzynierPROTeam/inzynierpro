@@ -19,34 +19,36 @@ type Input = {
   readonly linkId: OralRegionalLinkId
 }
 
-export const execute = Effect.fn('RemoveOralRegionalLinkCommand.execute')(function* (input: Input) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
+export const execute = Effect.fn('LearningContent.RemoveOralRegionalLinkCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        yield* lockOralQuestion(input.questionId)
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          yield* lockOralQuestion(input.questionId)
 
-        const chamber = yield* oralQuestionStructureRepository.removeRegionalLink(
-          input.questionId,
-          input.linkId,
-        )
+          const chamber = yield* oralQuestionStructureRepository.removeRegionalLink(
+            input.questionId,
+            input.linkId,
+          )
 
-        if (Option.isSome(chamber)) {
-          yield* oralQuestionStructureRepository.addStructureChange({
-            questionId: input.questionId,
-            actorId: input.actorId,
-            changedAt: yield* DateTime.now,
-            kind: chamberRemovedStructureChange,
-            label: chamber.value,
-          })
-        }
-      }),
-      () => ({ operation: removeOralRegionalLinkOperation, resourceId: input.questionId }),
-    ),
-  )
-})
+          if (Option.isSome(chamber)) {
+            yield* oralQuestionStructureRepository.addStructureChange({
+              questionId: input.questionId,
+              actorId: input.actorId,
+              changedAt: yield* DateTime.now,
+              kind: chamberRemovedStructureChange,
+              label: chamber.value,
+            })
+          }
+        }),
+        () => ({ operation: removeOralRegionalLinkOperation, resourceId: input.questionId }),
+      ),
+    )
+  },
+)

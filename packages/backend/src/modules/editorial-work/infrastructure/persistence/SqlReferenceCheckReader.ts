@@ -11,39 +11,41 @@ export const layer = Layer.effect(
     const statements = makeReferenceCheckReadStatements(yield* SqlClient.SqlClient)
 
     return ReferenceCheckReader.of({
-      essentialAddresses: Effect.fn('SqlReferenceCheckReader.essentialAddresses')(
+      essentialAddresses: Effect.fn('EditorialWork.SqlReferenceCheckReader.essentialAddresses')(
         (documentId, revisionId) =>
           statements.findEssentialAddresses({ documentId, revisionId }).pipe(
             Effect.map(rows => rows.map(row => row.address)),
             InfrastructureError.wrap('ReferenceCheckReader'),
           ),
       ),
-      affected: Effect.fn('SqlReferenceCheckReader.affected')((documentId, addresses) =>
-        statements
-          .findAffected({ documentId, addresses })
-          .pipe(InfrastructureError.wrap('ReferenceCheckReader')),
+      affected: Effect.fn('EditorialWork.SqlReferenceCheckReader.affected')(
+        (documentId, addresses) =>
+          statements
+            .findAffected({ documentId, addresses })
+            .pipe(InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      exists: Effect.fn('SqlReferenceCheckReader.exists')(
+      exists: Effect.fn('EditorialWork.SqlReferenceCheckReader.exists')(
         ({ fromEditionId, toEditionId, questionKind, questionId, revisionId }) =>
           statements
             .findExistingCheck({ fromEditionId, toEditionId, questionKind, questionId, revisionId })
             .pipe(Effect.map(Option.isSome), InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      isRevisionCurrent: Effect.fn('SqlReferenceCheckReader.isRevisionCurrent')(
+      isRevisionCurrent: Effect.fn('EditorialWork.SqlReferenceCheckReader.isRevisionCurrent')(
         ({ questionKind, questionId, revisionId }) =>
           statements
             .findCurrentRevision({ questionKind, questionId, revisionId })
             .pipe(Effect.map(Option.isSome), InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      find: Effect.fn('SqlReferenceCheckReader.find')(id =>
+      find: Effect.fn('EditorialWork.SqlReferenceCheckReader.find')(id =>
         statements.findCheck(id).pipe(InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      decisions: Effect.fn('SqlReferenceCheckReader.decisions')(({ fromEditionId, toEditionId }) =>
-        statements
-          .findDecisions({ fromEditionId, toEditionId })
-          .pipe(InfrastructureError.wrap('ReferenceCheckReader')),
+      decisions: Effect.fn('EditorialWork.SqlReferenceCheckReader.decisions')(
+        ({ fromEditionId, toEditionId }) =>
+          statements
+            .findDecisions({ fromEditionId, toEditionId })
+            .pipe(InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      verification: Effect.fn('SqlReferenceCheckReader.verification')(id =>
+      verification: Effect.fn('EditorialWork.SqlReferenceCheckReader.verification')(id =>
         statements
           .findVerification(id)
           .pipe(

@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeQuestionDetailsStatements(sql)
 
     return QuestionDetailsReader.of({
-      find: Effect.fn('SqlQuestionDetailsReader.find')(function* (
+      find: Effect.fn('WrittenStudy.SqlQuestionDetailsReader.find')(function* (
         userId,
         pathId,
         questionId,

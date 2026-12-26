@@ -12,23 +12,22 @@ type Input = {
   readonly documentId: ReferenceDocumentId
 }
 
-export const execute = Effect.fn('GetCatalogueDocumentSectionsQuery.execute')(function* ({
-  actorId,
-  documentId,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const referenceCatalogueReader = yield* ReferenceCatalogueReader
+export const execute = Effect.fn('ContentCatalogue.GetCatalogueDocumentSectionsQuery.execute')(
+  function* ({ actorId, documentId }: Input) {
+    const staffAccess = yield* StaffAccess
+    const referenceCatalogueReader = yield* ReferenceCatalogueReader
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  const found = yield* referenceCatalogueReader.siblingOrderedSections(documentId)
+    const found = yield* referenceCatalogueReader.siblingOrderedSections(documentId)
 
-  if (Option.isNone(found)) {
-    return yield* new CatalogueDocumentMaterialNotFound()
-  }
+    if (Option.isNone(found)) {
+      return yield* new CatalogueDocumentMaterialNotFound()
+    }
 
-  return {
-    edition: found.value.edition,
-    sections: inDocumentOrder(found.value.sections),
-  }
-})
+    return {
+      edition: found.value.edition,
+      sections: inDocumentOrder(found.value.sections),
+    }
+  },
+)

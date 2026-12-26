@@ -21,7 +21,7 @@ type Input = {
   readonly itemId: ChecklistItemId
 }
 
-export const execute = Effect.fn('TickChecklistItemCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.TickChecklistItemCommand.execute')(function* ({
   userId,
   pathId,
   checklistId,

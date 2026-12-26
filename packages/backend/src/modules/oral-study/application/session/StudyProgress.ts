@@ -25,45 +25,40 @@ type RegularAnswer = {
   readonly answeredAt: DateTime.Utc
 }
 
-export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgress')(function* ({
-  userId,
-  pathId,
-  questionId,
-  oralRevisionId,
-  examAt,
-  answeredAt,
-}: RegularAnswer) {
-  const studyMaterialReader = yield* StudyMaterialReader
-  const studyProgressRepository = yield* StudyProgressRepository
-  const dailyPlans = yield* DailyPlans
-  const completedRounds: Array<CompletedRound> = []
-  const achievements: Array<LearningAchievement> = []
+export const advanceStudyProgress = Effect.fn('OralStudy.StudyProgress.advanceStudyProgress')(
+  function* ({ userId, pathId, questionId, oralRevisionId, examAt, answeredAt }: RegularAnswer) {
+    const studyMaterialReader = yield* StudyMaterialReader
+    const studyProgressRepository = yield* StudyProgressRepository
+    const dailyPlans = yield* DailyPlans
+    const completedRounds: Array<CompletedRound> = []
+    const achievements: Array<LearningAchievement> = []
 
-  const closeFinishedRound = Effect.fnUntraced(function* (progress: LearningRoundProgress) {
-    const closing = roundToClose(progress)
+    const closeFinishedRound = Effect.fnUntraced(function* (progress: LearningRoundProgress) {
+      const closing = roundToClose(progress)
 
-    if (Option.isSome(closing)) {
-      completedRounds.push({ part: oralExamAccess, round: closing.value.round })
-      yield* studyProgressRepository.storeRound(userId, pathId, closing.value.next)
+      if (Option.isSome(closing)) {
+        completedRounds.push({ part: oralExamAccess, round: closing.value.round })
+        yield* studyProgressRepository.storeRound(userId, pathId, closing.value.next)
+      }
+    })
+
+    yield* closeFinishedRound(yield* studyMaterialReader.learningRound(userId, pathId))
+
+    const before = yield* studyMaterialReader.learningRound(userId, pathId)
+    const part: ExamPart = oralExamAccess
+    const plan = { userId, pathId, part, now: answeredAt }
+
+    yield* dailyPlans.freeze({ ...plan, examAt, progress: before })
+    yield* studyProgressRepository.cover(userId, pathId, questionId, oralRevisionId, before.round)
+
+    const after = yield* studyMaterialReader.learningRound(userId, pathId)
+
+    if (yield* dailyPlans.recordAnswer({ ...plan, coverage: { before, after } })) {
+      achievements.push(LearningAchievement.CompletedDailyPlan())
     }
-  })
 
-  yield* closeFinishedRound(yield* studyMaterialReader.learningRound(userId, pathId))
+    yield* closeFinishedRound(after)
 
-  const before = yield* studyMaterialReader.learningRound(userId, pathId)
-  const part: ExamPart = oralExamAccess
-  const plan = { userId, pathId, part, now: answeredAt }
-
-  yield* dailyPlans.freeze({ ...plan, examAt, progress: before })
-  yield* studyProgressRepository.cover(userId, pathId, questionId, oralRevisionId, before.round)
-
-  const after = yield* studyMaterialReader.learningRound(userId, pathId)
-
-  if (yield* dailyPlans.recordAnswer({ ...plan, coverage: { before, after } })) {
-    achievements.push(LearningAchievement.CompletedDailyPlan())
-  }
-
-  yield* closeFinishedRound(after)
-
-  return { completedRounds, achievements }
-})
+    return { completedRounds, achievements }
+  },
+)

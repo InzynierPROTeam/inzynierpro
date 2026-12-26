@@ -85,7 +85,7 @@ export const layer: Layer.Layer<RateLimiter, never, Redis> = Layer.effect(
     const redis = yield* Redis
 
     return RateLimiter.of({
-      consume: Effect.fn('RateLimiter.consume')(function* (options: RateLimitConsumeOptions) {
+      consume: Effect.fn('Redis.RateLimiter.consume')(function* (options: RateLimitConsumeOptions) {
         const windowMs = Duration.toMillis(Duration.fromInputUnsafe(options.window))
         const refillMs = Math.max(1, Math.floor(windowMs / options.limit))
 

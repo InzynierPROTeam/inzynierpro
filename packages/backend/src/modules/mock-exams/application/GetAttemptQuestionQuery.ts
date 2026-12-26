@@ -12,7 +12,7 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
 type Input = AttemptKey & { readonly position: AttemptQuestionPosition }
 
-export const execute = Effect.fn('GetAttemptQuestionQuery.execute')(function* ({
+export const execute = Effect.fn('MockExams.GetAttemptQuestionQuery.execute')(function* ({
   position,
   ...key
 }: Input) {

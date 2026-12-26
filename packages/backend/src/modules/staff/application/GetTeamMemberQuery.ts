@@ -10,7 +10,7 @@ type Input = {
   readonly userId: UserId
 }
 
-export const execute = Effect.fn('GetTeamMemberQuery.execute')(function* ({
+export const execute = Effect.fn('Staff.GetTeamMemberQuery.execute')(function* ({
   actorId,
   userId,
 }: Input) {

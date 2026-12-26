@@ -17,34 +17,31 @@ export const layer = Layer.effect(
     const statements = makeLinkedQuestionReadStatements(sql)
 
     return LinkedQuestionReader.of({
-      unitQuestionCounts: Effect.fn('SqlLinkedQuestionReader.unitQuestionCounts')(function* (
-        document,
-        accessScope,
-        editionId,
-      ) {
-        const includesWritten = includesExamPart(accessScope, writtenExamAccess)
-        const includesOral = includesExamPart(accessScope, oralExamAccess)
+      unitQuestionCounts: Effect.fn('LearningContent.SqlLinkedQuestionReader.unitQuestionCounts')(
+        function* (document, accessScope, editionId) {
+          const includesWritten = includesExamPart(accessScope, writtenExamAccess)
+          const includesOral = includesExamPart(accessScope, oralExamAccess)
 
-        return yield* statements.findUnitQuestionCounts({
-          ...document,
-          editionId,
-          includesWritten,
-          includesOral,
-        })
-      }, InfrastructureError.wrap('LinkedQuestionReader')),
-      linkedWrittenQuestions: Effect.fn('SqlLinkedQuestionReader.linkedWrittenQuestions')(
-        function* (document, address, req) {
-          return yield* statements.paginateWritten({ ...document, address }, req)
+          return yield* statements.findUnitQuestionCounts({
+            ...document,
+            editionId,
+            includesWritten,
+            includesOral,
+          })
         },
         InfrastructureError.wrap('LinkedQuestionReader'),
       ),
-      linkedOralQuestions: Effect.fn('SqlLinkedQuestionReader.linkedOralQuestions')(function* (
-        document,
-        address,
-        req,
-      ) {
-        return yield* statements.paginateOral({ ...document, address }, req)
+      linkedWrittenQuestions: Effect.fn(
+        'LearningContent.SqlLinkedQuestionReader.linkedWrittenQuestions',
+      )(function* (document, address, req) {
+        return yield* statements.paginateWritten({ ...document, address }, req)
       }, InfrastructureError.wrap('LinkedQuestionReader')),
+      linkedOralQuestions: Effect.fn('LearningContent.SqlLinkedQuestionReader.linkedOralQuestions')(
+        function* (document, address, req) {
+          return yield* statements.paginateOral({ ...document, address }, req)
+        },
+        InfrastructureError.wrap('LinkedQuestionReader'),
+      ),
     })
   }),
 )

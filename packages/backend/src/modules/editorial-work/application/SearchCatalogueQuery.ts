@@ -13,7 +13,7 @@ type Input = {
   readonly filter: EditorialSearch & OffsetPageRequest<never>
 }
 
-export const execute = Effect.fn('SearchCatalogueQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.SearchCatalogueQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

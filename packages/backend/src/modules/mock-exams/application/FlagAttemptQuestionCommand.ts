@@ -13,7 +13,7 @@ type Input = AttemptKey & {
   readonly isFlagged: boolean
 }
 
-export const execute = Effect.fn('FlagAttemptQuestionCommand.execute')(function* ({
+export const execute = Effect.fn('MockExams.FlagAttemptQuestionCommand.execute')(function* ({
   position,
   isFlagged,
   ...key

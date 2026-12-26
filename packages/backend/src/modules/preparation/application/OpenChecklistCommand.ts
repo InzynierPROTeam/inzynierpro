@@ -13,7 +13,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('OpenChecklistCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.OpenChecklistCommand.execute')(function* ({
   userId,
   pathId,
 }: Input) {

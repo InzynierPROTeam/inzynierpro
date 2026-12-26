@@ -78,17 +78,19 @@ const regionalLinks: ReadonlyArray<{
   },
 ]
 
-export const seedOralRegionalLinks = Effect.fn('seedOralRegionalLinks')(function* () {
-  const sql = yield* SqlClient.SqlClient
+export const seedOralRegionalLinks = Effect.fn('Seed.OralRegionalLinks.seedOralRegionalLinks')(
+  function* () {
+    const sql = yield* SqlClient.SqlClient
 
-  for (const link of regionalLinks) {
-    const chamber = catalogueDistrictChambers.find(entry => entry.code === link.chamber)
+    for (const link of regionalLinks) {
+      const chamber = catalogueDistrictChambers.find(entry => entry.code === link.chamber)
 
-    if (chamber === undefined) {
-      return yield* Effect.die(new Error(`Missing seeded district chamber ${link.chamber}`))
-    }
+      if (chamber === undefined) {
+        return yield* Effect.die(new Error(`Missing seeded district chamber ${link.chamber}`))
+      }
 
-    yield* sql`INSERT INTO oral_question_regional_links (question_id,district_chamber_id,source_kind)
+      yield* sql`INSERT INTO oral_question_regional_links (question_id,district_chamber_id,source_kind)
     VALUES (${catalogueId('33', link.questionNumber)},${chamber.id},${link.sourceKind}) ON CONFLICT DO NOTHING`
-  }
-})
+    }
+  },
+)

@@ -4,7 +4,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import { EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import { EliImportLoading, EliImportStoring } from '~backend/modules/sources/public.js'
 
-export const execute = Effect.fn('BuildEliEditionCommand.execute')(
+export const execute = Effect.fn('SourceEditorial.BuildEliEditionCommand.execute')(
   function* (id: EliBuildId) {
     const eliImportLoading = yield* EliImportLoading
     const loaded = yield* eliImportLoading.load(id)

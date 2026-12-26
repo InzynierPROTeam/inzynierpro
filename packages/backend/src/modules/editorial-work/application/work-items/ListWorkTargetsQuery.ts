@@ -14,7 +14,7 @@ type Input = {
   readonly filter: TargetFilter
 }
 
-export const execute = Effect.fn('ListWorkTargetsQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.ListWorkTargetsQuery.execute')(function* ({
   actorId,
   itemId,
   filter,

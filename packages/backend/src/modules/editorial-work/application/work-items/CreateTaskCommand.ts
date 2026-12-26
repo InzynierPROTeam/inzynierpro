@@ -30,7 +30,7 @@ type Input = {
   }>
 }
 
-export const execute = Effect.fn('CreateTaskCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.CreateTaskCommand.execute')(function* ({
   actorId,
   title,
   description,

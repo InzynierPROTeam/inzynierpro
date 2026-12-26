@@ -16,7 +16,7 @@ type Input = {
   readonly itemId: Option.Option<WorkItemId>
 }
 
-export const execute = Effect.fn('OpenOralDraftCommand.execute')(function* ({
+export const execute = Effect.fn('EditorialPublishing.OpenOralDraftCommand.execute')(function* ({
   actorId,
   questionId,
   itemId,

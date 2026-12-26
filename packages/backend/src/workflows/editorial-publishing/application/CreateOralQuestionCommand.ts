@@ -23,51 +23,49 @@ type Input = {
   readonly recall: Option.Option<RecallSource>
 }
 
-export const execute = Effect.fn('CreateOralQuestionCommand.execute')(function* ({
-  actorId,
-  question,
-  recall,
-}: Input) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const workItems = yield* WorkItems
-  const staffAccess = yield* StaffAccess
-  const oralQuestionDrafts = yield* OralQuestionDrafts
+export const execute = Effect.fn('EditorialPublishing.CreateOralQuestionCommand.execute')(
+  function* ({ actorId, question, recall }: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const workItems = yield* WorkItems
+    const staffAccess = yield* StaffAccess
+    const oralQuestionDrafts = yield* OralQuestionDrafts
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        if (Option.isSome(recall)) {
-          yield* staffAccess.require(actorId, workItemsHandlePermission)
-        }
+    return yield* transaction.run(
+      staffChanges.perform(
+        actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          if (Option.isSome(recall)) {
+            yield* staffAccess.require(actorId, workItemsHandlePermission)
+          }
 
-        const draft = yield* oralQuestionDrafts.create(
-          actorId,
-          question,
-          Option.isSome(recall) ? recalledQuestionOrigin : manualQuestionOrigin,
-        )
-
-        if (Option.isSome(recall)) {
-          const { itemId, sourceId, position } = recall.value
-          const item = yield* workItems.lock(itemId)
-
-          yield* workItems.apply(
-            Option.some(actorId),
-            item,
-            WorkItemCommand.LinkDevelopedQuestion({
-              sourceId,
-              position,
-              type: oralQuestionRevision,
-              questionId: draft.questionId,
-            }),
+          const draft = yield* oralQuestionDrafts.create(
+            actorId,
+            question,
+            Option.isSome(recall) ? recalledQuestionOrigin : manualQuestionOrigin,
           )
-        }
 
-        return draft
-      }),
-      draft => ({ operation: createOralQuestionOperation, resourceId: draft.questionId }),
-    ),
-  )
-})
+          if (Option.isSome(recall)) {
+            const { itemId, sourceId, position } = recall.value
+            const item = yield* workItems.lock(itemId)
+
+            yield* workItems.apply(
+              Option.some(actorId),
+              item,
+              WorkItemCommand.LinkDevelopedQuestion({
+                sourceId,
+                position,
+                type: oralQuestionRevision,
+                questionId: draft.questionId,
+              }),
+            )
+          }
+
+          return draft
+        }),
+        draft => ({ operation: createOralQuestionOperation, resourceId: draft.questionId }),
+      ),
+    )
+  },
+)

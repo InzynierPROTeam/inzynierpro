@@ -1,6 +1,6 @@
 import type { Context, ESTree, Visitor } from '@oxlint/plugins'
 
-import type { BackendSource } from '../../backend-source.ts'
+import { spanModule, type BackendSource } from '../../backend-source.ts'
 import { constructsWith, enclosingFunction, implementationOf } from './adapter-construction.ts'
 import { memberPath } from './member-path.ts'
 import { serviceTraces } from './service-traces.ts'
@@ -8,6 +8,7 @@ import { effectFnSpanName, traceCheck } from './trace-check.ts'
 
 const operationFile = /(?:Command|Query|Workflow)$/
 const handlerFile = /Handler$/
+const deciderFile = /Decider$/
 
 const operationOf = ({ unit, layer, name }: BackendSource) => {
   if (unit.kind !== 'module' && unit.kind !== 'workflow') {
@@ -18,12 +19,16 @@ const operationOf = ({ unit, layer, name }: BackendSource) => {
     return 'execute'
   }
 
+  if (layer === 'domain' && deciderFile.test(name)) {
+    return 'decide'
+  }
+
   return layer === 'jobs' && handlerFile.test(name) ? 'handle' : undefined
 }
 
-const operationTraces = (context: Context, file: string, operation: string): Visitor => {
+const operationTraces = (context: Context, owner: string, operation: string): Visitor => {
   const check = traceCheck(context, true, true)
-  const span = `${file}.${operation}`
+  const span = `${owner}.${operation}`
 
   return {
     ExportNamedDeclaration(node) {
@@ -50,7 +55,7 @@ const operationTraces = (context: Context, file: string, operation: string): Vis
   }
 }
 
-const exportTraces = (context: Context, file: string): Visitor => ({
+const exportTraces = (context: Context, owner: string, operation?: string): Visitor => ({
   Program(node) {
     const bindings = new Map<string, ESTree.Node>()
     const exported: Array<{ node: ESTree.Node; local: string; name: string }> = []
@@ -82,9 +87,9 @@ const exportTraces = (context: Context, file: string): Visitor => ({
 
     for (const { node: at, local, name } of exported) {
       const actual = effectFnSpanName(bindings.get(local))
-      const span = `${file}.${name}`
+      const span = `${owner}.${name}`
 
-      if (actual !== undefined && actual !== span) {
+      if (name !== operation && actual !== undefined && actual !== span) {
         context.report({ node: at, messageId: 'misnamed', data: { name, span } })
       }
     }
@@ -107,7 +112,7 @@ const spanOfPipe = (node: ESTree.Node) => {
   return undefined
 }
 
-const adapterTraces = (context: Context, file: string): Visitor => {
+const adapterTraces = (context: Context, owner: string): Visitor => {
   const bindings = new Map<string, ESTree.Node>()
   const libraries = new Set<string>()
   const imported = new Set<string>()
@@ -189,7 +194,7 @@ const adapterTraces = (context: Context, file: string): Visitor => {
         }
 
         const { name } = property.key
-        const span = `${file}.${name}`
+        const span = `${owner}.${name}`
 
         const value =
           property.value.type === 'Identifier'
@@ -212,24 +217,28 @@ export const unitTraces = (context: Context, source: BackendSource): Visitor => 
   const { unit, layer, name, path } = source
   const inUnit = unit.kind === 'module' || unit.kind === 'workflow'
   const operation = operationOf(source)
+  const module = spanModule(source)
+  const owner = `${module}.${name}`
 
   if (operation !== undefined) {
-    return operationTraces(context, name, operation)
+    const traces = operationTraces(context, owner, operation)
+
+    return layer === 'domain' ? { ...traces, ...exportTraces(context, owner, operation) } : traces
   }
 
   if (inUnit && layer === 'infrastructure') {
-    return adapterTraces(context, name)
+    return adapterTraces(context, owner)
   }
 
   if (inUnit && layer === 'domain') {
-    return exportTraces(context, name)
+    return exportTraces(context, owner)
   }
 
   if (inUnit && layer === 'application') {
-    return { ...serviceTraces(context, true), ...exportTraces(context, name) }
+    return { ...serviceTraces(context, module), ...exportTraces(context, owner) }
   }
 
   const runtimeService = unit.kind === 'area' && path.startsWith('runtime/')
 
-  return runtimeService ? serviceTraces(context, true) : {}
+  return runtimeService ? serviceTraces(context, module) : {}
 }

@@ -28,7 +28,7 @@ export const layer = Layer.effect(
     const statements = makeMaterialReadStatements(sql)
 
     return StudyMaterialReader.of({
-      isPathQuestion: Effect.fn('SqlStudyMaterialReader.isPathQuestion')(function* (
+      isPathQuestion: Effect.fn('OralStudy.SqlStudyMaterialReader.isPathQuestion')(function* (
         pathId,
         questionId,
       ) {
@@ -36,11 +36,11 @@ export const layer = Layer.effect(
 
         return present
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      learningRound: Effect.fn('SqlStudyMaterialReader.learningRound')(
+      learningRound: Effect.fn('OralStudy.SqlStudyMaterialReader.learningRound')(
         (userId, pathId) => statements.findLearningRound({ userId, pathId }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      categories: Effect.fn('SqlStudyMaterialReader.categories')(function* (
+      categories: Effect.fn('OralStudy.SqlStudyMaterialReader.categories')(function* (
         userId,
         pathId,
         round,
@@ -53,7 +53,7 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, toCategoryPool)
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      categoryQuestions: Effect.fn('SqlStudyMaterialReader.categoryQuestions')(function* (
+      categoryQuestions: Effect.fn('OralStudy.SqlStudyMaterialReader.categoryQuestions')(function* (
         userId,
         pathId,
         categoryId,
@@ -66,7 +66,7 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, toCategoryQuestion)
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      category: Effect.fn('SqlStudyMaterialReader.category')(function* (
+      category: Effect.fn('OralStudy.SqlStudyMaterialReader.category')(function* (
         userId,
         pathId,
         round,
@@ -83,7 +83,7 @@ export const layer = Layer.effect(
 
         return Option.map(found, toCategoryPool)
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      nextCategory: Effect.fn('SqlStudyMaterialReader.nextCategory')(function* (
+      nextCategory: Effect.fn('OralStudy.SqlStudyMaterialReader.nextCategory')(function* (
         userId,
         pathId,
         continuation,
@@ -98,7 +98,7 @@ export const layer = Layer.effect(
 
         return Option.map(found, toCategoryPool)
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      sessionCandidates: Effect.fn('SqlStudyMaterialReader.sessionCandidates')(
+      sessionCandidates: Effect.fn('OralStudy.SqlStudyMaterialReader.sessionCandidates')(
         (userId, pathId, round, categoryId, limit, reportedIn) =>
           statements.findSessionCandidates({
             userId,

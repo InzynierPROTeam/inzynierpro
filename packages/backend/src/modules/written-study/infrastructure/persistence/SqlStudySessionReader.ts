@@ -46,28 +46,28 @@ export const layer = Layer.effect(
     const statements = makeSessionReadStatements(sql)
 
     return StudySessionReader.of({
-      find: Effect.fn('SqlStudySessionReader.find')(
+      find: Effect.fn('WrittenStudy.SqlStudySessionReader.find')(
         key => statements.findSession(key),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      unfinished: Effect.fn('SqlStudySessionReader.unfinished')(
+      unfinished: Effect.fn('WrittenStudy.SqlStudySessionReader.unfinished')(
         (userId, pathId, kind, documentId) =>
           statements.findUnfinished({ userId, pathId, kind, documentId }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      latest: Effect.fn('SqlStudySessionReader.latest')(
+      latest: Effect.fn('WrittenStudy.SqlStudySessionReader.latest')(
         (userId, pathId, kind, documentId) =>
           statements.findLatest({ userId, pathId, kind, documentId }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      latestUnfinished: Effect.fn('SqlStudySessionReader.latestUnfinished')(
+      latestUnfinished: Effect.fn('WrittenStudy.SqlStudySessionReader.latestUnfinished')(
         (userId, pathId, kind) => statements.findLatestUnfinished({ userId, pathId, kind }),
         InfrastructureError.wrap('StudySessionReader'),
       ),
-      question: Effect.fn('SqlStudySessionReader.question')(function* (key, position) {
+      question: Effect.fn('WrittenStudy.SqlStudySessionReader.question')(function* (key, position) {
         return toSessionQuestion(yield* statements.findQuestion({ ...key, position }))
       }, InfrastructureError.wrap('StudySessionReader')),
-      results: Effect.fn('SqlStudySessionReader.results')(function* (key, request) {
+      results: Effect.fn('WrittenStudy.SqlStudySessionReader.results')(function* (key, request) {
         const page = yield* statements.paginateResults(key, request)
 
         return mapCursorPage(page, ({ position, isCorrect, isAssisted, isWithdrawn }) => ({
@@ -79,7 +79,7 @@ export const layer = Layer.effect(
           isWithdrawn,
         }))
       }, InfrastructureError.wrap('StudySessionReader')),
-      resultCounts: Effect.fn('SqlStudySessionReader.resultCounts')(
+      resultCounts: Effect.fn('WrittenStudy.SqlStudySessionReader.resultCounts')(
         sessionId => statements.findResultCounts(sessionId),
         InfrastructureError.wrap('StudySessionReader'),
       ),

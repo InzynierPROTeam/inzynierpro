@@ -25,7 +25,7 @@ type Input = {
   readonly kind: SessionAssistanceKind
 }
 
-export const execute = Effect.fn('OpenAssistanceCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.OpenAssistanceCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

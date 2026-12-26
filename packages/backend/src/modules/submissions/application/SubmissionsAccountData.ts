@@ -25,15 +25,17 @@ export class SubmissionsAccountData extends Context.Service<
       const submissionRepository = yield* SubmissionRepository
 
       return SubmissionsAccountData.of({
-        forgetAccount: Effect.fn('SubmissionsAccountData.forgetAccount')(function* (userId) {
-          yield* examFeedbackRepository.forget(userId)
-          yield* submissionRepository.lockByAuthor(userId)
-          const written = yield* submissionReader.findWithFreeText(userId)
-          yield* redactionRepository.purgeByAuthor(userId)
-          yield* submissionRepository.anonymizeAuthor(userId)
+        forgetAccount: Effect.fn('Submissions.SubmissionsAccountData.forgetAccount')(
+          function* (userId) {
+            yield* examFeedbackRepository.forget(userId)
+            yield* submissionRepository.lockByAuthor(userId)
+            const written = yield* submissionReader.findWithFreeText(userId)
+            yield* redactionRepository.purgeByAuthor(userId)
+            yield* submissionRepository.anonymizeAuthor(userId)
 
-          return written
-        }),
+            return written
+          },
+        ),
       })
     }),
   )

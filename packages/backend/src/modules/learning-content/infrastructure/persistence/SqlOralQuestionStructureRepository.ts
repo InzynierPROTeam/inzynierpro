@@ -12,69 +12,69 @@ export const layer = Layer.effect(
     const statements = makeOralQuestionStructureStatements(sql)
 
     return OralQuestionStructureRepository.of({
-      lockQuestionCategory: Effect.fn('SqlOralQuestionStructureRepository.lockQuestionCategory')(
-        function* (questionId) {
-          return Option.isSome(yield* statements.lockQuestionCategory(questionId))
-        },
-        InfrastructureError.wrap('OralQuestionStructureRepository'),
-      ),
-      lockCategory: Effect.fn('SqlOralQuestionStructureRepository.lockCategory')(function* (
-        categoryId,
-      ) {
-        return Option.isSome(yield* statements.lockCategory(categoryId))
+      lockQuestionCategory: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.lockQuestionCategory',
+      )(function* (questionId) {
+        return Option.isSome(yield* statements.lockQuestionCategory(questionId))
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      pathIdsWithCategory: Effect.fn('SqlOralQuestionStructureRepository.pathIdsWithCategory')(
+      lockCategory: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.lockCategory')(
         function* (categoryId) {
-          const rows = yield* statements.findCategoryPaths(categoryId)
-
-          return rows.map(row => row.pathId)
+          return Option.isSome(yield* statements.lockCategory(categoryId))
         },
         InfrastructureError.wrap('OralQuestionStructureRepository'),
       ),
-      assignedPathIds: Effect.fn('SqlOralQuestionStructureRepository.assignedPathIds')(function* (
-        questionId,
-      ) {
+      pathIdsWithCategory: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.pathIdsWithCategory',
+      )(function* (categoryId) {
+        const rows = yield* statements.findCategoryPaths(categoryId)
+
+        return rows.map(row => row.pathId)
+      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
+      assignedPathIds: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.assignedPathIds',
+      )(function* (questionId) {
         const rows = yield* statements.findAssignedPaths(questionId)
 
         return rows.map(row => row.pathId)
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      pathNames: Effect.fn('SqlOralQuestionStructureRepository.pathNames')(function* (pathIds) {
-        if (pathIds.length === 0) {
-          return []
-        }
+      pathNames: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.pathNames')(
+        function* (pathIds) {
+          if (pathIds.length === 0) {
+            return []
+          }
 
-        return yield* statements.findPathNames(pathIds)
-      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      assignPaths: Effect.fn('SqlOralQuestionStructureRepository.assignPaths')(function* (
-        questionId,
-        categoryId,
-        pathIds,
-      ) {
-        for (const pathId of pathIds) {
-          yield* statements.assignPath({ qualificationPathId: pathId, categoryId, questionId })
-        }
-      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      unassignPaths: Effect.fn('SqlOralQuestionStructureRepository.unassignPaths')(function* (
-        questionId,
-        pathIds,
-      ) {
-        for (const pathId of pathIds) {
-          yield* statements.unassignPath({ questionId, pathId })
-        }
-      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      moveQuestion: Effect.fn('SqlOralQuestionStructureRepository.moveQuestion')(
-        ({ id, categoryId }, move) => statements.moveQuestions({ id, categoryId, ...move }),
-        InfrastructureError.wrap('OralQuestionStructureRepository'),
-      ),
-      regionalLinkContext: Effect.fn('SqlOralQuestionStructureRepository.regionalLinkContext')(
-        function* (link) {
-          return yield* statements.findRegionalLinkContext(link)
+          return yield* statements.findPathNames(pathIds)
         },
         InfrastructureError.wrap('OralQuestionStructureRepository'),
       ),
-      addRegionalLink: Effect.fn('SqlOralQuestionStructureRepository.addRegionalLink')(function* (
-        link,
-      ) {
+      assignPaths: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.assignPaths')(
+        function* (questionId, categoryId, pathIds) {
+          for (const pathId of pathIds) {
+            yield* statements.assignPath({ qualificationPathId: pathId, categoryId, questionId })
+          }
+        },
+        InfrastructureError.wrap('OralQuestionStructureRepository'),
+      ),
+      unassignPaths: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.unassignPaths')(
+        function* (questionId, pathIds) {
+          for (const pathId of pathIds) {
+            yield* statements.unassignPath({ questionId, pathId })
+          }
+        },
+        InfrastructureError.wrap('OralQuestionStructureRepository'),
+      ),
+      moveQuestion: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.moveQuestion')(
+        ({ id, categoryId }, move) => statements.moveQuestions({ id, categoryId, ...move }),
+        InfrastructureError.wrap('OralQuestionStructureRepository'),
+      ),
+      regionalLinkContext: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.regionalLinkContext',
+      )(function* (link) {
+        return yield* statements.findRegionalLinkContext(link)
+      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
+      addRegionalLink: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.addRegionalLink',
+      )(function* (link) {
         yield* statements.addRegionalLink({
           questionId: link.questionId,
           districtChamberId: link.districtChamberId,
@@ -82,28 +82,26 @@ export const layer = Layer.effect(
           recalledQuestionSetId: link.recalledSetId,
         })
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),
-      removeRegionalLink: Effect.fn('SqlOralQuestionStructureRepository.removeRegionalLink')(
-        function* (questionId, linkId) {
-          const chamber = yield* statements.removeRegionalLink({ questionId, linkId })
+      removeRegionalLink: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.removeRegionalLink',
+      )(function* (questionId, linkId) {
+        const chamber = yield* statements.removeRegionalLink({ questionId, linkId })
 
-          return Option.map(chamber, value => value.name)
-        },
-        InfrastructureError.wrap('OralQuestionStructureRepository'),
-      ),
-      addStructureChange: Effect.fn('SqlOralQuestionStructureRepository.addStructureChange')(
-        function* (change) {
-          yield* statements.addStructureChange({
-            questionId: change.questionId,
-            actorId: Option.some(change.actorId),
-            changedAt: change.changedAt,
-            kind: change.kind,
-            label: Option.fromUndefinedOr(change.label),
-            previousPosition: Option.fromUndefinedOr(change.previousPosition),
-            position: Option.fromUndefinedOr(change.position),
-          })
-        },
-        InfrastructureError.wrap('OralQuestionStructureRepository'),
-      ),
+        return Option.map(chamber, value => value.name)
+      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
+      addStructureChange: Effect.fn(
+        'LearningContent.SqlOralQuestionStructureRepository.addStructureChange',
+      )(function* (change) {
+        yield* statements.addStructureChange({
+          questionId: change.questionId,
+          actorId: Option.some(change.actorId),
+          changedAt: change.changedAt,
+          kind: change.kind,
+          label: Option.fromUndefinedOr(change.label),
+          previousPosition: Option.fromUndefinedOr(change.previousPosition),
+          position: Option.fromUndefinedOr(change.position),
+        })
+      }, InfrastructureError.wrap('OralQuestionStructureRepository')),
     })
   }),
 )

@@ -11,7 +11,7 @@ type Input = {
   readonly itemId: WorkItemId
 }
 
-export const execute = Effect.fn('GetEditionReviewQuery.execute')(function* ({
+export const execute = Effect.fn('SourceEditorial.GetEditionReviewQuery.execute')(function* ({
   actorId,
   itemId,
 }: Input) {

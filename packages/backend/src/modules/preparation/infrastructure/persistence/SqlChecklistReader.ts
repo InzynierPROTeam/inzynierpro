@@ -28,14 +28,14 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('ChecklistReader')
 
     return ChecklistReader.of({
-      latest: Effect.fn('SqlChecklistReader.latest')(
+      latest: Effect.fn('Preparation.SqlChecklistReader.latest')(
         (userId, pathId) => statements.findLatestChecklist({ userId, pathId }),
         wrap,
       ),
-      ticks: Effect.fn('SqlChecklistReader.ticks')(function* (checklistIds) {
+      ticks: Effect.fn('Preparation.SqlChecklistReader.ticks')(function* (checklistIds) {
         return checklistIds.length === 0 ? [] : yield* statements.findTicks(checklistIds)
       }, wrap),
-      archived: Effect.fn('SqlChecklistReader.archived')(function* (
+      archived: Effect.fn('Preparation.SqlChecklistReader.archived')(function* (
         userId,
         pathId,
         current,

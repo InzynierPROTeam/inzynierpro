@@ -18,40 +18,40 @@ type Input = {
   readonly oralRevisionId: OralRevisionId
 }
 
-export const execute = Effect.fn('ReapproveKnowledgeCheckCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.ReapproveKnowledgeCheckCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentPublishPermission,
-      Effect.gen(function* () {
-        const { question, check } = yield* lockKnowledgeCheck(input.target)
-        const { checkId, revisionId } = input.target
-        const { oralRevisionId } = input
-        yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.Reapprove({ revisionId, basis: question, oralRevisionId }),
-        )
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentPublishPermission,
+        Effect.gen(function* () {
+          const { question, check } = yield* lockKnowledgeCheck(input.target)
+          const { checkId, revisionId } = input.target
+          const { oralRevisionId } = input
+          yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.Reapprove({ revisionId, basis: question, oralRevisionId }),
+          )
 
-        const copy = yield* knowledgeCheckRepository.copyRevision({
-          checkId,
-          sourceRevisionId: revisionId,
-          oralRevisionId,
-          authorId: input.actorId,
-        })
+          const copy = yield* knowledgeCheckRepository.copyRevision({
+            checkId,
+            sourceRevisionId: revisionId,
+            oralRevisionId,
+            authorId: input.actorId,
+          })
 
-        yield* knowledgeCheckRepository.publishDraft({
-          checkId,
-          revisionId: copy.revisionId,
-          oralRevisionId,
-        })
-      }),
-      () => ({ operation: reapproveKnowledgeCheckOperation, resourceId: input.target.checkId }),
-    ),
-  )
-})
+          yield* knowledgeCheckRepository.publishDraft({
+            checkId,
+            revisionId: copy.revisionId,
+            oralRevisionId,
+          })
+        }),
+        () => ({ operation: reapproveKnowledgeCheckOperation, resourceId: input.target.checkId }),
+      ),
+    )
+  },
+)

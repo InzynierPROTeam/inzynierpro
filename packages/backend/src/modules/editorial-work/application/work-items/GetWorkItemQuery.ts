@@ -12,7 +12,7 @@ type Input = {
   readonly itemId: WorkItemId
 }
 
-export const execute = Effect.fn('GetWorkItemQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.GetWorkItemQuery.execute')(function* ({
   actorId,
   itemId,
 }: Input) {

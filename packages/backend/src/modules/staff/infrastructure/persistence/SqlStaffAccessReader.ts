@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const findAdmin = statements.findAdmin()
 
     return StaffAccessReader.of({
-      findAccess: Effect.fn('SqlStaffAccessReader.findAccess')(function* (userId) {
+      findAccess: Effect.fn('Staff.SqlStaffAccessReader.findAccess')(function* (userId) {
         const rows = yield* statements.findAccess(userId)
 
         return Option.map(Arr.head(rows), ({ role }) => ({
@@ -21,7 +21,7 @@ export const layer = Layer.effect(
           permissions: rows.flatMap(({ permission }) => (permission === null ? [] : [permission])),
         }))
       }, InfrastructureError.wrap('StaffAccessReader')),
-      findAccountIdByEmail: Effect.fn('SqlStaffAccessReader.findAccountIdByEmail')(function* (
+      findAccountIdByEmail: Effect.fn('Staff.SqlStaffAccessReader.findAccountIdByEmail')(function* (
         email,
       ) {
         const account = yield* statements.findAccountIdByEmail(email.toLowerCase())
@@ -31,9 +31,9 @@ export const layer = Layer.effect(
       hasAdmin: findAdmin.pipe(
         Effect.map(Option.isSome),
         InfrastructureError.wrap('StaffAccessReader'),
-        Effect.withSpan('SqlStaffAccessReader.hasAdmin'),
+        Effect.withSpan('Staff.SqlStaffAccessReader.hasAdmin'),
       ),
-      hasOtherAdmin: Effect.fn('SqlStaffAccessReader.hasOtherAdmin')(function* (userId) {
+      hasOtherAdmin: Effect.fn('Staff.SqlStaffAccessReader.hasOtherAdmin')(function* (userId) {
         return Option.isSome(yield* statements.findOtherAdmin(userId))
       }, InfrastructureError.wrap('StaffAccessReader')),
     })

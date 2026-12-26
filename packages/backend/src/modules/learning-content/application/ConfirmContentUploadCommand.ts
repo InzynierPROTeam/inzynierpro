@@ -16,7 +16,9 @@ type Input = {
   readonly assetId: ContentAssetId
 }
 
-export const execute = Effect.fn('ConfirmContentUploadCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.ConfirmContentUploadCommand.execute')(function* (
+  input: Input,
+) {
   const { actorId: userId, assetId } = input
   const { purpose, permission, confirm } = ContentImagePolicy.imageUploadPolicy
   const transaction = yield* Transaction

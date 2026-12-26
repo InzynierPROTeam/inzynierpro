@@ -103,6 +103,23 @@ export const productionUnitSource = (filename: string) => {
   return source !== undefined && isUnit(source) ? source : undefined
 }
 
+const pascalCase = (name: string) =>
+  name
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('')
+
+export const spanModule = ({ root, unit, path }: BackendSource) => {
+  if (unit.kind === 'module' || unit.kind === 'workflow') {
+    return pascalCase(unit.name)
+  }
+
+  const folders = path.split('/').slice(0, -1)
+  const folder = folders[0] === 'runtime' ? (folders[1] ?? folders[0]) : folders[0]
+
+  return pascalCase(folder ?? posix.basename(root))
+}
+
 const sqlRuntimeFolder = /^runtime\/(?:storage|jobs)\//
 
 export const sqlRuntimeSource = (filename: string) => {

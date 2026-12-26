@@ -7,7 +7,7 @@ import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
 import { readHeartbeat } from './Heartbeat.js'
 
-export const reportWorkerStatus = Effect.fn('Worker.reportStatus')(function* (
+export const reportWorkerStatus = Effect.fn('Worker.WorkerStatus.reportStatus')(function* (
   heartbeatFile: string,
 ) {
   const jobBacklogReader = yield* JobBacklogReader

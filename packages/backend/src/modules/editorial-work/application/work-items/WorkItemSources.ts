@@ -25,8 +25,10 @@ export class WorkItemSources extends Context.Service<
       const workItemReader = yield* WorkItemReader
 
       return WorkItemSources.of({
-        list: Effect.fn('WorkItemSources.list')((id, page) => workItemReader.sources(id, page)),
-        assessments: Effect.fn('WorkItemSources.assessments')(sourceIds =>
+        list: Effect.fn('EditorialWork.WorkItemSources.list')((id, page) =>
+          workItemReader.sources(id, page),
+        ),
+        assessments: Effect.fn('EditorialWork.WorkItemSources.assessments')(sourceIds =>
           workItemReader.assessments(sourceIds),
         ),
       })

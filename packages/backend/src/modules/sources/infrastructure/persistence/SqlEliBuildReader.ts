@@ -38,19 +38,26 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('EliBuildReader')
 
     return EliBuildReader.of({
-      find: Effect.fn('SqlEliBuildReader.find')(function* (id) {
+      find: Effect.fn('Sources.SqlEliBuildReader.find')(function* (id) {
         return yield* withReport(yield* statements.find(id))
       }, wrap),
-      latest: Effect.fn('SqlEliBuildReader.latest')(function* (identifier, amendments) {
+      latest: Effect.fn('Sources.SqlEliBuildReader.latest')(function* (identifier, amendments) {
         return yield* withReport(yield* statements.latest({ identifier, amendments }))
       }, wrap),
-      firstEditionBuild: Effect.fn('SqlEliBuildReader.firstEditionBuild')(function* (editionId) {
+      firstEditionBuild: Effect.fn('Sources.SqlEliBuildReader.firstEditionBuild')(function* (
+        editionId,
+      ) {
         return Option.map(yield* statements.firstEditionBuild(editionId), row => row.id)
       }, wrap),
-      editionWarnings: Effect.fn('SqlEliBuildReader.editionWarnings')(function* (editionId) {
+      editionWarnings: Effect.fn('Sources.SqlEliBuildReader.editionWarnings')(function* (
+        editionId,
+      ) {
         return (yield* statements.editionWarnings(editionId)).map(toWarning)
       }, wrap),
-      hasOpenWarning: Effect.fn('SqlEliBuildReader.hasOpenWarning')(function* (editionId, kind) {
+      hasOpenWarning: Effect.fn('Sources.SqlEliBuildReader.hasOpenWarning')(function* (
+        editionId,
+        kind,
+      ) {
         return Option.isSome(yield* statements.firstOpenWarning({ editionId, kind }))
       }, wrap),
     })

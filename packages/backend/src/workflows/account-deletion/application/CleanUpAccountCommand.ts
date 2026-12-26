@@ -12,7 +12,9 @@ import { StaffAccountData, StaffChanges } from '~backend/modules/staff/public.js
 import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 
-export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (userId: UserId) {
+export const execute = Effect.fn('AccountDeletion.CleanUpAccountCommand.execute')(function* (
+  userId: UserId,
+) {
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
   const accountSessions = yield* AccountSessions

@@ -21,36 +21,36 @@ type Input = {
   readonly content: KnowledgeCheckDraftContent
 }
 
-export const execute = Effect.fn('CreateKnowledgeCheckDraftCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const storedFiles = yield* StoredFiles
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.CreateKnowledgeCheckDraftCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const storedFiles = yield* StoredFiles
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        const question = yield* lockOralQuestion(input.questionId)
-        const oralRevisionId = question.currentRevisionId
-        yield* KnowledgeCheckDecider.decide(
-          Option.none(),
-          KnowledgeCheckCommand.Create({ basis: question, oralRevisionId }),
-        )
-        yield* requireStoredImages(storedFiles, [input.content.explanation])
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          const question = yield* lockOralQuestion(input.questionId)
+          const oralRevisionId = question.currentRevisionId
+          yield* KnowledgeCheckDecider.decide(
+            Option.none(),
+            KnowledgeCheckCommand.Create({ basis: question, oralRevisionId }),
+          )
+          yield* requireStoredImages(storedFiles, [input.content.explanation])
 
-        return yield* knowledgeCheckRepository.createCheck({
-          questionId: input.questionId,
-          oralRevisionId,
-          authorId: input.actorId,
-          content: input.content,
-          origin: manualQuestionOrigin,
-        })
-      }),
-      result => ({ operation: createKnowledgeCheckOperation, resourceId: result.checkId }),
-    ),
-  )
-})
+          return yield* knowledgeCheckRepository.createCheck({
+            questionId: input.questionId,
+            oralRevisionId,
+            authorId: input.actorId,
+            content: input.content,
+            origin: manualQuestionOrigin,
+          })
+        }),
+        result => ({ operation: createKnowledgeCheckOperation, resourceId: result.checkId }),
+      ),
+    )
+  },
+)

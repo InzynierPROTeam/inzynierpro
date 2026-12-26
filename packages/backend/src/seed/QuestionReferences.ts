@@ -120,16 +120,18 @@ export const oralSubstantiveRevisionReferences: ReadonlyArray<SeedReference> = [
   aid(buildingLaw, 'art:37'),
 ]
 
-export const seedQuestionReferences = Effect.fn('seedQuestionReferences')(function* (
-  revision: { readonly writtenRevisionId: string } | { readonly oralRevisionId: string },
-  references: ReadonlyArray<SeedReference>,
-) {
-  const sql = yield* SqlClient.SqlClient
-  const writtenRevisionId = 'writtenRevisionId' in revision ? revision.writtenRevisionId : null
-  const oralRevisionId = 'oralRevisionId' in revision ? revision.oralRevisionId : null
+export const seedQuestionReferences = Effect.fn('Seed.QuestionReferences.seedQuestionReferences')(
+  function* (
+    revision: { readonly writtenRevisionId: string } | { readonly oralRevisionId: string },
+    references: ReadonlyArray<SeedReference>,
+  ) {
+    const sql = yield* SqlClient.SqlClient
+    const writtenRevisionId = 'writtenRevisionId' in revision ? revision.writtenRevisionId : null
+    const oralRevisionId = 'oralRevisionId' in revision ? revision.oralRevisionId : null
 
-  for (const [index, entry] of references.entries()) {
-    yield* sql`INSERT INTO question_references (written_revision_id,oral_revision_id,position,document_id,address,pdf_page,kind,is_critical)
+    for (const [index, entry] of references.entries()) {
+      yield* sql`INSERT INTO question_references (written_revision_id,oral_revision_id,position,document_id,address,pdf_page,kind,is_critical)
       VALUES (${writtenRevisionId},${oralRevisionId},${index + 1},${entry.documentId},${entry.address},${entry.page},${entry.kind},${entry.isCritical})`
-  }
-})
+    }
+  },
+)

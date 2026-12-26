@@ -10,7 +10,7 @@ import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
 type Input = AttemptKey & { readonly page: CursorPageRequest }
 
-export const execute = Effect.fn('GetAttemptReviewQuery.execute')(function* ({
+export const execute = Effect.fn('MockExams.GetAttemptReviewQuery.execute')(function* ({
   page: request,
   ...key
 }: Input) {

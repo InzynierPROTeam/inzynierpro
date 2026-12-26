@@ -13,7 +13,7 @@ type Input = {
   readonly redactionId: Uuid
 }
 
-export const execute = Effect.fn('GetOriginalQuery.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.GetOriginalQuery.execute')(function* ({
   actorId,
   itemId,
   redactionId,

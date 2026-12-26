@@ -18,41 +18,39 @@ type Input = {
   readonly set: NewRecalledQuestionSet
 }
 
-export const execute = Effect.fn('SubmitRecalledQuestionSetCommand.execute')(function* ({
-  userId,
-  pathId,
-  set,
-}: Input) {
-  const transaction = yield* Transaction
-  const preparationAccess = yield* PreparationAccess
-  const examCalendar = yield* ExamCalendar
-  const userLocks = yield* UserLocks
-  const submissionIntake = yield* SubmissionIntake
-  const workIntake = yield* WorkIntake
+export const execute = Effect.fn('SubmissionProcessing.SubmitRecalledQuestionSetCommand.execute')(
+  function* ({ userId, pathId, set }: Input) {
+    const transaction = yield* Transaction
+    const preparationAccess = yield* PreparationAccess
+    const examCalendar = yield* ExamCalendar
+    const userLocks = yield* UserLocks
+    const submissionIntake = yield* SubmissionIntake
+    const workIntake = yield* WorkIntake
 
-  return yield* transaction.run(
-    Effect.gen(function* () {
-      yield* userLocks.lockUser(userId)
-      yield* preparationAccess.require(userId, pathId)
+    return yield* transaction.run(
+      Effect.gen(function* () {
+        yield* userLocks.lockUser(userId)
+        yield* preparationAccess.require(userId, pathId)
 
-      const { examSessionId, districtChamberId } = set.context
+        const { examSessionId, districtChamberId } = set.context
 
-      const isChamberOnPath = yield* Option.match(districtChamberId, {
-        onNone: () => Effect.succeed(true),
-        onSome: id => examCalendar.isDistrictChamberOnPath(pathId, id),
-      })
+        const isChamberOnPath = yield* Option.match(districtChamberId, {
+          onNone: () => Effect.succeed(true),
+          onSome: id => examCalendar.isDistrictChamberOnPath(pathId, id),
+        })
 
-      if (!isChamberOnPath || !(yield* examCalendar.isSessionOnPath(pathId, examSessionId))) {
-        return yield* new RecalledQuestionSetContextInvalid()
-      }
+        if (!isChamberOnPath || !(yield* examCalendar.isSessionOnPath(pathId, examSessionId))) {
+          return yield* new RecalledQuestionSetContextInvalid()
+        }
 
-      const received = yield* submissionIntake.receiveRecalledSet(userId, pathId, set)
+        const received = yield* submissionIntake.receiveRecalledSet(userId, pathId, set)
 
-      if (received.isNew) {
-        yield* workIntake.openRecalledQuestions(userId, received.reported.set.id, pathId)
-      }
+        if (received.isNew) {
+          yield* workIntake.openRecalledQuestions(userId, received.reported.set.id, pathId)
+        }
 
-      return received.reported
-    }),
-  )
-})
+        return received.reported
+      }),
+    )
+  },
+)

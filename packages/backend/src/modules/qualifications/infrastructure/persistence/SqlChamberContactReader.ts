@@ -55,12 +55,14 @@ export const layer = Layer.effect(
     })
 
     return ChamberContactReader.of({
-      generalForPath: Effect.fn('SqlChamberContactReader.generalForPath')(function* (pathId) {
+      generalForPath: Effect.fn('Qualifications.SqlChamberContactReader.generalForPath')(function* (
+        pathId,
+      ) {
         const chamber = yield* statements.findGeneralChamberForPath(pathId)
 
         return yield* contacts(chamber, false)
       }, wrap),
-      district: Effect.fn('SqlChamberContactReader.district')(function* (id) {
+      district: Effect.fn('Qualifications.SqlChamberContactReader.district')(function* (id) {
         const { name, shortName } = yield* lookups.districtChamber(id)
 
         return yield* contacts({ id, name, shortName }, true)

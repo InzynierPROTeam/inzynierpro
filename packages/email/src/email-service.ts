@@ -36,7 +36,7 @@ export const make = (adapter: EmailAdapter) => {
   const client = createEmailClient({ adapters: [adapter], telemetry: false })
 
   return EmailService.of({
-    send: Effect.fn('EmailService.send')(function* (request: SendEmailRequest) {
+    send: Effect.fn('Email.EmailService.send')(function* (request: SendEmailRequest) {
       const html = yield* Effect.tryPromise({
         try: () => render(request.template),
         catch: () => new EmailSendFailed({ reason: 'render_failed' }),

@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeProgressWriteStatements(sql)
 
     return StudyProgressRepository.of({
-      cover: Effect.fn('SqlStudyProgressRepository.cover')(
+      cover: Effect.fn('OralStudy.SqlStudyProgressRepository.cover')(
         (userId, pathId, questionId, oralRevisionId, roundNumber) =>
           statements.storeCoverage({
             userId,
@@ -23,12 +23,15 @@ export const layer = Layer.effect(
           }),
         InfrastructureError.wrap('StudyProgressRepository'),
       ),
-      storeRound: Effect.fn('SqlStudyProgressRepository.storeRound')(
+      storeRound: Effect.fn('OralStudy.SqlStudyProgressRepository.storeRound')(
         (userId, pathId, roundNumber) =>
           statements.storeLearningRound({ userId, qualificationPathId: pathId, roundNumber }),
         InfrastructureError.wrap('StudyProgressRepository'),
       ),
-      deletePath: Effect.fn('SqlStudyProgressRepository.deletePath')(function* (userId, pathId) {
+      deletePath: Effect.fn('OralStudy.SqlStudyProgressRepository.deletePath')(function* (
+        userId,
+        pathId,
+      ) {
         yield* statements.deletePathCoverage({ userId, pathId })
         yield* statements.deletePathLearningRounds({ userId, pathId })
       }, InfrastructureError.wrap('StudyProgressRepository')),

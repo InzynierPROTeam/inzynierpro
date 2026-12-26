@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const statements = makeEditorialReadStatements(sql)
 
     return EditorialReader.of({
-      search: Effect.fn('SqlEditorialReader.search')(function* (filter) {
+      search: Effect.fn('LearningContent.SqlEditorialReader.search')(function* (filter) {
         const term = filter.search.trim()
 
         const page = yield* statements.paginate({ term }, filter)
@@ -24,7 +24,7 @@ export const layer = Layer.effect(
           name: row.questionText,
         }))
       }, InfrastructureError.wrap('EditorialReader')),
-      previews: Effect.fn('SqlEditorialReader.previews')(function* (ids, targets) {
+      previews: Effect.fn('LearningContent.SqlEditorialReader.previews')(function* (ids, targets) {
         if (!ids.length && !targets.length) {
           return []
         }

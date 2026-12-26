@@ -14,7 +14,7 @@ type Input = {
   readonly documentId: Option.Option<ReferenceDocumentId>
 }
 
-export const execute = Effect.fn('GetLatestSessionQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetLatestSessionQuery.execute')(function* ({
   userId,
   pathId,
   documentId,

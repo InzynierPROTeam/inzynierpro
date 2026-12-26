@@ -79,17 +79,23 @@ export const layer = Layer.effect(
     })
 
     return MockExamAttemptReader.of({
-      unfinished: Effect.fn('SqlMockExamAttemptReader.unfinished')(function* (userId, pathId) {
+      unfinished: Effect.fn('MockExams.SqlMockExamAttemptReader.unfinished')(function* (
+        userId,
+        pathId,
+      ) {
         const rows = yield* statements.findUnfinished({ userId, pathId })
 
         return Arr.head(yield* summarize(Arr.take(rows, 1), joinedPauses(rows)))
       }, InfrastructureError.wrap('MockExamAttemptReader')),
-      latestId: Effect.fn('SqlMockExamAttemptReader.latestId')(function* (userId, pathId) {
+      latestId: Effect.fn('MockExams.SqlMockExamAttemptReader.latestId')(function* (
+        userId,
+        pathId,
+      ) {
         const latest = yield* statements.findLatest({ userId, pathId })
 
         return Option.map(latest, attempt => attempt.id)
       }, InfrastructureError.wrap('MockExamAttemptReader')),
-      details: Effect.fn('SqlMockExamAttemptReader.details')(function* (key) {
+      details: Effect.fn('MockExams.SqlMockExamAttemptReader.details')(function* (key) {
         const rows = yield* statements.findDetails(key)
 
         if (!Arr.isReadonlyArrayNonEmpty(rows)) {
@@ -109,7 +115,7 @@ export const layer = Layer.effect(
           questions,
         }))
       }, InfrastructureError.wrap('MockExamAttemptReader')),
-      question: Effect.fn('SqlMockExamAttemptReader.question')(function* (key, position) {
+      question: Effect.fn('MockExams.SqlMockExamAttemptReader.question')(function* (key, position) {
         const attempt = yield* statements.findStatus(key)
 
         if (Option.isNone(attempt)) {
@@ -126,21 +132,26 @@ export const layer = Layer.effect(
           question,
         }))
       }, InfrastructureError.wrap('MockExamAttemptReader')),
-      retryQuestionCount: Effect.fn('SqlMockExamAttemptReader.retryQuestionCount')(function* (
-        attemptId,
-      ) {
-        const { count } = yield* statements.countRetryable(attemptId)
+      retryQuestionCount: Effect.fn('MockExams.SqlMockExamAttemptReader.retryQuestionCount')(
+        function* (attemptId) {
+          const { count } = yield* statements.countRetryable(attemptId)
 
-        return count
-      }, InfrastructureError.wrap('MockExamAttemptReader')),
-      history: Effect.fn('SqlMockExamAttemptReader.history')(function* (userId, pathId, request) {
+          return count
+        },
+        InfrastructureError.wrap('MockExamAttemptReader'),
+      ),
+      history: Effect.fn('MockExams.SqlMockExamAttemptReader.history')(function* (
+        userId,
+        pathId,
+        request,
+      ) {
         const page = yield* statements.paginateHistory({ userId, pathId }, request)
         const ids = page.data.map(row => row.id)
         const pauses = Arr.isArrayNonEmpty(ids) ? yield* records.findPauses(ids) : []
 
         return { ...page, data: yield* summarize(page.data, pauses) }
       }, InfrastructureError.wrap('MockExamAttemptReader')),
-      review: Effect.fn('SqlMockExamAttemptReader.review')(function* (key, request) {
+      review: Effect.fn('MockExams.SqlMockExamAttemptReader.review')(function* (key, request) {
         const page = yield* statements.paginateReview(key, request)
         const positions = page.data.map(row => row.position)
 

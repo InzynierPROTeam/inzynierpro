@@ -73,7 +73,7 @@ export class WrittenQuestionDrafts extends Context.Service<
       const storedFiles = yield* StoredFiles
 
       return WrittenQuestionDrafts.of({
-        create: Effect.fn('WrittenQuestionDrafts.create')(function* (
+        create: Effect.fn('LearningContent.WrittenQuestionDrafts.create')(function* (
           actorId,
           { documentId, pathIds, ...content },
           origin,
@@ -114,54 +114,58 @@ export class WrittenQuestionDrafts extends Context.Service<
           return draft
         }),
 
-        open: Effect.fn('WrittenQuestionDrafts.open')(function* (actorId, questionId) {
-          const found = yield* writtenQuestionRepository.lockQuestion(questionId)
+        open: Effect.fn('LearningContent.WrittenQuestionDrafts.open')(
+          function* (actorId, questionId) {
+            const found = yield* writtenQuestionRepository.lockQuestion(questionId)
 
-          if (Option.isNone(found)) {
-            return yield* new WrittenQuestionNotFound()
-          }
+            if (Option.isNone(found)) {
+              return yield* new WrittenQuestionNotFound()
+            }
 
-          const question = found.value
+            const question = found.value
 
-          const [event] = yield* QuestionLifecycleDecider.decide(
-            question,
-            QuestionLifecycleCommand.OpenDraft(),
-          )
+            const [event] = yield* QuestionLifecycleDecider.decide(
+              question,
+              QuestionLifecycleCommand.OpenDraft(),
+            )
 
-          if (Predicate.isTagged('DraftResumed')(event)) {
-            return { questionId, ...event.draft }
-          }
+            if (Predicate.isTagged('DraftResumed')(event)) {
+              return { questionId, ...event.draft }
+            }
 
-          return yield* writtenQuestionRepository.copyRevisionToDraft({
-            questionId,
-            sourceRevisionId: event.sourceRevisionId,
-            authorId: actorId,
-            origin: manualQuestionOrigin,
-          })
-        }),
+            return yield* writtenQuestionRepository.copyRevisionToDraft({
+              questionId,
+              sourceRevisionId: event.sourceRevisionId,
+              authorId: actorId,
+              origin: manualQuestionOrigin,
+            })
+          },
+        ),
 
-        publish: Effect.fn('WrittenQuestionDrafts.publish')(function* (target, changeKind) {
-          const found = yield* writtenQuestionRepository.lockQuestion(target.questionId)
+        publish: Effect.fn('LearningContent.WrittenQuestionDrafts.publish')(
+          function* (target, changeKind) {
+            const found = yield* writtenQuestionRepository.lockQuestion(target.questionId)
 
-          if (Option.isNone(found)) {
-            return yield* new WrittenQuestionNotFound()
-          }
+            if (Option.isNone(found)) {
+              return yield* new WrittenQuestionNotFound()
+            }
 
-          const question = found.value
+            const question = found.value
 
-          const [published] = yield* QuestionLifecycleDecider.decide(
-            question,
-            QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
-          )
+            const [published] = yield* QuestionLifecycleDecider.decide(
+              question,
+              QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
+            )
 
-          yield* writtenQuestionRepository.publishDraft({
-            questionId: target.questionId,
-            revisionId: published.revisionId,
-            changeKind: published.changeKind,
-            substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
-              .substantiveRevisionId,
-          })
-        }),
+            yield* writtenQuestionRepository.publishDraft({
+              questionId: target.questionId,
+              revisionId: published.revisionId,
+              changeKind: published.changeKind,
+              substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
+                .substantiveRevisionId,
+            })
+          },
+        ),
       })
     }),
   )

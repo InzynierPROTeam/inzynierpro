@@ -15,7 +15,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetChecklistHistoryQuery.execute')(function* ({
+export const execute = Effect.fn('Preparation.GetChecklistHistoryQuery.execute')(function* ({
   userId,
   pathId,
   page,

@@ -54,7 +54,7 @@ export class SubmissionIntake extends Context.Service<
       const examCalendar = yield* ExamCalendar
 
       return SubmissionIntake.of({
-        receiveQuestionReport: Effect.fn('SubmissionIntake.receiveQuestionReport')(
+        receiveQuestionReport: Effect.fn('Submissions.SubmissionIntake.receiveQuestionReport')(
           function* (author, pathId, report, isInReview) {
             const added = yield* submissionRepository.addQuestionReport(author, pathId, report, {
               status: isInReview ? inReviewSubmission : receivedSubmission,
@@ -72,27 +72,29 @@ export class SubmissionIntake extends Context.Service<
             return describe(added.value)
           },
         ),
-        receiveAppReport: Effect.fn('SubmissionIntake.receiveAppReport')(function* (author, sent) {
-          const added = yield* submissionRepository.addAppReport(author, sent, {
-            status: receivedSubmission,
-            createdAt: yield* DateTime.now,
-          })
+        receiveAppReport: Effect.fn('Submissions.SubmissionIntake.receiveAppReport')(
+          function* (author, sent) {
+            const added = yield* submissionRepository.addAppReport(author, sent, {
+              status: receivedSubmission,
+              createdAt: yield* DateTime.now,
+            })
 
-          if (Option.isSome(added)) {
-            return { report: added.value, isNew: true }
-          }
+            if (Option.isSome(added)) {
+              return { report: added.value, isNew: true }
+            }
 
-          const stored = yield* submissionRepository
-            .findAppReport(author, sent.submissionId)
-            .pipe(Effect.flatMap(Effect.fromOption), InfrastructureError.wrap('SubmissionIntake'))
+            const stored = yield* submissionRepository
+              .findAppReport(author, sent.submissionId)
+              .pipe(Effect.flatMap(Effect.fromOption), InfrastructureError.wrap('SubmissionIntake'))
 
-          if (!SubmissionPolicy.isSameAppReport(stored, sent)) {
-            return yield* new SubmissionIdReused()
-          }
+            if (!SubmissionPolicy.isSameAppReport(stored, sent)) {
+              return yield* new SubmissionIdReused()
+            }
 
-          return { report: stored, isNew: false }
-        }),
-        receiveRecalledSet: Effect.fn('SubmissionIntake.receiveRecalledSet')(
+            return { report: stored, isNew: false }
+          },
+        ),
+        receiveRecalledSet: Effect.fn('Submissions.SubmissionIntake.receiveRecalledSet')(
           function* (author, pathId, sent) {
             const added = yield* submissionRepository.addRecalledQuestionSet(author, pathId, sent, {
               status: receivedSubmission,

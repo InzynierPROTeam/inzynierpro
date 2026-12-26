@@ -36,7 +36,7 @@ const categories = [
   { id: catalogueId('32', 3), name: 'Warunki techniczne w projektowaniu' },
 ] as const
 
-export const seedOralCatalogue = Effect.fn('seedOralCatalogue')(function* (
+export const seedOralCatalogue = Effect.fn('Seed.OralCatalogue.seedOralCatalogue')(function* (
   pathIds: ReadonlyArray<string>,
 ) {
   const sql = yield* SqlClient.SqlClient

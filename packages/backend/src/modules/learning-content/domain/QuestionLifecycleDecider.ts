@@ -67,29 +67,50 @@ type EventOf<RevisionId, Tag extends QuestionLifecycleEvent<RevisionId>['_tag']>
 >
 
 type Decisions<RevisionId> = {
-  readonly OpenDraft: Effect.Effect<readonly [EventOf<RevisionId, 'DraftOpened' | 'DraftResumed'>]>
-  readonly SaveDraft: Effect.Effect<Events<RevisionId>, StaleDraft>
-  readonly VerifyDraft: Effect.Effect<
-    readonly [EventOf<RevisionId, 'DraftVerified'>],
-    | StaleDraft
-    | DraftVerificationMismatch
-    | UnlocatedQuestionReference
-    | UnavailableQuestionReference
-  >
-  readonly PublishDraft: Effect.Effect<
-    readonly [EventOf<RevisionId, 'RevisionPublished'>],
-    StaleDraft | UnverifiedDraft | MismatchedChangeKind
-  >
-  readonly DiscardDraft: Effect.Effect<Events<RevisionId>, StaleDraft>
-  readonly WithdrawCurrentRevision: Effect.Effect<Events<RevisionId>, UnwithdrawableRevision>
-  readonly WithdrawPublishedRevision: Effect.Effect<Events<RevisionId>, UnwithdrawableRevision>
+  readonly OpenDraft: {
+    readonly events: readonly [EventOf<RevisionId, 'DraftOpened' | 'DraftResumed'>]
+    readonly refusal: never
+  }
+  readonly SaveDraft: {
+    readonly events: Events<RevisionId>
+    readonly refusal: StaleDraft
+  }
+  readonly VerifyDraft: {
+    readonly events: readonly [EventOf<RevisionId, 'DraftVerified'>]
+    readonly refusal:
+      | StaleDraft
+      | DraftVerificationMismatch
+      | UnlocatedQuestionReference
+      | UnavailableQuestionReference
+  }
+  readonly PublishDraft: {
+    readonly events: readonly [EventOf<RevisionId, 'RevisionPublished'>]
+    readonly refusal: StaleDraft | UnverifiedDraft | MismatchedChangeKind
+  }
+  readonly DiscardDraft: {
+    readonly events: Events<RevisionId>
+    readonly refusal: StaleDraft
+  }
+  readonly WithdrawCurrentRevision: {
+    readonly events: Events<RevisionId>
+    readonly refusal: UnwithdrawableRevision
+  }
+  readonly WithdrawPublishedRevision: {
+    readonly events: Events<RevisionId>
+    readonly refusal: UnwithdrawableRevision
+  }
 }
+
+type Decision<RevisionId, Tag extends keyof Decisions<RevisionId>> = Effect.Effect<
+  Decisions<RevisionId>[Tag]['events'],
+  Decisions<RevisionId>[Tag]['refusal']
+>
 
 type Deciders = {
   readonly [Tag in keyof Decisions<unknown>]: <RevisionId>(
     state: QuestionLifecycle<RevisionId>,
     command: CommandOf<RevisionId, Tag>,
-  ) => Decisions<RevisionId>[Tag]
+  ) => Decision<RevisionId, Tag>
 }
 
 const openDraftOf = Effect.fnUntraced(function* <RevisionId>(
@@ -199,15 +220,18 @@ const deciders: Deciders = {
     ),
 }
 
-export const decide = <RevisionId, Tag extends keyof Decisions<RevisionId>>(
+export const decide = Effect.fn('LearningContent.QuestionLifecycleDecider.decide')(<
+  RevisionId,
+  Tag extends keyof Decisions<RevisionId>,
+>(
   state: QuestionLifecycle<RevisionId>,
   command: CommandOf<RevisionId, Tag> & { readonly _tag: Tag },
-): Decisions<RevisionId>[Tag] => {
+): Decision<RevisionId, Tag> => {
   // SAFETY: deciders is keyed by command tag, so the entry for this tag accepts this command.
   const decider = deciders[command._tag] as Deciders[Tag]
 
   return decider(state, command)
-}
+})
 
 export const evolve = <RevisionId>(
   state: QuestionLifecycle<RevisionId>,

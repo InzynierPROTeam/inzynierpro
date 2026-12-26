@@ -35,7 +35,7 @@ type Input = {
   readonly answerId: QuestionAnswerId
 }
 
-export const execute = Effect.fn('SubmitAnswerCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.SubmitAnswerCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeSessionQuizWriteStatements(sql)
 
     return SessionQuizRepository.of({
-      create: Effect.fn('SqlSessionQuizRepository.create')(function* (quiz) {
+      create: Effect.fn('OralStudy.SqlSessionQuizRepository.create')(function* (quiz) {
         const { id } = yield* statements.addQuiz({ studySessionId: quiz.sessionId })
 
         const checks = quiz.checks.map((check, index) => ({
@@ -42,7 +42,7 @@ export const layer = Layer.effect(
           yield* statements.addOptions(options)
         }
       }, InfrastructureError.wrap('SessionQuizRepository')),
-      recordAnswer: Effect.fn('SqlSessionQuizRepository.recordAnswer')(function* (
+      recordAnswer: Effect.fn('OralStudy.SqlSessionQuizRepository.recordAnswer')(function* (
         quizId,
         position,
         answer,

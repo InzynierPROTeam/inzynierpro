@@ -16,39 +16,39 @@ type Input = {
   readonly target: KnowledgeCheckTarget
 }
 
-export const execute = Effect.fn('OpenKnowledgeCheckDraftCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.OpenKnowledgeCheckDraftCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        const { question, check } = yield* lockKnowledgeCheck(input.target)
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          const { question, check } = yield* lockKnowledgeCheck(input.target)
 
-        const [event] = yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.OpenDraft({ check, basis: question }),
-        )
+          const [event] = yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.OpenDraft({ check, basis: question }),
+          )
 
-        if (Predicate.isTagged('DraftResumed')(event)) {
-          return { ...input.target, ...event.draft }
-        }
+          if (Predicate.isTagged('DraftResumed')(event)) {
+            return { ...input.target, ...event.draft }
+          }
 
-        const draft = yield* knowledgeCheckRepository.copyRevision({
-          checkId: input.target.checkId,
-          sourceRevisionId: event.sourceRevisionId,
-          oralRevisionId: event.oralRevisionId,
-          authorId: input.actorId,
-        })
+          const draft = yield* knowledgeCheckRepository.copyRevision({
+            checkId: input.target.checkId,
+            sourceRevisionId: event.sourceRevisionId,
+            oralRevisionId: event.oralRevisionId,
+            authorId: input.actorId,
+          })
 
-        return { ...input.target, ...draft }
-      }),
-      () => ({ operation: openKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
-    ),
-  )
-})
+          return { ...input.target, ...draft }
+        }),
+        () => ({ operation: openKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
+      ),
+    )
+  },
+)

@@ -14,7 +14,7 @@ export const layer = Layer.effect(
     const statements = makeOfficialProcessStatements(sql)
 
     return OfficialProcessReader.of({
-      schedule: Effect.fn('SqlOfficialProcessReader.schedule')(function* (
+      schedule: Effect.fn('Qualifications.SqlOfficialProcessReader.schedule')(function* (
         generalChamberId,
         examSessionId,
         districtChamberId,
@@ -31,7 +31,7 @@ export const layer = Layer.effect(
           { concurrency: 'unbounded' },
         )
       }, wrap),
-      checklistItems: Effect.fn('SqlOfficialProcessReader.checklistItems')(
+      checklistItems: Effect.fn('Qualifications.SqlOfficialProcessReader.checklistItems')(
         generalChamberId => statements.findChecklistItems(generalChamberId),
         wrap,
       ),

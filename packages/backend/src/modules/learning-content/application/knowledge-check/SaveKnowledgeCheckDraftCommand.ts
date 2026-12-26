@@ -22,35 +22,35 @@ type Input = {
   readonly content: KnowledgeCheckDraftContent
 }
 
-export const execute = Effect.fn('SaveKnowledgeCheckDraftCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const storedFiles = yield* StoredFiles
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.SaveKnowledgeCheckDraftCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const storedFiles = yield* StoredFiles
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentEditPermission,
-      Effect.gen(function* () {
-        const { question, check } = yield* lockKnowledgeCheck(input.target)
-        yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.SaveDraft({ ...input.target, basis: question }),
-        )
-        yield* requireStoredImages(storedFiles, [input.content.explanation])
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentEditPermission,
+        Effect.gen(function* () {
+          const { question, check } = yield* lockKnowledgeCheck(input.target)
+          yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.SaveDraft({ ...input.target, basis: question }),
+          )
+          yield* requireStoredImages(storedFiles, [input.content.explanation])
 
-        const version = yield* knowledgeCheckRepository.saveDraft({
-          revisionId: input.target.revisionId,
-          oralRevisionId: question.currentRevisionId,
-          content: input.content,
-        })
+          const version = yield* knowledgeCheckRepository.saveDraft({
+            revisionId: input.target.revisionId,
+            oralRevisionId: question.currentRevisionId,
+            content: input.content,
+          })
 
-        return { ...input.target, version }
-      }),
-      () => ({ operation: saveKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
-    ),
-  )
-})
+          return { ...input.target, version }
+        }),
+        () => ({ operation: saveKnowledgeCheckDraftOperation, resourceId: input.target.checkId }),
+      ),
+    )
+  },
+)

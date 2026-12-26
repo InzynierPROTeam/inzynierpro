@@ -14,15 +14,15 @@ export const layer = Layer.effect(
     const notes = makeNotesWriteStatements(sql)
 
     return PersonalQuestionRepository.of({
-      markFavorite: Effect.fn('SqlPersonalQuestionRepository.markFavorite')(
+      markFavorite: Effect.fn('WrittenStudy.SqlPersonalQuestionRepository.markFavorite')(
         (userId, questionId) => favorites.mark({ userId, questionId }),
         InfrastructureError.wrap('PersonalQuestionRepository'),
       ),
-      unmarkFavorite: Effect.fn('SqlPersonalQuestionRepository.unmarkFavorite')(
+      unmarkFavorite: Effect.fn('WrittenStudy.SqlPersonalQuestionRepository.unmarkFavorite')(
         (userId, questionId) => favorites.unmark({ userId, questionId }),
         InfrastructureError.wrap('PersonalQuestionRepository'),
       ),
-      saveNote: Effect.fn('SqlPersonalQuestionRepository.saveNote')(
+      saveNote: Effect.fn('WrittenStudy.SqlPersonalQuestionRepository.saveNote')(
         (userId, questionId, text) => notes.save({ userId, questionId, text }),
         Effect.mapError(
           error =>
@@ -32,14 +32,17 @@ export const layer = Layer.effect(
             }),
         ),
       ),
-      clearNote: Effect.fn('SqlPersonalQuestionRepository.clearNote')(
+      clearNote: Effect.fn('WrittenStudy.SqlPersonalQuestionRepository.clearNote')(
         (userId, questionId) => notes.clear({ userId, questionId }),
         InfrastructureError.wrap('PersonalQuestionRepository'),
       ),
-      deleteAccount: Effect.fn('SqlPersonalQuestionRepository.deleteAccount')(function* (userId) {
-        yield* notes.deleteByUser(userId)
-        yield* favorites.deleteByUser(userId)
-      }, InfrastructureError.wrap('PersonalQuestionRepository')),
+      deleteAccount: Effect.fn('WrittenStudy.SqlPersonalQuestionRepository.deleteAccount')(
+        function* (userId) {
+          yield* notes.deleteByUser(userId)
+          yield* favorites.deleteByUser(userId)
+        },
+        InfrastructureError.wrap('PersonalQuestionRepository'),
+      ),
     })
   }),
 )

@@ -16,7 +16,9 @@ type Input = {
   readonly link: NewOralRegionalLink
 }
 
-export const execute = Effect.fn('AddOralRegionalLinkCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.AddOralRegionalLinkCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const oralQuestionStructureRepository = yield* OralQuestionStructureRepository

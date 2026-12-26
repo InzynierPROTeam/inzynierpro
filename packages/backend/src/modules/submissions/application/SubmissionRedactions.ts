@@ -35,7 +35,7 @@ export class SubmissionRedactions extends Context.Service<
       const redactionRepository = yield* RedactionRepository
 
       return SubmissionRedactions.of({
-        redact: Effect.fn('SubmissionRedactions.redact')(
+        redact: Effect.fn('Submissions.SubmissionRedactions.redact')(
           function* (actorId, itemId, submission, field) {
             if (!RedactionPolicy.isRedactable(submission.type, field)) {
               return Option.none<Uuid>()
@@ -51,10 +51,12 @@ export class SubmissionRedactions extends Context.Service<
             })
           },
         ),
-        restore: Effect.fn('SubmissionRedactions.restore')(function* (itemId, redactionId) {
-          return yield* redactionRepository.restore(itemId, redactionId, yield* DateTime.now)
-        }),
-        move: Effect.fn('SubmissionRedactions.move')((from, to, submission) =>
+        restore: Effect.fn('Submissions.SubmissionRedactions.restore')(
+          function* (itemId, redactionId) {
+            return yield* redactionRepository.restore(itemId, redactionId, yield* DateTime.now)
+          },
+        ),
+        move: Effect.fn('Submissions.SubmissionRedactions.move')((from, to, submission) =>
           Option.match(submission, {
             onNone: () => redactionRepository.moveAll(from, to),
             onSome: found => redactionRepository.move(from, to, found),

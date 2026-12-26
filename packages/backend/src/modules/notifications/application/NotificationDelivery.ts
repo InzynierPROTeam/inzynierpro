@@ -23,7 +23,7 @@ export class NotificationDelivery extends Context.Service<
       const notificationRepository = yield* NotificationRepository
 
       return NotificationDelivery.of({
-        deliver: Effect.fn('NotificationDelivery.deliver')(
+        deliver: Effect.fn('Notifications.NotificationDelivery.deliver')(
           function* (recipientIds, content, createdAt) {
             const accountIds = yield* userLocks.lockUsersNotPendingDeletion(recipientIds)
 

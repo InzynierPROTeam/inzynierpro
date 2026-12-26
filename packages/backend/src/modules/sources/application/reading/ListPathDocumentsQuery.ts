@@ -12,7 +12,9 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('ListPathDocumentsQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.ListPathDocumentsQuery.execute')(function* (
+  input: Input,
+) {
   const preparationAccess = yield* PreparationAccess
 
   yield* preparationAccess.require(input.userId, input.pathId)

@@ -14,7 +14,10 @@ export const layer = Layer.effect(
     const statements = makeNotificationReadStatements(sql)
 
     return NotificationReader.of({
-      findPage: Effect.fn('SqlNotificationReader.findPage')(function* (userId, request) {
+      findPage: Effect.fn('Notifications.SqlNotificationReader.findPage')(function* (
+        userId,
+        request,
+      ) {
         const paginate =
           request.priority === unreadNotificationPriority
             ? statements.paginateUnreadFirst
@@ -24,7 +27,7 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, ({ isRead: _isRead, ...notification }) => notification)
       }, InfrastructureError.wrap('NotificationReader')),
-      countUnread: Effect.fn('SqlNotificationReader.countUnread')(function* (userId) {
+      countUnread: Effect.fn('Notifications.SqlNotificationReader.countUnread')(function* (userId) {
         const { unreadCount } = yield* statements.countUnread(userId)
 
         return unreadCount

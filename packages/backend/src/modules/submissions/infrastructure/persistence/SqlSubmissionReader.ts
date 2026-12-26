@@ -97,28 +97,39 @@ export const layer = Layer.effect(
     })
 
     return SubmissionReader.of({
-      mySubmissions: Effect.fn('SqlSubmissionReader.mySubmissions')(function* (userId, request) {
+      mySubmissions: Effect.fn('Submissions.SqlSubmissionReader.mySubmissions')(function* (
+        userId,
+        request,
+      ) {
         const page = yield* pageStatements.paginate({ userId }, request)
         const data = yield* findAll(page.data)
 
         return { ...page, data }
       }, InfrastructureError.wrap('SubmissionReader')),
-      findByReferences: Effect.fn('SqlSubmissionReader.findByReferences')(function* (references) {
+      findByReferences: Effect.fn('Submissions.SqlSubmissionReader.findByReferences')(function* (
+        references,
+      ) {
         return yield* findAll(references)
       }, InfrastructureError.wrap('SubmissionReader')),
-      findWithFreeText: Effect.fn('SqlSubmissionReader.findWithFreeText')(function* (userId) {
+      findWithFreeText: Effect.fn('Submissions.SqlSubmissionReader.findWithFreeText')(function* (
+        userId,
+      ) {
         return yield* statements.findWithFreeText(userId)
       }, InfrastructureError.wrap('SubmissionReader')),
-      findRecalledQuestion: Effect.fn('SqlSubmissionReader.findRecalledQuestion')(function* (
-        setId,
-        position,
+      findRecalledQuestion: Effect.fn('Submissions.SqlSubmissionReader.findRecalledQuestion')(
+        function* (setId, position) {
+          return Option.isSome(yield* statements.findRecalledQuestion({ setId, position }))
+        },
+        InfrastructureError.wrap('SubmissionReader'),
+      ),
+      redactions: Effect.fn('Submissions.SqlSubmissionReader.redactions')(function* (
+        itemId,
+        now,
+        page,
       ) {
-        return Option.isSome(yield* statements.findRecalledQuestion({ setId, position }))
-      }, InfrastructureError.wrap('SubmissionReader')),
-      redactions: Effect.fn('SqlSubmissionReader.redactions')(function* (itemId, now, page) {
         return yield* statements.paginateRedactions({ itemId, now }, page)
       }, InfrastructureError.wrap('SubmissionReader')),
-      original: Effect.fn('SqlSubmissionReader.original')(function* (itemId, id, now) {
+      original: Effect.fn('Submissions.SqlSubmissionReader.original')(function* (itemId, id, now) {
         const found = yield* statements.findOriginal({ id, itemId, now })
 
         return Option.map(found, row => row.original)

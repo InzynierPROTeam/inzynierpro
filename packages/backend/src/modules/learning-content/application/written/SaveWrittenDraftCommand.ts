@@ -20,7 +20,9 @@ type Input = {
   readonly content: WrittenDraftContent
 }
 
-export const execute = Effect.fn('SaveWrittenDraftCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.SaveWrittenDraftCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const storedFiles = yield* StoredFiles
   const referenceDocuments = yield* ReferenceDocuments

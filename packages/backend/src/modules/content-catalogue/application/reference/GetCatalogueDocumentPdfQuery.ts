@@ -12,21 +12,20 @@ type Input = {
   readonly documentId: ReferenceDocumentId
 }
 
-export const execute = Effect.fn('GetCatalogueDocumentPdfQuery.execute')(function* ({
-  actorId,
-  documentId,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const referenceCatalogueReader = yield* ReferenceCatalogueReader
-  const fileStorage = yield* FileStorage
+export const execute = Effect.fn('ContentCatalogue.GetCatalogueDocumentPdfQuery.execute')(
+  function* ({ actorId, documentId }: Input) {
+    const staffAccess = yield* StaffAccess
+    const referenceCatalogueReader = yield* ReferenceCatalogueReader
+    const fileStorage = yield* FileStorage
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  const storageKey = yield* referenceCatalogueReader.documentPdfStorageKey(documentId)
+    const storageKey = yield* referenceCatalogueReader.documentPdfStorageKey(documentId)
 
-  if (Option.isNone(storageKey)) {
-    return yield* new CatalogueDocumentMaterialNotFound()
-  }
+    if (Option.isNone(storageKey)) {
+      return yield* new CatalogueDocumentMaterialNotFound()
+    }
 
-  return yield* fileStorage.signedGetUrl(storageKey.value, signedReadLifetime)
-})
+    return yield* fileStorage.signedGetUrl(storageKey.value, signedReadLifetime)
+  },
+)

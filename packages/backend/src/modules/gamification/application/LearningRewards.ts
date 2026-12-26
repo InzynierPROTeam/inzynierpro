@@ -146,7 +146,7 @@ export class LearningRewards extends Context.Service<
       })
 
       return LearningRewards.of({
-        record: Effect.fn('LearningRewards.record')(function* (activity) {
+        record: Effect.fn('Gamification.LearningRewards.record')(function* (activity) {
           const recordedAt = yield* DateTime.now
           const { earnedXp, roundReward } = yield* grantStudyXp(activity, recordedAt)
 

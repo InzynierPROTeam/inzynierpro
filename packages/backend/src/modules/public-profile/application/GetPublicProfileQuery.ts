@@ -12,7 +12,7 @@ type Input = {
   readonly userId: UserId
 }
 
-export const execute = Effect.fn('GetPublicProfileQuery.execute')(function* ({
+export const execute = Effect.fn('PublicProfile.GetPublicProfileQuery.execute')(function* ({
   viewerId,
   userId,
 }: Input) {

@@ -9,7 +9,7 @@ import { ExamFeedbackReader } from './ports/ExamFeedbackReader.js'
 
 type Input = { readonly userId: UserId; readonly pathId: QualificationPathId }
 
-export const execute = Effect.fn('GetExamFeedbackQuery.execute')(function* ({
+export const execute = Effect.fn('Submissions.GetExamFeedbackQuery.execute')(function* ({
   userId,
   pathId,
 }: Input) {

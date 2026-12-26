@@ -12,15 +12,13 @@ type Input = {
   readonly page: CataloguePageRequest
 }
 
-export const execute = Effect.fn('ListWrittenPathChangesQuery.execute')(function* ({
-  actorId,
-  questionId,
-  page,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const writtenCatalogueReader = yield* WrittenCatalogueReader
+export const execute = Effect.fn('ContentCatalogue.ListWrittenPathChangesQuery.execute')(
+  function* ({ actorId, questionId, page }: Input) {
+    const staffAccess = yield* StaffAccess
+    const writtenCatalogueReader = yield* WrittenCatalogueReader
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  return yield* writtenCatalogueReader.pathChanges(questionId, page)
-})
+    return yield* writtenCatalogueReader.pathChanges(questionId, page)
+  },
+)

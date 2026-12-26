@@ -17,26 +17,24 @@ type Input = {
   readonly changeKind: Option.Option<RevisionChangeKind>
 }
 
-export const execute = Effect.fn('PublishWrittenDraftCommand.execute')(function* ({
-  actorId,
-  target,
-  changeKind,
-}: Input) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const workItems = yield* WorkItems
-  const writtenQuestionDrafts = yield* WrittenQuestionDrafts
+export const execute = Effect.fn('EditorialPublishing.PublishWrittenDraftCommand.execute')(
+  function* ({ actorId, target, changeKind }: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const workItems = yield* WorkItems
+    const writtenQuestionDrafts = yield* WrittenQuestionDrafts
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      actorId,
-      contentPublishPermission,
-      Effect.gen(function* () {
-        yield* writtenQuestionDrafts.publish(target, changeKind)
+    return yield* transaction.run(
+      staffChanges.perform(
+        actorId,
+        contentPublishPermission,
+        Effect.gen(function* () {
+          yield* writtenQuestionDrafts.publish(target, changeKind)
 
-        return yield* workItems.publishFix(actorId, target.revisionId)
-      }),
-      () => ({ operation: publishWrittenDraftOperation, resourceId: target.questionId }),
-    ),
-  )
-})
+          return yield* workItems.publishFix(actorId, target.revisionId)
+        }),
+        () => ({ operation: publishWrittenDraftOperation, resourceId: target.questionId }),
+      ),
+    )
+  },
+)

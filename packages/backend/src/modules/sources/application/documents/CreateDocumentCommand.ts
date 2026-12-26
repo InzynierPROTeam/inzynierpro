@@ -11,7 +11,7 @@ import * as DocumentIdentity from './DocumentIdentity.js'
 
 type Input = { readonly actorId: UserId; readonly document: DocumentDetails }
 
-export const execute = Effect.fn('CreateDocumentCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.CreateDocumentCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const referenceDocumentRepository = yield* ReferenceDocumentRepository

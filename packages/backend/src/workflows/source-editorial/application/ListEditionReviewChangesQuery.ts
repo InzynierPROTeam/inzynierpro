@@ -13,18 +13,16 @@ type Input = {
   readonly page: OffsetPageRequest<never>
 }
 
-export const execute = Effect.fn('ListEditionReviewChangesQuery.execute')(function* ({
-  actorId,
-  itemId,
-  page,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const editionReviewItems = yield* EditionReviewItems
-  const editionReviews = yield* EditionReviews
+export const execute = Effect.fn('SourceEditorial.ListEditionReviewChangesQuery.execute')(
+  function* ({ actorId, itemId, page }: Input) {
+    const staffAccess = yield* StaffAccess
+    const editionReviewItems = yield* EditionReviewItems
+    const editionReviews = yield* EditionReviews
 
-  yield* staffAccess.require(actorId, workItemsHandlePermission)
+    yield* staffAccess.require(actorId, workItemsHandlePermission)
 
-  const { editionId, buildId } = yield* editionReviewItems.links(itemId)
+    const { editionId, buildId } = yield* editionReviewItems.links(itemId)
 
-  return yield* editionReviews.listChanges(editionId, buildId, page)
-})
+    return yield* editionReviews.listChanges(editionId, buildId, page)
+  },
+)

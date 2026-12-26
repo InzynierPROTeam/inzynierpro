@@ -62,30 +62,33 @@ const notifyActiveLearners = Effect.fnUntraced(function* (
   } while (learnerCount === learnerBatchSize)
 })
 
-export const collectPathUpdate = Effect.fn('PathMaterialUpdate.collectPathUpdate')(function* (
-  pathId: QualificationPathId,
-  runId: MaterialUpdateRunId,
-) {
-  const materialUpdateRepository = yield* MaterialUpdateRepository
-  const materialUpdateReader = yield* MaterialUpdateReader
+export const collectPathUpdate = Effect.fn('MaterialUpdates.PathMaterialUpdate.collectPathUpdate')(
+  function* (pathId: QualificationPathId, runId: MaterialUpdateRunId) {
+    const materialUpdateRepository = yield* MaterialUpdateRepository
+    const materialUpdateReader = yield* MaterialUpdateReader
 
-  const started = yield* materialUpdateRepository.start(pathId, runId, firstMaterialUpdateLookback)
+    const started = yield* materialUpdateRepository.start(
+      pathId,
+      runId,
+      firstMaterialUpdateLookback,
+    )
 
-  if (Option.isNone(started)) {
-    return
-  }
+    if (Option.isNone(started)) {
+      return
+    }
 
-  const events = yield* materialUpdateReader.questionEvents(pathId, started.value.window)
+    const events = yield* materialUpdateReader.questionEvents(pathId, started.value.window)
 
-  const changes = {
-    written: MaterialUpdatePolicy.changedQuestions(events.written),
-    oral: MaterialUpdatePolicy.changedQuestions(events.oral),
-  }
+    const changes = {
+      written: MaterialUpdatePolicy.changedQuestions(events.written),
+      oral: MaterialUpdatePolicy.changedQuestions(events.oral),
+    }
 
-  if (changes.written.length === 0 && changes.oral.length === 0) {
-    return
-  }
+    if (changes.written.length === 0 && changes.oral.length === 0) {
+      return
+    }
 
-  yield* materialUpdateRepository.recordChanges(started.value.id, changes)
-  yield* notifyActiveLearners(pathId, started.value.id, changes)
-})
+    yield* materialUpdateRepository.recordChanges(started.value.id, changes)
+    yield* notifyActiveLearners(pathId, started.value.id, changes)
+  },
+)

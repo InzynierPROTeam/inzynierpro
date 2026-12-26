@@ -12,7 +12,7 @@ type Input = {
   readonly filter: KnowledgeCheckCatalogueFilter
 }
 
-export const execute = Effect.fn('ListKnowledgeChecksQuery.execute')(function* ({
+export const execute = Effect.fn('ContentCatalogue.ListKnowledgeChecksQuery.execute')(function* ({
   actorId,
   filter,
 }: Input) {

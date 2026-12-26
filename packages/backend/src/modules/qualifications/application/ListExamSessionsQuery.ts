@@ -12,7 +12,9 @@ export type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('ListExamSessionsQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Qualifications.ListExamSessionsQuery.execute')(function* (
+  input: Input,
+) {
   const examCalendarReader = yield* ExamCalendarReader
   const criteria = SessionSelectionPolicy.selectionCriteria(input.accessScope, yield* DateTime.now)
 

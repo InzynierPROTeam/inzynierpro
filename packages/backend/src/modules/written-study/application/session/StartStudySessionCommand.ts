@@ -32,7 +32,7 @@ type Input = {
   readonly questionSelection: SessionQuestionSelection
 }
 
-export const execute = Effect.fn('StartStudySessionCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.StartStudySessionCommand.execute')(function* ({
   userId,
   pathId,
   documentId,

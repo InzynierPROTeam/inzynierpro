@@ -29,7 +29,7 @@ type Input = {
   readonly questionScope: OralQuestionScope
 }
 
-export const execute = Effect.fn('StartStudySessionCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.StartStudySessionCommand.execute')(function* ({
   userId,
   pathId,
   categoryId,

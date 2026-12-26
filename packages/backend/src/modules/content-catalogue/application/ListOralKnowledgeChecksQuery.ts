@@ -12,15 +12,13 @@ type Input = {
   readonly page: CataloguePageRequest
 }
 
-export const execute = Effect.fn('ListOralKnowledgeChecksQuery.execute')(function* ({
-  actorId,
-  questionId,
-  page,
-}: Input) {
-  const staffAccess = yield* StaffAccess
-  const knowledgeCheckCatalogueReader = yield* KnowledgeCheckCatalogueReader
+export const execute = Effect.fn('ContentCatalogue.ListOralKnowledgeChecksQuery.execute')(
+  function* ({ actorId, questionId, page }: Input) {
+    const staffAccess = yield* StaffAccess
+    const knowledgeCheckCatalogueReader = yield* KnowledgeCheckCatalogueReader
 
-  yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.requireContentAccess(actorId)
 
-  return yield* knowledgeCheckCatalogueReader.questionChecks(questionId, page)
-})
+    return yield* knowledgeCheckCatalogueReader.questionChecks(questionId, page)
+  },
+)

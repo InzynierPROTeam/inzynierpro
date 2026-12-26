@@ -21,11 +21,13 @@ export class WrittenQuestionAnnotations extends Context.Service<
       const personalQuestionReader = yield* PersonalQuestionReader
 
       return WrittenQuestionAnnotations.of({
-        of: Effect.fn('WrittenQuestionAnnotations.of')(function* (userId, questionIds) {
-          return Arr.isReadonlyArrayNonEmpty(questionIds)
-            ? yield* personalQuestionReader.annotations(userId, questionIds)
-            : new Map<WrittenQuestionId, QuestionAnnotation>()
-        }),
+        of: Effect.fn('WrittenStudy.WrittenQuestionAnnotations.of')(
+          function* (userId, questionIds) {
+            return Arr.isReadonlyArrayNonEmpty(questionIds)
+              ? yield* personalQuestionReader.annotations(userId, questionIds)
+              : new Map<WrittenQuestionId, QuestionAnnotation>()
+          },
+        ),
       })
     }),
   )

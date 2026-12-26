@@ -28,7 +28,7 @@ export class AccountProgress extends Context.Service<
       const progressReader = yield* ProgressReader
 
       return AccountProgress.of({
-        find: Effect.fn('AccountProgress.find')(function* (userId) {
+        find: Effect.fn('Gamification.AccountProgress.find')(function* (userId) {
           const now = yield* DateTime.now
           const { total, badges } = yield* progressReader.learningXp(userId)
           const state = yield* progressReader.streakState(userId, studyDayOf(now).start)

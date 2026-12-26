@@ -20,20 +20,20 @@ type Input = {
   readonly editionId?: Option.Option<DocumentEditionId>
 }
 
-export const execute = Effect.fn('ListLinkedWrittenQuestionsQuery.execute')(function* (
-  input: Input,
-) {
-  const preparationAccess = yield* PreparationAccess
-  const referenceDocuments = yield* ReferenceDocuments
-  const linkedQuestionReader = yield* LinkedQuestionReader
-  const { userId, pathId, code, address, page, editionId = Option.none() } = input
+export const execute = Effect.fn('LearningContent.ListLinkedWrittenQuestionsQuery.execute')(
+  function* (input: Input) {
+    const preparationAccess = yield* PreparationAccess
+    const referenceDocuments = yield* ReferenceDocuments
+    const linkedQuestionReader = yield* LinkedQuestionReader
+    const { userId, pathId, code, address, page, editionId = Option.none() } = input
 
-  yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
-  const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
+    yield* preparationAccess.require(userId, pathId, { part: writtenExamAccess })
+    const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
 
-  return yield* linkedQuestionReader.linkedWrittenQuestions(
-    { pathId, documentId: document.id },
-    address,
-    page,
-  )
-})
+    return yield* linkedQuestionReader.linkedWrittenQuestions(
+      { pathId, documentId: document.id },
+      address,
+      page,
+    )
+  },
+)

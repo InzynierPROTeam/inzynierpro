@@ -24,7 +24,7 @@ type Input = {
   readonly questionId: Option.Option<Uuid>
 }
 
-export const execute = Effect.fn('AssessRecallCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.AssessRecallCommand.execute')(function* ({
   actorId,
   itemId,
   sourceId,

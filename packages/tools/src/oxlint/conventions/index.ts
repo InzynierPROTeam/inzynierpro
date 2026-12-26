@@ -70,6 +70,7 @@ import { schemaDerivedTypesRule } from './rules/schema-derived-types.ts'
 import { serviceVariableNamesRule } from './rules/service-variable-names.ts'
 import { sharedFormattingRule } from './rules/shared-formatting.ts'
 import { skippedTestIssueRule } from './rules/skipped-test-issue.ts'
+import { spanNamesRule } from './rules/span-names.ts'
 import { sqlTextRule } from './rules/sql-text.ts'
 import { statementWritesRule } from './rules/statement-writes.ts'
 import { tableOwnershipRule } from './rules/table-ownership.ts'
@@ -124,6 +125,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'queries-wrap-actions': queriesWrapActionsRule,
     'request-schemas': requestSchemasRule,
     'traced-backend-operations': tracedBackendOperationsRule,
+    'span-names': spanNamesRule,
     'flat-sql-selects': flatSqlSelectsRule,
     'service-variable-names': serviceVariableNamesRule,
     'named-event-handlers': namedEventHandlersRule,

@@ -16,7 +16,9 @@ type Input = {
   readonly target: OralDraftRef
 }
 
-export const execute = Effect.fn('DiscardOralDraftCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.DiscardOralDraftCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const oralQuestionRepository = yield* OralQuestionRepository

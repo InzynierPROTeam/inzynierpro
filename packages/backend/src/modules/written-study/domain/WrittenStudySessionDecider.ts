@@ -128,23 +128,35 @@ type CommandOf<Tag extends SessionCommand['_tag']> = Extract<SessionCommand, { r
 type Events = ReadonlyArray<SessionEvent>
 
 type Decisions = {
-  readonly Answer: Effect.Effect<
-    Events,
-    | SessionQuestionNotFound
-    | QuestionAlreadyAnswered
-    | SessionAlreadyEnded
-    | AnswerNotInQuestion
-    | QuestionRevisionWithdrawn
-  >
-  readonly OpenAssistance: Effect.Effect<Events, SessionQuestionNotFound>
-  readonly End: Effect.Effect<Events>
+  readonly Answer: {
+    readonly events: Events
+    readonly refusal:
+      | SessionQuestionNotFound
+      | QuestionAlreadyAnswered
+      | SessionAlreadyEnded
+      | AnswerNotInQuestion
+      | QuestionRevisionWithdrawn
+  }
+  readonly OpenAssistance: {
+    readonly events: Events
+    readonly refusal: SessionQuestionNotFound
+  }
+  readonly End: {
+    readonly events: Events
+    readonly refusal: never
+  }
 }
+
+type Decision<Tag extends keyof Decisions> = Effect.Effect<
+  Decisions[Tag]['events'],
+  Decisions[Tag]['refusal']
+>
 
 type Deciders = {
   readonly [Tag in keyof Decisions]: (
     session: WrittenStudySession,
     command: CommandOf<Tag>,
-  ) => Decisions[Tag]
+  ) => Decision<Tag>
 }
 
 const endSession = (session: WrittenStudySession, { at }: CommandOf<'End'>) =>
@@ -156,14 +168,16 @@ const deciders: Deciders = {
   End: endSession,
 }
 
-export const decide = <Tag extends keyof Decisions>(
+export const decide = Effect.fn('WrittenStudy.WrittenStudySessionDecider.decide')(<
+  Tag extends keyof Decisions,
+>(
   session: WrittenStudySession,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Decisions[Tag] => {
+): Decision<Tag> => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(session, command)
-}
+})
 
 const withQuestion = (
   session: WrittenStudySession,

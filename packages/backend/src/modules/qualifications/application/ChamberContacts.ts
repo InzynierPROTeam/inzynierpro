@@ -21,7 +21,7 @@ export class ChamberContacts extends Context.Service<
       const chamberContactReader = yield* ChamberContactReader
 
       return ChamberContacts.of({
-        forPath: Effect.fn('ChamberContacts.forPath')((pathId, districtChamberId) =>
+        forPath: Effect.fn('Qualifications.ChamberContacts.forPath')((pathId, districtChamberId) =>
           Effect.all(
             {
               generalChamber: chamberContactReader.generalForPath(pathId),

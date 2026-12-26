@@ -12,18 +12,18 @@ export const layer = Layer.effect(
     const statements = makeBlueprintReadStatements(sql)
 
     return ExamBlueprintReader.of({
-      assignedTo: Effect.fn('SqlExamBlueprintReader.assignedTo')(function* (pathId) {
+      assignedTo: Effect.fn('MockExams.SqlExamBlueprintReader.assignedTo')(function* (pathId) {
         return yield* readBlueprint(statements, yield* statements.findPathVersion(pathId))
       }, InfrastructureError.wrap('ExamBlueprintReader')),
-      availability: Effect.fn('SqlExamBlueprintReader.availability')(
+      availability: Effect.fn('MockExams.SqlExamBlueprintReader.availability')(
         blueprint => statements.findSectionAvailability(blueprint),
         InfrastructureError.wrap('ExamBlueprintReader'),
       ),
-      candidates: Effect.fn('SqlExamBlueprintReader.candidates')(
+      candidates: Effect.fn('MockExams.SqlExamBlueprintReader.candidates')(
         blueprint => statements.findSectionCandidates(blueprint),
         InfrastructureError.wrap('ExamBlueprintReader'),
       ),
-      answerIds: Effect.fn('SqlExamBlueprintReader.answerIds')(function* (revisionIds) {
+      answerIds: Effect.fn('MockExams.SqlExamBlueprintReader.answerIds')(function* (revisionIds) {
         return Arr.isReadonlyArrayNonEmpty(revisionIds)
           ? yield* statements.findCandidateAnswers(revisionIds)
           : []

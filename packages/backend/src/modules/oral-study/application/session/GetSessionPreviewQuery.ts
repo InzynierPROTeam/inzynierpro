@@ -17,7 +17,7 @@ type Input = {
   readonly questionScope: OralQuestionScope
 }
 
-export const execute = Effect.fn('GetSessionPreviewQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetSessionPreviewQuery.execute')(function* ({
   userId,
   pathId,
   categoryId,

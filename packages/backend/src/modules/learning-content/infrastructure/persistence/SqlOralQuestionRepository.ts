@@ -22,7 +22,9 @@ export const layer = Layer.effect(
     })
 
     return OralQuestionRepository.of({
-      lockQuestion: Effect.fn('SqlOralQuestionRepository.lockQuestion')(function* (questionId) {
+      lockQuestion: Effect.fn('LearningContent.SqlOralQuestionRepository.lockQuestion')(function* (
+        questionId,
+      ) {
         yield* statements.lockQuestion(questionId)
 
         const question = yield* statements.findEditableQuestion(questionId)
@@ -44,61 +46,59 @@ export const layer = Layer.effect(
           ),
         }))
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      publishableContent: Effect.fn('SqlOralQuestionRepository.publishableContent')(function* (
-        revisionId,
-      ) {
-        return yield* statements.findPublishableContent(revisionId)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      revisionPublication: Effect.fn('SqlOralQuestionRepository.revisionPublication')(function* (
-        questionId,
-        revisionId,
-      ) {
+      publishableContent: Effect.fn('LearningContent.SqlOralQuestionRepository.publishableContent')(
+        function* (revisionId) {
+          return yield* statements.findPublishableContent(revisionId)
+        },
+        InfrastructureError.wrap('OralQuestionRepository'),
+      ),
+      revisionPublication: Effect.fn(
+        'LearningContent.SqlOralQuestionRepository.revisionPublication',
+      )(function* (questionId, revisionId) {
         return yield* statements.findRevisionPublication({ questionId, revisionId })
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      withdrawRevision: Effect.fn('SqlOralQuestionRepository.withdrawRevision')(function* (
-        withdrawal,
-      ) {
-        yield* statements.withdrawRevision(withdrawal)
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      createQuestion: Effect.fn('SqlOralQuestionRepository.createQuestion')(function* ({
-        categoryId,
-        authorId,
-        content,
-        origin,
-        changeKind,
-      }) {
-        const { id: questionId } = yield* statements.addQuestion(categoryId)
+      withdrawRevision: Effect.fn('LearningContent.SqlOralQuestionRepository.withdrawRevision')(
+        function* (withdrawal) {
+          yield* statements.withdrawRevision(withdrawal)
+        },
+        InfrastructureError.wrap('OralQuestionRepository'),
+      ),
+      createQuestion: Effect.fn('LearningContent.SqlOralQuestionRepository.createQuestion')(
+        function* ({ categoryId, authorId, content, origin, changeKind }) {
+          const { id: questionId } = yield* statements.addQuestion(categoryId)
 
-        const draft = yield* statements.addDraft({
-          questionId,
-          body: content.body,
-          bodyText: plainText(content.body),
-          answer: content.answer,
-          authorId: Option.some(authorId),
-          origin,
-          changeKind: Option.some(changeKind),
-        })
+          const draft = yield* statements.addDraft({
+            questionId,
+            body: content.body,
+            bodyText: plainText(content.body),
+            answer: content.answer,
+            authorId: Option.some(authorId),
+            origin,
+            changeKind: Option.some(changeKind),
+          })
 
-        yield* references.insertReferences(draft.revisionId, content.references)
-        yield* statements.makeCurrentRevision({
-          id: questionId,
-          currentRevisionId: Option.some(draft.revisionId),
-        })
+          yield* references.insertReferences(draft.revisionId, content.references)
+          yield* statements.makeCurrentRevision({
+            id: questionId,
+            currentRevisionId: Option.some(draft.revisionId),
+          })
 
-        return { questionId, ...draft }
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      copyRevisionToDraft: Effect.fn('SqlOralQuestionRepository.copyRevisionToDraft')(function* ({
-        questionId,
-        sourceRevisionId,
-        authorId,
-        origin,
-      }) {
+          return { questionId, ...draft }
+        },
+        InfrastructureError.wrap('OralQuestionRepository'),
+      ),
+      copyRevisionToDraft: Effect.fn(
+        'LearningContent.SqlOralQuestionRepository.copyRevisionToDraft',
+      )(function* ({ questionId, sourceRevisionId, authorId, origin }) {
         const draft = yield* statements.copyRevisionToDraft({ sourceRevisionId, authorId, origin })
         yield* statements.copyReferences({ revisionId: draft.revisionId, sourceRevisionId })
 
         return { questionId, ...draft }
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      saveDraft: Effect.fn('SqlOralQuestionRepository.saveDraft')(function* (revisionId, content) {
+      saveDraft: Effect.fn('LearningContent.SqlOralQuestionRepository.saveDraft')(function* (
+        revisionId,
+        content,
+      ) {
         const { version } = yield* statements.saveDraft({
           revisionId,
           body: content.body,
@@ -111,30 +111,32 @@ export const layer = Layer.effect(
 
         return version
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      essentialReferences: Effect.fn('SqlOralQuestionRepository.essentialReferences')(revisionId =>
+      essentialReferences: Effect.fn(
+        'LearningContent.SqlOralQuestionRepository.essentialReferences',
+      )(revisionId =>
         references
           .essentialReferences(revisionId)
           .pipe(InfrastructureError.wrap('OralQuestionRepository')),
       ),
       recordReferenceVerification: Effect.fn(
-        'SqlOralQuestionRepository.recordReferenceVerification',
+        'LearningContent.SqlOralQuestionRepository.recordReferenceVerification',
       )((revisionId, verification) =>
         references
           .recordReferenceVerification(revisionId, verification)
           .pipe(InfrastructureError.wrap('OralQuestionRepository')),
       ),
-      recordVerification: Effect.fn('SqlOralQuestionRepository.recordVerification')(function* (
-        revisionId,
-        { verifierId, verifiedAt, expertReasoning },
-      ) {
-        yield* statements.recordVerification({
-          revisionId,
-          verifiedAt: Option.some(verifiedAt),
-          verifiedBy: Option.some(verifierId),
-          verificationReasoning: expertReasoning,
-        })
-      }, InfrastructureError.wrap('OralQuestionRepository')),
-      publishDraft: Effect.fn('SqlOralQuestionRepository.publishDraft')(function* ({
+      recordVerification: Effect.fn('LearningContent.SqlOralQuestionRepository.recordVerification')(
+        function* (revisionId, { verifierId, verifiedAt, expertReasoning }) {
+          yield* statements.recordVerification({
+            revisionId,
+            verifiedAt: Option.some(verifiedAt),
+            verifiedBy: Option.some(verifierId),
+            verificationReasoning: expertReasoning,
+          })
+        },
+        InfrastructureError.wrap('OralQuestionRepository'),
+      ),
+      publishDraft: Effect.fn('LearningContent.SqlOralQuestionRepository.publishDraft')(function* ({
         questionId,
         revisionId,
         changeKind,
@@ -146,21 +148,22 @@ export const layer = Layer.effect(
           currentRevisionId: Option.some(revisionId),
         })
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      discardDraft: Effect.fn('SqlOralQuestionRepository.discardDraft')(function* (revisionId) {
+      discardDraft: Effect.fn('LearningContent.SqlOralQuestionRepository.discardDraft')(function* (
+        revisionId,
+      ) {
         yield* deleteRevision(revisionId)
       }, InfrastructureError.wrap('OralQuestionRepository')),
-      removeUnpublishedQuestion: Effect.fn('SqlOralQuestionRepository.removeUnpublishedQuestion')(
-        function* (questionId) {
-          const draft = yield* statements.findUnpublishedDraft(questionId)
+      removeUnpublishedQuestion: Effect.fn(
+        'LearningContent.SqlOralQuestionRepository.removeUnpublishedQuestion',
+      )(function* (questionId) {
+        const draft = yield* statements.findUnpublishedDraft(questionId)
 
-          yield* statements.clearCurrentRevision(questionId)
-          yield* statements.deleteAssignments(questionId)
-          yield* statements.deleteRegionalLinks(questionId)
-          yield* deleteRevision(draft.revisionId)
-          yield* statements.deleteQuestion(questionId)
-        },
-        InfrastructureError.wrap('OralQuestionRepository'),
-      ),
+        yield* statements.clearCurrentRevision(questionId)
+        yield* statements.deleteAssignments(questionId)
+        yield* statements.deleteRegionalLinks(questionId)
+        yield* deleteRevision(draft.revisionId)
+        yield* statements.deleteQuestion(questionId)
+      }, InfrastructureError.wrap('OralQuestionRepository')),
     })
   }),
 )

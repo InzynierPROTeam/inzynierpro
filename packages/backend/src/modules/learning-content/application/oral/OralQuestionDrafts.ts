@@ -81,7 +81,7 @@ export class OralQuestionDrafts extends Context.Service<
       const staffChanges = yield* StaffChanges
 
       return OralQuestionDrafts.of({
-        create: Effect.fn('OralQuestionDrafts.create')(function* (
+        create: Effect.fn('LearningContent.OralQuestionDrafts.create')(function* (
           actorId,
           { categoryId, pathIds, ...content },
           origin,
@@ -133,7 +133,7 @@ export class OralQuestionDrafts extends Context.Service<
           return draft
         }),
 
-        open: Effect.fn('OralQuestionDrafts.open')(function* (actorId, questionId) {
+        open: Effect.fn('LearningContent.OralQuestionDrafts.open')(function* (actorId, questionId) {
           const found = yield* oralQuestionRepository.lockQuestion(questionId)
 
           if (Option.isNone(found)) {
@@ -159,34 +159,36 @@ export class OralQuestionDrafts extends Context.Service<
           })
         }),
 
-        publish: Effect.fn('OralQuestionDrafts.publish')(function* (target, changeKind) {
-          const found = yield* oralQuestionRepository.lockQuestion(target.questionId)
+        publish: Effect.fn('LearningContent.OralQuestionDrafts.publish')(
+          function* (target, changeKind) {
+            const found = yield* oralQuestionRepository.lockQuestion(target.questionId)
 
-          if (Option.isNone(found)) {
-            return yield* new OralQuestionNotFound()
-          }
+            if (Option.isNone(found)) {
+              return yield* new OralQuestionNotFound()
+            }
 
-          const question = found.value
+            const question = found.value
 
-          const [published] = yield* QuestionLifecycleDecider.decide(
-            question,
-            QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
-          )
+            const [published] = yield* QuestionLifecycleDecider.decide(
+              question,
+              QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
+            )
 
-          const content = yield* oralQuestionRepository.publishableContent(published.revisionId)
+            const content = yield* oralQuestionRepository.publishableContent(published.revisionId)
 
-          if (!Option.exists(content, ContentValidityPolicy.isPublishableOralContent)) {
-            return yield* new InvalidDraftContent()
-          }
+            if (!Option.exists(content, ContentValidityPolicy.isPublishableOralContent)) {
+              return yield* new InvalidDraftContent()
+            }
 
-          yield* oralQuestionRepository.publishDraft({
-            questionId: target.questionId,
-            revisionId: published.revisionId,
-            changeKind: published.changeKind,
-            substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
-              .substantiveRevisionId,
-          })
-        }),
+            yield* oralQuestionRepository.publishDraft({
+              questionId: target.questionId,
+              revisionId: published.revisionId,
+              changeKind: published.changeKind,
+              substantiveRevisionId: QuestionLifecycleDecider.evolve(question, published)
+                .substantiveRevisionId,
+            })
+          },
+        ),
       })
     }),
   )

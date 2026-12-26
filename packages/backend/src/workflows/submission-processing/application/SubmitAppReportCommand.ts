@@ -9,7 +9,7 @@ type Input = {
   readonly report: NewAppReport
 }
 
-export const execute = Effect.fn('SubmitAppReportCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.SubmitAppReportCommand.execute')(function* ({
   userId,
   report,
 }: Input) {

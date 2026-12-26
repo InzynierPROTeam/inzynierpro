@@ -20,7 +20,7 @@ export class ContentAssetService extends Context.Service<
       const storedFiles = yield* StoredFiles
       const fileStorage = yield* FileStorage
 
-      const sign = Effect.fn('ContentAssetService.sign')(
+      const sign = Effect.fn('Storage.ContentAssetService.sign')(
         function* (contents: ReadonlyArray<AnyRichContent>) {
           const locations = yield* storedFiles.locations(
             Arr.dedupe(contents.flatMap(imageAssetIds)),

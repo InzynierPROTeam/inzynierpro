@@ -15,15 +15,15 @@ export const layer = Layer.effect(
     const statements = makeQualificationCatalogueStatements(sql)
 
     return QualificationCatalogueReader.of({
-      specializations: Effect.fn('SqlQualificationCatalogueReader.specializations')(
+      specializations: Effect.fn('Qualifications.SqlQualificationCatalogueReader.specializations')(
         page => statements.paginateSpecializations(undefined, page),
         wrap,
       ),
-      kinds: Effect.fn('SqlQualificationCatalogueReader.kinds')(
+      kinds: Effect.fn('Qualifications.SqlQualificationCatalogueReader.kinds')(
         (specializationId, page) => statements.paginateKinds({ specializationId }, page),
         wrap,
       ),
-      scopes: Effect.fn('SqlQualificationCatalogueReader.scopes')(function* (
+      scopes: Effect.fn('Qualifications.SqlQualificationCatalogueReader.scopes')(function* (
         specializationId,
         kindId,
         request,
@@ -32,12 +32,15 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, ({ id, code, name }) => ({ id, code, name }))
       }, wrap),
-      pathIds: Effect.fn('SqlQualificationCatalogueReader.pathIds')(function* (after, limit) {
+      pathIds: Effect.fn('Qualifications.SqlQualificationCatalogueReader.pathIds')(function* (
+        after,
+        limit,
+      ) {
         const rows = yield* statements.findPathIds({ after, limit })
 
         return rows.map(({ id }) => id)
       }, wrap),
-      resolve: Effect.fn('SqlQualificationCatalogueReader.resolve')(
+      resolve: Effect.fn('Qualifications.SqlQualificationCatalogueReader.resolve')(
         selection => statements.resolve(selection),
         wrap,
       ),

@@ -124,7 +124,7 @@ export class FileUploads extends Context.Service<
           InfrastructureError.wrap('FileUploads'),
           Effect.map(uuid => ContentAssetId.make(uuid)),
         ),
-        request: Effect.fn('FileUploads.request')(function* ({
+        request: Effect.fn('Storage.FileUploads.request')(function* ({
           purpose,
           ownerId,
           mediaType,
@@ -153,10 +153,10 @@ export class FileUploads extends Context.Service<
             expiresAt: DateTime.addDuration(createdAt, uploadUrlLifetime),
           }
         }),
-        find: Effect.fn('FileUploads.find')(function* (assetId) {
+        find: Effect.fn('Storage.FileUploads.find')(function* (assetId) {
           return yield* storedFiles.findPending(stagedUploadKey(assetId))
         }),
-        readImage: Effect.fn('FileUploads.readImage')(function* (assetId) {
+        readImage: Effect.fn('Storage.FileUploads.readImage')(function* (assetId) {
           const body = yield* readStagedFile(assetId, maxImageUploadSize)
           const details = readImageDetails(body)
 
@@ -169,7 +169,7 @@ export class FileUploads extends Context.Service<
             asset: { id: assetId, size: ByteSize.make(body.byteLength), ...details.value },
           }
         }),
-        readPdf: Effect.fn('FileUploads.readPdf')(function* (assetId) {
+        readPdf: Effect.fn('Storage.FileUploads.readPdf')(function* (assetId) {
           const body = yield* readStagedFile(assetId, maxPdfUploadSize)
 
           const pageCount = yield* Effect.tryPromise({
@@ -192,7 +192,7 @@ export class FileUploads extends Context.Service<
             },
           }
         }),
-        write: Effect.fn('FileUploads.write')(function* ({
+        write: Effect.fn('Storage.FileUploads.write')(function* ({
           assetId,
           purpose,
           ownerId,
@@ -212,7 +212,7 @@ export class FileUploads extends Context.Service<
 
           return storageKey
         }),
-        record: Effect.fn('FileUploads.record')(function* (asset) {
+        record: Effect.fn('Storage.FileUploads.record')(function* (asset) {
           const cutoff = unconfirmedUploadCutoff(yield* DateTime.now)
 
           if (!(yield* storedFiles.claimPending(asset.storageKey, cutoff))) {
@@ -246,7 +246,7 @@ export class FileUploads extends Context.Service<
               cause: `Could not purge ${kept} stale uploads`,
             })
           }
-        }).pipe(Effect.withSpan('FileUploads.purgeStale')),
+        }).pipe(Effect.withSpan('Storage.FileUploads.purgeStale')),
       })
     }),
   )

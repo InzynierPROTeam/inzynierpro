@@ -48,23 +48,23 @@ export class StoredFiles extends Context.Service<
       const wrap = InfrastructureError.wrap('StoredFiles')
 
       return StoredFiles.of({
-        locations: Effect.fn('StoredFiles.locations')(function* (ids) {
+        locations: Effect.fn('Storage.StoredFiles.locations')(function* (ids) {
           return ids.length === 0 ? [] : yield* statements.findLocations(ids)
         }, wrap),
-        imageLocations: Effect.fn('StoredFiles.imageLocations')(function* (ids) {
+        imageLocations: Effect.fn('Storage.StoredFiles.imageLocations')(function* (ids) {
           return ids.length === 0 ? [] : yield* statements.findImageLocations(ids)
         }, wrap),
-        image: Effect.fn('StoredFiles.image')(function* (id) {
+        image: Effect.fn('Storage.StoredFiles.image')(function* (id) {
           const file = yield* statements.image(id).pipe(Effect.catchNoSuchElement)
 
           return Option.map(file, ({ sizeBytes, ...row }) => ({ ...row, size: sizeBytes }))
         }, wrap),
-        pdf: Effect.fn('StoredFiles.pdf')(function* (id) {
+        pdf: Effect.fn('Storage.StoredFiles.pdf')(function* (id) {
           const file = yield* statements.pdf(id).pipe(Effect.catchNoSuchElement)
 
           return Option.map(file, ({ sizeBytes, ...row }) => ({ ...row, size: sizeBytes }))
         }, wrap),
-        add: Effect.fn('StoredFiles.add')(function* (asset) {
+        add: Effect.fn('Storage.StoredFiles.add')(function* (asset) {
           yield* statements.add({
             id: asset.id,
             storageKey: asset.storageKey,
@@ -75,19 +75,19 @@ export class StoredFiles extends Context.Service<
             pageCount: 'pageCount' in asset ? Option.some(asset.pageCount) : Option.none(),
           })
         }, wrap),
-        addPending: Effect.fn('StoredFiles.addPending')(function* (file) {
+        addPending: Effect.fn('Storage.StoredFiles.addPending')(function* (file) {
           yield* statements.addPending(file)
         }, wrap),
-        findPending: Effect.fn('StoredFiles.findPending')(function* (storageKey) {
+        findPending: Effect.fn('Storage.StoredFiles.findPending')(function* (storageKey) {
           return yield* statements.findPending(storageKey)
         }, wrap),
-        pendingUntil: Effect.fn('StoredFiles.pendingUntil')(function* (page) {
+        pendingUntil: Effect.fn('Storage.StoredFiles.pendingUntil')(function* (page) {
           return yield* statements.findPendingUntil(page)
         }, wrap),
-        claimPending: Effect.fn('StoredFiles.claimPending')(function* (storageKey, after) {
+        claimPending: Effect.fn('Storage.StoredFiles.claimPending')(function* (storageKey, after) {
           return Option.isSome(yield* statements.claimPending({ storageKey, after }))
         }, wrap),
-        removePending: Effect.fn('StoredFiles.removePending')(function* (storageKey) {
+        removePending: Effect.fn('Storage.StoredFiles.removePending')(function* (storageKey) {
           yield* statements.removePending(storageKey)
         }, wrap),
       })

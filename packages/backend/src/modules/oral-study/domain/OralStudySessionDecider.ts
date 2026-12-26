@@ -86,22 +86,31 @@ type CommandOf<Tag extends SessionCommand['_tag']> = Extract<SessionCommand, { r
 type Events = ReadonlyArray<SessionEvent>
 
 type Decisions = {
-  readonly Assess: Effect.Effect<
-    Events,
-    | SessionQuestionNotFound
-    | OralQuestionAlreadyAssessed
-    | SessionAlreadyEnded
-    | OralRevisionNotInSession
-    | QuestionRevisionWithdrawn
-  >
-  readonly End: Effect.Effect<Events>
+  readonly Assess: {
+    readonly events: Events
+    readonly refusal:
+      | SessionQuestionNotFound
+      | OralQuestionAlreadyAssessed
+      | SessionAlreadyEnded
+      | OralRevisionNotInSession
+      | QuestionRevisionWithdrawn
+  }
+  readonly End: {
+    readonly events: Events
+    readonly refusal: never
+  }
 }
+
+type Decision<Tag extends keyof Decisions> = Effect.Effect<
+  Decisions[Tag]['events'],
+  Decisions[Tag]['refusal']
+>
 
 type Deciders = {
   readonly [Tag in keyof Decisions]: (
     session: OralStudySession,
     command: CommandOf<Tag>,
-  ) => Decisions[Tag]
+  ) => Decision<Tag>
 }
 
 const endSession = (session: OralStudySession, { at }: CommandOf<'End'>) =>
@@ -112,14 +121,16 @@ const deciders: Deciders = {
   End: endSession,
 }
 
-export const decide = <Tag extends keyof Decisions>(
+export const decide = Effect.fn('OralStudy.OralStudySessionDecider.decide')(<
+  Tag extends keyof Decisions,
+>(
   session: OralStudySession,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Decisions[Tag] => {
+): Decision<Tag> => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(session, command)
-}
+})
 
 export const evolve = (session: OralStudySession, event: SessionEvent): OralStudySession =>
   SessionEvent.$match(event, {

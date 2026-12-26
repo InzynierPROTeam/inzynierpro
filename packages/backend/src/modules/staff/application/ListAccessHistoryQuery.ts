@@ -14,7 +14,7 @@ type Input = {
   readonly page: AccessHistoryPageRequest
 }
 
-export const execute = Effect.fn('ListAccessHistoryQuery.execute')(function* ({
+export const execute = Effect.fn('Staff.ListAccessHistoryQuery.execute')(function* ({
   actorId,
   userId,
   page,

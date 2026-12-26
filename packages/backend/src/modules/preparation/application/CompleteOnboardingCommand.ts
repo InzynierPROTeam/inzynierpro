@@ -16,7 +16,7 @@ type Input = {
   readonly configuration: PathConfiguration
 }
 
-export const execute = Effect.fn('CompleteOnboardingCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.CompleteOnboardingCommand.execute')(function* ({
   userId,
   configuration,
 }: Input) {

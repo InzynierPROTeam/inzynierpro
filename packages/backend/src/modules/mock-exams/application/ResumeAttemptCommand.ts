@@ -9,7 +9,9 @@ import { transitionAttempt } from './AttemptTransition.js'
 import { readStoredAttemptView } from './AttemptView.js'
 import { AttemptDeadlineScheduler } from './ports/AttemptDeadlineScheduler.js'
 
-export const execute = Effect.fn('ResumeAttemptCommand.execute')(function* (key: AttemptKey) {
+export const execute = Effect.fn('MockExams.ResumeAttemptCommand.execute')(function* (
+  key: AttemptKey,
+) {
   const transaction = yield* Transaction
   const attemptDeadlineScheduler = yield* AttemptDeadlineScheduler
 

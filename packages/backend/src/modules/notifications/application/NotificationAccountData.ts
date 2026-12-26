@@ -16,7 +16,7 @@ export class NotificationAccountData extends Context.Service<
       const notificationRepository = yield* NotificationRepository
 
       return NotificationAccountData.of({
-        forgetAccount: Effect.fn('NotificationAccountData.forgetAccount')(userId =>
+        forgetAccount: Effect.fn('Notifications.NotificationAccountData.forgetAccount')(userId =>
           notificationRepository.deleteByRecipient(userId),
         ),
       })

@@ -16,7 +16,9 @@ type Input = {
   readonly pathIds: ReadonlyArray<QualificationPathId>
 }
 
-export const execute = Effect.fn('SetOralQuestionPathsCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.SetOralQuestionPathsCommand.execute')(function* (
+  input: Input,
+) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
 

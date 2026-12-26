@@ -11,7 +11,9 @@ import { requireLockedExamAccess } from './LockedExamAccess.js'
 import { MockExamAttemptNotFound } from './MockExamApplicationErrors.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const execute = Effect.fn('FinishAttemptCommand.execute')(function* (key: AttemptKey) {
+export const execute = Effect.fn('MockExams.FinishAttemptCommand.execute')(function* (
+  key: AttemptKey,
+) {
   const transaction = yield* Transaction
   const userLocks = yield* UserLocks
   const mockExamAttemptRepository = yield* MockExamAttemptRepository

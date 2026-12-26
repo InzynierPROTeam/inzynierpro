@@ -11,16 +11,16 @@ export const layer = Layer.effect(
     const statements = makeReferenceCheckWriteStatements(yield* SqlClient.SqlClient)
 
     return ReferenceCheckRepository.of({
-      updateFragments: Effect.fn('SqlReferenceCheckRepository.updateFragments')(
+      updateFragments: Effect.fn('EditorialWork.SqlReferenceCheckRepository.updateFragments')(
         ({ itemId, fragments }) =>
           statements
             .updateFragments({ itemId, fragments })
             .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
-      add: Effect.fn('SqlReferenceCheckRepository.add')(check =>
+      add: Effect.fn('EditorialWork.SqlReferenceCheckRepository.add')(check =>
         statements.addCheck(check).pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
-      lockActive: Effect.fn('SqlReferenceCheckRepository.lockActive')(
+      lockActive: Effect.fn('EditorialWork.SqlReferenceCheckRepository.lockActive')(
         ({ fromEditionId, toEditionId }, statuses) =>
           statements
             .lockActiveChecks({
@@ -30,7 +30,7 @@ export const layer = Layer.effect(
             })
             .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
-      addDecision: Effect.fn('SqlReferenceCheckRepository.addDecision')(
+      addDecision: Effect.fn('EditorialWork.SqlReferenceCheckRepository.addDecision')(
         ({ fromEditionId, toEditionId, itemId }, fragment, author, reasoning) =>
           statements
             .addDecision({
@@ -44,7 +44,7 @@ export const layer = Layer.effect(
             })
             .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
-      addVerification: Effect.fn('SqlReferenceCheckRepository.addVerification')(
+      addVerification: Effect.fn('EditorialWork.SqlReferenceCheckRepository.addVerification')(
         (itemId, author, reasoning) =>
           statements
             .addVerification({ itemId, authorId: Option.some(author), reasoning })

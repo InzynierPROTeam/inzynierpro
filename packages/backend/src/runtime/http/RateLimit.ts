@@ -74,7 +74,7 @@ const hashed = (value: string) =>
     digest.digestHex(Digest.sha256, new TextEncoder().encode(value)),
   ).pipe(Effect.map(hex => hex.slice(0, keyHashLength)))
 
-export const consumeRateLimit = Effect.fn('RateLimit.consume')(function* (
+export const consumeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
   policy: RateLimitPolicy,
   dimension: 'ip' | 'user',
   subject: string,

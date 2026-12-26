@@ -34,7 +34,7 @@ export class ExamSelection extends Context.Service<
       const examCalendarRepository = yield* ExamCalendarRepository
 
       return ExamSelection.of({
-        lockEligibleSession: Effect.fn('ExamSelection.lockEligibleSession')(
+        lockEligibleSession: Effect.fn('Qualifications.ExamSelection.lockEligibleSession')(
           function* (pathId, sessionId, accessScope) {
             yield* examCalendarRepository.lockSession(sessionId)
 
@@ -48,15 +48,15 @@ export class ExamSelection extends Context.Service<
             }
           },
         ),
-        lockEligibleDistrictChamber: Effect.fn('ExamSelection.lockEligibleDistrictChamber')(
-          function* (pathId, districtChamberId) {
-            yield* examCalendarRepository.lockDistrictChamber(districtChamberId)
+        lockEligibleDistrictChamber: Effect.fn(
+          'Qualifications.ExamSelection.lockEligibleDistrictChamber',
+        )(function* (pathId, districtChamberId) {
+          yield* examCalendarRepository.lockDistrictChamber(districtChamberId)
 
-            if (!(yield* examCalendarReader.isDistrictChamberOnPath(pathId, districtChamberId))) {
-              return yield* new DistrictChamberNotSelectable()
-            }
-          },
-        ),
+          if (!(yield* examCalendarReader.isDistrictChamberOnPath(pathId, districtChamberId))) {
+            return yield* new DistrictChamberNotSelectable()
+          }
+        }),
       })
     }),
   )

@@ -17,30 +17,30 @@ type Input = {
   readonly reason: string
 }
 
-export const execute = Effect.fn('WithdrawKnowledgeCheckRevisionCommand.execute')(function* (
-  input: Input,
-) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const knowledgeCheckRepository = yield* KnowledgeCheckRepository
+export const execute = Effect.fn('LearningContent.WithdrawKnowledgeCheckRevisionCommand.execute')(
+  function* (input: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
-  return yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      contentPublishPermission,
-      Effect.gen(function* () {
-        const { check } = yield* lockKnowledgeCheck(input.target)
-        const withdrawal = { revisionId: input.target.revisionId, reason: input.reason }
-        yield* KnowledgeCheckDecider.decide(
-          Option.some(check),
-          KnowledgeCheckCommand.Withdraw(withdrawal),
-        )
-        yield* knowledgeCheckRepository.withdrawRevision(withdrawal)
-      }),
-      () => ({
-        operation: withdrawKnowledgeCheckRevisionOperation,
-        resourceId: input.target.checkId,
-      }),
-    ),
-  )
-})
+    return yield* transaction.run(
+      staffChanges.perform(
+        input.actorId,
+        contentPublishPermission,
+        Effect.gen(function* () {
+          const { check } = yield* lockKnowledgeCheck(input.target)
+          const withdrawal = { revisionId: input.target.revisionId, reason: input.reason }
+          yield* KnowledgeCheckDecider.decide(
+            Option.some(check),
+            KnowledgeCheckCommand.Withdraw(withdrawal),
+          )
+          yield* knowledgeCheckRepository.withdrawRevision(withdrawal)
+        }),
+        () => ({
+          operation: withdrawKnowledgeCheckRevisionOperation,
+          resourceId: input.target.checkId,
+        }),
+      ),
+    )
+  },
+)

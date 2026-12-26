@@ -70,7 +70,7 @@ export const layer = Layer.effect(
     const statements = makeReferenceDocumentReadStatements(sql)
 
     return ReferenceDocumentReader.of({
-      documentsExist: Effect.fn('SqlReferenceDocumentReader.documentsExist')(function* (
+      documentsExist: Effect.fn('Sources.SqlReferenceDocumentReader.documentsExist')(function* (
         documentIds,
       ) {
         const ids = Arr.dedupe(documentIds)
@@ -83,12 +83,15 @@ export const layer = Layer.effect(
 
         return rows.length === ids.length
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
-      pathDocuments: Effect.fn('SqlReferenceDocumentReader.pathDocuments')(function* (pathId, req) {
+      pathDocuments: Effect.fn('Sources.SqlReferenceDocumentReader.pathDocuments')(function* (
+        pathId,
+        req,
+      ) {
         const page = yield* statements.paginate({ pathId }, req)
 
         return mapCursorPage(page, toDocumentSummary)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
-      pathDocument: Effect.fn('SqlReferenceDocumentReader.pathDocument')(function* (
+      pathDocument: Effect.fn('Sources.SqlReferenceDocumentReader.pathDocument')(function* (
         pathId,
         code,
         editionId,
@@ -101,21 +104,21 @@ export const layer = Layer.effect(
 
         return Option.map(document, toPublishedDocument)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
-      packageDocuments: Effect.fn('SqlReferenceDocumentReader.packageDocuments')(function* (
+      packageDocuments: Effect.fn('Sources.SqlReferenceDocumentReader.packageDocuments')(function* (
         pathId,
       ) {
         const rows = yield* statements.findPackageDocuments(pathId)
 
         return rows.map(toPackageDocument)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
-      editionSectionsAt: Effect.fn('SqlReferenceDocumentReader.editionSectionsAt')(
+      editionSectionsAt: Effect.fn('Sources.SqlReferenceDocumentReader.editionSectionsAt')(
         (editionId, addresses) =>
           statements
             .findSectionsAt({ editionId, addresses })
             .pipe(InfrastructureError.wrap('ReferenceDocumentReader')),
       ),
       siblingOrderedEditionSections: Effect.fn(
-        'SqlReferenceDocumentReader.siblingOrderedEditionSections',
+        'Sources.SqlReferenceDocumentReader.siblingOrderedEditionSections',
       )(function* (editionId) {
         return yield* statements.findEditionSections(editionId)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),

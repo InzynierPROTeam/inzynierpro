@@ -15,7 +15,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('ExtendPathCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.ExtendPathCommand.execute')(function* ({
   userId,
   pathId,
 }: Input) {

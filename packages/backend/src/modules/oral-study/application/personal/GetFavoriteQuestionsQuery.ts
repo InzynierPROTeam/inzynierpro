@@ -15,7 +15,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetFavoriteQuestionsQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetFavoriteQuestionsQuery.execute')(function* ({
   userId,
   pathId,
   categoryId,

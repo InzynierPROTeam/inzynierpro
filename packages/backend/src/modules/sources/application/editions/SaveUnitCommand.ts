@@ -34,7 +34,7 @@ type Input = {
   readonly warning: Option.Option<BuildWarningRules.WarningChoice>
 }
 
-export const execute = Effect.fn('SaveUnitCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.SaveUnitCommand.execute')(function* (input: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
   const editionRepository = yield* EditionRepository

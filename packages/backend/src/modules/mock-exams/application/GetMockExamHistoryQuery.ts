@@ -13,7 +13,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetMockExamHistoryQuery.execute')(function* ({
+export const execute = Effect.fn('MockExams.GetMockExamHistoryQuery.execute')(function* ({
   userId,
   pathId,
   page,

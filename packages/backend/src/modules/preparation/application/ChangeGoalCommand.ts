@@ -19,7 +19,7 @@ type Input = {
   readonly change: GoalChange
 }
 
-export const execute = Effect.fn('ChangeGoalCommand.execute')(function* ({
+export const execute = Effect.fn('Preparation.ChangeGoalCommand.execute')(function* ({
   userId,
   pathId,
   change,

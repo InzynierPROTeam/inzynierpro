@@ -8,7 +8,7 @@ import { type AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as RetryPolicy from '../domain/RetryPolicy.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'
 
-export const readAttemptView = Effect.fn('AttemptView.readAttemptView')(function* (
+export const readAttemptView = Effect.fn('MockExams.AttemptView.readAttemptView')(function* (
   key: AttemptKey,
 ) {
   const mockExamAttemptReader = yield* MockExamAttemptReader
@@ -50,8 +50,9 @@ export const readAttemptView = Effect.fn('AttemptView.readAttemptView')(function
 
 export type AttemptView = Option.Option.Value<Effect.Success<ReturnType<typeof readAttemptView>>>
 
-export const readStoredAttemptView = Effect.fn('AttemptView.readStoredAttemptView')(function* (
-  key: AttemptKey,
-) {
-  return yield* Effect.fromOption(yield* readAttemptView(key))
-}, InfrastructureError.wrap('AttemptView'))
+export const readStoredAttemptView = Effect.fn('MockExams.AttemptView.readStoredAttemptView')(
+  function* (key: AttemptKey) {
+    return yield* Effect.fromOption(yield* readAttemptView(key))
+  },
+  InfrastructureError.wrap('AttemptView'),
+)

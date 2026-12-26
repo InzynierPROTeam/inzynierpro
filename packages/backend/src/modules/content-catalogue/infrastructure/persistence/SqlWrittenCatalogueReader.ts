@@ -15,10 +15,14 @@ export const layer = Layer.effect(
     const catalogueStatements = makeCatalogueStatements(sql)
 
     return WrittenCatalogueReader.of({
-      questions: Effect.fn('SqlWrittenCatalogueReader.questions')(function* (filter) {
+      questions: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.questions')(function* (
+        filter,
+      ) {
         return yield* statements.paginateQuestions(filter, filter)
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
-      question: Effect.fn('SqlWrittenCatalogueReader.question')(function* (questionId) {
+      question: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.question')(function* (
+        questionId,
+      ) {
         const head = yield* statements.findQuestion(questionId)
 
         if (Option.isNone(head)) {
@@ -37,10 +41,16 @@ export const layer = Layer.effect(
 
         return Option.some({ ...head.value, questionId, paths })
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
-      revisions: Effect.fn('SqlWrittenCatalogueReader.revisions')(function* (questionId, page) {
+      revisions: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.revisions')(function* (
+        questionId,
+        page,
+      ) {
         return yield* statements.paginateRevisions(questionId, page)
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
-      revision: Effect.fn('SqlWrittenCatalogueReader.revision')(function* (questionId, revisionId) {
+      revision: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.revision')(function* (
+        questionId,
+        revisionId,
+      ) {
         const head = yield* statements.findRevision({ questionId, revisionId })
 
         if (Option.isNone(head)) {
@@ -52,10 +62,16 @@ export const layer = Layer.effect(
 
         return Option.some({ ...head.value, answers, references })
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
-      pathChanges: Effect.fn('SqlWrittenCatalogueReader.pathChanges')(function* (questionId, page) {
+      pathChanges: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.pathChanges')(function* (
+        questionId,
+        page,
+      ) {
         return yield* statements.paginatePathChanges(questionId, page)
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
-      workItems: Effect.fn('SqlWrittenCatalogueReader.workItems')(function* (questionId, page) {
+      workItems: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.workItems')(function* (
+        questionId,
+        page,
+      ) {
         return yield* catalogueStatements.paginateWorkItems(
           { kind: writtenQuestionRevision, questionId },
           page,

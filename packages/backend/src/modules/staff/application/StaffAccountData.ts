@@ -16,7 +16,7 @@ export class StaffAccountData extends Context.Service<
       const staffRepository = yield* StaffRepository
 
       return StaffAccountData.of({
-        forgetAccount: Effect.fn('StaffAccountData.forgetAccount')(userId =>
+        forgetAccount: Effect.fn('Staff.StaffAccountData.forgetAccount')(userId =>
           staffRepository.forgetAccount(userId),
         ),
       })

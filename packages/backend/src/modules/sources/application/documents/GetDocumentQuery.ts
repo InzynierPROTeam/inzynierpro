@@ -12,7 +12,7 @@ type Input = {
   readonly documentId: ReferenceDocumentId
 }
 
-export const execute = Effect.fn('GetDocumentQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.GetDocumentQuery.execute')(function* (input: Input) {
   const staffAccess = yield* StaffAccess
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)

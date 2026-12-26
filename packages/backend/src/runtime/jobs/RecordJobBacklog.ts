@@ -95,5 +95,5 @@ export const makeJobBacklogRecorder = Effect.sync(() => {
     reportedFailures = new Set(failures.map(keyOf))
 
     return backlog
-  }).pipe(Effect.withSpan('BackgroundJobs.recordJobBacklog'))
+  }).pipe(Effect.withSpan('Jobs.RecordJobBacklog.recordJobBacklog'))
 })

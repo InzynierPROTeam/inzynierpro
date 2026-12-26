@@ -18,7 +18,7 @@ type Input = {
   readonly actor: AccessActor
 }
 
-export const save = Effect.fn('StaffAccessSaving.save')(function* ({
+export const save = Effect.fn('Staff.StaffAccessSaving.save')(function* ({
   userId,
   access,
   actor,

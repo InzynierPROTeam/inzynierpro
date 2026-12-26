@@ -25,7 +25,7 @@ export class EliBaseTextService extends Context.Service<
       const eliDocumentClient = yield* EliDocumentClient
 
       return EliBaseTextService.of({
-        load: Effect.fn('EliBaseTextService.load')(function* (identifier) {
+        load: Effect.fn('Sources.EliBaseTextService.load')(function* (identifier) {
           const { metadata, pdf } = yield* eliClient.publication(identifier)
 
           if (Option.isNone(pdf)) {

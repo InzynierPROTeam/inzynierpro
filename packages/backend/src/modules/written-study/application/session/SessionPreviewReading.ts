@@ -8,7 +8,9 @@ import type { SessionPreview } from '../../domain/SessionPreview.js'
 import * as SessionSettingsPolicy from '../../domain/SessionSettingsPolicy.js'
 import { StudyMaterialReader } from '../ports/StudyMaterialReader.js'
 
-export const readSessionPreview = Effect.fn('SessionPreviewReading.readSessionPreview')(function* (
+export const readSessionPreview = Effect.fn(
+  'WrittenStudy.SessionPreviewReading.readSessionPreview',
+)(function* (
   userId: UserId,
   pathId: QualificationPathId,
   documentId: Option.Option<ReferenceDocumentId>,

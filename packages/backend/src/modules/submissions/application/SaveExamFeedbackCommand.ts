@@ -18,7 +18,7 @@ type Input = ExamFeedbackKey & {
   readonly answers: ExamFeedbackAnswers
 }
 
-export const execute = Effect.fn('SaveExamFeedbackCommand.execute')(function* ({
+export const execute = Effect.fn('Submissions.SaveExamFeedbackCommand.execute')(function* ({
   step,
   answers,
   ...key

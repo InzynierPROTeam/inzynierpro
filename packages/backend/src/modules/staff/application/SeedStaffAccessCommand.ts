@@ -12,7 +12,7 @@ type Input = {
   readonly access: UserAccess
 }
 
-export const execute = Effect.fn('SeedStaffAccessCommand.execute')(function* ({
+export const execute = Effect.fn('Staff.SeedStaffAccessCommand.execute')(function* ({
   userId,
   access,
 }: Input) {

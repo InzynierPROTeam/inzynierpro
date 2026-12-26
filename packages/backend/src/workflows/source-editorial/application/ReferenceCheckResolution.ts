@@ -12,7 +12,7 @@ export type EditionComparison = Effect.Success<
 >
 
 export const canResolveReferenceCheck = Effect.fn(
-  'ReferenceCheckResolution.canResolveReferenceCheck',
+  'SourceEditorial.ReferenceCheckResolution.canResolveReferenceCheck',
 )(function* (check: ReferenceCheck, comparison: EditionComparison) {
   const referenceCheckRecords = yield* ReferenceCheckRecords
 

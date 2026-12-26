@@ -10,7 +10,7 @@ import { finishAttempt } from './AttemptFinalization.js'
 import type { AttemptDeadline } from './ports/AttemptDeadlineScheduler.js'
 import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 
-export const execute = Effect.fn('FinishAttemptAtDeadlineCommand.execute')(function* ({
+export const execute = Effect.fn('MockExams.FinishAttemptAtDeadlineCommand.execute')(function* ({
   deadline,
   ...key
 }: AttemptDeadline) {

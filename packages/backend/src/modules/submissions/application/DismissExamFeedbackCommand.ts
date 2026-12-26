@@ -4,7 +4,7 @@ import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import * as ExamFeedbackPolicy from '../domain/ExamFeedbackPolicy.js'
 import { type ExamFeedbackKey, ExamFeedbackRepository } from './ports/ExamFeedbackRepository.js'
 
-export const execute = Effect.fn('DismissExamFeedbackCommand.execute')(function* (
+export const execute = Effect.fn('Submissions.DismissExamFeedbackCommand.execute')(function* (
   key: ExamFeedbackKey,
 ) {
   const examFeedbackRepository = yield* ExamFeedbackRepository

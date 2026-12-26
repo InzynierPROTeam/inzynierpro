@@ -18,10 +18,12 @@ export class GamificationAccountData extends Context.Service<
       const streakRepository = yield* StreakRepository
 
       return GamificationAccountData.of({
-        forgetAccount: Effect.fn('GamificationAccountData.forgetAccount')(function* (userId) {
-          yield* xpLedgerRepository.deleteAccount(userId)
-          yield* streakRepository.deleteAccount(userId)
-        }),
+        forgetAccount: Effect.fn('Gamification.GamificationAccountData.forgetAccount')(
+          function* (userId) {
+            yield* xpLedgerRepository.deleteAccount(userId)
+            yield* streakRepository.deleteAccount(userId)
+          },
+        ),
       })
     }),
   )

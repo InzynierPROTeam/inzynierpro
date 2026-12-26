@@ -14,7 +14,7 @@ type Input = {
   readonly questionId: WrittenQuestionId
 }
 
-export const execute = Effect.fn('GetQuestionDetailsQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetQuestionDetailsQuery.execute')(function* ({
   userId,
   pathId,
   questionId,

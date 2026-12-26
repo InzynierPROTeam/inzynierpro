@@ -11,7 +11,7 @@ type Input = {
   readonly page: OffsetPageRequest<never>
 }
 
-export const execute = Effect.fn('ListDocumentsQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.ListDocumentsQuery.execute')(function* (input: Input) {
   const staffAccess = yield* StaffAccess
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)

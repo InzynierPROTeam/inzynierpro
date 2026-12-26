@@ -32,51 +32,49 @@ type Input = {
   readonly reasoning: typeof VerificationReasoning.Type
 }
 
-export const execute = Effect.fn('ConfirmReferenceCheckCommand.execute')(function* ({
-  actorId,
-  itemId,
-  reasoning,
-}: Input) {
-  const transaction = yield* Transaction
-  const staffAccess = yield* StaffAccess
-  const staffChanges = yield* StaffChanges
-  const referenceCheckRecords = yield* ReferenceCheckRecords
-  const referenceChecks = yield* ReferenceChecks
-  const workItems = yield* WorkItems
-  const editionComparisons = yield* EditionComparisons
+export const execute = Effect.fn('SourceEditorial.ConfirmReferenceCheckCommand.execute')(
+  function* ({ actorId, itemId, reasoning }: Input) {
+    const transaction = yield* Transaction
+    const staffAccess = yield* StaffAccess
+    const staffChanges = yield* StaffChanges
+    const referenceCheckRecords = yield* ReferenceCheckRecords
+    const referenceChecks = yield* ReferenceChecks
+    const workItems = yield* WorkItems
+    const editionComparisons = yield* EditionComparisons
 
-  const confirm = Effect.gen(function* () {
-    yield* staffAccess.require(actorId, contentVerifyPermission)
+    const confirm = Effect.gen(function* () {
+      yield* staffAccess.require(actorId, contentVerifyPermission)
 
-    const item = yield* workItems.lock(itemId)
-    const check = yield* referenceCheckRecords.find(itemId)
+      const item = yield* workItems.lock(itemId)
+      const check = yield* referenceCheckRecords.find(itemId)
 
-    if (item.kind !== workKindReferenceCheck || Option.isNone(check)) {
-      return yield* new WorkItemNotFound()
-    }
+      if (item.kind !== workKindReferenceCheck || Option.isNone(check)) {
+        return yield* new WorkItemNotFound()
+      }
 
-    if (!isActiveWork(item.status)) {
-      return yield* new WorkChangeRefused({ reason: 'item_closed' })
-    }
+      if (!isActiveWork(item.status)) {
+        return yield* new WorkChangeRefused({ reason: 'item_closed' })
+      }
 
-    const comparison = yield* editionComparisons.compare(check.value)
+      const comparison = yield* editionComparisons.compare(check.value)
 
-    if (!(yield* canResolveReferenceCheck(check.value, comparison))) {
-      return yield* new WorkChangeRefused({ reason: 'reference_unresolvable' })
-    }
+      if (!(yield* canResolveReferenceCheck(check.value, comparison))) {
+        return yield* new WorkChangeRefused({ reason: 'reference_unresolvable' })
+      }
 
-    yield* referenceChecks.addVerification(itemId, actorId, reasoning)
-    yield* workItems.apply(
-      Option.some(actorId),
-      item,
-      WorkItemCommand.Settle({ status: workStatusDone }),
+      yield* referenceChecks.addVerification(itemId, actorId, reasoning)
+      yield* workItems.apply(
+        Option.some(actorId),
+        item,
+        WorkItemCommand.Settle({ status: workStatusDone }),
+      )
+    })
+
+    yield* transaction.run(
+      staffChanges.perform(actorId, workItemsHandlePermission, confirm, () => ({
+        operation: confirmReferenceCheckOperation,
+        resourceId: itemId,
+      })),
     )
-  })
-
-  yield* transaction.run(
-    staffChanges.perform(actorId, workItemsHandlePermission, confirm, () => ({
-      operation: confirmReferenceCheckOperation,
-      resourceId: itemId,
-    })),
-  )
-})
+  },
+)

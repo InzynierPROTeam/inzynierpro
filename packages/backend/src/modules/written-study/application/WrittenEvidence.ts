@@ -33,7 +33,7 @@ export class WrittenEvidence extends Context.Service<
       const answerStatisticsRepository = yield* AnswerStatisticsRepository
       const reviewScheduler = yield* ReviewScheduler
 
-      const record = Effect.fn('WrittenEvidence.record')(function* (
+      const record = Effect.fn('WrittenStudy.WrittenEvidence.record')(function* (
         learner: WrittenLearner,
         evidence: ReadonlyArray<AnswerEvidence>,
       ) {
@@ -121,7 +121,7 @@ export class WrittenEvidence extends Context.Service<
 
       return WrittenEvidence.of({
         record,
-        recordExamAnswers: Effect.fn('WrittenEvidence.recordExamAnswers')(function* ({
+        recordExamAnswers: Effect.fn('WrittenStudy.WrittenEvidence.recordExamAnswers')(function* ({
           userId,
           pathId,
           goalVersion,

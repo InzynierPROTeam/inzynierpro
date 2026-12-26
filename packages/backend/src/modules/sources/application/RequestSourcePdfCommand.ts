@@ -13,7 +13,7 @@ import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
 type Input = { readonly actorId: UserId; readonly size: ByteSize }
 
-export const execute = Effect.fn('RequestSourcePdfCommand.execute')(function* ({
+export const execute = Effect.fn('Sources.RequestSourcePdfCommand.execute')(function* ({
   actorId,
   size,
 }: Input) {

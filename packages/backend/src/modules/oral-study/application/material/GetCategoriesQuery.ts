@@ -14,7 +14,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetCategoriesQuery.execute')(function* ({
+export const execute = Effect.fn('OralStudy.GetCategoriesQuery.execute')(function* ({
   userId,
   pathId,
   page,

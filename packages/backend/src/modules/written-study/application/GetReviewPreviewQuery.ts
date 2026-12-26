@@ -17,7 +17,7 @@ type Input = {
   readonly documentId: Option.Option<ReferenceDocumentId>
 }
 
-export const execute = Effect.fn('GetReviewPreviewQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetReviewPreviewQuery.execute')(function* ({
   userId,
   pathId,
   documentId,

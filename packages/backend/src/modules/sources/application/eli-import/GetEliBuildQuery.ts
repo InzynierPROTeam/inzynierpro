@@ -13,7 +13,7 @@ type Input = {
   readonly buildId: EliBuildId
 }
 
-export const execute = Effect.fn('GetEliBuildQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('Sources.GetEliBuildQuery.execute')(function* (input: Input) {
   const staffAccess = yield* StaffAccess
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)

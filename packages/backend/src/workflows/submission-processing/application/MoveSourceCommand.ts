@@ -22,7 +22,7 @@ type Input = {
   readonly sourceId: Uuid
 }
 
-export const execute = Effect.fn('MoveSourceCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.MoveSourceCommand.execute')(function* ({
   actorId,
   itemId,
   targetId,

@@ -25,13 +25,13 @@ export class PathAssignments extends Context.Service<
       const assignmentRepository = yield* AssignmentRepository
 
       return PathAssignments.of({
-        lockForShare: Effect.fn('PathAssignments.lockForShare')((userId, pathId) =>
+        lockForShare: Effect.fn('Preparation.PathAssignments.lockForShare')((userId, pathId) =>
           assignmentRepository.lockForShare(userId, pathId),
         ),
-        lockForUpdate: Effect.fn('PathAssignments.lockForUpdate')((userId, pathId) =>
+        lockForUpdate: Effect.fn('Preparation.PathAssignments.lockForUpdate')((userId, pathId) =>
           assignmentRepository.lockForUpdate(userId, pathId),
         ),
-        advanceVersion: Effect.fn('PathAssignments.advanceVersion')((userId, pathId) =>
+        advanceVersion: Effect.fn('Preparation.PathAssignments.advanceVersion')((userId, pathId) =>
           assignmentRepository.advanceVersion(userId, pathId),
         ),
       })

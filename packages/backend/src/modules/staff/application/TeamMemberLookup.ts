@@ -4,7 +4,7 @@ import { Effect, Option } from 'effect'
 import { TeamMemberNotFound } from '../domain/StaffErrors.js'
 import { TeamReader } from './ports/TeamReader.js'
 
-export const requireTeamMember = Effect.fn('TeamMemberLookup.requireTeamMember')(function* (
+export const requireTeamMember = Effect.fn('Staff.TeamMemberLookup.requireTeamMember')(function* (
   userId: UserId,
 ) {
   const teamReader = yield* TeamReader

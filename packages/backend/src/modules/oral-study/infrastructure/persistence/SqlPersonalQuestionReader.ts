@@ -15,7 +15,7 @@ export const layer = Layer.effect(
     const notes = makeNotesReadStatements(sql)
 
     return PersonalQuestionReader.of({
-      favoriteCount: Effect.fn('SqlPersonalQuestionReader.favoriteCount')(function* (
+      favoriteCount: Effect.fn('OralStudy.SqlPersonalQuestionReader.favoriteCount')(function* (
         userId,
         pathId,
         categoryId,
@@ -24,12 +24,12 @@ export const layer = Layer.effect(
 
         return count
       }, InfrastructureError.wrap('PersonalQuestionReader')),
-      favoriteCandidates: Effect.fn('SqlPersonalQuestionReader.favoriteCandidates')(
+      favoriteCandidates: Effect.fn('OralStudy.SqlPersonalQuestionReader.favoriteCandidates')(
         (userId, pathId, categoryId, limit) =>
           favorites.findCandidates({ userId, pathId, categoryId, limit }),
         InfrastructureError.wrap('PersonalQuestionReader'),
       ),
-      favorites: Effect.fn('SqlPersonalQuestionReader.favorites')(function* (
+      favorites: Effect.fn('OralStudy.SqlPersonalQuestionReader.favorites')(function* (
         userId,
         pathId,
         categoryId,
@@ -44,7 +44,7 @@ export const layer = Layer.effect(
           hasNote: row.hasNote,
         }))
       }, InfrastructureError.wrap('PersonalQuestionReader')),
-      notes: Effect.fn('SqlPersonalQuestionReader.notes')(function* (
+      notes: Effect.fn('OralStudy.SqlPersonalQuestionReader.notes')(function* (
         userId,
         pathId,
         categoryId,

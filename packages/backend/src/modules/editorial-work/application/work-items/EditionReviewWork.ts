@@ -39,7 +39,7 @@ export class EditionReviewWork extends Context.Service<
       const workItems = yield* WorkItems
 
       return EditionReviewWork.of({
-        register: Effect.fn('EditionReviewWork.register')(
+        register: Effect.fn('EditorialWork.EditionReviewWork.register')(
           function* (editionId, buildId, isPublished) {
             if (yield* workItemRepository.hasBuildReview(buildId)) {
               return
@@ -67,7 +67,7 @@ export class EditionReviewWork extends Context.Service<
             ])
           },
         ),
-        finish: Effect.fn('EditionReviewWork.finish')(
+        finish: Effect.fn('EditorialWork.EditionReviewWork.finish')(
           function* (actorId, editionId) {
             const ids = yield* workItemRepository.lockEditionReviews(editionId)
 

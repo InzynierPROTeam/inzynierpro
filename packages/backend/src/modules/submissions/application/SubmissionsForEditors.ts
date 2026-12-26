@@ -64,20 +64,26 @@ export class SubmissionsForEditors extends Context.Service<
       })
 
       return SubmissionsForEditors.of({
-        byReferences: Effect.fn('SubmissionsForEditors.byReferences')(function* (references) {
-          const records = yield* submissionReader.findByReferences(references)
+        byReferences: Effect.fn('Submissions.SubmissionsForEditors.byReferences')(
+          function* (references) {
+            const records = yield* submissionReader.findByReferences(references)
 
-          return yield* Effect.forEach(records, withContext, { concurrency: 'unbounded' })
-        }),
-        hasRecalledQuestion: Effect.fn('SubmissionsForEditors.hasRecalledQuestion')(
+            return yield* Effect.forEach(records, withContext, { concurrency: 'unbounded' })
+          },
+        ),
+        hasRecalledQuestion: Effect.fn('Submissions.SubmissionsForEditors.hasRecalledQuestion')(
           (setId, position) => submissionReader.findRecalledQuestion(setId, position),
         ),
-        redactions: Effect.fn('SubmissionsForEditors.redactions')(function* (itemId, page) {
-          return yield* submissionReader.redactions(itemId, yield* DateTime.now, page)
-        }),
-        original: Effect.fn('SubmissionsForEditors.original')(function* (itemId, redactionId) {
-          return yield* submissionReader.original(itemId, redactionId, yield* DateTime.now)
-        }),
+        redactions: Effect.fn('Submissions.SubmissionsForEditors.redactions')(
+          function* (itemId, page) {
+            return yield* submissionReader.redactions(itemId, yield* DateTime.now, page)
+          },
+        ),
+        original: Effect.fn('Submissions.SubmissionsForEditors.original')(
+          function* (itemId, redactionId) {
+            return yield* submissionReader.original(itemId, redactionId, yield* DateTime.now)
+          },
+        ),
       })
     }),
   )

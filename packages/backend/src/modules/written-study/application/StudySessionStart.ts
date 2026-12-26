@@ -15,62 +15,56 @@ import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'
 import { StudyDocumentNotFound, UnfinishedSessionExists } from './WrittenStudyErrors.js'
 
-export const requirePathDocument = Effect.fn('StudySessionStart.requirePathDocument')(function* (
-  pathId: QualificationPathId,
-  documentId: Option.Option<ReferenceDocumentId>,
-) {
-  const studyMaterialReader = yield* StudyMaterialReader
+export const requirePathDocument = Effect.fn('WrittenStudy.StudySessionStart.requirePathDocument')(
+  function* (pathId: QualificationPathId, documentId: Option.Option<ReferenceDocumentId>) {
+    const studyMaterialReader = yield* StudyMaterialReader
 
-  if (
-    Option.isSome(documentId) &&
-    Option.isNone(yield* studyMaterialReader.pathDocument(pathId, documentId.value))
-  ) {
-    return yield* new StudyDocumentNotFound()
-  }
-})
-
-export const refuseUnfinishedSession = Effect.fn('StudySessionStart.refuseUnfinishedSession')(
-  function* (
-    userId: UserId,
-    pathId: QualificationPathId,
-    kind: StudySessionKind,
-    documentId: Option.Option<ReferenceDocumentId>,
-  ) {
-    const studySessionRepository = yield* StudySessionRepository
-
-    const unfinished = yield* studySessionRepository.findUnfinished(
-      userId,
-      pathId,
-      kind,
-      documentId,
-    )
-
-    if (Option.isSome(unfinished)) {
-      return yield* new UnfinishedSessionExists({
-        sessionId: unfinished.value.id,
-        currentPosition: unfinished.value.currentPosition,
-      })
+    if (
+      Option.isSome(documentId) &&
+      Option.isNone(yield* studyMaterialReader.pathDocument(pathId, documentId.value))
+    ) {
+      return yield* new StudyDocumentNotFound()
     }
   },
 )
 
-export const createStudySession = Effect.fn('StudySessionStart.createStudySession')(function* (
-  session: NewStudySession,
-  questionCount: QuestionCount,
+export const refuseUnfinishedSession = Effect.fn(
+  'WrittenStudy.StudySessionStart.refuseUnfinishedSession',
+)(function* (
+  userId: UserId,
+  pathId: QualificationPathId,
+  kind: StudySessionKind,
+  documentId: Option.Option<ReferenceDocumentId>,
 ) {
   const studySessionRepository = yield* StudySessionRepository
 
-  if (session.questions.length !== questionCount) {
-    return yield* new StaleSessionScope()
+  const unfinished = yield* studySessionRepository.findUnfinished(userId, pathId, kind, documentId)
+
+  if (Option.isSome(unfinished)) {
+    return yield* new UnfinishedSessionExists({
+      sessionId: unfinished.value.id,
+      currentPosition: unfinished.value.currentPosition,
+    })
   }
+})
 
-  const questions = yield* Effect.forEach(session.questions, candidate =>
-    Effect.map(Random.shuffle(candidate.answerIds), answerIds => ({ ...candidate, answerIds })),
-  )
+export const createStudySession = Effect.fn('WrittenStudy.StudySessionStart.createStudySession')(
+  function* (session: NewStudySession, questionCount: QuestionCount) {
+    const studySessionRepository = yield* StudySessionRepository
 
-  const sessionId = yield* studySessionRepository.create({ ...session, questions })
-  const studySessionReader = yield* StudySessionReader
-  const { userId, qualificationPathId: pathId } = session
+    if (session.questions.length !== questionCount) {
+      return yield* new StaleSessionScope()
+    }
 
-  return yield* Effect.fromOption(yield* studySessionReader.find({ userId, pathId, sessionId }))
-}, InfrastructureError.wrap('StudySessionStart'))
+    const questions = yield* Effect.forEach(session.questions, candidate =>
+      Effect.map(Random.shuffle(candidate.answerIds), answerIds => ({ ...candidate, answerIds })),
+    )
+
+    const sessionId = yield* studySessionRepository.create({ ...session, questions })
+    const studySessionReader = yield* StudySessionReader
+    const { userId, qualificationPathId: pathId } = session
+
+    return yield* Effect.fromOption(yield* studySessionReader.find({ userId, pathId, sessionId }))
+  },
+  InfrastructureError.wrap('StudySessionStart'),
+)

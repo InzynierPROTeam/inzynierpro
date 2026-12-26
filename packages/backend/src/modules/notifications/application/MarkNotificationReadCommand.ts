@@ -11,7 +11,9 @@ type Input = {
   readonly notificationId: NotificationId
 }
 
-export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Notifications.MarkNotificationReadCommand.execute')(function* (
+  input: Input,
+) {
   const notificationRepository = yield* NotificationRepository
   const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now

@@ -24,7 +24,9 @@ const recalledOralQuestions = [
   },
 ] as const
 
-export const seedDemoRecalledQuestionSet = Effect.fn('Seed.seedDemoRecalledQuestionSet')(function* (
+export const seedDemoRecalledQuestionSet = Effect.fn(
+  'Seed.RecalledQuestionSets.seedDemoRecalledQuestionSet',
+)(function* (
   userId: UserId,
   now: DateTime.Utc,
   context: { readonly oralPath: string; readonly examSession: string },

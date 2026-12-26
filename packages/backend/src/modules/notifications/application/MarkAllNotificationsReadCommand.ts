@@ -4,14 +4,14 @@ import { DateTime, Effect } from 'effect'
 import { NotificationReader } from './ports/NotificationReader.js'
 import { NotificationRepository } from './ports/NotificationRepository.js'
 
-export const execute = Effect.fn('MarkAllNotificationsReadCommand.execute')(function* (
-  userId: UserId,
-) {
-  const notificationRepository = yield* NotificationRepository
+export const execute = Effect.fn('Notifications.MarkAllNotificationsReadCommand.execute')(
+  function* (userId: UserId) {
+    const notificationRepository = yield* NotificationRepository
 
-  const notificationReader = yield* NotificationReader
+    const notificationReader = yield* NotificationReader
 
-  yield* notificationRepository.markAllRead(userId, yield* DateTime.now)
+    yield* notificationRepository.markAllRead(userId, yield* DateTime.now)
 
-  return yield* notificationReader.countUnread(userId)
-})
+    return yield* notificationReader.countUnread(userId)
+  },
+)

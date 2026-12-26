@@ -13,7 +13,7 @@ type Input = {
   readonly page: OffsetPageRequest<never>
 }
 
-export const execute = Effect.fn('ListWorkHistoryQuery.execute')(function* ({
+export const execute = Effect.fn('EditorialWork.ListWorkHistoryQuery.execute')(function* ({
   actorId,
   itemId,
   page,

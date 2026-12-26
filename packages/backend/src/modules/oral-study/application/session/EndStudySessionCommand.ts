@@ -21,7 +21,7 @@ type Input = {
   readonly sessionId: OralStudySessionId
 }
 
-export const execute = Effect.fn('EndStudySessionCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.EndStudySessionCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

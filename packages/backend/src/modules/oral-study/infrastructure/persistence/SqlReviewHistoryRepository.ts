@@ -20,11 +20,11 @@ export const layer = Layer.effect(
     const writes = makeReviewWriteStatements(sql)
 
     return ReviewHistoryRepository.of({
-      contents: Effect.fn('SqlReviewHistoryRepository.contents')(
+      contents: Effect.fn('OralStudy.SqlReviewHistoryRepository.contents')(
         oralRevisionIds => reads.findRevisionContents(oralRevisionIds),
         InfrastructureError.wrap('ReviewHistoryRepository'),
       ),
-      events: Effect.fn('SqlReviewHistoryRepository.events')(function* (
+      events: Effect.fn('OralStudy.SqlReviewHistoryRepository.events')(function* (
         userId,
         pathId,
         questionIds,
@@ -33,7 +33,7 @@ export const layer = Layer.effect(
 
         return rows.map(toStoredEvent)
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      addEvent: Effect.fn('SqlReviewHistoryRepository.addEvent')(function* (
+      addEvent: Effect.fn('OralStudy.SqlReviewHistoryRepository.addEvent')(function* (
         learner,
         evidence,
         rulesVersion,
@@ -52,10 +52,15 @@ export const layer = Layer.effect(
           position: evidence.position,
         })
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      storeStates: Effect.fn('SqlReviewHistoryRepository.storeStates')(function* (states) {
+      storeStates: Effect.fn('OralStudy.SqlReviewHistoryRepository.storeStates')(function* (
+        states,
+      ) {
         yield* writes.storeStates(Arr.map(states, ({ card, ...state }) => ({ ...card, ...state })))
       }, InfrastructureError.wrap('ReviewHistoryRepository')),
-      deletePath: Effect.fn('SqlReviewHistoryRepository.deletePath')(function* (userId, pathId) {
+      deletePath: Effect.fn('OralStudy.SqlReviewHistoryRepository.deletePath')(function* (
+        userId,
+        pathId,
+      ) {
         yield* writes.deletePathStates({ userId, pathId })
         yield* writes.deletePathLearningEvents({ userId, pathId })
       }, InfrastructureError.wrap('ReviewHistoryRepository')),

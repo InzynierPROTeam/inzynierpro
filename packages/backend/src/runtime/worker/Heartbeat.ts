@@ -31,7 +31,7 @@ export const writeHeartbeats = <Required>(
     Effect.repeat(Schedule.spaced(heartbeatInterval)),
   )
 
-export const readHeartbeat = Effect.fn('Worker.readHeartbeat')(function* (file: string) {
+export const readHeartbeat = Effect.fn('Worker.Heartbeat.readHeartbeat')(function* (file: string) {
   const fileSystem = yield* FileSystem.FileSystem
 
   const heartbeat = yield* fileSystem

@@ -33,7 +33,7 @@ export class ExamBlueprintPublication extends Context.Service<
       const examBlueprintRepository = yield* ExamBlueprintRepository
 
       return ExamBlueprintPublication.of({
-        publishVersion: Effect.fn('ExamBlueprintPublication.publishVersion')(
+        publishVersion: Effect.fn('MockExams.ExamBlueprintPublication.publishVersion')(
           function* (blueprintId, draft) {
             yield* examBlueprintRepository.createIfMissing(blueprintId)
             yield* examBlueprintRepository.lock(blueprintId)
@@ -62,33 +62,35 @@ export class ExamBlueprintPublication extends Context.Service<
             return version
           },
         ),
-        assign: Effect.fn('ExamBlueprintPublication.assign')(function* (blueprintId, pathId) {
-          yield* examBlueprintRepository.lock(blueprintId)
+        assign: Effect.fn('MockExams.ExamBlueprintPublication.assign')(
+          function* (blueprintId, pathId) {
+            yield* examBlueprintRepository.lock(blueprintId)
 
-          const latest = yield* examBlueprintRepository.latest(blueprintId)
+            const latest = yield* examBlueprintRepository.latest(blueprintId)
 
-          if (Option.isNone(latest)) {
-            return yield* new ExamBlueprintNotFound()
-          }
+            if (Option.isNone(latest)) {
+              return yield* new ExamBlueprintNotFound()
+            }
 
-          const draft = {
-            ...latest.value,
-            sections: latest.value.sections.map(section => ({
-              ...section,
-              documentIds: section.documents.map(document => document.id),
-            })),
-          }
+            const draft = {
+              ...latest.value,
+              sections: latest.value.sections.map(section => ({
+                ...section,
+                documentIds: section.documents.map(document => document.id),
+              })),
+            }
 
-          const violation = ExamBlueprintPolicy.violationOf(draft, [
-            yield* examBlueprintRepository.pathDocumentIds(pathId),
-          ])
+            const violation = ExamBlueprintPolicy.violationOf(draft, [
+              yield* examBlueprintRepository.pathDocumentIds(pathId),
+            ])
 
-          if (Option.isSome(violation)) {
-            return yield* new InvalidExamBlueprint({ reason: violation.value })
-          }
+            if (Option.isSome(violation)) {
+              return yield* new InvalidExamBlueprint({ reason: violation.value })
+            }
 
-          yield* examBlueprintRepository.assign(pathId, blueprintId)
-        }),
+            yield* examBlueprintRepository.assign(pathId, blueprintId)
+          },
+        ),
       })
     }),
   )

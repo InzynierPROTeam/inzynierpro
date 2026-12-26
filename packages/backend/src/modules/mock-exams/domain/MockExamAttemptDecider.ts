@@ -22,24 +22,35 @@ export const AttemptCommand = Data.taggedEnum<AttemptCommand>()
 
 type CommandOf<Tag extends AttemptCommand['_tag']> = Extract<AttemptCommand, { readonly _tag: Tag }>
 
-type Transition = Effect.Effect<
-  ReadonlyArray<TransitionEvent>,
-  MockExamAttemptNotInProgress | AttemptExpired
->
+type Transition = {
+  readonly events: ReadonlyArray<TransitionEvent>
+  readonly refusal: MockExamAttemptNotInProgress | AttemptExpired
+}
 
 type Decisions = {
   readonly Pause: Transition
   readonly Resume: Transition
-  readonly Submit: Effect.Effect<ReadonlyArray<AttemptEvent>, MockExamAttemptNotInProgress>
-  readonly Expire: Effect.Effect<ReadonlyArray<AttemptEvent>>
+  readonly Submit: {
+    readonly events: ReadonlyArray<AttemptEvent>
+    readonly refusal: MockExamAttemptNotInProgress
+  }
+  readonly Expire: {
+    readonly events: ReadonlyArray<AttemptEvent>
+    readonly refusal: never
+  }
   readonly Abandon: Transition
 }
+
+type Decision<Tag extends keyof Decisions> = Effect.Effect<
+  Decisions[Tag]['events'],
+  Decisions[Tag]['refusal']
+>
 
 type Deciders = {
   readonly [Tag in keyof Decisions]: (
     attempt: MockExamAttempt,
     command: CommandOf<Tag>,
-  ) => Decisions[Tag]
+  ) => Decision<Tag>
 }
 
 type RunningAttempt = typeof MockExamAttempt.cases.InProgress.Type
@@ -109,14 +120,16 @@ const deciders: Deciders = {
     }),
 }
 
-export const decide = <Tag extends keyof Decisions>(
+export const decide = Effect.fn('MockExams.MockExamAttemptDecider.decide')(<
+  Tag extends keyof Decisions,
+>(
   attempt: MockExamAttempt,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Decisions[Tag] => {
+): Decision<Tag> => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(attempt, command)
-}
+})
 
 const closedPausesAt = (attempt: MockExamAttempt, endedAt: DateTime.Utc) =>
   MockExamAttempt.guards.Paused(attempt)

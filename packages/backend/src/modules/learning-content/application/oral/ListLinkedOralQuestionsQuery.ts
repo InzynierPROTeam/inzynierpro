@@ -20,7 +20,9 @@ type Input = {
   readonly editionId?: Option.Option<DocumentEditionId>
 }
 
-export const execute = Effect.fn('ListLinkedOralQuestionsQuery.execute')(function* (input: Input) {
+export const execute = Effect.fn('LearningContent.ListLinkedOralQuestionsQuery.execute')(function* (
+  input: Input,
+) {
   const preparationAccess = yield* PreparationAccess
   const referenceDocuments = yield* ReferenceDocuments
   const linkedQuestionReader = yield* LinkedQuestionReader

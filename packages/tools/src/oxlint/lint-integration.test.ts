@@ -526,7 +526,7 @@ export class ${serviceName} extends Context.Service<
 
 import { total } from './${probeName}Reader.js'
 
-export const execute = Effect.fn('${probeName}LookupQuery.execute')(function* () {
+export const execute = Effect.fn('Gamification.${probeName}LookupQuery.execute')(function* () {
   return yield* total
 })
 `,
@@ -577,7 +577,7 @@ export const execute = Effect.fn('${probeName}LookupQuery.execute')(function* ()
     code: `import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
-export const announce = Effect.fn('JobQueue.announce')(function* (
+export const announce = Effect.fn('Jobs.JobQueue.announce')(function* (
   notify: Effect.Effect<void>,
 ) {
   const sql = yield* SqlClient.SqlClient
@@ -586,6 +586,11 @@ export const announce = Effect.fn('JobQueue.announce')(function* (
 })
 `,
     rules: [],
+  },
+  {
+    path: `${runtime}/jobs/${probeName}Announcer.ts`,
+    code: "import { Effect } from 'effect'\n\nexport const announced = Effect.void.pipe(Effect.withSpan('Announcer.announce'))\n",
+    rules: ['span-names'],
   },
   {
     path: `${gamification}/domain/${probeName}Stored.test.ts`,

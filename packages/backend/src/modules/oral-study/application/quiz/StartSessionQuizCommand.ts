@@ -27,7 +27,7 @@ type Input = {
   readonly formats: ReadonlyArray<KnowledgeCheckFormat>
 }
 
-export const execute = Effect.fn('StartSessionQuizCommand.execute')(function* ({
+export const execute = Effect.fn('OralStudy.StartSessionQuizCommand.execute')(function* ({
   userId,
   pathId,
   sessionId,

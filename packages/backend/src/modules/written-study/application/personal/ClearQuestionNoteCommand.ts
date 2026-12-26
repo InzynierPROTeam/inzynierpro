@@ -14,7 +14,7 @@ type Input = {
   readonly questionId: WrittenQuestionId
 }
 
-export const execute = Effect.fn('ClearQuestionNoteCommand.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.ClearQuestionNoteCommand.execute')(function* ({
   userId,
   pathId,
   questionId,

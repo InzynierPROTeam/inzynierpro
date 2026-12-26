@@ -17,12 +17,19 @@ export const layer = Layer.effect(
     const statements = makeExamFeedbackWriteStatements(yield* SqlClient.SqlClient)
 
     return ExamFeedbackRepository.of({
-      save: Effect.fn('SqlExamFeedbackRepository.save')(function* (key, answers, progress) {
+      save: Effect.fn('Submissions.SqlExamFeedbackRepository.save')(function* (
+        key,
+        answers,
+        progress,
+      ) {
         const saved = yield* statements.saveAnswers({ ...rowKey(key), ...answers, ...progress })
 
         return toExamFeedback(saved)
       }, InfrastructureError.wrap('ExamFeedbackRepository')),
-      dismiss: Effect.fn('SqlExamFeedbackRepository.dismiss')(function* (key, dismissedAt) {
+      dismiss: Effect.fn('Submissions.SqlExamFeedbackRepository.dismiss')(function* (
+        key,
+        dismissedAt,
+      ) {
         const dismissed = yield* statements.dismiss({
           ...rowKey(key),
           dismissedAt: Option.some(dismissedAt),
@@ -30,7 +37,7 @@ export const layer = Layer.effect(
 
         return toExamFeedback(dismissed)
       }, InfrastructureError.wrap('ExamFeedbackRepository')),
-      forget: Effect.fn('SqlExamFeedbackRepository.forget')(function* (userId) {
+      forget: Effect.fn('Submissions.SqlExamFeedbackRepository.forget')(function* (userId) {
         yield* statements.deleteByUser(userId)
       }, InfrastructureError.wrap('ExamFeedbackRepository')),
     })

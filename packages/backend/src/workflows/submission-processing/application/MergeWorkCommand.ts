@@ -20,7 +20,7 @@ type Input = {
   readonly targetId: WorkItemId
 }
 
-export const execute = Effect.fn('MergeWorkCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.MergeWorkCommand.execute')(function* ({
   actorId,
   itemId,
   targetId,

@@ -27,71 +27,71 @@ const StartedMaterialUpdate = Schema.Tuple([
 
 const updatedQuestionCount = 3
 
-export const seedDemoMaterialUpdateNotice = Effect.fn('Seed.seedDemoMaterialUpdateNotice')(
-  function* (userId: UserId, pathId: QualificationPathId, now: DateTime.Utc) {
-    const sql = yield* SqlClient.SqlClient
+export const seedDemoMaterialUpdateNotice = Effect.fn(
+  'Seed.MaterialUpdates.seedDemoMaterialUpdateNotice',
+)(function* (userId: UserId, pathId: QualificationPathId, now: DateTime.Utc) {
+  const sql = yield* SqlClient.SqlClient
 
-    const [notice] =
-      yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${materialUpdateNotification}) AS present`.pipe(
-        Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
-      )
+  const [notice] =
+    yield* sql`SELECT EXISTS (SELECT 1 FROM notifications WHERE user_id=${userId} AND kind=${materialUpdateNotification}) AS present`.pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(Presence)),
+    )
 
-    if (notice.present) {
-      return
-    }
+  if (notice.present) {
+    return
+  }
 
-    const questions =
-      yield* sql`SELECT q.id AS question_id FROM path_questions pq JOIN written_questions q ON q.id=pq.question_id
+  const questions =
+    yield* sql`SELECT q.id AS question_id FROM path_questions pq JOIN written_questions q ON q.id=pq.question_id
  JOIN question_revisions r ON r.id=q.current_revision_id AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
  WHERE pq.qualification_path_id=${pathId} ORDER BY q.id LIMIT ${updatedQuestionCount + 1}`.pipe(
-        Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PathQuestion))),
-      )
+      Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(PathQuestion))),
+    )
 
-    const changes = questions.map(({ questionId }, index): ChangedQuestion<WrittenQuestionId> => ({
-      questionId,
-      change: index < updatedQuestionCount ? updatedQuestion : newQuestion,
-    }))
+  const changes = questions.map(({ questionId }, index): ChangedQuestion<WrittenQuestionId> => ({
+    questionId,
+    change: index < updatedQuestionCount ? updatedQuestion : newQuestion,
+  }))
 
-    if (!Arr.isReadonlyArrayNonEmpty(changes)) {
-      return
-    }
+  if (!Arr.isReadonlyArrayNonEmpty(changes)) {
+    return
+  }
 
-    const [materialUpdate] =
-      yield* sql`INSERT INTO material_updates (qualification_path_id,run_id,changes_from,changes_until)
+  const [materialUpdate] =
+    yield* sql`INSERT INTO material_updates (qualification_path_id,run_id,changes_from,changes_until)
  VALUES (${pathId},${SecureRandom.uuidV7Unsafe()},${DateTime.formatIso(DateTime.subtract(now, { days: 1 }))},${DateTime.formatIso(now)})
  RETURNING id,changes_until`.pipe(Effect.flatMap(Schema.decodeUnknownEffect(StartedMaterialUpdate)))
 
-    yield* sql`INSERT INTO material_update_written_questions ${sql.insert(
-      Arr.map(changes, ({ questionId, change }) => ({
-        materialUpdateId: materialUpdate.id,
-        questionId,
-        change,
-      })),
-    )}`
+  yield* sql`INSERT INTO material_update_written_questions ${sql.insert(
+    Arr.map(changes, ({ questionId, change }) => ({
+      materialUpdateId: materialUpdate.id,
+      questionId,
+      change,
+    })),
+  )}`
 
-    yield* Option.match(noticeCounts({ written: changes, oral: [] }, writtenExamAccess), {
-      onNone: () => Effect.void,
-      onSome: counts =>
-        NotificationDelivery.use(notificationDelivery =>
-          notificationDelivery.deliver(
-            [userId],
-            {
-              kind: materialUpdateNotification,
-              materialUpdateId: materialUpdate.id,
-              qualificationPathId: pathId,
-              ...counts,
-            },
-            materialUpdate.changesUntil,
-          ),
-        ).pipe(Effect.provide(notificationServices)),
-    })
-  },
-)
+  yield* Option.match(noticeCounts({ written: changes, oral: [] }, writtenExamAccess), {
+    onNone: () => Effect.void,
+    onSome: counts =>
+      NotificationDelivery.use(notificationDelivery =>
+        notificationDelivery.deliver(
+          [userId],
+          {
+            kind: materialUpdateNotification,
+            materialUpdateId: materialUpdate.id,
+            qualificationPathId: pathId,
+            ...counts,
+          },
+          materialUpdate.changesUntil,
+        ),
+      ).pipe(Effect.provide(notificationServices)),
+  })
+})
 
 const NoticeRecipient = Schema.Struct({ userId: UserId })
 
 export const seedMaterialUpdateNoticesForEmailDomain = Effect.fn(
-  'Seed.seedMaterialUpdateNoticesForEmailDomain',
+  'Seed.MaterialUpdates.seedMaterialUpdateNoticesForEmailDomain',
 )(function* (pathId: QualificationPathId, emailDomain: string, now: DateTime.Utc) {
   const sql = yield* SqlClient.SqlClient
   const addresses = `%@${emailDomain}`

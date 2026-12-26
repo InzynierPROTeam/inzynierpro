@@ -16,7 +16,7 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetSessionResultsQuery.execute')(function* ({
+export const execute = Effect.fn('WrittenStudy.GetSessionResultsQuery.execute')(function* ({
   userId,
   pathId,
   sessionId,

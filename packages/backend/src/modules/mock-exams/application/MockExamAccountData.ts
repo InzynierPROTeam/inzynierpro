@@ -20,7 +20,7 @@ export class MockExamAccountData extends Context.Service<
       const mockExamAttemptRepository = yield* MockExamAttemptRepository
 
       return MockExamAccountData.of({
-        resetPath: Effect.fn('MockExamAccountData.resetPath')((userId, pathId) =>
+        resetPath: Effect.fn('MockExams.MockExamAccountData.resetPath')((userId, pathId) =>
           mockExamAttemptRepository.deletePathAttempts(userId, pathId),
         ),
       })

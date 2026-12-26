@@ -10,7 +10,7 @@ type Input = {
   readonly pathId: QualificationPathId
 }
 
-export const execute = Effect.fn('GetMyChamberQuery.execute')(function* ({
+export const execute = Effect.fn('Preparation.GetMyChamberQuery.execute')(function* ({
   userId,
   pathId,
 }: Input) {

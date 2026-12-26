@@ -12,7 +12,7 @@ export const layer = Layer.effect(
     const statements = makeAccountDeletionReadStatements(sql)
 
     return AccountDeletionReader.of({
-      findPending: Effect.fn('SqlAccountDeletionReader.findPending')(function* (pending) {
+      findPending: Effect.fn('Identity.SqlAccountDeletionReader.findPending')(function* (pending) {
         const rows = yield* statements.findPending(pending)
 
         return rows.map(row => row.id)

@@ -11,7 +11,11 @@ export const layer = Layer.effect(
     const statements = makeExamFeedbackReadStatements(yield* SqlClient.SqlClient)
 
     return ExamFeedbackReader.of({
-      find: Effect.fn('SqlExamFeedbackReader.find')(function* (userId, pathId, examSessionId) {
+      find: Effect.fn('Submissions.SqlExamFeedbackReader.find')(function* (
+        userId,
+        pathId,
+        examSessionId,
+      ) {
         const records = yield* statements.find({ userId, pathId, examSessionId })
 
         return records.map(toExamFeedback)

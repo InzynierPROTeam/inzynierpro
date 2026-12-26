@@ -12,7 +12,7 @@ type Input = {
   readonly page: StaffActivityPageRequest
 }
 
-export const execute = Effect.fn('ListStaffActivityQuery.execute')(function* ({
+export const execute = Effect.fn('Staff.ListStaffActivityQuery.execute')(function* ({
   actorId,
   page,
 }: Input) {

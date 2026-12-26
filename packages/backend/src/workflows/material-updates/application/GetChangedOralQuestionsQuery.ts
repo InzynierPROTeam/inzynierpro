@@ -16,20 +16,17 @@ type Input = {
   readonly page: CursorPageRequest
 }
 
-export const execute = Effect.fn('GetChangedOralQuestionsQuery.execute')(function* ({
-  userId,
-  pathId,
-  materialUpdateId,
-  page,
-}: Input) {
-  const preparationAccess = yield* PreparationAccess
-  const materialUpdateReader = yield* MaterialUpdateReader
+export const execute = Effect.fn('MaterialUpdates.GetChangedOralQuestionsQuery.execute')(
+  function* ({ userId, pathId, materialUpdateId, page }: Input) {
+    const preparationAccess = yield* PreparationAccess
+    const materialUpdateReader = yield* MaterialUpdateReader
 
-  yield* preparationAccess.require(userId, pathId, { part: oralExamAccess })
+    yield* preparationAccess.require(userId, pathId, { part: oralExamAccess })
 
-  if (!(yield* materialUpdateReader.exists({ pathId, materialUpdateId }))) {
-    return yield* new MaterialUpdateNotFound()
-  }
+    if (!(yield* materialUpdateReader.exists({ pathId, materialUpdateId }))) {
+      return yield* new MaterialUpdateNotFound()
+    }
 
-  return yield* materialUpdateReader.oralQuestions({ pathId, materialUpdateId }, page)
-})
+    return yield* materialUpdateReader.oralQuestions({ pathId, materialUpdateId }, page)
+  },
+)

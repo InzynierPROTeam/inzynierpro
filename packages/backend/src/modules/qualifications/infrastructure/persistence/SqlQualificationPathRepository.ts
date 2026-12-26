@@ -12,11 +12,11 @@ export const layer = Layer.effect(
     const statements = makeQualificationLockStatements(sql)
 
     return QualificationPathRepository.of({
-      lockShared: Effect.fn('SqlQualificationPathRepository.lockShared')(
+      lockShared: Effect.fn('Qualifications.SqlQualificationPathRepository.lockShared')(
         id => statements.lockPathShared(id),
         InfrastructureError.wrap('QualificationPathRepository'),
       ),
-      lockExclusive: Effect.fn('SqlQualificationPathRepository.lockExclusive')(
+      lockExclusive: Effect.fn('Qualifications.SqlQualificationPathRepository.lockExclusive')(
         id => statements.lockPathExclusive(id),
         InfrastructureError.wrap('QualificationPathRepository'),
       ),

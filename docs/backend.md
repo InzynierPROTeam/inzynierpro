@@ -214,7 +214,7 @@ A mapper converts in one direction and is named for it: `*ResponseMapper.ts` tur
 - Import a module of operations as a namespace with the file's name (`import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'`). Import services, schemas, errors and constants by name.
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
-- A span is named after the file and function: `SubmitAnswerCommand.execute`.
+- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`), by `Database`, `Seed` or `Testing`, and by `Api` or `Worker` in the applications. In the packages whose spans the backend's traces carry, the package takes it: `Email.EmailService.send`, `Redis.RateLimiter.consume`, `Auth.UserName.generateUserName`. A name is written out as text and used once. Spans in test files are free.
 - The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts).
 
 ## Effect
@@ -238,14 +238,16 @@ A rule is a function in `domain/`: synchronous for a calculation, an `Effect` wh
 
 A Decider is for a model with a complex lifecycle: study sessions, mock exam attempts, work items and the editorial workflow. Marking a notification read or changing a setting does not get one. `decide` turns the current state and a command into events or a domain error; `evolve` applies one event. Events are values between the two. There is no event store; a history the product needs, such as learning evidence or the XP ledger, is that module's own table.
 
-[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy. The commands are a `Data.taggedEnum` in the Decider's file and the events another in [`<Model>Event.ts`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionEvent.ts) beside it, which an adapter may import. A `Decisions` table gives each command the events it emits and the errors it can raise, `Deciders` holds one function per command and `decide` picks it, without a span of its own; `evolve` applies an event with `$match`.
+[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy. The commands are a `Data.taggedEnum` in the Decider's file and the events another in [`<Model>Event.ts`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionEvent.ts) beside it, which an adapter may import. A table in the Decider's file keys what `decide` returns by the command's tag, which keeps it narrow for each command. [`Decisions`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) gives each command the events it emits and the errors it can raise; where every command raises the same error, [`EmittedEvents`](../packages/backend/src/modules/editorial-work/domain/WorkItemDecider.ts) gives the events alone. `Deciders` holds one function per command without a span of its own, and `decide`, an `Effect.fn`, picks it, declares the `Effect.Effect` looked up in that table as what it returns and is the one span; `evolve` applies an event with `$match`.
 
 ## Application
 
 A command owns one intent: access checks, the transaction, lock order, domain decisions and writes. A query owns one read that does something: it checks access, composes reads or computes. A read that needs none of that, such as listing the actor's own notifications, needs no query: the handler calls the reader port itself. Never write a query that only forwards to a reader. Repositories, schedulers and queues are out of a handler's reach. A job calls a command, a query or an application service.
 
 ```ts
-export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Notifications.MarkNotificationReadCommand.execute')(function* (
+  input: Input,
+) {
   const notificationRepository = yield* NotificationRepository
   const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
@@ -308,7 +310,7 @@ A reader reaches no SQL that writes. A statements file that reads for a reader c
 An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors. Writing the rows of one aggregate in one method is persistence; appending a history entry is its own method, `add…Event`, `add…Change` or `add…Activity`, which the command calls next to the write. A reader bounds every lookup and list and returns stored values: a command or query applies the rule to them, such as a deadline or a study day.
 
 ```ts
-markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
+markAllRead: Effect.fn('Notifications.SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
   yield* statements.markAllRead({ userId, readAt })
 }, InfrastructureError.wrap('NotificationRepository')),
 ```

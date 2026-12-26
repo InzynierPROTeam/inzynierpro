@@ -14,11 +14,11 @@ export const layer = Layer.effect(
     const statements = makeMaterialReadStatements(sql)
 
     return StudyMaterialReader.of({
-      learningRound: Effect.fn('SqlStudyMaterialReader.learningRound')(
+      learningRound: Effect.fn('WrittenStudy.SqlStudyMaterialReader.learningRound')(
         (userId, pathId) => statements.findLearningRound({ userId, pathId }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      documents: Effect.fn('SqlStudyMaterialReader.documents')(function* (
+      documents: Effect.fn('WrittenStudy.SqlStudyMaterialReader.documents')(function* (
         userId,
         pathId,
         round,
@@ -28,26 +28,26 @@ export const layer = Layer.effect(
 
         return mapCursorPage(page, ({ position: _position, ...pool }) => pool)
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      documentQuestions: Effect.fn('SqlStudyMaterialReader.documentQuestions')(
+      documentQuestions: Effect.fn('WrittenStudy.SqlStudyMaterialReader.documentQuestions')(
         (userId, pathId, documentId, request) =>
           statements.paginateDocumentQuestions({ userId, pathId, documentId }, request),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      document: Effect.fn('SqlStudyMaterialReader.document')(
+      document: Effect.fn('WrittenStudy.SqlStudyMaterialReader.document')(
         (userId, pathId, round, documentId) =>
           statements.findDocument({ userId, pathId, round, documentId }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      nextDocument: Effect.fn('SqlStudyMaterialReader.nextDocument')(
+      nextDocument: Effect.fn('WrittenStudy.SqlStudyMaterialReader.nextDocument')(
         (userId, pathId, continuation) =>
           statements.findNextDocument({ userId, pathId, ...continuation }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      pathDocument: Effect.fn('SqlStudyMaterialReader.pathDocument')(
+      pathDocument: Effect.fn('WrittenStudy.SqlStudyMaterialReader.pathDocument')(
         (pathId, documentId) => statements.findPathDocument({ pathId, documentId }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
-      isPathQuestion: Effect.fn('SqlStudyMaterialReader.isPathQuestion')(function* (
+      isPathQuestion: Effect.fn('WrittenStudy.SqlStudyMaterialReader.isPathQuestion')(function* (
         pathId,
         questionId,
       ) {
@@ -55,25 +55,21 @@ export const layer = Layer.effect(
 
         return isOnPath
       }, InfrastructureError.wrap('StudyMaterialReader')),
-      sessionCandidates: Effect.fn('SqlStudyMaterialReader.sessionCandidates')(function* (
-        userId,
-        pathId,
-        round,
-        documentId,
-        selection,
-        limit,
-      ) {
-        return toCandidates(
-          yield* statements.findSessionCandidates({
-            userId,
-            pathId,
-            round,
-            documentId,
-            selection,
-            limit,
-          }),
-        )
-      }, InfrastructureError.wrap('StudyMaterialReader')),
+      sessionCandidates: Effect.fn('WrittenStudy.SqlStudyMaterialReader.sessionCandidates')(
+        function* (userId, pathId, round, documentId, selection, limit) {
+          return toCandidates(
+            yield* statements.findSessionCandidates({
+              userId,
+              pathId,
+              round,
+              documentId,
+              selection,
+              limit,
+            }),
+          )
+        },
+        InfrastructureError.wrap('StudyMaterialReader'),
+      ),
     })
   }),
 )

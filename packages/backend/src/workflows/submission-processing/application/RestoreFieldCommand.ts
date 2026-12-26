@@ -19,7 +19,7 @@ type Input = {
   readonly redactionId: Uuid
 }
 
-export const execute = Effect.fn('RestoreFieldCommand.execute')(function* ({
+export const execute = Effect.fn('SubmissionProcessing.RestoreFieldCommand.execute')(function* ({
   actorId,
   itemId,
   redactionId,

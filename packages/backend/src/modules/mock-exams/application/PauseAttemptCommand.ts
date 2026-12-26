@@ -7,7 +7,9 @@ import { refuseExpired } from './AttemptExpiry.js'
 import { transitionAttempt } from './AttemptTransition.js'
 import { readStoredAttemptView } from './AttemptView.js'
 
-export const execute = Effect.fn('PauseAttemptCommand.execute')(function* (key: AttemptKey) {
+export const execute = Effect.fn('MockExams.PauseAttemptCommand.execute')(function* (
+  key: AttemptKey,
+) {
   const transaction = yield* Transaction
 
   const pause = transitionAttempt(key, at => AttemptCommand.Pause({ at })).pipe(

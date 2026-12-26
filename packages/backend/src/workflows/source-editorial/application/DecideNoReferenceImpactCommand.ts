@@ -29,79 +29,76 @@ type Input = {
   readonly reasoning: typeof VerificationReasoning.Type
 }
 
-export const execute = Effect.fn('DecideNoReferenceImpactCommand.execute')(function* ({
-  actorId,
-  itemId,
-  fragment,
-  reasoning,
-}: Input) {
-  const transaction = yield* Transaction
-  const staffChanges = yield* StaffChanges
-  const referenceCheckRecords = yield* ReferenceCheckRecords
-  const referenceChecks = yield* ReferenceChecks
-  const workItems = yield* WorkItems
-  const editionComparisons = yield* EditionComparisons
+export const execute = Effect.fn('SourceEditorial.DecideNoReferenceImpactCommand.execute')(
+  function* ({ actorId, itemId, fragment, reasoning }: Input) {
+    const transaction = yield* Transaction
+    const staffChanges = yield* StaffChanges
+    const referenceCheckRecords = yield* ReferenceCheckRecords
+    const referenceChecks = yield* ReferenceChecks
+    const workItems = yield* WorkItems
+    const editionComparisons = yield* EditionComparisons
 
-  const decide = Effect.gen(function* () {
-    const found = yield* referenceCheckRecords.find(itemId)
-
-    if (
-      Option.isNone(found) ||
-      !found.value.fragments.some(unit => sameFragmentVersions(unit, fragment))
-    ) {
-      return yield* new WorkItemNotFound()
-    }
-
-    const check = found.value
-    const comparison = yield* editionComparisons.compare(check)
-
-    if (!(yield* canResolveReferenceCheck(check, comparison))) {
-      return yield* new WorkChangeRefused({ reason: 'reference_unresolvable' })
-    }
-
-    const active = yield* referenceChecks.lockActive(check)
-
-    if (!active.some(other => other.itemId === itemId)) {
-      return yield* new WorkChangeRefused({ reason: 'item_closed' })
-    }
-
-    const previous = yield* referenceCheckRecords.decisions(check)
-
-    if (previous.some(decision => sameFragmentVersions(decision, fragment))) {
-      return yield* new WorkChangeRefused({ reason: 'fragment_already_decided' })
-    }
-
-    yield* referenceChecks.addDecision(check, fragment, actorId, reasoning)
-
-    const decisions = yield* referenceCheckRecords.decisions(check)
-
-    for (const other of active) {
-      if (!allFragmentsDecided(other.fragments, decisions)) {
-        continue
-      }
-
-      const item = yield* workItems.lock(other.itemId)
+    const decide = Effect.gen(function* () {
+      const found = yield* referenceCheckRecords.find(itemId)
 
       if (
-        item.hasPublishedFix ||
-        !isActiveWork(item.status) ||
-        (other.itemId !== itemId && !(yield* canResolveReferenceCheck(other, comparison)))
+        Option.isNone(found) ||
+        !found.value.fragments.some(unit => sameFragmentVersions(unit, fragment))
       ) {
-        continue
+        return yield* new WorkItemNotFound()
       }
 
-      yield* workItems.apply(
-        Option.some(actorId),
-        item,
-        WorkItemCommand.Settle({ status: workStatusDone }),
-      )
-    }
-  })
+      const check = found.value
+      const comparison = yield* editionComparisons.compare(check)
 
-  yield* transaction.run(
-    staffChanges.perform(actorId, workItemsHandlePermission, decide, () => ({
-      operation: decideNoReferenceImpactOperation,
-      resourceId: itemId,
-    })),
-  )
-})
+      if (!(yield* canResolveReferenceCheck(check, comparison))) {
+        return yield* new WorkChangeRefused({ reason: 'reference_unresolvable' })
+      }
+
+      const active = yield* referenceChecks.lockActive(check)
+
+      if (!active.some(other => other.itemId === itemId)) {
+        return yield* new WorkChangeRefused({ reason: 'item_closed' })
+      }
+
+      const previous = yield* referenceCheckRecords.decisions(check)
+
+      if (previous.some(decision => sameFragmentVersions(decision, fragment))) {
+        return yield* new WorkChangeRefused({ reason: 'fragment_already_decided' })
+      }
+
+      yield* referenceChecks.addDecision(check, fragment, actorId, reasoning)
+
+      const decisions = yield* referenceCheckRecords.decisions(check)
+
+      for (const other of active) {
+        if (!allFragmentsDecided(other.fragments, decisions)) {
+          continue
+        }
+
+        const item = yield* workItems.lock(other.itemId)
+
+        if (
+          item.hasPublishedFix ||
+          !isActiveWork(item.status) ||
+          (other.itemId !== itemId && !(yield* canResolveReferenceCheck(other, comparison)))
+        ) {
+          continue
+        }
+
+        yield* workItems.apply(
+          Option.some(actorId),
+          item,
+          WorkItemCommand.Settle({ status: workStatusDone }),
+        )
+      }
+    })
+
+    yield* transaction.run(
+      staffChanges.perform(actorId, workItemsHandlePermission, decide, () => ({
+        operation: decideNoReferenceImpactOperation,
+        resourceId: itemId,
+      })),
+    )
+  },
+)

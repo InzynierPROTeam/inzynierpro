@@ -5,7 +5,9 @@ import { AccountDeletion, AccountSessions } from '~backend/modules/identity/publ
 
 import { AccountCleanupScheduler } from './ports/AccountCleanupScheduler.js'
 
-export const execute = Effect.fn('DeleteAccountCommand.execute')(function* (userId: UserId) {
+export const execute = Effect.fn('AccountDeletion.DeleteAccountCommand.execute')(function* (
+  userId: UserId,
+) {
   const transaction = yield* Transaction
   const accountDeletion = yield* AccountDeletion
   const accountSessions = yield* AccountSessions

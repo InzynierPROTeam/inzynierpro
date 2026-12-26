@@ -179,7 +179,7 @@ export class ReferenceChecks extends Context.Service<
       })
 
       return ReferenceChecks.of({
-        register: Effect.fn('ReferenceChecks.register')(
+        register: Effect.fn('EditorialWork.ReferenceChecks.register')(
           register,
           Effect.catchTags({
             WorkItemNotFound: cause =>
@@ -188,15 +188,16 @@ export class ReferenceChecks extends Context.Service<
               Effect.fail(new InfrastructureError({ service: 'ReferenceChecks', cause })),
           }),
         ),
-        lockActive: Effect.fn('ReferenceChecks.lockActive')(editions =>
+        lockActive: Effect.fn('EditorialWork.ReferenceChecks.lockActive')(editions =>
           referenceCheckRepository.lockActive(editions, activeStatuses),
         ),
-        addDecision: Effect.fn('ReferenceChecks.addDecision')(
+        addDecision: Effect.fn('EditorialWork.ReferenceChecks.addDecision')(
           (check, fragment, authorId, reasoning) =>
             referenceCheckRepository.addDecision(check, fragment, authorId, reasoning),
         ),
-        addVerification: Effect.fn('ReferenceChecks.addVerification')((id, authorId, reasoning) =>
-          referenceCheckRepository.addVerification(id, authorId, reasoning),
+        addVerification: Effect.fn('EditorialWork.ReferenceChecks.addVerification')(
+          (id, authorId, reasoning) =>
+            referenceCheckRepository.addVerification(id, authorId, reasoning),
         ),
       })
     }),

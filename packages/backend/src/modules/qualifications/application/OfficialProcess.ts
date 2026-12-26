@@ -27,12 +27,12 @@ export class OfficialProcess extends Context.Service<
       const officialProcessReader = yield* OfficialProcessReader
 
       return OfficialProcess.of({
-        scheduleFor: Effect.fn('OfficialProcess.scheduleFor')(
+        scheduleFor: Effect.fn('Qualifications.OfficialProcess.scheduleFor')(
           (generalChamberId, examSessionId, districtChamberId) =>
             officialProcessReader.schedule(generalChamberId, examSessionId, districtChamberId),
         ),
-        checklistItems: Effect.fn('OfficialProcess.checklistItems')(generalChamberId =>
-          officialProcessReader.checklistItems(generalChamberId),
+        checklistItems: Effect.fn('Qualifications.OfficialProcess.checklistItems')(
+          generalChamberId => officialProcessReader.checklistItems(generalChamberId),
         ),
       })
     }),

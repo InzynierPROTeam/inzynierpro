@@ -20,7 +20,7 @@ export class Transaction extends Context.Service<
       const sql = yield* SqlClient.SqlClient
 
       return Transaction.of({
-        run: Effect.fn('Transaction.run')(function* (operation) {
+        run: Effect.fn('Database.Transaction.run')(function* (operation) {
           return yield* sql
             .withTransaction(
               operation.pipe(Effect.mapError(error => new TransactionFailure({ error }))),

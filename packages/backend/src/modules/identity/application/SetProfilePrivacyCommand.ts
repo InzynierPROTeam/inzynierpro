@@ -8,7 +8,9 @@ type Input = {
   readonly privateProfile: boolean
 }
 
-export const execute = Effect.fn('SetProfilePrivacyCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Identity.SetProfilePrivacyCommand.execute')(function* (
+  input: Input,
+) {
   const accountRepository = yield* AccountRepository
 
   return yield* accountRepository.setPrivacy(input.userId, input.privateProfile)

@@ -19,7 +19,7 @@ export class EditionReviewItems extends Context.Service<
       const workItemReader = yield* WorkItemReader
 
       return EditionReviewItems.of({
-        links: Effect.fn('EditionReviewItems.links')(function* (id) {
+        links: Effect.fn('EditorialWork.EditionReviewItems.links')(function* (id) {
           const links = yield* workItemReader.editionReview(id)
 
           if (Option.isNone(links)) {
