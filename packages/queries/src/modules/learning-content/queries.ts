@@ -1,6 +1,8 @@
 import {
   getDocumentPackageCandidates,
   type GetDocumentPackageCandidatesRequest,
+  getPathScope,
+  type GetPathScopeRequest,
   getDocumentPdf,
   type GetDocumentPdfRequest,
   getDocumentQuestionCounts,
@@ -115,3 +117,10 @@ export const linkedOralQuestionsInfiniteQueryOptions = (
     httpClient,
     req.query.cursor,
   )
+
+export const pathScopeQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetPathScopeRequest,
+) =>
+  effectQueryOptions(learningContentKeys.getPathScope(userId, req), getPathScope(req), httpClient)

@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { documentSectionLabel } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentKind } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { getRouteApi } from '@tanstack/react-router'
 
 export const referenceDocumentRouteApi = getRouteApi(
@@ -33,6 +34,16 @@ const textKindLabels = {
 } satisfies Record<EditionTextKind, string>
 
 export const textKindLabel = (textKind: EditionTextKind) => textKindLabels[textKind]
+
+export const unpublishedListNotice = (listLabel: string) =>
+  `Wykaz na Twoją sesję nie został jeszcze opublikowany – materiał według wykazu „${listLabel}”.`
+
+const knowledgeDepthLabels = {
+  detailed: 'Znajomość szczegółowa',
+  general: 'Znajomość ogólna',
+} satisfies Record<KnowledgeDepth, string>
+
+export const knowledgeDepthLabel = (depth: KnowledgeDepth) => knowledgeDepthLabels[depth]
 
 export const viewerPageNumber = (
   requested: DocumentPageNumber | undefined,

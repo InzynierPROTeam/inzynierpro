@@ -10,6 +10,7 @@ import { learningContentKeys } from '~queries/modules/learning-content/keys.js'
 import {
   documentPackageCandidatesQueryOptions,
   documentPdfQueryOptions,
+  pathScopeQueryOptions,
   documentQuestionCountsQueryOptions,
   linkedOralQuestionsInfiniteQueryOptions,
   linkedWrittenQuestionsInfiniteQueryOptions,
@@ -44,6 +45,8 @@ const summary = {
   abbreviation: 'PN-EN 1990',
   title: 'Eurokod. Podstawy projektowania konstrukcji',
   editionLabel: 'PN-EN 1990:2004',
+  depth: null,
+  partialScope: null,
 }
 
 const document = {
@@ -53,6 +56,9 @@ const document = {
   abbreviation: summary.abbreviation,
   title: summary.title,
   description: 'Opis normy.',
+  depth: null,
+  partialScope: null,
+  coveredUnits: [],
   edition: {
     id: '21000000-0000-7000-8000-000000000003',
     label: summary.editionLabel,
@@ -76,7 +82,17 @@ const packageCandidates = [
     availability: 'included',
     pdf: { pageCount: 8, size: 102051 },
   },
-  { ...summary, textKind: 'original', availability: 'metadata_only', pdf: null },
+  {
+    id: summary.id,
+    code,
+    kind: summary.kind,
+    abbreviation: summary.abbreviation,
+    title: summary.title,
+    editionLabel: summary.editionLabel,
+    textKind: 'original',
+    availability: 'metadata_only',
+    pdf: null,
+  },
 ]
 
 const sections = [
@@ -110,6 +126,11 @@ const sections = [
 test('reference documents and package candidates are cached per account and path and refreshed through the path group', () =>
   withHttpServer(
     [
+      HttpRouter.route(
+        'GET',
+        `/api/v1/sources/paths/${pathId}/scope`,
+        HttpServerResponse.jsonUnsafe({ notice: { listLabel: 'Wykaz jesień 2027' } }),
+      ),
       HttpRouter.route(
         'GET',
         `/api/v1/sources/paths/${pathId}/documents`,
@@ -147,6 +168,10 @@ test('reference documents and package candidates are cached per account and path
         const content = documentSectionsQueryOptions(httpClient, userId, documentRequest)
         const pdf = documentPdfQueryOptions(httpClient, userId, documentRequest)
 
+        const scope = pathScopeQueryOptions(httpClient, userId, {
+          params: { qualificationPathId: pathId },
+        })
+
         const documentPackage = documentPackageCandidatesQueryOptions(httpClient, userId, {
           params: { qualificationPathId: pathId },
         })
@@ -160,6 +185,9 @@ test('reference documents and package candidates are cached per account and path
           'getReferenceDocumentsInfinite',
           listRequest,
         ])
+        expect(await queryClient.query(scope)).toEqual({
+          notice: { listLabel: 'Wykaz jesień 2027' },
+        })
         expect((await queryClient.infiniteQuery(list)).pages[0]?.data).toEqual([summary])
         expect(await queryClient.query(read)).toEqual({ document })
         expect(await queryClient.query(content)).toEqual({ sections })
@@ -170,6 +198,7 @@ test('reference documents and package candidates are cached per account and path
 
         await queryClient.invalidateQueries({ queryKey: learningContentKeys.path(userId, pathId) })
 
+        expect(queryClient.getQueryState(scope.queryKey)?.isInvalidated).toBe(true)
         expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(true)
         expect(queryClient.getQueryState(read.queryKey)?.isInvalidated).toBe(true)
         expect(queryClient.getQueryState(content.queryKey)?.isInvalidated).toBe(true)

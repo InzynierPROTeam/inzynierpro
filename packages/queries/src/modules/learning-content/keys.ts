@@ -1,5 +1,6 @@
 import type {
   GetDocumentPackageCandidatesRequest,
+  GetPathScopeRequest,
   GetDocumentPdfRequest,
   GetDocumentQuestionCountsRequest,
   GetLinkedOralQuestionsRequest,
@@ -26,6 +27,12 @@ export const learningContentKeys = {
     [
       ...learningContentKeys.path(userId, req.params.qualificationPathId),
       'getReferenceDocument',
+      req,
+    ] as const,
+  getPathScope: (userId: UserId, req: GetPathScopeRequest) =>
+    [
+      ...learningContentKeys.path(userId, req.params.qualificationPathId),
+      'getPathScope',
       req,
     ] as const,
   getDocumentSections: (userId: UserId, req: GetDocumentSectionsRequest) =>

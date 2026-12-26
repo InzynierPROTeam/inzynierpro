@@ -61,3 +61,14 @@ test('a metadata-only standard shows its description and external link', async (
   expect(container.textContent).toContain('1 listopada 2004')
   expect(container.querySelector('a')?.getAttribute('href')).toBe('https://www.pkn.pl/')
 })
+
+test('shows the depth and the partial scope the list asks for', async () => {
+  await renderDocument({
+    ...standard,
+    depth: 'general',
+    partialScope: 'Tylko przepisy o projektowaniu.',
+  })
+
+  expect(container.textContent).toContain('Znajomość ogólna')
+  expect(container.textContent).toContain('Zakres częściowy: Tylko przepisy o projektowaniu.')
+})
