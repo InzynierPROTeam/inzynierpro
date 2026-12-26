@@ -15,12 +15,12 @@ import {
   publishExam,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
-import { dailyStatistics, scoreStatistics } from '~backend/testing/ExamStatisticsStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { questionStatisticsOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as ExamLearner from './ExamLearner.js'
+import { dailyStatistics, scoreStatistics } from './ExamStatisticsStatements.js'
 
 type Exam = Effect.Success<ReturnType<typeof publishExam>>
 

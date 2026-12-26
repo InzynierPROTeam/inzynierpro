@@ -1,7 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { RedactionRepository } from '~backend/modules/submissions/application/ports/RedactionRepository.js'
-import { SubmissionRepository } from '~backend/modules/submissions/application/ports/SubmissionRepository.js'
-import type { SubmissionReference } from '~backend/modules/submissions/domain/Submission.js'
+
+import { RedactionRepository } from '../application/ports/RedactionRepository.js'
+import { SubmissionRepository } from '../application/ports/SubmissionRepository.js'
+import type { SubmissionReference } from '../domain/Submission.js'
 
 export const lockSubmissionsOf = (userId: UserId) =>
   SubmissionRepository.use(submissionRepository => submissionRepository.lockByAuthor(userId))

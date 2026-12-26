@@ -7,9 +7,9 @@ import {
   publishOralExamRevision,
   withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
-import { checkStatisticsOf, reviewStateOf } from '~backend/testing/OralStudyStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import { checkStatisticsOf, reviewStateOf } from './OralStudyStatements.js'
 import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
 integration('oral reviews and session quizzes', shared => {
