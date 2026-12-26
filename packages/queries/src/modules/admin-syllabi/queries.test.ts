@@ -1,5 +1,6 @@
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect } from 'effect'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
@@ -8,6 +9,7 @@ import { withQueryClient } from '~queries/test/query-client.js'
 
 import { adminSyllabiKeys } from './keys.js'
 import {
+  getScopedPathQueryOptions,
   getSyllabusEditionQueryOptions,
   getSyllabusOptionsQueryOptions,
   listSyllabusEditionsQueryOptions,
@@ -53,6 +55,12 @@ test('options and edition pages are read for one account', () =>
         expect(
           getSyllabusEditionQueryOptions(httpClient, user, { params: { editionId } }).queryKey,
         ).toEqual(adminSyllabiKeys.getSyllabusEdition(user, { params: { editionId } }))
+
+        const scoped = { params: { pathId: QualificationPathId.make(user) } }
+
+        expect(getScopedPathQueryOptions(httpClient, user, scoped).queryKey).toEqual(
+          adminSyllabiKeys.getScopedPath(user, scoped),
+        )
 
         const citation = { query: { citation: 'DU/2025/418' } }
 

@@ -7,6 +7,8 @@ import type {
   SaveSyllabusInterpretationEndpoint,
   LookupCitationEndpoint,
   ReadSyllabusEditionEndpoint,
+  GetScopedPathEndpoint,
+  ReorderPathDocumentsEndpoint,
 } from '@inzpro/api-contracts/modules/syllabi/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
@@ -91,3 +93,21 @@ export type ReadSyllabusEditionRequest = InferEndpointRequest<typeof ReadSyllabu
 export type ReadSyllabusEditionRes = Effect.Success<ReturnType<typeof readSyllabusEdition>>
 
 export type ReadSyllabusEditionError = Effect.Error<ReturnType<typeof readSyllabusEdition>>
+
+export const getScopedPath = (req: GetScopedPathRequest) =>
+  apiAction(api => api.AdminSyllabi.GetScopedPath(req))
+
+export type GetScopedPathRequest = InferEndpointRequest<typeof GetScopedPathEndpoint>
+
+export type GetScopedPathRes = Effect.Success<ReturnType<typeof getScopedPath>>
+
+export type GetScopedPathError = Effect.Error<ReturnType<typeof getScopedPath>>
+
+export const reorderPathDocuments = (req: ReorderPathDocumentsRequest) =>
+  apiAction(api => api.AdminSyllabi.ReorderPathDocuments(req))
+
+export type ReorderPathDocumentsRequest = InferEndpointRequest<typeof ReorderPathDocumentsEndpoint>
+
+export type ReorderPathDocumentsRes = Effect.Success<ReturnType<typeof reorderPathDocuments>>
+
+export type ReorderPathDocumentsError = Effect.Error<ReturnType<typeof reorderPathDocuments>>

@@ -23,6 +23,19 @@ export const syllabiRouteApi = getRouteApi('/_authenticated/_staff/syllabi/')
 
 export const syllabusEditionRouteApi = getRouteApi('/_authenticated/_staff/syllabi/$editionId')
 
+export const pathScopeRouteApi = getRouteApi('/_authenticated/_staff/syllabi/paths')
+
+export const movedBy = <Item>(items: ReadonlyArray<Item>, index: number, offset: number) => {
+  const moved = [...items]
+  const [item] = moved.splice(index, 1)
+
+  if (item !== undefined) {
+    moved.splice(index + offset, 0, item)
+  }
+
+  return moved
+}
+
 export const syllabiPage = ({
   page = PageNumber.make(1),
   pageSize = defaultPageLimit,
@@ -31,6 +44,12 @@ export const syllabiPage = ({
 export const syllabusKindNames = {
   [legalActsSyllabus]: m['syllabi.legalActs'],
   [standardsSyllabus]: m['syllabi.standards'],
+}
+
+export const pathLabel = (path: SyllabusOptions['paths'][number], options: SyllabusOptions) => {
+  const chamber = options.chambers.find(candidate => candidate.id === path.generalChamberId)
+
+  return joinWithDivider([chamber?.shortName, path.name], ' · ')
 }
 
 export const seriesLabel = (

@@ -48,3 +48,14 @@ export const lookupCitationQueryOptions = (
     syllabi.lookupCitation(req),
     client,
   )
+
+export const getScopedPathQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: syllabi.GetScopedPathRequest,
+) =>
+  effectQueryOptions(
+    adminSyllabiKeys.getScopedPath(userId, req),
+    syllabi.getScopedPath(req),
+    client,
+  )
