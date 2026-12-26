@@ -11,6 +11,7 @@ import { Data, type DateTime, Effect, Option } from 'effect'
 import {
   DraftVerificationMismatch,
   MismatchedChangeKind,
+  OutdatedVerification,
   StaleDraft,
   UnavailableQuestionReference,
   UnlocatedQuestionReference,
@@ -37,10 +38,10 @@ export type QuestionLifecycleCommand<RevisionId> = Data.TaggedEnum<{
     readonly at: DateTime.Utc
   }
   PublishDraft: ExpectedDraft<RevisionId> & {
+    readonly essential: ReadonlyArray<EssentialReference>
     readonly changeKind: Option.Option<RevisionChangeKind>
   }
   DiscardDraft: ExpectedDraft<RevisionId>
-  WithdrawCurrentRevision: { readonly revisionId: RevisionId; readonly reason: string }
   WithdrawPublishedRevision: {
     readonly revision: Option.Option<RevisionPublication>
     readonly revisionId: RevisionId
@@ -85,15 +86,11 @@ type Decisions<RevisionId> = {
   }
   readonly PublishDraft: {
     readonly events: readonly [EventOf<RevisionId, 'RevisionPublished'>]
-    readonly refusal: StaleDraft | UnverifiedDraft | MismatchedChangeKind
+    readonly refusal: StaleDraft | UnverifiedDraft | OutdatedVerification | MismatchedChangeKind
   }
   readonly DiscardDraft: {
     readonly events: Events<RevisionId>
     readonly refusal: StaleDraft
-  }
-  readonly WithdrawCurrentRevision: {
-    readonly events: Events<RevisionId>
-    readonly refusal: UnwithdrawableRevision
   }
   readonly WithdrawPublishedRevision: {
     readonly events: Events<RevisionId>
@@ -128,11 +125,6 @@ const openDraftOf = Effect.fnUntraced(function* <RevisionId>(
 
   return draft.value
 })
-
-const withdrawal = <RevisionId>(withdrawable: boolean, revisionId: RevisionId, reason: string) =>
-  withdrawable
-    ? Effect.succeed([QuestionLifecycleEvent.RevisionWithdrawn({ revisionId, reason })])
-    : Effect.fail(new UnwithdrawableRevision())
 
 const deciders: Deciders = {
   OpenDraft: state =>
@@ -182,7 +174,14 @@ const deciders: Deciders = {
       return yield* new UnverifiedDraft()
     }
 
-    if (state.published !== Option.isSome(command.changeKind)) {
+    if (!VerificationPolicy.keepsCheckedEditions(command.essential)) {
+      return yield* new OutdatedVerification()
+    }
+
+    if (
+      state.published !== Option.isSome(command.changeKind) ||
+      (state.withdrawn && Option.contains(command.changeKind, cosmeticChange))
+    ) {
       return yield* new MismatchedChangeKind()
     }
 
@@ -206,18 +205,10 @@ const deciders: Deciders = {
           : QuestionLifecycleEvent.QuestionRemoved(),
       ]),
     ),
-  WithdrawCurrentRevision: (state, { revisionId, reason }) =>
-    withdrawal(
-      state.currentRevisionId === revisionId && state.published && !state.withdrawn,
-      revisionId,
-      reason,
-    ),
   WithdrawPublishedRevision: (_, { revision, revisionId, reason }) =>
-    withdrawal(
-      Option.exists(revision, ({ published, withdrawn }) => published && !withdrawn),
-      revisionId,
-      reason,
-    ),
+    Option.exists(revision, ({ published, withdrawn }) => published && !withdrawn)
+      ? Effect.succeed([QuestionLifecycleEvent.RevisionWithdrawn({ revisionId, reason })])
+      : Effect.fail(new UnwithdrawableRevision()),
 }
 
 export const decide = Effect.fn('LearningContent.QuestionLifecycleDecider.decide')(<

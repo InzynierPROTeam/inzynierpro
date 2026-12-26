@@ -16,6 +16,10 @@ const world = () => {
     Layer.mock(KnowledgeCheckRepository, {
       lockCheck: recorder.answers('lockCheck', Option.some(fix.knowledgeCheck)),
       withdrawRevision: recorder.answers('withdrawRevision', undefined),
+      revisionPublication: recorder.answers(
+        'revisionPublication',
+        Option.some({ published: true, withdrawn: false }),
+      ),
     }),
     Layer.mock(OralQuestionRepository, {
       lockQuestion: recorder.answers('lockOral', Option.some(fix.oralQuestion)),
@@ -26,7 +30,7 @@ const world = () => {
 }
 
 describe('withdrawing a knowledge check', () => {
-  it.effect('withdraws the current revision', () => {
+  it.effect('withdraws a published revision', () => {
     const { recorder, layer } = world()
 
     return Effect.gen(function* () {
@@ -41,6 +45,7 @@ describe('withdrawing a knowledge check', () => {
         `require ${contentPublishPermission}`,
         'lockOral',
         'lockCheck',
+        'revisionPublication',
         'withdrawRevision',
         `activity ${withdrawKnowledgeCheckRevisionOperation} ${fix.checkId}`,
         'commit',

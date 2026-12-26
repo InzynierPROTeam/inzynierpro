@@ -119,6 +119,16 @@ integration('KnowledgeCheckDraftsHandlers', shared => {
         const reapproved = { ...params, revisionId: listed.data[0]!.published!.revisionId }
 
         yield* client.KnowledgeCheckDrafts.WithdrawKnowledgeCheckRevision({
+          params,
+          payload: { reason: 'Nieaktualne' },
+        })
+
+        const kept = yield* client.KnowledgeCheckCatalogue.ListOralKnowledgeChecks({
+          params: { questionId },
+          query: {},
+        })
+
+        yield* client.KnowledgeCheckDrafts.WithdrawKnowledgeCheckRevision({
           params: reapproved,
           payload: { reason: 'Nieaktualne' },
         })
@@ -134,6 +144,10 @@ integration('KnowledgeCheckDraftsHandlers', shared => {
         expect(current._tag).toBe('KnowledgeCheckNotReapprovable')
         expect(outdatedBasis._tag).toBe('KnowledgeCheckBasisUnavailable')
         expect(repeated._tag).toBe('KnowledgeCheckNotWithdrawable')
+        expect(kept.data[0]?.published).toMatchObject({
+          revisionId: reapproved.revisionId,
+          withdrawnAt: null,
+        })
       }),
     )
 

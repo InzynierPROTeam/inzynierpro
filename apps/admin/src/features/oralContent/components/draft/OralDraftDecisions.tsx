@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/common/permission'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { isVerificationOutdated } from '~admin/features/content/utils/verification'
 import { staffRouteApi } from '~admin/features/staff/utils'
 
 import { PublishOralDraft } from './PublishOralDraft'
@@ -36,7 +37,7 @@ export const OralDraftDecisions: React.FC<OralDraftDecisionsProps> = ({
         <PublishOralDraft
           revision={revision}
           publishedRevisionId={publishedRevisionId}
-          disabled={disabled || revision.verification === null}
+          disabled={disabled || revision.verification === null || isVerificationOutdated(revision)}
         />
       )}
     </>

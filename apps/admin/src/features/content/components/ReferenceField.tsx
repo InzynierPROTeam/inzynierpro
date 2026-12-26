@@ -1,4 +1,5 @@
 import {
+  canBeEssential,
   QuestionReferenceKind,
   questionReferenceKindValues,
 } from '@inzpro/domain/modules/learning-content/question-reference'
@@ -56,7 +57,8 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
     onChange({ ...reference, documentId, address: '', page: '' })
 
   const changeKind = (kind: string | null) =>
-    Schema.is(QuestionReferenceKind)(kind) && onChange({ ...reference, kind })
+    Schema.is(QuestionReferenceKind)(kind) &&
+    onChange({ ...reference, kind, isCritical: reference.isCritical && canBeEssential(kind) })
 
   return (
     <div
@@ -154,14 +156,16 @@ export const ReferenceField: React.FC<ReferenceFieldProps> = ({
           </SelectContent>
         </Select>
       </Field>
-      <Label>
-        <Checkbox
-          checked={reference.isCritical}
-          onCheckedChange={isCritical => onChange({ ...reference, isCritical })}
-          disabled={disabled}
-        />
-        {m['content.essential']()}
-      </Label>
+      {canBeEssential(reference.kind) && (
+        <Label>
+          <Checkbox
+            checked={reference.isCritical}
+            onCheckedChange={isCritical => onChange({ ...reference, isCritical })}
+            disabled={disabled}
+          />
+          {m['content.essential']()}
+        </Label>
+      )}
     </div>
   )
 }

@@ -478,13 +478,13 @@
     "publishFailed": "Nie udało się opublikować.",
     "publishNotVerified": "Ta wersja nie jest zweryfikowana.",
     "withdraw": "Wycofaj",
-    "withdrawTitle": "Wycofać pytanie?",
-    "withdrawDescription": "Pytanie od razu przestaje być używane, także w rozpoczętych sesjach. Kursanci dostaną informację.",
+    "withdrawTitle": "Wycofać wersję?",
+    "withdrawDescription": "Ta wersja od razu przestaje być używana, także w rozpoczętych sesjach. Jeśli to obowiązująca wersja, kursanci dostaną informację.",
     "withdrawReason": "Powód wycofania",
     "withdrawReasonRequired": "Wpisz powód wycofania.",
     "withdrawing": "Wycofywanie…",
-    "withdrawalDone": "Wycofano pytanie.",
-    "withdrawFailed": "Nie udało się wycofać pytania.",
+    "withdrawalDone": "Wycofano wersję.",
+    "withdrawFailed": "Nie udało się wycofać wersji.",
     "notWithdrawable": "Tej wersji nie można już wycofać.",
     "chooseUnit": "Wybierz jednostkę redakcyjną",
     "chooseUnitHint": "Kliknij fragment, który ma być cytowany. Zaznaczenie obejmuje też jednostki w nim zawarte.",
@@ -497,7 +497,9 @@
     "noStructure": "Bieżące wydanie nie ma podziału na jednostki.",
     "referenceUnlocated": "Istotne powiązanie musi wskazywać jednostkę lub stronę, inaczej nie przejdzie weryfikacji.",
     "unitStale": "Bieżące wydanie nie zawiera tej jednostki. Wybierz inną.",
-    "pageStale": "Bieżące wydanie nie ma strony {page}."
+    "pageStale": "Bieżące wydanie nie ma strony {page}.",
+    "verificationOutdated": "Zmieniło się wydanie dokumentu, do którego odwołuje się ta wersja. Zweryfikuj tę wersję ponownie przed publikacją.",
+    "substantiveAfterWithdrawal": "Obecna wersja jest wycofana, więc to będzie zmiana merytoryczna."
   },
   "writtenContent": {
     "questions": "Pytania pisemne",
@@ -535,7 +537,8 @@
     "missingTitle": "Nie znaleziono pytania",
     "missingDescription": "Pytanie nie istnieje albo jego wersja robocza została odrzucona.",
     "substantiveEffect": "Zmienia sens pytania lub odpowiedzi. Pytanie wraca do opanowania, a kursanci dostają informację o aktualizacji.",
-    "suggestSubstantive": "Zmieniła się poprawna odpowiedź, więc to raczej zmiana merytoryczna."
+    "suggestSubstantive": "Zmieniła się poprawna odpowiedź, więc to raczej zmiana merytoryczna.",
+    "explanationRequired": "Dodaj wyjaśnienie poprawnej odpowiedzi przed publikacją."
   },
   "editor": {
     "toolbar": "Formatowanie",

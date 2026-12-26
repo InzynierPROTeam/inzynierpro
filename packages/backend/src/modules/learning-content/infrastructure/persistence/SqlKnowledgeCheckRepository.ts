@@ -78,6 +78,11 @@ export const layer = Layer.effect(
 
         return { questionId, checkId, ...draft }
       }, InfrastructureError.wrap('KnowledgeCheckRepository')),
+      revisionPublication: Effect.fn(
+        'LearningContent.SqlKnowledgeCheckRepository.revisionPublication',
+      )(function* (checkId, revisionId) {
+        return yield* statements.findRevisionPublication({ checkId, revisionId })
+      }, InfrastructureError.wrap('KnowledgeCheckRepository')),
       publishableContent: Effect.fn(
         'LearningContent.SqlKnowledgeCheckRepository.publishableContent',
       )(function* (revisionId) {

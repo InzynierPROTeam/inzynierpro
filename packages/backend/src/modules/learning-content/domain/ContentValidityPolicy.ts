@@ -8,6 +8,9 @@ import { Schema } from 'effect'
 const isPublishable = (content: AnyRichContent) =>
   Schema.is(RichContent)(content) && hasRichContent(content)
 
+export const isPublishableWrittenContent = (content: { readonly explanation: AnyRichContent }) =>
+  isPublishable(content.explanation)
+
 export const isPublishableOralContent = (content: {
   readonly body: AnyRichContent
   readonly answer: AnyRichContent

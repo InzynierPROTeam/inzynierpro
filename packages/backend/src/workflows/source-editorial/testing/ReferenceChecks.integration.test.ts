@@ -104,7 +104,7 @@ const editorialWorld = Effect.gen(function* () {
     addresses: ReadonlyArray<string>,
     kind: 'direct_basis' | 'topic' | 'aid' = 'direct_basis',
   ) {
-    const isCritical = kind !== 'aid'
+    const isCritical = kind === 'direct_basis'
 
     const draft = yield* editor.client.WrittenDrafts.CreateWrittenQuestion({
       payload: {

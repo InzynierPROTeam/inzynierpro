@@ -4,16 +4,18 @@ import { Effect, Layer, Option } from 'effect'
 import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { EditableWrittenQuestion } from '../../domain/QuestionDraft.js'
+import type { EditableWrittenQuestion, EssentialReference } from '../../domain/QuestionDraft.js'
 import * as fix from '../../testing/EditingStubs.js'
 import { WrittenQuestionRepository } from '../ports/WrittenQuestionRepository.js'
 import { WrittenQuestionDrafts } from './WrittenQuestionDrafts.js'
 
 const draft = { questionId: fix.writtenId, revisionId: fix.writtenDraftId, version: fix.version }
 
+const noEssential: ReadonlyArray<EssentialReference> = []
+
 const subject = (
   question: Option.Option<EditableWrittenQuestion>,
-  { documentExists = true } = {},
+  { documentExists = true, explanation = fix.explanation, essential = noEssential } = {},
 ) => {
   const recorder = fix.makeRecorder()
 
@@ -28,6 +30,8 @@ const subject = (
         addPathChanges: recorder.answers('history', undefined),
         lockQuestion: recorder.answers('lock', question),
         copyRevisionToDraft: recorder.answers('copy', draft),
+        essentialReferences: recorder.answers('references', essential),
+        publishableContent: recorder.answers('content', Option.some({ explanation })),
         publishDraft: recorder.answers('publish', undefined),
       }),
     ]),
@@ -114,7 +118,7 @@ describe('publishing a written draft', () => {
       const writtenQuestionDrafts = yield* WrittenQuestionDrafts
       yield* writtenQuestionDrafts.publish(draft, Option.some(substantiveChange))
 
-      expect(entries).toStrictEqual(['lock', 'publish'])
+      expect(entries).toStrictEqual(['lock', 'references', 'content', 'publish'])
       expect(calls.get('publish')).toStrictEqual([
         {
           questionId: fix.writtenId,
@@ -134,7 +138,41 @@ describe('publishing a written draft', () => {
       const refused = yield* Effect.flip(writtenQuestionDrafts.publish(draft, Option.none()))
 
       expect(refused._tag).toBe('MismatchedChangeKind')
-      expect(entries).toStrictEqual(['lock'])
+      expect(entries).toStrictEqual(['lock', 'references'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('refuses one whose checked edition was replaced', () => {
+    const { layer, entries } = subject(Option.some(fix.writtenQuestion), {
+      essential: [fix.replacedEditionReference],
+    })
+
+    return Effect.gen(function* () {
+      const writtenQuestionDrafts = yield* WrittenQuestionDrafts
+
+      const refused = yield* Effect.flip(
+        writtenQuestionDrafts.publish(draft, Option.some(substantiveChange)),
+      )
+
+      expect(refused._tag).toBe('OutdatedVerification')
+      expect(entries).toStrictEqual(['lock', 'references'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('refuses one without an explanation', () => {
+    const { layer, entries } = subject(Option.some(fix.writtenQuestion), {
+      explanation: { ...fix.explanation, doc: { type: 'doc', content: [] } },
+    })
+
+    return Effect.gen(function* () {
+      const writtenQuestionDrafts = yield* WrittenQuestionDrafts
+
+      const refused = yield* Effect.flip(
+        writtenQuestionDrafts.publish(draft, Option.some(substantiveChange)),
+      )
+
+      expect(refused._tag).toBe('InvalidDraftContent')
+      expect(entries).toStrictEqual(['lock', 'references', 'content'])
     }).pipe(Effect.provide(layer))
   })
 })

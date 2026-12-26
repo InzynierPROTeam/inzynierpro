@@ -1,6 +1,7 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import {
   ChangeKindMismatch,
+  DraftVerificationOutdated,
   QuestionImageUnknown,
   QuestionPathUnavailable,
   QuestionReferenceDocumentUnknown,
@@ -10,6 +11,7 @@ import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import {
   QuestionDocumentNotFound,
   WrittenDraftConflict,
+  WrittenDraftContentInvalid,
   WrittenDraftNotVerified,
   WrittenQuestionNotFound,
 } from '@inzpro/api-contracts/modules/written-content/errors'
@@ -79,6 +81,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
           UnverifiedDraft: () => Effect.fail(new WrittenDraftNotVerified()),
+          OutdatedVerification: () => Effect.fail(new DraftVerificationOutdated()),
+          InvalidDraftContent: () => Effect.fail(new WrittenDraftContentInvalid()),
           MismatchedChangeKind: () => Effect.fail(new ChangeKindMismatch()),
         }),
       ),

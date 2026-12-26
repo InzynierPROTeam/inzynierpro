@@ -69,7 +69,7 @@ export const checkedQuestion = Effect.gen(function* () {
     references: [
       { documentId, address, page: null, kind: 'direct_basis', isCritical: true },
       { documentId, address: uncheckedAddress, page: null, kind: 'aid', isCritical: false },
-      { documentId, address: topicAddress, page: null, kind: 'topic', isCritical: true },
+      { documentId, address: topicAddress, page: null, kind: 'topic', isCritical: false },
     ],
   })
 

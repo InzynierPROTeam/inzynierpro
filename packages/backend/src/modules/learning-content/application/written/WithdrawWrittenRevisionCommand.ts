@@ -36,7 +36,13 @@ export const execute = Effect.fn('LearningContent.WithdrawWrittenRevisionCommand
           const question = yield* lockWrittenQuestion(input.questionId)
           yield* QuestionLifecycleDecider.decide(
             question,
-            QuestionLifecycleCommand.WithdrawCurrentRevision(withdrawal),
+            QuestionLifecycleCommand.WithdrawPublishedRevision({
+              ...withdrawal,
+              revision: yield* writtenQuestionRepository.revisionPublication(
+                input.questionId,
+                input.revisionId,
+              ),
+            }),
           )
           yield* writtenQuestionRepository.withdrawRevision(withdrawal)
         }),

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { SecureRandom } from 'effect/crypto'
 import { adminUrl } from '~e2e/environment'
 import {
@@ -10,6 +10,7 @@ import {
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { onboardLearner } from '~e2e/fixtures/platform/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
+import { expectNoSidewaysScroll } from '~e2e/support/admin-content'
 import { statusesOn } from '~e2e/support/live-regions'
 
 const createEditorialAccount = () =>
@@ -139,7 +140,7 @@ test('withdrawing a question removes it from a new session', async ({
   const withdrawal = editorPage.getByRole('dialog')
   await withdrawal.getByRole('textbox', { name: 'Powód wycofania' }).fill('Przepis uchylony.')
   await withdrawal.getByRole('button', { name: 'Wycofaj' }).click()
-  await confirmed(editorPage, 'Wycofano pytanie.')
+  await confirmed(editorPage, 'Wycofano wersję.')
 
   await learner.reload()
   await expect(category).toContainText('0 / 1')
@@ -151,4 +152,68 @@ test('withdrawing a question removes it from a new session', async ({
   await expect(learner.getByRole('heading', { level: 1, name: 'Pytanie 1 z 1' })).toBeVisible()
   await expect(learner.getByText(keptBody)).toBeVisible()
   await expect(learner.getByText(withdrawnBody)).toBeHidden()
+})
+
+const publishDraft = async (page: Page, change?: RegExp) => {
+  await page.getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
+  const verification = page.getByRole('dialog')
+  await verification.getByRole('textbox').fill('Ocena ekspercka.')
+  await verification.getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
+  await expect(verification).toBeHidden()
+
+  await page.getByRole('button', { name: 'Opublikuj', exact: true }).click()
+  const publication = page.getByRole('dialog')
+
+  if (change) {
+    await publication.getByRole('radio', { name: change }).click()
+  } else {
+    await expect(publication).toContainText('Obecna wersja jest wycofana')
+    await expect(publication.getByRole('radio')).toHaveCount(0)
+  }
+
+  await publication.getByRole('button', { name: 'Opublikuj', exact: true }).click()
+  await expect(publication).toBeHidden()
+}
+
+const withdraw = async (page: Page, scope: Locator) => {
+  await scope.getByRole('button', { name: 'Wycofaj', exact: true }).click()
+  const withdrawal = page.getByRole('dialog')
+  await withdrawal.getByRole('textbox', { name: 'Powód wycofania' }).fill('Przepis uchylony.')
+  await withdrawal.getByRole('button', { name: 'Wycofaj', exact: true }).click()
+  await expect(withdrawal).toBeHidden()
+}
+
+test('an earlier version is withdrawn and the fix of a withdrawn one is substantive', async ({
+  visitor: page,
+}) => {
+  const editor = await createEditorialAccount()
+  const source = await prepareContentDocument(7)
+  const body = `Kto prowadzi dziennik budowy? ${SecureRandom.uuidV7Unsafe()}`
+  const questionId = await publishQuestion(editor.jar, source, body)
+
+  await shareSession(page, editor.jar, adminUrl)
+  await openQuestion(page, questionId)
+  await page.getByRole('button', { name: 'Edytuj' }).click()
+  await publishDraft(page, /Zmiana kosmetyczna/)
+
+  const comparison = page.getByRole('region', { name: 'Porównanie wersji' })
+  await comparison.getByRole('combobox', { name: 'Pierwsza wersja' }).click()
+  await page.getByRole('option', { name: /· Pierwsza wersja ·/ }).click()
+  await comparison.getByRole('combobox', { name: 'Druga wersja' }).click()
+  await page.getByRole('option', { name: /· Zmiana kosmetyczna ·/ }).click()
+  await expect(comparison.getByRole('button', { name: 'Wycofaj', exact: true })).toHaveCount(1)
+  await withdraw(page, comparison)
+  await expect(comparison).toContainText('Przepis uchylony.')
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expectNoSidewaysScroll(page)
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  const published = page.getByRole('region', { name: 'Opublikowana wersja' })
+  await expect(published.getByText('Przepis uchylony.')).toBeHidden()
+  await withdraw(page, published)
+  await expect(published).toContainText('Przepis uchylony.')
+
+  await page.getByRole('button', { name: 'Edytuj' }).click()
+  await publishDraft(page)
+  await expect(published).not.toContainText('Przepis uchylony.')
 })

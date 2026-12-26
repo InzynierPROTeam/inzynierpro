@@ -15,6 +15,24 @@ const world = () => {
     Layer.mock(WrittenQuestionRepository, {
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.writtenQuestion)),
       withdrawRevision: recorder.answers('withdrawRevision', undefined),
+      revisionPublication: recorder.answers(
+        'revisionPublication',
+        Option.some({ published: true, withdrawn: false }),
+      ),
+    }),
+  )
+
+  return { recorder, layer }
+}
+
+const unpublished = () => {
+  const recorder = fix.makeRecorder()
+
+  const layer = Layer.merge(
+    recorder.staff(),
+    Layer.mock(WrittenQuestionRepository, {
+      lockQuestion: recorder.answers('lockQuestion', Option.some(fix.writtenQuestion)),
+      revisionPublication: recorder.answers('revisionPublication', Option.none()),
     }),
   )
 
@@ -40,6 +58,7 @@ describe('withdrawing a written revision', () => {
         'begin',
         `require ${contentPublishPermission}`,
         'lockQuestion',
+        'revisionPublication',
         'withdrawRevision',
         `activity ${withdrawWrittenRevisionOperation} ${fix.writtenId}`,
         'commit',
@@ -47,8 +66,8 @@ describe('withdrawing a written revision', () => {
     }).pipe(Effect.provide(layer))
   })
 
-  it.effect('refuses a revision that is not the current one', () => {
-    const { recorder, layer } = world()
+  it.effect('refuses a revision the question never published', () => {
+    const { recorder, layer } = unpublished()
 
     return Effect.gen(function* () {
       const refused = yield* Effect.flip(
@@ -61,7 +80,7 @@ describe('withdrawing a written revision', () => {
       )
 
       expect(refused._tag).toBe('UnwithdrawableRevision')
-      expect(recorder.calls.has('withdrawRevision')).toBe(false)
+      expect(recorder.entries).toContain('rollback')
     }).pipe(Effect.provide(layer))
   })
 })

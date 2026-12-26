@@ -8,6 +8,7 @@ import {
   UnreapprovableKnowledgeCheck,
   UnwithdrawableRevision,
 } from '../LearningContentErrors.js'
+import type { RevisionPublication } from '../QuestionLifecycle.js'
 import type { KnowledgeCheck, KnowledgeCheckBasis, KnowledgeCheckDraft } from './KnowledgeCheck.js'
 import { KnowledgeCheckEvent } from './KnowledgeCheckEvent.js'
 
@@ -22,7 +23,10 @@ export type KnowledgeCheckCommand = Data.TaggedEnum<{
   SaveDraft: KnowledgeCheckDraft & { readonly basis: KnowledgeCheckBasis }
   PublishDraft: KnowledgeCheckDraft & Offered
   DiscardDraft: KnowledgeCheckDraft
-  Withdraw: Pick<KnowledgeCheckDraft, 'revisionId'> & { readonly reason: string }
+  Withdraw: Pick<KnowledgeCheckDraft, 'revisionId'> & {
+    readonly revision: Option.Option<RevisionPublication>
+    readonly reason: string
+  }
   Reapprove: Pick<KnowledgeCheckDraft, 'revisionId'> & Offered
 }>
 
@@ -135,12 +139,8 @@ const deciders: Deciders = {
           : KnowledgeCheckEvent.CheckRemoved(),
       ]),
     ),
-  Withdraw: (check, { revisionId, reason }) =>
-    Option.exists(
-      check,
-      ({ currentRevisionId, published, withdrawn }) =>
-        currentRevisionId === revisionId && published && !withdrawn,
-    )
+  Withdraw: (_, { revision, revisionId, reason }) =>
+    Option.exists(revision, ({ published, withdrawn }) => published && !withdrawn)
       ? Effect.succeed([KnowledgeCheckEvent.RevisionWithdrawn({ revisionId, reason })])
       : Effect.fail(new UnwithdrawableRevision()),
   Reapprove: Effect.fnUntraced(function* (check, command) {
@@ -202,6 +202,7 @@ export const evolve = (check: KnowledgeCheck, event: KnowledgeCheckEvent): Knowl
     }),
     DraftDiscarded: () => ({ ...check, draft: Option.none() }),
     CheckRemoved: () => check,
-    RevisionWithdrawn: () => ({ ...check, withdrawn: true }),
+    RevisionWithdrawn: ({ revisionId }) =>
+      revisionId === check.currentRevisionId ? { ...check, withdrawn: true } : check,
     CheckReapproved: () => ({ ...check, outdated: false }),
   })
