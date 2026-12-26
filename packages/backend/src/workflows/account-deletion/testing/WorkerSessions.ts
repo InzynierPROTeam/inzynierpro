@@ -1,5 +1,5 @@
 import { Effect, Layer, Option, Redacted } from 'effect'
-import { accountSessions } from '~backend/layers.js'
+import { accountSessions, workerRedis } from '~backend/layers.js'
 import { env } from '~backend/runtime/config/Environment.js'
 import { TestDatabase } from '~backend/testing/TestDatabase.js'
 import { TestRedis } from '~backend/testing/TestRedis.js'
@@ -11,11 +11,9 @@ const sessionsAt = (redisUrl: Option.Option<Redacted.Redacted>) =>
       const testRedis = yield* TestRedis
       const config = yield* env
 
-      return accountSessions({
-        ...config,
-        DATABASE_URL: testDatabase.url,
-        REDIS_URL: Option.getOrElse(redisUrl, () => testRedis.url),
-      })
+      return accountSessions({ ...config, DATABASE_URL: testDatabase.url }).pipe(
+        Layer.provide(workerRedis({ REDIS_URL: Option.getOrElse(redisUrl, () => testRedis.url) })),
+      )
     }),
   )
 

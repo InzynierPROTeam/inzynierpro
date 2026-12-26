@@ -22,6 +22,7 @@ import { oneOffEnv, type ProcessEnv } from '~backend/runtime/config/Environment.
 import { redactCause } from './RedactedFailure.js'
 
 export const healthCheckPath = '/api/v1/health-check'
+export const workerHealthCheckPath = `${healthCheckPath}/worker`
 const preflightMethod = 'OPTIONS'
 const productionEnvironment = 'production'
 
