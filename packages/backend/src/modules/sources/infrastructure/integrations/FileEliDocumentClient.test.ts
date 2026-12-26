@@ -8,10 +8,10 @@ import { HttpClient } from 'effect/http'
 import { describe, expect, it, test } from 'vitest'
 import { recordedEli } from '~backend/testing/RecordedEli.js'
 
-import { EliBaseTextService } from '../../application/EliBaseTextService.js'
+import { EliBaseTextService } from '../../application/eli-import/EliBaseTextService.js'
 import { EliDocumentClient } from '../../application/ports/EliDocumentClient.js'
 import { applyEliInstruction } from '../../domain/EliAmendmentRules.js'
-import * as FileEliAmendmentClient from './FileEliAmendmentClient.js'
+import * as FileEliAmendmentParsing from './FileEliAmendmentParsing.js'
 import * as FileEliDocumentClient from './FileEliDocumentClient.js'
 import * as HttpEliClient from './HttpEliClient.js'
 
@@ -144,7 +144,7 @@ test('applies the PIIB 1/2026 changed units from transcribed official amendment 
   const imported = await importAct('DU/2024/725')
 
   const proceedings = html.flatMap(source =>
-    FileEliAmendmentClient.readEliAmendingArticles(
+    FileEliAmendmentParsing.readEliAmendingArticles(
       source,
       ['DU/1994/414', 'DU/2025/418'],
       title,
@@ -201,7 +201,7 @@ test('warns about ambiguous target articles and rejects compound replacements', 
   </body>`,
   )
 
-  const articles = FileEliAmendmentClient.readEliAmendingArticles(
+  const articles = FileEliAmendmentParsing.readEliAmendingArticles(
     mixed,
     ['DU/1994/414'],
     'Prawo budowlane',

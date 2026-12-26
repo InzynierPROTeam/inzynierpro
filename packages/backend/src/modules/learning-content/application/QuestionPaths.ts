@@ -12,7 +12,7 @@ import { DateTime, Effect } from 'effect'
 
 import * as PathAssignmentPolicy from '../domain/PathAssignmentPolicy.js'
 import type { EditableOralQuestion, EditableWrittenQuestion } from '../domain/QuestionDraft.js'
-import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from './ports/OralQuestionStructureRepository.js'
 import {
   type RecordedPathChange,
   WrittenQuestionRepository,
@@ -57,13 +57,13 @@ export const changeOralQuestionPaths = Effect.fn('QuestionPaths.changeOralQuesti
     readonly actorId: UserId
     readonly pathIds: ReadonlyArray<QualificationPathId>
   }) {
-    const oralQuestionRepository = yield* OralQuestionRepository
+    const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
     const { id: questionId, categoryId } = input.question
 
     const { added, removed } = yield* PathAssignmentPolicy.pathChanges({
       chosen: input.pathIds,
-      available: yield* oralQuestionRepository.pathIdsWithCategory(categoryId),
-      assigned: yield* oralQuestionRepository.assignedPathIds(questionId),
+      available: yield* oralQuestionStructureRepository.pathIdsWithCategory(categoryId),
+      assigned: yield* oralQuestionStructureRepository.assignedPathIds(questionId),
     })
 
     if (added.length === 0 && removed.length === 0) {
@@ -71,14 +71,14 @@ export const changeOralQuestionPaths = Effect.fn('QuestionPaths.changeOralQuesti
     }
 
     const changedAt = yield* DateTime.now
-    yield* oralQuestionRepository.assignPaths(questionId, categoryId, added)
-    yield* oralQuestionRepository.unassignPaths(questionId, removed)
+    yield* oralQuestionStructureRepository.assignPaths(questionId, categoryId, added)
+    yield* oralQuestionStructureRepository.unassignPaths(questionId, removed)
 
-    for (const { pathId, name } of yield* oralQuestionRepository.pathNames([
+    for (const { pathId, name } of yield* oralQuestionStructureRepository.pathNames([
       ...added,
       ...removed,
     ])) {
-      yield* oralQuestionRepository.addStructureChange({
+      yield* oralQuestionStructureRepository.addStructureChange({
         questionId,
         actorId: input.actorId,
         changedAt,

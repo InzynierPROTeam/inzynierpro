@@ -9,33 +9,33 @@ import { ContentAssetService, type ContentAssetAddresses } from './ContentAssetS
 export const withContentAssetAddresses =
   <A, B>(
     contentsOf: (value: A) => ReadonlyArray<AnyRichContent>,
-    toDto: (value: A, addresses: ContentAssetAddresses) => B,
+    toResponse: (value: A, addresses: ContentAssetAddresses) => B,
   ) =>
   (value: A) =>
     Effect.map(
       ContentAssetService.use(service => service.sign(contentsOf(value))),
-      addresses => toDto(value, addresses),
+      addresses => toResponse(value, addresses),
     )
 
 export const withPageContentAssetAddresses = <A, B>(
   contentsOf: (item: A) => ReadonlyArray<AnyRichContent>,
-  toDto: (item: A, addresses: ContentAssetAddresses) => B,
+  toResponse: (item: A, addresses: ContentAssetAddresses) => B,
 ) =>
   withContentAssetAddresses(
     (page: CursorPage<A>) => page.data.flatMap(contentsOf),
-    (page, addresses) => mapCursorPage(page, item => toDto(item, addresses)),
+    (page, addresses) => mapCursorPage(page, item => toResponse(item, addresses)),
   )
 
 export const withOffsetPageContentAssetAddresses = <A, B>(
   contentsOf: (item: A) => ReadonlyArray<AnyRichContent>,
-  toDto: (item: A, addresses: ContentAssetAddresses) => B,
+  toResponse: (item: A, addresses: ContentAssetAddresses) => B,
 ) =>
   withContentAssetAddresses(
     (page: OffsetPage<A>) => page.data.flatMap(contentsOf),
-    (page, addresses) => mapOffsetPage(page, item => toDto(item, addresses)),
+    (page, addresses) => mapOffsetPage(page, item => toResponse(item, addresses)),
   )
 
-export const toResolvedRichContentDto = (
+export const toResolvedRichContentResponse = (
   content: AnyRichContent,
   addresses: ContentAssetAddresses,
 ): ResolvedRichContent => ({

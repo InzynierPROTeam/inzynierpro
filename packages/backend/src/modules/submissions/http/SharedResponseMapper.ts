@@ -15,7 +15,7 @@ import type { AppReport } from '../domain/AppReport.js'
 import type { ReportedQuestionReport } from '../domain/QuestionReport.js'
 import type { ReportedRecalledQuestionSet } from '../domain/RecalledQuestionSet.js'
 
-export const toQuestionReportSubmissionDto = ({
+export const toQuestionReportSubmissionResponse = ({
   report,
   questionText,
 }: ReportedQuestionReport): QuestionReportSubmission => ({
@@ -31,7 +31,7 @@ export const toQuestionReportSubmissionDto = ({
   createdAt: dateTimeUtcToUtcIsoDateTime(report.createdAt),
 })
 
-export const toRecalledQuestionSetSubmissionDto = ({
+export const toRecalledQuestionSetSubmissionResponse = ({
   set,
   examSession,
   districtChamber,
@@ -55,7 +55,7 @@ export const toRecalledQuestionSetSubmissionDto = ({
   createdAt: dateTimeUtcToUtcIsoDateTime(set.createdAt),
 })
 
-export const toAppReportSubmissionDto = (report: AppReport): AppReportSubmission => ({
+export const toAppReportSubmissionResponse = (report: AppReport): AppReportSubmission => ({
   type: appReportSubmission,
   id: report.id,
   category: report.category,

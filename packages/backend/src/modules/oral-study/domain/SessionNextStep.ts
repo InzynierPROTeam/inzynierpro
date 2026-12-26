@@ -10,8 +10,6 @@ import type { Option } from 'effect'
 import type { SessionPreview } from './SessionPreview.js'
 import type { StudySession } from './StudySession.js'
 
-export type ReviewScope = { readonly categoryId: Option.Option<OralQuestionCategoryId> }
-
 export type SessionNextStep =
   | {
       readonly type: typeof reviewNextStep

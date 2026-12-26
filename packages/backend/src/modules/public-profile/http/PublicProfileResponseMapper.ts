@@ -8,7 +8,7 @@ import type { UserQualificationPath } from '~backend/modules/preparation/public.
 
 import type { PublicProfile } from '../domain/PublicProfile.js'
 
-const toPublicProfilePathDto = (path: UserQualificationPath): PublicProfilePath => ({
+const toPublicProfilePathResponse = (path: UserQualificationPath): PublicProfilePath => ({
   specialization: { id: path.specialization.id, name: path.specialization.name },
   qualificationKind: { id: path.qualificationKind.id, name: path.qualificationKind.name },
   qualificationScope: { id: path.qualificationScope.id, name: path.qualificationScope.name },
@@ -25,5 +25,5 @@ export const toResponse = (profile: PublicProfile): PublicProfileDto => ({
   totalXp: profile.totalXp,
   badges: profile.badges.map(badge => ({ code: badge.code })),
   currentStreak: profile.currentStreak,
-  paths: profile.paths.map(toPublicProfilePathDto),
+  paths: profile.paths.map(toPublicProfilePathResponse),
 })

@@ -6,10 +6,10 @@ import {
   publishOralExamRevision,
   shareOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
-import { reviewStateOf } from '~backend/testing/OralStudyStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { ReviewHistoryRepository } from '../../application/ports/ReviewHistoryRepository.js'
+import { reviewStateOf } from '../../testing/OralStudyStatements.js'
 import { quizzed, studyLearner, studyNeighbours } from '../../testing/StudyLearner.js'
 
 integration('SqlReviewHistoryRepository', shared => {

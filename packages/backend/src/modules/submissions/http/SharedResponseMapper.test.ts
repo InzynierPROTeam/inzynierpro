@@ -13,7 +13,7 @@ import * as SharedResponseMapper from './SharedResponseMapper.js'
 const sentAt = '2026-11-13T08:00:00.000Z'
 
 it('answers a report on a question with nulls for what is missing', () => {
-  const dto = SharedResponseMapper.toQuestionReportSubmissionDto({
+  const dto = SharedResponseMapper.toQuestionReportSubmissionResponse({
     report: questionReport,
     questionText: Option.none(),
   })
@@ -33,7 +33,7 @@ it('answers a report on a question with nulls for what is missing', () => {
 })
 
 it('answers a recalled set with its session, chamber and items', () => {
-  const dto = SharedResponseMapper.toRecalledQuestionSetSubmissionDto({
+  const dto = SharedResponseMapper.toRecalledQuestionSetSubmissionResponse({
     set: { ...recalledSet, context: { ...recalledSet.context, examDate: Option.some(createdAt) } },
     examSession,
     districtChamber: Option.none(),
@@ -55,7 +55,7 @@ it('answers a recalled set with its session, chamber and items', () => {
 })
 
 it('answers an app report', () => {
-  expect(SharedResponseMapper.toAppReportSubmissionDto(appReport)).toEqual({
+  expect(SharedResponseMapper.toAppReportSubmissionResponse(appReport)).toEqual({
     type: 'app_report',
     id: appReport.id,
     category: 'bug',

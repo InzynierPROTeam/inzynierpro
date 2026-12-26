@@ -81,7 +81,7 @@ describe('KnowledgeCheckCatalogueResponseMapper', () => {
     }
 
     expect(
-      KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckSummaryDto(summary(stored)),
+      KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckSummaryResponse(summary(stored)),
     ).toEqual(stored)
   })
 
@@ -100,7 +100,7 @@ describe('KnowledgeCheckCatalogueResponseMapper', () => {
   })
 
   it('shows the version of the draft only', () => {
-    const response = KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckDto(
+    const response = KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckResponse(
       check,
       new Map([[assetId, 'https://files.example/asset']]),
     )

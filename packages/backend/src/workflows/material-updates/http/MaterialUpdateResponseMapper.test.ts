@@ -21,7 +21,7 @@ describe('MaterialUpdateResponseMapper', () => {
       document: { code: ReferenceDocumentCode.make('prawo-budowlane'), title: 'Prawo budowlane' },
     }
 
-    expect(MaterialUpdateResponseMapper.toChangedWrittenQuestionDto(question)).toEqual({
+    expect(MaterialUpdateResponseMapper.toChangedWrittenQuestionResponse(question)).toEqual({
       ...question,
       changedAt: '2026-12-01T10:00:00.000Z',
     })
@@ -36,7 +36,7 @@ describe('MaterialUpdateResponseMapper', () => {
     }
 
     expect(
-      MaterialUpdateResponseMapper.toChangedOralQuestionDto(question, new Map()),
+      MaterialUpdateResponseMapper.toChangedOralQuestionResponse(question, new Map()),
     ).toMatchObject({
       questionId: id,
       changedAt: '2026-12-01T10:00:00.000Z',

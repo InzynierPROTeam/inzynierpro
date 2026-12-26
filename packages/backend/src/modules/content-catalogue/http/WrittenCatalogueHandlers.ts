@@ -7,12 +7,12 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import * as GetWrittenQuestionQuery from '../application/GetWrittenQuestionQuery.js'
-import * as GetWrittenRevisionQuery from '../application/GetWrittenRevisionQuery.js'
-import * as ListWrittenPathChangesQuery from '../application/ListWrittenPathChangesQuery.js'
-import * as ListWrittenQuestionsQuery from '../application/ListWrittenQuestionsQuery.js'
-import * as ListWrittenRevisionsQuery from '../application/ListWrittenRevisionsQuery.js'
-import * as ListWrittenWorkItemsQuery from '../application/ListWrittenWorkItemsQuery.js'
+import * as GetWrittenQuestionQuery from '../application/written/GetWrittenQuestionQuery.js'
+import * as GetWrittenRevisionQuery from '../application/written/GetWrittenRevisionQuery.js'
+import * as ListWrittenPathChangesQuery from '../application/written/ListWrittenPathChangesQuery.js'
+import * as ListWrittenQuestionsQuery from '../application/written/ListWrittenQuestionsQuery.js'
+import * as ListWrittenRevisionsQuery from '../application/written/ListWrittenRevisionsQuery.js'
+import * as ListWrittenWorkItemsQuery from '../application/written/ListWrittenWorkItemsQuery.js'
 import * as CatalogueResponseMapper from './CatalogueResponseMapper.js'
 import * as WrittenCatalogueResponseMapper from './WrittenCatalogueResponseMapper.js'
 
@@ -27,7 +27,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
           }),
         ),
         Effect.map(page =>
-          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenQuestionSummaryDto),
+          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenQuestionSummaryResponse),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
@@ -42,7 +42,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
             questionId: params.questionId,
           }),
         ),
-        Effect.map(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsDto),
+        Effect.map(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           CatalogueQuestionNotFound: () => Effect.fail(new CatalogueQuestionNotFound()),
@@ -58,7 +58,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
             page: query,
           }),
         ),
-        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toRevisionSummaryDto)),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toRevisionSummaryResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -76,7 +76,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
         Effect.flatMap(
           withContentAssetAddresses(
             revision => [revision.explanation],
-            WrittenCatalogueResponseMapper.toWrittenRevisionDto,
+            WrittenCatalogueResponseMapper.toWrittenRevisionResponse,
           ),
         ),
         Effect.catchTags({
@@ -95,7 +95,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
           }),
         ),
         Effect.map(page =>
-          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenPathChangeEntryDto),
+          mapOffsetPage(page, WrittenCatalogueResponseMapper.toWrittenPathChangeEntryResponse),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
@@ -111,7 +111,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenCatalogue', handler
             page: query,
           }),
         ),
-        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toWorkItemDto)),
+        Effect.map(page => mapOffsetPage(page, CatalogueResponseMapper.toWorkItemResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

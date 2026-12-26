@@ -224,7 +224,8 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reason: 'A written question takes its paths from the document it belongs to.',
   },
   {
-    reader: 'modules/learning-content/infrastructure/persistence/OralQuestionStatements.ts',
+    reader:
+      'modules/learning-content/infrastructure/persistence/OralQuestionStructureStatements.ts',
     owners: ['qualifications', 'submissions'],
     reason:
       'A regional link names the district chamber and checks the recalled question set it comes from.',
@@ -347,7 +348,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reason: 'An attempt question is shown with its pinned revision body and answer texts.',
   },
   {
-    reader: 'modules/mock-exams/infrastructure/persistence/AttemptStatements.ts',
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptScoringStatements.ts',
     owners: ['learning-content'],
     reason:
       'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',

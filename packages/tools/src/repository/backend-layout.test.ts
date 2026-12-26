@@ -73,12 +73,12 @@ const workflowHelpers = {
 
 const helpers = {
   'editorial-work': [
-    'EditionReviewItems',
-    'EditionReviewWork',
+    'work-items/EditionReviewItems',
+    'work-items/EditionReviewWork',
     'ReferenceCheckRecords',
     'ReferenceChecks',
-    'WorkIntake',
-    'WorkItemSources',
+    'work-items/WorkIntake',
+    'work-items/WorkItemSources',
     'WorkItems',
   ],
   submissions: [
@@ -102,7 +102,12 @@ const helpers = {
   ],
   identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
   notifications: ['NotificationDelivery'],
-  'oral-study': ['OralEvidence', 'SessionPreviewReading', 'StudyProgress', 'StudySessionStart'],
+  'oral-study': [
+    'OralEvidence',
+    'session/SessionPreviewReading',
+    'session/StudyProgress',
+    'StudySessionStart',
+  ],
   preparation: ['CurrentChecklist', 'LearnerPaths', 'PathAssignments', 'PreparationAccess'],
   qualifications: [
     'ChamberContacts',
@@ -112,25 +117,25 @@ const helpers = {
     'QualificationPaths',
   ],
   sources: [
-    'DocumentIdentity',
-    'EditionComparisons',
-    'EditionDraft',
-    'EditionPublication',
-    'EditionReviews',
-    'EliBuildProgressReading',
-    'EliImportLoading',
-    'EliImportStoring',
-    'PathDocumentPdf',
+    'documents/DocumentIdentity',
+    'editions/EditionComparisons',
+    'editions/EditionDraft',
+    'editions/EditionPublication',
+    'editions/EditionReviews',
+    'eli-import/EliBuildProgressReading',
+    'eli-import/EliImportLoading',
+    'eli-import/EliImportStoring',
+    'reading/PathDocumentPdf',
     'ReferenceDocuments',
   ],
   'learning-content': [
     'DraftContent',
     'EditedQuestions',
     'EditorialQuestions',
-    'OralQuestionDrafts',
+    'oral/OralQuestionDrafts',
     'PublishedQuestionRevisions',
     'QuestionPaths',
-    'WrittenQuestionDrafts',
+    'written/WrittenQuestionDrafts',
   ],
   staff: [
     'StaffAccess',
@@ -140,11 +145,11 @@ const helpers = {
     'TeamMemberLookup',
   ],
   'written-study': [
-    'SessionPreviewReading',
-    'StudyProgress',
+    'session/SessionPreviewReading',
+    'session/StudyProgress',
     'StudySessionStart',
     'WrittenEvidence',
-    'WrittenQuestionAnnotations',
+    'personal/WrittenQuestionAnnotations',
   ],
 }
 

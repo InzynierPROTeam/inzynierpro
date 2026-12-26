@@ -10,17 +10,17 @@ import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import * as GetDocumentPdfDownloadQuery from '../application/GetDocumentPdfDownloadQuery.js'
-import * as GetDocumentPdfQuery from '../application/GetDocumentPdfQuery.js'
-import * as GetDocumentSectionsQuery from '../application/GetDocumentSectionsQuery.js'
-import * as GetPathDocumentQuery from '../application/GetPathDocumentQuery.js'
-import * as ListPackageCandidatesQuery from '../application/ListPackageCandidatesQuery.js'
-import * as ListPathDocumentsQuery from '../application/ListPathDocumentsQuery.js'
+import * as GetDocumentPdfDownloadQuery from '../application/reading/GetDocumentPdfDownloadQuery.js'
+import * as GetDocumentPdfQuery from '../application/reading/GetDocumentPdfQuery.js'
+import * as GetDocumentSectionsQuery from '../application/reading/GetDocumentSectionsQuery.js'
+import * as GetPathDocumentQuery from '../application/reading/GetPathDocumentQuery.js'
+import * as ListPackageCandidatesQuery from '../application/reading/ListPackageCandidatesQuery.js'
+import * as ListPathDocumentsQuery from '../application/reading/ListPathDocumentsQuery.js'
 import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
 import * as ReferenceDocumentResponseMapper from './ReferenceDocumentResponseMapper.js'
 import * as SharedSectionResponseMapper from './SharedSectionResponseMapper.js'
 
-const toSignedSections = withContentAssetAddresses(
+const toSignedSectionsResponse = withContentAssetAddresses(
   (sections: ReadonlyArray<DocumentSection>) =>
     sections.flatMap(section => Option.toArray(section.content)),
   SharedSectionResponseMapper.toResponses,
@@ -72,7 +72,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
             editionId: Option.fromUndefinedOr(query.editionId),
           }),
         ),
-        Effect.flatMap(toSignedSections),
+        Effect.flatMap(toSignedSectionsResponse),
         Effect.map(sections => ({ sections })),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),

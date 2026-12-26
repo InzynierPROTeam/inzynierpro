@@ -10,7 +10,7 @@ import {
 import { Effect, Layer, Ref, Schema } from 'effect'
 
 import {
-  toResolvedRichContentDto,
+  toResolvedRichContentResponse,
   withContentAssetAddresses,
   withOffsetPageContentAssetAddresses,
   withPageContentAssetAddresses,
@@ -107,7 +107,7 @@ describe('ContentAssetAddressesProjection', () => {
       doc: { type: 'doc', content: [image(assetId), image(unsigned)] },
     })
 
-    expect(toResolvedRichContentDto(content, addresses)).toEqual({
+    expect(toResolvedRichContentResponse(content, addresses)).toEqual({
       content,
       assets: [
         { id: assetId, url: addresses.get(assetId) },

@@ -8,9 +8,9 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import * as GetUnitQuestionCountsQuery from '../application/GetUnitQuestionCountsQuery.js'
-import * as ListLinkedOralQuestionsQuery from '../application/ListLinkedOralQuestionsQuery.js'
-import * as ListLinkedWrittenQuestionsQuery from '../application/ListLinkedWrittenQuestionsQuery.js'
-import * as LearningContentMapper from './LearningContentMapper.js'
+import * as ListLinkedOralQuestionsQuery from '../application/oral/ListLinkedOralQuestionsQuery.js'
+import * as ListLinkedWrittenQuestionsQuery from '../application/written/ListLinkedWrittenQuestionsQuery.js'
+import * as LearningContentResponseMapper from './LearningContentResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers =>
   handlers
@@ -64,7 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers
         Effect.flatMap(
           withPageContentAssetAddresses(
             question => [question.body],
-            LearningContentMapper.toLinkedOralQuestionDto,
+            LearningContentResponseMapper.toLinkedOralQuestionResponse,
           ),
         ),
         Effect.catchTags({

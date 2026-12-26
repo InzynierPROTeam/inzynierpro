@@ -1,4 +1,3 @@
-import type { ExamFeedbackAnswers as ExamFeedbackAnswersDto } from '@inzpro/api-contracts/modules/submissions/requests'
 import type {
   ExamFeedback as ExamFeedbackDto,
   MySubmission,
@@ -10,36 +9,24 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import { Match, Option } from 'effect'
 
-import type { ExamFeedback, ExamFeedbackAnswers } from '../domain/ExamFeedback.js'
+import type { ExamFeedback } from '../domain/ExamFeedback.js'
 import type { ReportedSubmission } from '../domain/Submission.js'
 import * as SharedResponseMapper from './SharedResponseMapper.js'
 
-export const toMySubmissionDto = Match.type<ReportedSubmission>().pipe(
+export const toMySubmissionResponse = Match.type<ReportedSubmission>().pipe(
   Match.withReturnType<MySubmission>(),
   Match.discriminators('type')({
     [questionReportSubmission]: submission =>
-      SharedResponseMapper.toQuestionReportSubmissionDto(submission.reported),
+      SharedResponseMapper.toQuestionReportSubmissionResponse(submission.reported),
     [recalledQuestionSetSubmission]: submission =>
-      SharedResponseMapper.toRecalledQuestionSetSubmissionDto(submission.reported),
+      SharedResponseMapper.toRecalledQuestionSetSubmissionResponse(submission.reported),
     [appReportSubmission]: submission =>
-      SharedResponseMapper.toAppReportSubmissionDto(submission.reported),
+      SharedResponseMapper.toAppReportSubmissionResponse(submission.reported),
   }),
   Match.exhaustive,
 )
 
-export const fromExamFeedbackAnswersDto = (
-  answers: ExamFeedbackAnswersDto,
-): ExamFeedbackAnswers => ({
-  declaredResult: Option.fromNullOr(answers.declaredResult),
-  difficulty: Option.fromNullOr(answers.difficulty),
-  usefulness: Option.fromNullOr(answers.usefulness),
-  npsScore: Option.fromNullOr(answers.npsScore),
-  opinion: Option.fromNullOr(answers.opinion),
-  opinionQuoteConsent: answers.opinionQuoteConsent,
-  suggestions: Option.fromNullOr(answers.suggestions),
-})
-
-export const toExamFeedbackDto = ({
+export const toExamFeedbackResponse = ({
   examPart,
   examSession,
   isAfterExam,

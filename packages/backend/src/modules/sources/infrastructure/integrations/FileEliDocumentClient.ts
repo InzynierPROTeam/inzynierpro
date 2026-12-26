@@ -3,9 +3,9 @@ import { Cause, Effect, Layer } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EliDocumentClient } from '../../application/ports/EliDocumentClient.js'
-import * as FileEliAmendmentClient from './FileEliAmendmentClient.js'
-import * as FileEliPdfClient from './FileEliPdfClient.js'
-import * as FileEliStructureClient from './FileEliStructureClient.js'
+import * as FileEliAmendmentParsing from './FileEliAmendmentParsing.js'
+import * as FileEliPdfParsing from './FileEliPdfParsing.js'
+import * as FileEliStructureParsing from './FileEliStructureParsing.js'
 
 const unreadable = (cause: unknown) => new Cause.UnknownError(cause)
 
@@ -16,14 +16,14 @@ export const layer = Layer.succeed(
   EliDocumentClient.of({
     amendments: Effect.fn('FileEliDocumentClient.amendments')(function* (...input) {
       return yield* Effect.try({
-        try: () => FileEliAmendmentClient.readEliAmendingArticles(...input),
+        try: () => FileEliAmendmentParsing.readEliAmendingArticles(...input),
         catch: unreadable,
       })
     }, wrap),
     sections: Effect.fn('FileEliDocumentClient.sections')(function* (html, source) {
       const sections = yield* Effect.try({
         try: () =>
-          FileEliStructureClient.importEliStructure(html, source.textKind, source.stateDate),
+          FileEliStructureParsing.importEliStructure(html, source.textKind, source.stateDate),
         catch: unreadable,
       })
 
@@ -32,7 +32,7 @@ export const layer = Layer.succeed(
     inspectPdf: Effect.fn('FileEliDocumentClient.inspectPdf')(function* (body, source) {
       return yield* Effect.tryPromise({
         try: () =>
-          FileEliPdfClient.inspectPdf(
+          FileEliPdfParsing.inspectPdf(
             body,
             source.hasHtml,
             source.textKind === officialConsolidatedText,

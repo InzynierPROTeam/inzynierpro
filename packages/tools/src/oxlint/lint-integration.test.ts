@@ -67,6 +67,16 @@ const probes: ReadonlyArray<Probe> = [
     rules: ['namespace-imports', 'operation-names'],
   },
   {
+    path: `${gamification}/http/${probeName}PartHandlers.ts`,
+    code: 'export const handlers = {}\n',
+    rules: [],
+  },
+  {
+    path: `${gamification}/http/${probeName}EmptyHandlers.ts`,
+    code: 'export const value = 1\n',
+    rules: ['operation-names'],
+  },
+  {
     path: `${gamification}/application/${probeName}Paths.ts`,
     code: "import { value } from '~backend/modules/gamification/domain/Streak.js'\n\nexport const streak = value\n",
     rules: ['backend-import-paths'],

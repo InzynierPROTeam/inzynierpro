@@ -1,6 +1,6 @@
-export { EditionReviewItems } from './application/EditionReviewItems.js'
+export { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 
-export { EditionReviewWork } from './application/EditionReviewWork.js'
+export { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
 
 export { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 
@@ -8,11 +8,11 @@ export { WorkItemNotFound } from './application/EditorialWorkApplicationErrors.j
 
 export { ReferenceChecks } from './application/ReferenceChecks.js'
 
-export { WorkIntake } from './application/WorkIntake.js'
+export { WorkIntake } from './application/work-items/WorkIntake.js'
 
 export { WorkItems } from './application/WorkItems.js'
 
-export { WorkItemSources } from './application/WorkItemSources.js'
+export { WorkItemSources } from './application/work-items/WorkItemSources.js'
 
 export type {
   CheckedEditions,

@@ -3,13 +3,10 @@ import { DateTime, Effect } from 'effect'
 import { studyDayOf } from '~backend/modules/learning/public.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { addOralExamCheck } from '~backend/testing/OralExamContent.js'
-import {
-  checkStatisticsOf,
-  selfAssessmentStatisticsOf,
-} from '~backend/testing/OralStudyStatements.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { AnswerStatisticsRepository } from '../../application/ports/AnswerStatisticsRepository.js'
+import { checkStatisticsOf, selfAssessmentStatisticsOf } from '../../testing/OralStudyStatements.js'
 import { material } from '../../testing/StudyLearner.js'
 
 integration('SqlAnswerStatisticsRepository', shared => {

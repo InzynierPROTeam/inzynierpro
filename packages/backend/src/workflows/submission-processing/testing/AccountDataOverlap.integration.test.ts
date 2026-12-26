@@ -21,6 +21,11 @@ import { SecureRandom } from 'effect/crypto'
 import { Transaction } from '~backend/database/Transaction.js'
 import { SubmissionRedactions } from '~backend/modules/submissions/public.js'
 import {
+  lockSubmission,
+  lockSubmissionsOf,
+  purgeOriginalsOf,
+} from '~backend/modules/submissions/testing/SubmissionCleanupSteps.js'
+import {
   addExamDocument,
   addExamQuestion,
   examConfiguration,
@@ -29,11 +34,6 @@ import {
 import { overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
-import {
-  lockSubmission,
-  lockSubmissionsOf,
-  purgeOriginalsOf,
-} from '~backend/testing/SubmissionCleanupSteps.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as ChangeWorkStatusCommand from '../application/ChangeWorkStatusCommand.js'

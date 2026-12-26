@@ -13,7 +13,7 @@ export {
 
 export { InvalidPlanPreference, StaleDailyPlanSettings } from './domain/DailyPlanErrors.js'
 
-export { closesPlannedRound, draftDailyPlan } from './domain/DailyPlanPolicy.js'
+export { draftDailyPlan } from './domain/DailyPlanPolicy.js'
 
 export {
   QuestionNotOnPath,
@@ -25,13 +25,19 @@ export {
 
 export { LearningRoundNumber, LearningRoundProgress } from './domain/LearningRound.js'
 
-export { currentLearningRound, isNewLearningRound } from './domain/LearningRoundPolicy.js'
+export {
+  currentLearningRound,
+  isNewLearningRound,
+  roundToClose,
+} from './domain/LearningRoundPolicy.js'
 
 export { QuestionNote } from './domain/QuestionNote.js'
 
 export { ReviewCard } from './domain/ReviewCard.js'
 
 export { ReviewQueue } from './domain/ReviewQueue.js'
+
+export { suggestedReviewScope } from './domain/SessionNextStepPolicy.js'
 
 export { isAllowedQuestionCount, type SessionCountSettings } from './domain/SessionCountPolicy.js'
 

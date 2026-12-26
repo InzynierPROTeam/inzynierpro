@@ -12,6 +12,7 @@ import * as DismissExamFeedbackCommand from '../application/DismissExamFeedbackC
 import * as GetExamFeedbackQuery from '../application/GetExamFeedbackQuery.js'
 import * as GetMySubmissionsQuery from '../application/GetMySubmissionsQuery.js'
 import * as SaveExamFeedbackCommand from '../application/SaveExamFeedbackCommand.js'
+import * as SubmissionRequestMapper from './SubmissionRequestMapper.js'
 import * as SubmissionResponseMapper from './SubmissionResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
@@ -20,7 +21,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       Effect.flatMap(CurrentUser, user =>
         GetMySubmissionsQuery.execute({ userId: user.id, page: query }),
       ).pipe(
-        Effect.map(page => mapCursorPage(page, SubmissionResponseMapper.toMySubmissionDto)),
+        Effect.map(page => mapCursorPage(page, SubmissionResponseMapper.toMySubmissionResponse)),
         Effect.catchTags({ InvalidCursor: () => invalidCursor }),
       ),
     )
@@ -28,7 +29,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
       Effect.flatMap(CurrentUser, user =>
         GetExamFeedbackQuery.execute({ userId: user.id, pathId: params.qualificationPathId }),
       ).pipe(
-        Effect.map(parts => ({ parts: parts.map(SubmissionResponseMapper.toExamFeedbackDto) })),
+        Effect.map(parts => ({
+          parts: parts.map(SubmissionResponseMapper.toExamFeedbackResponse),
+        })),
         Effect.catchTags({ PathPermissionDenied: () => Effect.fail(new PathAccessDenied()) }),
       ),
     )
@@ -40,11 +43,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
           examSessionId: payload.examSessionId,
           examPart: params.examPart,
           step: payload.step,
-          answers: SubmissionResponseMapper.fromExamFeedbackAnswersDto(payload.answers),
+          answers: SubmissionRequestMapper.fromExamFeedbackAnswersPayload(payload.answers),
         }),
       ).pipe(
         Effect.map(({ feedback, rewards }) => ({
-          ...SubmissionResponseMapper.toExamFeedbackDto(feedback),
+          ...SubmissionResponseMapper.toExamFeedbackResponse(feedback),
           rewards: SharedResponseMapper.toResponse(rewards),
         })),
         Effect.catchTags({
@@ -62,7 +65,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
           examPart: params.examPart,
         }),
       ).pipe(
-        Effect.map(SubmissionResponseMapper.toExamFeedbackDto),
+        Effect.map(SubmissionResponseMapper.toExamFeedbackResponse),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           ExamFeedbackSessionNotCurrent: () => Effect.fail(new ExamFeedbackSessionNotCurrent()),

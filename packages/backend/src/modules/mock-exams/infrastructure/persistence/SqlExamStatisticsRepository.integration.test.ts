@@ -3,11 +3,11 @@ import { Percent } from '@inzpro/domain/common/percent'
 import { ExamActiveSeconds } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DateTime, Effect } from 'effect'
 import { examRuntime, publishExam } from '~backend/testing/ExamContent.js'
-import { dailyStatistics, scoreStatistics } from '~backend/testing/ExamStatisticsStatements.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { ExamStatisticsRepository } from '../../application/ports/ExamStatisticsRepository.js'
+import { dailyStatistics, scoreStatistics } from '../../testing/ExamStatisticsStatements.js'
 
 const today = DateTime.makeUnsafe('2026-11-13T00:00:00.000Z')
 const tomorrow = DateTime.makeUnsafe('2026-11-14T00:00:00.000Z')

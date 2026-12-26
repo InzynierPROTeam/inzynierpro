@@ -51,8 +51,13 @@ export const isConsolidated = (act: {
   readonly documentIdentifier: EliIdentifier
 }) => act.identifier !== act.documentIdentifier
 
+const eliFileUrl = (identifier: EliIdentifier, form: 'tj' | 'ogl') =>
+  `https://eli.gov.pl/eli/${identifier}/${form}`
+
+export const promulgatedFileUrl = (identifier: EliIdentifier) => eliFileUrl(identifier, 'ogl')
+
 export const baseFileUrl = (act: Parameters<typeof isConsolidated>[0]) =>
-  `https://eli.gov.pl/eli/${act.identifier}/${isConsolidated(act) ? 'tj' : 'ogl'}`
+  isConsolidated(act) ? eliFileUrl(act.identifier, 'tj') : promulgatedFileUrl(act.identifier)
 
 export const baseFileTitle = (
   act: Pick<EliMetadata, 'identifier' | 'documentIdentifier' | 'title' | 'label'>,

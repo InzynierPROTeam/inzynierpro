@@ -20,7 +20,7 @@ const edition = { id: DocumentEditionId.make(id(2)), label: 'Current' }
 describe('ReferenceCatalogueResponseMapper', () => {
   it('shows a document with or without its current edition', () => {
     expect(
-      ReferenceCatalogueResponseMapper.toContentDocumentDto({
+      ReferenceCatalogueResponseMapper.toContentDocumentResponse({
         ...document,
         currentEdition: Option.some({ ...edition, hasStructure: true, pageCount: Option.none() }),
       }),
@@ -29,7 +29,7 @@ describe('ReferenceCatalogueResponseMapper', () => {
       currentEdition: { ...edition, hasStructure: true, pageCount: null },
     })
     expect(
-      ReferenceCatalogueResponseMapper.toContentDocumentDto({
+      ReferenceCatalogueResponseMapper.toContentDocumentResponse({
         ...document,
         currentEdition: Option.none(),
       }),
@@ -37,7 +37,7 @@ describe('ReferenceCatalogueResponseMapper', () => {
   })
 
   it('shows the units of a fragment in their given order', () => {
-    const response = ReferenceCatalogueResponseMapper.toDocumentFragmentDto(
+    const response = ReferenceCatalogueResponseMapper.toDocumentFragmentResponse(
       {
         edition,
         sections: [Catalogue.sectionAt('art:5'), Catalogue.sectionAt('art:5/ust:1', 'art:5')],

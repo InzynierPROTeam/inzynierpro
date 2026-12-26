@@ -16,7 +16,7 @@ const RevisionVerificationFields = Schema.Struct(revisionVerificationFields)
 
 const RevisionSummaryFields = Schema.Struct(revisionSummaryFields)
 
-export const toRevisionSummaryDto = <RevisionId>(
+export const toRevisionSummaryResponse = <RevisionId>(
   revision: typeof RevisionSummaryFields.Type & {
     readonly revisionId: RevisionId
   },
@@ -31,7 +31,9 @@ export const toRevisionSummaryDto = <RevisionId>(
   isCurrent: revision.isCurrent,
 })
 
-export const toRevisionReferenceDto = (reference: RevisionReference): RevisionReferenceDto => ({
+export const toRevisionReferenceResponse = (
+  reference: RevisionReference,
+): RevisionReferenceDto => ({
   position: reference.position,
   document: {
     id: reference.documentId,
@@ -57,7 +59,7 @@ export const toRevisionReferenceDto = (reference: RevisionReference): RevisionRe
   ),
 })
 
-export const toVerificationDto = (
+export const toVerificationResponse = (
   revision: Pick<
     typeof RevisionVerificationFields.Type,
     'verifiedAt' | 'verifierName' | 'expertReasoning'
@@ -71,7 +73,7 @@ export const toVerificationDto = (
     })),
   )
 
-export const toWorkItemDto = (item: LinkedWorkItem): QuestionWorkItemDto => ({
+export const toWorkItemResponse = (item: LinkedWorkItem): QuestionWorkItemDto => ({
   ...item,
   title: Option.getOrNull(item.title),
   createdAt: dateTimeUtcToUtcIsoDateTime(item.createdAt),

@@ -17,12 +17,12 @@ import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import * as DiscardWrittenDraftCommand from '../application/DiscardWrittenDraftCommand.js'
-import * as SaveWrittenDraftCommand from '../application/SaveWrittenDraftCommand.js'
-import * as SetWrittenQuestionPathsCommand from '../application/SetWrittenQuestionPathsCommand.js'
-import * as VerifyWrittenDraftCommand from '../application/VerifyWrittenDraftCommand.js'
-import * as WithdrawWrittenRevisionCommand from '../application/WithdrawWrittenRevisionCommand.js'
-import * as LearningContentMapper from './LearningContentMapper.js'
+import * as DiscardWrittenDraftCommand from '../application/written/DiscardWrittenDraftCommand.js'
+import * as SaveWrittenDraftCommand from '../application/written/SaveWrittenDraftCommand.js'
+import * as SetWrittenQuestionPathsCommand from '../application/written/SetWrittenQuestionPathsCommand.js'
+import * as VerifyWrittenDraftCommand from '../application/written/VerifyWrittenDraftCommand.js'
+import * as WithdrawWrittenRevisionCommand from '../application/written/WithdrawWrittenRevisionCommand.js'
+import * as LearningContentRequestMapper from './LearningContentRequestMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', handlers =>
   handlers
@@ -34,7 +34,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
             target: { ...params, version: payload.version },
             content: {
               ...payload,
-              references: LearningContentMapper.toDraftReferences(payload.references),
+              references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
         ),

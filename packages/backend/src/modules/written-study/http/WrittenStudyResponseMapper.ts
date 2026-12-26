@@ -29,7 +29,7 @@ import {
   correctPercent,
   studySessionStatus,
 } from '~backend/modules/learning/public.js'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { QuestionNoteItem } from '../domain/PersonalQuestion.js'
@@ -83,9 +83,9 @@ export const toSessionQuestionResponse = (
   addresses: ContentAssetAddresses,
 ): SessionQuestionDto => ({
   ...question,
-  explanation: toResolvedRichContentDto(explanation, addresses),
+  explanation: toResolvedRichContentResponse(explanation, addresses),
   references: references.map(reference =>
-    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+    SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
   explanationOpenedAt: Option.match(explanationOpenedAt, {
     onNone: () => null,
@@ -131,9 +131,9 @@ export const toQuestionDetailsResponse = (
     ),
     reviewAvailableAt: Option.getOrNull(Option.map(reviewAvailableAt, dateTimeUtcToUtcIsoDateTime)),
   },
-  explanation: toResolvedRichContentDto(explanation, addresses),
+  explanation: toResolvedRichContentResponse(explanation, addresses),
   references: references.map(reference =>
-    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+    SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
   note: Option.match(note, {
     onNone: () => null,

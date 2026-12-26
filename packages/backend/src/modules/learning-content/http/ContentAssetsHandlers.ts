@@ -10,7 +10,7 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as ConfirmContentUploadCommand from '../application/ConfirmContentUploadCommand.js'
 import * as RequestContentUploadCommand from '../application/RequestContentUploadCommand.js'
-import * as LearningContentMapper from './LearningContentMapper.js'
+import * as LearningContentResponseMapper from './LearningContentResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentAssets', handlers =>
   handlers
@@ -19,7 +19,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentAssets', handlers =
         Effect.flatMap(user =>
           RequestContentUploadCommand.execute({ actorId: user.id, ...payload }),
         ),
-        Effect.map(LearningContentMapper.toContentUploadDto),
+        Effect.map(LearningContentResponseMapper.toContentUploadResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

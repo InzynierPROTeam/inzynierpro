@@ -18,15 +18,15 @@ import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import * as AddOralRegionalLinkCommand from '../application/AddOralRegionalLinkCommand.js'
-import * as DiscardOralDraftCommand from '../application/DiscardOralDraftCommand.js'
-import * as RemoveOralRegionalLinkCommand from '../application/RemoveOralRegionalLinkCommand.js'
-import * as ReorderOralQuestionCommand from '../application/ReorderOralQuestionCommand.js'
-import * as SaveOralDraftCommand from '../application/SaveOralDraftCommand.js'
-import * as SetOralQuestionPathsCommand from '../application/SetOralQuestionPathsCommand.js'
-import * as VerifyOralDraftCommand from '../application/VerifyOralDraftCommand.js'
-import * as WithdrawOralRevisionCommand from '../application/WithdrawOralRevisionCommand.js'
-import * as LearningContentMapper from './LearningContentMapper.js'
+import * as AddOralRegionalLinkCommand from '../application/oral/AddOralRegionalLinkCommand.js'
+import * as DiscardOralDraftCommand from '../application/oral/DiscardOralDraftCommand.js'
+import * as RemoveOralRegionalLinkCommand from '../application/oral/RemoveOralRegionalLinkCommand.js'
+import * as ReorderOralQuestionCommand from '../application/oral/ReorderOralQuestionCommand.js'
+import * as SaveOralDraftCommand from '../application/oral/SaveOralDraftCommand.js'
+import * as SetOralQuestionPathsCommand from '../application/oral/SetOralQuestionPathsCommand.js'
+import * as VerifyOralDraftCommand from '../application/oral/VerifyOralDraftCommand.js'
+import * as WithdrawOralRevisionCommand from '../application/oral/WithdrawOralRevisionCommand.js'
+import * as LearningContentRequestMapper from './LearningContentRequestMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', handlers =>
   handlers
@@ -39,7 +39,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
             content: {
               body: payload.body,
               answer: payload.answer,
-              references: LearningContentMapper.toDraftReferences(payload.references),
+              references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
         ),

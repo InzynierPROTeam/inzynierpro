@@ -55,7 +55,7 @@ const finishExpiredAttempt = (pathId: QualificationPathId) =>
     Effect.tap(user => FinishExpiredAttemptCommand.execute({ userId: user.id, pathId })),
   )
 
-const nullableAttempt = <E, R>(
+const nullableAttemptResponse = <E, R>(
   view: Effect.Effect<Effect.Success<ReturnType<typeof GetMockExamAttemptQuery.execute>>, E, R>,
 ) =>
   Effect.map(view, found =>
@@ -106,7 +106,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
       finishExpiredAttempt(params.qualificationPathId).pipe(
         Effect.andThen(attemptKey(params)),
         Effect.flatMap(GetMockExamAttemptQuery.execute),
-        nullableAttempt,
+        nullableAttemptResponse,
         Effect.catchTags({ PathPermissionDenied: pathAccessDenied }),
       ),
     )
@@ -118,7 +118,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MockExams', handlers =>
             pathId: params.qualificationPathId,
           }),
         ),
-        nullableAttempt,
+        nullableAttemptResponse,
         Effect.catchTags({ PathPermissionDenied: pathAccessDenied }),
       ),
     )

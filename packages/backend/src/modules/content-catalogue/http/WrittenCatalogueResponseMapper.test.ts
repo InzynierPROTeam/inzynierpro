@@ -50,7 +50,7 @@ describe('WrittenCatalogueResponseMapper', () => {
     }
 
     expect(
-      WrittenCatalogueResponseMapper.toWrittenQuestionSummaryDto(questionSummary(summary)),
+      WrittenCatalogueResponseMapper.toWrittenQuestionSummaryResponse(questionSummary(summary)),
     ).toEqual(summary)
   })
 
@@ -67,7 +67,7 @@ describe('WrittenCatalogueResponseMapper', () => {
       paths: [],
     }
 
-    expect(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsDto(published)).toEqual({
+    expect(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsResponse(published)).toEqual({
       questionId: id(3),
       document: { id: id(1), abbreviation: 'PB', title: 'Prawo budowlane' },
       state: 'published',
@@ -75,7 +75,7 @@ describe('WrittenCatalogueResponseMapper', () => {
       draft: null,
       paths: [],
     })
-    expect(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsDto(edited).draft).toEqual({
+    expect(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsResponse(edited).draft).toEqual({
       revisionId: id(4),
       version: 2,
     })
@@ -105,7 +105,7 @@ describe('WrittenCatalogueResponseMapper', () => {
     })
 
     expect(
-      WrittenCatalogueResponseMapper.toWrittenRevisionDto(
+      WrittenCatalogueResponseMapper.toWrittenRevisionResponse(
         { ...revision, answers, references: [] },
         new Map(),
       ),
@@ -139,8 +139,8 @@ describe('WrittenCatalogueResponseMapper', () => {
       changedAt: at,
     }
 
-    expect(WrittenCatalogueResponseMapper.toWrittenPathChangeEntryDto(pathChange(entry))).toEqual(
-      entry,
-    )
+    expect(
+      WrittenCatalogueResponseMapper.toWrittenPathChangeEntryResponse(pathChange(entry)),
+    ).toEqual(entry)
   })
 })

@@ -1,3 +1,5 @@
+import { Option } from 'effect'
+
 import { LearningRoundNumber, type LearningRoundProgress } from './LearningRound.js'
 
 export const isLearningRoundComplete = (progress: LearningRoundProgress) =>
@@ -8,3 +10,9 @@ export const currentLearningRound = (progress: LearningRoundProgress): LearningR
 
 export const isNewLearningRound = (progress: LearningRoundProgress) =>
   isLearningRoundComplete(progress) || (progress.round > 1 && progress.coveredQuestionCount === 0)
+
+export const roundToClose = (progress: LearningRoundProgress) => {
+  const next = currentLearningRound(progress)
+
+  return next === progress.round ? Option.none() : Option.some({ round: progress.round, next })
+}

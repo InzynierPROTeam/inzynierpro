@@ -11,29 +11,30 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import * as ChangeEditionSharingCommand from '../application/ChangeEditionSharingCommand.js'
-import * as CreateDocumentCommand from '../application/CreateDocumentCommand.js'
-import * as CreateEditionCommand from '../application/CreateEditionCommand.js'
-import * as EditDocumentCommand from '../application/EditDocumentCommand.js'
-import * as EditEditionCommand from '../application/EditEditionCommand.js'
-import * as GetDocumentQuery from '../application/GetDocumentQuery.js'
-import * as GetEditionQuery from '../application/GetEditionQuery.js'
-import * as GetEditionSectionsQuery from '../application/GetEditionSectionsQuery.js'
-import * as GetEliBuildQuery from '../application/GetEliBuildQuery.js'
-import * as ListDocumentsQuery from '../application/ListDocumentsQuery.js'
-import * as ListEditionsQuery from '../application/ListEditionsQuery.js'
-import * as ListRelocationsQuery from '../application/ListRelocationsQuery.js'
-import * as PublishEditionCommand from '../application/PublishEditionCommand.js'
-import * as RecordRelocationCommand from '../application/RecordRelocationCommand.js'
-import * as RemoveUnitCommand from '../application/RemoveUnitCommand.js'
-import * as SaveUnitCommand from '../application/SaveUnitCommand.js'
-import * as StartEliBuildCommand from '../application/StartEliBuildCommand.js'
-import * as AdminSourceMapper from './AdminSourceMapper.js'
+import * as CreateDocumentCommand from '../application/documents/CreateDocumentCommand.js'
+import * as EditDocumentCommand from '../application/documents/EditDocumentCommand.js'
+import * as GetDocumentQuery from '../application/documents/GetDocumentQuery.js'
+import * as ListDocumentsQuery from '../application/documents/ListDocumentsQuery.js'
+import * as ChangeEditionSharingCommand from '../application/editions/ChangeEditionSharingCommand.js'
+import * as CreateEditionCommand from '../application/editions/CreateEditionCommand.js'
+import * as EditEditionCommand from '../application/editions/EditEditionCommand.js'
+import * as GetEditionQuery from '../application/editions/GetEditionQuery.js'
+import * as GetEditionSectionsQuery from '../application/editions/GetEditionSectionsQuery.js'
+import * as ListEditionsQuery from '../application/editions/ListEditionsQuery.js'
+import * as ListRelocationsQuery from '../application/editions/ListRelocationsQuery.js'
+import * as PublishEditionCommand from '../application/editions/PublishEditionCommand.js'
+import * as RecordRelocationCommand from '../application/editions/RecordRelocationCommand.js'
+import * as RemoveUnitCommand from '../application/editions/RemoveUnitCommand.js'
+import * as SaveUnitCommand from '../application/editions/SaveUnitCommand.js'
+import * as GetEliBuildQuery from '../application/eli-import/GetEliBuildQuery.js'
+import * as StartEliBuildCommand from '../application/eli-import/StartEliBuildCommand.js'
+import * as AdminSourceRequestMapper from './AdminSourceRequestMapper.js'
+import * as AdminSourceResponseMapper from './AdminSourceResponseMapper.js'
 
-const toSignedEditionTree = withContentAssetAddresses(
+const toSignedEditionTreeResponse = withContentAssetAddresses(
   (tree: Effect.Success<ReturnType<typeof GetEditionSectionsQuery.execute>>) =>
     tree.sections.flatMap(section => Option.toArray(section.content)),
-  AdminSourceMapper.toEditionTreeResponse,
+  AdminSourceResponseMapper.toEditionTreeResponse,
 )
 
 export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
@@ -57,7 +58,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           GetEliBuildQuery.execute({ actorId: user.id, buildId: params.buildId }),
         ),
-        Effect.map(AdminSourceMapper.toEliBuildResponse),
+        Effect.map(AdminSourceResponseMapper.toEliBuildResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           EliBuildNotFound: () => Effect.fail(new EliBuildNotFound()),
@@ -67,7 +68,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
     .handle('ListDocuments', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user => ListDocumentsQuery.execute({ actorId: user.id, page: query })),
-        Effect.map(page => mapOffsetPage(page, AdminSourceMapper.toDocumentResponse)),
+        Effect.map(page => mapOffsetPage(page, AdminSourceResponseMapper.toDocumentResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),
@@ -78,7 +79,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           GetDocumentQuery.execute({ actorId: user.id, documentId: params.documentId }),
         ),
-        Effect.map(AdminSourceMapper.toDocumentResponse),
+        Effect.map(AdminSourceResponseMapper.toDocumentResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
@@ -90,7 +91,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           CreateDocumentCommand.execute({
             actorId: user.id,
-            document: AdminSourceMapper.toDocumentDetails(payload),
+            document: AdminSourceRequestMapper.toDocumentDetails(payload),
           }),
         ),
         Effect.catchTags({
@@ -105,7 +106,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           EditDocumentCommand.execute({
             actorId: user.id,
             documentId: params.documentId,
-            document: AdminSourceMapper.toDocumentDetails(payload),
+            document: AdminSourceRequestMapper.toDocumentDetails(payload),
           }),
         ),
         Effect.catchTags({
@@ -139,7 +140,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
             page: query,
           }),
         ),
-        Effect.map(page => mapOffsetPage(page, AdminSourceMapper.toEditionSummary)),
+        Effect.map(page => mapOffsetPage(page, AdminSourceResponseMapper.toEditionSummaryResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
@@ -151,7 +152,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           GetEditionQuery.execute({ actorId: user.id, editionId: params.editionId }),
         ),
-        Effect.map(AdminSourceMapper.toEditionResponse),
+        Effect.map(AdminSourceResponseMapper.toEditionResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
@@ -163,7 +164,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           GetEditionSectionsQuery.execute({ actorId: user.id, editionId: params.editionId }),
         ),
-        Effect.flatMap(toSignedEditionTree),
+        Effect.flatMap(toSignedEditionTreeResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
@@ -176,7 +177,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           CreateEditionCommand.execute({
             actorId: user.id,
             documentId: params.documentId,
-            edition: AdminSourceMapper.toEditionDetails(payload),
+            edition: AdminSourceRequestMapper.toEditionDetails(payload),
           }),
         ),
         Effect.catchTags({
@@ -192,7 +193,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           EditEditionCommand.execute({
             actorId: user.id,
             editionId: params.editionId,
-            edition: AdminSourceMapper.toEditionDetails(payload),
+            edition: AdminSourceRequestMapper.toEditionDetails(payload),
           }),
         ),
         Effect.catchTags({
@@ -208,7 +209,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           SaveUnitCommand.execute({
             actorId: user.id,
             editionId: params.editionId,
-            ...AdminSourceMapper.toUnitEdit(payload),
+            ...AdminSourceRequestMapper.toUnitEdit(payload),
           }),
         ),
         Effect.catchTags({

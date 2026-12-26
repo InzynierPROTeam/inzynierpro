@@ -14,7 +14,7 @@ import {
 import { type DateTime, Duration, type Effect, Option } from 'effect'
 import type { CursorPage } from '~backend/database/CursorPagination.js'
 import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { AttemptView } from '../application/AttemptView.js'
@@ -133,9 +133,9 @@ export const toReviewQuestionResponse = (
 ): AttemptReviewQuestionDto => ({
   ...toQuestionResponse(question),
   correctAnswerId,
-  explanation: toResolvedRichContentDto(explanation, addresses),
+  explanation: toResolvedRichContentResponse(explanation, addresses),
   references: references.map(reference =>
-    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+    SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
   isFavorite,
   note: Option.getOrNull(

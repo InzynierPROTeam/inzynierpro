@@ -47,7 +47,7 @@ describe('CatalogueResponseMapper', () => {
     })
 
     expect(
-      CatalogueResponseMapper.toRevisionSummaryDto({ ...revision, revisionId: id(1) }),
+      CatalogueResponseMapper.toRevisionSummaryResponse({ ...revision, revisionId: id(1) }),
     ).toEqual({
       revisionId: id(1),
       changeKind: null,
@@ -61,20 +61,22 @@ describe('CatalogueResponseMapper', () => {
   })
 
   it('shows a reference with its current and verified editions', () => {
-    expect(CatalogueResponseMapper.toRevisionReferenceDto(reference(storedReference))).toEqual({
-      position: 1,
-      document: { id: id(1), abbreviation: 'PB', title: 'Prawo budowlane' },
-      address: 'art:5',
-      page: null,
-      kind: 'direct_basis',
-      isCritical: true,
-      currentEdition: { id: id(2), label: 'Current' },
-      verification: { editionId: id(3), editionLabel: 'Verified', reasoning: 'Bez zmian' },
-    })
+    expect(CatalogueResponseMapper.toRevisionReferenceResponse(reference(storedReference))).toEqual(
+      {
+        position: 1,
+        document: { id: id(1), abbreviation: 'PB', title: 'Prawo budowlane' },
+        address: 'art:5',
+        page: null,
+        kind: 'direct_basis',
+        isCritical: true,
+        currentEdition: { id: id(2), label: 'Current' },
+        verification: { editionId: id(3), editionLabel: 'Verified', reasoning: 'Bez zmian' },
+      },
+    )
   })
 
   it('leaves out an edition and a verification that are not complete', () => {
-    const response = CatalogueResponseMapper.toRevisionReferenceDto(
+    const response = CatalogueResponseMapper.toRevisionReferenceResponse(
       reference({
         ...storedReference,
         currentEditionId: null,
@@ -94,9 +96,9 @@ describe('CatalogueResponseMapper', () => {
       expertReasoning: null,
     }
 
-    expect(CatalogueResponseMapper.toVerificationDto(verification(unverified))).toBeNull()
+    expect(CatalogueResponseMapper.toVerificationResponse(verification(unverified))).toBeNull()
     expect(
-      CatalogueResponseMapper.toVerificationDto(
+      CatalogueResponseMapper.toVerificationResponse(
         verification({ ...unverified, verifiedAt: at, verifierName: 'Ewa' }),
       ),
     ).toEqual({ verifiedAt: at, verifierName: 'Ewa', expertReasoning: null })
@@ -112,6 +114,6 @@ describe('CatalogueResponseMapper', () => {
       createdAt: at,
     }
 
-    expect(CatalogueResponseMapper.toWorkItemDto(workItem(item))).toEqual(item)
+    expect(CatalogueResponseMapper.toWorkItemResponse(workItem(item))).toEqual(item)
   })
 })

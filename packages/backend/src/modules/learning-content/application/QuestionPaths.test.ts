@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
 
 import * as fix from '../testing/EditingStubs.js'
-import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from './ports/OralQuestionStructureRepository.js'
 import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
 import * as QuestionPaths from './QuestionPaths.js'
 
@@ -19,7 +19,7 @@ const world = () => {
       unassignPaths: recorder.answers('unassign', undefined),
       addPathChanges: recorder.answers('history', undefined),
     }),
-    Layer.mock(OralQuestionRepository, {
+    Layer.mock(OralQuestionStructureRepository, {
       pathIdsWithCategory: recorder.answers('available', available),
       assignedPathIds: recorder.answers('assigned', [fix.firstPathId]),
       assignPaths: recorder.answers('assign', undefined),

@@ -20,7 +20,8 @@ import * as GetEditionReviewQuery from '../application/GetEditionReviewQuery.js'
 import * as GetReferenceCheckQuery from '../application/GetReferenceCheckQuery.js'
 import * as ListEditionReviewChangesQuery from '../application/ListEditionReviewChangesQuery.js'
 import * as PublishReviewedEditionCommand from '../application/PublishReviewedEditionCommand.js'
-import * as WorkReviewMapper from './WorkReviewMapper.js'
+import * as WorkReviewRequestMapper from './WorkReviewRequestMapper.js'
+import * as WorkReviewResponseMapper from './WorkReviewResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
   handlers
@@ -31,8 +32,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         ),
         Effect.flatMap(
           withContentAssetAddresses(
-            WorkReviewMapper.referenceCheckContents,
-            WorkReviewMapper.toReferenceCheckDto,
+            WorkReviewResponseMapper.referenceCheckContents,
+            WorkReviewResponseMapper.toReferenceCheckResponse,
           ),
         ),
         Effect.catchTags({
@@ -49,7 +50,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
           DecideNoReferenceImpactCommand.execute({
             actorId: user.id,
             itemId: params.id,
-            fragment: WorkReviewMapper.toFragmentVersionPair(payload.fragment),
+            fragment: WorkReviewRequestMapper.toFragmentVersionPair(payload.fragment),
             reasoning: payload.reasoning,
           }),
         ),
@@ -87,7 +88,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         Effect.flatMap(user =>
           GetEditionReviewQuery.execute({ actorId: user.id, itemId: params.id }),
         ),
-        Effect.map(WorkReviewMapper.toEditionReviewDto),
+        Effect.map(WorkReviewResponseMapper.toEditionReviewResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WorkItemNotFound: () => Effect.fail(new WorkConflict()),
@@ -107,8 +108,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         ),
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(
-            WorkReviewMapper.editionReviewContents,
-            WorkReviewMapper.toEditionReviewChangeDto,
+            WorkReviewResponseMapper.editionReviewContents,
+            WorkReviewResponseMapper.toEditionReviewChangeResponse,
           ),
         ),
         Effect.catchTags({

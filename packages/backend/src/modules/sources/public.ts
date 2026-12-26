@@ -1,16 +1,16 @@
-export { EditionComparisons } from './application/EditionComparisons.js'
+export { EditionComparisons } from './application/editions/EditionComparisons.js'
 
-export { EditionPublication } from './application/EditionPublication.js'
+export { EditionPublication } from './application/editions/EditionPublication.js'
 
 export {
   EditionReviews,
   type EditionReview,
   type EditionReviewChange,
-} from './application/EditionReviews.js'
+} from './application/editions/EditionReviews.js'
 
-export { EliImportLoading, type LoadedBuild } from './application/EliImportLoading.js'
+export { EliImportLoading, type LoadedBuild } from './application/eli-import/EliImportLoading.js'
 
-export { EliImportStoring } from './application/EliImportStoring.js'
+export { EliImportStoring } from './application/eli-import/EliImportStoring.js'
 
 export { ReferenceDocuments } from './application/ReferenceDocuments.js'
 

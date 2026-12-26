@@ -37,6 +37,9 @@ const databaseTested = new RegExp(
   `^${unit}(?:infrastructure/persistence/Sql\\w+|http/\\w+Handlers)\\.ts$`,
 )
 
+const handlersFile = new RegExp(`^${unit}http/\\w+Handlers\\.ts$`)
+const sharedByAreas = new RegExp(`^${unit}http/(?!Shared)\\w+(?:HandlerErrors|RequestMapper)\\.ts$`)
+
 const inMemory = new RegExp(`^(${unit})testing/InMemory(\\w+)\\.ts$`)
 
 type Sources = ReadonlyMap<string, string>
@@ -94,24 +97,37 @@ const importsOf = (sources: Sources, path: string) =>
 
 const beside = (path: string, suffix: string) => path.replace(/\.ts$/, suffix)
 
+const importersOf = (sources: Sources, path: string) =>
+  [...sources.keys()].filter(
+    importer =>
+      posix.dirname(importer) === posix.dirname(path) &&
+      !testFile.test(importer) &&
+      importsOf(sources, importer).includes(path),
+  )
+
 const isRunByTestedAdapter = (
   sources: Sources,
   path: string,
   seen: ReadonlySet<string> = new Set(),
 ): boolean =>
-  [...sources.keys()]
-    .filter(
-      importer =>
-        posix.dirname(importer) === posix.dirname(path) &&
-        !testFile.test(importer) &&
-        !seen.has(importer) &&
-        importsOf(sources, importer).includes(path),
-    )
+  importersOf(sources, path)
+    .filter(importer => !seen.has(importer))
     .some(
       importer =>
         sources.has(beside(importer, '.integration.test.ts')) ||
         isRunByTestedAdapter(sources, importer, new Set([...seen, path])),
     )
+
+const isAreaOfTestedGroup = (sources: Sources, path: string) =>
+  handlersFile.test(path) &&
+  importersOf(sources, path).some(
+    group => handlersFile.test(group) && sources.has(beside(group, '.integration.test.ts')),
+  )
+
+const isPartOfTestedGroup = (sources: Sources, path: string) =>
+  isAreaOfTestedGroup(sources, path) ||
+  (sharedByAreas.test(path) &&
+    importersOf(sources, path).some(area => isAreaOfTestedGroup(sources, area)))
 
 const missingTest = (sources: Sources, path: string) => {
   const unitTest = beside(path, '.test.ts')
@@ -122,6 +138,10 @@ const missingTest = (sources: Sources, path: string) => {
     return isRunByTestedAdapter(sources, path)
       ? undefined
       : `${path} is run by no adapter with an integration test`
+  }
+
+  if (isPartOfTestedGroup(sources, path)) {
+    return undefined
   }
 
   if (databaseTested.test(path)) {
