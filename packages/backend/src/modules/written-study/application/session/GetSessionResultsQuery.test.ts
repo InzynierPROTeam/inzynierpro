@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Layer, Option } from 'effect'
 
-import type { StudySession } from '../../domain/StudySession.js'
+import type { StudySession } from '../../domain/session/StudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'

@@ -41,7 +41,7 @@ import * as GetUnfinishedSessionQuery from '../application/session/GetUnfinished
 import * as OpenAssistanceCommand from '../application/session/OpenAssistanceCommand.js'
 import * as StartStudySessionCommand from '../application/session/StartStudySessionCommand.js'
 import * as SubmitAnswerCommand from '../application/session/SubmitAnswerCommand.js'
-import type { SessionQuestion, StudySession } from '../domain/StudySession.js'
+import type { SessionQuestion, StudySession } from '../domain/session/StudySession.js'
 import {
   pathAccessDenied,
   documentNotFound,

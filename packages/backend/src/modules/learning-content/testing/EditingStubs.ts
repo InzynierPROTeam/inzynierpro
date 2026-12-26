@@ -22,7 +22,7 @@ import { Effect, Layer, Option } from 'effect'
 import { StaffChanges, StaffPermissionMissing } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { KnowledgeCheck } from '../domain/KnowledgeCheck.js'
+import type { KnowledgeCheck } from '../domain/knowledge-check/KnowledgeCheck.js'
 import type { EditableOralQuestion, EditableWrittenQuestion } from '../domain/QuestionDraft.js'
 
 type StaffChange = ReturnType<

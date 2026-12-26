@@ -7,7 +7,7 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { Effect, Layer, Option, Random } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { NewStudySession } from '../domain/StudySession.js'
+import type { NewStudySession } from '../domain/session/StudySession.js'
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../testing/StudyFixtures.js'
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'

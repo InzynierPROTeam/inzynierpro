@@ -38,7 +38,7 @@ import * as GetSessionSummaryQuery from '../application/session/GetSessionSummar
 import * as GetUnfinishedSessionQuery from '../application/session/GetUnfinishedSessionQuery.js'
 import * as StartStudySessionCommand from '../application/session/StartStudySessionCommand.js'
 import * as SubmitSelfAssessmentCommand from '../application/session/SubmitSelfAssessmentCommand.js'
-import type { SessionQuestion } from '../domain/StudySession.js'
+import type { SessionQuestion } from '../domain/session/StudySession.js'
 import * as OralStudyResponseMapper from './OralStudyResponseMapper.js'
 import {
   pathAccessDenied,

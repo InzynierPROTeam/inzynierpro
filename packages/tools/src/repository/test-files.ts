@@ -34,7 +34,7 @@ const statements = /Statements\.ts$/
 const unitTested = new RegExp(`^${unit}(?:domain|application)/`)
 
 const databaseTested = new RegExp(
-  `^${unit}(?:infrastructure/persistence/Sql\\w+|http/\\w+Handlers)\\.ts$`,
+  `^${unit}(?:infrastructure/persistence/(?:[^/]+/)?Sql\\w+|http/\\w+Handlers)\\.ts$`,
 )
 
 const handlersFile = new RegExp(`^${unit}http/\\w+Handlers\\.ts$`)
@@ -95,12 +95,16 @@ const importsOf = (sources: Sources, path: string) =>
     return posix.join(posix.dirname(path), specifier).replace(/\.js$/, '.ts')
   })
 
+const persistenceFolder = new RegExp(`^${unit}infrastructure/persistence/`)
+
+const folderOf = (path: string) => persistenceFolder.exec(path)?.[0] ?? `${posix.dirname(path)}/`
+
 const beside = (path: string, suffix: string) => path.replace(/\.ts$/, suffix)
 
 const importersOf = (sources: Sources, path: string) =>
   [...sources.keys()].filter(
     importer =>
-      posix.dirname(importer) === posix.dirname(path) &&
+      folderOf(importer) === folderOf(path) &&
       !testFile.test(importer) &&
       importsOf(sources, importer).includes(path),
   )
@@ -167,7 +171,13 @@ const contractProblems = (sources: Sources, path: string) => {
   const [, folder = '', port = ''] = match
   const contract = `${folder}testing/${port}Contract.ts`
   const onDouble = `${folder}testing/InMemory${port}.test.ts`
-  const onSql = `${folder}infrastructure/persistence/Sql${port}.integration.test.ts`
+  const persistence = `${folder}infrastructure/persistence/`
+
+  const onSql =
+    [...sources.keys()].find(
+      test =>
+        test.startsWith(persistence) && posix.basename(test) === `Sql${port}.integration.test.ts`,
+    ) ?? `${persistence}Sql${port}.integration.test.ts`
 
   const runsContract = (test: string) =>
     sources.has(test) && importsOf(sources, test).includes(contract)

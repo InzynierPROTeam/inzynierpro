@@ -9,9 +9,9 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Context, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { NewStudySession } from '../../domain/StudySession.js'
-import type { WrittenStudySession } from '../../domain/WrittenStudySession.js'
-import type { SessionEvent } from '../../domain/WrittenStudySessionEvent.js'
+import type { NewStudySession } from '../../domain/session/StudySession.js'
+import type { WrittenStudySession } from '../../domain/session/WrittenStudySession.js'
+import type { SessionEvent } from '../../domain/session/WrittenStudySessionEvent.js'
 
 export type UnfinishedSession = {
   readonly id: StudySessionId

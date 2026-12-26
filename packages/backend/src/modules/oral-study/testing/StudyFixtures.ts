@@ -14,7 +14,7 @@ import {
 import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import { DateTime, Option } from 'effect'
 
-import type { SheetQuestion, OralStudySession } from '../domain/OralStudySession.js'
+import type { SheetQuestion, OralStudySession } from '../domain/session/OralStudySession.js'
 
 export const uuid = (index: number) =>
   `019a0000-0000-7000-8000-${index.toString().padStart(12, '0')}`

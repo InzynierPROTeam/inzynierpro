@@ -10,7 +10,7 @@ import {
   replaceWordsInUnit,
   type EliParsedInstruction,
   type EliCommencement,
-} from '../../domain/EliAmendmentRules.js'
+} from '../../domain/eli-import/EliAmendmentRules.js'
 import * as FileEliContentParsing from './FileEliContentParsing.js'
 import * as FileEliStructureParsing from './FileEliStructureParsing.js'
 

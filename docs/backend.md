@@ -16,7 +16,7 @@ The code to copy for each pattern. There are no example modules: every row is pr
 | Simple command, idempotent by the database                            | [MarkNotificationReadCommand.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.ts)                                                                                                                                 | [MarkNotificationReadCommand.test.ts](../packages/backend/src/modules/notifications/application/MarkNotificationReadCommand.test.ts), [SqlNotificationRepository.integration.test.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationRepository.integration.test.ts)                                                                                                 |
 | Command with row locks, versions and a commit that outlives a refusal | [SaveAttemptDraftCommand.ts](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.ts)                                                                                                                                            | [SaveAttemptDraftCommand.test.ts](../packages/backend/src/modules/mock-exams/application/SaveAttemptDraftCommand.test.ts), [AttemptDraft.integration.test.ts](../packages/backend/src/modules/mock-exams/testing/AttemptDraft.integration.test.ts)                                                                                                                                                            |
 | Command with a Decider                                                | [SubmitAnswerCommand.ts](../packages/backend/src/modules/written-study/application/session/SubmitAnswerCommand.ts)                                                                                                                                         | [SubmitAnswerCommand.test.ts](../packages/backend/src/modules/written-study/application/session/SubmitAnswerCommand.test.ts), [StudySessions.integration.test.ts](../packages/backend/src/modules/written-study/testing/StudySessions.integration.test.ts)                                                                                                                                                    |
-| Decider                                                               | [WrittenStudySessionDecider.ts](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts)                                                                                                                                        | [WrittenStudySessionDecider.test.ts](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.test.ts)                                                                                                                                                                                                                                                                                 |
+| Decider                                                               | [WrittenStudySessionDecider.ts](../packages/backend/src/modules/written-study/domain/session/WrittenStudySessionDecider.ts)                                                                                                                                | [WrittenStudySessionDecider.test.ts](../packages/backend/src/modules/written-study/domain/session/WrittenStudySessionDecider.test.ts)                                                                                                                                                                                                                                                                         |
 | Policy with a golden test                                             | [ExamRewardPolicy.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.ts)                                                                                                                                                               | [ExamRewardPolicy.test.ts](../packages/backend/src/modules/mock-exams/domain/ExamRewardPolicy.test.ts)                                                                                                                                                                                                                                                                                                        |
 | Simple reader                                                         | [SqlNotificationReader.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationReader.ts)                                                                                                                              | [SqlNotificationReader.integration.test.ts](../packages/backend/src/modules/notifications/infrastructure/persistence/SqlNotificationReader.integration.test.ts)                                                                                                                                                                                                                                               |
 | Query with an access check                                            | [GetSessionQuery.ts](../packages/backend/src/modules/written-study/application/session/GetSessionQuery.ts)                                                                                                                                                 | [GetSessionQuery.test.ts](../packages/backend/src/modules/written-study/application/session/GetSessionQuery.test.ts)                                                                                                                                                                                                                                                                                          |
@@ -111,31 +111,35 @@ A workflow owns a process that crosses modules and has no natural owner among th
 written-study/
   public.ts
   layers.ts
-  domain/             StudySession.ts WrittenStudySessionDecider.ts WrittenReviewPolicy.ts WrittenStudySessionErrors.ts
-  application/        StartStudySessionCommand.ts SubmitAnswerCommand.ts GetSessionQuery.ts
+  domain/             StudyMaterial.ts WrittenReviewPolicy.ts
+    session/          StudySession.ts WrittenStudySessionDecider.ts
+  application/        StudySessionStart.ts WrittenEvidence.ts
+    session/          StartStudySessionCommand.ts SubmitAnswerCommand.ts GetSessionQuery.ts
     ports/            StudySessionRepository.ts StudySessionReader.ts
   infrastructure/
-    persistence/      SqlStudySessionRepository.ts SessionWriteStatements.ts
+    persistence/      CandidateStatements.ts ReviewReadStatements.ts
+      session/        SqlStudySessionRepository.ts SessionWriteStatements.ts
   http/               WrittenStudyHandlers.ts WrittenStudyResponseMapper.ts
   testing/            StudyFixtures.ts StudySessions.integration.test.ts
 ```
 
 Create a folder only when it has content, such as `jobs/`, or `http/SharedResponseMapper.ts` when other modules return the module's wire shapes. A workflow has the same shape.
 
-A larger module groups `application/` by feature, one directory per area:
+A larger module groups `application/`, `domain/` and `infrastructure/persistence/` by feature, one directory per area, with the same area names in all three:
 
-| Module              | Areas                                             |
-| ------------------- | ------------------------------------------------- |
-| `sources`           | `documents/` `editions/` `eli-import/` `reading/` |
-| `learning-content`  | `written/` `oral/` `knowledge-check/`             |
-| `content-catalogue` | `written/` `oral/` `reference/`                   |
-| `editorial-work`    | `work-items/`                                     |
-| `written-study`     | `session/` `material/` `personal/`                |
-| `oral-study`        | `session/` `quiz/` `material/` `personal/`        |
+| Module              | Areas                                                           |
+| ------------------- | --------------------------------------------------------------- |
+| `sources`           | `documents/` `editions/` `eli-import/` `source-pdf/` `reading/` |
+| `learning-content`  | `written/` `oral/` `knowledge-check/`                           |
+| `content-catalogue` | `written/` `oral/` `reference/`                                 |
+| `editorial-work`    | `work-items/`                                                   |
+| `written-study`     | `session/` `review/` `material/` `personal/`                    |
+| `oral-study`        | `session/` `review/` `quiz/` `material/` `personal/`            |
 
-- A directory holds at least three production files, each with its test beside it. An area with fewer stays at the top of `application/`.
-- A file that several areas use stays at the top, as do the module's `*Errors` and `*AccountData`. `ports/` is not grouped by area.
-- A module with a few operations stays flat. Only `application/` has area directories.
+- A directory holds at least three production files, and a test moves with the file it tests. An area with fewer stays at the top of its layer, so a layer has directories only for some of its module's areas.
+- A file that files of several areas import, or that belongs to no area, stays at the top, as do the module-wide `*Errors` and `*AccountData`.
+- A module with a few operations stays flat. `domain/` and `infrastructure/persistence/` get directories only in a layer with more than about 12 production files that belong to at least two areas.
+- `http/`, `testing/` and `application/ports/` are not grouped by area.
 
 | Place                         | Files                                                                  | May import, besides libraries and `@inzpro/domain`                                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -238,7 +242,7 @@ A rule is a function in `domain/`: synchronous for a calculation, an `Effect` wh
 
 A Decider is for a model with a complex lifecycle: study sessions, mock exam attempts, work items and the editorial workflow. Marking a notification read or changing a setting does not get one. `decide` turns the current state and a command into events or a domain error; `evolve` applies one event. Events are values between the two. There is no event store; a history the product needs, such as learning evidence or the XP ledger, is that module's own table.
 
-[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) is the example to copy. The commands are a `Data.taggedEnum` in the Decider's file and the events another in [`<Model>Event.ts`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionEvent.ts) beside it, which an adapter may import. A table in the Decider's file keys what `decide` returns by the command's tag, which keeps it narrow for each command. [`Decisions`](../packages/backend/src/modules/written-study/domain/WrittenStudySessionDecider.ts) gives each command the events it emits and the errors it can raise; where every command raises the same error, [`EmittedEvents`](../packages/backend/src/modules/editorial-work/domain/WorkItemDecider.ts) gives the events alone. `Deciders` holds one function per command without a span of its own, and `decide`, an `Effect.fn`, picks it, declares the `Effect.Effect` looked up in that table as what it returns and is the one span; `evolve` applies an event with `$match`.
+[WrittenStudySessionDecider](../packages/backend/src/modules/written-study/domain/session/WrittenStudySessionDecider.ts) is the example to copy. The commands are a `Data.taggedEnum` in the Decider's file and the events another in [`<Model>Event.ts`](../packages/backend/src/modules/written-study/domain/session/WrittenStudySessionEvent.ts) beside it, which an adapter may import. A table in the Decider's file keys what `decide` returns by the command's tag, which keeps it narrow for each command. [`Decisions`](../packages/backend/src/modules/written-study/domain/session/WrittenStudySessionDecider.ts) gives each command the events it emits and the errors it can raise; where every command raises the same error, [`EmittedEvents`](../packages/backend/src/modules/editorial-work/domain/WorkItemDecider.ts) gives the events alone. `Deciders` holds one function per command without a span of its own, and `decide`, an `Effect.fn`, picks it, declares the `Effect.Effect` looked up in that table as what it returns and is the one span; `evolve` applies an event with `$match`.
 
 ## Application
 
@@ -462,11 +466,11 @@ A test says something no other test of the module says. Scenarios call over HTTP
 
 ### Doubles
 
-A double may not claim more than the database does. An in-memory port is `testing/InMemory<Port>.ts`, its contract is `testing/<Port>Contract.ts`, and both `testing/InMemory<Port>.test.ts` and `infrastructure/persistence/Sql<Port>.integration.test.ts` run that contract. See `testing/MockExamAttemptRepositoryContract.ts`. A double holds only what its contract asks of it, and dies rather than keep a state the database would not keep. A double that has to answer later calls with what earlier ones wrote is such a port, unless one call only flips a single value. `Layer.mock` is for fixed answers, a note in a journal or such a flip; it dies on any other call of the port.
+A double may not claim more than the database does. An in-memory port is `testing/InMemory<Port>.ts`, its contract is `testing/<Port>Contract.ts`, and both `testing/InMemory<Port>.test.ts` and `Sql<Port>.integration.test.ts` beside the adapter in `infrastructure/persistence/` run that contract. See `testing/MockExamAttemptRepositoryContract.ts`. A double holds only what its contract asks of it, and dies rather than keep a state the database would not keep. A double that has to answer later calls with what earlier ones wrote is such a port, unless one call only flips a single value. `Layer.mock` is for fixed answers, a note in a journal or such a flip; it dies on any other call of the port.
 
 ### test-files
 
-The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter beside it that imports it, directly or through other statements, has an integration test. In the same way, a part of a handler group (an area's `*Handlers`, and the request mapper or `*HandlerErrors` an area imports) counts as tested when the group's file that composes the areas has one. In a group that is not split, the mapper and the errors need their own tests.
+The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter in the same `infrastructure/persistence/`, in any area directory of it, imports it, directly or through other statements, and has an integration test. In the same way, a part of a handler group (an area's `*Handlers`, and the request mapper or `*HandlerErrors` an area imports) counts as tested when the group's file that composes the areas has one. In a group that is not split, the mapper and the errors need their own tests.
 
 Exempt are:
 

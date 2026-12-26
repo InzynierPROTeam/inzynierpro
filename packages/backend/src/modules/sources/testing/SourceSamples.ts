@@ -12,7 +12,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { DateTime, Option, Schema } from 'effect'
 import { PdfAsset } from '~backend/runtime/storage/StoredFileModel.js'
 
-import type { RecordedWarning } from '../domain/BuildWarningRules.js'
+import type { RecordedWarning } from '../domain/editions/BuildWarningRules.js'
 import {
   DocumentSection,
   type PublishedReferenceDocument,

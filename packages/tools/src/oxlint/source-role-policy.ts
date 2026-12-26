@@ -98,6 +98,7 @@ type BackendFileRole = {
 
 const segment = '[a-z0-9]+(?:-[a-z0-9]+)*'
 const unit = `(?:modules|workflows)/${segment}`
+const area = `(?:/${segment})?`
 const inside = (pattern: string) => new RegExp(`^(?:${pattern})$`)
 
 const pascalCase = /^[A-Z][A-Za-z0-9]*\.ts$/
@@ -130,7 +131,7 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside(`${unit}/domain`),
+    folder: inside(`${unit}/domain${area}`),
     files:
       /^(?!Sql[A-Z])(?![A-Za-z0-9]*(?:Repository|Reader|Client|Statements|Handlers?|Fixtures)\.ts$)[A-Z][A-Za-z0-9]*\.ts$/,
     description:
@@ -152,7 +153,7 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside(`${unit}/infrastructure/persistence`),
+    folder: inside(`${unit}/infrastructure/persistence${area}`),
     files: /^(?:Sql[A-Z][A-Za-z0-9]*(?:Repository|Reader)|[A-Z][A-Za-z0-9]*Statements)\.ts$/,
     description: 'Sql*Repository.ts, Sql*Reader.ts and *Statements.ts',
   },

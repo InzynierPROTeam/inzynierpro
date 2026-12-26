@@ -5,7 +5,7 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import { Context, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { RecordedWarning } from '../../domain/BuildWarningRules.js'
+import type { RecordedWarning } from '../../domain/editions/BuildWarningRules.js'
 import type {
   EliAmendments,
   EliBuildFailureReason,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Option } from 'effect'
 
-import { repealUnit, type EliAmendingArticle } from '../../domain/EliAmendmentRules.js'
-import type { EliMetadata } from '../../domain/EliPublication.js'
+import { repealUnit, type EliAmendingArticle } from '../../domain/eli-import/EliAmendmentRules.js'
+import type { EliMetadata } from '../../domain/eli-import/EliPublication.js'
 import { actId, amendingId, baseText, metadata } from '../../testing/EliSamples.js'
 import { address, day } from '../../testing/SourceSamples.js'
 import { EliClient } from '../ports/EliClient.js'

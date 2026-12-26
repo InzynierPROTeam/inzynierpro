@@ -93,6 +93,43 @@ describe('test files', () => {
     ).toEqual([`${persistence}/BadgeStatements.ts is run by no adapter with an integration test`])
   })
 
+  it('covers statements from the adapters of any area folder of persistence', () => {
+    const persistence = `${module}/infrastructure/persistence`
+    const elsewhere = 'packages/backend/src/modules/notifications/infrastructure/persistence'
+
+    expect(
+      problemsOf({
+        [`${persistence}/SharedStatements.ts`]: logic,
+        [`${persistence}/streak/StreakStatements.ts`]: logic,
+        [`${persistence}/badge/BadgeStatements.ts`]: logic,
+        [`${persistence}/streak/SqlStreakRepository.ts`]:
+          "import { rows } from '../SharedStatements.js'; import { find } from './StreakStatements.js'; export const make = () => [rows, find]",
+        [`${persistence}/streak/SqlStreakRepository.integration.test.ts`]: '',
+        [`${elsewhere}/SqlNoticeReader.ts`]:
+          "import { find } from '../../../gamification/infrastructure/persistence/badge/BadgeStatements.js'; export const make = () => find",
+        [`${elsewhere}/SqlNoticeReader.integration.test.ts`]: '',
+      }),
+    ).toEqual([
+      `${persistence}/badge/BadgeStatements.ts is run by no adapter with an integration test`,
+    ])
+  })
+
+  it('asks the same of a file in an area folder', () => {
+    const persistence = `${module}/infrastructure/persistence/streak`
+
+    expect(
+      problemsOf({
+        [`${module}/domain/streak/Streak.ts`]: logic,
+        [`${module}/domain/streak/Streak.integration.test.ts`]: '',
+        [`${persistence}/SqlStreakReader.ts`]: logic,
+        [`${persistence}/SqlStreakReader.test.ts`]: '',
+      }),
+    ).toEqual([
+      `${module}/domain/streak/Streak.ts has logic and needs Streak.test.ts`,
+      `${persistence}/SqlStreakReader.ts has logic and needs SqlStreakReader.integration.test.ts`,
+    ])
+  })
+
   it('covers the parts of a handler group through the group that composes them', () => {
     const http = `${module}/http`
 
@@ -180,5 +217,14 @@ describe('test files', () => {
     expect(
       problemsOf({ [double]: logic, [contract]: logic, [onDouble]: runs, [onSql]: runs }),
     ).toEqual([])
+
+    const inArea = `${module}/infrastructure/persistence/streak/SqlStreakRepository.integration.test.ts`
+
+    expect(
+      problemsOf({ [double]: logic, [contract]: logic, [onDouble]: runs, [inArea]: runs }),
+    ).toEqual([])
+    expect(
+      problemsOf({ [double]: logic, [contract]: logic, [onDouble]: runs, [inArea]: '' }),
+    ).toEqual(missing.slice(1))
   })
 })

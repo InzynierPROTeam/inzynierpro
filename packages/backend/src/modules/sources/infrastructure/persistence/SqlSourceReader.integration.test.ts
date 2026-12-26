@@ -8,7 +8,7 @@ import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { EditionRepository } from '../../application/ports/EditionRepository.js'
 import { SourceReader } from '../../application/ports/SourceReader.js'
-import { relocationChain } from '../../domain/RelocationRules.js'
+import { relocationChain } from '../../domain/editions/RelocationRules.js'
 import { address, day, section } from '../../testing/SourceSamples.js'
 import * as SourceWorld from '../../testing/SourceWorld.js'
 

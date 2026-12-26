@@ -10,8 +10,8 @@ import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import * as OralRewardPolicy from '../../domain/OralRewardPolicy.js'
-import * as OralStudySessionDecider from '../../domain/OralStudySessionDecider.js'
+import * as OralRewardPolicy from '../../domain/session/OralRewardPolicy.js'
+import * as OralStudySessionDecider from '../../domain/session/OralStudySessionDecider.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'
 import { StudySessionRepository } from '../ports/StudySessionRepository.js'
 

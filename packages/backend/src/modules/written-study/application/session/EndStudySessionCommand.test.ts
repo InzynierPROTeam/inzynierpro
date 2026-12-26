@@ -4,7 +4,7 @@ import { Effect, Layer, Option } from 'effect'
 import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { WrittenStudySession } from '../../domain/WrittenStudySession.js'
+import type { WrittenStudySession } from '../../domain/session/WrittenStudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { StudySessionRepository } from '../ports/StudySessionRepository.js'

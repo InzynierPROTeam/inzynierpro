@@ -6,7 +6,7 @@ import type {
 import { Context, type DateTime, type Effect } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { NewSessionQuiz } from '../../domain/SessionQuiz.js'
+import type { NewSessionQuiz } from '../../domain/quiz/SessionQuiz.js'
 
 export type SubmittedSelection = {
   readonly selectedOptionIds: ReadonlyArray<OralKnowledgeCheckOptionId>

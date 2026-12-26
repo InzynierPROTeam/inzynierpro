@@ -13,7 +13,7 @@ import { SessionQuestionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import * as WrittenStudySessionDecider from '../../domain/WrittenStudySessionDecider.js'
+import * as WrittenStudySessionDecider from '../../domain/session/WrittenStudySessionDecider.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'
 import { StudySessionRepository } from '../ports/StudySessionRepository.js'
 

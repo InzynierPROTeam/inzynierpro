@@ -34,6 +34,7 @@ A repository check fails when a rule named here is switched off or a test file n
 | PascalCase files                  | `unicorn/filename-case`, `conventions/backend-file-roles`                  |
 | kebab-case folders                | `conventions/directory-names`                                              |
 | Suffixes and location             | `conventions/backend-file-roles`, `test/repository/backend-layout.test.ts` |
+| Area folders of a layer           | `test/repository/backend-layout.test.ts`                                   |
 | Test names and location           | `conventions/test-placement`                                               |
 | A test matches the file it tests  | `conventions/test-placement`, `test-files`                                 |
 | Names of technical files          | `conventions/backend-file-roles`                                           |

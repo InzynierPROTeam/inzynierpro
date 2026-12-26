@@ -19,7 +19,7 @@ import * as AnswerQuizCheckCommand from '../application/quiz/AnswerQuizCheckComm
 import * as GetQuizChecksQuery from '../application/quiz/GetQuizChecksQuery.js'
 import * as GetSessionQuizQuery from '../application/quiz/GetSessionQuizQuery.js'
 import * as StartSessionQuizCommand from '../application/quiz/StartSessionQuizCommand.js'
-import type { QuizCheck } from '../domain/SessionQuiz.js'
+import type { QuizCheck } from '../domain/quiz/SessionQuiz.js'
 import * as OralStudyResponseMapper from './OralStudyResponseMapper.js'
 import { pathAccessDenied, studySessionNotFound } from './StudyHandlerErrors.js'
 import * as StudyRequestMapper from './StudyRequestMapper.js'

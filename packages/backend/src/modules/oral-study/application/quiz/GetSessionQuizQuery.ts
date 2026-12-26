@@ -5,7 +5,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Effect, Option } from 'effect'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
-import type { SessionQuizState } from '../../domain/SessionQuiz.js'
+import type { SessionQuizState } from '../../domain/quiz/SessionQuiz.js'
 import { SessionQuizReader } from '../ports/SessionQuizReader.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'
 

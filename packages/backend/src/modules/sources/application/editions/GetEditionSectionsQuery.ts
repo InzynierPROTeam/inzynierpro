@@ -4,8 +4,8 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { Effect, Option } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 
-import { openWarnings } from '../../domain/BuildWarningRules.js'
 import { inDocumentOrder } from '../../domain/DocumentSectionRules.js'
+import { openWarnings } from '../../domain/editions/BuildWarningRules.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'
 import { SourceReader } from '../ports/SourceReader.js'

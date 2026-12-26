@@ -14,7 +14,7 @@ import { studyMomentAt, suggestedReviewScope } from '~backend/modules/learning/p
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import * as OralQuestionScopePolicy from '../../domain/OralQuestionScopePolicy.js'
-import type { SessionNextStep } from '../../domain/SessionNextStep.js'
+import type { SessionNextStep } from '../../domain/session/SessionNextStep.js'
 import * as SessionSettingsPolicy from '../../domain/SessionSettingsPolicy.js'
 import { ReviewQueueReader } from '../ports/ReviewQueueReader.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'

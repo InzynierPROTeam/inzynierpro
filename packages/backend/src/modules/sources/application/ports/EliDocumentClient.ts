@@ -1,9 +1,9 @@
 import { Context, type Effect } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { EliAmendingArticle } from '../../domain/EliAmendmentRules.js'
-import type { EliPdfInspection } from '../../domain/EliDocumentModel.js'
-import type { EliMetadata } from '../../domain/EliPublication.js'
+import type { EliAmendingArticle } from '../../domain/eli-import/EliAmendmentRules.js'
+import type { EliPdfInspection } from '../../domain/eli-import/EliDocumentModel.js'
+import type { EliMetadata } from '../../domain/eli-import/EliPublication.js'
 import type { DocumentSection } from '../../domain/ReferenceDocumentModel.js'
 
 export class EliDocumentClient extends Context.Service<
