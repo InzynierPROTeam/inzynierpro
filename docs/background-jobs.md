@@ -62,7 +62,7 @@ With development services up and migrations applied, and `apps/worker/.env` pres
 pnpm dev:worker
 ```
 
-The worker connects to Redis as it starts, as the API does: until Redis answers, no job runs and no heartbeat is written. A later Redis outage leaves the worker healthy and fails only the jobs that need Redis. The login sessions have a PostgreSQL pool of two connections of their own, next to `DATABASE_POOL_SIZE`.
+The worker waits for Redis for at most a second as it starts and then keeps connecting on its own, so every queue runs while Redis is down. A Redis outage, at start or later, leaves the worker healthy and fails only the jobs that need Redis. The login sessions have a PostgreSQL pool of two connections of their own, next to `DATABASE_POOL_SIZE`.
 
 The worker checks that it can read the queue table before starting cleanup and job processing. A failed check, for example on a database that was never migrated, stops startup instead of repeatedly polling an unavailable schema. The worker logs `Worker started`; with `LOG_LEVEL=Debug` it also logs the backlog of each queue every minute. Check the queues from another terminal:
 

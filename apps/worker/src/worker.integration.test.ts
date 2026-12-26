@@ -17,6 +17,7 @@ import * as Worker from './worker.js'
 
 const scheduledOnStartUp = ['content-upload-purges', 'account-cleanup-recoveries']
 const migrationConnections = 1
+const startTimeout = '10 seconds'
 const stopTimeout = '5 seconds'
 
 const closedPort = (url: URL) => {
@@ -71,19 +72,57 @@ describe('worker', () => {
   it.live.each([
     { redis: 'is unreachable', change: closedPort },
     { redis: 'refuses the password', change: wrongPassword },
-  ])('stops while it starts and Redis $redis', ({ change }) =>
+  ])('starts its job consumers and stops while Redis $redis', ({ change }) =>
     Effect.gen(function* () {
-      const connecting = yield* Deferred.make<void>()
+      const started = yield* Deferred.make<void>()
 
       const recorder = Logger.make(({ message }) => {
-        if (String(message).startsWith('[Redis]: Connection error.')) {
-          Deferred.doneUnsafe(connecting, Effect.void)
+        if (String(message) === 'Worker started') {
+          Deferred.doneUnsafe(started, Effect.void)
         }
       })
 
       const url = new URL(Redacted.value(yield* Config.Redacted('REDIS_URL')))
 
       change(url)
+
+      const running = yield* Layer.build(Worker.layer).pipe(
+        Effect.andThen(Effect.never),
+        Effect.scoped,
+        Effect.provideService(
+          ConfigProvider.ConfigProvider,
+          ConfigProvider.fromEnv({ env: { ...process.env, REDIS_URL: url.href } }),
+        ),
+        Effect.provide(Logger.layer([recorder])),
+        Effect.forkChild,
+      )
+
+      const startedInTime = yield* Deferred.await(started).pipe(Effect.timeoutOption(startTimeout))
+      const stopped = yield* Fiber.interrupt(running).pipe(Effect.timeoutOption(stopTimeout))
+
+      expect(Option.isSome(startedInTime)).toBe(true)
+      expect(Option.isSome(stopped)).toBe(true)
+    }),
+  )
+
+  it.live('stops while it is still waiting for Redis', () =>
+    Effect.gen(function* () {
+      const connecting = yield* Deferred.make<void>()
+      const messages: Array<string> = []
+
+      const recorder = Logger.make(({ message }) => {
+        const text = String(message)
+
+        messages.push(text)
+
+        if (text.startsWith('[Redis]: Connection error.')) {
+          Deferred.doneUnsafe(connecting, Effect.void)
+        }
+      })
+
+      const url = new URL(Redacted.value(yield* Config.Redacted('REDIS_URL')))
+
+      closedPort(url)
 
       const starting = yield* Layer.build(Worker.layer).pipe(
         Effect.scoped,
@@ -99,6 +138,7 @@ describe('worker', () => {
       const stopped = yield* Fiber.interrupt(starting).pipe(Effect.timeoutOption(stopTimeout))
 
       expect(Option.isSome(stopped)).toBe(true)
+      expect(messages).not.toContain('Worker started')
     }),
   )
 })

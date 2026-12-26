@@ -6,6 +6,7 @@ import { SecureRandom } from 'effect/crypto'
 import { commands } from '~backend/layers.js'
 import { AccountDeletion } from '~backend/modules/identity/public.js'
 import { accountStatements } from '~backend/modules/identity/testing/AccountStatements.js'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -14,12 +15,13 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { TestMailbox } from '~backend/testing/TestMailbox.js'
 import { signedInVisitor, signedOutDevice } from '~backend/testing/TestVisitor.js'
 
+import * as CleanUpAccountCommand from '../application/CleanUpAccountCommand.js'
 import { AccountCleanupQueue } from '../infrastructure/jobs/AccountCleanupQueue.js'
 import * as AccountCleanupHandler from '../jobs/AccountCleanupHandler.js'
 import * as AccountDeletionLayers from '../layers.js'
 import { deletionCommitStatements } from './DeletionCommitStatements.js'
 import { answerWrittenQuestion, configuration, type Visitor } from './StudiedAccount.js'
-import { workerSessions } from './WorkerSessions.js'
+import { sessionsWithoutRedis, workerSessions } from './WorkerSessions.js'
 
 const pollInterval = '50 millis'
 
@@ -133,6 +135,23 @@ integration('account deletion', shared => {
           expect(yield* sessionOf(phone)).toBeNull()
           expect(yield* laptop.session).toBeNull()
         }),
+    )
+
+    it.effect('keeps the account for another cleanup while Redis is unreachable', () =>
+      Effect.gen(function* () {
+        const visitor = yield* signedInVisitor
+
+        yield* visitor.client.AccountDeletion.DeleteAccount()
+
+        const failure = yield* CleanUpAccountCommand.execute(visitor.userId).pipe(
+          Effect.provide(sessionsWithoutRedis, { local: true }),
+          Effect.flip,
+        )
+
+        expect(failure).toBeInstanceOf(InfrastructureError)
+        expect(failure).toHaveProperty('service', 'LoginSessionRepository')
+        expect(yield* CleanUpAccountCommand.execute(visitor.userId)).toBe(true)
+      }),
     )
 
     it.effect('removes the account from rankings and its public profile at once', () =>
