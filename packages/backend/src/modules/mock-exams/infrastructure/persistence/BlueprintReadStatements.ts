@@ -55,12 +55,6 @@ const eligibleQuestion = Table.select({
   questionRevisionId: available.revisionId,
 })
 
-const candidate = Table.select({
-  section: sectionDocuments.sectionPosition,
-  questionId: available.questionId,
-  questionRevisionId: available.revisionId,
-})
-
 const sectionAvailability = Table.select({
   ...sections.pick('position'),
   availableQuestionCount: Table.expression(QuestionCount)`COUNT(e.question_id)::integer`,
@@ -166,7 +160,7 @@ export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
     }),
     findSectionCandidates: SqlSchema.findAll({
       Request: PathBlueprintRequest,
-      Result: candidate.Result,
+      Result: eligibleQuestion.Result,
       execute: request => sql`
         WITH eligible AS (${eligibleQuestions(request)})
         SELECT section, question_id, question_revision_id
