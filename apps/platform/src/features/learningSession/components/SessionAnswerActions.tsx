@@ -9,6 +9,7 @@ import { useIsMutating } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
+import { RecoveringQuery } from '~platform/components/RecoveringQuery'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import {
   sessionNextStep,
@@ -68,21 +69,35 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const options = sessionQueryOptions(apiHttpClient, user.id, {
+    params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
+  })
+
+  const stepButton = (session: StudySession | null) =>
+    session === null ? null : (
+      <SessionStepButton
+        question={question}
+        session={session}
+      />
+    )
+
   return (
-    <SuspenseQueryWrapper errorFallback={() => null}>
+    <SuspenseQueryWrapper
+      errorFallback={() => (
+        <RecoveringQuery
+          options={options}
+          fallback={null}
+        >
+          {stepButton}
+        </RecoveringQuery>
+      )}
+    >
       <SuspenseQuery
-        options={sessionQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
-        })}
+        options={options}
         isDataEmpty={session => session === null}
         noDataFallback={null}
       >
-        {session => (
-          <SessionStepButton
-            question={question}
-            session={session}
-          />
-        )}
+        {stepButton}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )

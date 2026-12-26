@@ -15,10 +15,10 @@ import {
 } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { act } from 'react'
-import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
-import { renderToString } from 'react-dom/server'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
+import { hydrateFromServer } from '~platform/test/hydrate-from-server'
 
 import { ClosedOralQuestionAction } from './ClosedOralQuestionAction'
 
@@ -63,7 +63,7 @@ const sessionOptions = oralSessionQueryOptions(apiHttpClient, userId, {
   params: { qualificationPathId: pathId, sessionId: session.id },
 })
 
-const actionPage = async () => {
+const actionPage = async (client = queryClient) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -90,33 +90,19 @@ const actionPage = async () => {
   await router.load()
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }
 
-const hydrateFromServer = async (page: React.ReactNode) => {
-  const host = container.appendChild(document.createElement('div'))
-  host.innerHTML = renderToString(page)
-  const serverHtml = host.innerHTML
-  const onRecoverableError = vi.fn()
-  const consoleError = vi.spyOn(console, 'error')
-  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
-
-  expect(onRecoverableError).not.toHaveBeenCalled()
-  expect(consoleError).not.toHaveBeenCalled()
-  consoleError.mockRestore()
-  onTestFinished(async () => act(async () => hydrated.unmount()))
-
-  const server = document.createElement('div')
-  server.innerHTML = serverHtml
-
-  return { host, server }
-}
-
 const offered = (host: Element) =>
   [...host.querySelectorAll('button, a')].map(element => element.textContent)
+
+const sessionResponse = (stored: typeof session) =>
+  Response.json(Schema.encodeSync(OralStudySession)(stored))
+
+const unreadableResponse = () => new Response(null, { status: 500 })
 
 test.each([
   { state: 'open', storedSession: session, step: 'Następne pytanie' },
@@ -126,11 +112,18 @@ test.each([
     step: 'Zobacz podsumowanie',
   },
 ])(
-  'the server render of a closed question in an $state session hydrates from the cached session',
+  'the server render of a closed question in an $state session reads the session and hydrates',
   async ({ storedSession, step }) => {
+    vi.stubGlobal('fetch', async () => sessionResponse(storedSession))
+    const serverClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    onTestFinished(() => serverClient.clear())
     queryClient.setQueryData(sessionOptions.queryKey, storedSession)
 
-    const { host, server } = await hydrateFromServer(await actionPage())
+    const { host, server } = await hydrateFromServer({
+      container,
+      serverPage: await actionPage(serverClient),
+      browserPage: await actionPage(),
+    })
 
     for (const rendered of [server, host]) {
       expect(offered(rendered)).toEqual([step])
@@ -138,15 +131,54 @@ test.each([
   },
 )
 
-test('a session that cannot be read offers no next step', async () => {
-  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
+const renderAction = async () => {
   const page = await actionPage()
 
   await act(async () => root.render(page))
+}
 
-  await vi.waitFor(() =>
-    expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('error'),
-  )
+test('a session being read offers no next step yet', async () => {
+  vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+
+  await renderAction()
+
+  expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('pending')
   expect(offered(container)).toEqual([])
   expect(container.querySelector('[role="alert"]')).toBeNull()
 })
+
+test.each([
+  {
+    trigger: 'an invalidation',
+    again: () =>
+      act(async () => queryClient.invalidateQueries({ queryKey: sessionOptions.queryKey })),
+  },
+  {
+    trigger: 'opening the question again',
+    again: async () => {
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await renderAction()
+    },
+  },
+])(
+  'a session that cannot be read offers no next step until $trigger reads it',
+  async ({ again }) => {
+    let respond = unreadableResponse
+    vi.stubGlobal('fetch', async () => respond())
+
+    await renderAction()
+
+    await vi.waitFor(() => {
+      expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('error')
+      expect(queryClient.isFetching()).toBe(0)
+    })
+    expect(offered(container)).toEqual([])
+    expect(container.querySelector('[role="alert"]')).toBeNull()
+
+    respond = () => sessionResponse(session)
+    await again()
+
+    await vi.waitFor(() => expect(offered(container)).toEqual(['Następne pytanie']))
+  },
+)

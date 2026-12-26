@@ -25,10 +25,10 @@ import {
 } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import React, { act } from 'react'
-import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
-import { renderToString } from 'react-dom/server'
-import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
+import { hydrateFromServer } from '~platform/test/hydrate-from-server'
 
 import { SessionAnswerForm } from './SessionAnswerForm'
 
@@ -103,7 +103,7 @@ const AnswerForm = () => {
   return data == null ? null : <SessionAnswerForm question={data} />
 }
 
-const formPage = async () => {
+const formPage = async (client = queryClient) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -126,7 +126,7 @@ const formPage = async () => {
   await router.load()
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
@@ -136,25 +136,6 @@ const renderForm = async () => {
   const page = await formPage()
 
   await act(async () => root.render(page))
-}
-
-const hydrateFromServer = async (page: React.ReactNode) => {
-  const host = container.appendChild(document.createElement('div'))
-  host.innerHTML = renderToString(page)
-  const serverHtml = host.innerHTML
-  const onRecoverableError = vi.fn()
-  const consoleError = vi.spyOn(console, 'error')
-  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
-
-  expect(onRecoverableError).not.toHaveBeenCalled()
-  expect(consoleError).not.toHaveBeenCalled()
-  consoleError.mockRestore()
-  onTestFinished(async () => act(async () => hydrated.unmount()))
-
-  const server = document.createElement('div')
-  server.innerHTML = serverHtml
-
-  return { host, server }
 }
 
 const radio = (host: Element) => host.querySelector<HTMLElement>('[role="radio"]')!
@@ -177,6 +158,28 @@ const endedSession: typeof session = { ...session, status: endedStudySession }
 const skippedAll = {
   ...session,
   progress: { ...session.progress, skipped: QuestionCount.make(2) },
+}
+
+const withdrawn = { ...question, isWithdrawn: true }
+
+const sessionResponse = (stored: typeof session) =>
+  Response.json(Schema.encodeSync(StudySession)(stored))
+
+const unreadableResponse = () => new Response(null, { status: 500 })
+
+const hydrateForm = async (stored: typeof question, storedSession: typeof session) => {
+  vi.stubGlobal('fetch', async () => sessionResponse(storedSession))
+  const serverClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  onTestFinished(() => serverClient.clear())
+  serverClient.setQueryData(questionOptions.queryKey, stored)
+  queryClient.setQueryData(questionOptions.queryKey, stored)
+  queryClient.setQueryData(sessionOptions.queryKey, storedSession)
+
+  return hydrateFromServer({
+    container,
+    serverPage: await formPage(serverClient),
+    browserPage: await formPage(),
+  })
 }
 
 test.each([
@@ -202,12 +205,9 @@ test.each([
     offered: ['Następne pytanie'],
   },
 ])(
-  'the server render of $state hydrates from the cached session',
+  'the server render of $state reads the session and hydrates',
   async ({ stored, storedSession, isClosed, offered }) => {
-    queryClient.setQueryData(questionOptions.queryKey, stored)
-    queryClient.setQueryData(sessionOptions.queryKey, storedSession)
-
-    const { host, server } = await hydrateFromServer(await formPage())
+    const { host, server } = await hydrateForm(stored, storedSession)
 
     for (const rendered of [server, host]) {
       expect(radio(rendered).hasAttribute('data-disabled')).toBe(isClosed)
@@ -217,27 +217,105 @@ test.each([
 )
 
 test('the server render says when every remaining question was withdrawn', async () => {
-  queryClient.setQueryData(questionOptions.queryKey, answered)
-  queryClient.setQueryData(sessionOptions.queryKey, skippedAll)
-
-  const { server } = await hydrateFromServer(await formPage())
+  const { server } = await hydrateForm(answered, skippedAll)
 
   expect(server.textContent).toContain('Pozostałe pytania tej sesji zostały wycofane')
 })
 
-test('a session that cannot be read leaves the question answerable', async () => {
-  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
-  queryClient.setQueryData(questionOptions.queryKey, question)
+const unfinishedReads = [
+  { read: 'is being read', respond: () => new Promise<Response>(() => {}), status: 'pending' },
+  { read: 'cannot be read', respond: async () => unreadableResponse(), status: 'error' },
+]
 
-  await renderForm()
+const knownWithoutSession = [
+  { state: 'an open', stored: question, isClosed: false, offered: ['Sprawdź'], isNoticed: false },
+  { state: 'a withdrawn', stored: withdrawn, isClosed: true, offered: [], isNoticed: true },
+  { state: 'an answered', stored: answered, isClosed: true, offered: [], isNoticed: false },
+]
 
-  await vi.waitFor(() =>
-    expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('error'),
+describe.each(unfinishedReads)('while the session $read', ({ respond, status }) => {
+  test.each(knownWithoutSession)(
+    '$state question shows what it knows without the session',
+    async ({ stored, isClosed, offered, isNoticed }) => {
+      vi.stubGlobal('fetch', respond)
+      queryClient.setQueryData(questionOptions.queryKey, stored)
+
+      await renderForm()
+
+      await vi.waitFor(() =>
+        expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe(status),
+      )
+      await vi.waitFor(() => {
+        expect(radio(container).hasAttribute('data-disabled')).toBe(isClosed)
+        expect(actions(container)).toEqual(offered)
+      })
+      expect(container.textContent).toContain('Kierownik budowy')
+      expect(container.textContent?.includes('To pytanie zostało wycofane')).toBe(isNoticed)
+      expect(container.textContent).not.toContain('Nie udało się wczytać danych')
+    },
   )
-  expect(radio(container).hasAttribute('data-disabled')).toBe(false)
-  expect(actions(container)).toEqual(['Sprawdź'])
-  expect(container.textContent).toContain('Kierownik budowy')
-  expect(container.querySelector('[role="alert"]')).toBeNull()
+})
+
+const readAgain = [
+  {
+    trigger: 'an invalidation',
+    again: () =>
+      act(async () => queryClient.invalidateQueries({ queryKey: sessionOptions.queryKey })),
+  },
+  {
+    trigger: 'opening the question again',
+    again: async () => {
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await renderForm()
+    },
+  },
+]
+
+describe.each(readAgain)('a failed session read followed by $trigger', ({ again }) => {
+  test.each([
+    {
+      state: 'closes an open question of a session that has ended',
+      stored: question,
+      storedSession: endedSession,
+      isClosed: true,
+      offered: ['Zobacz podsumowanie'],
+      notice: '',
+    },
+    {
+      state: 'offers the next question after an answered one',
+      stored: answered,
+      storedSession: session,
+      isClosed: true,
+      offered: ['Następne pytanie'],
+      notice: '',
+    },
+    {
+      state: 'says that every remaining question was withdrawn',
+      stored: answered,
+      storedSession: skippedAll,
+      isClosed: true,
+      offered: ['Zobacz podsumowanie'],
+      notice: 'Pozostałe pytania tej sesji zostały wycofane',
+    },
+  ])('$state', async ({ stored, storedSession, isClosed, offered, notice }) => {
+    let respond = unreadableResponse
+    vi.stubGlobal('fetch', async () => respond())
+    queryClient.setQueryDefaults(sessionOptions.queryKey, { enabled: true })
+    queryClient.setQueryData(questionOptions.queryKey, stored)
+    await renderForm()
+    await vi.waitFor(() => {
+      expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('error')
+      expect(queryClient.isFetching()).toBe(0)
+    })
+
+    respond = () => sessionResponse(storedSession)
+    await again()
+
+    await vi.waitFor(() => expect(actions(container)).toEqual(offered))
+    expect(radio(container).hasAttribute('data-disabled')).toBe(isClosed)
+    expect(container.textContent).toContain(notice)
+  })
 })
 
 let responseXp = 0

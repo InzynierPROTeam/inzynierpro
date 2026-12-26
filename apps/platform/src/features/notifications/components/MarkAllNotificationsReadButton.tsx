@@ -1,7 +1,9 @@
 import { unreadNotificationCountQueryOptions } from '@inzpro/queries/modules/notifications/queries'
 import { Button } from '@inzpro/ui/components/button'
+import { queryOptions } from '@tanstack/react-query'
 import { CheckCheck } from 'lucide-react'
 import type React from 'react'
+import { RecoveringQuery } from '~platform/components/RecoveringQuery'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -14,26 +16,38 @@ export const MarkAllNotificationsReadButton = () => {
   } = authenticatedRouteApi.useRouteContext()
 
   const markAllRead = useMarkAllNotificationsRead(user.id)
+
+  const options = queryOptions({
+    ...unreadNotificationCountQueryOptions(apiHttpClient, user.id),
+    select: ({ unreadCount }) => unreadCount === 0,
+  })
+
   const withoutCount = <MarkAllReadButton disabled />
+
+  const withCount = (isAllRead: boolean) => (
+    <MarkAllReadButton
+      disabled={isAllRead || markAllRead.isPending}
+      onClick={() => markAllRead.mutate()}
+    />
+  )
 
   return (
     <SuspenseQueryWrapper
       fallback={withoutCount}
-      errorFallback={() => withoutCount}
+      errorFallback={() => (
+        <RecoveringQuery
+          options={options}
+          fallback={withoutCount}
+        >
+          {withCount}
+        </RecoveringQuery>
+      )}
     >
       <SuspenseQuery
-        options={{
-          ...unreadNotificationCountQueryOptions(apiHttpClient, user.id),
-          select: ({ unreadCount }) => unreadCount === 0,
-        }}
+        options={options}
         isDataEmpty={() => false}
       >
-        {isAllRead => (
-          <MarkAllReadButton
-            disabled={isAllRead || markAllRead.isPending}
-            onClick={() => markAllRead.mutate()}
-          />
-        )}
+        {withCount}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )

@@ -14,10 +14,10 @@ import {
 } from '@tanstack/react-router'
 import type React from 'react'
 import { act } from 'react'
-import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
-import { renderToString } from 'react-dom/server'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
+import { hydrateFromServer } from '~platform/test/hydrate-from-server'
 
 import { MarkAllNotificationsReadButton } from './MarkAllNotificationsReadButton'
 import { NotificationBell } from './NotificationBell'
@@ -118,7 +118,7 @@ const RecentNotificationsPanel = () => (
   </NotificationsPanel>
 )
 
-const panelPage = async (component: React.FC) => {
+const panelPage = async (component: React.FC, client = queryClient) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
 
@@ -146,7 +146,7 @@ const panelPage = async (component: React.FC) => {
   await router.load()
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
@@ -156,25 +156,6 @@ const renderPanel = async (component: React.FC = RecentNotificationsPanel) => {
   const page = await panelPage(component)
 
   await act(async () => root.render(<Toaster>{page}</Toaster>))
-}
-
-const hydrateFromServer = async (page: React.ReactNode) => {
-  const host = container.appendChild(document.createElement('div'))
-  host.innerHTML = renderToString(page)
-  const serverHtml = host.innerHTML
-  const onRecoverableError = vi.fn()
-  const consoleError = vi.spyOn(console, 'error')
-  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
-
-  expect(onRecoverableError).not.toHaveBeenCalled()
-  expect(consoleError).not.toHaveBeenCalled()
-  consoleError.mockRestore()
-  onTestFinished(async () => act(async () => hydrated.unmount()))
-
-  const server = document.createElement('div')
-  server.innerHTML = serverHtml
-
-  return { host, server }
 }
 
 const buttonsNamed = (name: string) =>
@@ -315,17 +296,27 @@ test('the page can mark every notification read, and only when some are unread',
   expect(markAllButton()?.disabled).toBe(true)
 })
 
+const unreadCountKey = () => unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey
+
 test.each([0, 2])(
-  'the server render of the mark-all button hydrates from %s cached unread notifications',
+  'the server render of the mark-all button reads %s unread notifications and hydrates',
   async count => {
-    notifications = []
-    queryClient.setQueryData(unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey, {
+    notifications = ['70', '6f']
+      .slice(0, count)
+      .map(suffix =>
+        badgeNotification(`0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b${suffix}`, 'streak_7', null),
+      )
+    const serverClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    onTestFinished(() => serverClient.clear())
+    queryClient.setQueryData(unreadCountKey(), {
       unreadCount: UnreadNotificationCount.make(count),
     })
 
-    const { host, server } = await hydrateFromServer(
-      await panelPage(MarkAllNotificationsReadButton),
-    )
+    const { host, server } = await hydrateFromServer({
+      container,
+      serverPage: await panelPage(MarkAllNotificationsReadButton, serverClient),
+      browserPage: await panelPage(MarkAllNotificationsReadButton),
+    })
 
     for (const rendered of [server, host]) {
       expect(rendered.querySelector('button')?.disabled).toBe(count === 0)
@@ -333,27 +324,64 @@ test.each([0, 2])(
   },
 )
 
-test('an unread count that cannot be read disables only the mark-all button', async () => {
+const answerUnreadCountWith = (respond: () => Promise<Response> | undefined) => {
+  const respondToTheRest = globalThis.fetch
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const answer = new Request(input, init).url.endsWith('/unread-count') ? respond() : undefined
+
+    return answer ?? respondToTheRest(input, init)
+  })
+}
+
+test('the mark-all button is shown disabled while the unread count is being read', async () => {
   notifications = [badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', null)]
-  const respond = globalThis.fetch
-  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) =>
-    new Request(input, init).url.endsWith('/unread-count')
-      ? new Response(null, { status: 500 })
-      : respond(input, init),
-  )
+  answerUnreadCountWith(() => new Promise<Response>(() => {}))
 
   await renderPanel(NotificationsSection)
 
   await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
-  await vi.waitFor(() =>
-    expect(
-      queryClient.getQueryState(unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey)
-        ?.status,
-    ).toBe('error'),
-  )
+  expect(queryClient.getQueryState(unreadCountKey())?.status).toBe('pending')
   expect(markAllButton()?.disabled).toBe(true)
-  expect(container.querySelector('[role="alert"]')).toBeNull()
 })
+
+test.each([
+  {
+    trigger: 'an invalidation',
+    again: () => act(async () => queryClient.invalidateQueries({ queryKey: unreadCountKey() })),
+  },
+  {
+    trigger: 'opening the page again',
+    again: async () => {
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await renderPanel(NotificationsSection)
+    },
+  },
+])(
+  'an unread count that cannot be read disables only the mark-all button until $trigger reads it',
+  async ({ again }) => {
+    notifications = [badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', null)]
+    let isReadable = false
+    answerUnreadCountWith(() =>
+      isReadable ? undefined : Promise.resolve(new Response(null, { status: 500 })),
+    )
+
+    await renderPanel(NotificationsSection)
+
+    await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
+    await vi.waitFor(() => {
+      expect(queryClient.getQueryState(unreadCountKey())?.status).toBe('error')
+      expect(queryClient.isFetching()).toBe(0)
+    })
+    expect(markAllButton()?.disabled).toBe(true)
+    expect(container.querySelector('[role="alert"]')).toBeNull()
+
+    isReadable = true
+    await again()
+
+    await vi.waitFor(() => expect(markAllButton()?.disabled).toBe(false))
+  },
+)
 
 test('marking all read clears every unread notification at once', async () => {
   notifications = [

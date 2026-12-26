@@ -8,6 +8,7 @@ import { Button } from '@inzpro/ui/components/button'
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
+import { RecoveringQuery } from '~platform/components/RecoveringQuery'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -24,16 +25,30 @@ export const ClosedOralQuestionAction: React.FC<ClosedOralQuestionActionProps> =
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const options = oralSessionQueryOptions(apiHttpClient, user.id, {
+    params: { qualificationPathId: selectedPath.id, sessionId },
+  })
+
+  const stepButton = (session: OralStudySession | null) =>
+    session === null ? null : <SessionStepButton session={session} />
+
   return (
-    <SuspenseQueryWrapper errorFallback={() => null}>
+    <SuspenseQueryWrapper
+      errorFallback={() => (
+        <RecoveringQuery
+          options={options}
+          fallback={null}
+        >
+          {stepButton}
+        </RecoveringQuery>
+      )}
+    >
       <SuspenseQuery
-        options={oralSessionQueryOptions(apiHttpClient, user.id, {
-          params: { qualificationPathId: selectedPath.id, sessionId },
-        })}
+        options={options}
         isDataEmpty={session => session === null}
         noDataFallback={null}
       >
-        {session => <SessionStepButton session={session} />}
+        {stepButton}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )

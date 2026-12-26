@@ -25,10 +25,10 @@ import {
 } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { act } from 'react'
-import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
-import { renderToString } from 'react-dom/server'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
+import { hydrateFromServer } from '~platform/test/hydrate-from-server'
 
 import { ReferenceDocumentSearch } from '../validation'
 import { DocumentContent } from './DocumentContent'
@@ -41,6 +41,10 @@ let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient
 let scrolledTo: Array<string>
+
+const questionCounts = {
+  units: [{ address: 'art:17/pkt:2', writtenQuestionCount: 2, oralQuestionCount: 1 }],
+}
 
 beforeEach(() => {
   scrolledTo = []
@@ -61,9 +65,7 @@ beforeEach(() => {
       query: {},
       params: { qualificationPathId: pathId, code },
     }).queryKey,
-    Schema.decodeSync(DocumentQuestionCountsResponse)({
-      units: [{ address: 'art:17/pkt:2', writtenQuestionCount: 2, oralQuestionCount: 1 }],
-    }),
+    Schema.decodeSync(DocumentQuestionCountsResponse)(questionCounts),
   )
 })
 
@@ -223,7 +225,7 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
   },
 ])
 
-const contentPage = async (initialEntry: string) => {
+const contentPage = async (initialEntry: string, client = queryClient) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -253,7 +255,7 @@ const contentPage = async (initialEntry: string) => {
   return {
     router,
     page: (
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={client}>
         <RouterProvider router={router} />
       </QueryClientProvider>
     ),
@@ -266,25 +268,6 @@ const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
   await act(async () => root.render(page))
 
   return router
-}
-
-const hydrateFromServer = async (page: React.ReactNode) => {
-  const host = container.appendChild(document.createElement('div'))
-  host.innerHTML = renderToString(page)
-  const serverHtml = host.innerHTML
-  const onRecoverableError = vi.fn()
-  const consoleError = vi.spyOn(console, 'error')
-  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
-
-  expect(onRecoverableError).not.toHaveBeenCalled()
-  expect(consoleError).not.toHaveBeenCalled()
-  consoleError.mockRestore()
-  onTestFinished(async () => act(async () => hydrated.unmount()))
-
-  const server = document.createElement('div')
-  server.innerHTML = serverHtml
-
-  return { host, server }
 }
 
 const unit = (address: string) => container.ownerDocument.getElementById(`jednostka-${address}`)
@@ -425,10 +408,14 @@ test('a unit linked to questions on the path offers them with their count', asyn
 const linkedButtons = (rendered: Element) =>
   [...rendered.querySelectorAll('article button')].map(button => button.getAttribute('aria-label'))
 
-test('the server render of the linked questions hydrates from the cached counts', async () => {
-  const { page } = await contentPage('/zrodla/prawo-budowlane')
+test('the server render of the linked questions reads the counts and hydrates', async () => {
+  vi.stubGlobal('fetch', async () => Response.json(questionCounts))
+  const serverClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  onTestFinished(() => serverClient.clear())
+  const { page: serverPage } = await contentPage('/zrodla/prawo-budowlane', serverClient)
+  const { page: browserPage } = await contentPage('/zrodla/prawo-budowlane')
 
-  const { host, server } = await hydrateFromServer(page)
+  const { host, server } = await hydrateFromServer({ container, serverPage, browserPage })
 
   for (const rendered of [server, host]) {
     expect(linkedButtons(rendered)).toEqual(['Pytania na Twojej ścieżce (3): art. 17 pkt 2'])

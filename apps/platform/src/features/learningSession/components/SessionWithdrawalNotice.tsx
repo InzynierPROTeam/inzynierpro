@@ -1,7 +1,9 @@
 import type { SessionQuestion } from '@inzpro/api-contracts/modules/written-study/responses'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
+import { queryOptions } from '@tanstack/react-query'
 import { Match } from 'effect'
 import type React from 'react'
+import { RecoveringQuery } from '~platform/components/RecoveringQuery'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import {
   sessionWithdrawalNotice,
@@ -21,23 +23,36 @@ export const SessionWithdrawalNotice: React.FC<SessionWithdrawalNoticeProps> = (
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
+  const options = queryOptions({
+    ...sessionQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
+    }),
+    select: session => sessionWithdrawalNotice(question, session),
+  })
+
   const withoutSession = <WithdrawalNotice notice={sessionWithdrawalNotice(question, undefined)} />
+
+  const withSession = (notice: ReturnType<typeof sessionWithdrawalNotice>) => (
+    <WithdrawalNotice notice={notice} />
+  )
 
   return (
     <SuspenseQueryWrapper
       fallback={withoutSession}
-      errorFallback={() => withoutSession}
+      errorFallback={() => (
+        <RecoveringQuery
+          options={options}
+          fallback={withoutSession}
+        >
+          {withSession}
+        </RecoveringQuery>
+      )}
     >
       <SuspenseQuery
-        options={{
-          ...sessionQueryOptions(apiHttpClient, user.id, {
-            params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
-          }),
-          select: session => sessionWithdrawalNotice(question, session),
-        }}
+        options={options}
         isDataEmpty={() => false}
       >
-        {notice => <WithdrawalNotice notice={notice} />}
+        {withSession}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )
