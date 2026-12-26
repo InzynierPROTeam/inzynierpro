@@ -26,6 +26,7 @@ export type HistoryEntry = {
   readonly itemId: WorkItemId
   readonly kind: WorkEvent
   readonly value: Option.Option<string>
+  readonly reason: Option.Option<string>
   readonly sourceId: Option.Option<Uuid>
   readonly relatedId: Option.Option<Uuid>
   readonly position: Option.Option<number>
@@ -41,6 +42,7 @@ const entry = (
     readonly relatedId?: Uuid
     readonly position?: number
     readonly assigneeId?: Option.Option<UserId>
+    readonly reason?: Option.Option<string>
   } = {},
 ): HistoryEntry => ({
   itemId,
@@ -50,6 +52,7 @@ const entry = (
   relatedId: Option.fromUndefinedOr(fields.relatedId),
   position: Option.fromUndefinedOr(fields.position),
   assigneeId: fields.assigneeId ?? Option.none(),
+  reason: fields.reason ?? Option.none(),
 })
 
 export const historyOfBuild = (itemId: WorkItemId, type: WorkSourceType, buildId: Uuid) =>
@@ -70,7 +73,9 @@ export const historyOf = WorkItemEvent.$match({
   Assigned: ({ itemId, assigneeId }) => [entry(itemId, workEventAssignment, { assigneeId })],
   Prioritized: ({ itemId, priority }) => [entry(itemId, workEventPriority, { value: priority })],
   NoteAdded: ({ itemId, note }) => [entry(itemId, workEventNote, { value: note })],
-  StatusChanged: ({ itemId, status }) => [entry(itemId, workEventStatus, { value: status })],
+  StatusChanged: ({ itemId, status, reason }) => [
+    entry(itemId, workEventStatus, { value: status, reason }),
+  ],
   SourceAttached: ({ itemId, source }) => [
     entry(itemId, workEventAttached, { value: source.type, sourceId: source.id }),
   ],

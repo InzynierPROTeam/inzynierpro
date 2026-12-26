@@ -8,7 +8,7 @@ import { Toaster } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
 import React from 'react'
 import { expect, test, vi } from 'vitest'
-import { press, staffPage, userId } from '~admin/features/content/test/RouteHarness'
+import { button, press, staffPage, userId } from '~admin/features/content/test/RouteHarness'
 
 import { FixQuestion } from './FixQuestion'
 
@@ -53,4 +53,11 @@ test('a task closed in the meantime says so and reloads', async () => {
     expect(document.body.textContent).toContain('odśwież zadanie')
     expect(page.isInvalidated(item)).toBe(true)
   }, slowRunner)
+})
+
+test('a task about the question can start its fix', async () => {
+  await page.render(Fix, workItemsHandlePermission)
+  page.preload(item, { kind: 'task', status: 'open' })
+
+  await vi.waitFor(() => expect(button('Popraw pytanie')).toBeDefined(), slowRunner)
 })

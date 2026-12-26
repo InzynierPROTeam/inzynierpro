@@ -59,6 +59,8 @@ type Scenario = {
   readonly active?: ReadonlyArray<ReferenceCheck>
   readonly decisions?: ReadonlyArray<CheckedFragment>
   readonly exists?: boolean
+  readonly ownFix?: ReadonlyArray<ReferenceCheck['itemId']>
+  readonly recordedFix?: ReadonlyArray<ReferenceCheck['itemId']>
 }
 
 const currentRevisions: ReadonlyArray<string> = [questionOf(1).revisionId]
@@ -68,11 +70,18 @@ const scenario = ({
   active = [],
   decisions = [],
   exists = false,
+  ownFix = [],
+  recordedFix = [],
 }: Scenario) => {
   const journal = makeJournal()
 
   const items = [Ports.createdId, ...active.map(check => check.itemId)].map(id =>
-    itemOf({ id, kind: 'reference_check' }),
+    itemOf({
+      id,
+      kind: 'reference_check',
+      hasPublishedFix: ownFix.includes(id) || recordedFix.includes(id),
+      hasPublishedOwnFix: ownFix.includes(id),
+    }),
   )
 
   const stored = Ports.makeStoredItems(journal, items)
@@ -109,8 +118,11 @@ const scenario = ({
 const register = (isPublished: boolean) =>
   ReferenceChecks.use(checks => checks.register(registration(isPublished)))
 
-const settled = (itemId: ReferenceCheck['itemId'], status: 'done' | 'dismissed') =>
-  WorkItemEvent.StatusChanged({ itemId, status })
+const settled = (
+  itemId: ReferenceCheck['itemId'],
+  status: 'done' | 'dismissed',
+  reason: Option.Option<string> = Option.none(),
+) => WorkItemEvent.StatusChanged({ itemId, status, reason })
 
 describe('ReferenceChecks', () => {
   it.effect('opens a check for each affected question, with the fragments it cites', () => {
@@ -136,7 +148,9 @@ describe('ReferenceChecks', () => {
     return Effect.gen(function* () {
       yield* register(true)
 
-      expect((yield* stored.saved).at(-1)).toEqual(settled(Ports.createdId, 'done'))
+      expect((yield* stored.saved).at(-1)).toEqual(
+        settled(Ports.createdId, 'done', Option.some(decision.reasoning)),
+      )
     }).pipe(Effect.provide(layer))
   })
 
@@ -186,6 +200,21 @@ describe('ReferenceChecks', () => {
         settled(itemIdOf(2), 'dismissed'),
       ])
     })
+  })
+
+  it.effect('keeps an outdated check only for a published fix it started', () => {
+    const { stored, layer } = scenario({
+      references: [],
+      active: [checkOf(2), checkOf(3)],
+      ownFix: [itemIdOf(2)],
+      recordedFix: [itemIdOf(3)],
+    })
+
+    return Effect.gen(function* () {
+      yield* register(false)
+
+      expect(yield* stored.saved).toEqual([settled(itemIdOf(3), 'dismissed')])
+    }).pipe(Effect.provide(layer))
   })
 
   it.effect('records decisions and verifications of a locked check', () => {

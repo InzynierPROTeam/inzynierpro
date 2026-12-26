@@ -90,12 +90,14 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
       return m['work.confirmNoPersonalData']()
     }
 
+    const recipients = item.submissionCount ? m['work.common']() : m['work.reasonRecorded']()
+
     return item.resolvingRevisionId
       ? joinWithDivider(
-          [m['work.resolvingRevision'](), item.resolvingRevisionId, m['work.common']()],
+          [m['work.resolvingRevision'](), item.resolvingRevisionId, recipients],
           ' · ',
         )
-      : m['work.common']()
+      : recipients
   }
 
   return (
@@ -115,6 +117,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
               close={close}
               attachedCount={item.submissionCount}
               outcomes={referenceCheck ? [workStatusDone] : undefined}
+              reasonRequiredFor={referenceCheck ? workStatusDone : undefined}
             />
           )
         }

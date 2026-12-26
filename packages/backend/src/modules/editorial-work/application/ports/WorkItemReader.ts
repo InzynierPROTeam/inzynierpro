@@ -57,6 +57,7 @@ export type WorkHistoryEntry = {
   readonly relatedId: Option.Option<Uuid>
   readonly assignee: Option.Option<string>
   readonly position: Option.Option<number>
+  readonly reason: Option.Option<string>
   readonly createdAt: DateTime.Utc
 }
 

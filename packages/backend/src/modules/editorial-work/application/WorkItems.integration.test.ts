@@ -80,11 +80,43 @@ integration('WorkItems locking', shared => {
 
         const [, published] = yield* overlap(
           workItemRepository.lockTarget(questionId),
-          transaction.run(workItems.publishFix(userId, revisionId)),
+          transaction.run(workItems.publishFix(userId, { questionId, revisionId })),
           { whileWaiting: rowOf(id) },
         )
 
         expect(published).toEqual(Option.some(id))
+      }),
+    )
+
+    it.effect('takes the targets of every item of the question before any of their rows', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItems = yield* WorkItems
+        const transaction = yield* Transaction
+        const { userId } = yield* WorkItemFixtures.handlerVisitor
+        const questionId = yield* WorkItemFixtures.uuid
+        const otherQuestionId = yield* WorkItemFixtures.uuid
+        const revisionId = yield* WorkItemFixtures.uuid
+        const opened = yield* issueAbout(questionId)
+        const shared = yield* issueAbout(questionId, otherQuestionId)
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixLinked({
+            itemId: opened,
+            type: 'written_question',
+            revisionId,
+            at: yield* DateTime.now,
+          }),
+        ])
+
+        const [, published] = yield* overlap(
+          workItemRepository.lockTarget(otherQuestionId),
+          transaction.run(workItems.publishFix(userId, { questionId, revisionId })),
+          { whileWaiting: rowOf(opened).pipe(Effect.andThen(rowOf(shared))) },
+        )
+
+        expect(published).toEqual(Option.some(opened))
+        expect(Option.getOrThrow(yield* rowOf(shared)).hasPublishedFix).toBe(true)
       }),
     )
 

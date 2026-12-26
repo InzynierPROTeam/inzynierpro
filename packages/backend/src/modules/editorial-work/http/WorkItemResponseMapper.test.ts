@@ -50,6 +50,7 @@ it('answers a history entry with the names it has', () => {
     relatedId: Option.none(),
     assignee: Option.none(),
     position: Option.none(),
+    reason: Option.some('Duplikat.'),
     createdAt: at,
   }
 
@@ -62,6 +63,7 @@ it('answers a history entry with the names it has', () => {
     relatedId: null,
     assignee: null,
     position: null,
+    reason: 'Duplikat.',
     createdAt: iso,
   })
 })

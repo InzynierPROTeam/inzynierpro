@@ -77,7 +77,7 @@ export class EditionReviewWork extends Context.Service<
               yield* workItems.apply(
                 Option.some(actorId),
                 item,
-                WorkItemCommand.Settle({ status: workStatusDone }),
+                WorkItemCommand.Settle({ status: workStatusDone, reason: Option.none() }),
               )
             }
           },

@@ -84,7 +84,7 @@ export const publishingStubs = ({ handlesWork = true }: { handlesWork?: boolean 
     Layer.mock(WorkItems)({
       lock: () => note('lock item').pipe(Effect.as(itemOf())),
       apply: (_, item, command) => note(command._tag).pipe(Effect.as(item)),
-      publishFix: (_, revisionId) =>
+      publishFix: (_, { revisionId }) =>
         note(`publish fix ${revisionId}`).pipe(Effect.as(Option.some(itemId))),
     }),
     Layer.mock(WrittenQuestionDrafts)({

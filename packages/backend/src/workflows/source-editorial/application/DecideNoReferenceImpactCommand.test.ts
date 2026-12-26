@@ -63,8 +63,8 @@ describe('DecideNoReferenceImpactCommand', () => {
       yield* decide
 
       expect(entries.filter(entry => entry.startsWith('Settle'))).toEqual([
-        `Settle ${itemId}`,
-        `Settle ${complete}`,
+        `Settle ${itemId} Bez wpływu.`,
+        `Settle ${complete} Bez wpływu.`,
       ])
       expect(entries).not.toContain(`lock ${partial}`)
       expect(entries.at(-1)).toBe('commit')

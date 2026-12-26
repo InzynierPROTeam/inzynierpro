@@ -49,6 +49,7 @@ export type WorkItem = {
   readonly unattached: ReadonlyArray<WorkSourceRef>
   readonly candidates: ReadonlyArray<RecallPosition>
   readonly hasPublishedFix: boolean
+  readonly hasPublishedOwnFix: boolean
   readonly hasActiveSuccessor: boolean
 }
 

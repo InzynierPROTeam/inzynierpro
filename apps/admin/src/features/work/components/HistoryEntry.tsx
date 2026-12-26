@@ -72,6 +72,7 @@ export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
           )}
         {(event.kind === workEventAssessment || event.kind === workEventFix) && event.relatedId}
       </div>
+      {event.reason && <p className="whitespace-pre-wrap">{event.reason}</p>}
     </li>
   )
 }

@@ -262,6 +262,31 @@ integration('work on submissions', shared => {
       }),
     )
 
+    it.effect('keeps in the history why an item without submissions was dismissed', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const task = yield* createTask(editor)
+
+        const unexplained = yield* Effect.result(changeStatus(editor, task, 'dismissed'))
+
+        yield* changeStatus(editor, task, 'dismissed', 'Duplikat innego zadania.')
+
+        const history = yield* editor.client.WorkItems.ListWorkHistory({
+          params: { id: task },
+          query: { limit },
+        })
+
+        expect(tagOf(unexplained)).toBe('WorkConflict')
+        expect(history.data).toContainEqual(
+          expect.objectContaining({
+            kind: 'status',
+            value: 'dismissed',
+            reason: 'Duplikat innego zadania.',
+          }),
+        )
+      }),
+    )
+
     it.effect('moves and merges without answering, and rejects on detachment', () =>
       Effect.gen(function* () {
         const editor = yield* editorVisitor

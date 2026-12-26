@@ -26,7 +26,11 @@ export type WorkItemEvent = Data.TaggedEnum<{
   Assigned: { readonly itemId: WorkItemId; readonly assigneeId: Option.Option<UserId> }
   Prioritized: { readonly itemId: WorkItemId; readonly priority: WorkPriority }
   NoteAdded: { readonly itemId: WorkItemId; readonly note: string }
-  StatusChanged: { readonly itemId: WorkItemId; readonly status: WorkStatus }
+  StatusChanged: {
+    readonly itemId: WorkItemId
+    readonly status: WorkStatus
+    readonly reason: Option.Option<string>
+  }
   SourceAttached: {
     readonly itemId: WorkItemId
     readonly source: AttachedSource

@@ -7,7 +7,9 @@ import {
   referenceCheckVerifications,
   referenceChecks,
   workItems,
+  workTargets,
 } from '~backend/database/tables/editorial-work.js'
+import { advisoryLockKey } from '~backend/runtime/database/AdvisoryLock.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 const check = Table.select(
@@ -22,13 +24,33 @@ const check = Table.select(
   ),
 )
 
+const activeChecks = Schema.Struct({
+  fromEditionId: DocumentEditionId,
+  toEditionId: DocumentEditionId,
+  statuses: Schema.Array(WorkStatus),
+})
+
 export const makeReferenceCheckWriteStatements = (sql: SqlClient.SqlClient) => ({
+  lockActiveCheckTargets: SqlSchema.void({
+    Request: activeChecks,
+    execute: ({ fromEditionId, toEditionId, statuses }) => sql`
+      SELECT pg_advisory_xact_lock(
+        hashtextextended(${advisoryLockKey('work-target')} || target_id::text, 0)
+      )
+      FROM (
+        SELECT DISTINCT ${workTargets.targetId}
+        FROM ${referenceChecks}
+        JOIN ${workItems} ON ${workItems.id} = ${referenceChecks.itemId}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${referenceChecks.itemId}
+        WHERE ${referenceChecks.fromEditionId} = ${fromEditionId}
+          AND ${referenceChecks.toEditionId} = ${toEditionId}
+          AND ${workItems.status} IN ${sql.in(statuses)}
+      ) AS locked
+      ORDER BY target_id
+    `,
+  }),
   lockActiveChecks: SqlSchema.findAll({
-    Request: Schema.Struct({
-      fromEditionId: DocumentEditionId,
-      toEditionId: DocumentEditionId,
-      statuses: Schema.Array(WorkStatus),
-    }),
+    Request: activeChecks,
     Result: check.Result,
     execute: ({ fromEditionId, toEditionId, statuses }) => sql`
       SELECT ${check.columns}

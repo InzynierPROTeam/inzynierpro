@@ -16,6 +16,10 @@ A work item is `open`, `in_progress`, `done`, `dismissed` or `merged`. A submiss
 
 A closed work item can be reopened. Its submissions return to `in_review` without a notification, and closing it again notifies again.
 
+## Why an item was closed
+
+The history of an item records with each closing status why it was closed. Dismissing an item and closing a reference check by hand require a reason. It is the same text as the reply, so it is asked for once: it answers the attached submissions, if there are any, and stays in the history, also when there is no submission to answer. A reference check closed by a confirmation or a no-impact decision (ADR-0031) records that reasoning, as does one that closes on publication because its fragments were already decided. The automatic dismissal of an outdated check is no one's decision and carries no reason.
+
 ## Creating and combining work
 
 Each submission creates or joins a work item in the transaction that stores it. An app report and a recalled set carry an ID chosen by the client, so sending one again returns the stored submission and creates no more work. A question report joins the open work item of the same question identity, not revision; a recalled question set and an app report always open a new one. A report about a question whose work item is closed opens a new item that links to the previous one. Editors may open a `task` with no submission.
@@ -29,6 +33,12 @@ An edition review belongs to one ELI build and targets one edition. Publishing t
 ## Personal data checks
 
 A `personal_data_check` lists the submissions of a deleted account without becoming their work item: each stays where it was, and the check shows it read-only apart from redaction. Its submission count is the number listed. It has normal priority and no targets or sources, cannot be merged, and cannot be dismissed: marking it done confirms that no personal data remains, changes no submission status and sends nothing. It can be reopened.
+
+## Fixes
+
+A fix is a draft opened from a work item. An open or in-progress `question_issue`, `reference_check` or `task` can start one for a question it is about, through a target or an attached report, so a report merged or moved into a task still leads to a fix. Publishing the fix records the resolving revision on every open or in-progress work item about that question, not only on the item the draft was opened from. It closes none of them: closing stays manual.
+
+An item keeps apart a fix started from it and a revision only recorded on it. Both count when an editor closes a reference check by hand: the editor, not the system, judges that the published revision settles the check, and states why. Only a fix started from a check keeps that check from being dismissed as outdated. A check with a recorded revision is therefore dismissed when its edition pair is analysed again, unless an editor has closed it first; either way that analysis opens a check for the new revision if it still cites a changed unit.
 
 ## Recalled questions
 
