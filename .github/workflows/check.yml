@@ -48,8 +48,6 @@ jobs:
           fi
 
   check:
-    needs: preflight
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.preflight.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -74,7 +72,6 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
   e2e:
-    needs: preflight
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -105,7 +102,6 @@ jobs:
             apps/e2e/test-results/
           retention-days: 14
   build-images:
-    needs: preflight
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -204,7 +200,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push'
-    needs: [check, e2e, build-images, build-platform, build-admin]
+    needs: [preflight, check, e2e, build-images, build-platform, build-admin]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
