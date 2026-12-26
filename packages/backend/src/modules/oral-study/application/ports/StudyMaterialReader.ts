@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
@@ -10,7 +11,6 @@ import type {
   LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

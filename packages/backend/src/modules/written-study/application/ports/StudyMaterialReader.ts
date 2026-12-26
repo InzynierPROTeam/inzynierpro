@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   QuestionCount,
@@ -12,7 +13,6 @@ import type {
   LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

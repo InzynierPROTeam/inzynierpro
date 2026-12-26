@@ -17,26 +17,26 @@ Application behaviour has its own documents:
 
 ## Packages
 
-| Package         | Owns                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                      |
-| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors. |
-| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.       |
-| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                       |
-| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas.     |
-| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                    |
-| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                 |
-| `browser-utils` | Browser APIs such as cookies and storage.                                                              |
-| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.        |
-| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                               |
-| `config`        | Public organization configuration: branding, contact details, locales.                                 |
-| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                    |
-| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                  |
-| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                  |
-| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                   |
-| `auth-client`   | The shared Better Auth client and its Polish error messages.                                           |
-| `testing`       | Reusable test adapters, for tests only.                                                                |
-| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                          |
+| Package         | Owns                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                                           |
+| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors.                      |
+| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.                            |
+| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                                            |
+| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas apart from page metadata. |
+| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                                         |
+| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                                      |
+| `browser-utils` | Browser APIs such as cookies and storage.                                                                                   |
+| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.                             |
+| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                                                    |
+| `config`        | Public organization configuration: branding, contact details, locales.                                                      |
+| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                                         |
+| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                                       |
+| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                                       |
+| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                                        |
+| `auth-client`   | The shared Better Auth client and its Polish error messages.                                                                |
+| `testing`       | Reusable test adapters, for tests only.                                                                                     |
+| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                                               |
 
 `mobile-ui` is reserved for native controls; it has dependency rules but no scaffold yet.
 

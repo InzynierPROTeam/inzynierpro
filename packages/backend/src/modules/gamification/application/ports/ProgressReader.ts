@@ -1,8 +1,8 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { Context, type DateTime, type Effect } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -12,7 +13,6 @@ import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
 import type { GrantedBadge } from '~backend/modules/gamification/public.js'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

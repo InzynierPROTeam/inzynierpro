@@ -1,4 +1,5 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
@@ -13,7 +14,7 @@ import type {
   workStatusActive,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

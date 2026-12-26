@@ -1,8 +1,9 @@
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { occurredAtColumn } from '@inzpro/domain/modules/staff/staff-activity'
 import type { AccessHistorySortColumn, TeamSortColumn } from '@inzpro/domain/modules/staff/team'
 import { Context, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

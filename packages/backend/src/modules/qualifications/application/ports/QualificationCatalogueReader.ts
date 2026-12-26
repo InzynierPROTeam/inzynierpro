@@ -1,9 +1,9 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

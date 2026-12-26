@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { KnowledgeCheckFormat } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type {
   OralQuizCheckPosition,
@@ -6,7 +7,6 @@ import type {
 import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Context, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
 } from '~backend/runtime/database/CursorPagination.js'

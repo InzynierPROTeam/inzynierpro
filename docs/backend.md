@@ -152,7 +152,7 @@ A larger module groups `application/`, `domain/` and `infrastructure/persistence
 | `jobs/`                       | `*Handler`                                                             | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
 | `testing/`                    | Fixtures, doubles, their contracts and scenario tests                  | What it tests                                                                                                                                         |
 
-The port types are `InfrastructureError` and the page types: what `runtime/database/CursorPagination.ts` and `runtime/database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
+The port types are `InfrastructureError`, the page types `CursorPage` and `OffsetPage` from `@inzpro/domain/common/pagination`, and what `runtime/database/CursorPagination.ts` and `runtime/database/OffsetPagination.ts` export for pages, such as `CursorPageRequest` and `mapCursorPage`. A handler maps a page with `mapCursorPage` or `mapOffsetPage`. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
