@@ -178,6 +178,9 @@ export const editSpecializationOperation = 'edit_specialization'
 export const editQualificationKindOperation = 'edit_qualification_kind'
 export const editQualificationScopeOperation = 'edit_qualification_scope'
 export const createPathOperation = 'create_path'
+export const publishExamBlueprintOperation = 'publish_exam_blueprint'
+export const publishExamBlueprintVersionOperation = 'publish_exam_blueprint_version'
+export const assignExamBlueprintOperation = 'assign_exam_blueprint'
 export const setPathPublicationOperation = 'set_path_publication'
 
 export const catalogueOperations = [
@@ -193,8 +196,15 @@ export const catalogueOperations = [
   setPathPublicationOperation,
 ] as const
 
+export const examBlueprintOperations = [
+  publishExamBlueprintOperation,
+  publishExamBlueprintVersionOperation,
+  assignExamBlueprintOperation,
+] as const
+
 export const staffOperations = [
   startEliBuildOperation,
+  ...examBlueprintOperations,
   ...catalogueOperations,
   ...syllabusOperations,
   ...editionOperations,

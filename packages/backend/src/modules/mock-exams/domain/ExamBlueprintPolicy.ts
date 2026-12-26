@@ -3,6 +3,14 @@ import {
   type ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
+  emptyExamSection,
+  examDocumentOutsidePath,
+  examSharedDocument,
+  examThresholdOutOfRange,
+  type InvalidExamBlueprintReason,
+  noExamSections,
+} from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import {
   type MockExamUnavailableReason,
   noExamBlueprint,
   tooFewExamQuestions,
@@ -10,14 +18,8 @@ import {
 import { Array as Arr, Option } from 'effect'
 
 import {
-  emptyExamSection,
   type ExamBlueprint,
   type ExamBlueprintDraft,
-  examDocumentOutsidePath,
-  examSharedDocument,
-  examThresholdOutOfRange,
-  type InvalidExamBlueprintReason,
-  noExamSections,
   type SectionAvailability,
 } from './ExamBlueprint.js'
 
@@ -25,6 +27,20 @@ export const questionCountOf = (
   sections: ReadonlyArray<{ readonly questionCount: QuestionCount }>,
 ): QuestionCount =>
   QuestionCount.make(sections.reduce((total, section) => total + section.questionCount, 0))
+
+export const draftOf = ({
+  durationMinutes,
+  passThreshold,
+  sections,
+}: ExamBlueprint): ExamBlueprintDraft => ({
+  durationMinutes,
+  passThreshold,
+  sections: sections.map(({ name, questionCount, documents }) => ({
+    name,
+    questionCount,
+    documentIds: documents.map(document => document.id),
+  })),
+})
 
 export const violationOf = (
   draft: ExamBlueprintDraft,

@@ -48,11 +48,16 @@ export const signedOutDevice = Effect.gen(function* () {
   return { sendSignInCode, signIn, jar, baseUrl }
 })
 
-const clientFor = (baseUrl: string, jar: ReturnType<typeof makeCookieJar>) =>
-  HttpApiClient.make(Api, { baseUrl }).pipe(
+export interface TestApiClient extends HttpApiClient.ForApi<typeof Api> {}
+
+const clientFor = (baseUrl: string, jar: ReturnType<typeof makeCookieJar>) => {
+  const client: Effect.Effect<TestApiClient> = HttpApiClient.make(Api, { baseUrl }).pipe(
     Effect.provide(FetchHttpClient.layer),
     Effect.provideService(FetchHttpClient.Fetch, jar.fetch),
   )
+
+  return client
+}
 
 export const anonymousClient = Effect.gen(function* () {
   const { baseUrl, jar } = yield* signedOutDevice

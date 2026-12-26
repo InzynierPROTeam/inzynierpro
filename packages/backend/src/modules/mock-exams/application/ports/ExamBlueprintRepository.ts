@@ -12,6 +12,7 @@ import type { ExamBlueprint, ExamBlueprintDraft } from '../../domain/ExamBluepri
 export class ExamBlueprintRepository extends Context.Service<
   ExamBlueprintRepository,
   {
+    readonly nextId: Effect.Effect<ExamBlueprintId, InfrastructureError>
     readonly createIfMissing: (
       blueprintId: ExamBlueprintId,
     ) => Effect.Effect<void, InfrastructureError>

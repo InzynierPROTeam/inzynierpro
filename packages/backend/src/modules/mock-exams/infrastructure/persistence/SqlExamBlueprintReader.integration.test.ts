@@ -146,5 +146,33 @@ integration('SqlExamBlueprintReader', shared => {
         expect(yield* examBlueprintReader.answerIds([])).toEqual([])
       }),
     )
+
+    it.effect('lists every blueprint with its latest version, paths and what a path can draw', () =>
+      Effect.gen(function* () {
+        const examBlueprintReader = yield* ExamBlueprintReader
+
+        const exam = yield* publishExam({
+          sections: [{ drawn: 1, eligible: 3 }],
+          passThreshold: 1,
+        })
+
+        const { documentId } = exam.sections[0]!
+        const managed = yield* examBlueprintReader.managed
+        const onPath = yield* examBlueprintReader.scopeDocuments([exam.pathId])
+
+        expect(managed.find(blueprint => blueprint.id === exam.blueprintId)).toMatchObject({
+          version: exam.version,
+          pathIds: [exam.pathId],
+        })
+        expect(onPath.map(document => document.documentId)).toContain(documentId)
+        expect(
+          yield* examBlueprintReader.pathAvailability({
+            pathId: exam.pathId,
+            blueprintId: exam.blueprintId,
+            version: exam.version,
+          }),
+        ).toEqual([{ position: 1, availableQuestionCount: 3 }])
+      }),
+    )
   })
 })

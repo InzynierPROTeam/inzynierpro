@@ -9,6 +9,7 @@ import {
   QuestionCount,
   type ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
+import { examDocumentOutsidePath } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import {
   ExamBlueprintId,
   ExamDurationMinutes,
@@ -33,7 +34,6 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { ExamBlueprintNotFound } from '../application/MockExamApplicationErrors.js'
 import * as StartAttemptCommand from '../application/StartAttemptCommand.js'
-import { examDocumentOutsidePath } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
 import { MockExamAccountData } from '../public.js'
 import * as ExamLearner from './ExamLearner.js'

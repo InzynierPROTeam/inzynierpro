@@ -14,7 +14,14 @@ export const layer = Layer.effect(
     const reads = makeBlueprintReadStatements(sql)
     const writes = makeBlueprintWriteStatements(sql)
 
+    const reserveId = writes.reserveBlueprintId()
+
     return ExamBlueprintRepository.of({
+      nextId: reserveId.pipe(
+        Effect.map(reserved => reserved.id),
+        InfrastructureError.wrap('ExamBlueprintRepository'),
+        Effect.withSpan('MockExams.SqlExamBlueprintRepository.nextId'),
+      ),
       createIfMissing: Effect.fn('MockExams.SqlExamBlueprintRepository.createIfMissing')(
         blueprintId => writes.createBlueprint({ id: blueprintId }),
         InfrastructureError.wrap('ExamBlueprintRepository'),

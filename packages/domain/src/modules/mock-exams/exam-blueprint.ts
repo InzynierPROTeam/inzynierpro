@@ -39,3 +39,23 @@ export const mockExamUnavailableReasonValues = [noExamBlueprint, tooFewExamQuest
 export const MockExamUnavailableReason = Schema.Literals(mockExamUnavailableReasonValues)
 
 export type MockExamUnavailableReason = typeof MockExamUnavailableReason.Type
+
+export const noExamSections = 'no-sections'
+export const emptyExamSection = 'empty-section'
+export const examThresholdOutOfRange = 'threshold-out-of-range'
+export const examSharedDocument = 'shared-document'
+export const examDocumentOutsidePath = 'document-outside-path'
+
+export const InvalidExamBlueprintReason = Schema.Literals([
+  noExamSections,
+  emptyExamSection,
+  examThresholdOutOfRange,
+  examSharedDocument,
+  examDocumentOutsidePath,
+])
+
+export type InvalidExamBlueprintReason = typeof InvalidExamBlueprintReason.Type
+
+export const maxExamSections = 20
+export const maxExamSectionDocuments = 100
+export const maxExamSectionNameLength = 200

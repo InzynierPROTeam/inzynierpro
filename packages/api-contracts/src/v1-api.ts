@@ -1,6 +1,7 @@
 import { HttpApi } from 'effect/http-api'
 import { AccountDeletionApi } from '~api-contracts/modules/account-deletion/api.js'
 import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/api.js'
+import { AdminExamBlueprintsApi } from '~api-contracts/modules/exam-blueprints/api.js'
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
 import { IdentityApi } from '~api-contracts/modules/identity/api.js'
@@ -71,6 +72,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(AdminSourcePdfsApi)
   .add(SourceEditorialApi)
   .add(AdminSyllabiApi)
+  .add(AdminExamBlueprintsApi)
   .add(AdminOralCategoriesApi)
   .add(AdminPathCatalogueApi)
   .add(ContentAssetsApi)

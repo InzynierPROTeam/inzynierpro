@@ -13,6 +13,7 @@ import type {
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -24,6 +25,7 @@ import type {
   catalogueOperations,
   documentOperations,
   editionOperations,
+  examBlueprintOperations,
   questionOperations,
   StaffOperation,
   startEliBuildOperation,
@@ -77,6 +79,10 @@ export type StaffChange =
   | TeamActivity
   | SourceActivity
   | CatalogueActivity
+  | {
+      readonly operation: (typeof examBlueprintOperations)[number]
+      readonly resourceId: ExamBlueprintId
+    }
   | QuestionActivity
   | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
   | { readonly operation: (typeof assetOperations)[number]; readonly resourceId: ContentAssetId }
