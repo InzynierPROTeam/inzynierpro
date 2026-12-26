@@ -15,6 +15,7 @@
     "db:migrate": "pnpm --filter @inzpro/api migrate:latest",
     "db:seed": "pnpm --filter @inzpro/backend db:seed",
     "db:reset": "pnpm --filter @inzpro/backend db:reset",
+    "xp:rebuild": "pnpm --filter @inzpro/api xp:rebuild",
     "otp": "pnpm --filter @inzpro/backend otp",
     "build": "turbo build",
     "start": "turbo start",

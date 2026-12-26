@@ -137,5 +137,45 @@ integration('the SQL XP ledger', shared => {
         ).toEqual([])
       }),
     )
+
+    it.effect('reads an account’s ledger and replaces only its period totals', () =>
+      Effect.gen(function* () {
+        const learner = yield* newAccount
+        const other = yield* newAccount
+        const xpLedgerRepository = yield* XpLedgerRepository
+
+        yield* record(award(learner, 'first'))
+        yield* record(award(other, 'first'))
+        yield* addXp(learner, 5, '2026-11-13T10:00:00.000Z')
+        yield* addXp(other, 7, '2026-11-13T10:00:00.000Z')
+
+        expect(yield* xpLedgerRepository.userIds).toEqual(expect.arrayContaining([learner, other]))
+        expect(yield* xpLedgerRepository.ledger(learner)).toEqual([
+          {
+            amount: 10,
+            awardedAt: at('2026-11-13T10:00:00.000Z'),
+            examSessionId: '90000000-0000-7000-8000-000000000001',
+            recordedAt: at('2026-11-13T10:00:00.000Z'),
+          },
+        ])
+
+        const week = {
+          kind: 'week',
+          key: '2026-11-09',
+          total: LearningXp.make(10),
+          reachedAt: at('2026-11-13T10:00:00.000Z'),
+        } as const
+
+        yield* xpLedgerRepository.replacePeriodStandings(learner, [week])
+
+        expect(yield* xpLedgerRepository.periodStandings(learner)).toEqual([week])
+        expect(yield* totalOf(other)).toMatchObject({ value: { total: 7 } })
+
+        yield* xpLedgerRepository.replacePeriodStandings(learner, [])
+
+        expect(yield* xpLedgerRepository.periodStandings(learner)).toEqual([])
+        expect(yield* xpLedgerRepository.periodStandings(other)).toHaveLength(1)
+      }),
+    )
   })
 })

@@ -8,6 +8,7 @@ import { Transaction } from '~backend/database/Transaction.js'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
 import * as EditorialWork from '~backend/modules/editorial-work/layers.js'
 import * as Gamification from '~backend/modules/gamification/layers.js'
+import { rebuildPeriodXp } from '~backend/modules/gamification/public.js'
 import * as Identity from '~backend/modules/identity/layers.js'
 import * as LearningContent from '~backend/modules/learning-content/layers.js'
 import * as Learning from '~backend/modules/learning/layers.js'
@@ -44,6 +45,16 @@ import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
 import * as PathReset from '~backend/workflows/path-reset/layers.js'
 import * as SourceEditorial from '~backend/workflows/source-editorial/layers.js'
 import * as SubmissionProcessing from '~backend/workflows/submission-processing/layers.js'
+
+export const periodXpRebuild = rebuildPeriodXp().pipe(
+  Effect.provide(
+    Identity.services.pipe(
+      Layer.provideMerge(
+        Layer.mergeAll(Gamification.adapters, Identity.adapters, Transaction.layer),
+      ),
+    ),
+  ),
+)
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,

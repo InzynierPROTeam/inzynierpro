@@ -1,5 +1,5 @@
 import { EmailLocal, EmailResend, EmailTest, type Env } from '@inzpro/backend/http'
-import { processTelemetryLayer } from '@inzpro/backend/telemetry'
+import { asOneOffProcess, processTelemetryLayer } from '@inzpro/backend/telemetry'
 import { Layer } from 'effect'
 
 const emailLayers = {
@@ -8,5 +8,12 @@ const emailLayers = {
   production: EmailResend,
 }
 
+const serviceName = 'inzpro-api'
+
+const telemetry = (config: Pick<Env, 'NODE_ENV' | 'LOG_LEVEL' | 'RELEASE_SHA'>) =>
+  processTelemetryLayer(serviceName, config)
+
+export const oneOffProcess = asOneOffProcess(serviceName)
+
 export const processLayer = (config: Env) =>
-  Layer.mergeAll(emailLayers[config.NODE_ENV], processTelemetryLayer('inzpro-api', config))
+  Layer.mergeAll(emailLayers[config.NODE_ENV], telemetry(config))
