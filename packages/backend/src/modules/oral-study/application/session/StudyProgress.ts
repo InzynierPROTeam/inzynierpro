@@ -5,13 +5,12 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { type ExamPart, oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { type DateTime, Effect } from 'effect'
+import { type DateTime, Effect, Option } from 'effect'
 import { type CompletedRound, LearningAchievement } from '~backend/modules/gamification/public.js'
 import {
-  closesPlannedRound,
-  currentLearningRound,
   DailyPlans,
-  type LearningRoundNumber,
+  type LearningRoundProgress,
+  roundToClose,
 } from '~backend/modules/learning/public.js'
 
 import { StudyMaterialReader } from '../ports/StudyMaterialReader.js'
@@ -40,19 +39,16 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
   const completedRounds: Array<CompletedRound> = []
   const achievements: Array<LearningAchievement> = []
 
-  const closeRound = Effect.fnUntraced(function* (
-    round: LearningRoundNumber,
-    next: LearningRoundNumber,
-  ) {
-    completedRounds.push({ part: oralExamAccess, round })
-    yield* studyProgressRepository.storeRound(userId, pathId, next)
+  const closeFinishedRound = Effect.fnUntraced(function* (progress: LearningRoundProgress) {
+    const closing = roundToClose(progress)
+
+    if (Option.isSome(closing)) {
+      completedRounds.push({ part: oralExamAccess, round: closing.value.round })
+      yield* studyProgressRepository.storeRound(userId, pathId, closing.value.next)
+    }
   })
 
-  const stored = yield* studyMaterialReader.learningRound(userId, pathId)
-
-  if (currentLearningRound(stored) !== stored.round) {
-    yield* closeRound(stored.round, currentLearningRound(stored))
-  }
+  yield* closeFinishedRound(yield* studyMaterialReader.learningRound(userId, pathId))
 
   const before = yield* studyMaterialReader.learningRound(userId, pathId)
   const part: ExamPart = oralExamAccess
@@ -67,9 +63,7 @@ export const advanceStudyProgress = Effect.fn('StudyProgress.advanceStudyProgres
     achievements.push(LearningAchievement.CompletedDailyPlan())
   }
 
-  if (closesPlannedRound({ before, after })) {
-    yield* closeRound(after.round, currentLearningRound(after))
-  }
+  yield* closeFinishedRound(after)
 
   return { completedRounds, achievements }
 })

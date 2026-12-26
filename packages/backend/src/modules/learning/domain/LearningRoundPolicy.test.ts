@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Schema } from 'effect'
+import { Option, Schema } from 'effect'
 
 import { LearningRoundNumber } from './LearningRound.js'
 import * as LearningRoundPolicy from './LearningRoundPolicy.js'
@@ -29,6 +29,12 @@ describe('LearningRoundPolicy', () => {
     expect(LearningRoundPolicy.isLearningRoundComplete(progress)).toBe(complete)
     expect(LearningRoundPolicy.currentLearningRound(progress)).toBe(current)
     expect(LearningRoundPolicy.isNewLearningRound(progress)).toBe(isNew)
+  })
+
+  it.each(rounds)('closes %s only once it is covered', (_, progress, complete, current) => {
+    expect(LearningRoundPolicy.roundToClose(progress)).toEqual(
+      complete ? Option.some({ round: progress.round, next: current }) : Option.none(),
+    )
   })
 
   it.prop(

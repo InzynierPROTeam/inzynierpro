@@ -10,11 +10,11 @@ import {
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { studyMomentAt } from '~backend/modules/learning/public.js'
+import { studyMomentAt, suggestedReviewScope } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
 import type { SessionNextStep } from '../../domain/SessionNextStep.js'
-import * as SessionNextStepPolicy from '../../domain/SessionNextStepPolicy.js'
+import * as SessionSettingsPolicy from '../../domain/SessionSettingsPolicy.js'
 import { ReviewQueueReader } from '../ports/ReviewQueueReader.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'
 import { readSessionPreview } from './SessionPreviewReading.js'
@@ -49,13 +49,14 @@ export const execute = Effect.fn('GetSessionNextStepQuery.execute')(function* ({
       ? yield* reviewQueueReader.queue(userId, pathId, session.documentId, moment)
       : pathQueue
 
-  const review = SessionNextStepPolicy.suggestedReview(session, {
-    scope: scopeQueue.dueCount,
-    path: pathQueue.dueCount,
-  })
+  const review = suggestedReviewScope(
+    { kind: session.kind, scope: session.documentId },
+    { scope: scopeQueue.dueCount, path: pathQueue.dueCount },
+    SessionSettingsPolicy.defaultReviewQuestionCount,
+  )
 
   if (Option.isSome(review)) {
-    const inDocument = Option.isSome(review.value.documentId)
+    const inDocument = Option.isSome(review.value)
 
     return Option.some<SessionNextStep>({
       type: reviewNextStep,

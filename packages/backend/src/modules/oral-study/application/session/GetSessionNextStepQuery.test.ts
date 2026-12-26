@@ -96,6 +96,14 @@ describe('GetSessionNextStepQuery', () => {
     }),
   )
 
+  it.effect('keeps a smaller pile of reviews for later', () =>
+    Effect.gen(function* () {
+      const step = yield* run({ session: Option.some(regular), due: () => 9 })
+
+      expect(Option.getOrThrow(step).type).toBe(startStudyNextStep)
+    }),
+  )
+
   it.effect('continues the unfinished study session', () =>
     Effect.gen(function* () {
       const step = yield* run({ session: Option.some(regular), unfinished: Option.some(regular) })
