@@ -80,3 +80,5 @@ apps/e2e/playwright-report/
 .env.prod
 
 apps/admin/project.inlang/cache/
+
+packages/backend/private-fixtures/

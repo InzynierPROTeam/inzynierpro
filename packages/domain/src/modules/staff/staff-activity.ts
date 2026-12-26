@@ -126,6 +126,16 @@ export const documentOperations = [createDocumentOperation, editDocumentOperatio
 
 export const startEliBuildOperation = 'start_eli_build'
 
+export const createSyllabusSeriesOperation = 'create_syllabus_series'
+export const createSyllabusEditionOperation = 'create_syllabus_edition'
+export const saveSyllabusInterpretationOperation = 'save_syllabus_interpretation'
+
+export const syllabusOperations = [
+  createSyllabusSeriesOperation,
+  createSyllabusEditionOperation,
+  saveSyllabusInterpretationOperation,
+] as const
+
 export const createEditionOperation = 'create_edition'
 export const editEditionOperation = 'edit_edition'
 export const discardEditionOperation = 'discard_edition'
@@ -155,6 +165,7 @@ export const editionOperations = [
 
 export const staffOperations = [
   startEliBuildOperation,
+  ...syllabusOperations,
   ...editionOperations,
   ...documentOperations,
   ...teamOperations,

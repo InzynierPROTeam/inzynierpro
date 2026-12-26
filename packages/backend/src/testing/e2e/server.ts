@@ -88,7 +88,7 @@ const program = Effect.gen(function* () {
   return yield* Layer.launch(
     Layer.mergeAll(
       eliWorker,
-      httpServerLayer(config).pipe(
+      httpServerLayer(config, Layer.succeed(HttpClient.HttpClient, recordedEli)).pipe(
         Layer.provide(patientRedisCommands),
         Layer.provide(NodeHttpServer.layer(createServer, { port: config.PORT })),
         Layer.provide(EmailLayer(outboxAdapter(outbox))),

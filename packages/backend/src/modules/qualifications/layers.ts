@@ -4,6 +4,7 @@ import { ChamberContacts } from './application/ChamberContacts.js'
 import { ExamCalendar } from './application/ExamCalendar.js'
 import { ExamSelection } from './application/ExamSelection.js'
 import { OfficialProcess } from './application/OfficialProcess.js'
+import { QualificationDirectory } from './application/QualificationDirectory.js'
 import { QualificationPaths } from './application/QualificationPaths.js'
 import * as ExamCalendarHandlers from './http/ExamCalendarHandlers.js'
 import * as QualificationPathsHandlers from './http/QualificationPathsHandlers.js'
@@ -12,6 +13,7 @@ import * as SqlExamCalendarReader from './infrastructure/persistence/SqlExamCale
 import * as SqlExamCalendarRepository from './infrastructure/persistence/SqlExamCalendarRepository.js'
 import * as SqlOfficialProcessReader from './infrastructure/persistence/SqlOfficialProcessReader.js'
 import * as SqlQualificationCatalogueReader from './infrastructure/persistence/SqlQualificationCatalogueReader.js'
+import * as SqlQualificationDirectoryReader from './infrastructure/persistence/SqlQualificationDirectoryReader.js'
 import * as SqlQualificationPathRepository from './infrastructure/persistence/SqlQualificationPathRepository.js'
 
 export const adapters = Layer.mergeAll(
@@ -20,6 +22,7 @@ export const adapters = Layer.mergeAll(
   SqlExamCalendarRepository.layer,
   SqlOfficialProcessReader.layer,
   SqlQualificationCatalogueReader.layer,
+  SqlQualificationDirectoryReader.layer,
   SqlQualificationPathRepository.layer,
 )
 
@@ -28,6 +31,7 @@ export const services = Layer.mergeAll(
   ExamCalendar.layer,
   ExamSelection.layer,
   OfficialProcess.layer,
+  QualificationDirectory.layer,
   QualificationPaths.layer,
 )
 

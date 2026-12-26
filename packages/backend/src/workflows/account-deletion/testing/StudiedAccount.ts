@@ -308,6 +308,8 @@ const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportI
     actorId: userId,
   })
 
+  yield* SourceFixtures.createSyllabusInterpretation(userId)
+
   const sourceId = Uuid.make(appReportId)
   const items = yield* client.WorkItems.ListWorkItems({ query: { sourceId } })
   const params = { id: items.data[0]!.id }

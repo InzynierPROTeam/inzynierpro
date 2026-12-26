@@ -6,6 +6,8 @@ export { ExamSelection } from './application/ExamSelection.js'
 
 export { OfficialProcess } from './application/OfficialProcess.js'
 
+export { QualificationDirectory } from './application/QualificationDirectory.js'
+
 export { QualificationPaths } from './application/QualificationPaths.js'
 
 export type {
@@ -25,6 +27,12 @@ export {
   type ProcessSchedule,
   type PublishedStageDate,
 } from './domain/ProcessStage.js'
+
+export type {
+  DirectoryChamber,
+  DirectoryPath,
+  DirectorySession,
+} from './domain/QualificationDirectoryModel.js'
 
 export {
   DistrictChamberNotSelectable,

@@ -52,6 +52,11 @@ export const InternalServerErrorAnnotations = () => ({
   description: "The server has encountered a situation it doesn't know how to handle",
 })
 
+export const ServiceUnavailableAnnotations = () => ({
+  httpApiStatus: httpStatus.serviceUnavailable,
+  description: 'A service the request depends on did not answer',
+})
+
 export class InvalidRequest extends Schema.TaggedError<
   InvalidRequest,
   { readonly brand: unique symbol }

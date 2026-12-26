@@ -1,5 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { ExternalUrl } from '@inzpro/domain/common/external-url'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import {
@@ -23,6 +25,14 @@ import {
   ReferenceDocumentId,
   ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  InterpretationVersion,
+  KnowledgeDepth,
+  SyllabusEditionId,
+  SyllabusInterpretationId,
+  SyllabusKind,
+  SyllabusSeriesId,
+} from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
@@ -32,6 +42,7 @@ import {
   EliBuildFailureReason,
   EliBuildSummary,
 } from '~backend/modules/sources/domain/EliBuildModel.js'
+import { SyllabusTarget } from '~backend/modules/sources/domain/syllabi/SyllabusModel.js'
 import { jsonColumn, nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -170,3 +181,79 @@ export const documentSectionContents = Table.make(
 export const sectionRelocations = Table.make('section_relocations', SectionRelocationsRow)
 
 export const pathDocuments = Table.make('path_documents', PathDocumentsRow)
+
+class SyllabusSeriesRow extends Model.Class<SyllabusSeriesRow>(
+  'backend/database/SyllabusSeriesRow',
+)({
+  id: Model.GeneratedByDb(SyllabusSeriesId),
+  generalChamberId: GeneralChamberId,
+  kind: SyllabusKind,
+  name: Schema.NonEmptyString,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class SyllabusEditionsRow extends Model.Class<SyllabusEditionsRow>(
+  'backend/database/SyllabusEditionsRow',
+)({
+  id: Model.GeneratedByDb(SyllabusEditionId),
+  seriesId: SyllabusSeriesId,
+  number: Schema.NonEmptyString,
+  publishedOn: DateTimeUtc,
+  stateDate: DateTimeUtc,
+  previousEditionId: Model.FieldOption(SyllabusEditionId),
+  pdfAssetId: ContentAssetId,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class SyllabusEditionSessionsRow extends Model.Class<SyllabusEditionSessionsRow>(
+  'backend/database/SyllabusEditionSessionsRow',
+)({
+  editionId: SyllabusEditionId,
+  examSessionId: ExamSessionId,
+}) {}
+
+class SyllabusInterpretationsRow extends Model.Class<SyllabusInterpretationsRow>(
+  'backend/database/SyllabusInterpretationsRow',
+)({
+  id: Model.GeneratedByDb(SyllabusInterpretationId),
+  editionId: SyllabusEditionId,
+  version: InterpretationVersion,
+  authorId: Model.FieldOption(UserId),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class SyllabusItemsRow extends Model.Class<SyllabusItemsRow>('backend/database/SyllabusItemsRow')({
+  interpretationId: SyllabusInterpretationId,
+  position: Schema.Int,
+  title: Schema.NonEmptyString,
+  target: jsonColumn(SyllabusTarget),
+  partialScope: Model.FieldOption(Schema.NonEmptyString),
+  coveredUnits: jsonColumn(Schema.Array(DocumentSectionAddress)),
+}) {}
+
+class SyllabusItemPathsRow extends Model.Class<SyllabusItemPathsRow>(
+  'backend/database/SyllabusItemPathsRow',
+)({
+  interpretationId: SyllabusInterpretationId,
+  position: Schema.Int,
+  qualificationPathId: QualificationPathId,
+  depth: Model.FieldOption(KnowledgeDepth),
+}) {}
+
+export const syllabusSeries = Table.make('syllabus_series', SyllabusSeriesRow)
+
+export const syllabusEditions = Table.make('syllabus_editions', SyllabusEditionsRow)
+
+export const syllabusEditionSessions = Table.make(
+  'syllabus_edition_sessions',
+  SyllabusEditionSessionsRow,
+)
+
+export const syllabusInterpretations = Table.make(
+  'syllabus_interpretations',
+  SyllabusInterpretationsRow,
+)
+
+export const syllabusItems = Table.make('syllabus_items', SyllabusItemsRow)
+
+export const syllabusItemPaths = Table.make('syllabus_item_paths', SyllabusItemPathsRow)

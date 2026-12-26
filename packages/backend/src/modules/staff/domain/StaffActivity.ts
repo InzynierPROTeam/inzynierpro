@@ -6,6 +6,11 @@ import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-bui
 import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type {
+  SyllabusEditionId,
+  SyllabusInterpretationId,
+  SyllabusSeriesId,
+} from '@inzpro/domain/modules/learning-content/syllabus'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { accountActor, bootstrapActor } from '@inzpro/domain/modules/staff/staff-access-change'
 import type {
@@ -16,6 +21,7 @@ import type {
   questionOperations,
   StaffOperation,
   startEliBuildOperation,
+  syllabusOperations,
   teamOperations,
   workOperations,
 } from '@inzpro/domain/modules/staff/staff-activity'
@@ -24,6 +30,10 @@ import { type DateTime, Option } from 'effect'
 
 export type SourceActivity =
   | { readonly operation: typeof startEliBuildOperation; readonly resourceId: EliBuildId }
+  | {
+      readonly operation: (typeof syllabusOperations)[number]
+      readonly resourceId: SyllabusSeriesId | SyllabusEditionId | SyllabusInterpretationId
+    }
   | {
       readonly operation: (typeof documentOperations)[number]
       readonly resourceId: ReferenceDocumentId

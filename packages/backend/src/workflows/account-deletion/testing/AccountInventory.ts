@@ -51,6 +51,7 @@ export const anonymizedColumns = [
   'staff_activity.actor_user_id',
   'staff_activity.target_user_id',
   'submission_redactions.actor_id',
+  'syllabus_interpretations.author_id',
   'work_events.actor_id',
   'work_events.assignee_id',
   'work_items.assignee_id',

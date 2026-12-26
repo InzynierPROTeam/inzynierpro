@@ -35,6 +35,7 @@ import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
 import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
 import { SubmissionIntakeApi, SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
+import { AdminSyllabiApi } from '~api-contracts/modules/syllabi/api.js'
 import {
   WorkItemsApi,
   WorkReviewsApi,
@@ -67,6 +68,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(AdminSourcesApi)
   .add(AdminSourcePdfsApi)
   .add(SourceEditorialApi)
+  .add(AdminSyllabiApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)

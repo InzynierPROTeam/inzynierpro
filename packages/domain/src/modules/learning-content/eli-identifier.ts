@@ -27,6 +27,33 @@ export const readEliIdentifier = (input: string): Option.Option<EliIdentifier> =
   )
 }
 
+const journalCitationPattern =
+  /(Dz\.\s?U\.|M\.\s?P\.)(?:\s*z)?\s*(\d{4}|\d{2})(?:\s*r\.)?(?:(?:\s*Nr\s*\d+,?)?\s*poz\.\s*|\.(?:\d+\.)?)(\d+)/u
+
+const firstTwoDigitYearOfLastCentury = 50
+
+const fullYearLength = 4
+
+const readJournalCitation = (text: string) => {
+  const match = journalCitationPattern.exec(text)
+
+  if (match === null) {
+    return Option.none<EliIdentifier>()
+  }
+
+  const [, journal, year = '', position] = match
+
+  const fullYear =
+    year.length === fullYearLength
+      ? year
+      : `${Number(year) < firstTwoDigitYearOfLastCentury ? '20' : '19'}${year}`
+
+  return readEliIdentifier(`${journal?.startsWith('M') ? 'MP' : 'DU'}/${fullYear}/${position}`)
+}
+
+export const readCitation = (text: string): Option.Option<EliIdentifier> =>
+  Option.orElse(readEliIdentifier(text), () => readJournalCitation(text))
+
 const maxEliInputLength = 200
 
 export const EliInput = Schema.String.check(
