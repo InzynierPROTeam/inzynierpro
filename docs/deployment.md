@@ -27,13 +27,13 @@ Not verified until an operator has configured the environments: Dokploy, the Doc
 
 ## Worker check
 
-The worker serves no HTTP and CI reaches only the public API, so the worker reports the release it runs through Redis ([background-jobs.md](background-jobs.md#release-report)). `GET <VITE_API_URL>/api/v1/health-check/worker` answers `{"status":"ok"}` while a worker of the API's own release reports, and `{"status":"unavailable"}` otherwise. It carries `x-release-sha` and `Cache-Control: no-store` like the health check, and tells nothing else.
+The worker serves no HTTP and CI reaches only the public API, so the worker reports the release it runs through Redis ([background-jobs.md](background-jobs.md#release-report)). A worker reports only once it has been healthy for four minutes. `GET <VITE_API_URL>/api/v1/health-check/worker` answers `{"status":"ok"}` while a worker of the API's own release reports, `{"status":"unavailable"}` otherwise, and 500 when the API cannot reach Redis. It carries `x-release-sha` and `Cache-Control: no-store` like the health check, and tells nothing else.
 
-After the frontends are deployed, `scripts/wait-for-api.sh <VITE_API_URL> <sha> worker` asks it every two seconds, requiring HTTP 200, `status: ok` and this release's `x-release-sha`, with the same bound as the API wait: 120 attempts with a five-second request timeout, about four minutes when requests answer at once and under fourteen if every one times out.
+After the frontends are deployed, `scripts/wait-for-api.sh <VITE_API_URL> <sha> worker` asks it every five seconds, requiring HTTP 200, `status: ok` and this release's `x-release-sha`. It makes at most 120 attempts with a five-second request timeout: about ten minutes when requests answer at once, which covers the worker's start and its four healthy minutes, and under twenty if every one times out.
 
 The API health check does not look at the worker: the API rollout and the frontends never wait for it, and a missing worker or a Redis outage leaves that check as it was.
 
-A failed worker check means that the API, the platform and the admin of this release are live, but no healthy worker of it reported in time. Jobs then wait, or are still taken by a previous worker that Dokploy kept or rolled back to. Check the `worker` application's deployment and logs in Dokploy, that its `REDIS_URL` points to the same Redis as the API's, and `node dist/status.js` in its container. After repairing it, re-run the failed `deploy` job while the run's artifacts are kept (two days), or release a fix.
+A failed worker check means that the API, the platform and the admin of this release are live, but no healthy worker of it reported in time. Jobs then wait, or are still taken by a previous worker that Dokploy kept or rolled back to. Check the `worker` application's deployment and logs in Dokploy, that the API can reach Redis, that the worker's `REDIS_URL` points to the same Redis as the API's, and `node dist/status.js` in its container. After repairing it, re-run the failed `deploy` job, or release a fix. A re-run verifies only while that release is still the branch head and its artifacts are kept (two days). Once a later code change is on the branch, the job skips the superseded release and passes without checking anything, so read the successor's run instead.
 
 ## CI work selection
 
@@ -49,7 +49,7 @@ To verify savings after rollout, compare recent equivalent PR and code-push runs
 
 ## Image smoke test
 
-`scripts/smoke-images.sh <api image> <worker image>` starts PostgreSQL, Redis and MinIO of `docker-compose.test.yml` under a project of its own and runs each image with its production configuration. The API must migrate the empty database, pass its health check and answer from the database; the worker must pass its health check, report its queues and be reported by the API as running the same release. Each image must read a PDF with the traced PDF files, and stop on `SIGTERM`. No e-mail or other external request is made.
+`scripts/smoke-images.sh <api image> <worker image>` starts PostgreSQL, Redis and MinIO of `docker-compose.test.yml` under a project of its own and runs each image with its production configuration. The API must migrate the empty database, pass its health check and answer from the database; the worker must pass its health check, report its queues and be reported by the API as running the same release, so the test takes over four minutes. Each image must read a PDF with the traced PDF files, and stop on `SIGTERM`. No e-mail or other external request is made.
 
 On a push to `dev` or `main`, `build-images` loads the two images it has just built and runs this script before uploading them. `deploy` needs that job, so an image that fails is never published.
 

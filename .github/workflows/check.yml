@@ -104,7 +104,7 @@ jobs:
   build-images:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     concurrency:
       group: build-images-${{ github.ref }}
       cancel-in-progress: true
@@ -202,7 +202,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [preflight, check, e2e, build-images, build-platform, build-admin]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     concurrency:
       group: deploy-${{ github.ref_name }}

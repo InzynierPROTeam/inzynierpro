@@ -11,6 +11,7 @@ api="$project-api"
 worker="$project-worker"
 app=$api
 health_timeout_seconds=120
+report_timeout_seconds=360
 stop_timeout_seconds=30
 
 compose() { docker compose -p "$project" -f "$root/docker-compose.test.yml" "$@"; }
@@ -58,13 +59,14 @@ check_pdf_runtime() {
 
 wait_until_worker_reported() {
   local answer=
-  for ((second = 0; second < health_timeout_seconds; second++)); do
+  for ((second = 0; second < report_timeout_seconds; second++)); do
     answer=$(docker exec "$api" wget -q -O - http://127.0.0.1:4000/api/v1/health-check/worker) || true
     if [[ $answer == '{"status":"ok"}' ]]; then
       return
     fi
     sleep 1
   done
+  docker logs "$api" >&2 || true
   fail "The API did not learn of the worker: $answer"
 }
 

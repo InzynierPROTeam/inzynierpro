@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Duration, Effect, FileSystem, Layer, Option, PlatformError, Ref } from 'effect'
+import { Duration, Effect, FileSystem, Layer, Option, PlatformError, Ref, type Scope } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { TestClock } from 'effect/testing'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -8,6 +8,7 @@ import type { JobBacklog } from '~backend/runtime/jobs/JobBacklogModel.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
 import { readHeartbeat } from './Heartbeat.js'
+import type { Supervise } from './Supervision.js'
 import * as WorkerApplication from './WorkerApplication.js'
 import { WorkerReleases } from './WorkerReleases.js'
 
@@ -41,7 +42,22 @@ const queuedFor = (minutes: number, running = 0, queue = consumedQueue): JobBack
   lastSettledAge: Option.none(),
 })
 
-const workerReading = (reachable: Ref.Ref<boolean>, queues: Ref.Ref<ReadonlyArray<JobBacklog>>) => {
+const consumingTheQueue = () =>
+  ConsumedQueues.use(consumedQueues => consumedQueues.register(consumedQueue))
+
+const workerReading = (
+  reachable: Ref.Ref<boolean>,
+  queues: Ref.Ref<ReadonlyArray<JobBacklog>>,
+  {
+    consume = consumingTheQueue,
+    report = () => Effect.void,
+  }: {
+    readonly consume?: (
+      supervise: Supervise,
+    ) => Effect.Effect<void, never, ConsumedQueues | Scope.Scope>
+    readonly report?: (release: string) => Effect.Effect<void>
+  } = {},
+) => {
   const backlog = Effect.flatMap(Ref.get(reachable), isReachable =>
     isReachable
       ? Ref.get(queues)
@@ -55,15 +71,12 @@ const workerReading = (reachable: Ref.Ref<boolean>, queues: Ref.Ref<ReadonlyArra
     recentFailures: Effect.succeed([]),
   })
 
-  return WorkerApplication.layer(
-    () => ConsumedQueues.use(consumedQueues => consumedQueues.register(consumedQueue)),
-    { heartbeatFile, release: 'release' },
-  ).pipe(
+  return WorkerApplication.layer(consume, { heartbeatFile, release: 'release' }).pipe(
     Layer.provide([
       reader,
       ConsumedQueues.layer,
       PersistedQueue.layerStoreMemory,
-      Layer.mock(WorkerReleases)({ report: () => Effect.void }),
+      Layer.mock(WorkerReleases)({ report }),
     ]),
   )
 }
@@ -157,6 +170,54 @@ describe('worker health', () => {
 
         expect(yield* alive).toBe(true)
       }).pipe(Effect.provide(workerReading(reachable, queues)))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('reports its release once it has settled', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
+      const reports = yield* Ref.make(0)
+      const report = () => Ref.update(reports, count => count + 1)
+
+      yield* Effect.gen(function* () {
+        yield* TestClock.adjust('5 minutes')
+
+        expect(yield* Ref.get(reports)).toBeGreaterThan(0)
+      }).pipe(Effect.provide(workerReading(reachable, queues, { report })))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('never reports its release when ready jobs stay untaken from the start', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
+      const reports = yield* Ref.make(0)
+      const report = () => Ref.update(reports, count => count + 1)
+
+      yield* Effect.gen(function* () {
+        yield* TestClock.adjust('90 seconds')
+        yield* Ref.set(queues, [queuedFor(5)])
+        yield* TestClock.adjust('10 minutes')
+
+        expect(yield* Ref.get(reports)).toBe(0)
+      }).pipe(Effect.provide(workerReading(reachable, queues, { report })))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+
+  it.effect('never reports its release when a consumer keeps failing', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
+      const reports = yield* Ref.make(0)
+      const report = () => Ref.update(reports, count => count + 1)
+      const consume = (supervise: Supervise) => supervise('broken', Effect.die('broken'))
+
+      yield* Effect.gen(function* () {
+        yield* TestClock.adjust('10 minutes')
+
+        expect(yield* Ref.get(reports)).toBe(0)
+      }).pipe(Effect.provide(workerReading(reachable, queues, { consume, report })))
     }).pipe(Effect.provide(inMemoryFiles)),
   )
 })
