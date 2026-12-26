@@ -464,7 +464,7 @@ A double may not claim more than the database does. An in-memory port is `testin
 
 ### test-files
 
-The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter beside it that imports it, directly or through other statements, has an integration test. In the same way, a part of a handler group (an area's `*Handlers`, and the request mapper or `*HandlerErrors` the parts share) counts as tested when the group's file that composes it has one.
+The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter beside it that imports it, directly or through other statements, has an integration test. In the same way, a part of a handler group (an area's `*Handlers`, and the request mapper or `*HandlerErrors` an area imports) counts as tested when the group's file that composes the areas has one. In a group that is not split, the mapper and the errors need their own tests.
 
 Exempt are:
 

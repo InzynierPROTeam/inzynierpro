@@ -109,6 +109,23 @@ describe('test files', () => {
     ).toEqual([`${http}/BadgeHandlers.ts has logic and needs BadgeHandlers.integration.test.ts`])
   })
 
+  it('asks a mapper and handler errors of a group that is not split for their own tests', () => {
+    const http = `${module}/http`
+
+    expect(
+      problemsOf({
+        [`${http}/StreakHandlers.ts`]:
+          "import { key } from './StreakRequestMapper.js'; import { missing } from './StreakHandlerErrors.js'; export const layer = () => [key, missing]",
+        [`${http}/StreakRequestMapper.ts`]: logic,
+        [`${http}/StreakHandlerErrors.ts`]: logic,
+        [`${http}/StreakHandlers.integration.test.ts`]: '',
+      }),
+    ).toEqual([
+      `${http}/StreakRequestMapper.ts has logic and needs StreakRequestMapper.test.ts`,
+      `${http}/StreakHandlerErrors.ts has logic and needs StreakHandlerErrors.test.ts`,
+    ])
+  })
+
   it('exempts composition only while it does not branch, and leaves support code out', () => {
     expect(
       problemsOf({
