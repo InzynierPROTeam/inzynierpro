@@ -47,7 +47,13 @@ import * as SourceEditorial from '~backend/workflows/source-editorial/layers.js'
 import * as SubmissionProcessing from '~backend/workflows/submission-processing/layers.js'
 
 export const periodXpRebuild = rebuildPeriodXp().pipe(
-  Effect.provide(Layer.mergeAll(Gamification.adapters, Transaction.layer)),
+  Effect.provide(
+    Identity.services.pipe(
+      Layer.provideMerge(
+        Layer.mergeAll(Gamification.adapters, Identity.adapters, Transaction.layer),
+      ),
+    ),
+  ),
 )
 
 export const adapters = Layer.mergeAll(

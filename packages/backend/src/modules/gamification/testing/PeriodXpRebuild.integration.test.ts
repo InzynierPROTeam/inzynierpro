@@ -4,13 +4,18 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Layer } from 'effect'
+import { learningStreaks } from '~backend/database/tables/gamification.js'
+import { Transaction } from '~backend/database/Transaction.js'
 import * as Identity from '~backend/modules/identity/layers.js'
+import { AccountDeletion } from '~backend/modules/identity/public.js'
 import * as Notifications from '~backend/modules/notifications/layers.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
-import { overlap } from '~backend/testing/Overlap.js'
+import { lockTable, overlap, overlapInTurn } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import { GamificationAccountData } from '../application/GamificationAccountData.js'
 import { LearningRewards } from '../application/LearningRewards.js'
+import { StreakRepository } from '../application/ports/StreakRepository.js'
 import { XpLedgerRepository } from '../application/ports/XpLedgerRepository.js'
 import * as RebuildPeriodXpCommand from '../application/RebuildPeriodXpCommand.js'
 import { allTimeXpPeriod } from '../domain/XpAward.js'
@@ -21,7 +26,7 @@ import { newAccount } from './Learners.js'
 
 const modules = Gamification.services.pipe(
   Layer.provide(Notifications.services),
-  Layer.provide(Identity.services),
+  Layer.provideMerge(Identity.services),
   Layer.provideMerge(
     Layer.mergeAll(Gamification.adapters, Notifications.adapters, Identity.adapters),
   ),
@@ -97,6 +102,45 @@ integration('rebuilding period XP from the ledger', shared => {
         expect(rebuild.rebuiltUserIds).not.toContain(learner)
         expect(after).not.toEqual(before)
         expect(after).toEqual(yield* replayOf(learner))
+      }),
+    )
+
+    it.effect('waits for the cleanup of an account instead of deadlocking with it', () =>
+      Effect.gen(function* () {
+        const transaction = yield* Transaction
+        const accountDeletion = yield* AccountDeletion
+        const gamificationAccountData = yield* GamificationAccountData
+        const streakRepository = yield* StreakRepository
+        const xpLedgerRepository = yield* XpLedgerRepository
+        const learner = yield* newAccount
+
+        yield* study(learner, 1, '2026-11-13T10:00:00.000Z')
+
+        yield* xpLedgerRepository.addPeriodXp(
+          learner,
+          [{ ...allTimeXpPeriod, total: LearningXp.make(99) }],
+          DateTime.makeUnsafe('2026-11-13T10:00:00.000Z'),
+        )
+
+        yield* accountDeletion.request(learner)
+
+        const cleanUp = transaction.run(
+          Effect.gen(function* () {
+            yield* accountDeletion.lockPending(learner)
+            yield* streakRepository.deleteAccount(learner)
+            yield* gamificationAccountData.forgetAccount(learner)
+            yield* accountDeletion.deleteUser(learner)
+          }),
+        )
+
+        const [, [, rebuild]] = yield* overlapInTurn(
+          lockTable(learningStreaks),
+          cleanUp,
+          RebuildPeriodXpCommand.execute(),
+        )
+
+        expect(rebuild.rebuiltUserIds).not.toContain(learner)
+        expect(yield* standingsOf(learner)).toEqual([])
       }),
     )
   })

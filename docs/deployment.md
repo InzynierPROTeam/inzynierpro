@@ -100,7 +100,7 @@ Once per environment, after the first deployment ([ADR-0028](adr/0028-admin-appl
 
 ## Rebuilding XP totals
 
-`user_period_xp`, which the rankings read, is a projection of the `xp_events` ledger. To verify it and rebuild what differs, run `node dist/rebuild.js` in the API container, or `pnpm xp:rebuild` locally. The log names how many accounts were checked and which were rebuilt; none rebuilt means the two agree. It is safe while the application runs: each account is rebuilt in its own transaction, and XP awards wait for it.
+`user_period_xp`, which the rankings read, is a projection of the `xp_events` ledger. To verify it and rebuild what differs, run `node dist/rebuild.js` in the API container, or `pnpm xp:rebuild` locally. Each rebuilt account is logged when its transaction commits, so a run that fails part way still names what it changed, and a last line counts the accounts checked; none rebuilt means the two agree. It is safe while the application runs: each account is rebuilt in its own transaction, which takes the account's lock and then the totals table's ([lock order](architecture.md#api-modules)), so that account's learning actions and cleanup wait for it or it for them, and other XP awards wait while the table is held.
 
 ## Rollback
 
