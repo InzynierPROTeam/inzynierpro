@@ -6,11 +6,14 @@ import { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
 import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 import { QuestionReferencesService } from './application/QuestionReferencesService.js'
 import { WrittenQuestionDrafts } from './application/written/WrittenQuestionDrafts.js'
+import * as AdminOralCategoriesHandlers from './http/AdminOralCategoriesHandlers.js'
 import * as ContentAssetsHandlers from './http/ContentAssetsHandlers.js'
 import * as KnowledgeCheckDraftsHandlers from './http/KnowledgeCheckDraftsHandlers.js'
 import * as LinkedQuestionsHandlers from './http/LinkedQuestionsHandlers.js'
 import * as OralQuestionEditingHandlers from './http/OralQuestionEditingHandlers.js'
 import * as WrittenQuestionEditingHandlers from './http/WrittenQuestionEditingHandlers.js'
+import * as SqlOralCategoryReader from './infrastructure/persistence/oral/SqlOralCategoryReader.js'
+import * as SqlOralCategoryRepository from './infrastructure/persistence/oral/SqlOralCategoryRepository.js'
 import * as SqlOralQuestionRepository from './infrastructure/persistence/oral/SqlOralQuestionRepository.js'
 import * as SqlOralQuestionStructureRepository from './infrastructure/persistence/oral/SqlOralQuestionStructureRepository.js'
 import * as SqlEditorialReader from './infrastructure/persistence/SqlEditorialReader.js'
@@ -24,6 +27,8 @@ export const adapters = Layer.mergeAll(
   SqlEditorialReader.layer,
   SqlKnowledgeCheckRepository.layer,
   SqlLinkedQuestionReader.layer,
+  SqlOralCategoryReader.layer,
+  SqlOralCategoryRepository.layer,
   SqlOralQuestionRepository.layer,
   SqlOralQuestionStructureRepository.layer,
   SqlQuestionReferenceReader.layer,
@@ -41,6 +46,7 @@ export const services = Layer.mergeAll(
 )
 
 export const handlers = Layer.mergeAll(
+  AdminOralCategoriesHandlers.layer,
   ContentAssetsHandlers.layer,
   KnowledgeCheckDraftsHandlers.layer,
   LinkedQuestionsHandlers.layer,

@@ -26,6 +26,11 @@ export class OralCategoryNotFound extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('OralCategoryNotFound', {}) {}
 
+export class OralCategoryInUse extends Schema.TaggedError<
+  OralCategoryInUse,
+  { readonly brand: unique symbol }
+>()('OralCategoryInUse', {}) {}
+
 export class ReferencedDocumentNotFound extends Schema.TaggedError<
   ReferencedDocumentNotFound,
   { readonly brand: unique symbol }

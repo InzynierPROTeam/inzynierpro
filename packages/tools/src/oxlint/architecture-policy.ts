@@ -84,7 +84,7 @@ const studyModuleDependencies = [
 export const backendModuleDependencies = {
   identity: ['staff'],
   staff: [],
-  qualifications: [],
+  qualifications: ['staff'],
   preparation: ['identity', 'qualifications'],
   sources: ['preparation', 'qualifications', 'staff'],
   'learning-content': ['preparation', 'qualifications', 'staff', 'sources'],
@@ -150,6 +150,11 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['learning-content', 'sources'],
     reason:
       'A material update collects what was published or withdrawn on a path and lists those questions in study order.',
+  },
+  {
+    reader: 'modules/qualifications/infrastructure/persistence/PathCatalogueReadStatements.ts',
+    owners: ['preparation'],
+    reason: 'The path catalogue shows how many learners are assigned to each path.',
   },
   {
     reader: 'workflows/source-editorial/infrastructure/persistence/SyllabusImpactReadStatements.ts',
