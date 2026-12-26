@@ -2,6 +2,8 @@ import { NodeRuntime } from '@effect/platform-node'
 import { Effect, Layer } from 'effect'
 import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
 import { Transaction } from '~backend/database/Transaction.js'
+import { processEnv } from '~backend/runtime/config/Environment.js'
+import { processTelemetryLayer } from '~backend/runtime/observability/Observability.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { seedAccounts } from '~backend/seed/Accounts.js'
 import { readSeedArguments } from '~backend/seed/Arguments.js'
@@ -26,5 +28,8 @@ Effect.gen(function* () {
     ),
   ),
   Effect.scoped,
+  Effect.provide(
+    Layer.unwrap(Effect.map(processEnv, config => processTelemetryLayer('inzpro-api', config))),
+  ),
   NodeRuntime.runMain,
 )
