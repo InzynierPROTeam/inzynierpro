@@ -1,12 +1,83 @@
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { PathScopeVersion } from '@inzpro/domain/modules/learning-content/path-scope'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { pathScopeVersions, pathScopeVersionSessions } from '~backend/database/tables/sources.js'
+import {
+  pathScopeDocuments,
+  pathScopeVersions,
+  pathScopeVersionSessions,
+  referenceDocuments,
+} from '~backend/database/tables/sources.js'
 
 import { StudiedPathScope } from '../../domain/PathScopeModel.js'
 
+const PathDocument = Schema.Struct({
+  id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
+  title: Schema.NonEmptyString,
+})
+
+const VersionRow = Schema.Struct({
+  version: PathScopeVersion,
+  label: Schema.NonEmptyString,
+  sessionIds: Schema.Array(ExamSessionId),
+})
+
+const ListedDocumentRow = Schema.Struct({
+  version: PathScopeVersion,
+  documentId: ReferenceDocumentId,
+  depth: Schema.OptionFromNullOr(KnowledgeDepth),
+  partialScope: Schema.OptionFromNullOr(Schema.NonEmptyString),
+})
+
 export const makePathScopeReadStatements = (sql: SqlClient.SqlClient) => ({
+  findDocuments: SqlSchema.findAll({
+    Request: QualificationPathId,
+    Result: PathDocument,
+    execute: pathId => sql`
+      SELECT ${referenceDocuments.id}, ${referenceDocuments.abbreviation}, ${referenceDocuments.title}
+      FROM ${pathScopeDocuments}
+      JOIN ${referenceDocuments} ON ${referenceDocuments.id} = ${pathScopeDocuments.documentId}
+      WHERE ${pathScopeDocuments.qualificationPathId} = ${pathId}
+      GROUP BY ${referenceDocuments.id}
+      ORDER BY MIN(${pathScopeDocuments.position}) FILTER (
+          WHERE ${pathScopeDocuments.scopeVersionId} = path_scope_version(${pathId}, NULL)
+        ) NULLS LAST,
+        MIN(${pathScopeDocuments.position}), ${referenceDocuments.id}
+    `,
+  }),
+  findVersions: SqlSchema.findAll({
+    Request: QualificationPathId,
+    Result: VersionRow,
+    execute: pathId => sql`
+      SELECT ${pathScopeVersions.version}, ${pathScopeVersions.label},
+        ARRAY(
+          SELECT ${pathScopeVersionSessions.examSessionId}
+          FROM ${pathScopeVersionSessions}
+          WHERE ${pathScopeVersionSessions.scopeVersionId} = ${pathScopeVersions.id}
+          ORDER BY ${pathScopeVersionSessions.examSessionId}
+        ) AS session_ids
+      FROM ${pathScopeVersions}
+      WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+      ORDER BY ${pathScopeVersions.version} DESC
+    `,
+  }),
+  findListedDocuments: SqlSchema.findAll({
+    Request: QualificationPathId,
+    Result: ListedDocumentRow,
+    execute: pathId => sql`
+      SELECT ${pathScopeVersions.version}, ${pathScopeDocuments.documentId},
+        ${pathScopeDocuments.depth}, ${pathScopeDocuments.partialScope}
+      FROM ${pathScopeDocuments}
+      JOIN ${pathScopeVersions} ON ${pathScopeVersions.id} = ${pathScopeDocuments.scopeVersionId}
+      WHERE ${pathScopeDocuments.qualificationPathId} = ${pathId}
+      ORDER BY ${pathScopeVersions.version}, ${pathScopeDocuments.position}
+    `,
+  }),
   findStudiedScope: SqlSchema.findOneOption({
     Request: Schema.Struct({ userId: UserId, pathId: QualificationPathId }),
     Result: StudiedPathScope,

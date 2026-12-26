@@ -5,6 +5,7 @@ import {
   SyllabusOptions,
 } from '@inzpro/api-contracts/modules/syllabi/responses'
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
+import { PathScopeVersion } from '@inzpro/domain/modules/learning-content/path-scope'
 import { Option, Schema } from 'effect'
 
 import { actId } from '../testing/EliSamples.js'
@@ -80,5 +81,23 @@ describe('SyllabusResponseMapper', () => {
 
     expect(response.document).toBeNull()
     expect(Schema.is(LegalCitation)(response)).toBe(true)
+  })
+})
+
+describe('toScopedPathResponse', () => {
+  it('writes the depth and the partial scope of each listed document, or their absence', () => {
+    const version = {
+      version: PathScopeVersion.make(1),
+      label: 'Spring list',
+      sessionIds: [sessionId],
+      documents: [{ documentId, depth: Option.none(), partialScope: Option.some('Art. 1') }],
+    }
+
+    expect(
+      SyllabusResponseMapper.toScopedPathResponse({ documents: [], versions: [version] }),
+    ).toEqual({
+      documents: [],
+      versions: [{ ...version, documents: [{ documentId, depth: null, partialScope: 'Art. 1' }] }],
+    })
   })
 })

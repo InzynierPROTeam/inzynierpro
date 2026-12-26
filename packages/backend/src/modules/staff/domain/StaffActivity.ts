@@ -12,6 +12,7 @@ import type {
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { accountActor, bootstrapActor } from '@inzpro/domain/modules/staff/staff-access-change'
 import type {
   assetOperations,
@@ -32,7 +33,11 @@ export type SourceActivity =
   | { readonly operation: typeof startEliBuildOperation; readonly resourceId: EliBuildId }
   | {
       readonly operation: (typeof syllabusOperations)[number]
-      readonly resourceId: SyllabusSeriesId | SyllabusEditionId | SyllabusInterpretationId
+      readonly resourceId:
+        | SyllabusSeriesId
+        | SyllabusEditionId
+        | SyllabusInterpretationId
+        | QualificationPathId
     }
   | {
       readonly operation: (typeof documentOperations)[number]

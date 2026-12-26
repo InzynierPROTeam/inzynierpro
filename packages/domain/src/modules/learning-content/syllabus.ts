@@ -64,6 +64,7 @@ export const syllabusRefusals = [
   'unknownSession',
   'unknownPath',
   'unknownDocument',
+  'incompleteOrder',
   'repeatedPath',
   'missingFile',
   'unsupportedFormat',

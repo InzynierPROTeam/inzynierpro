@@ -10,8 +10,12 @@ import {
 import { staffRole } from '@inzpro/domain/common/role'
 import { ByteSize } from '@inzpro/domain/modules/learning-content/content-asset'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
-import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  ReferenceDocumentCode,
+  ReferenceDocumentId,
+} from '@inzpro/domain/modules/learning-content/reference-document'
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect } from 'effect'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -24,6 +28,8 @@ import * as SourcePdfFiles from '../testing/SourcePdfFiles.js'
 const managing: UserAccess = { role: staffRole, permissions: [sourcesManagePermission] }
 
 const editing: UserAccess = { role: staffRole, permissions: [contentEditPermission] }
+
+const scopedPath = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
 
 const standardsListPdf = Effect.promise(async () => {
   const pdf = await PDFDocument.create()
@@ -239,7 +245,44 @@ integration('the syllabus endpoints', shared => {
               query: { citation: 'Dz.U.25.418' },
             }).pipe(Effect.flip),
           ).toEqual(new StaffPermissionRequired())
+          expect(
+            yield* client.AdminSyllabi.GetScopedPath({ params: { pathId: scopedPath } }).pipe(
+              Effect.flip,
+            ),
+          ).toEqual(new StaffPermissionRequired())
+          expect(
+            yield* client.AdminSyllabi.ReorderPathDocuments({
+              params: { pathId: scopedPath },
+              payload: { documentIds: [ReferenceDocumentId.make(scopedPath)] },
+            }).pipe(Effect.flip),
+          ).toEqual(new StaffPermissionRequired())
         }
+      }),
+    )
+
+    it.effect('shows the lists of a path and takes an order naming all of its documents', () =>
+      Effect.gen(function* () {
+        const { client } = yield* staffVisitor(managing)
+        const params = { pathId: scopedPath }
+        const { documents, versions } = yield* client.AdminSyllabi.GetScopedPath({ params })
+
+        expect(versions.map(version => version.label)).toEqual([
+          'Wykaz jesień 2027',
+          'Wykaz wiosna 2027',
+        ])
+
+        const [first, ...rest] = documents.map(document => document.id)
+
+        yield* client.AdminSyllabi.ReorderPathDocuments({
+          params,
+          payload: { documentIds: [first!, ...rest] },
+        })
+        expect(
+          yield* client.AdminSyllabi.ReorderPathDocuments({
+            params,
+            payload: { documentIds: [first!] },
+          }).pipe(Effect.flip),
+        ).toEqual(new SyllabusRefused({ reason: 'incompleteOrder' }))
       }),
     )
 

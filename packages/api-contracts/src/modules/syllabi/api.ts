@@ -11,6 +11,8 @@ import {
 } from './errors.js'
 import {
   CitationQuery,
+  PathDocumentOrderPayload,
+  ScopedPathParams,
   SyllabusEditionParams,
   SyllabusEditionPayload,
   SyllabusEditionsQuery,
@@ -91,6 +93,22 @@ export const LookupCitationEndpoint = HttpApiEndpoint.get('LookupCitation', '/ci
   error: [...staffOperationErrors, SyllabusNotFound, CitationUnavailable],
 }).middleware(AccountReadLimit)
 
+export const GetScopedPathEndpoint = HttpApiEndpoint.get('GetScopedPath', '/paths/:pathId', {
+  params: ScopedPathParams,
+  success: Responses.ScopedPath,
+  error: [...staffOperationErrors, SyllabusNotFound],
+}).middleware(AccountReadLimit)
+
+export const ReorderPathDocumentsEndpoint = HttpApiEndpoint.put(
+  'ReorderPathDocuments',
+  '/paths/:pathId/order',
+  {
+    params: ScopedPathParams,
+    payload: PathDocumentOrderPayload,
+    error: [...staffOperationErrors, SyllabusNotFound, SyllabusRefused],
+  },
+).middleware(AccountWriteLimit)
+
 export const AdminSyllabiApi = HttpApiGroup.make('AdminSyllabi')
   .add(GetSyllabusOptionsEndpoint)
   .add(CreateSyllabusSeriesEndpoint)
@@ -100,5 +118,7 @@ export const AdminSyllabiApi = HttpApiGroup.make('AdminSyllabi')
   .add(SaveSyllabusInterpretationEndpoint)
   .add(ReadSyllabusEditionEndpoint)
   .add(LookupCitationEndpoint)
+  .add(GetScopedPathEndpoint)
+  .add(ReorderPathDocumentsEndpoint)
   .middleware(Authentication)
   .prefix('/admin/syllabi')

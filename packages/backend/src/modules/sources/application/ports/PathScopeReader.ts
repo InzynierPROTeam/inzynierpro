@@ -3,11 +3,21 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Context, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { StudiedPathScope } from '../../domain/PathScopeModel.js'
+import type {
+  PathDocumentRecord,
+  PathScopeVersionRecord,
+  StudiedPathScope,
+} from '../../domain/PathScopeModel.js'
 
 export class PathScopeReader extends Context.Service<
   PathScopeReader,
   {
+    readonly documents: (
+      pathId: QualificationPathId,
+    ) => Effect.Effect<ReadonlyArray<PathDocumentRecord>, InfrastructureError>
+    readonly versions: (
+      pathId: QualificationPathId,
+    ) => Effect.Effect<ReadonlyArray<PathScopeVersionRecord>, InfrastructureError>
     readonly studiedBy: (
       userId: UserId,
       pathId: QualificationPathId,

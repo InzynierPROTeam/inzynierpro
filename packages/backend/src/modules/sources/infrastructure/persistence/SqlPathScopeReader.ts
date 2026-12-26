@@ -12,6 +12,21 @@ export const layer = Layer.effect(
     const statements = makePathScopeReadStatements(sql)
 
     return PathScopeReader.of({
+      documents: Effect.fn('Sources.SqlPathScopeReader.documents')(
+        pathId => statements.findDocuments(pathId),
+        InfrastructureError.wrap('PathScopeReader'),
+      ),
+      versions: Effect.fn('Sources.SqlPathScopeReader.versions')(function* (pathId) {
+        const versions = yield* statements.findVersions(pathId)
+        const listed = yield* statements.findListedDocuments(pathId)
+
+        return versions.map(version => ({
+          ...version,
+          documents: listed
+            .filter(document => document.version === version.version)
+            .map(({ version: _version, ...document }) => document),
+        }))
+      }, InfrastructureError.wrap('PathScopeReader')),
       studiedBy: Effect.fn('Sources.SqlPathScopeReader.studiedBy')(
         (userId, pathId) => statements.findStudiedScope({ userId, pathId }),
         InfrastructureError.wrap('PathScopeReader'),

@@ -1,4 +1,5 @@
 import type {
+  ScopedPath,
   SyllabusBuildStatus,
   SyllabusEdition as SyllabusEditionResponse,
   SyllabusEditionDetails as SyllabusEditionDetailsResponse,
@@ -12,6 +13,7 @@ import { actSyllabusItem } from '@inzpro/domain/modules/learning-content/syllabu
 import { type Effect, Option } from 'effect'
 
 import type { BuildOutcome } from '../application/ports/SyllabusReader.js'
+import type * as GetScopedPathQuery from '../application/syllabi/GetScopedPathQuery.js'
 import type * as GetSyllabusEditionQuery from '../application/syllabi/GetSyllabusEditionQuery.js'
 import type * as GetSyllabusOptionsQuery from '../application/syllabi/GetSyllabusOptionsQuery.js'
 import type * as LookupCitationQuery from '../application/syllabi/LookupCitationQuery.js'
@@ -36,6 +38,20 @@ export const toOptionsResponse = (
   sessions: options.sessions.map(session => ({
     ...session,
     writtenAt: dateTimeUtcToUtcIsoDateTime(session.writtenAt),
+  })),
+})
+
+export const toScopedPathResponse = (
+  scoped: Effect.Success<ReturnType<typeof GetScopedPathQuery.execute>>,
+): ScopedPath => ({
+  documents: scoped.documents,
+  versions: scoped.versions.map(version => ({
+    ...version,
+    documents: version.documents.map(document => ({
+      documentId: document.documentId,
+      depth: Option.getOrNull(document.depth),
+      partialScope: Option.getOrNull(document.partialScope),
+    })),
   })),
 })
 
