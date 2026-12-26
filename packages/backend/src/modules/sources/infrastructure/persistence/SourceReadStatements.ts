@@ -225,16 +225,21 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   paginateDocuments: offsetQuery(sql, {
-    Request: Schema.Void,
+    Request: Schema.OptionFromNullOr(Schema.String),
     Result: document.Result,
     sort: {
       columns: { title: documents.title },
       defaultColumn: 'title',
       uniqueColumn: documents.id,
     },
-    rows: () => sql`
+    rows: search => sql`
       SELECT ${document.columns}
       FROM ${documents}
+      WHERE ${
+        search === null
+          ? sql`TRUE`
+          : sql`strpos(lower(concat_ws(' ', ${documents.abbreviation}, ${documents.code}, ${documents.title})), lower(${search})) > 0`
+      }
     `,
   }),
   byCode: SqlSchema.findOneOption({

@@ -116,8 +116,8 @@ export const layer = Layer.effect(
         Effect.catchNoSuchElement,
         InfrastructureError.wrap('SourceReader'),
       ),
-      list: Effect.fn('Sources.SqlSourceReader.list')(function* (request) {
-        return yield* statements.paginateDocuments(undefined, request)
+      list: Effect.fn('Sources.SqlSourceReader.list')(function* (request, search) {
+        return yield* statements.paginateDocuments(search, request)
       }, InfrastructureError.wrap('SourceReader')),
       find: Effect.fn('Sources.SqlSourceReader.find')(
         function* (id) {

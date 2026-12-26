@@ -46,6 +46,7 @@ import {
   maximumQuestionReferences,
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
+import { maxDocumentSearchLength } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   ReferenceDocumentKind,
   ReferenceDocumentCode,
@@ -63,6 +64,7 @@ import {
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
+import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 export const WrittenQuestionParams = Schema.Struct({ questionId: WrittenQuestionId })
@@ -277,4 +279,9 @@ export const AnalyzeEditionImpactPayload = Schema.Struct({
 
 export const DocumentEditionQuery = Schema.Struct({
   editionId: Schema.optionalKey(DocumentEditionId),
+})
+
+export const SourceDocumentsQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  search: Schema.optional(Schema.String.check(Schema.isMaxLength(maxDocumentSearchLength))),
 })

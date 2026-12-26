@@ -7,6 +7,8 @@ export type ReferenceDocumentId = typeof ReferenceDocumentId.Type
 
 export const maxReferenceDocumentCodeLength = 80
 
+export const maxDocumentSearchLength = 200
+
 export const ReferenceDocumentCode = Schema.String.check(
   Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   Schema.isMaxLength(maxReferenceDocumentCodeLength),

@@ -63,16 +63,19 @@ integration('the SQL source reader', shared => {
           let total = 0
 
           do {
-            const result = yield* sourceReader.list({
-              page: PageNumber.make(page++),
-              limit: PageLimit.make(100),
-            })
+            const result = yield* sourceReader.list(
+              { page: PageNumber.make(page++), limit: PageLimit.make(100) },
+              Option.none(),
+            )
 
             listed.push(...result.data)
             total = result.meta.total
           } while (listed.length < total && listed.every(document => document.id !== documentId))
 
           expect(listed).toContainEqual(found)
+          expect(
+            (yield* sourceReader.list({}, Option.some(found.code.toUpperCase()))).data,
+          ).toEqual([found])
         }),
       ),
     )
