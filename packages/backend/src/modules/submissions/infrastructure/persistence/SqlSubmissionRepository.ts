@@ -40,7 +40,7 @@ export const layer = Layer.effect(
       },
       [appReportSubmission]: {
         lock: statements.lockAppReport,
-        lockByAuthor: statements.lockAppReportsByAuthor,
+        lockByAuthor: statements.lockAppReportsByAuthorOrPath,
         changeStatus: statements.changeAppReportStatus,
       },
     }
@@ -201,6 +201,7 @@ export const layer = Layer.effect(
         yield* statements.clearQuestionReportAuthor(userId)
 
         yield* statements.anonymizeRecalledSets(userId)
+        yield* statements.removeUserFromAppReportPaths(userId)
         yield* statements.anonymizeAppReports(userId)
       }, InfrastructureError.wrap('SubmissionRepository')),
     })

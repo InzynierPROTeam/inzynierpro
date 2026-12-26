@@ -69,6 +69,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0035-sql-through-typed-table-definitions](adr/0035-sql-through-typed-table-definitions.md)                             | D15                              |
 | [0036-effect-service-composition](adr/0036-effect-service-composition.md)                                               | D15, D16                         |
 | [0037-target-backend-architecture](adr/0037-target-backend-architecture.md)                                             | D15, D16                         |
+| [0038-review-cards-use-the-current-rules](adr/0038-review-cards-use-the-current-rules.md)                               | D5                               |
 
 ## Stage order
 

@@ -28,6 +28,24 @@ const openStatuses = [receivedSubmission, inReviewSubmission]
 
 const beforeQueryAndFragment = '^[^?#]*'
 
+const schemeAndHost = '^https?:/*[^/?#]*'
+
+const hexadecimal = 16
+
+const nothing = ''
+
+const inAnyCaseOrPercentEncoding = (value: string) => {
+  const characters = Array.from(value, character => {
+    const escapes = [character.toLowerCase(), character.toUpperCase()].map(
+      form => `%${form.charCodeAt(0).toString(hexadecimal)}`,
+    )
+
+    return `(?:${[character, ...escapes].join('|')})`
+  })
+
+  return `(?i)${characters.join('')}`
+}
+
 const StatusChange = Schema.Struct({
   id: Uuid,
   status: SubmissionStatus,
@@ -53,21 +71,20 @@ const lockSubmission = (
   })
 }
 
-const lockAuthored = (
-  sql: SqlClient.SqlClient,
-  table: typeof questionReports | typeof appReports,
-) =>
-  SqlSchema.findAll({
-    Request: UserId,
-    Result: Schema.Struct({}),
-    execute: userId => sql`
-      SELECT 1
-      FROM ${table}
-      WHERE ${table.userId} = ${userId}
-      ORDER BY ${table.id}
-      FOR UPDATE
-    `,
-  })
+const appReportAddressWithout = (sql: SqlClient.SqlClient, userId: string) => sql`
+  regexp_replace(
+    regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment}),
+    ${inAnyCaseOrPercentEncoding(userId)},
+    ${nothing},
+    length(regexp_substr(${appReports.pageUrl}, ${schemeAndHost})) + 1,
+    0
+  )
+`
+
+const appReportPathHolds = (sql: SqlClient.SqlClient, userId: string) => sql`
+  ${appReportAddressWithout(sql, userId)}
+    <> regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment})
+`
 
 export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
   addQuestionReport: SqlSchema.findOneOption({
@@ -174,8 +191,29 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${questionReports.userId} = ${userId}
     `,
   }),
-  lockQuestionReportsByAuthor: lockAuthored(sql, questionReports),
-  lockAppReportsByAuthor: lockAuthored(sql, appReports),
+  lockQuestionReportsByAuthor: SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${questionReports}
+      WHERE ${questionReports.userId} = ${userId}
+      ORDER BY ${questionReports.id}
+      FOR UPDATE
+    `,
+  }),
+  lockAppReportsByAuthorOrPath: SqlSchema.findAll({
+    Request: UserId,
+    Result: Schema.Struct({}),
+    execute: userId => sql`
+      SELECT 1
+      FROM ${appReports}
+      WHERE ${appReports.userId} = ${userId}
+        OR ${appReportPathHolds(sql, userId)}
+      ORDER BY ${appReports.id}
+      FOR UPDATE
+    `,
+  }),
   lockRecalledSetsByAuthor: SqlSchema.findAll({
     Request: UserId,
     Result: Schema.Struct({}),
@@ -214,6 +252,18 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
       UPDATE ${recalledQuestionSets}
       SET ${Table.names(recalledQuestionSets.userId)} = NULL
       WHERE ${recalledQuestionSets.userId} = ${userId}
+    `,
+  }),
+  removeUserFromAppReportPaths: SqlSchema.void({
+    Request: UserId,
+    execute: userId => sql`
+      UPDATE ${appReports}
+      SET ${Table.names(appReports.pageUrl)} = ${appReportAddressWithout(sql, userId)}
+        || substr(
+          ${appReports.pageUrl},
+          length(regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment})) + 1
+        )
+      WHERE ${appReportPathHolds(sql, userId)}
     `,
   }),
   anonymizeAppReports: SqlSchema.void({

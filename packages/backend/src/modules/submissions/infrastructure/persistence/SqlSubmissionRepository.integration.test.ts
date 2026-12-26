@@ -200,6 +200,50 @@ integration('SqlSubmissionRepository', shared => {
       ),
     )
 
+    it.effect('takes the app reports that name an author together with their own, by id', () =>
+      Effect.gen(function* () {
+        const submissionRepository = yield* SubmissionRepository
+        const transaction = yield* Transaction
+        const learner = yield* SubmissionFixtures.newAccount
+        const other = yield* SubmissionFixtures.newAccount
+
+        const submit = Effect.fnUntraced(function* (userId: UserId, pageUrl: string) {
+          const added = yield* submissionRepository.addAppReport(
+            userId,
+            {
+              ...SubmissionFixtures.appReportOf(yield* SubmissionFixtures.uuid),
+              pageUrl: AppReportPageUrl.make(pageUrl),
+            },
+            SubmissionFixtures.received(1),
+          )
+
+          return {
+            type: appReportSubmission,
+            id: Option.getOrThrow(added).id,
+          } satisfies SubmissionReference
+        })
+
+        const naming = yield* submit(other, `https://app.inzynierpro.pl/uzytkownik/${learner}`)
+        const own = yield* submit(learner, 'https://app.inzynierpro.pl/nauka')
+
+        yield* submissionRepository.changeStatus(naming, 'in_review', Option.none())
+
+        yield* overlap(
+          submissionRepository.lock(naming),
+          transaction.run(submissionRepository.lockByAuthor(learner)),
+          {
+            whileWaiting: transaction
+              .run(submissionRepository.lock(own))
+              .pipe(Effect.timeout('5 seconds')),
+          },
+        )
+
+        expect(yield* submissionRepository.lock(own)).toEqual(
+          Option.some({ authorId: Option.some(learner), status: 'received' }),
+        )
+      }),
+    )
+
     it.effect('takes the recalled sets of an author in id order', () =>
       Effect.gen(function* () {
         const { pathId } = yield* SubmissionFixtures.reportedQuestion
@@ -357,6 +401,95 @@ integration('SqlSubmissionRepository', shared => {
           [reports[2]!.id]: 'https://app.inzynierpro.pl/nauka',
           [reports[3]!.id]: 'https://app.inzynierpro.pl/zrodla?q=test#part',
         })
+      }),
+    )
+
+    it.effect('removes a deleted account’s id from the page path of every app report', () =>
+      Effect.gen(function* () {
+        const submissionRepository = yield* SubmissionRepository
+        const submissionReader = yield* SubmissionReader
+        const learner = yield* SubmissionFixtures.newAccount
+        const other = yield* SubmissionFixtures.newAccount
+        const departed = yield* SubmissionFixtures.newAccount
+        const app = 'https://app.inzynierpro.pl'
+        const profiles = `${app}/uzytkownik`
+
+        const percentEncoded = (value: string) =>
+          Array.from(value, character => `%${character.charCodeAt(0).toString(16)}`).join('')
+
+        const submit = Effect.fnUntraced(function* (userId: UserId, pageUrl: string) {
+          const added = yield* submissionRepository.addAppReport(
+            userId,
+            {
+              ...SubmissionFixtures.appReportOf(yield* SubmissionFixtures.uuid),
+              pageUrl: AppReportPageUrl.make(pageUrl),
+            },
+            SubmissionFixtures.received(1),
+          )
+
+          return {
+            type: appReportSubmission,
+            id: Option.getOrThrow(added).id,
+          } satisfies SubmissionReference
+        })
+
+        const own = [
+          [`${profiles}/${learner}`, `${profiles}/`],
+          [
+            `${profiles}/${learner.toUpperCase()}/x/${learner}?from=${learner}#${learner}`,
+            `${profiles}//x/`,
+          ],
+          [`${profiles}/${percentEncoded(learner)}`, `${profiles}/`],
+          [
+            `${profiles}/${percentEncoded(learner.toUpperCase()).toUpperCase()}/x`,
+            `${profiles}//x`,
+          ],
+          [
+            `${profiles}/${learner.replaceAll('-', '%2D')}${percentEncoded(learner).slice(0, 3)}`,
+            `${profiles}/${percentEncoded(learner).slice(0, 3)}`,
+          ],
+          [`${profiles}/${other}`, `${profiles}/${other}`],
+        ] as const
+
+        const cases = [
+          ...own.map(([sent, kept]) => [learner, sent, kept, Option.none<UserId>()] as const),
+          [
+            other,
+            `${profiles}/${learner}?tab=${learner}#part`,
+            `${profiles}/?tab=${learner}#part`,
+            Option.some(other),
+          ],
+          [
+            other,
+            `${app}/zrodla?from=${learner}#${learner}`,
+            `${app}/zrodla?from=${learner}#${learner}`,
+            Option.some(other),
+          ],
+          [departed, `${profiles}/${learner}?tab=1`, `${profiles}/`, Option.none<UserId>()],
+        ] as const
+
+        const references = yield* Effect.forEach(cases, ([userId, sent]) => submit(userId, sent))
+
+        yield* submissionRepository.anonymizeAuthor(departed)
+        yield* submissionRepository.anonymizeAuthor(learner)
+        yield* submissionRepository.anonymizeAuthor(learner)
+
+        const records = yield* submissionReader.findByReferences(references)
+
+        const pageUrls = Object.fromEntries(
+          records.flatMap(record =>
+            record.type === appReportSubmission ? [[record.report.id, record.report.pageUrl]] : [],
+          ),
+        )
+
+        const locks = yield* Effect.forEach(references, reference =>
+          submissionRepository.lock(reference),
+        )
+
+        expect(references.map(({ id }) => pageUrls[id])).toEqual(cases.map(([, , kept]) => kept))
+        expect(locks).toEqual(
+          cases.map(([, , , authorId]) => Option.some({ authorId, status: 'received' })),
+        )
       }),
     )
   })
