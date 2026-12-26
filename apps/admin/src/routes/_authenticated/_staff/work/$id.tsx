@@ -4,12 +4,14 @@ import {
   WorkItemId,
   workKindEditionReview,
   workKindReferenceCheck,
+  workKindSyllabusReview,
   workStatusDismissed,
 } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
   getReferenceCheckQueryOptions,
   getEditionReviewQueryOptions,
+  getSyllabusReviewQueryOptions,
   listEditionReviewChangesQueryOptions,
   listWorkSourcesQueryOptions,
   listWorkTargetsQueryOptions,
@@ -55,6 +57,12 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
                 )
               }
             })
+            .catch(constVoid)
+        }
+
+        if (item.kind === workKindSyllabusReview) {
+          void queryClient
+            .query(getSyllabusReviewQueryOptions(apiHttpClient, session.user.id, { params }))
             .catch(constVoid)
         }
 

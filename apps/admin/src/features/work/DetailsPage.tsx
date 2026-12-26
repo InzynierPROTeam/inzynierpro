@@ -5,11 +5,13 @@ import { ReferenceCheckSection } from './components/ReferenceCheckSection'
 import { SourcesSection } from './components/SourcesSection'
 import { TargetsSection } from './components/TargetsSection'
 import { WorkEditionReviewSection } from './components/WorkEditionReviewSection'
+import { WorkSyllabusReviewSection } from './components/WorkSyllabusReviewSection'
 
 export const DetailsPage = () => (
   <>
     <DetailsSection />
     <WorkEditionReviewSection />
+    <WorkSyllabusReviewSection />
     <ReferenceCheckSection />
     <TargetsSection />
     <SourcesSection />
