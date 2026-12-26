@@ -14,6 +14,7 @@ const processVariables = {
   LOG_LEVEL: Config.LogLevel('LOG_LEVEL').pipe(Config.withDefault('Info')),
   DATABASE_URL: Config.Redacted('DATABASE_URL'),
   DATABASE_POOL_SIZE: poolSize('DATABASE_POOL_SIZE', defaultDatabasePoolSize),
+  RELEASE_SHA: Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development')),
 }
 
 const redisVariables = { REDIS_URL: Config.Redacted('REDIS_URL') }
@@ -30,12 +31,9 @@ export const fileStorageEnv = Config.all({
 
 export type ProcessEnv = Effect.Success<typeof processEnv>
 
-const releaseSha = Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development'))
-
 export const workerEnv = Config.all({
   ...processVariables,
   ...redisVariables,
-  RELEASE_SHA: releaseSha,
   WORKER_HEARTBEAT_FILE: Config.NonEmptyString('WORKER_HEARTBEAT_FILE').pipe(
     Config.withDefault('/tmp/inzpro-worker-heartbeat.json'),
   ),
@@ -47,7 +45,6 @@ export const env = Config.all({
   ...processVariables,
   AUTH_DATABASE_POOL_SIZE: poolSize('AUTH_DATABASE_POOL_SIZE', defaultAuthDatabasePoolSize),
   PORT: Config.Port('PORT').pipe(Config.withDefault(defaultPort)),
-  RELEASE_SHA: releaseSha,
   TRUSTED_ORIGINS: Config.Array(
     Schema.Trim.pipe(Schema.decodeTo(Schema.NonEmptyString)),
     'TRUSTED_ORIGINS',

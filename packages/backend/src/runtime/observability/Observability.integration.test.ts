@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { ConfigProvider, Effect, Layer, References } from 'effect'
+import { ConfigProvider, Console, Effect, Layer, References } from 'effect'
 import { HttpMiddleware, HttpServer, HttpServerRequest } from 'effect/http'
 import {
   HttpApi,
@@ -77,13 +77,64 @@ test('a process logs from the level it is configured with', async () => {
   const level = await Effect.runPromise(
     Effect.service(References.MinimumLogLevel).pipe(
       Effect.provide(
-        processTelemetryLayer('inzpro-worker', { NODE_ENV: 'test', LOG_LEVEL: 'Warn' }),
+        processTelemetryLayer('inzpro-worker', {
+          NODE_ENV: 'test',
+          LOG_LEVEL: 'Warn',
+          RELEASE_SHA: 'abc123',
+        }),
       ),
     ),
   )
 
   expect(level).toBe('Warn')
 })
+
+test.each([
+  { variables: {}, environment: 'production', version: 'abc123' },
+  {
+    variables: {
+      OTEL_SERVICE_VERSION: 'local',
+      OTEL_RESOURCE_ATTRIBUTES: 'deployment.environment.name=staging',
+    },
+    environment: 'staging',
+    version: 'local',
+  },
+])(
+  'a production log line names the process, its $environment environment and the trace',
+  async ({ variables, environment, version }) => {
+    const lines: Array<string> = []
+
+    const traceId = await Effect.gen(function* () {
+      yield* Effect.logInfo('Probe')
+
+      return (yield* Effect.currentSpan).traceId
+    }).pipe(
+      Effect.withSpan('Test.job'),
+      Effect.provide(
+        processTelemetryLayer('inzpro-worker', {
+          NODE_ENV: 'production',
+          LOG_LEVEL: 'Info',
+          RELEASE_SHA: 'abc123',
+        }).pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(variables)))),
+      ),
+      Effect.provideService(Console.Console, {
+        ...globalThis.console,
+        log: (line: string) => lines.push(line),
+      }),
+      Effect.runPromise,
+    )
+
+    expect(lines.map(line => JSON.parse(line))).toEqual([
+      expect.objectContaining({
+        'service.name': 'inzpro-worker',
+        'service.version': version,
+        'deployment.environment.name': environment,
+        traceId,
+        message: 'Probe',
+      }),
+    ])
+  },
+)
 
 test('an infrastructure failure exports a failed span and an error log without sensitive data', async () => {
   const failingProbe = HttpApiBuilder.group(ProbeApi, 'Probe', handlers =>
@@ -120,7 +171,7 @@ test('an infrastructure failure exports a failed span and an error log without s
   const exit = await Effect.runPromise(
     Effect.provide(
       program,
-      observabilityLayer('inzpro-api', []).pipe(
+      observabilityLayer({ serviceName: 'inzpro-api' }, []).pipe(
         Layer.provide(
           ConfigProvider.layer(
             ConfigProvider.fromUnknown({
