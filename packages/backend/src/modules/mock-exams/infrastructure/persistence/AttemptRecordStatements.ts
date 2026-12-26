@@ -1,3 +1,4 @@
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import {
   abandonedAttempt,
@@ -7,6 +8,7 @@ import {
   MockExamAttemptId,
   pausedAttempt,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Duration, Effect, Match, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import * as Table from '~backend/database/Table.js'
@@ -128,6 +130,8 @@ export const toQuestions = (
         }
       })
     : []
+
+export const PathAttempts = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
 
 export const makeAttemptRecordStatements = (sql: SqlClient.SqlClient) => ({
   findPauses: SqlSchema.findAll({

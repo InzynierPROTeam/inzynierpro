@@ -6,18 +6,22 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { MockExamAttemptRepository } from '../../application/ports/MockExamAttemptRepository.js'
 import { statusOf } from '../../domain/MockExamAttempt.js'
 import { makeAttemptRecordStatements, toAttempt, toQuestions } from './AttemptRecordStatements.js'
-import { makeAttemptStatements } from './AttemptStatements.js'
+import { makeAttemptScoringStatements } from './AttemptScoringStatements.js'
+import { makeAttemptWritingStatements } from './AttemptWritingStatements.js'
+import { makeRetryableQuestionStatements } from './RetryableQuestionStatements.js'
 
 export const layer = Layer.effect(
   MockExamAttemptRepository,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
-    const statements = makeAttemptStatements(sql)
+    const writing = makeAttemptWritingStatements(sql)
+    const scoring = makeAttemptScoringStatements(sql)
+    const retries = makeRetryableQuestionStatements(sql)
     const records = makeAttemptRecordStatements(sql)
 
     return MockExamAttemptRepository.of({
       lock: Effect.fn('SqlMockExamAttemptRepository.lock')(function* (key) {
-        const record = yield* statements.lockAttempt(key)
+        const record = yield* writing.lockAttempt(key)
 
         if (Option.isNone(record)) {
           return Option.none()
@@ -28,7 +32,7 @@ export const layer = Layer.effect(
         return Option.some(yield* toAttempt(record.value, pauses))
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       create: Effect.fn('SqlMockExamAttemptRepository.create')(function* (attempt) {
-        const created = yield* statements.add({
+        const created = yield* writing.add({
           userId: attempt.userId,
           qualificationPathId: attempt.pathId,
           blueprintId: attempt.blueprintId,
@@ -61,11 +65,11 @@ export const layer = Layer.effect(
         )
 
         if (Arr.isArrayNonEmpty(questions)) {
-          yield* statements.addQuestions(questions)
+          yield* writing.addQuestions(questions)
         }
 
         if (Arr.isArrayNonEmpty(options)) {
-          yield* statements.addAnswerOptions(options)
+          yield* writing.addAnswerOptions(options)
         }
 
         return created.id
@@ -76,15 +80,15 @@ export const layer = Layer.effect(
 
         yield* Match.valueTags(event, {
           AttemptPaused: ({ pausedAt }) =>
-            statements
+            writing
               .changeStatus({ id, status })
-              .pipe(Effect.andThen(statements.addPause({ attemptId: id, pausedAt }))),
+              .pipe(Effect.andThen(writing.addPause({ attemptId: id, pausedAt }))),
           AttemptResumed: ({ resumedAt }) =>
-            statements
+            writing
               .changeStatus({ id, status })
-              .pipe(Effect.andThen(statements.endOpenPause({ attemptId: id, endedAt: resumedAt }))),
+              .pipe(Effect.andThen(writing.endOpenPause({ attemptId: id, endedAt: resumedAt }))),
           AttemptAbandoned: ({ abandonedAt }) =>
-            statements
+            writing
               .abandon({
                 id,
                 status,
@@ -92,9 +96,7 @@ export const layer = Layer.effect(
                 pauseCount: Option.some(pauses.pauseCount),
                 pauseSeconds: Option.some(pauses.pauseSeconds),
               })
-              .pipe(
-                Effect.andThen(statements.endOpenPause({ attemptId: id, endedAt: abandonedAt })),
-              ),
+              .pipe(Effect.andThen(writing.endOpenPause({ attemptId: id, endedAt: abandonedAt }))),
         })
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       question: Effect.fn('SqlMockExamAttemptRepository.question')(function* (attemptId, position) {
@@ -106,7 +108,7 @@ export const layer = Layer.effect(
         attemptId,
         { position, selectedAnswerId, answeredAt, isFlagged, version },
       ) {
-        yield* statements.saveQuestion({
+        yield* writing.saveQuestion({
           attemptId,
           position,
           selectedAnswerId,
@@ -118,10 +120,10 @@ export const layer = Layer.effect(
       freezeAnswerSheet: Effect.fn('SqlMockExamAttemptRepository.freezeAnswerSheet')(function* ({
         id,
       }) {
-        yield* statements.scoreWithdrawnQuestions(id)
+        yield* scoring.scoreWithdrawnQuestions(id)
 
-        const sections = yield* statements.findSheetSections(id)
-        const questions = yield* statements.findFrozenQuestions(id)
+        const sections = yield* scoring.findSheetSections(id)
+        const questions = yield* scoring.findFrozenQuestions(id)
 
         return {
           blueprintPassThreshold: sections[0].blueprintPassThreshold,
@@ -140,7 +142,7 @@ export const layer = Layer.effect(
         attempt,
         { result, earnedXp, badges },
       ) {
-        yield* statements.finish({
+        yield* scoring.finish({
           id: attempt.id,
           status: statusOf(attempt),
           earnedXp,
@@ -156,7 +158,7 @@ export const layer = Layer.effect(
           pauseSeconds: Option.some(result.pauseSeconds),
           grantedBadges: Option.some(badges),
         })
-        yield* statements.endOpenPause({ attemptId: attempt.id, endedAt: attempt.finishedAt })
+        yield* writing.endOpenPause({ attemptId: attempt.id, endedAt: attempt.finishedAt })
 
         const sections = result.sections.map(section => ({
           attemptId: attempt.id,
@@ -168,19 +170,19 @@ export const layer = Layer.effect(
         }))
 
         if (Arr.isArrayNonEmpty(sections)) {
-          yield* statements.addSectionResults(sections)
+          yield* scoring.addSectionResults(sections)
         }
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       countPassedFullExams: Effect.fn('SqlMockExamAttemptRepository.countPassedFullExams')(
         function* (userId, pathId) {
-          const { count } = yield* statements.countPassedFullExams({ userId, pathId })
+          const { count } = yield* scoring.countPassedFullExams({ userId, pathId })
 
           return count
         },
         InfrastructureError.wrap('MockExamAttemptRepository'),
       ),
       retrySource: Effect.fn('SqlMockExamAttemptRepository.retrySource')(function* (key) {
-        const source = yield* statements.findRetrySource(key)
+        const source = yield* retries.findRetrySource(key)
 
         return Option.map(source, ({ durationMinutes, ...record }) => ({
           ...record,
@@ -188,11 +190,11 @@ export const layer = Layer.effect(
         }))
       }, InfrastructureError.wrap('MockExamAttemptRepository')),
       retryableQuestions: Effect.fn('SqlMockExamAttemptRepository.retryableQuestions')(
-        attemptId => statements.findRetryableQuestions(attemptId),
+        attemptId => retries.findRetryableQuestions(attemptId),
         InfrastructureError.wrap('MockExamAttemptRepository'),
       ),
       deletePathAttempts: Effect.fn('SqlMockExamAttemptRepository.deletePathAttempts')(
-        (userId, pathId) => statements.deletePathAttempts({ userId, pathId }),
+        (userId, pathId) => writing.deletePathAttempts({ userId, pathId }),
         InfrastructureError.wrap('MockExamAttemptRepository'),
       ),
     })

@@ -348,7 +348,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reason: 'An attempt question is shown with its pinned revision body and answer texts.',
   },
   {
-    reader: 'modules/mock-exams/infrastructure/persistence/AttemptStatements.ts',
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptScoringStatements.ts',
     owners: ['learning-content'],
     reason:
       'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',
