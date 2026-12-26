@@ -16,13 +16,6 @@
       "outputs": ["dist/**"],
       "cache": true
     },
-    "dev:worker": {
-      "dependsOn": ["^build"],
-      "inputs": [".env*"],
-      "passThroughEnv": ["*"],
-      "cache": false,
-      "persistent": true
-    },
     "start": {
       "dependsOn": ["build"],
       "passThroughEnv": ["*"],

@@ -14,7 +14,7 @@ runs:
         cache: pnpm
     - run: pnpm install --frozen-lockfile
       shell: bash
-    - run: scripts/setup-worktree.sh
+    - run: for example in apps/*/.env.example; do cp "$example" "${example%.example}"; done
       shell: bash
     - name: Restore Turbo cache
       uses: actions/cache@v4
