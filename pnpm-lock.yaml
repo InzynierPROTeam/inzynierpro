@@ -469,6 +469,7 @@ snapshots:
 			"name": "@inzpro/backend",
 			"dependencies": {
 				"@effect/platform-node": "catalog:",
+				"@effect/sql-pg": "catalog:",
 				"@inzpro/api-contracts": "workspace:*",
 				"@inzpro/auth": "workspace:*",
 				"@inzpro/config": "workspace:*",
