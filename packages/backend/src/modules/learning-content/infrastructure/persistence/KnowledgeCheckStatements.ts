@@ -57,6 +57,15 @@ const createdDraft = Table.select({
 
 const savedDraft = Table.select({ version: oralKnowledgeCheckRevisions.draftVersion })
 
+const publication = Table.select({
+  published: Table.expression(
+    Schema.Boolean,
+  )`${oralKnowledgeCheckRevisions.publishedAt} IS NOT NULL`,
+  withdrawn: Table.expression(
+    Schema.Boolean,
+  )`${oralKnowledgeCheckRevisions.withdrawnAt} IS NOT NULL`,
+})
+
 const publishableRevision = Table.select(oralKnowledgeCheckRevisions.pick('format', 'explanation'))
 
 const PublishableRecord = Schema.Struct({
@@ -74,6 +83,20 @@ export const makeKnowledgeCheckStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${oralKnowledgeChecks}
       WHERE ${oralKnowledgeChecks.id} = ${checkId}
       FOR NO KEY UPDATE
+    `,
+  }),
+  findRevisionPublication: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      checkId: OralKnowledgeCheckId,
+      revisionId: OralKnowledgeCheckRevisionId,
+    }),
+    Result: publication.Result,
+    execute: ({ checkId, revisionId }) => sql`
+      SELECT ${publication.columns}
+      FROM ${oralKnowledgeCheckRevisions}
+      WHERE ${oralKnowledgeCheckRevisions.id} = ${revisionId}
+        AND ${oralKnowledgeCheckRevisions.knowledgeCheckId} = ${checkId}
+      LIMIT 1
     `,
   }),
   findEditableCheck: SqlSchema.findOneOption({

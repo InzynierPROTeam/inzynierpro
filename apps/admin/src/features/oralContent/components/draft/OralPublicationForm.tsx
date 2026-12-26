@@ -1,7 +1,10 @@
 import type { PublishOralDraftError } from '@inzpro/api-client/modules/oral-content'
 import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
-import { RevisionChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  RevisionChangeKind,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { DialogClose, DialogFooter } from '@inzpro/ui/components/dialog'
@@ -9,6 +12,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
+import { SubstantiveAfterWithdrawal } from '~admin/features/content/components/SubstantiveAfterWithdrawal'
 import { m } from '~admin/paraglide/messages.js'
 
 import { usePublishOralDraft } from '../../hooks/usePublishOralDraft'
@@ -44,7 +48,10 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
   const mutation = usePublishOralDraft(onPublished)
 
   const form = useForm({
-    defaultValues: { version: draft.version, changeKind: '' },
+    defaultValues: {
+      version: draft.version,
+      changeKind: published?.withdrawnAt ? substantiveChange : '',
+    },
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
@@ -67,6 +74,7 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
               m['content.conflict'](),
             ),
             Match.tag('OralDraftNotVerified', () => m['content.publishNotVerified']()),
+            Match.tag('DraftVerificationOutdated', () => m['content.verificationOutdated']()),
             Match.tag('OralDraftContentInvalid', () => m['oralContent.invalidDraftContent']()),
             Match.orElse(() => m['content.publishFailed']()),
           ),
@@ -88,7 +96,10 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
       noValidate
     >
       {children}
-      {published && (
+      {published?.withdrawnAt && (
+        <SubstantiveAfterWithdrawal effect={m['oralContent.substantiveEffect']()} />
+      )}
+      {published && !published.withdrawnAt && (
         <form.Field name="changeKind">
           {field => (
             <OralChangeKindField

@@ -6,7 +6,7 @@ import { Effect, Layer, Option } from 'effect'
 import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { EditableOralQuestion } from '../../domain/QuestionDraft.js'
+import type { EditableOralQuestion, EssentialReference } from '../../domain/QuestionDraft.js'
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
 import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
@@ -16,9 +16,11 @@ const draft = { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fi
 
 const complete = { body: paragraphs('Pytanie?'), answer: fix.explanation }
 
+const noEssential: ReadonlyArray<EssentialReference> = []
+
 const subject = (
   question: Option.Option<EditableOralQuestion>,
-  { categoryExists = true, content = complete } = {},
+  { categoryExists = true, content = complete, essential = noEssential } = {},
 ) => {
   const recorder = fix.makeRecorder()
 
@@ -31,6 +33,7 @@ const subject = (
         createQuestion: recorder.answers('create', draft),
         lockQuestion: recorder.answers('lock', question),
         publishableContent: recorder.answers('content', Option.some(content)),
+        essentialReferences: recorder.answers('references', essential),
         publishDraft: recorder.answers('publish', undefined),
       }),
       Layer.mock(OralQuestionStructureRepository, {
@@ -103,7 +106,7 @@ describe('publishing an oral draft', () => {
     return Effect.gen(function* () {
       yield* publish
 
-      expect(entries).toStrictEqual(['lock', 'content', 'publish'])
+      expect(entries).toStrictEqual(['lock', 'references', 'content', 'publish'])
     }).pipe(Effect.provide(layer))
   })
 
@@ -116,7 +119,20 @@ describe('publishing an oral draft', () => {
       const refused = yield* Effect.flip(publish)
 
       expect(refused._tag).toBe('InvalidDraftContent')
-      expect(entries).toStrictEqual(['lock', 'content'])
+      expect(entries).toStrictEqual(['lock', 'references', 'content'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('refuses a draft whose checked edition was replaced', () => {
+    const { layer, entries } = subject(Option.some(fix.oralQuestion), {
+      essential: [fix.replacedEditionReference],
+    })
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(publish)
+
+      expect(refused._tag).toBe('OutdatedVerification')
+      expect(entries).toStrictEqual(['lock', 'references'])
     }).pipe(Effect.provide(layer))
   })
 })

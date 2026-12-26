@@ -12,6 +12,7 @@ import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { useId } from 'react'
 import { OutdatedOralDraftAlert } from '~admin/features/content/components/OutdatedOralDraftAlert'
+import { OutdatedVerificationNotice } from '~admin/features/content/components/OutdatedVerificationNotice'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
@@ -92,6 +93,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
         {isOutdated => isOutdated && <OutdatedOralDraftAlert onLoadLatest={loadLatest} />}
       </form.Subscribe>
       <VerificationStatus verification={revision.verification} />
+      <OutdatedVerificationNotice revision={revision} />
       <form
         id={formId}
         onSubmit={submitForm}

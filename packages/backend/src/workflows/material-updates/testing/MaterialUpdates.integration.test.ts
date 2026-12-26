@@ -22,6 +22,7 @@ import {
   oralExamConfiguration,
   otherOralExamConfiguration,
   publishOralExamRevision,
+  withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -162,6 +163,22 @@ integration('material updates of a path', shared => {
           newQuestionCount: 1,
           withdrawnQuestionCount: 1,
         })
+      }),
+    )
+
+    it.effect('sends no notice when only a superseded revision is withdrawn', () =>
+      Effect.gen(function* () {
+        const { pathId, updated, oral } = yield* pathWithMaterial()
+        const learner = yield* learnerWith('both')
+
+        yield* publishExamRevision(updated.id, 'substantive')
+        yield* publishOralExamRevision(oral.id)
+        yield* collect(pathId)
+        yield* withdrawExamQuestion(updated.revisionId)
+        yield* withdrawOralExamQuestion(oral.revisionId)
+        yield* collect(pathId)
+
+        expect(yield* noticesOf(learner, pathId)).toHaveLength(1)
       }),
     )
 

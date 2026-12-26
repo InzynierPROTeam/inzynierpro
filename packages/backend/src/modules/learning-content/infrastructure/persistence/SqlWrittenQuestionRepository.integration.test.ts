@@ -50,6 +50,7 @@ integration('SqlWrittenQuestionRepository', shared => {
         })
 
         const verified = yield* writtenQuestionRepository.lockQuestion(questionId)
+        const publishable = yield* writtenQuestionRepository.publishableContent(revisionId)
 
         yield* transaction.run(
           writtenQuestionRepository.publishDraft({
@@ -73,6 +74,16 @@ integration('SqlWrittenQuestionRepository', shared => {
         yield* writtenQuestionRepository.withdrawRevision({ revisionId, reason: 'Błąd' })
 
         expect(version).toBeGreaterThan(draft.version)
+        expect(publishable).toEqual(Option.some({ explanation: content.explanation }))
+        expect(yield* writtenQuestionRepository.publishableContent(revisionId)).toEqual(
+          Option.none(),
+        )
+        expect(
+          yield* writtenQuestionRepository.revisionPublication(questionId, revisionId),
+        ).toEqual(Option.some({ published: true, withdrawn: true }))
+        expect(
+          yield* writtenQuestionRepository.revisionPublication(questionId, copy.revisionId),
+        ).toEqual(Option.none())
         expect(yield* writtenQuestionRepository.essentialReferences(revisionId)).toEqual([])
         expect(Option.getOrThrow(verified).draft).toMatchObject(
           Option.some({ revisionId, verified: true }),

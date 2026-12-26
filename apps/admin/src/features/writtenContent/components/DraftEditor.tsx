@@ -15,6 +15,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { useId } from 'react'
+import { OutdatedVerificationNotice } from '~admin/features/content/components/OutdatedVerificationNotice'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
 import { draftReferences, requiredText } from '~admin/features/content/validation'
@@ -105,6 +106,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
         {isOutdated => isOutdated && <OutdatedDraftAlert onLoadLatest={loadLatest} />}
       </form.Subscribe>
       <VerificationStatus verification={revision.verification} />
+      <OutdatedVerificationNotice revision={revision} />
       <form
         id={formId}
         onSubmit={submitForm}

@@ -30,6 +30,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { SideBySide } from '~admin/features/content/components/SideBySide'
+import { SubstantiveAfterWithdrawal } from '~admin/features/content/components/SubstantiveAfterWithdrawal'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -217,7 +218,10 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
   const mutation = usePublishDraft(onPublished)
 
   const form = useForm({
-    defaultValues: { version: draft.version, changeKind: '' },
+    defaultValues: {
+      version: draft.version,
+      changeKind: published?.withdrawnAt ? substantiveChange : '',
+    },
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
@@ -240,6 +244,10 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
               m['content.conflict'](),
             ),
             Match.tag('WrittenDraftNotVerified', () => m['content.publishNotVerified']()),
+            Match.tag('DraftVerificationOutdated', () => m['content.verificationOutdated']()),
+            Match.tag('WrittenDraftContentInvalid', () =>
+              m['writtenContent.explanationRequired'](),
+            ),
             Match.orElse(() => m['content.publishFailed']()),
           ),
         }),
@@ -260,7 +268,10 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
       noValidate
     >
       {children}
-      {published && (
+      {published?.withdrawnAt && (
+        <SubstantiveAfterWithdrawal effect={m['writtenContent.substantiveEffect']()} />
+      )}
+      {published && !published.withdrawnAt && (
         <form.Field name="changeKind">
           {field => (
             <FieldSet data-invalid={!field.state.meta.isValid}>

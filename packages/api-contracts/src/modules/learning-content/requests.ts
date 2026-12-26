@@ -39,6 +39,7 @@ import {
   sourceVerification,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
+  canBeEssential,
   QuestionReferenceKind,
   QuestionReferencePosition,
   hasDistinctReferences,
@@ -109,6 +110,9 @@ export const DraftReference = Schema.Struct({
 }).check(
   Schema.makeFilter(reference => reference.address === null || reference.page === null, {
     message: 'A reference cites an address or a page, not both.',
+  }),
+  Schema.makeFilter(reference => !reference.isCritical || canBeEssential(reference.kind), {
+    message: 'A topic reference cannot be essential.',
   }),
 )
 

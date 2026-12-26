@@ -43,5 +43,39 @@ export const encodedRevision = (
 export const revision = (overrides: Partial<typeof WrittenRevision.Encoded> = {}) =>
   Schema.decodeSync(WrittenRevision)(encodedRevision(overrides))
 
+export const checkedEditionId = '60000000-0000-7000-8000-000000000001'
+
+export const replacementEditionId = '60000000-0000-7000-8000-000000000002'
+
+export const sourceVerified = (
+  currentEditionId: string,
+): Partial<typeof WrittenRevision.Encoded> => ({
+  references: [
+    {
+      position: 1,
+      document: {
+        id: '50000000-0000-7000-8000-000000000001',
+        abbreviation: 'PB',
+        title: 'Prawo budowlane',
+      },
+      address: 'art:18/ust:1',
+      page: null,
+      kind: 'direct_basis',
+      isCritical: true,
+      currentEdition: { id: currentEditionId, label: 'Tekst jednolity' },
+      verification: {
+        editionId: checkedEditionId,
+        editionLabel: 'Tekst jednolity',
+        reasoning: 'Sprawdzone.',
+      },
+    },
+  ],
+  verification: {
+    verifiedAt: '2026-01-02T12:00:00.000Z',
+    verifierName: 'Anna Nowak',
+    expertReasoning: null,
+  },
+})
+
 export const questionPage = () =>
   staffPage('content/written-questions/$questionId', `/content/written-questions/${questionId}`)

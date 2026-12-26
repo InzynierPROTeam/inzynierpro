@@ -10,6 +10,7 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
@@ -45,6 +46,13 @@ const EditableQuestionRecord = Schema.Struct({
   substantiveRevisionId: QuestionRevisionId,
 })
 
+const publication = Table.select({
+  published: Table.expression(Schema.Boolean)`${questionRevisions.publishedAt} IS NOT NULL`,
+  withdrawn: Table.expression(Schema.Boolean)`${questionRevisions.withdrawnAt} IS NOT NULL`,
+})
+
+const PublishableRecord = Schema.Struct({ explanation: AnyRichContent })
+
 const documentPath = Table.select({ pathId: pathDocuments.qualificationPathId })
 
 const assignedPath = Table.select({ pathId: pathQuestions.qualificationPathId })
@@ -78,6 +86,28 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
       LEFT JOIN ${draft} ON ${draft.questionId} = ${questions.id}
         AND ${draft.publishedAt} IS NULL
       WHERE ${questions.id} = ${questionId}
+      LIMIT 1
+    `,
+  }),
+  findPublishableContent: SqlSchema.findOneOption({
+    Request: QuestionRevisionId,
+    Result: PublishableRecord,
+    execute: revisionId => sql`
+      SELECT ${questionRevisions.explanation}
+      FROM ${questionRevisions}
+      WHERE ${questionRevisions.id} = ${revisionId}
+        AND ${questionRevisions.publishedAt} IS NULL
+      LIMIT 1
+    `,
+  }),
+  findRevisionPublication: SqlSchema.findOneOption({
+    Request: Schema.Struct({ questionId: WrittenQuestionId, revisionId: QuestionRevisionId }),
+    Result: publication.Result,
+    execute: ({ questionId, revisionId }) => sql`
+      SELECT ${publication.columns}
+      FROM ${questionRevisions}
+      WHERE ${questionRevisions.id} = ${revisionId}
+        AND ${questionRevisions.questionId} = ${questionId}
       LIMIT 1
     `,
   }),

@@ -82,6 +82,13 @@ integration('SqlKnowledgeCheckRepository', shared => {
         yield* knowledgeCheckRepository.discardDraft(copy.revisionId)
         yield* knowledgeCheckRepository.withdrawRevision({ revisionId, reason: 'Błąd' })
 
+        expect(yield* knowledgeCheckRepository.revisionPublication(checkId, revisionId)).toEqual(
+          Option.some({ published: true, withdrawn: true }),
+        )
+        expect(
+          yield* knowledgeCheckRepository.revisionPublication(checkId, copy.revisionId),
+        ).toEqual(Option.none())
+
         expect(saved).toBeGreaterThan(version)
         expect(Option.getOrThrow(content).options).toHaveLength(2)
         expect(

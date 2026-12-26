@@ -20,6 +20,7 @@ import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import {
   InvalidDraftContent,
   type MismatchedChangeKind,
+  type OutdatedVerification,
   type StaleDraft,
   type UnavailableQuestionPath,
   type UnverifiedDraft,
@@ -66,6 +67,7 @@ export class OralQuestionDrafts extends Context.Service<
       | OralQuestionNotFound
       | StaleDraft
       | UnverifiedDraft
+      | OutdatedVerification
       | MismatchedChangeKind
       | InvalidDraftContent
     >
@@ -171,7 +173,11 @@ export class OralQuestionDrafts extends Context.Service<
 
             const [published] = yield* QuestionLifecycleDecider.decide(
               question,
-              QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
+              QuestionLifecycleCommand.PublishDraft({
+                ...target,
+                changeKind,
+                essential: yield* oralQuestionRepository.essentialReferences(target.revisionId),
+              }),
             )
 
             const content = yield* oralQuestionRepository.publishableContent(published.revisionId)

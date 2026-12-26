@@ -41,6 +41,11 @@ export const checksCurrentEditions = (
     ),
   )
 
+export const keepsCheckedEditions = (essential: ReadonlyArray<EssentialReference>) =>
+  essential.every(({ currentEditionId, verifiedEditionId }) =>
+    Option.exists(verifiedEditionId, editionId => Option.contains(currentEditionId, editionId)),
+  )
+
 export const checkedReferences = (verification: DraftVerification) =>
   verification.kind === sourceVerification ? verification.references : []
 

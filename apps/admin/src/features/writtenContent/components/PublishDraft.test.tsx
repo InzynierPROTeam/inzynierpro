@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
+import { WrittenDraftContentInvalid } from '@inzpro/api-contracts/modules/written-content/errors'
 import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { Toaster } from '@inzpro/ui/components/toast'
+import { Schema } from 'effect'
 import React, { act } from 'react'
 import { expect, test, vi } from 'vitest'
 import { dialog, press } from '~admin/features/content/test/RouteHarness'
@@ -87,5 +90,60 @@ test('a republication suggests a substantive change and waits for the choice', a
 
   await vi.waitFor(async () =>
     expect(await page.sentPayload()).toEqual({ version: 1, changeKind: 'substantive' }),
+  )
+})
+
+const RepublicationAfterWithdrawal = () => (
+  <PublishDraft
+    revision={revision()}
+    publishedRevisionId={QuestionRevisionId.make(publishedRevisionId)}
+    disabled={false}
+  />
+)
+
+test('a republication after a withdrawal is substantive without asking', async () => {
+  page.api.mockImplementation((_url, init) =>
+    init?.method === 'GET'
+      ? Promise.resolve(Response.json({ ...published, withdrawnAt: '2026-01-03T12:00:00.000Z' }))
+      : new Promise<Response>(() => {}),
+  )
+  await page.render(RepublicationAfterWithdrawal, contentPublishPermission)
+  await press('Opublikuj')
+
+  await vi.waitFor(() => expect(dialog().textContent).toContain('wycofana'))
+  expect(dialog().querySelector('[role="radio"]')).toBeNull()
+  expect(dialog().textContent).not.toContain('Zmiana kosmetyczna')
+
+  await press('Opublikuj', dialog())
+
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toEqual({ version: 1, changeKind: 'substantive' }),
+  )
+})
+
+const RefusedPublication = () => (
+  <>
+    <FirstPublication />
+    <Toaster closeLabel="Zamknij" />
+  </>
+)
+
+test('a publication refused for a missing explanation says so', async () => {
+  page.api.mockImplementation(() =>
+    Promise.resolve(
+      Response.json(
+        Schema.encodeSync(WrittenDraftContentInvalid)(new WrittenDraftContentInvalid()),
+        {
+          status: 422,
+        },
+      ),
+    ),
+  )
+  await page.render(RefusedPublication, contentPublishPermission)
+  await press('Opublikuj')
+  await press('Opublikuj', dialog())
+
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain('Dodaj wyjaśnienie poprawnej odpowiedzi'),
   )
 })

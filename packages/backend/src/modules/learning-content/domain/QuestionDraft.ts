@@ -49,6 +49,7 @@ export type ReferenceVerification = {
 export type EssentialReference = {
   readonly position: QuestionReferencePosition
   readonly currentEditionId: Option.Option<DocumentEditionId>
+  readonly verifiedEditionId: Option.Option<DocumentEditionId>
   readonly isCitedInCurrentEdition: boolean
   readonly isLocated: boolean
 }

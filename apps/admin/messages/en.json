@@ -474,13 +474,13 @@
     "publishFailed": "Could not publish.",
     "publishNotVerified": "This draft is not verified.",
     "withdraw": "Withdraw",
-    "withdrawTitle": "Withdraw the question?",
-    "withdrawDescription": "The question stops being used at once, including in started sessions. Learners are told.",
+    "withdrawTitle": "Withdraw this version?",
+    "withdrawDescription": "This version stops being used at once, including in started sessions. If it is the one in use, learners are told.",
     "withdrawReason": "Reason for withdrawal",
     "withdrawReasonRequired": "Enter the reason.",
     "withdrawing": "Withdrawing…",
-    "withdrawalDone": "Question withdrawn.",
-    "withdrawFailed": "Could not withdraw the question.",
+    "withdrawalDone": "Version withdrawn.",
+    "withdrawFailed": "Could not withdraw the version.",
     "notWithdrawable": "This revision can no longer be withdrawn.",
     "chooseUnit": "Choose a unit",
     "chooseUnitHint": "Click the passage to cite. The selection includes the units inside it.",
@@ -493,7 +493,9 @@
     "noStructure": "The current edition is not divided into units.",
     "referenceUnlocated": "An essential reference must name a unit or page, or it cannot be verified.",
     "unitStale": "The current edition does not contain this unit. Choose another one.",
-    "pageStale": "The current edition has no page {page}."
+    "pageStale": "The current edition has no page {page}.",
+    "verificationOutdated": "A document this version cites has a new edition. Verify this version again before publishing.",
+    "substantiveAfterWithdrawal": "The current version is withdrawn, so this will be a substantive change."
   },
   "writtenContent": {
     "questions": "Written questions",
@@ -531,7 +533,8 @@
     "missingTitle": "Question not found",
     "missingDescription": "The question does not exist or its draft was discarded.",
     "substantiveEffect": "Changes the meaning of the question or an answer. Learners have to master it again and are told about the update.",
-    "suggestSubstantive": "The correct answer changed, so this is likely a substantive change."
+    "suggestSubstantive": "The correct answer changed, so this is likely a substantive change.",
+    "explanationRequired": "Add an explanation of the correct answer before publishing."
   },
   "editor": {
     "toolbar": "Formatting",

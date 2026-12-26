@@ -14,6 +14,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Array as Arr, Effect, Option, Order, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { section } from '~backend/modules/sources/testing/SourceSamples.js'
 import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import { PdfAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
@@ -178,6 +179,33 @@ integration('the verification of a draft', shared => {
           'verified',
           'verified',
         ])
+      }),
+    )
+
+    it.effect('has to be repeated before publishing once a checked edition is replaced', () =>
+      Effect.gen(function* () {
+        const { documentId, editionId, questions } = yield* drafts
+
+        for (const question of questions) {
+          yield* question.verify(question.version, checkedAgainst(editionId, 'Raz.', 'Dwa.'))
+        }
+
+        const replacement = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+        })
+
+        yield* SourceWorld.storedSections(replacement, [section('art:1'), section('art:2')])
+        yield* SourceFixtures.publishEdition(replacement)
+        yield* SourceFixtures.makeCurrentEdition(documentId, replacement)
+
+        for (const question of questions) {
+          const refused = yield* Effect.flip(question.publish(question.version))
+
+          expect(refused._tag).toBe('DraftVerificationOutdated')
+
+          yield* question.verify(question.version, checkedAgainst(replacement, 'Raz.', 'Dwa.'))
+          yield* question.publish(question.version)
+        }
       }),
     )
 

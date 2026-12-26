@@ -10,6 +10,7 @@ import type {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -21,6 +22,7 @@ import type {
   WrittenDraftContent,
   WrittenDraftRef,
 } from '../../domain/QuestionDraft.js'
+import type { RevisionPublication } from '../../domain/QuestionLifecycle.js'
 
 export type RecordedPathChange = {
   readonly pathId: QualificationPathId
@@ -33,6 +35,10 @@ export class WrittenQuestionRepository extends Context.Service<
     readonly lockQuestion: (
       questionId: WrittenQuestionId,
     ) => Effect.Effect<Option.Option<EditableWrittenQuestion>, InfrastructureError>
+    readonly revisionPublication: (
+      questionId: WrittenQuestionId,
+      revisionId: QuestionRevisionId,
+    ) => Effect.Effect<Option.Option<RevisionPublication>, InfrastructureError>
     readonly createQuestion: (question: {
       readonly documentId: ReferenceDocumentId
       readonly authorId: UserId
@@ -65,6 +71,9 @@ export class WrittenQuestionRepository extends Context.Service<
         readonly expertReasoning: Option.Option<string>
       },
     ) => Effect.Effect<void, InfrastructureError>
+    readonly publishableContent: (
+      revisionId: QuestionRevisionId,
+    ) => Effect.Effect<Option.Option<{ readonly explanation: AnyRichContent }>, InfrastructureError>
     readonly publishDraft: (publication: {
       readonly questionId: WrittenQuestionId
       readonly revisionId: QuestionRevisionId

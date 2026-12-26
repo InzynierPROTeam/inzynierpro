@@ -39,6 +39,16 @@ const bodyField = () => document.querySelector<HTMLTextAreaElement>('textarea[na
 const answerField = (number: number) =>
   document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="Odpowiedź ${number}"]`)!
 
+const kindField = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="combobox"]')].find(
+    element => element.textContent === 'Podstawa prawna',
+  )!
+
+const option = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    element => element.textContent === name,
+  )!
+
 test('a newer draft replaces the unsaved fields only when asked', async () => {
   await page.render(Editor, contentEditPermission)
   await type(bodyField(), 'Moja niezapisana treść')
@@ -108,6 +118,31 @@ test('a reference added to the draft is saved as an essential basis in the quest
       references: [
         { documentId, address: null, page: null, kind: 'direct_basis', isCritical: true },
       ],
+    }),
+  )
+})
+
+test('a reference to a related topic cannot be essential', async () => {
+  await page.render(Editor, contentEditPermission)
+  page.preload(
+    contentCatalogueKeys.listContentDocuments(userId, selectedChoiceRequest(documentId)),
+    { data: [], meta: { total: 0, page: 1, limit: 20, offset: 0 } },
+  )
+
+  await press('Dodaj powiązanie')
+
+  expect(document.body.textContent).toContain('Istotne dla poprawności')
+
+  await act(async () => kindField().click())
+  await act(async () => option('Powiązany temat').click())
+
+  expect(document.body.textContent).not.toContain('Istotne dla poprawności')
+
+  await press('Zapisz wersję roboczą')
+
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toMatchObject({
+      references: [{ documentId, kind: 'topic', isCritical: false }],
     }),
   )
 })

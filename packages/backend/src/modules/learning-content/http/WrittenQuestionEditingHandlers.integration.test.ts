@@ -1,6 +1,9 @@
 import { expect } from '@effect/vitest'
 import { noTeamAccess } from '@inzpro/domain/common/permission'
-import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
+import {
+  cosmeticChange,
+  substantiveChange,
+} from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
@@ -76,17 +79,43 @@ integration('WrittenQuestionEditingHandlers', shared => {
           payload: { version: opened.version, changeKind: substantiveChange },
         })
 
-        const superseded = yield* Effect.flip(
-          client.WrittenQuestionEditing.WithdrawWrittenRevision({
-            params,
-            payload: { reason: 'Nieaktualne' },
-          }),
-        )
+        const withdrawSuperseded = client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params,
+          payload: { reason: 'Nieaktualne' },
+        })
+
+        yield* withdrawSuperseded
+
+        const repeated = yield* Effect.flip(withdrawSuperseded)
+
+        const kept = yield* client.WrittenCatalogue.GetWrittenQuestion({
+          params: { questionId: created.questionId },
+        })
 
         yield* client.WrittenQuestionEditing.WithdrawWrittenRevision({
           params: openedParams,
           payload: { reason: 'Błąd merytoryczny' },
         })
+
+        const fix = yield* client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId: created.questionId },
+          query: {},
+        })
+
+        const fixParams = { questionId: created.questionId, revisionId: fix.revisionId }
+
+        yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params: fixParams,
+          payload: { version: fix.version, verification: Editors.expertCheck },
+        })
+
+        const cosmetic = yield* Effect.flip(
+          client.WrittenDrafts.PublishWrittenDraft({
+            params: fixParams,
+            payload: { version: fix.version, changeKind: cosmeticChange },
+          }),
+        )
+
         yield* client.WrittenQuestionEditing.SetWrittenQuestionPaths({
           params: { questionId: created.questionId },
           payload: { pathIds: [] },
@@ -101,7 +130,9 @@ integration('WrittenQuestionEditingHandlers', shared => {
         })
 
         expect(mismatched._tag).toBe('ChangeKindMismatch')
-        expect(superseded._tag).toBe('WrittenRevisionNotWithdrawable')
+        expect(repeated._tag).toBe('WrittenRevisionNotWithdrawable')
+        expect(kept).toMatchObject({ state: 'published', publishedRevisionId: opened.revisionId })
+        expect(cosmetic._tag).toBe('ChangeKindMismatch')
         expect(details).toMatchObject({ paths: [{ id: pathId }] })
       }),
     )

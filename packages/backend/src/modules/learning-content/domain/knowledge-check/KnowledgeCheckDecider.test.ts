@@ -147,16 +147,28 @@ describe('drafts of a check', () => {
 })
 
 describe('withdrawal and reapproval', () => {
-  it.effect('withdraws the current published revision once', () =>
+  it.effect('withdraws any published revision once', () =>
     Effect.gen(function* () {
-      const withdraw = (state: KnowledgeCheck) =>
+      const withdraw = (revision: { published: boolean; withdrawn: boolean } | null) =>
         KnowledgeCheckDecider.decide(
-          Option.some(state),
-          KnowledgeCheckCommand.Withdraw({ revisionId, reason: 'Błąd.' }),
+          found,
+          KnowledgeCheckCommand.Withdraw({
+            revision: Option.fromNullOr(revision),
+            revisionId: draftId,
+            reason: 'Błąd.',
+          }),
         )
 
-      expect(yield* withdraw(check)).toHaveLength(1)
-      expect(yield* tagOf(withdraw({ ...check, withdrawn: true }))).toBe('UnwithdrawableRevision')
+      expect(yield* withdraw({ published: true, withdrawn: false })).toEqual([
+        KnowledgeCheckEvent.RevisionWithdrawn({ revisionId: draftId, reason: 'Błąd.' }),
+      ])
+      expect(
+        yield* Effect.all([
+          tagOf(withdraw({ published: true, withdrawn: true })),
+          tagOf(withdraw({ published: false, withdrawn: false })),
+          tagOf(withdraw(null)),
+        ]),
+      ).toEqual(Array(3).fill('UnwithdrawableRevision'))
     }),
   )
 
@@ -199,9 +211,12 @@ describe('the state after an event', () => {
     expect(evolve(KnowledgeCheckEvent.DraftDiscarded({ revisionId: draftId })).draft).toEqual(
       Option.none(),
     )
-    expect(
-      evolve(KnowledgeCheckEvent.RevisionWithdrawn({ revisionId, reason: 'Błąd.' })).withdrawn,
-    ).toBe(true)
+
+    const withdrawn = (revision: typeof revisionId) =>
+      evolve(KnowledgeCheckEvent.RevisionWithdrawn({ revisionId: revision, reason: 'Błąd.' }))
+        .withdrawn
+
+    expect([withdrawn(revisionId), withdrawn(draftId)]).toEqual([true, false])
     expect(
       KnowledgeCheckDecider.evolve(
         outdated,

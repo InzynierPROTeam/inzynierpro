@@ -55,7 +55,7 @@ export class KnowledgeCheckNotWithdrawable extends Schema.TaggedError<
   'KnowledgeCheckNotWithdrawable',
   contractError(
     'knowledge_check_not_withdrawable',
-    'Only the offered revision of a check can be withdrawn.',
+    'Only a published revision that is still available can be withdrawn.',
   ),
   ConflictAnnotations(),
 ) {}

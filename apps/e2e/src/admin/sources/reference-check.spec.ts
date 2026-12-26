@@ -10,7 +10,11 @@ import type { CookieJar } from '@inzpro/testing/cookie-jar'
 import { expect, type Page } from '@playwright/test'
 import { Schema } from 'effect'
 import { adminUrl, apiUrl } from '~e2e/environment'
-import { prepareContentDocument, publishQuestion } from '~e2e/fixtures/admin/content'
+import {
+  prepareContentDocument,
+  publishQuestion,
+  verifyQuestionDraft,
+} from '~e2e/fixtures/admin/content'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
@@ -126,7 +130,20 @@ test('a fragment decision resolves both reference checks after an amended editio
     references,
     verification,
   )
+
+  const waiting = await verifyQuestionDraft(
+    staff.jar,
+    target,
+    'Co reguluje art. 1 ustawy testowej?',
+    references,
+    verification,
+  )
+
   await importAndPublish(page, staff.jar, amendedLabel, 'DU/2025/9997 art.4')
+
+  await page.goto(`/tresci/pytania-pisemne/${waiting.questionId}`)
+  await expect(page.getByText(/Zweryfikuj tę wersję ponownie/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opublikuj', exact: true })).toBeDisabled()
 
   await page.goto('/zgloszenia?kind=reference_check&status=open')
   const rows = page.getByRole('link', { name: /Kontrola referencji/ })

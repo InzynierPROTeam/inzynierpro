@@ -39,6 +39,7 @@ const fresh: QuestionLifecycle<Revision> = {
 const essential: EssentialReference = {
   position,
   currentEditionId: Option.some(editionId),
+  verifiedEditionId: Option.some(editionId),
   isCitedInCurrentEdition: true,
   isLocated: true,
 }
@@ -63,11 +64,13 @@ const verify = (verification: DraftVerification, found: ReadonlyArray<EssentialR
 const publish = (
   state: QuestionLifecycle<Revision>,
   changeKind: 'cosmetic' | 'substantive' | null,
+  found: ReadonlyArray<EssentialReference> = [essential],
 ) =>
   QuestionLifecycleDecider.decide(
     { ...state, draft: Option.some({ ...draft, verified: true }) },
     QuestionLifecycleCommand.PublishDraft({
       ...expected,
+      essential: found,
       changeKind: Option.fromNullOr(changeKind),
     }),
   )
@@ -181,6 +184,7 @@ describe('publication', () => {
             published,
             QuestionLifecycleCommand.PublishDraft({
               ...expected,
+              essential: [essential],
               changeKind: Option.some('cosmetic'),
             }),
           ),
@@ -210,33 +214,50 @@ describe('publication', () => {
       expect((yield* after('substantive')).substantiveRevisionId).toBe('draft')
     }),
   )
+
+  it.effect('refuses sources checked against an edition that was replaced since', () =>
+    Effect.gen(function* () {
+      const replaced = DocumentEditionId.make('10000000-0000-7000-8000-000000000002')
+
+      const refusals = yield* Effect.all([
+        tagOf(
+          publish(published, 'substantive', [
+            { ...essential, currentEditionId: Option.some(replaced) },
+          ]),
+        ),
+        tagOf(publish(fresh, null, [{ ...essential, currentEditionId: Option.none() }])),
+        tagOf(publish(fresh, null, [{ ...essential, verifiedEditionId: Option.none() }])),
+      ])
+
+      expect(refusals).toEqual(Array(3).fill('OutdatedVerification'))
+    }),
+  )
+
+  it.effect('publishes an expert verification, which names no edition', () =>
+    Effect.gen(function* () {
+      expect(yield* publish(fresh, null, [])).toHaveLength(1)
+    }),
+  )
+
+  it.effect('takes only a substantive change over a withdrawn revision', () =>
+    Effect.gen(function* () {
+      const withdrawn = { ...published, withdrawn: true }
+
+      expect(yield* tagOf(publish(withdrawn, 'cosmetic'))).toBe('MismatchedChangeKind')
+      expect(yield* publish(withdrawn, 'substantive')).toEqual([
+        QuestionLifecycleEvent.RevisionPublished({
+          revisionId: 'draft',
+          changeKind: 'substantive',
+        }),
+      ])
+    }),
+  )
 })
 
 describe('withdrawal', () => {
   const reason = 'Błąd.'
 
-  it.effect('takes back the current written revision once', () =>
-    Effect.gen(function* () {
-      const withdraw = (state: QuestionLifecycle<Revision>, revisionId: Revision) =>
-        QuestionLifecycleDecider.decide(
-          state,
-          QuestionLifecycleCommand.WithdrawCurrentRevision({ revisionId, reason }),
-        )
-
-      expect(yield* withdraw(published, 'current')).toEqual([
-        QuestionLifecycleEvent.RevisionWithdrawn({ revisionId: 'current', reason }),
-      ])
-      expect(
-        yield* Effect.all([
-          tagOf(withdraw(published, 'older')),
-          tagOf(withdraw({ ...published, withdrawn: true }, 'current')),
-          tagOf(withdraw(fresh, 'draft')),
-        ]),
-      ).toEqual(Array(3).fill('UnwithdrawableRevision'))
-    }),
-  )
-
-  it.effect('takes back any published oral revision', () =>
+  it.effect('takes back any published revision once', () =>
     Effect.gen(function* () {
       const withdraw = (revision: { published: boolean; withdrawn: boolean } | null) =>
         QuestionLifecycleDecider.decide(

@@ -32,6 +32,8 @@ export const QuestionReferenceKind = Schema.Literals(questionReferenceKindValues
 
 export type QuestionReferenceKind = typeof QuestionReferenceKind.Type
 
+export const canBeEssential = (kind: QuestionReferenceKind) => kind !== topicReference
+
 export const excerptUnit = 'unit'
 export const excerptOmission = 'omission'
 
