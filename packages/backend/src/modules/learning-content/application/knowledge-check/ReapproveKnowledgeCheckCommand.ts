@@ -6,9 +6,9 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import type { KnowledgeCheckRevisionRef } from '../../domain/KnowledgeCheck.js'
-import * as KnowledgeCheckDecider from '../../domain/KnowledgeCheckDecider.js'
-import { KnowledgeCheckCommand } from '../../domain/KnowledgeCheckDecider.js'
+import type { KnowledgeCheckRevisionRef } from '../../domain/knowledge-check/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
 import { lockKnowledgeCheck } from '../EditedQuestions.js'
 import { KnowledgeCheckRepository } from '../ports/KnowledgeCheckRepository.js'
 

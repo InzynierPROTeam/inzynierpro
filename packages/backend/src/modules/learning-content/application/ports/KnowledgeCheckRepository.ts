@@ -18,7 +18,7 @@ import type {
   KnowledgeCheckDraft,
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
-} from '../../domain/KnowledgeCheck.js'
+} from '../../domain/knowledge-check/KnowledgeCheck.js'
 
 export class KnowledgeCheckRepository extends Context.Service<
   KnowledgeCheckRepository,

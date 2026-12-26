@@ -12,7 +12,11 @@ import type {
 } from '~backend/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { KnowledgeCheckCandidate, SessionQuiz, QuizCheck } from '../../domain/SessionQuiz.js'
+import type {
+  KnowledgeCheckCandidate,
+  SessionQuiz,
+  QuizCheck,
+} from '../../domain/quiz/SessionQuiz.js'
 import type { SessionKey } from './StudySessionRepository.js'
 
 export class SessionQuizReader extends Context.Service<

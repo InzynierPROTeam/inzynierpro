@@ -1,6 +1,6 @@
 import { Option } from 'effect'
 
-import type { RecordedWarning } from '../domain/BuildWarningRules.js'
+import type { RecordedWarning } from '../domain/editions/BuildWarningRules.js'
 import type { EliAmendmentChange, EliBuildWarning } from '../domain/EliBuildModel.js'
 
 export const toChangeResponse = ({ instruction, ...change }: EliAmendmentChange) => ({

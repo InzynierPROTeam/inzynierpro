@@ -13,7 +13,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { studyMomentAt, suggestedReviewScope } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
-import type { SessionNextStep } from '../../domain/SessionNextStep.js'
+import type { SessionNextStep } from '../../domain/session/SessionNextStep.js'
 import * as SessionSettingsPolicy from '../../domain/SessionSettingsPolicy.js'
 import { ReviewQueueReader } from '../ports/ReviewQueueReader.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'

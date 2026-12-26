@@ -11,7 +11,7 @@ import {
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 
-import type { SessionNextStep } from '../domain/SessionNextStep.js'
+import type { SessionNextStep } from '../domain/session/SessionNextStep.js'
 import * as ApplicationFixtures from '../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../testing/StudyFixtures.js'
 import * as WrittenStudyResponseMapper from './WrittenStudyResponseMapper.js'

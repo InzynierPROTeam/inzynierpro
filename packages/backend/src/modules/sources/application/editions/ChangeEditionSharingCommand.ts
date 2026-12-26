@@ -6,7 +6,7 @@ import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 
-import * as EditionRules from '../../domain/EditionRules.js'
+import * as EditionRules from '../../domain/editions/EditionRules.js'
 import type { EditionSharing } from '../../domain/SourceModel.js'
 import { EditionRepository } from '../ports/EditionRepository.js'
 import { SourceReader } from '../ports/SourceReader.js'

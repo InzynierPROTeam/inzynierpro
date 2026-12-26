@@ -5,9 +5,9 @@ import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-ident
 import { Option } from 'effect'
 
 import type { LoadedBuild } from '../application/eli-import/EliImportLoading.js'
+import type { EliBaseText } from '../domain/eli-import/EliDocumentModel.js'
+import type { EliMetadata } from '../domain/eli-import/EliPublication.js'
 import type { EliBuild, EliBuildReport } from '../domain/EliBuildModel.js'
-import type { EliBaseText } from '../domain/EliDocumentModel.js'
-import type { EliMetadata } from '../domain/EliPublication.js'
 import { buildId, day, section } from './SourceSamples.js'
 
 export const actId = EliIdentifier.make('DU/2024/10')

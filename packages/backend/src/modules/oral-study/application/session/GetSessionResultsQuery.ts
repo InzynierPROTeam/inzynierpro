@@ -6,7 +6,7 @@ import { Effect, Option } from 'effect'
 import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 
-import type { SessionQuestionResult } from '../../domain/StudySession.js'
+import type { SessionQuestionResult } from '../../domain/session/StudySession.js'
 import { StudySessionReader } from '../ports/StudySessionReader.js'
 
 type Input = {

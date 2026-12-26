@@ -2,7 +2,7 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import { Context, Effect, Layer, Option } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { EliBaseText } from '../../domain/EliDocumentModel.js'
+import type { EliBaseText } from '../../domain/eli-import/EliDocumentModel.js'
 import { type EliUnavailable, OfficialEliPdfUnavailable } from '../../domain/EliErrors.js'
 import { EliClient } from '../ports/EliClient.js'
 import { EliDocumentClient } from '../ports/EliDocumentClient.js'

@@ -8,8 +8,8 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { KnowledgeCheckRepository } from '../../application/ports/KnowledgeCheckRepository.js'
 import { OralQuestionRepository } from '../../application/ports/OralQuestionRepository.js'
 import * as Editors from '../../testing/Editors.js'
+import * as SqlOralQuestionRepository from './oral/SqlOralQuestionRepository.js'
 import * as SqlKnowledgeCheckRepository from './SqlKnowledgeCheckRepository.js'
-import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
 
 const subjects = Layer.merge(
   SqlKnowledgeCheckRepository.layer,

@@ -11,7 +11,7 @@ import { DailyPlans, ReviewScheduler } from '~backend/modules/learning/public.js
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { OralStudySession } from '../../domain/OralStudySession.js'
+import type { OralStudySession } from '../../domain/session/OralStudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { AnswerStatisticsRepository } from '../ports/AnswerStatisticsRepository.js'

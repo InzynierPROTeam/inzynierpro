@@ -9,7 +9,7 @@ import { Effect, Option, Random } from 'effect'
 import { StaleSessionScope } from '~backend/modules/learning/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { NewStudySession } from '../domain/StudySession.js'
+import type { NewStudySession } from '../domain/session/StudySession.js'
 import { StudyMaterialReader } from './ports/StudyMaterialReader.js'
 import { StudySessionReader } from './ports/StudySessionReader.js'
 import { StudySessionRepository } from './ports/StudySessionRepository.js'

@@ -2,8 +2,8 @@ import type { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-
 import { Context, type Effect } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
+import type { EliPdfReference, EliPublication } from '../../domain/eli-import/EliPublication.js'
 import type { EliUnavailable } from '../../domain/EliErrors.js'
-import type { EliPdfReference, EliPublication } from '../../domain/EliPublication.js'
 
 export class EliClient extends Context.Service<
   EliClient,

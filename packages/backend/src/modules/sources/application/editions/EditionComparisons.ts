@@ -1,9 +1,9 @@
 import { Context, DateTime, Effect, Layer, Option, Order } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { EditionPair, FragmentVersionPair } from '../../domain/EditionImpactModel.js'
-import { compareEditionFragments } from '../../domain/EditionImpactRules.js'
-import { followRelocations, relocationChain } from '../../domain/RelocationRules.js'
+import type { EditionPair, FragmentVersionPair } from '../../domain/editions/EditionImpactModel.js'
+import { compareEditionFragments } from '../../domain/editions/EditionImpactRules.js'
+import { followRelocations, relocationChain } from '../../domain/editions/RelocationRules.js'
 import { ReferenceDocumentNotFound, SourceConflict } from '../../domain/SourceErrors.js'
 import type { SourceEdition } from '../../domain/SourceModel.js'
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'

@@ -225,7 +225,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   },
   {
     reader:
-      'modules/learning-content/infrastructure/persistence/OralQuestionStructureStatements.ts',
+      'modules/learning-content/infrastructure/persistence/oral/OralQuestionStructureStatements.ts',
     owners: ['qualifications', 'submissions'],
     reason:
       'A regional link names the district chamber and checks the recalled question set it comes from.',
@@ -257,13 +257,13 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'A ranking shows the name, image and profile visibility of each account and leaves out the ones waiting for deletion.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/MaterialReadStatements.ts',
+    reader: 'modules/written-study/infrastructure/persistence/material/MaterialReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason:
       'Study material is the published questions of a path with the learner coverage of each.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/SessionReadStatements.ts',
+    reader: 'modules/written-study/infrastructure/persistence/session/SessionReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason:
       'A session shows its pinned question revisions, document and withdrawals with the learner answers.',
@@ -275,22 +275,23 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'Due reviews and their history follow the substantive content of the pinned and current revisions.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/FavoritesReadStatements.ts',
+    reader: 'modules/written-study/infrastructure/persistence/personal/FavoritesReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason: 'Favourites are listed and drawn from the published questions of a path.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/NotesReadStatements.ts',
+    reader: 'modules/written-study/infrastructure/persistence/personal/NotesReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason: 'Notes are listed with their question, document and the wording they were written for.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/QuestionDetailsStatements.ts',
+    reader:
+      'modules/written-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
     owners: ['learning-content'],
     reason: 'Question details join the current published revision with the learner history.',
   },
   {
-    reader: 'modules/written-study/infrastructure/persistence/NotesWriteStatements.ts',
+    reader: 'modules/written-study/infrastructure/persistence/personal/NotesWriteStatements.ts',
     owners: ['learning-content'],
     reason: 'A saved note pins the current revision of its question.',
   },
@@ -301,7 +302,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'Study material is the published questions of a path with the learner coverage of each.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/SessionReadStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/session/SessionReadStatements.ts',
     owners: ['learning-content'],
     reason:
       'A session shows its pinned question revisions, category and withdrawals with the learner assessments.',
@@ -313,27 +314,27 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'Due reviews and their history follow the substantive content of the pinned and current revisions.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/FavoritesReadStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/personal/FavoritesReadStatements.ts',
     owners: ['learning-content'],
     reason: 'Favourites are listed and drawn from the published questions of a path.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/NotesReadStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/personal/NotesReadStatements.ts',
     owners: ['learning-content'],
     reason: 'Notes are listed with their question, category and the wording they were written for.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/QuestionDetailsStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
     owners: ['learning-content'],
     reason: 'Question details join the current published revision with the learner history.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/NotesWriteStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/personal/NotesWriteStatements.ts',
     owners: ['learning-content'],
     reason: 'A saved note pins the current revision of its question.',
   },
   {
-    reader: 'modules/oral-study/infrastructure/persistence/SessionQuizReadStatements.ts',
+    reader: 'modules/oral-study/infrastructure/persistence/quiz/SessionQuizReadStatements.ts',
     owners: ['learning-content'],
     reason: 'A quiz draws published knowledge checks that match the wording pinned by the session.',
   },

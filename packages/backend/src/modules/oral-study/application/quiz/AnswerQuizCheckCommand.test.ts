@@ -7,7 +7,7 @@ import { ReviewScheduler } from '~backend/modules/learning/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { QuizCheck } from '../../domain/SessionQuiz.js'
+import type { QuizCheck } from '../../domain/quiz/SessionQuiz.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { AnswerStatisticsRepository } from '../ports/AnswerStatisticsRepository.js'

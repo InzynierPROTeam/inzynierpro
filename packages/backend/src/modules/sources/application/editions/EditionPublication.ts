@@ -11,7 +11,7 @@ import { StaffChanges, type StaffPermissionMissing } from '~backend/modules/staf
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import * as EditionRules from '../../domain/EditionRules.js'
+import * as EditionRules from '../../domain/editions/EditionRules.js'
 import { ReferenceDocumentNotFound, SourceConflict } from '../../domain/SourceErrors.js'
 import { EditionRepository } from '../ports/EditionRepository.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'

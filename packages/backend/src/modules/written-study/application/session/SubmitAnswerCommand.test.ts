@@ -11,7 +11,7 @@ import { DailyPlans, type ReviewCard } from '~backend/modules/learning/public.js
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import type { WrittenStudySession } from '../../domain/WrittenStudySession.js'
+import type { WrittenStudySession } from '../../domain/session/WrittenStudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { StudyMaterialReader } from '../ports/StudyMaterialReader.js'

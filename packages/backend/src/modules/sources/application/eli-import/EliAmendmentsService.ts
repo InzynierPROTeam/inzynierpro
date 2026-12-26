@@ -9,15 +9,15 @@ import {
   planAmendingAct,
   amendmentOrder,
   startingText,
-} from '../../domain/EliAmendmentPlanRules.js'
+} from '../../domain/eli-import/EliAmendmentPlanRules.js'
+import type { EliBaseText } from '../../domain/eli-import/EliDocumentModel.js'
+import { promulgatedFileUrl } from '../../domain/eli-import/EliImportRules.js'
+import type { EliMetadata } from '../../domain/eli-import/EliPublication.js'
 import type { EliAmendmentChange } from '../../domain/EliBuildModel.js'
 import type { EliAmendments } from '../../domain/EliBuildModel.js'
 import type { EliBuildWarning } from '../../domain/EliBuildModel.js'
-import type { EliBaseText } from '../../domain/EliDocumentModel.js'
 import type { EliUnavailable } from '../../domain/EliErrors.js'
 import { OfficialEliPdfUnavailable } from '../../domain/EliErrors.js'
-import { promulgatedFileUrl } from '../../domain/EliImportRules.js'
-import type { EliMetadata } from '../../domain/EliPublication.js'
 import type { DocumentSection } from '../../domain/ReferenceDocumentModel.js'
 import { EliClient } from '../ports/EliClient.js'
 import { EliDocumentClient } from '../ports/EliDocumentClient.js'
