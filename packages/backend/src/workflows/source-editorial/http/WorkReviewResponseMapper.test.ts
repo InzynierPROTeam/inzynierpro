@@ -3,13 +3,13 @@ import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/
 import { Option } from 'effect'
 
 import { editionReview } from '../testing/SourceEditorialStubs.js'
-import * as WorkReviewMapper from './WorkReviewMapper.js'
+import * as WorkReviewResponseMapper from './WorkReviewResponseMapper.js'
 
 const address = DocumentSectionAddress.make('art:1')
 
-describe('WorkReviewMapper', () => {
+describe('WorkReviewResponseMapper', () => {
   it('writes the unknown counts of an edition review as null', () => {
-    expect(WorkReviewMapper.toEditionReviewDto(editionReview)).toEqual({
+    expect(WorkReviewResponseMapper.toEditionReviewDto(editionReview)).toEqual({
       ...editionReview,
       addedCount: null,
       changedCount: 1,
@@ -34,7 +34,7 @@ describe('WorkReviewMapper', () => {
       ],
     }
 
-    expect(WorkReviewMapper.toReferenceCheckDto(check, new Map())).toEqual({
+    expect(WorkReviewResponseMapper.toReferenceCheckDto(check, new Map())).toEqual({
       beforeLabel: 'Before',
       afterLabel: 'After',
       canResolve: false,
@@ -49,12 +49,6 @@ describe('WorkReviewMapper', () => {
         },
       ],
     })
-    expect(WorkReviewMapper.referenceCheckContents(check)).toEqual([])
-  })
-
-  it('reads an absent side of a decided unit', () => {
-    expect(
-      WorkReviewMapper.toFragmentVersionPair({ beforeAddress: address, afterAddress: null }),
-    ).toEqual({ beforeAddress: Option.some(address), afterAddress: Option.none() })
+    expect(WorkReviewResponseMapper.referenceCheckContents(check)).toEqual([])
   })
 })

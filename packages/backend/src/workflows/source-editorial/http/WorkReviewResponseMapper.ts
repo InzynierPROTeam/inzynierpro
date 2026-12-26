@@ -1,4 +1,3 @@
-import type { NoReferenceImpactPayload } from '@inzpro/api-contracts/modules/work-items/requests'
 import { Option, type Effect } from 'effect'
 import * as SharedEliBuildResponseMapper from '~backend/modules/sources/http/SharedEliBuildResponseMapper.js'
 import * as SharedSectionResponseMapper from '~backend/modules/sources/http/SharedSectionResponseMapper.js'
@@ -69,11 +68,4 @@ export const toReferenceCheckDto = (
       Option.map(decision, ({ itemId, reasoning }) => ({ itemId, reasoning })),
     ),
   })),
-})
-
-export const toFragmentVersionPair = (
-  fragment: (typeof NoReferenceImpactPayload.Type)['fragment'],
-) => ({
-  beforeAddress: Option.fromNullishOr(fragment.beforeAddress),
-  afterAddress: Option.fromNullishOr(fragment.afterAddress),
 })

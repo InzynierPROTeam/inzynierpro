@@ -1,16 +1,8 @@
 import type {
-  EditionPayload,
-  SaveUnitPayload,
-  SourceDocumentPayload,
-} from '@inzpro/api-contracts/modules/learning-content/requests'
-import type {
   EliBuild as EliBuildResponse,
   SourceEdition as SourceEditionResponse,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
-import {
-  utcIsoDateTimeToDateTimeUtc,
-  dateTimeUtcToUtcIsoDateTime,
-} from '@inzpro/domain/common/date-time'
+import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-build'
 import { type Effect, Option } from 'effect'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
@@ -21,25 +13,11 @@ import type { SourceDocument, SourceEdition } from '../domain/SourceModel.js'
 import * as SharedEliBuildResponseMapper from './SharedEliBuildResponseMapper.js'
 import * as SharedSectionResponseMapper from './SharedSectionResponseMapper.js'
 
-export const toDocumentDetails = (payload: typeof SourceDocumentPayload.Type) => ({
-  ...payload,
-  description: Option.fromNullishOr(payload.description),
-  eliIdentifier: Option.fromNullishOr(payload.eliIdentifier),
-})
-
 export const toDocumentResponse = (document: SourceDocument) => ({
   ...document,
   description: Option.getOrNull(document.description),
   eliIdentifier: Option.getOrNull(document.eliIdentifier),
   currentEditionId: Option.getOrNull(document.currentEditionId),
-})
-
-export const toEditionDetails = (payload: typeof EditionPayload.Type) => ({
-  ...payload,
-  effectiveFrom: utcIsoDateTimeToDateTimeUtc(payload.effectiveFrom),
-  pdfAssetId: Option.fromNullishOr(payload.pdfAssetId),
-  baseText: Option.fromNullishOr(payload.baseText),
-  stateDate: Option.map(Option.fromNullishOr(payload.stateDate), utcIsoDateTimeToDateTimeUtc),
 })
 
 export const toEditionSummary = (edition: SourceEdition) => ({
@@ -69,20 +47,6 @@ export const toEditionResponse = ({
   pdfAssetId: Option.getOrNull(edition.pdfAssetId),
   baseText: Option.getOrNull(edition.baseText),
   stateDate: Option.getOrNull(Option.map(edition.stateDate, dateTimeUtcToUtcIsoDateTime)),
-})
-
-export const toUnitEdit = (payload: typeof SaveUnitPayload.Type) => ({
-  originalAddress: Option.fromNullishOr(payload.originalAddress),
-  warning: Option.fromNullishOr(payload.warning),
-  position: payload.position,
-  unit: {
-    address: payload.address,
-    parentAddress: Option.fromNullishOr(payload.parentAddress),
-    title: Option.fromNullishOr(payload.title),
-    marker: Option.fromNullishOr(payload.marker),
-    status: payload.status,
-    content: Option.fromNullishOr(payload.content),
-  },
 })
 
 export const toEditionTreeResponse = (

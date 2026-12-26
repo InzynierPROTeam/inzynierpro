@@ -25,12 +25,6 @@ it('answers a listed submission in the form of its type', () => {
   ).toEqual(SharedResponseMapper.toAppReportSubmissionDto(appReport))
 })
 
-it('reads null answers as unanswered and writes them back as null', () => {
-  const read = SubmissionResponseMapper.fromExamFeedbackAnswersDto(unansweredDto)
-
-  expect(read).toEqual(unansweredExamFeedback)
-})
-
 it('answers feedback with its progress and given answers', () => {
   const feedback = {
     examPart: 'written' as const,

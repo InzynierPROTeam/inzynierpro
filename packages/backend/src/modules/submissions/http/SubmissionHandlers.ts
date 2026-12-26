@@ -12,6 +12,7 @@ import * as DismissExamFeedbackCommand from '../application/DismissExamFeedbackC
 import * as GetExamFeedbackQuery from '../application/GetExamFeedbackQuery.js'
 import * as GetMySubmissionsQuery from '../application/GetMySubmissionsQuery.js'
 import * as SaveExamFeedbackCommand from '../application/SaveExamFeedbackCommand.js'
+import * as SubmissionRequestMapper from './SubmissionRequestMapper.js'
 import * as SubmissionResponseMapper from './SubmissionResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
@@ -40,7 +41,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Submissions', handlers =>
           examSessionId: payload.examSessionId,
           examPart: params.examPart,
           step: payload.step,
-          answers: SubmissionResponseMapper.fromExamFeedbackAnswersDto(payload.answers),
+          answers: SubmissionRequestMapper.fromExamFeedbackAnswersDto(payload.answers),
         }),
       ).pipe(
         Effect.map(({ feedback, rewards }) => ({

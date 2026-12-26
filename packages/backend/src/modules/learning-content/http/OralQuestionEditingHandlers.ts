@@ -26,7 +26,7 @@ import * as SaveOralDraftCommand from '../application/oral/SaveOralDraftCommand.
 import * as SetOralQuestionPathsCommand from '../application/oral/SetOralQuestionPathsCommand.js'
 import * as VerifyOralDraftCommand from '../application/oral/VerifyOralDraftCommand.js'
 import * as WithdrawOralRevisionCommand from '../application/oral/WithdrawOralRevisionCommand.js'
-import * as LearningContentMapper from './LearningContentMapper.js'
+import * as LearningContentRequestMapper from './LearningContentRequestMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', handlers =>
   handlers
@@ -39,7 +39,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
             content: {
               body: payload.body,
               answer: payload.answer,
-              references: LearningContentMapper.toDraftReferences(payload.references),
+              references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
         ),
