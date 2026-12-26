@@ -143,6 +143,16 @@ describe('SubmitAnswerCommand', () => {
     }),
   )
 
+  it.effect('reports no due review for a due card answered outside a review', () =>
+    Effect.gen(function* () {
+      const { journal, command } = run({ dueAt: Option.some(StudyFixtures.openedAt) })
+
+      yield* command
+
+      expect(journal.entries).toContain('reward Written')
+    }),
+  )
+
   it.effect('changes nothing when the same answer is sent again', () =>
     Effect.gen(function* () {
       const { journal, command } = run({
