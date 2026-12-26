@@ -93,6 +93,22 @@ describe('test files', () => {
     ).toEqual([`${persistence}/BadgeStatements.ts is run by no adapter with an integration test`])
   })
 
+  it('covers the parts of a handler group through the group that composes them', () => {
+    const http = `${module}/http`
+
+    expect(
+      problemsOf({
+        [`${http}/StreakHandlers.ts`]:
+          "import * as Today from './TodayHandlers.js'; export const layer = () => Today",
+        [`${http}/TodayHandlers.ts`]:
+          "import { key } from './StreakRequestMapper.js'; export const handlers = () => key",
+        [`${http}/StreakRequestMapper.ts`]: logic,
+        [`${http}/BadgeHandlers.ts`]: logic,
+        [`${http}/StreakHandlers.integration.test.ts`]: '',
+      }),
+    ).toEqual([`${http}/BadgeHandlers.ts has logic and needs BadgeHandlers.integration.test.ts`])
+  })
+
   it('exempts composition only while it does not branch, and leaves support code out', () => {
     expect(
       problemsOf({

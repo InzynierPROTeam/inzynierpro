@@ -6,6 +6,7 @@ type Operations = {
   readonly role: string
   readonly required: ReadonlyArray<string>
   readonly optional: ReadonlyArray<string>
+  readonly part?: string
 }
 
 const operationsOf = ({ layer, name }: BackendSource): Operations | undefined => {
@@ -25,7 +26,7 @@ const operationsOf = ({ layer, name }: BackendSource): Operations | undefined =>
   }
 
   if (layer === 'http' && name.endsWith('Handlers')) {
-    return only('handler group', 'layer')
+    return { ...only('handler group', 'layer'), part: 'handlers' }
   }
 
   if (layer === 'infrastructure' && /^Sql[A-Z]/.test(name)) {
@@ -109,8 +110,8 @@ export const operationNamesRule = defineRule({
       return {}
     }
 
-    const { role, required, optional } = operations
-    const allowed = [...required, ...optional]
+    const { role, required, optional, part } = operations
+    const allowed = [...required, ...optional, ...(part === undefined ? [] : [part])]
     const exported = new Set<string>()
 
     const record = (node: ESTree.Node, name: string) => {
@@ -146,6 +147,10 @@ export const operationNamesRule = defineRule({
         }
       },
       'Program:exit'(node) {
+        if (part !== undefined && exported.has(part)) {
+          return
+        }
+
         for (const operation of required) {
           if (!exported.has(operation)) {
             context.report({

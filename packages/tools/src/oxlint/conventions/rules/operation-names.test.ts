@@ -11,6 +11,7 @@ const extra = { messageId: 'extra' }
 
 tester.run('conventions/operation-names', operationNamesRule, {
   valid: [
+    { filename: `${module}/http/SessionHandlers.ts`, code: 'export const handlers = {}' },
     { filename: command, code: "export const execute = Effect.fn('a')(function* () {})" },
     {
       filename: command,
@@ -85,7 +86,7 @@ tester.run('conventions/operation-names', operationNamesRule, {
     },
     {
       filename: `${module}/http/RankingHandlers.ts`,
-      code: 'export const handlers = 1',
+      code: 'export const rankingHandlers = 1',
       errors: [extra, missing],
     },
     {

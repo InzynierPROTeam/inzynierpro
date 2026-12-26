@@ -37,6 +37,10 @@ const databaseTested = new RegExp(
   `^${unit}(?:infrastructure/persistence/Sql\\w+|http/\\w+Handlers)\\.ts$`,
 )
 
+const handlerGroupPart = new RegExp(
+  `^${unit}http/(?!Shared)\\w+(?:Handlers|HandlerErrors|RequestMapper)\\.ts$`,
+)
+
 const inMemory = new RegExp(`^(${unit})testing/InMemory(\\w+)\\.ts$`)
 
 type Sources = ReadonlyMap<string, string>
@@ -94,7 +98,7 @@ const importsOf = (sources: Sources, path: string) =>
 
 const beside = (path: string, suffix: string) => path.replace(/\.ts$/, suffix)
 
-const isRunByTestedAdapter = (
+const isRunByTestedImporter = (
   sources: Sources,
   path: string,
   seen: ReadonlySet<string> = new Set(),
@@ -110,7 +114,7 @@ const isRunByTestedAdapter = (
     .some(
       importer =>
         sources.has(beside(importer, '.integration.test.ts')) ||
-        isRunByTestedAdapter(sources, importer, new Set([...seen, path])),
+        isRunByTestedImporter(sources, importer, new Set([...seen, path])),
     )
 
 const missingTest = (sources: Sources, path: string) => {
@@ -119,9 +123,13 @@ const missingTest = (sources: Sources, path: string) => {
   const name = posix.basename(path, '.ts')
 
   if (statements.test(path)) {
-    return isRunByTestedAdapter(sources, path)
+    return isRunByTestedImporter(sources, path)
       ? undefined
       : `${path} is run by no adapter with an integration test`
+  }
+
+  if (handlerGroupPart.test(path) && isRunByTestedImporter(sources, path)) {
+    return undefined
   }
 
   if (databaseTested.test(path)) {

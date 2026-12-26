@@ -357,6 +357,8 @@ export class NotificationNotFound extends Schema.TaggedError<
 
 A `*Handlers` file implements one contract group on `ServerApi`, the contract plus the server's boundary. A handler takes the actor from `CurrentUser`, calls one operation (a command, a query, an application service or a reader), maps each business error to a contract error and shapes the response. It holds no business logic.
 
+A large group is split by area: each `<Area>Handlers` file beside it exports `handlers`, the implementations of that area's endpoints, and the group's file composes them into its `layer` with `handleAll`, as [WrittenStudyHandlers](../packages/backend/src/modules/written-study/http/WrittenStudyHandlers.ts) does. What the areas share goes into a mapper or an `*Errors` file of `http/`.
+
 A handler reads nothing after a command: it maps what the command returns. Its response mapper may still resolve what other modules own, such as references and asset addresses. A GET handler may run a command before its query when the read has to show the effect of time, such as finishing an exam whose deadline passed before returning it. The command owns that write and the query stays read-only.
 
 ```ts
@@ -459,7 +461,7 @@ A double may not claim more than the database does. An in-memory port is `testin
 
 ### test-files
 
-The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter beside it that imports it, directly or through other statements, has an integration test.
+The `test-files` repository test of `@inzpro/tools` ([source](../packages/tools/src/repository/test-files.ts)) fails when a file of `packages/backend`, `apps/api` or `apps/worker` has a function or a branch and lacks the test above, or when an in-memory port does not share its contract with its SQL adapter. A `*Statements.ts` file counts as tested when an adapter beside it that imports it, directly or through other statements, has an integration test. In the same way, a part of a handler group (an area's `*Handlers`, and the request mapper or `*HandlerErrors` the parts share) counts as tested when the group's file that composes it has one.
 
 Exempt are:
 
