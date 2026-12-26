@@ -62,7 +62,7 @@ export const make = (config: RedisConfig) =>
     { interruptible: true },
   )
 
-export const makeConnectingInBackground = (config: RedisConfig) =>
+const makeConnectingInBackground = (config: RedisConfig) =>
   Effect.gen(function* () {
     const client = yield* Effect.acquireRelease(createDisconnected(config), client =>
       client.isReady
