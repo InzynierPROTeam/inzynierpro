@@ -320,7 +320,7 @@ markAllRead: Effect.fn('Notifications.SqlNotificationRepository.markAllRead')(fu
 
 - Every table has one owner file, and a module imports only its own. A read model that joins another owner's tables is listed in the lint policy with its reason. Writes to another owner's data go through its public operations. The exception is a column listed in `crossOwnerWrites`, with its writer and reason: `staff` changes `users.role` ([ADR-0028](adr/0028-admin-application-roles-and-staff-permissions.md)).
 - A new table with learner data is classified for account deletion and path reset ([ADR-0023](adr/0023-account-deletion-and-retention.md)); a test fails for an unclassified one.
-- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until a released database holds data to keep, a change edits its owner's file and local databases are recreated with `pnpm db:reset` ([Bootstrap migrations](architecture.md#bootstrap-migrations)); after that, numbers only grow and released files do not change.
+- Migrations are one set ordered by owner, `migrations/<number>_<owner>.ts`, statically imported by `migrations/index.ts`. A number is used once. Until a released database holds data to keep, a change edits its owner's file and local databases are recreated with `pnpm --filter @inzpro/backend db:reset` ([Bootstrap migrations](architecture.md#bootstrap-migrations)); after that, numbers only grow and released files do not change.
 - Queue tables belong to Effect ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)).
 
 ## Transactions and concurrency
@@ -435,7 +435,7 @@ Backend tests use `@effect/vitest`. [ADR-0015](adr/0015-monorepo-structure-toolc
 
 `apps/worker` has one start-up test, which runs the complete worker on a database of its own, so it takes no other test's jobs.
 
-`pnpm test:unit` and `pnpm test:integration` run one kind each across the repository, and `pnpm test:coverage` measures both.
+`pnpm exec turbo test:unit` and `scripts/with-test-services.sh pnpm exec turbo test:integration` run one kind each across the workspaces, and `pnpm test:coverage` measures both.
 
 Every file with logic has its own test beside it, and scenario tests over several files come on top. `notifications` and `mock-exams` are the examples to copy; the paths below are inside `modules/mock-exams` unless they name another folder.
 

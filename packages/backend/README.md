@@ -19,15 +19,17 @@ import { workerLayer } from '@inzpro/backend/worker'
 
 ## Scripts
 
-| Script             | Does                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `test`             | Runs both test projects, inside `scripts/with-test-services.sh`.                     |
-| `test:unit`        | Runs the unit tests, which need no services.                                         |
-| `test:integration` | Runs the integration tests, inside the same script.                                  |
-| `db:seed`          | Seeds the technical catalogue with the settings of `apps/api/.env` (`pnpm db:seed`). |
-| `db:reset`         | Drops, migrates and seeds the development database (`pnpm db:reset`).                |
-| `otp`              | Prints the newest local sign-in code (`pnpm otp`).                                   |
-| `e2e:serve`        | Starts the API that the E2E suite runs against.                                      |
+Run one with `pnpm --filter @inzpro/backend <script>`.
+
+| Script             | Does                                                                |
+| ------------------ | ------------------------------------------------------------------- |
+| `test`             | Runs both test projects, inside `scripts/with-test-services.sh`.    |
+| `test:unit`        | Runs the unit tests, which need no services.                        |
+| `test:integration` | Runs the integration tests, inside the same script.                 |
+| `db:seed`          | Seeds the technical catalogue with the settings of `apps/api/.env`. |
+| `db:reset`         | Drops, migrates and seeds the development database.                 |
+| `otp`              | Prints the newest local sign-in code.                               |
+| `e2e:serve`        | Starts the API that the E2E suite runs against.                     |
 
 ## Dependencies
 

@@ -4,7 +4,7 @@
   "type": "module",
   "sideEffects": false,
   "scripts": {
-    "dev": "vite dev",
+    "dev": "turbo build --filter=@inzpro/admin^... && vite dev",
     "build": "vite build",
     "preview": "vite preview",
     "messages": "node scripts/compile-messages.ts",

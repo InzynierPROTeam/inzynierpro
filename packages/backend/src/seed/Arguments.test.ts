@@ -11,7 +11,7 @@ describe('seed arguments', () => {
     Effect.gen(function* () {
       const failure = yield* Effect.flip(readSeedArguments(args))
 
-      expect(failure.message).toContain('Usage: seed')
+      expect(failure.message).toContain('Usage: db:seed')
     }),
   )
 

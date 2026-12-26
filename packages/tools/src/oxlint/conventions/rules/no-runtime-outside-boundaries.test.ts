@@ -33,7 +33,7 @@ tester.run('conventions/no-runtime-outside-boundaries', noRuntimeOutsideBoundari
       errors: [error],
     },
     {
-      filename: file('database/tables/identity.ts'),
+      filename: file('runtime/database/Transaction.ts'),
       code: 'const value = Effect.runFork(program)',
       errors: [error],
     },

@@ -4,7 +4,7 @@ Every data schema has exactly one home, decided by what it describes. A single v
 
 A module model is declared independently of its DTO and of its rows, even when they share most fields. A model built by spreading DTO fields made the backend domain depend on the public HTTP shape, and rows derived from models chained a single API change through three layers. The duplicated fields are the price of letting the API, the domain and the database change separately. Rows decode straight into the model only when the columns match it one to one; otherwise the adapter declares a private row schema and maps it explicitly.
 
-The layer folders inside a module that this decision first set were replaced by the layout of [ADR-0037](0037-target-backend-architecture.md), described in [docs/backend.md](../backend.md#inside-a-module). The `conventions/domain-vocabulary` lint rule keeps object schemas out of `@inzpro/domain`.
+The layer folders inside a module that this decision first set were replaced by the layout of [ADR-0037](0037-target-backend-architecture.md), described in [docs/backend.md](../backend.md#inside-a-module). The `conventions/domain-vocabulary` lint rule keeps object schemas out of `@inzpro/domain`, with one exception: `common/pagination.ts` declares the page metadata that the backend ports and the HTTP envelopes share.
 
 ## Considered options
 
