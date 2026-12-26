@@ -38,6 +38,7 @@ import {
 } from '~backend/runtime/storage/UploadPurgeJob.js'
 import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
 import type { Supervise } from '~backend/runtime/worker/Supervision.js'
+import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
 import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
 import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
@@ -121,6 +122,7 @@ export const application = Layer.mergeAll(
   commands,
   Identity.auth,
   requestQueues,
+  WorkerReleases.layer,
   Layer.mergeAll(ContentAssetService.layer, FileUploads.layer).pipe(Layer.provide(adapters)),
 )
 
@@ -163,15 +165,13 @@ export const adminBootstrapToken = (config: Env) =>
 
 const sessionConnections = 2
 
-type AccountSessionsConfig = Pick<WorkerEnv, 'DATABASE_URL' | 'REDIS_URL'>
+export const workerRedis = (config: Pick<WorkerEnv, 'REDIS_URL'>) =>
+  RedisLayer({ url: config.REDIS_URL })
 
-export const accountSessions = (config: AccountSessionsConfig) =>
+export const accountSessions = (config: Pick<WorkerEnv, 'DATABASE_URL'>) =>
   Identity.sessions.pipe(
     Layer.provide(sessionRevocationLayer),
-    Layer.provide([
-      pgPoolLayer({ url: config.DATABASE_URL, maxConnections: sessionConnections }),
-      RedisLayer({ url: config.REDIS_URL }),
-    ]),
+    Layer.provide(pgPoolLayer({ url: config.DATABASE_URL, maxConnections: sessionConnections })),
   )
 
 export const startJobConsumers = (supervise: Supervise) =>

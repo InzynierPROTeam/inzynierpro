@@ -9,6 +9,7 @@ import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 
 import { readHeartbeat } from './Heartbeat.js'
 import * as WorkerApplication from './WorkerApplication.js'
+import { WorkerReleases } from './WorkerReleases.js'
 
 const heartbeatFile = '/heartbeat.json'
 
@@ -57,7 +58,14 @@ const workerReading = (reachable: Ref.Ref<boolean>, queues: Ref.Ref<ReadonlyArra
   return WorkerApplication.layer(
     () => ConsumedQueues.use(consumedQueues => consumedQueues.register(consumedQueue)),
     { heartbeatFile, release: 'release' },
-  ).pipe(Layer.provide([reader, ConsumedQueues.layer, PersistedQueue.layerStoreMemory]))
+  ).pipe(
+    Layer.provide([
+      reader,
+      ConsumedQueues.layer,
+      PersistedQueue.layerStoreMemory,
+      Layer.mock(WorkerReleases)({ report: () => Effect.void }),
+    ]),
+  )
 }
 
 const heartbeat = readHeartbeat(heartbeatFile)

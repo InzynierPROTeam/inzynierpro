@@ -3,7 +3,7 @@ import { Config, type Effect, Schema } from 'effect'
 const defaultPort = 4000
 const defaultDatabasePoolSize = 20
 const defaultAuthDatabasePoolSize = 10
-const developmentRelease = 'development'
+export const developmentRelease = 'development'
 
 const poolSize = (name: string, size: number) =>
   Config.schema(Schema.FiniteFromString.check(Schema.isInt(), Schema.isGreaterThan(0)), name).pipe(

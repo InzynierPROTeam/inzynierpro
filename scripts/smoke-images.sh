@@ -7,14 +7,16 @@ worker_image=${2:?$usage}
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 project="inzpro-smoke-$(printf '%s' "$root" | git hash-object --stdin | cut -c1-8)"
-app="$project-app"
+api="$project-api"
+worker="$project-worker"
+app=$api
 health_timeout_seconds=120
 stop_timeout_seconds=30
 
 compose() { docker compose -p "$project" -f "$root/docker-compose.test.yml" "$@"; }
 
 cleanup() {
-  docker rm --force "$app" > /dev/null 2>&1 || true
+  docker rm --force "$api" "$worker" > /dev/null 2>&1 || true
   compose down --volumes --remove-orphans --timeout 1 > /dev/null 2>&1 || true
 }
 
@@ -54,6 +56,18 @@ check_pdf_runtime() {
     < "$root/scripts/smoke/pdf-runtime.mjs" || fail 'The image cannot read a PDF'
 }
 
+wait_until_worker_reported() {
+  local answer=
+  for ((second = 0; second < health_timeout_seconds; second++)); do
+    answer=$(docker exec "$api" wget -q -O - http://127.0.0.1:4000/api/v1/health-check/worker) || true
+    if [[ $answer == '{"status":"ok"}' ]]; then
+      return
+    fi
+    sleep 1
+  done
+  fail "The API did not learn of the worker: $answer"
+}
+
 stop() {
   docker stop --timeout "$stop_timeout_seconds" "$app" > /dev/null
   local status
@@ -80,13 +94,17 @@ wait_until_healthy
 docker exec "$app" wget -q -O /dev/null http://127.0.0.1:4000/api/v1/qualification-paths/specializations ||
   fail 'The API cannot answer from the migrated database'
 check_pdf_runtime
-stop
 
 echo "Worker: $worker_image"
+app=$worker
 start "$worker_image"
 wait_until_healthy
+wait_until_worker_reported
 docker exec "$app" node dist/status.js || fail 'The worker cannot report its queues'
 check_pdf_runtime
+stop
+
+app=$api
 stop
 
 echo 'Both images passed their smoke test.'

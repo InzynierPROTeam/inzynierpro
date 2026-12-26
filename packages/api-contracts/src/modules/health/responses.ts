@@ -5,3 +5,11 @@ export const HealthCheckResponse = Schema.Struct({
 })
 
 export type HealthCheckResponse = typeof HealthCheckResponse.Type
+
+export const workerHealthStatusValues = ['ok', 'unavailable'] as const
+
+export const WorkerHealthResponse = Schema.Struct({
+  status: Schema.Literals(workerHealthStatusValues),
+})
+
+export type WorkerHealthResponse = typeof WorkerHealthResponse.Type

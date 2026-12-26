@@ -9,11 +9,13 @@ import {
   queueReadiness,
   startJobConsumers,
   workerApplication,
+  workerRedis,
 } from '~backend/layers.js'
 import type { ProcessEnv, WorkerEnv } from '~backend/runtime/config/Environment.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import * as WorkerApplication from '~backend/runtime/worker/WorkerApplication.js'
+import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import { reportWorkerStatus } from '~backend/runtime/worker/WorkerStatus.js'
 
 export { type ProcessEnv, workerEnv, type WorkerEnv } from '~backend/runtime/config/Environment.js'
@@ -46,7 +48,8 @@ export const workerLayer = (config: WorkerEnv) =>
   }).pipe(
     Layer.provide(eliBuild),
     Layer.provide(eliBuildSources),
-    Layer.provide(accountSessions(config)),
+    Layer.provide([accountSessions(config), WorkerReleases.layer]),
+    Layer.provide(workerRedis(config)),
     Layer.provide([SecureRandom.layerWebCrypto, NodeFileSystem.layer]),
     Layer.provideMerge(queueReadiness),
     Layer.provideMerge(backgroundJobs(config)),

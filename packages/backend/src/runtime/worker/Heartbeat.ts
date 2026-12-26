@@ -1,8 +1,9 @@
 import { DateTime, Duration, Effect, FileSystem, Option, Schedule, Schema } from 'effect'
 import { redactCause } from '~backend/runtime/observability/RedactedFailure.js'
 
-export const heartbeatInterval = Duration.seconds(15)
-export const heartbeatLifetime = Duration.minutes(1)
+import { heartbeatLifetime, WorkerReleases } from './WorkerReleases.js'
+
+const heartbeatInterval = Duration.seconds(15)
 
 const Heartbeat = Schema.fromJsonString(
   Schema.Struct({ release: Schema.String, writtenAt: Schema.DateTimeUtcFromString }),
@@ -15,6 +16,7 @@ export const writeHeartbeats = <Required>(
 ) =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem
+    const workerReleases = yield* WorkerReleases
 
     if (yield* isHealthy) {
       const writtenAt = yield* DateTime.now
@@ -23,6 +25,14 @@ export const writeHeartbeats = <Required>(
         file,
         yield* Schema.encodeEffect(Heartbeat)({ release, writtenAt }),
       )
+
+      yield* workerReleases
+        .report(release)
+        .pipe(
+          Effect.catchCause(cause =>
+            Effect.logWarning('Could not report the worker release', redactCause(cause)),
+          ),
+        )
     }
   }).pipe(
     Effect.catchCause(cause =>

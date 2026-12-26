@@ -202,7 +202,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [preflight, check, e2e, build-images, build-platform, build-admin]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     concurrency:
       group: deploy-${{ github.ref_name }}
@@ -296,3 +296,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: pnpm cloudflare deploy "${{ github.ref_name == 'main' && 'prod' || 'staging' }}"
+      - name: Verify the worker runs the released revision
+        if: steps.head.outputs.current == 'true'
+        run: bash scripts/wait-for-api.sh "$VITE_API_URL" "$GITHUB_SHA" worker
