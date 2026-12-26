@@ -22,9 +22,9 @@ Acts without HTML and documents outside ELI get `pdf_only` editions from an uplo
 
 ## Discarding a draft
 
-Staff may discard an edition that was never published. Its units, the relocations recorded in it, its list of official files and its ELI builds are deleted with it, its open `edition_review` work item is dismissed, and a later build report no longer offers a comparison with it. The next import of the same act builds the edition again. Uploaded and imported PDFs stay in storage.
+Staff may discard an edition that was never published. Its units, the relocations recorded in it, its list of official files and its ELI builds are deleted with it, its open `edition_review` work item is dismissed, and a later build report no longer offers a comparison with it. A later draft that was compared with it is reviewed against the published edition before that draft, or without a baseline when there is none. Open reference checks that compare the edition are dismissed and the comparisons they stored are deleted; their work items and history stay. The next import of the same act builds the edition again. Uploaded and imported PDFs stay in storage.
 
-Discarding is refused while something else rests on the draft: a later edition records relocations from it, or a reference check compares it. A published edition is never discarded.
+Discarding is refused while something else rests on the draft: a later edition records relocations from it. A published edition is never discarded.
 
 ## Files
 

@@ -12,14 +12,7 @@ import { discardToast, removalToast, treeToast } from './utils'
 
 describe('source error toasts', () => {
   it.each([
-    {
-      error: new EditionInUse({ reason: 'relocations' }),
-      title: m['sources.discardEditionRelocations'],
-    },
-    {
-      error: new EditionInUse({ reason: 'reference_checks' }),
-      title: m['sources.discardEditionReferenceChecks'],
-    },
+    { error: new EditionInUse(), title: m['sources.discardEditionRelocations'] },
     { error: new SourceConflict(), title: m['sources.discardEditionPublished'] },
     { error: new StaffPermissionRequired(), title: m['sources.discardEditionFailed'] },
   ])('explains why a draft was not discarded: $error._tag', ({ error, title }) => {

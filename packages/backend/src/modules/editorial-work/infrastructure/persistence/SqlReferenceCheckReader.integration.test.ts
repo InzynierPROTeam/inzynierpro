@@ -58,19 +58,7 @@ integration('SqlReferenceCheckReader', shared => {
         expect(yield* referenceCheckReader.exists(identity)).toBe(false)
         expect(yield* referenceCheckReader.find(id)).toEqual(Option.none())
 
-        const { fromEditionId, toEditionId } = checked.editions
-
-        expect(yield* referenceCheckReader.refersToEdition(fromEditionId)).toBe(false)
-
         const check = yield* ReferenceCheckFixtures.openCheck(checked, id)
-
-        expect(yield* referenceCheckReader.refersToEdition(fromEditionId)).toBe(true)
-        expect(yield* referenceCheckReader.refersToEdition(toEditionId)).toBe(true)
-        expect(
-          yield* referenceCheckReader.refersToEdition(
-            DocumentEditionId.make(yield* WorkItemFixtures.uuid),
-          ),
-        ).toBe(false)
 
         expect(yield* referenceCheckReader.exists(identity)).toBe(true)
         expect(yield* referenceCheckReader.find(id)).toEqual(Option.some(check))

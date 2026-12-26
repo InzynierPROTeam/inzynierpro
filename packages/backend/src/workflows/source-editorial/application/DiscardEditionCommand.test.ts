@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer } from 'effect'
-import { EditionReviewWork, ReferenceCheckRecords } from '~backend/modules/editorial-work/public.js'
+import { EditionReviewWork, ReferenceChecks } from '~backend/modules/editorial-work/public.js'
 import { EditionDiscarding, SourceConflict } from '~backend/modules/sources/public.js'
 import { StaffChanges, StaffPermissionMissing } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
@@ -11,10 +11,9 @@ import * as DiscardEditionCommand from './DiscardEditionCommand.js'
 type Scenario = {
   readonly permitted?: boolean
   readonly draft?: boolean
-  readonly checked?: boolean
 }
 
-const scenario = ({ permitted = true, draft = true, checked = false }: Scenario) => {
+const scenario = ({ permitted = true, draft = true }: Scenario) => {
   const journal = makeJournal()
 
   return {
@@ -35,7 +34,9 @@ const scenario = ({ permitted = true, draft = true, checked = false }: Scenario)
             .pipe(Effect.andThen(draft ? Effect.void : Effect.fail(new SourceConflict()))),
         discard: id => journal.note(`discard ${id}`),
       }),
-      Layer.mock(ReferenceCheckRecords)({ refersToEdition: () => Effect.succeed(checked) }),
+      Layer.mock(ReferenceChecks)({
+        discardForEdition: (_, id) => journal.note(`discard checks of ${id}`),
+      }),
       Layer.mock(EditionReviewWork)({ dismiss: () => journal.note('dismiss reviews') }),
     ),
   }
@@ -43,7 +44,6 @@ const scenario = ({ permitted = true, draft = true, checked = false }: Scenario)
 
 const discard = DiscardEditionCommand.execute({ actorId, editionId: toEditionId }).pipe(
   Effect.as('discarded'),
-  Effect.catchTags({ EditionInUse: ({ reason }) => Effect.succeed(reason) }),
   Effect.catch(error => Effect.succeed(error._tag)),
 )
 
@@ -55,6 +55,7 @@ describe('DiscardEditionCommand', () => {
       entries: [
         'begin',
         'lock',
+        `discard checks of ${toEditionId}`,
         'dismiss reviews',
         `discard ${toEditionId}`,
         'record discard_edition',
@@ -62,15 +63,8 @@ describe('DiscardEditionCommand', () => {
       ],
     },
     {
-      situation: 'a draft with a reference check',
-      checked: true,
-      outcome: 'reference_checks',
-      entries: ['begin', 'lock', 'rollback'],
-    },
-    {
-      situation: 'a published edition with reference checks',
+      situation: 'a published edition',
       draft: false,
-      checked: true,
       outcome: 'SourceConflict',
       entries: ['begin', 'lock', 'rollback'],
     },

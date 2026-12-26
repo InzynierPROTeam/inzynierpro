@@ -36,12 +36,6 @@ export const layer = Layer.effect(
             .findCurrentRevision({ questionKind, questionId, revisionId })
             .pipe(Effect.map(Option.isSome), InfrastructureError.wrap('ReferenceCheckReader')),
       ),
-      refersToEdition: Effect.fn('EditorialWork.SqlReferenceCheckReader.refersToEdition')(
-        editionId =>
-          statements
-            .findEditionCheck(editionId)
-            .pipe(Effect.map(Option.isSome), InfrastructureError.wrap('ReferenceCheckReader')),
-      ),
       find: Effect.fn('EditorialWork.SqlReferenceCheckReader.find')(id =>
         statements.findCheck(id).pipe(InfrastructureError.wrap('ReferenceCheckReader')),
       ),

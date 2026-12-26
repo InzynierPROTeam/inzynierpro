@@ -69,6 +69,11 @@ export class SourceReader extends Context.Service<
       effectiveFrom: DateTime.Utc,
       exclude: Option.Option<DocumentEditionId>,
     ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, InfrastructureError>
+    readonly previousPublishedStructuredEdition: (
+      documentId: ReferenceDocumentId,
+      effectiveFrom: DateTime.Utc,
+      exclude: Option.Option<DocumentEditionId>,
+    ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, InfrastructureError>
     readonly hasSections: (id: DocumentEditionId) => Effect.Effect<boolean, InfrastructureError>
     readonly editions: (
       documentId: ReferenceDocumentId,

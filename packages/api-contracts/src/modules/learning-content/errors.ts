@@ -1,8 +1,5 @@
 import { ContentUploadRejection } from '@inzpro/domain/modules/learning-content/content-asset'
-import {
-  EditionUse,
-  RelocationRefusal,
-} from '@inzpro/domain/modules/learning-content/document-edition'
+import { RelocationRefusal } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Schema } from 'effect'
 import {
   ConflictAnnotations,
@@ -173,9 +170,6 @@ export class EditionInUse extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()(
   'EditionInUse',
-  {
-    ...contractError('edition_in_use', 'Other records depend on this edition.'),
-    reason: EditionUse,
-  },
+  contractError('edition_in_use', 'Other records depend on this edition.'),
   ConflictAnnotations(),
 ) {}

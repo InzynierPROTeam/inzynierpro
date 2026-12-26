@@ -95,17 +95,6 @@ export const makeReferenceCheckReadStatements = (sql: SqlClient.SqlClient) => ({
       LIMIT 1
     `,
   }),
-  findEditionCheck: SqlSchema.findOneOption({
-    Request: DocumentEditionId,
-    Result: Schema.Struct({}),
-    execute: editionId => sql`
-      SELECT 1
-      FROM ${referenceChecks}
-      WHERE ${referenceChecks.fromEditionId} = ${editionId}
-        OR ${referenceChecks.toEditionId} = ${editionId}
-      LIMIT 1
-    `,
-  }),
   findExistingCheck: SqlSchema.findOneOption({
     Request: Schema.Struct({ ...EditionPair.fields, questionKind, questionId, revisionId }),
     Result: Schema.Struct({}),

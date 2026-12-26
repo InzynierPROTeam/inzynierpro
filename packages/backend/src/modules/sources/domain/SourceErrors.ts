@@ -1,7 +1,4 @@
-import {
-  EditionUse,
-  RelocationRefusal,
-} from '@inzpro/domain/modules/learning-content/document-edition'
+import { RelocationRefusal } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Schema } from 'effect'
 
 export class SourceConflict extends Schema.TaggedError<
@@ -22,7 +19,7 @@ export class UnitRelocationRecorded extends Schema.TaggedError<
 export class EditionInUse extends Schema.TaggedError<
   EditionInUse,
   { readonly brand: unique symbol }
->()('EditionInUse', { reason: EditionUse }) {}
+>()('EditionInUse', {}) {}
 
 export class ReferenceDocumentNotFound extends Schema.TaggedError<
   ReferenceDocumentNotFound,

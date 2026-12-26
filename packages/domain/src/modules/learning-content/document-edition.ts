@@ -58,12 +58,3 @@ export const relocationRefusals = [
 export const RelocationRefusal = Schema.Literals(relocationRefusals)
 
 export type RelocationRefusal = typeof RelocationRefusal.Type
-
-export const recordedRelocationsUse = 'relocations'
-export const referenceChecksUse = 'reference_checks'
-
-export const editionUses = [recordedRelocationsUse, referenceChecksUse] as const
-
-export const EditionUse = Schema.Literals(editionUses)
-
-export type EditionUse = typeof EditionUse.Type

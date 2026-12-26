@@ -1,7 +1,4 @@
-import {
-  type DocumentEditionId,
-  recordedRelocationsUse,
-} from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Context, Effect, Layer } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -42,7 +39,7 @@ export class EditionDiscarding extends Context.Service<
           yield* EditionRules.requireDraft(yield* referenceDocuments.requireEdition(id))
 
           if ((yield* sourceReader.relocationSources(id)).length > 0) {
-            return yield* new EditionInUse({ reason: recordedRelocationsUse })
+            return yield* new EditionInUse()
           }
         }),
         discard: Effect.fn('Sources.EditionDiscarding.discard')(function* (id) {

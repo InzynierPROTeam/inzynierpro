@@ -104,6 +104,13 @@ integration('the SQL source reader', shared => {
             ),
           ).toEqual(Option.none())
           expect(
+            yield* sourceReader.previousPublishedStructuredEdition(
+              documentId,
+              day('2003-01-01'),
+              Option.some(newest),
+            ),
+          ).toMatchObject(Option.some({ id: older }))
+          expect(
             yield* sourceReader.matchingBaseEdition(documentId, identifier, day('2001-02-01'), []),
           ).toMatchObject(Option.some({ id: older }))
           expect(
@@ -275,6 +282,13 @@ integration('the SQL source reader', shared => {
 
           expect(yield* previousOf(first)).toEqual(Option.none())
           expect(yield* previousOf(second)).toEqual(Option.some({ id: first }))
+          expect(
+            yield* sourceReader.previousPublishedStructuredEdition(
+              documentId,
+              day('2025-01-01'),
+              Option.some(second!),
+            ),
+          ).toEqual(Option.none())
         }),
       ),
     )

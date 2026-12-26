@@ -91,11 +91,6 @@ const relocationRefusalMessages = {
   target_missing: m['sources.relocationTargetMissing'],
 }
 
-const editionUseMessages = {
-  relocations: m['sources.discardEditionRelocations'],
-  reference_checks: m['sources.discardEditionReferenceChecks'],
-}
-
 export const treeToast = () => ({
   ...sourceToast(),
   error: (error: SaveUnitError | RecordRelocationError) => ({
@@ -123,7 +118,7 @@ export const discardToast = () => ({
   success: { title: m['sources.discardedEdition']() },
   error: (error: DiscardEditionError) => ({
     title: Match.value(error).pipe(
-      Match.tag('EditionInUse', ({ reason }) => editionUseMessages[reason]()),
+      Match.tag('EditionInUse', () => m['sources.discardEditionRelocations']()),
       Match.tag('SourceConflict', () => m['sources.discardEditionPublished']()),
       Match.orElse(() => m['sources.discardEditionFailed']()),
     ),

@@ -84,10 +84,25 @@ export const layer = Layer.effect(
       }, InfrastructureError.wrap('SourceReader')),
       previousStructuredEdition: Effect.fn('Sources.SqlSourceReader.previousStructuredEdition')(
         function* (documentId, effectiveFrom, exclude) {
-          return yield* statements.previousStructuredEdition({ documentId, effectiveFrom, exclude })
+          return yield* statements.previousStructuredEdition({
+            documentId,
+            effectiveFrom,
+            exclude,
+            publishedOnly: false,
+          })
         },
         InfrastructureError.wrap('SourceReader'),
       ),
+      previousPublishedStructuredEdition: Effect.fn(
+        'Sources.SqlSourceReader.previousPublishedStructuredEdition',
+      )(function* (documentId, effectiveFrom, exclude) {
+        return yield* statements.previousStructuredEdition({
+          documentId,
+          effectiveFrom,
+          exclude,
+          publishedOnly: true,
+        })
+      }, InfrastructureError.wrap('SourceReader')),
       hasSections: Effect.fn('Sources.SqlSourceReader.hasSections')(function* (id) {
         return Option.isSome(yield* statements.firstSection(id))
       }, InfrastructureError.wrap('SourceReader')),

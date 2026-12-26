@@ -34,7 +34,6 @@ const lockDiscardable = EditionDiscarding.use(discarding => discarding.lockDisca
 
 const outcome = lockDiscardable.pipe(
   Effect.as('discardable'),
-  Effect.catchTags({ EditionInUse: ({ reason }) => Effect.succeed(reason) }),
   Effect.catch(error => Effect.succeed(error._tag)),
 )
 
@@ -45,7 +44,7 @@ describe('EditionDiscarding', () => {
       situation: 'a draft a later edition records moves from',
       edition: sourceEdition(),
       builtUpon: true,
-      expected: 'relocations',
+      expected: 'EditionInUse',
     },
     {
       situation: 'a published edition',

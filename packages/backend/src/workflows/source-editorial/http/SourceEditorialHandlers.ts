@@ -37,7 +37,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'SourceEditorial', handlers
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
           SourceConflict: () => Effect.fail(new SourceConflict()),
-          EditionInUse: ({ reason }) => Effect.fail(new EditionInUse({ reason })),
+          EditionInUse: () => Effect.fail(new EditionInUse()),
         }),
       ),
     )

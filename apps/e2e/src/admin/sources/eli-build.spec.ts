@@ -86,8 +86,17 @@ test('a source manager builds a syllabus edition and sees missing official HTML'
   await expect(page.getByText('Szkic wydania został odrzucony.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Dodaj wydanie' })).toBeVisible()
 
+  const reviewRequests: string[] = []
+
+  page.on('request', request => {
+    if (request.url().endsWith('/edition-review')) {
+      reviewRequests.push(request.url())
+    }
+  })
   await page.goto(reviewUrl)
   await expect(page.getByText('Szkic tego wydania został odrzucony.')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(reviewRequests).toEqual([])
 
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 812 })
