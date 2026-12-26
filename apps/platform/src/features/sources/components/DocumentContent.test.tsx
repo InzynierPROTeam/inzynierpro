@@ -25,8 +25,9 @@ import {
 } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { ReferenceDocumentSearch } from '../validation'
@@ -222,7 +223,7 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
   },
 ])
 
-const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
+const contentPage = async (initialEntry: string) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -248,15 +249,42 @@ const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
   })
 
   await router.load()
-  await act(async () =>
-    root.render(
+
+  return {
+    router,
+    page: (
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
-      </QueryClientProvider>,
+      </QueryClientProvider>
     ),
-  )
+  }
+}
+
+const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
+  const { router, page } = await contentPage(initialEntry)
+
+  await act(async () => root.render(page))
 
   return router
+}
+
+const hydrateFromServer = async (page: React.ReactNode) => {
+  const host = container.appendChild(document.createElement('div'))
+  host.innerHTML = renderToString(page)
+  const serverHtml = host.innerHTML
+  const onRecoverableError = vi.fn()
+  const consoleError = vi.spyOn(console, 'error')
+  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
+
+  expect(onRecoverableError).not.toHaveBeenCalled()
+  expect(consoleError).not.toHaveBeenCalled()
+  consoleError.mockRestore()
+  onTestFinished(async () => act(async () => hydrated.unmount()))
+
+  const server = document.createElement('div')
+  server.innerHTML = serverHtml
+
+  return { host, server }
 }
 
 const unit = (address: string) => container.ownerDocument.getElementById(`jednostka-${address}`)
@@ -392,6 +420,38 @@ test('a unit linked to questions on the path offers them with their count', asyn
   expect(buttons).toEqual([
     ['jednostka-art:17/pkt:2', 'Pytania na Twojej ścieżce (3): art. 17 pkt 2', '3'],
   ])
+})
+
+const linkedButtons = (rendered: Element) =>
+  [...rendered.querySelectorAll('article button')].map(button => button.getAttribute('aria-label'))
+
+test('the server render of the linked questions hydrates from the cached counts', async () => {
+  const { page } = await contentPage('/zrodla/prawo-budowlane')
+
+  const { host, server } = await hydrateFromServer(page)
+
+  for (const rendered of [server, host]) {
+    expect(linkedButtons(rendered)).toEqual(['Pytania na Twojej ścieżce (3): art. 17 pkt 2'])
+  }
+})
+
+test('question counts that cannot be read leave the document text in place', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
+  queryClient.removeQueries()
+
+  await renderContent()
+
+  await vi.waitFor(() =>
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map(query => query.state.status),
+    ).toEqual(['error']),
+  )
+  expect(unit('art:17/pkt:2')?.textContent).toBe('2)inspektor nadzoru inwestorskiego;')
+  expect(linkedButtons(container)).toEqual([])
+  expect(container.querySelector('[role="alert"]')).toBeNull()
 })
 
 test('the questions of a unit open grouped into written and oral, each linking to its details page', async () => {

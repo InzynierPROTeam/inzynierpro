@@ -1,9 +1,12 @@
+// @vitest-environment jsdom
 import {
+  SessionAnswer,
   SessionQuestion,
   StudySession,
 } from '@inzpro/api-contracts/modules/written-study/responses'
-// @vitest-environment jsdom
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import {
   sessionQueryOptions,
@@ -22,8 +25,9 @@ import {
 } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import React, { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { SessionAnswerForm } from './SessionAnswerForm'
@@ -99,9 +103,7 @@ const AnswerForm = () => {
   return data == null ? null : <SessionAnswerForm question={data} />
 }
 
-const renderForm = async () => {
-  queryClient.setQueryData(questionOptions.queryKey, question)
-  queryClient.setQueryData(sessionOptions.queryKey, session)
+const formPage = async () => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -122,14 +124,121 @@ const renderForm = async () => {
   })
 
   await router.load()
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    ),
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   )
 }
+
+const renderForm = async () => {
+  const page = await formPage()
+
+  await act(async () => root.render(page))
+}
+
+const hydrateFromServer = async (page: React.ReactNode) => {
+  const host = container.appendChild(document.createElement('div'))
+  host.innerHTML = renderToString(page)
+  const serverHtml = host.innerHTML
+  const onRecoverableError = vi.fn()
+  const consoleError = vi.spyOn(console, 'error')
+  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
+
+  expect(onRecoverableError).not.toHaveBeenCalled()
+  expect(consoleError).not.toHaveBeenCalled()
+  consoleError.mockRestore()
+  onTestFinished(async () => act(async () => hydrated.unmount()))
+
+  const server = document.createElement('div')
+  server.innerHTML = serverHtml
+
+  return { host, server }
+}
+
+const radio = (host: Element) => host.querySelector<HTMLElement>('[role="radio"]')!
+
+const actions = (host: Element) =>
+  [...host.querySelectorAll('form > button, form > a')].map(element => element.textContent)
+
+const answered = {
+  ...question,
+  answer: Schema.decodeSync(SessionAnswer)({
+    answerId: question.answers[0]!.id,
+    isCorrect: true,
+    isAssisted: false,
+    answeredAt: '2026-11-13T12:00:00.000Z',
+  }),
+}
+
+const endedSession: typeof session = { ...session, status: endedStudySession }
+
+const skippedAll = {
+  ...session,
+  progress: { ...session.progress, skipped: QuestionCount.make(2) },
+}
+
+test.each([
+  {
+    state: 'an open question of an active session',
+    stored: question,
+    storedSession: session,
+    isClosed: false,
+    offered: ['Sprawdź'],
+  },
+  {
+    state: 'an open question of an ended session',
+    stored: question,
+    storedSession: endedSession,
+    isClosed: true,
+    offered: ['Zobacz podsumowanie'],
+  },
+  {
+    state: 'an answered question',
+    stored: answered,
+    storedSession: session,
+    isClosed: true,
+    offered: ['Następne pytanie'],
+  },
+])(
+  'the server render of $state hydrates from the cached session',
+  async ({ stored, storedSession, isClosed, offered }) => {
+    queryClient.setQueryData(questionOptions.queryKey, stored)
+    queryClient.setQueryData(sessionOptions.queryKey, storedSession)
+
+    const { host, server } = await hydrateFromServer(await formPage())
+
+    for (const rendered of [server, host]) {
+      expect(radio(rendered).hasAttribute('data-disabled')).toBe(isClosed)
+      expect(actions(rendered)).toEqual(offered)
+    }
+  },
+)
+
+test('the server render says when every remaining question was withdrawn', async () => {
+  queryClient.setQueryData(questionOptions.queryKey, answered)
+  queryClient.setQueryData(sessionOptions.queryKey, skippedAll)
+
+  const { server } = await hydrateFromServer(await formPage())
+
+  expect(server.textContent).toContain('Pozostałe pytania tej sesji zostały wycofane')
+})
+
+test('a session that cannot be read leaves the question answerable', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
+  queryClient.setQueryData(questionOptions.queryKey, question)
+
+  await renderForm()
+
+  await vi.waitFor(() =>
+    expect(queryClient.getQueryState(sessionOptions.queryKey)?.status).toBe('error'),
+  )
+  expect(radio(container).hasAttribute('data-disabled')).toBe(false)
+  expect(actions(container)).toEqual(['Sprawdź'])
+  expect(container.textContent).toContain('Kierownik budowy')
+  expect(container.querySelector('[role="alert"]')).toBeNull()
+})
 
 let responseXp = 0
 
@@ -153,6 +262,8 @@ test.each([0, 3])(
         rewards: { roundReward: null, badges: [] },
       }),
     )
+    queryClient.setQueryData(questionOptions.queryKey, question)
+    queryClient.setQueryData(sessionOptions.queryKey, session)
     await renderForm()
     expect(container.querySelector('[role="status"]')).toBeNull()
     await act(async () => {

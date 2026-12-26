@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { UnreadNotificationCount } from '@inzpro/domain/modules/notifications/notification'
+import { unreadNotificationCountQueryOptions } from '@inzpro/queries/modules/notifications/queries'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -12,9 +14,12 @@ import {
 } from '@tanstack/react-router'
 import type React from 'react'
 import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { apiHttpClient } from '~platform/lib/api-client'
 
+import { MarkAllNotificationsReadButton } from './MarkAllNotificationsReadButton'
 import { NotificationBell } from './NotificationBell'
 import { NotificationsPanel } from './NotificationsPanel'
 import { NotificationsSection } from './NotificationsSection'
@@ -113,7 +118,7 @@ const RecentNotificationsPanel = () => (
   </NotificationsPanel>
 )
 
-const renderPanel = async (component: React.FC = RecentNotificationsPanel) => {
+const panelPage = async (component: React.FC) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
 
@@ -139,15 +144,37 @@ const renderPanel = async (component: React.FC = RecentNotificationsPanel) => {
   })
 
   await router.load()
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <Toaster>
-          <RouterProvider router={router} />
-        </Toaster>
-      </QueryClientProvider>,
-    ),
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   )
+}
+
+const renderPanel = async (component: React.FC = RecentNotificationsPanel) => {
+  const page = await panelPage(component)
+
+  await act(async () => root.render(<Toaster>{page}</Toaster>))
+}
+
+const hydrateFromServer = async (page: React.ReactNode) => {
+  const host = container.appendChild(document.createElement('div'))
+  host.innerHTML = renderToString(page)
+  const serverHtml = host.innerHTML
+  const onRecoverableError = vi.fn()
+  const consoleError = vi.spyOn(console, 'error')
+  const hydrated = await act(async () => hydrateRoot(host, page, { onRecoverableError }))
+
+  expect(onRecoverableError).not.toHaveBeenCalled()
+  expect(consoleError).not.toHaveBeenCalled()
+  consoleError.mockRestore()
+  onTestFinished(async () => act(async () => hydrated.unmount()))
+
+  const server = document.createElement('div')
+  server.innerHTML = serverHtml
+
+  return { host, server }
 }
 
 const buttonsNamed = (name: string) =>
@@ -286,6 +313,46 @@ test('the page can mark every notification read, and only when some are unread',
 
   await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
   expect(markAllButton()?.disabled).toBe(true)
+})
+
+test.each([0, 2])(
+  'the server render of the mark-all button hydrates from %s cached unread notifications',
+  async count => {
+    notifications = []
+    queryClient.setQueryData(unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey, {
+      unreadCount: UnreadNotificationCount.make(count),
+    })
+
+    const { host, server } = await hydrateFromServer(
+      await panelPage(MarkAllNotificationsReadButton),
+    )
+
+    for (const rendered of [server, host]) {
+      expect(rendered.querySelector('button')?.disabled).toBe(count === 0)
+    }
+  },
+)
+
+test('an unread count that cannot be read disables only the mark-all button', async () => {
+  notifications = [badgeNotification('0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70', 'streak_7', null)]
+  const respond = globalThis.fetch
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) =>
+    new Request(input, init).url.endsWith('/unread-count')
+      ? new Response(null, { status: 500 })
+      : respond(input, init),
+  )
+
+  await renderPanel(NotificationsSection)
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Seria 7 dni nauki'))
+  await vi.waitFor(() =>
+    expect(
+      queryClient.getQueryState(unreadNotificationCountQueryOptions(apiHttpClient, userId).queryKey)
+        ?.status,
+    ).toBe('error'),
+  )
+  expect(markAllButton()?.disabled).toBe(true)
+  expect(container.querySelector('[role="alert"]')).toBeNull()
 })
 
 test('marking all read clears every unread notification at once', async () => {
