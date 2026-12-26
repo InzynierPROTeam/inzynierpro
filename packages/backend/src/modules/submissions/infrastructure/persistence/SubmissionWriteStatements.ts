@@ -28,6 +28,24 @@ const openStatuses = [receivedSubmission, inReviewSubmission]
 
 const beforeQueryAndFragment = '^[^?#]*'
 
+const schemeAndHost = '^https?:/*[^/?#]*'
+
+const hexadecimal = 16
+
+const nothing = ''
+
+const inAnyCaseOrPercentEncoding = (value: string) => {
+  const characters = Array.from(value, character => {
+    const escapes = [character.toLowerCase(), character.toUpperCase()].map(
+      form => `%${form.charCodeAt(0).toString(hexadecimal)}`,
+    )
+
+    return `(?:${[character, ...escapes].join('|')})`
+  })
+
+  return `(?i)${characters.join('')}`
+}
+
 const StatusChange = Schema.Struct({
   id: Uuid,
   status: SubmissionStatus,
@@ -221,7 +239,13 @@ export const makeSubmissionWriteStatements = (sql: SqlClient.SqlClient) => ({
     execute: userId => sql`
       UPDATE ${appReports}
       SET ${Table.names(appReports.userId)} = NULL,
-        ${Table.names(appReports.pageUrl)} = regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment})
+        ${Table.names(appReports.pageUrl)} = regexp_replace(
+          regexp_substr(${appReports.pageUrl}, ${beforeQueryAndFragment}),
+          ${inAnyCaseOrPercentEncoding(userId)},
+          ${nothing},
+          length(regexp_substr(${appReports.pageUrl}, ${schemeAndHost})) + 1,
+          0
+        )
       WHERE ${appReports.userId} = ${userId}
     `,
   }),

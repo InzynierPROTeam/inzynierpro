@@ -359,5 +359,75 @@ integration('SqlSubmissionRepository', shared => {
         })
       }),
     )
+
+    it.effect('removes the author’s id from the page address of an anonymized app report', () =>
+      Effect.gen(function* () {
+        const submissionRepository = yield* SubmissionRepository
+        const submissionReader = yield* SubmissionReader
+        const learner = yield* SubmissionFixtures.newAccount
+        const other = yield* SubmissionFixtures.newAccount
+        const profiles = 'https://app.inzynierpro.pl/uzytkownik'
+
+        const percentEncoded = (value: string) =>
+          Array.from(value, character => `%${character.charCodeAt(0).toString(16)}`).join('')
+
+        const submit = Effect.fnUntraced(function* (userId: typeof learner, pageUrl: string) {
+          const submissionId = yield* SubmissionFixtures.uuid
+
+          yield* submissionRepository.addAppReport(
+            userId,
+            {
+              ...SubmissionFixtures.appReportOf(submissionId),
+              pageUrl: AppReportPageUrl.make(pageUrl),
+            },
+            SubmissionFixtures.received(1),
+          )
+
+          return Option.getOrThrow(yield* submissionRepository.findAppReport(userId, submissionId))
+            .id
+        })
+
+        const cases = [
+          [learner, `${profiles}/${learner}`, `${profiles}/`],
+          [
+            learner,
+            `${profiles}/${learner.toUpperCase()}/x/${learner}?from=${learner}#${learner}`,
+            `${profiles}//x/`,
+          ],
+          [learner, `${profiles}/${percentEncoded(learner)}`, `${profiles}/`],
+          [
+            learner,
+            `${profiles}/${percentEncoded(learner.toUpperCase()).toUpperCase()}/x`,
+            `${profiles}//x`,
+          ],
+          [
+            learner,
+            `${profiles}/${learner.replaceAll('-', '%2D')}${percentEncoded(learner).slice(0, 3)}`,
+            `${profiles}/${percentEncoded(learner).slice(0, 3)}`,
+          ],
+          [learner, `${profiles}/${other}`, `${profiles}/${other}`],
+          [other, `${profiles}/${learner}`, `${profiles}/${learner}`],
+        ] as const
+
+        const ids = yield* Effect.forEach(cases, ([userId, pageUrl]) => submit(userId, pageUrl))
+
+        yield* submissionRepository.anonymizeAuthor(learner)
+        yield* submissionRepository.anonymizeAuthor(learner)
+
+        const records = yield* submissionReader.findByReferences(
+          ids.map(id => ({ type: appReportSubmission, id })),
+        )
+
+        expect(
+          Object.fromEntries(
+            records.flatMap(record =>
+              record.type === appReportSubmission
+                ? [[record.report.id, record.report.pageUrl]]
+                : [],
+            ),
+          ),
+        ).toEqual(Object.fromEntries(cases.map(([, , expected], index) => [ids[index]!, expected])))
+      }),
+    )
   })
 })
