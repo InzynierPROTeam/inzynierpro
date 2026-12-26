@@ -1,7 +1,14 @@
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { expect, test } from 'vitest'
 
-import { areCoveredUnits, emptyItem, readProvisions, toItem, toItemPayload } from './interpretation'
+import {
+  areCoveredUnits,
+  emptyItem,
+  readProvisions,
+  toItem,
+  toItemPayload,
+  toProposedItem,
+} from './interpretation'
 
 const pathId = QualificationPathId.make('10000000-0000-7000-8000-000000000001')
 
@@ -48,4 +55,23 @@ test.each(['', 'art. 41', 'Dz.U.25.1080', 'Dz.U.25.1080 art. 41\nsomething else'
 test('covered units are addresses of the document', () => {
   expect(areCoveredUnits('art:1')).toBe(true)
   expect(areCoveredUnits('article one')).toBe(false)
+})
+
+test('a row read from the file keeps its problems until it is checked', () => {
+  const item = toProposedItem({
+    title: 'Code of ethics',
+    target: null,
+    document: null,
+    paths: [{ pathId, depth: 'general' }],
+    partialScope: null,
+    problems: ['unreadableCitation'],
+  })
+
+  expect(item).toMatchObject({
+    title: 'Code of ethics',
+    citation: '',
+    paths: [{ pathId, depth: 'general' }],
+    problems: ['unreadableCitation'],
+    verified: false,
+  })
 })

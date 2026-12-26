@@ -66,17 +66,18 @@ export const syllabusRefusals = [
   'unknownDocument',
   'repeatedPath',
   'missingFile',
+  'unsupportedFormat',
 ] as const
 
 export const SyllabusRefusal = Schema.Literals(syllabusRefusals)
 
 export type SyllabusRefusal = typeof SyllabusRefusal.Type
 
-export const unreadableCitationProblem = 'unreadableCitation'
-export const unreadableAmendmentProblem = 'unreadableAmendment'
-export const unknownMarkingProblem = 'unknownMarking'
-export const noApplicabilityProblem = 'noApplicability'
-export const unknownCitationProblem = 'unknownCitation'
+export const unreadableCitationProblem = 'unreadableCitation' as const
+export const unreadableAmendmentProblem = 'unreadableAmendment' as const
+export const unknownMarkingProblem = 'unknownMarking' as const
+export const noApplicabilityProblem = 'noApplicability' as const
+export const unknownCitationProblem = 'unknownCitation' as const
 
 export const syllabusReadingProblems = [
   unreadableCitationProblem,

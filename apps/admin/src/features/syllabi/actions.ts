@@ -10,3 +10,6 @@ export const createSyllabusEdition = (req: syllabi.CreateSyllabusEditionRequest)
 
 export const saveSyllabusInterpretation = (req: syllabi.SaveSyllabusInterpretationRequest) =>
   runApi(syllabi.saveSyllabusInterpretation(req), apiHttpClient)
+
+export const readSyllabusEdition = (req: syllabi.ReadSyllabusEditionRequest) =>
+  runApi(syllabi.readSyllabusEdition(req), apiHttpClient)

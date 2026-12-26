@@ -55,7 +55,7 @@ describe('SyllabusResponseMapper', () => {
   it('answers the options with the dates of the sessions', () => {
     const response = SyllabusResponseMapper.toOptionsResponse({
       series: [syllabusSeriesSample],
-      chambers: [{ id: chamberId, shortName: 'PIIB' }],
+      chambers: [{ id: chamberId, code: 'piib', shortName: 'PIIB' }],
       sessions: [
         {
           id: sessionId,

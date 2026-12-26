@@ -18,7 +18,7 @@ const creating = ({ known = true, taken = false } = {}) => {
     journal.transaction,
     SourceUploadStubs.staffServices(journal),
     Layer.mock(QualificationDirectory, {
-      chambers: Effect.succeed(known ? [{ id: chamberId, shortName: 'PIIB' }] : []),
+      chambers: Effect.succeed(known ? [{ id: chamberId, code: 'piib', shortName: 'PIIB' }] : []),
     }),
     Layer.mock(SyllabusRepository, {
       createSeries: () => (taken ? Effect.succeedNone : Effect.succeedSome({ id: seriesId })),

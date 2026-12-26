@@ -17,6 +17,7 @@ integration('SqlQualificationDirectoryReader', shared => {
         const chamberIds = chambers.map(chamber => chamber.id)
 
         expect(chambers.map(chamber => chamber.shortName)).toEqual(['PIIB', 'IARP'])
+        expect(chambers.map(chamber => chamber.code)).toEqual(['piib', 'iarp'])
         expect(sessions.every(session => chamberIds.includes(session.generalChamberId))).toBe(true)
         expect(
           paths.filter(path => path.specialization === 'architektoniczna').length,

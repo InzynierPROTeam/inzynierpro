@@ -1,0 +1,73 @@
+import { describe, expect, it } from '@effect/vitest'
+import { designQualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
+import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { unrestrictedQualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
+import { structuralSpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
+import { Option } from 'effect'
+
+import { chamberId } from '../../testing/SyllabusSamples.js'
+import type { SyllabusPathCodes } from './SyllabusMappingPolicy.js'
+import * as SyllabusProposalRules from './SyllabusProposalRules.js'
+
+const codes: SyllabusPathCodes = {
+  specialization: structuralSpecializationCode,
+  kind: designQualificationKindCode,
+  scope: unrestrictedQualificationScopeCode,
+}
+
+const pathId = QualificationPathId.make('0198a000-0000-7000-8000-000000000041')
+
+const directory = [{ ...codes, id: pathId, generalChamberId: chamberId, name: 'Path' }]
+
+describe('syllabus proposal rules', () => {
+  it('knows the lists each chamber publishes', () => {
+    expect(
+      [
+        ['piib', 'legal_acts'],
+        ['piib', 'standards'],
+        ['iarp', 'legal_acts'],
+        ['iarp', 'standards'],
+        ['other', 'legal_acts'],
+      ].map(([chamber, kind]) =>
+        Option.isSome(
+          SyllabusProposalRules.listParser(
+            chamber ?? '',
+            kind === 'standards' ? 'standards' : 'legal_acts',
+          ),
+        ),
+      ),
+    ).toEqual([true, true, true, false, false])
+  })
+
+  it('names a standard after its catalogue number', () => {
+    expect(SyllabusProposalRules.standardDocumentCode('piib', 728)).toBe('piib-norm-728')
+  })
+
+  it('finds the catalogued paths a row applies to', () => {
+    const paths = SyllabusProposalRules.itemPaths(
+      [
+        { codes, depth: Option.some('general') },
+        { codes: { ...codes, kind: 'laczne' }, depth: Option.none() },
+      ],
+      directory,
+    )
+
+    expect(paths).toEqual([{ pathId, depth: Option.some('general') }])
+  })
+
+  it('flags a row that applies to no catalogued path', () => {
+    const row = {
+      title: 'Row',
+      reference: { kind: 'unread' },
+      paths: [],
+      partialScope: Option.none(),
+      problems: ['unreadableCitation', 'noApplicability'],
+    } as const
+
+    expect(SyllabusProposalRules.itemProblems(row, [], ['unknownCitation'])).toEqual([
+      'unreadableCitation',
+      'noApplicability',
+      'unknownCitation',
+    ])
+  })
+})

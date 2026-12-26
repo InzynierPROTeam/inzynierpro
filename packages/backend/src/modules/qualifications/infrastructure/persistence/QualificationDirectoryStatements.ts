@@ -22,7 +22,7 @@ const kinds = qualificationKinds.as('k')
 
 const scopes = qualificationScopes.as('c')
 
-const chamber = Table.select(chambers.pick('id', 'shortName'))
+const chamber = Table.select(chambers.pick('id', 'code', 'shortName'))
 
 const session = Table.select(sessions.pick('id', 'generalChamberId', 'name', 'writtenAt'))
 

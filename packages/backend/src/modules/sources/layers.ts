@@ -15,6 +15,7 @@ import * as SourcePdfHandlers from './http/SourcePdfHandlers.js'
 import * as SourcesHandlers from './http/SourcesHandlers.js'
 import * as SyllabusHandlers from './http/SyllabusHandlers.js'
 import * as FileEliDocumentClient from './infrastructure/integrations/FileEliDocumentClient.js'
+import * as FileSyllabusPdfReader from './infrastructure/integrations/FileSyllabusPdfReader.js'
 import * as HttpEliClient from './infrastructure/integrations/HttpEliClient.js'
 import * as EliBuildQueue from './infrastructure/jobs/EliBuildQueue.js'
 import * as SqlEditionRepository from './infrastructure/persistence/SqlEditionRepository.js'
@@ -27,6 +28,7 @@ import * as SqlSyllabusReader from './infrastructure/persistence/SqlSyllabusRead
 import * as SqlSyllabusRepository from './infrastructure/persistence/SqlSyllabusRepository.js'
 
 export const adapters = Layer.mergeAll(
+  FileSyllabusPdfReader.layer,
   SqlEditionRepository.layer,
   SqlEliBuildReader.layer,
   SqlEliBuildRepository.layer,

@@ -17,6 +17,7 @@ import * as GetSyllabusEditionQuery from '../application/syllabi/GetSyllabusEdit
 import * as GetSyllabusOptionsQuery from '../application/syllabi/GetSyllabusOptionsQuery.js'
 import * as ListSyllabusEditionsQuery from '../application/syllabi/ListSyllabusEditionsQuery.js'
 import * as LookupCitationQuery from '../application/syllabi/LookupCitationQuery.js'
+import * as ReadSyllabusEditionCommand from '../application/syllabi/ReadSyllabusEditionCommand.js'
 import * as SaveSyllabusInterpretationCommand from '../application/syllabi/SaveSyllabusInterpretationCommand.js'
 import * as SyllabusRequestMapper from './SyllabusRequestMapper.js'
 import * as SyllabusResponseMapper from './SyllabusResponseMapper.js'
@@ -100,6 +101,20 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSyllabi', handlers =>
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
           SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
+        }),
+      ),
+    )
+    .handle('ReadSyllabusEdition', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ReadSyllabusEditionCommand.execute({ actorId: user.id, editionId: params.editionId }),
+        ),
+        Effect.map(SyllabusResponseMapper.toReadingResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
+          EliUnavailable: () => Effect.fail(new CitationUnavailable()),
         }),
       ),
     )

@@ -8,7 +8,7 @@ import { chamberId, syllabusSeriesSample } from '../../testing/SyllabusSamples.j
 import { SyllabusReader } from '../ports/SyllabusReader.js'
 import * as GetSyllabusOptionsQuery from './GetSyllabusOptionsQuery.js'
 
-const chambers = [{ id: chamberId, shortName: 'PIIB' }]
+const chambers = [{ id: chamberId, code: 'piib', shortName: 'PIIB' }]
 
 describe('GetSyllabusOptionsQuery', () => {
   it.effect('gathers what a list can be made of', () =>

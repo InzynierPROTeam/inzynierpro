@@ -14,10 +14,10 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { Option, Schema } from 'effect'
-import { Plus } from 'lucide-react'
+import { FileSearch, Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { saveSyllabusInterpretation } from '../actions'
+import { readSyllabusEdition, saveSyllabusInterpretation } from '../actions'
 import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
 import {
   areCoveredUnits,
@@ -25,6 +25,7 @@ import {
   readProvisions,
   toItem,
   toItemPayload,
+  toProposedItem,
   type InterpretationItem,
 } from '../lib/interpretation'
 import { SyllabusItemFields } from './SyllabusItemFields'
@@ -54,7 +55,11 @@ const itemProblem = (item: InterpretationItem) => {
     return m['syllabi.pathsRequired']()
   }
 
-  return areCoveredUnits(item.coveredUnits) ? undefined : m['syllabi.coveredUnitsInvalid']()
+  if (!areCoveredUnits(item.coveredUnits)) {
+    return m['syllabi.coveredUnitsInvalid']()
+  }
+
+  return item.problems.length > 0 && !item.verified ? m['syllabi.unverified']() : undefined
 }
 
 const validateItem = ({ value }: { value: InterpretationItem }) => itemProblem(value)
@@ -71,6 +76,8 @@ export const InterpretationForm = ({ details, paths }: InterpretationFormProps) 
     mutationFn: saveSyllabusInterpretation,
     onSuccess: invalidate,
   })
+
+  const reading = useMutation({ mutationFn: readSyllabusEdition })
 
   const listed = details.interpretation?.items ?? []
 
@@ -93,6 +100,19 @@ export const InterpretationForm = ({ details, paths }: InterpretationFormProps) 
       )
     },
   })
+
+  const readFile = () => {
+    void toast.promise(
+      reading.mutateAsync({ params: { editionId: details.edition.id } }).then(proposal => {
+        form.setFieldValue('items', proposal.items.map(toProposedItem))
+      }),
+      {
+        loading: { title: m['syllabi.reading']() },
+        success: { title: m['syllabi.read']() },
+        error: { title: m['syllabi.readError']() },
+      },
+    )
+  }
 
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -138,6 +158,17 @@ export const InterpretationForm = ({ details, paths }: InterpretationFormProps) 
                 <Plus />
                 {m['syllabi.addItem']()}
               </Button>
+              {items.state.value.length === 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={reading.isPending}
+                  onClick={readFile}
+                >
+                  <FileSearch />
+                  {m['syllabi.readFile']()}
+                </Button>
+              )}
               <Button
                 type="submit"
                 disabled={mutation.isPending}
