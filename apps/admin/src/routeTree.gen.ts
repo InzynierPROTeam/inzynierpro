@@ -16,6 +16,8 @@ import { Route as AuthenticatedNoAccessRouteImport } from './routes/_authenticat
 import { Route as NotauthenticatedSignInRouteImport } from './routes/_notauthenticated/sign-in'
 import { Route as NotauthenticatedVerifyCodeRouteImport } from './routes/_notauthenticated/verify-code'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/_staff/index'
+import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
+import { Route as AuthenticatedStaffPathCatalogueRouteImport } from './routes/_authenticated/_staff/path-catalogue'
 import { Route as AuthenticatedStaffSourcesRouteImport } from './routes/_authenticated/_staff/sources'
 import { Route as AuthenticatedStaffSyllabiRouteImport } from './routes/_authenticated/_staff/syllabi'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/_staff/team'
@@ -23,6 +25,12 @@ import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStaffContentKnowledgeChecksRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks'
 import { Route as AuthenticatedStaffContentOralQuestionsRouteImport } from './routes/_authenticated/_staff/content/oral-questions'
 import { Route as AuthenticatedStaffContentWrittenQuestionsRouteImport } from './routes/_authenticated/_staff/content/written-questions'
+import { Route as AuthenticatedStaffOralCategoriesIndexRouteImport } from './routes/_authenticated/_staff/oral-categories/index'
+import { Route as AuthenticatedStaffOralCategoriesCategoryIdRouteImport } from './routes/_authenticated/_staff/oral-categories/$categoryId'
+import { Route as AuthenticatedStaffOralCategoriesAddRouteImport } from './routes/_authenticated/_staff/oral-categories/add'
+import { Route as AuthenticatedStaffOralCategoriesOrderRouteImport } from './routes/_authenticated/_staff/oral-categories/order'
+import { Route as AuthenticatedStaffPathCatalogueIndexRouteImport } from './routes/_authenticated/_staff/path-catalogue/index'
+import { Route as AuthenticatedStaffPathCatalogueAddRouteImport } from './routes/_authenticated/_staff/path-catalogue/add'
 import { Route as AuthenticatedStaffSourcesIndexRouteImport } from './routes/_authenticated/_staff/sources/index'
 import { Route as AuthenticatedStaffSourcesDocumentIdRouteImport } from './routes/_authenticated/_staff/sources/$documentId'
 import { Route as AuthenticatedStaffSourcesAddRouteImport } from './routes/_authenticated/_staff/sources/add'
@@ -85,6 +93,18 @@ const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedStaffRoute,
 } as any)
+const AuthenticatedStaffOralCategoriesRoute =
+  AuthenticatedStaffOralCategoriesRouteImport.update({
+    id: '/oral-categories',
+    path: '/oral-categories',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffPathCatalogueRoute =
+  AuthenticatedStaffPathCatalogueRouteImport.update({
+    id: '/path-catalogue',
+    path: '/path-catalogue',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffSourcesRoute =
   AuthenticatedStaffSourcesRouteImport.update({
     id: '/sources',
@@ -124,6 +144,42 @@ const AuthenticatedStaffContentWrittenQuestionsRoute =
     id: '/content/written-questions',
     path: '/content/written-questions',
     getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffOralCategoriesIndexRoute =
+  AuthenticatedStaffOralCategoriesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffOralCategoriesRoute,
+  } as any)
+const AuthenticatedStaffOralCategoriesCategoryIdRoute =
+  AuthenticatedStaffOralCategoriesCategoryIdRouteImport.update({
+    id: '/$categoryId',
+    path: '/$categoryId',
+    getParentRoute: () => AuthenticatedStaffOralCategoriesRoute,
+  } as any)
+const AuthenticatedStaffOralCategoriesAddRoute =
+  AuthenticatedStaffOralCategoriesAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffOralCategoriesRoute,
+  } as any)
+const AuthenticatedStaffOralCategoriesOrderRoute =
+  AuthenticatedStaffOralCategoriesOrderRouteImport.update({
+    id: '/order',
+    path: '/order',
+    getParentRoute: () => AuthenticatedStaffOralCategoriesRoute,
+  } as any)
+const AuthenticatedStaffPathCatalogueIndexRoute =
+  AuthenticatedStaffPathCatalogueIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffPathCatalogueRoute,
+  } as any)
+const AuthenticatedStaffPathCatalogueAddRoute =
+  AuthenticatedStaffPathCatalogueAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffPathCatalogueRoute,
   } as any)
 const AuthenticatedStaffSourcesIndexRoute =
   AuthenticatedStaffSourcesIndexRouteImport.update({
@@ -301,6 +357,8 @@ export interface FileRoutesByFullPath {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
+  '/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   '/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
   '/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/team': typeof AuthenticatedStaffTeamRouteWithChildren
@@ -308,6 +366,10 @@ export interface FileRoutesByFullPath {
   '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
+  '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
+  '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
+  '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
@@ -319,6 +381,8 @@ export interface FileRoutesByFullPath {
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
+  '/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/sources/': typeof AuthenticatedStaffSourcesIndexRoute
   '/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team/': typeof AuthenticatedStaffTeamIndexRoute
@@ -342,6 +406,10 @@ export interface FileRoutesByTo {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
+  '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
+  '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
@@ -353,6 +421,8 @@ export interface FileRoutesByTo {
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/oral-categories': typeof AuthenticatedStaffOralCategoriesIndexRoute
+  '/path-catalogue': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/sources': typeof AuthenticatedStaffSourcesIndexRoute
   '/syllabi': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team': typeof AuthenticatedStaffTeamIndexRoute
@@ -378,6 +448,8 @@ export interface FileRoutesById {
   '/_authenticated/no-access': typeof AuthenticatedNoAccessRoute
   '/_notauthenticated/sign-in': typeof NotauthenticatedSignInRoute
   '/_notauthenticated/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
+  '/_authenticated/_staff/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   '/_authenticated/_staff/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
   '/_authenticated/_staff/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/_authenticated/_staff/team': typeof AuthenticatedStaffTeamRouteWithChildren
@@ -386,6 +458,10 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/_authenticated/_staff/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/_authenticated/_staff/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
+  '/_authenticated/_staff/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
+  '/_authenticated/_staff/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
+  '/_authenticated/_staff/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/_authenticated/_staff/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
   '/_authenticated/_staff/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/_authenticated/_staff/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/_authenticated/_staff/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
@@ -397,6 +473,8 @@ export interface FileRoutesById {
   '/_authenticated/_staff/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/_authenticated/_staff/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/_authenticated/_staff/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/_authenticated/_staff/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
+  '/_authenticated/_staff/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/_authenticated/_staff/sources/': typeof AuthenticatedStaffSourcesIndexRoute
   '/_authenticated/_staff/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/_authenticated/_staff/team/': typeof AuthenticatedStaffTeamIndexRoute
@@ -422,6 +500,8 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/oral-categories'
+    | '/path-catalogue'
     | '/sources'
     | '/syllabi'
     | '/team'
@@ -429,6 +509,10 @@ export interface FileRouteTypes {
     | '/content/knowledge-checks'
     | '/content/oral-questions'
     | '/content/written-questions'
+    | '/oral-categories/$categoryId'
+    | '/oral-categories/add'
+    | '/oral-categories/order'
+    | '/path-catalogue/add'
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
@@ -440,6 +524,8 @@ export interface FileRouteTypes {
     | '/team/add'
     | '/work/$id'
     | '/work/add'
+    | '/oral-categories/'
+    | '/path-catalogue/'
     | '/sources/'
     | '/syllabi/'
     | '/team/'
@@ -463,6 +549,10 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/oral-categories/$categoryId'
+    | '/oral-categories/add'
+    | '/oral-categories/order'
+    | '/path-catalogue/add'
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
@@ -474,6 +564,8 @@ export interface FileRouteTypes {
     | '/team/add'
     | '/work/$id'
     | '/work/add'
+    | '/oral-categories'
+    | '/path-catalogue'
     | '/sources'
     | '/syllabi'
     | '/team'
@@ -498,6 +590,8 @@ export interface FileRouteTypes {
     | '/_authenticated/no-access'
     | '/_notauthenticated/sign-in'
     | '/_notauthenticated/verify-code'
+    | '/_authenticated/_staff/oral-categories'
+    | '/_authenticated/_staff/path-catalogue'
     | '/_authenticated/_staff/sources'
     | '/_authenticated/_staff/syllabi'
     | '/_authenticated/_staff/team'
@@ -506,6 +600,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/knowledge-checks'
     | '/_authenticated/_staff/content/oral-questions'
     | '/_authenticated/_staff/content/written-questions'
+    | '/_authenticated/_staff/oral-categories/$categoryId'
+    | '/_authenticated/_staff/oral-categories/add'
+    | '/_authenticated/_staff/oral-categories/order'
+    | '/_authenticated/_staff/path-catalogue/add'
     | '/_authenticated/_staff/sources/$documentId'
     | '/_authenticated/_staff/sources/add'
     | '/_authenticated/_staff/sources/add-eli'
@@ -517,6 +615,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/team/add'
     | '/_authenticated/_staff/work/$id'
     | '/_authenticated/_staff/work/add'
+    | '/_authenticated/_staff/oral-categories/'
+    | '/_authenticated/_staff/path-catalogue/'
     | '/_authenticated/_staff/sources/'
     | '/_authenticated/_staff/syllabi/'
     | '/_authenticated/_staff/team/'
@@ -592,6 +692,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/oral-categories': {
+      id: '/_authenticated/_staff/oral-categories'
+      path: '/oral-categories'
+      fullPath: '/oral-categories'
+      preLoaderRoute: typeof AuthenticatedStaffOralCategoriesRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/path-catalogue': {
+      id: '/_authenticated/_staff/path-catalogue'
+      path: '/path-catalogue'
+      fullPath: '/path-catalogue'
+      preLoaderRoute: typeof AuthenticatedStaffPathCatalogueRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/sources': {
       id: '/_authenticated/_staff/sources'
       path: '/sources'
@@ -640,6 +754,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/content/written-questions'
       preLoaderRoute: typeof AuthenticatedStaffContentWrittenQuestionsRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/oral-categories/': {
+      id: '/_authenticated/_staff/oral-categories/'
+      path: '/'
+      fullPath: '/oral-categories/'
+      preLoaderRoute: typeof AuthenticatedStaffOralCategoriesIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffOralCategoriesRoute
+    }
+    '/_authenticated/_staff/oral-categories/$categoryId': {
+      id: '/_authenticated/_staff/oral-categories/$categoryId'
+      path: '/$categoryId'
+      fullPath: '/oral-categories/$categoryId'
+      preLoaderRoute: typeof AuthenticatedStaffOralCategoriesCategoryIdRouteImport
+      parentRoute: typeof AuthenticatedStaffOralCategoriesRoute
+    }
+    '/_authenticated/_staff/oral-categories/add': {
+      id: '/_authenticated/_staff/oral-categories/add'
+      path: '/add'
+      fullPath: '/oral-categories/add'
+      preLoaderRoute: typeof AuthenticatedStaffOralCategoriesAddRouteImport
+      parentRoute: typeof AuthenticatedStaffOralCategoriesRoute
+    }
+    '/_authenticated/_staff/oral-categories/order': {
+      id: '/_authenticated/_staff/oral-categories/order'
+      path: '/order'
+      fullPath: '/oral-categories/order'
+      preLoaderRoute: typeof AuthenticatedStaffOralCategoriesOrderRouteImport
+      parentRoute: typeof AuthenticatedStaffOralCategoriesRoute
+    }
+    '/_authenticated/_staff/path-catalogue/': {
+      id: '/_authenticated/_staff/path-catalogue/'
+      path: '/'
+      fullPath: '/path-catalogue/'
+      preLoaderRoute: typeof AuthenticatedStaffPathCatalogueIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffPathCatalogueRoute
+    }
+    '/_authenticated/_staff/path-catalogue/add': {
+      id: '/_authenticated/_staff/path-catalogue/add'
+      path: '/add'
+      fullPath: '/path-catalogue/add'
+      preLoaderRoute: typeof AuthenticatedStaffPathCatalogueAddRouteImport
+      parentRoute: typeof AuthenticatedStaffPathCatalogueRoute
     }
     '/_authenticated/_staff/sources/': {
       id: '/_authenticated/_staff/sources/'
@@ -840,6 +996,48 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedStaffOralCategoriesRouteChildren {
+  AuthenticatedStaffOralCategoriesCategoryIdRoute: typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
+  AuthenticatedStaffOralCategoriesAddRoute: typeof AuthenticatedStaffOralCategoriesAddRoute
+  AuthenticatedStaffOralCategoriesOrderRoute: typeof AuthenticatedStaffOralCategoriesOrderRoute
+  AuthenticatedStaffOralCategoriesIndexRoute: typeof AuthenticatedStaffOralCategoriesIndexRoute
+}
+
+const AuthenticatedStaffOralCategoriesRouteChildren: AuthenticatedStaffOralCategoriesRouteChildren =
+  {
+    AuthenticatedStaffOralCategoriesCategoryIdRoute:
+      AuthenticatedStaffOralCategoriesCategoryIdRoute,
+    AuthenticatedStaffOralCategoriesAddRoute:
+      AuthenticatedStaffOralCategoriesAddRoute,
+    AuthenticatedStaffOralCategoriesOrderRoute:
+      AuthenticatedStaffOralCategoriesOrderRoute,
+    AuthenticatedStaffOralCategoriesIndexRoute:
+      AuthenticatedStaffOralCategoriesIndexRoute,
+  }
+
+const AuthenticatedStaffOralCategoriesRouteWithChildren =
+  AuthenticatedStaffOralCategoriesRoute._addFileChildren(
+    AuthenticatedStaffOralCategoriesRouteChildren,
+  )
+
+interface AuthenticatedStaffPathCatalogueRouteChildren {
+  AuthenticatedStaffPathCatalogueAddRoute: typeof AuthenticatedStaffPathCatalogueAddRoute
+  AuthenticatedStaffPathCatalogueIndexRoute: typeof AuthenticatedStaffPathCatalogueIndexRoute
+}
+
+const AuthenticatedStaffPathCatalogueRouteChildren: AuthenticatedStaffPathCatalogueRouteChildren =
+  {
+    AuthenticatedStaffPathCatalogueAddRoute:
+      AuthenticatedStaffPathCatalogueAddRoute,
+    AuthenticatedStaffPathCatalogueIndexRoute:
+      AuthenticatedStaffPathCatalogueIndexRoute,
+  }
+
+const AuthenticatedStaffPathCatalogueRouteWithChildren =
+  AuthenticatedStaffPathCatalogueRoute._addFileChildren(
+    AuthenticatedStaffPathCatalogueRouteChildren,
+  )
+
 interface AuthenticatedStaffSourcesEditionsEditionIdRouteChildren {
   AuthenticatedStaffSourcesEditionsEditionIdIndexRoute: typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   AuthenticatedStaffSourcesEditionsEditionIdRelocationsAddRoute: typeof AuthenticatedStaffSourcesEditionsEditionIdRelocationsAddRoute
@@ -1009,6 +1207,8 @@ const AuthenticatedStaffContentWrittenQuestionsRouteWithChildren =
   )
 
 interface AuthenticatedStaffRouteChildren {
+  AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
+  AuthenticatedStaffPathCatalogueRoute: typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   AuthenticatedStaffSourcesRoute: typeof AuthenticatedStaffSourcesRouteWithChildren
   AuthenticatedStaffSyllabiRoute: typeof AuthenticatedStaffSyllabiRouteWithChildren
   AuthenticatedStaffTeamRoute: typeof AuthenticatedStaffTeamRouteWithChildren
@@ -1020,6 +1220,10 @@ interface AuthenticatedStaffRouteChildren {
 }
 
 const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
+  AuthenticatedStaffOralCategoriesRoute:
+    AuthenticatedStaffOralCategoriesRouteWithChildren,
+  AuthenticatedStaffPathCatalogueRoute:
+    AuthenticatedStaffPathCatalogueRouteWithChildren,
   AuthenticatedStaffSourcesRoute: AuthenticatedStaffSourcesRouteWithChildren,
   AuthenticatedStaffSyllabiRoute: AuthenticatedStaffSyllabiRouteWithChildren,
   AuthenticatedStaffTeamRoute: AuthenticatedStaffTeamRouteWithChildren,
