@@ -8,7 +8,7 @@ import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
-import { StaffAccountData } from '~backend/modules/staff/public.js'
+import { StaffAccountData, StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 
@@ -25,6 +25,7 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
   const workIntake = yield* WorkIntake
   const notificationAccountData = yield* NotificationAccountData
   const staffAccountData = yield* StaffAccountData
+  const staffChanges = yield* StaffChanges
 
   if (!(yield* transaction.run(accountDeletion.lockPending(userId)))) {
     return false
@@ -34,6 +35,8 @@ export const execute = Effect.fn('CleanUpAccountCommand.execute')(function* (use
 
   return yield* transaction.run(
     Effect.gen(function* () {
+      yield* staffChanges.lockAccess
+
       if (!(yield* accountDeletion.lockPending(userId))) {
         return false
       }
