@@ -20,7 +20,7 @@ export type { EditionPair, FragmentVersionPair } from './domain/EditionImpactMod
 
 export { EliBuildNotFound, EliUnavailable } from './domain/EliErrors.js'
 
-export type { EliAmendmentChange } from './domain/EliBuildModel.js'
+export { eliBuildQueueName, type EliAmendmentChange } from './domain/EliBuildModel.js'
 
 export {
   documentTree,
