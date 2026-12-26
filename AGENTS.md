@@ -22,7 +22,7 @@ While iterating, check only the touched workspace (`pnpm exec turbo type-check -
 
 After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back. A full page snapshot is costly: check facts (an element is there, nothing overflows) with a small `preview_evaluate` expression and take one screenshot per width.
 
-For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
+For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm --filter @inzpro/backend otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
 
 ### Search
 
