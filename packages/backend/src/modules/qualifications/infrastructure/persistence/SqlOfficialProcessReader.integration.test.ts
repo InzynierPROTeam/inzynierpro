@@ -59,13 +59,13 @@ const addDate = (
     checkedAt,
   })
 
-const addItem = (text: string, sortOrder: number, published = true) =>
+const addItem = (text: string, sortOrder: number, published = true, carriesOver = true) =>
   QualificationFixtures.addChecklistItem({
     generalChamberId: engineers,
     stageId: Option.none(),
     text,
     sortOrder,
-    carriesOver: true,
+    carriesOver,
     published,
     sourceUrl: 'https://example.com/item',
     checkedAt,
@@ -135,6 +135,25 @@ integration('SqlOfficialProcessReader', shared => {
           expect(
             (yield* officialProcessReader.checklistItems(architects)).map(item => item.id),
           ).not.toContain(later)
+        }),
+      ),
+    )
+
+    it.effect('reads the items of a chamber whose ticks carry over, published or not', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const officialProcessReader = yield* OfficialProcessReader
+          const published = yield* addItem('published', -10)
+          const hidden = yield* addItem('hidden', -20, false)
+          const bound = yield* addItem('bound', -30, true, false)
+          const ids = yield* officialProcessReader.carryingOverItemIds(engineers)
+
+          expect(ids).toContain(published)
+          expect(ids).toContain(hidden)
+          expect(ids).not.toContain(bound)
+          expect(yield* officialProcessReader.carryingOverItemIds(architects)).not.toContain(
+            published,
+          )
         }),
       ),
     )

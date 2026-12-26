@@ -26,6 +26,11 @@ describe('OfficialProcess', () => {
 
         return Effect.succeed([])
       },
+      carryingOverItemIds: (...request) => {
+        asked.push(request)
+
+        return Effect.succeed([])
+      },
     })
 
     return Effect.gen(function* () {
@@ -37,9 +42,11 @@ describe('OfficialProcess', () => {
         Option.some(districtChamberId),
       )
       yield* officialProcess.checklistItems(generalChamberId)
+      yield* officialProcess.carryingOverItemIds(generalChamberId)
 
       expect(asked).toEqual([
         [generalChamberId, sessionId, Option.some(districtChamberId)],
+        [generalChamberId],
         [generalChamberId],
       ])
     }).pipe(Effect.provide(OfficialProcess.layer.pipe(Layer.provide(reader))))
