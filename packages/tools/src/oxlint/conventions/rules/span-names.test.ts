@@ -43,7 +43,7 @@ tester.run('conventions/span-names', spanNamesRule, {
     { filename: command, code: 'const run = Effect.fnUntraced(function* () {})' },
     { filename: command, code: "const run = load.pipe(Effect.withLogSpan('load'))" },
     { filename: command.replace('.ts', '.test.ts'), code: fn('Test.job') },
-    { filename: '/repo/packages/auth/src/user-name.ts', code: fn('Auth.generateUserName') },
+    { filename: '/repo/packages/auth/src/user-name.ts', code: fn('generateUserName') },
   ],
   invalid: [
     ...[
