@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { ChangeKindMismatch } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { WrittenDraftContentInvalid } from '@inzpro/api-contracts/modules/written-content/errors'
 import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
@@ -145,5 +146,45 @@ test('a publication refused for a missing explanation says so', async () => {
 
   await vi.waitFor(() =>
     expect(document.body.textContent).toContain('Dodaj wyjaśnienie poprawnej odpowiedzi'),
+  )
+})
+
+const sentPayloads = () =>
+  Promise.all(
+    page.api.mock.calls
+      .filter(([, init]) => init?.method === 'POST')
+      .map(([, init]) => new Response(init?.body).json()),
+  )
+
+test('a choice made before the current revision was withdrawn does not block the retry', async () => {
+  let withdrawnAt: string | null = null
+
+  page.api.mockImplementation((_url, init) => {
+    if (init?.method === 'GET') {
+      return Promise.resolve(Response.json({ ...published, withdrawnAt }))
+    }
+
+    withdrawnAt = '2026-01-03T12:00:00.000Z'
+
+    return Promise.resolve(
+      Response.json(Schema.encodeSync(ChangeKindMismatch)(new ChangeKindMismatch()), {
+        status: 422,
+      }),
+    )
+  })
+  await page.render(Republication, contentPublishPermission)
+  await press('Opublikuj')
+  await vi.waitFor(() => expect(dialog().querySelector('[role="radio"]')).not.toBeNull())
+
+  await chooseChange('Zmiana kosmetyczna')
+  await press('Opublikuj', dialog())
+  await vi.waitFor(() => expect(dialog().textContent).toContain('wycofana'))
+  await press('Opublikuj', dialog())
+
+  await vi.waitFor(async () =>
+    expect(await sentPayloads()).toEqual([
+      { version: 1, changeKind: 'cosmetic' },
+      { version: 1, changeKind: 'substantive' },
+    ]),
   )
 })

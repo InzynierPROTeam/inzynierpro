@@ -19,16 +19,16 @@ import { usePublishOralDraft } from '../../hooks/usePublishOralDraft'
 import { oralQuestionRoute } from '../../utils/routes'
 import { OralChangeKindField } from './OralChangeKindField'
 
-const publicationSchema = (isFirstPublication: boolean) =>
+const publicationSchema = (asksChangeKind: boolean) =>
   Schema.Struct({
     version: QuestionDraftVersion,
-    changeKind: isFirstPublication
-      ? Schema.String
-      : Schema.String.check(
+    changeKind: asksChangeKind
+      ? Schema.String.check(
           Schema.makeFilter(Schema.is(RevisionChangeKind), {
             message: m['content.changeKindRequired'](),
           }),
-        ),
+        )
+      : Schema.String,
   })
 
 type OralPublicationFormProps = {
@@ -47,21 +47,30 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
   const { questionId } = oralQuestionRoute.useParams()
   const mutation = usePublishOralDraft(onPublished)
 
+  const replacesWithdrawn = Boolean(published?.withdrawnAt)
+
+  const chosenChangeKind = (value: string) => {
+    if (replacesWithdrawn) {
+      return substantiveChange
+    }
+
+    return Schema.is(RevisionChangeKind)(value) ? value : null
+  }
+
   const form = useForm({
-    defaultValues: {
-      version: draft.version,
-      changeKind: published?.withdrawnAt ? substantiveChange : '',
-    },
+    defaultValues: { version: draft.version, changeKind: '' },
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
+      onDynamic: Schema.toStandardSchemaV1(
+        Schema.toType(publicationSchema(published !== null && !replacesWithdrawn)),
+      ),
     },
     onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId: draft.revisionId },
         payload: {
           version: value.version,
-          changeKind: Schema.is(RevisionChangeKind)(value.changeKind) ? value.changeKind : null,
+          changeKind: chosenChangeKind(value.changeKind),
         },
       }
 
@@ -96,10 +105,10 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
       noValidate
     >
       {children}
-      {published?.withdrawnAt && (
+      {replacesWithdrawn && (
         <SubstantiveAfterWithdrawal effect={m['oralContent.substantiveEffect']()} />
       )}
-      {published && !published.withdrawnAt && (
+      {published && !replacesWithdrawn && (
         <form.Field name="changeKind">
           {field => (
             <OralChangeKindField
