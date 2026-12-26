@@ -1,7 +1,4 @@
-import type {
-  WrittenQuestionDetails,
-  WrittenRevision,
-} from '@inzpro/api-contracts/modules/written-content/responses'
+import type { WrittenQuestionDetails } from '@inzpro/api-contracts/modules/written-content/responses'
 import { contentPublishPermission, hasPermission } from '@inzpro/domain/common/permission'
 import { withdrawnQuestionState } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
@@ -21,12 +18,12 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQ
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
-import { formatTime } from '~admin/utils/format-time'
 
 import { correctShare } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
 import { QuestionBoundary } from './QuestionBoundary'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
+import { WithdrawalNotice } from './WithdrawalNotice'
 import { WithdrawRevision } from './WithdrawRevision'
 
 export const PublishedSection = () => (
@@ -97,7 +94,7 @@ const PublishedRevision: React.FC<PublishedRevisionProps> = ({ revisionId }) => 
     >
       {revision => (
         <>
-          <Withdrawal revision={revision} />
+          <WithdrawalNotice revision={revision} />
           <p className="text-muted-foreground text-sm">
             {revision.answerCount === 0
               ? m['writtenContent.noAnswersYet']()
@@ -112,18 +109,6 @@ const PublishedRevision: React.FC<PublishedRevisionProps> = ({ revisionId }) => 
     </SuspenseQuery>
   )
 }
-
-type WithdrawalProps = { revision: WrittenRevision }
-
-const Withdrawal: React.FC<WithdrawalProps> = ({ revision }) =>
-  revision.withdrawnAt && (
-    <p className="text-destructive text-sm">
-      {m['writtenContent.withdrawnOn']({
-        date: formatTime(revision.withdrawnAt),
-        reason: revision.withdrawalReason ?? '',
-      })}
-    </p>
-  )
 
 const PublishedSkeleton = () => (
   <>

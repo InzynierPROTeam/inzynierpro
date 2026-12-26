@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
-import { Effect, Layer, Ref } from 'effect'
+import { Effect, Layer, Option, Ref } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
@@ -83,7 +83,11 @@ describe('EditionReviewWork', () => {
 
       expect(yield* stored.saved).toEqual(
         reviews.map(review =>
-          WorkItemEvent.StatusChanged({ itemId: review.id, status: 'dismissed' }),
+          WorkItemEvent.StatusChanged({
+            itemId: review.id,
+            status: 'dismissed',
+            reason: Option.none(),
+          }),
         ),
       )
     }).pipe(Effect.provide(layer))
@@ -96,7 +100,9 @@ describe('EditionReviewWork', () => {
       yield* EditionReviewWork.use(work => work.finish(Ports.editor, editionId))
 
       expect(yield* stored.saved).toEqual(
-        reviews.map(review => WorkItemEvent.StatusChanged({ itemId: review.id, status: 'done' })),
+        reviews.map(review =>
+          WorkItemEvent.StatusChanged({ itemId: review.id, status: 'done', reason: Option.none() }),
+        ),
       )
     }).pipe(Effect.provide(layer))
   })

@@ -194,7 +194,8 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
       UNION ALL
       SELECT ${oralQuestionRevisions.questionId}, ${revisionWithdrawal}, ${oralQuestionRevisions.withdrawnAt}
       FROM ${oralPathQuestions}
-      JOIN ${oralQuestionRevisions} ON ${oralQuestionRevisions.questionId} = ${oralPathQuestions.questionId}
+      JOIN ${oral} ON ${oral.id} = ${oralPathQuestions.questionId}
+      JOIN ${oralQuestionRevisions} ON ${oralQuestionRevisions.id} = ${oral.currentRevisionId}
       WHERE ${oralPathQuestions.qualificationPathId} = ${pathId}
         AND ${oralQuestionRevisions.withdrawnAt} > ${from}
         AND ${oralQuestionRevisions.withdrawnAt} <= ${until}

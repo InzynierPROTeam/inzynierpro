@@ -44,7 +44,7 @@ describe('ConfirmReferenceCheckCommand', () => {
         'find check',
         'compare',
         'add verification',
-        `Settle ${itemId}`,
+        `Settle ${itemId} Odpowiedź pozostaje poprawna.`,
         'record confirm_reference_check',
         'commit',
       ])

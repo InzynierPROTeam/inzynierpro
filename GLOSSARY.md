@@ -109,7 +109,7 @@ A specific version of a question's content and scoring data, immutable once publ
 An identifiable answer option belonging to one question revision, with its text and correctness. Its presentation order is chosen for the view or session. It is part of the published question content, distinct from a learner's submitted answer.
 
 **QuestionReference** (UI: _powiązanie pytania ze źródłem_):
-A question's link to a document or fragment, marked as the direct basis of the answer, a supporting source or a topical relation. Editors decide whether it matters for correctness, independently of its use for navigation.
+A question's link to a document or fragment, marked as the direct basis of the answer, a supporting source or a topical relation. Editors decide whether a direct or supporting link matters for correctness, independently of its use for navigation; a topical relation never does.
 
 **QuestionVerification** (UI: _weryfikacja pytania_):
 A decision on the correctness of a specific question revision against the relevant source versions and checked scope, with author and reasoning. It is distinct from closing editorial work and from publication.

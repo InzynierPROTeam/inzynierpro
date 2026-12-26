@@ -62,12 +62,13 @@ export default Effect.gen(function* () {
     source_id uuid,
     related_id uuid,
     assignee_id uuid REFERENCES users ON DELETE SET NULL,
-    position smallint
+    position smallint,
+    reason text
   )`
   yield* sql`CREATE TABLE work_item_fixes (
     item_id uuid NOT NULL REFERENCES work_items,
     revision_id uuid NOT NULL,
-    linked_at timestamptz(3) NOT NULL,
+    linked_at timestamptz(3),
     published_at timestamptz(3),
     PRIMARY KEY (item_id, revision_id)
   )`

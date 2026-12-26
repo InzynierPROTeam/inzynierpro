@@ -14,11 +14,14 @@ import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type {
-  MismatchedChangeKind,
-  StaleDraft,
-  UnavailableQuestionPath,
-  UnverifiedDraft,
+import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
+import {
+  InvalidDraftContent,
+  type MismatchedChangeKind,
+  type OutdatedVerification,
+  type StaleDraft,
+  type UnavailableQuestionPath,
+  type UnverifiedDraft,
 } from '../../domain/LearningContentErrors.js'
 import * as PathAssignmentPolicy from '../../domain/PathAssignmentPolicy.js'
 import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../../domain/QuestionDraft.js'
@@ -61,7 +64,9 @@ export class WrittenQuestionDrafts extends Context.Service<
       | WrittenQuestionNotFound
       | StaleDraft
       | UnverifiedDraft
+      | OutdatedVerification
       | MismatchedChangeKind
+      | InvalidDraftContent
     >
   }
 >()('backend/learning-content/WrittenQuestionDrafts') {
@@ -154,8 +159,20 @@ export class WrittenQuestionDrafts extends Context.Service<
 
             const [published] = yield* QuestionLifecycleDecider.decide(
               question,
-              QuestionLifecycleCommand.PublishDraft({ ...target, changeKind }),
+              QuestionLifecycleCommand.PublishDraft({
+                ...target,
+                changeKind,
+                essential: yield* writtenQuestionRepository.essentialReferences(target.revisionId),
+              }),
             )
+
+            const content = yield* writtenQuestionRepository.publishableContent(
+              published.revisionId,
+            )
+
+            if (!Option.exists(content, ContentValidityPolicy.isPublishableWrittenContent)) {
+              return yield* new InvalidDraftContent()
+            }
 
             yield* writtenQuestionRepository.publishDraft({
               questionId: target.questionId,

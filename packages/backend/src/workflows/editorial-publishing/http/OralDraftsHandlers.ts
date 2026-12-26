@@ -1,6 +1,7 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import {
   ChangeKindMismatch,
+  DraftVerificationOutdated,
   QuestionImageUnknown,
   QuestionPathUnavailable,
   QuestionReferenceDocumentUnknown,
@@ -85,6 +86,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
           StaleDraft: () => Effect.fail(new OralDraftConflict()),
           UnverifiedDraft: () => Effect.fail(new OralDraftNotVerified()),
+          OutdatedVerification: () => Effect.fail(new DraftVerificationOutdated()),
           InvalidDraftContent: () => Effect.fail(new OralDraftContentInvalid()),
           MismatchedChangeKind: () => Effect.fail(new ChangeKindMismatch()),
         }),

@@ -30,6 +30,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { SideBySide } from '~admin/features/content/components/SideBySide'
+import { SubstantiveAfterWithdrawal } from '~admin/features/content/components/SubstantiveAfterWithdrawal'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -39,16 +40,16 @@ import { correctAnswerChanged, revisionDifferences } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
 
-const publicationSchema = (isFirstPublication: boolean) =>
+const publicationSchema = (asksChangeKind: boolean) =>
   Schema.Struct({
     version: QuestionDraftVersion,
-    changeKind: isFirstPublication
-      ? Schema.String
-      : Schema.String.check(
+    changeKind: asksChangeKind
+      ? Schema.String.check(
           Schema.makeFilter(Schema.is(RevisionChangeKind), {
             message: m['content.changeKindRequired'](),
           }),
-        ),
+        )
+      : Schema.String,
   })
 
 const changeKinds = {
@@ -216,18 +217,30 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
   const { questionId } = questionRouteApi.useParams()
   const mutation = usePublishDraft(onPublished)
 
+  const replacesWithdrawn = Boolean(published?.withdrawnAt)
+
+  const chosenChangeKind = (value: string) => {
+    if (replacesWithdrawn) {
+      return substantiveChange
+    }
+
+    return Schema.is(RevisionChangeKind)(value) ? value : null
+  }
+
   const form = useForm({
     defaultValues: { version: draft.version, changeKind: '' },
     validationLogic: revalidateLogic(),
     validators: {
-      onDynamic: Schema.toStandardSchemaV1(Schema.toType(publicationSchema(published === null))),
+      onDynamic: Schema.toStandardSchemaV1(
+        Schema.toType(publicationSchema(published !== null && !replacesWithdrawn)),
+      ),
     },
     onSubmit: ({ value }) => {
       const request = {
         params: { questionId, revisionId: draft.revisionId },
         payload: {
           version: value.version,
-          changeKind: Schema.is(RevisionChangeKind)(value.changeKind) ? value.changeKind : null,
+          changeKind: chosenChangeKind(value.changeKind),
         },
       }
 
@@ -240,6 +253,10 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
               m['content.conflict'](),
             ),
             Match.tag('WrittenDraftNotVerified', () => m['content.publishNotVerified']()),
+            Match.tag('DraftVerificationOutdated', () => m['content.verificationOutdated']()),
+            Match.tag('WrittenDraftContentInvalid', () =>
+              m['writtenContent.explanationRequired'](),
+            ),
             Match.orElse(() => m['content.publishFailed']()),
           ),
         }),
@@ -260,7 +277,10 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
       noValidate
     >
       {children}
-      {published && (
+      {replacesWithdrawn && (
+        <SubstantiveAfterWithdrawal effect={m['writtenContent.substantiveEffect']()} />
+      )}
+      {published && !replacesWithdrawn && (
         <form.Field name="changeKind">
           {field => (
             <FieldSet data-invalid={!field.state.meta.isValid}>

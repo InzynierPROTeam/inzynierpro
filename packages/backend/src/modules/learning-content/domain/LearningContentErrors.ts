@@ -10,6 +10,11 @@ export class UnverifiedDraft extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('UnverifiedDraft', {}) {}
 
+export class OutdatedVerification extends Schema.TaggedError<
+  OutdatedVerification,
+  { readonly brand: unique symbol }
+>()('OutdatedVerification', {}) {}
+
 export class MismatchedChangeKind extends Schema.TaggedError<
   MismatchedChangeKind,
   { readonly brand: unique symbol }

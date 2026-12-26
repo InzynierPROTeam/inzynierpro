@@ -11,6 +11,15 @@ import * as ContentValidityPolicy from './ContentValidityPolicy.js'
 const written = paragraphs('Treść.')
 const empty = { ...written, doc: { type: 'doc' as const, content: [] } }
 
+describe('written content fit for publication', () => {
+  test.each([
+    [written, true],
+    [empty, false],
+  ])('needs an explanation', (explanation, publishable) => {
+    expect(ContentValidityPolicy.isPublishableWrittenContent({ explanation })).toBe(publishable)
+  })
+})
+
 describe('oral content fit for publication', () => {
   test.each([
     [written, written, true],

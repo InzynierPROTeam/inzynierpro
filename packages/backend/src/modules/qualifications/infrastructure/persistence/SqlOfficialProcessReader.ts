@@ -35,6 +35,14 @@ export const layer = Layer.effect(
         generalChamberId => statements.findChecklistItems(generalChamberId),
         wrap,
       ),
+      carryingOverItemIds: Effect.fn('Qualifications.SqlOfficialProcessReader.carryingOverItemIds')(
+        function* (generalChamberId) {
+          const rows = yield* statements.findCarryingOverItems(generalChamberId)
+
+          return rows.map(row => row.id)
+        },
+        wrap,
+      ),
     })
   }),
 )

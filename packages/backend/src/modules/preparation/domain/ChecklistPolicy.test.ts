@@ -32,14 +32,10 @@ describe('ChecklistPolicy', () => {
     ).toBe(5)
   })
 
-  it('carries over only ticked session-independent items that are still on the list', () => {
-    const items = [
-      LearnerFixtures.checklistItem(1, true),
-      LearnerFixtures.checklistItem(2),
-      LearnerFixtures.checklistItem(3, true),
-    ]
+  it('carries over only the ticks of session-independent items', () => {
+    const carryingOver = [LearnerFixtures.itemId(1), LearnerFixtures.itemId(3)]
 
-    expect(ChecklistPolicy.carriedOverTicks(items, [tick(1), tick(2), tick(9)])).toEqual([
+    expect(ChecklistPolicy.carriedOverTicks(carryingOver, [tick(1), tick(2)])).toEqual([
       { itemId: LearnerFixtures.itemId(1), tickedAt },
     ])
   })

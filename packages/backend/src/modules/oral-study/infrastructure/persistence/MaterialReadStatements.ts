@@ -14,6 +14,7 @@ import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import {
+  availableOralQuestions,
   oralQuestionCategories,
   oralQuestionRegionalLinks,
   oralQuestions,
@@ -43,6 +44,8 @@ const categories = oralQuestionCategories.as('c')
 
 const revisions = oralRevisions.as('r')
 
+const available = availableOralQuestions.as('aq')
+
 const coverage = oralQuestionCoverage.as('cv')
 
 const coveredRevisions = oralRevisions.as('cr')
@@ -57,7 +60,7 @@ const categoryPool = Table.select({
   id: categories.id,
   name: categories.name,
   position: pathCategories.position,
-  availableQuestionCount: Table.expression(QuestionCount)`COUNT(${revisions.id})::integer`,
+  availableQuestionCount: Table.expression(QuestionCount)`COUNT(${available.revisionId})::integer`,
   completedQuestionCount: Table.expression(QuestionCount)`COUNT(${coveredRevisions.id})::integer`,
 })
 
@@ -74,11 +77,14 @@ export const CategoryQuestionRow = Schema.Struct({
   position: OralCategoryPosition,
 })
 
-const listedQuestion = Table.select({ questionId: questions.id, ...revisions.pick('body') })
+const listedQuestion = Table.select({
+  questionId: available.questionId,
+  ...revisions.pick('body'),
+})
 
 const sessionCandidate = Table.select({
-  questionId: questions.id,
-  oralRevisionId: revisions.id,
+  questionId: available.questionId,
+  oralRevisionId: available.revisionId,
 })
 
 const PathLearner = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
@@ -89,14 +95,18 @@ const RoundScope = Schema.Struct({
   reportedIn: Schema.Option(DistrictChamberId),
 })
 
-export const reportedInChamber = (sql: SqlClient.SqlClient, reportedIn: Option.Option<string>) =>
+export const reportedInChamber = (
+  sql: SqlClient.SqlClient,
+  questionId: Table.Column,
+  reportedIn: Option.Option<string>,
+) =>
   Option.match(reportedIn, {
     onNone: () => sql`TRUE`,
     onSome: id => sql`
       EXISTS (
         SELECT 1
         FROM ${regionalLinks}
-        WHERE ${regionalLinks.questionId} = ${questions.id}
+        WHERE ${regionalLinks.questionId} = ${questionId}
           AND ${regionalLinks.districtChamberId} = ${id}
       )
     `,
@@ -105,26 +115,22 @@ export const reportedInChamber = (sql: SqlClient.SqlClient, reportedIn: Option.O
 export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
   const roundCoverage = (userId: string, round: number | Statement.Fragment) => sql`
     LEFT JOIN ${coverage} ON ${coverage.userId} = ${userId}
-      AND ${coverage.qualificationPathId} = ${paths.qualificationPathId}
-      AND ${coverage.questionId} = ${questions.id}
+      AND ${coverage.qualificationPathId} = ${available.qualificationPathId}
+      AND ${coverage.questionId} = ${available.questionId}
       AND ${coverage.roundNumber} = ${round}
     LEFT JOIN ${coveredRevisions} ON ${coveredRevisions.id} = ${coverage.oralRevisionId}
-      AND ${coveredRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+      AND ${coveredRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
   `
 
   const availableQuestions = ({ userId, pathId, round, reportedIn }: typeof RoundScope.Encoded) =>
     sql`
-      FROM ${paths}
-      JOIN ${pathCategories} ON ${pathCategories.qualificationPathId} = ${paths.qualificationPathId}
-        AND ${pathCategories.categoryId} = ${paths.categoryId}
-      JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-      JOIN ${categories} ON ${categories.id} = ${paths.categoryId}
-      JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-        AND ${revisions.publishedAt} IS NOT NULL
-        AND ${revisions.withdrawnAt} IS NULL
+      FROM ${available}
+      JOIN ${pathCategories} ON ${pathCategories.qualificationPathId} = ${available.qualificationPathId}
+        AND ${pathCategories.categoryId} = ${available.categoryId}
+      JOIN ${categories} ON ${categories.id} = ${available.categoryId}
       ${roundCoverage(userId, round)}
-      WHERE ${paths.qualificationPathId} = ${pathId}
-        AND ${reportedInChamber(sql, reportedIn)}
+      WHERE ${available.qualificationPathId} = ${pathId}
+        AND ${reportedInChamber(sql, available.questionId, reportedIn)}
     `
 
   return {
@@ -146,30 +152,27 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       Request: Schema.Struct({ ...PathLearner.fields, categoryId: OralQuestionCategoryId }),
       Result: CategoryQuestionRow,
       key: Schema.Struct({ position: OralCategoryPosition }),
-      order: [['position', questions.categoryPosition, 'asc']],
+      order: [['position', available.categoryPosition, 'asc']],
       rows: ({ userId, pathId, categoryId }, window) => sql`
         SELECT ${listedQuestion.columns},
           EXISTS (
             SELECT 1
             FROM ${favorites}
             WHERE ${favorites.userId} = ${userId}
-              AND ${favorites.questionId} = ${questions.id}
+              AND ${favorites.questionId} = ${available.questionId}
           ) AS is_favorite,
           EXISTS (
             SELECT 1
             FROM ${notes}
             WHERE ${notes.userId} = ${userId}
-              AND ${notes.questionId} = ${questions.id}
+              AND ${notes.questionId} = ${available.questionId}
           ) AS has_note,
-          ${questions.categoryPosition} AS position
-        FROM ${paths}
-        JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-        JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-          AND ${revisions.publishedAt} IS NOT NULL
-          AND ${revisions.withdrawnAt} IS NULL
+          ${available.categoryPosition} AS position
+        FROM ${available}
+        JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
         WHERE ${sql.and([
-          sql`${paths.qualificationPathId} = ${pathId}`,
-          sql`${paths.categoryId} = ${categoryId}`,
+          sql`${available.qualificationPathId} = ${pathId}`,
+          sql`${available.categoryId} = ${categoryId}`,
           window.after,
         ])}
         ORDER BY ${window.orderBy}
@@ -207,13 +210,9 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
             1
           ) AS round
         )
-        SELECT lr.round, COUNT(${revisions.id})::integer AS question_count, COUNT(${coveredRevisions.id})::integer AS covered_question_count
+        SELECT lr.round, COUNT(${available.revisionId})::integer AS question_count, COUNT(${coveredRevisions.id})::integer AS covered_question_count
         FROM lr
-        LEFT JOIN ${paths} ON ${paths.qualificationPathId} = ${pathId}
-        LEFT JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-        LEFT JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-          AND ${revisions.publishedAt} IS NOT NULL
-          AND ${revisions.withdrawnAt} IS NULL
+        LEFT JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
         ${roundCoverage(userId, sql`lr.round`)}
         GROUP BY lr.round
       `,
@@ -237,7 +236,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       }),
       Result: OralCategoryRow,
       execute: ({ fromCategoryId, skipsStartCategory, ...scope }) => {
-        const isCovered = sql`COUNT(${revisions.id}) <= COUNT(${coveredRevisions.id})`
+        const isCovered = sql`COUNT(${available.revisionId}) <= COUNT(${coveredRevisions.id})`
 
         const order = sql.csv([
           isCovered,
@@ -282,8 +281,8 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       execute: ({ categoryId, limit, ...scope }) => sql`
         SELECT ${sessionCandidate.columns}
         ${availableQuestions(scope)}
-          AND ${questions.categoryId} = ${categoryId}
-        ORDER BY ${coveredRevisions.id} IS NOT NULL, ${questions.categoryPosition}, ${questions.id}
+          AND ${available.categoryId} = ${categoryId}
+        ORDER BY ${coveredRevisions.id} IS NOT NULL, ${available.categoryPosition}, ${available.questionId}
         LIMIT ${limit}
       `,
     }),

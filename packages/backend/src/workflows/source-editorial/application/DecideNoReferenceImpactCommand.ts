@@ -89,7 +89,7 @@ export const execute = Effect.fn('SourceEditorial.DecideNoReferenceImpactCommand
         yield* workItems.apply(
           Option.some(actorId),
           item,
-          WorkItemCommand.Settle({ status: workStatusDone }),
+          WorkItemCommand.Settle({ status: workStatusDone, reason: Option.some(reasoning) }),
         )
       }
     })

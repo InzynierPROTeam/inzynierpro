@@ -16,6 +16,7 @@ import {
   workStatusInProgress,
   workStatusDismissed,
   workSourceValues,
+  questionFixWorkKindValues,
   workPriorityHigh,
   workPriorityLow,
   workPriorityNormal,
@@ -24,7 +25,6 @@ import {
   workKindEditionReview,
   workKindPersonalDataCheck,
   workKindReferenceCheck,
-  workKindQuestionIssue,
   type WorkSourceType,
   type WorkTargetType,
 } from '@inzpro/domain/modules/work-items/work-item'
@@ -117,7 +117,7 @@ export const acceptsSource = (kind: WorkKind, type: WorkSourceType) =>
   workKinds[kind].sources.some(accepted => accepted === type)
 
 export const takesQuestionFix = (kind: WorkKind) =>
-  kind === workKindQuestionIssue || kind === workKindReferenceCheck
+  questionFixWorkKindValues.some(accepted => accepted === kind)
 
 export const isSettledByWorkflow = (kind: WorkKind) => hasDedicatedResolution(kind)
 

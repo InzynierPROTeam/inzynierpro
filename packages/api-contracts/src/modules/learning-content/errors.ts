@@ -117,6 +117,18 @@ export class QuestionReferenceUnlocated extends Schema.TaggedError<
   UnprocessableEntityAnnotations(),
 ) {}
 
+export class DraftVerificationOutdated extends Schema.TaggedError<
+  DraftVerificationOutdated,
+  { readonly brand: unique symbol }
+>()(
+  'DraftVerificationOutdated',
+  contractError(
+    'draft_verification_outdated',
+    'A referenced edition was replaced. Verify this draft again.',
+  ),
+  ConflictAnnotations(),
+) {}
+
 export class ChangeKindMismatch extends Schema.TaggedError<
   ChangeKindMismatch,
   { readonly brand: unique symbol }
@@ -124,7 +136,7 @@ export class ChangeKindMismatch extends Schema.TaggedError<
   'ChangeKindMismatch',
   contractError(
     'change_kind_mismatch',
-    'Choose a change kind for a published question and none for its first publication.',
+    'Choose a change kind for a published question and none for its first publication. After a withdrawal the change must be substantive.',
   ),
   UnprocessableEntityAnnotations(),
 ) {}

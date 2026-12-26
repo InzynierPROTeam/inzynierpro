@@ -1,4 +1,5 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import type { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Option } from 'effect'
 import type { ChecklistItem } from '~backend/modules/qualifications/public.js'
 
@@ -22,10 +23,10 @@ export const nextChecklistSequence = (latest: Option.Option<ChecklistHeader>) =>
   )
 
 export const carriedOverTicks = (
-  items: ReadonlyArray<ChecklistItem>,
+  carryingOverItemIds: ReadonlyArray<ChecklistItemId>,
   previousTicks: ReadonlyArray<ChecklistTick>,
 ): ReadonlyArray<Pick<ChecklistTick, 'itemId' | 'tickedAt'>> => {
-  const carryingOver = new Set(items.flatMap(item => (item.carriesOver ? [item.id] : [])))
+  const carryingOver = new Set(carryingOverItemIds)
 
   return previousTicks.flatMap(({ itemId, tickedAt }) =>
     carryingOver.has(itemId) ? [{ itemId, tickedAt }] : [],

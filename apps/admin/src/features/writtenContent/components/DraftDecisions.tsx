@@ -6,6 +6,7 @@ import {
 } from '@inzpro/domain/common/permission'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { isVerificationOutdated } from '~admin/features/content/utils/verification'
 import { staffRouteApi } from '~admin/features/staff/utils'
 
 import { PublishDraft } from './PublishDraft'
@@ -51,7 +52,7 @@ export const DraftDecisions: React.FC<DraftDecisionsProps> = ({
         <PublishDraft
           revision={revision}
           publishedRevisionId={publishedRevisionId}
-          disabled={disabled || revision.verification === null}
+          disabled={disabled || revision.verification === null || isVerificationOutdated(revision)}
         />
       )}
     </>

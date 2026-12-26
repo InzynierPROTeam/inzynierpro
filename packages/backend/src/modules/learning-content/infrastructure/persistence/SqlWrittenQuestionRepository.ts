@@ -59,6 +59,16 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('WrittenQuestionRepository'),
       ),
+      publishableContent: Effect.fn(
+        'LearningContent.SqlWrittenQuestionRepository.publishableContent',
+      )(function* (revisionId) {
+        return yield* statements.findPublishableContent(revisionId)
+      }, InfrastructureError.wrap('WrittenQuestionRepository')),
+      revisionPublication: Effect.fn(
+        'LearningContent.SqlWrittenQuestionRepository.revisionPublication',
+      )(function* (questionId, revisionId) {
+        return yield* statements.findRevisionPublication({ questionId, revisionId })
+      }, InfrastructureError.wrap('WrittenQuestionRepository')),
       pathIdsWithDocument: Effect.fn(
         'LearningContent.SqlWrittenQuestionRepository.pathIdsWithDocument',
       )(function* (documentId) {

@@ -24,8 +24,9 @@ import { useQuestionPage } from '../hooks/useQuestionPage'
 import { revisionsRequest } from '../utils/requests'
 import { revisionDifferences } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
+import { ComparedRevision } from './ComparedRevision'
 import { QuestionBoundary } from './QuestionBoundary'
-import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
+import { RevisionContentSkeleton } from './RevisionContent'
 import { RevisionOptions } from './RevisionOptions'
 
 export const ComparisonSection = () => (
@@ -156,9 +157,9 @@ const ComparedRevisions = () => {
         >
           {second => (
             <SideBySide
-              first={<RevisionContent revision={first} />}
+              first={<ComparedRevision revision={first} />}
               second={
-                <RevisionContent
+                <ComparedRevision
                   revision={second}
                   changed={revisionDifferences(first, second)}
                 />

@@ -15,7 +15,8 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion } from '@inzpro/domain/modules/submissions/submission'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Option, Result } from 'effect'
+import { RichContent, richContentVersion } from '@inzpro/rich-content/rich-content'
+import { Effect, Option, Result, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import * as QuestionDrivers from '~backend/modules/learning-content/testing/QuestionDrivers.js'
@@ -98,6 +99,11 @@ const verifiedByExpert = Effect.fnUntraced(function* (
   })
 })
 
+const blankExplanation = Schema.decodeSync(RichContent)({
+  version: richContentVersion,
+  doc: { type: 'doc', content: [{ type: 'paragraph' }] },
+})
+
 integration('publishing drafts with their editorial work', shared => {
   shared.layer(examRuntime)(it => {
     it.effect('publishes a written question once, as its first revision', () =>
@@ -123,6 +129,45 @@ integration('publishing drafts with their editorial work', shared => {
         expect(
           yield* refusalOf(Effect.flatMap(question.open, () => question.publish(question.version))),
         ).toBe('WrittenDraftConflict')
+      }),
+    )
+
+    it.effect('publishes a written question only with an explanation', () =>
+      Effect.gen(function* () {
+        const editor = yield* contentEditor
+        const { documentId } = yield* Editors.pathWithDocument
+        const content = Editors.writtenContent('Bez wyjaśnienia')
+
+        const draft = yield* editor.client.WrittenDrafts.CreateWrittenQuestion({
+          payload: { documentId, ...content, explanation: blankExplanation },
+        })
+
+        yield* verifiedByExpert(editor, draft)
+
+        const params = { questionId: draft.questionId, revisionId: draft.revisionId }
+
+        const refused = yield* Effect.flip(
+          editor.client.WrittenDrafts.PublishWrittenDraft({
+            params,
+            payload: { version: draft.version, changeKind: null },
+          }),
+        )
+
+        expect(refused._tag).toBe('WrittenDraftContentInvalid')
+
+        const saved = yield* editor.client.WrittenQuestionEditing.SaveWrittenDraft({
+          params,
+          payload: { version: draft.version, ...content },
+        })
+
+        yield* verifiedByExpert(editor, saved)
+
+        expect(
+          yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+            params,
+            payload: { version: saved.version, changeKind: null },
+          }),
+        ).toEqual({ workItemId: null })
       }),
     )
 
@@ -184,6 +229,54 @@ integration('publishing drafts with their editorial work', shared => {
         })
 
         expect(history.data.length).toBeGreaterThan(1)
+      }),
+    )
+
+    it.effect('records a fix started from a task on every open item of the question', () =>
+      Effect.gen(function* () {
+        const editor = yield* contentEditor
+        const { question, params, itemId } = yield* published(editor)
+
+        const task = (title: string) =>
+          editor.client.WorkItems.CreateTask({
+            payload: {
+              title,
+              description: '',
+              priority: 'normal',
+              targets: [{ type: 'written_question', targetId: Uuid.make(question.id) }],
+            },
+          })
+
+        const opened = yield* task('Popraw klucz')
+        const closed = yield* task('Zamknięte')
+
+        yield* editor.client.WorkSubmissions.ChangeWorkStatus({
+          params: { id: closed.id },
+          payload: { status: 'done', reply: null, overrides: [] },
+        })
+
+        const draft = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params,
+          query: { workItemId: opened.id },
+        })
+
+        yield* verifiedByExpert(editor, draft)
+
+        const publication = yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params: { questionId: question.id, revisionId: draft.revisionId },
+          payload: { version: draft.version, changeKind: 'substantive' },
+        })
+
+        const itemOf = (id: WorkItemId) => editor.client.WorkItems.GetWorkItem({ params: { id } })
+        const resolved = { status: 'open', resolvingRevisionId: draft.revisionId }
+
+        expect(publication).toEqual({ workItemId: opened.id })
+        expect(yield* itemOf(opened.id)).toMatchObject(resolved)
+        expect(yield* itemOf(itemId)).toMatchObject(resolved)
+        expect(yield* itemOf(closed.id)).toMatchObject({
+          status: 'done',
+          resolvingRevisionId: null,
+        })
       }),
     )
 

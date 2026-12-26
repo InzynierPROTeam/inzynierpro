@@ -66,7 +66,7 @@ integration('SqlWorkItemReader', shared => {
 
         yield* workItemRepository.save([
           WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) }),
-          WorkItemEvent.StatusChanged({ itemId: id, status: 'in_progress' }),
+          WorkItemEvent.StatusChanged({ itemId: id, status: 'in_progress', reason: Option.none() }),
         ])
 
         expect(yield* found({ status: 'active' })).toEqual([id])
@@ -95,7 +95,7 @@ integration('SqlWorkItemReader', shared => {
         })
 
         yield* workItemRepository.save([
-          WorkItemEvent.StatusChanged({ itemId: id, status: 'dismissed' }),
+          WorkItemEvent.StatusChanged({ itemId: id, status: 'dismissed', reason: Option.none() }),
         ])
 
         expect(yield* found({ status: 'active' })).toEqual([])
@@ -170,13 +170,27 @@ integration('SqlWorkItemReader', shared => {
         yield* workItemRepository.addBuildSource(id, buildId)
         yield* workItemRepository.addHistoryEvents(Option.some(userId), [
           ...historyOf(WorkItemEvent.NoteAdded({ itemId: id, note: 'Pierwsza.' })),
+          ...historyOf(
+            WorkItemEvent.StatusChanged({
+              itemId: id,
+              status: 'dismissed',
+              reason: Option.some('Duplikat.'),
+            }),
+          ),
           ...historyOf(WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) })),
         ])
 
         const history = yield* workItemReader.history(id, { limit })
 
-        expect(history.meta.total).toBe(2)
-        expect(history.data.map(entry => entry.kind).toSorted()).toEqual(['assignment', 'note'])
+        expect(history.meta.total).toBe(3)
+        expect(history.data.map(entry => entry.kind).toSorted()).toEqual([
+          'assignment',
+          'note',
+          'status',
+        ])
+        expect(history.data.find(entry => entry.kind === 'status')?.reason).toEqual(
+          Option.some('Duplikat.'),
+        )
         expect(history.data.every(entry => Option.isSome(entry.actor))).toBe(true)
         expect((yield* workItemReader.history(other, { limit })).data).toEqual([])
         expect((yield* workItemReader.targets(other, { limit })).data).toEqual([target])

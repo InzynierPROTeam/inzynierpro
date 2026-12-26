@@ -1,5 +1,6 @@
 import type { Permission } from '@inzpro/domain/common/permission'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
   OralKnowledgeCheckId,
   OralKnowledgeCheckRevisionId,
@@ -11,6 +12,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
+import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
@@ -23,7 +25,11 @@ import { StaffChanges, StaffPermissionMissing } from '~backend/modules/staff/pub
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { KnowledgeCheck } from '../domain/knowledge-check/KnowledgeCheck.js'
-import type { EditableOralQuestion, EditableWrittenQuestion } from '../domain/QuestionDraft.js'
+import type {
+  EditableOralQuestion,
+  EditableWrittenQuestion,
+  EssentialReference,
+} from '../domain/QuestionDraft.js'
 
 type StaffChange = ReturnType<
   Parameters<typeof StaffChanges.Service.perform<unknown, never, never>>[3]
@@ -49,6 +55,16 @@ export const secondPathId = QualificationPathId.make(id(15))
 
 export const version = QuestionDraftVersion.make(1)
 export const explanation = paragraphs('Wyjaśnienie.')
+
+const checkedEditionId = DocumentEditionId.make(id(16))
+
+export const replacedEditionReference: EssentialReference = {
+  position: QuestionReferencePosition.make(1),
+  currentEditionId: Option.some(DocumentEditionId.make(id(17))),
+  verifiedEditionId: Option.some(checkedEditionId),
+  isCitedInCurrentEdition: true,
+  isLocated: true,
+}
 
 const verified = { version, verified: true }
 

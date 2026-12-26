@@ -21,6 +21,8 @@ const publishedStage = Table.select(
 
 const listedItem = Table.select(items.pick('id', 'text', 'stageId', 'carriesOver'))
 
+const carryingOverItem = Table.select(items.pick('id'))
+
 const publishedStageDate = Table.select(
   stageDates.pick(
     'stageId',
@@ -75,6 +77,16 @@ export const makeOfficialProcessStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${items.generalChamberId} = ${generalChamberId}
         AND ${items.published}
       ORDER BY ${items.sortOrder}, ${items.id}
+    `,
+  }),
+  findCarryingOverItems: SqlSchema.findAll({
+    Request: GeneralChamberId,
+    Result: carryingOverItem.Result,
+    execute: generalChamberId => sql`
+      SELECT ${carryingOverItem.columns}
+      FROM ${items}
+      WHERE ${items.generalChamberId} = ${generalChamberId}
+        AND ${items.carriesOver}
     `,
   }),
 })

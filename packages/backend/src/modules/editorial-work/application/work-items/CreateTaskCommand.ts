@@ -74,7 +74,13 @@ export const execute = Effect.fn('EditorialWork.CreateTaskCommand.execute')(func
     )
     yield* workItemRepository.addHistoryEvents(
       Option.some(actorId),
-      historyOf(WorkItemEvent.StatusChanged({ itemId: id, status: workStatusOpen })),
+      historyOf(
+        WorkItemEvent.StatusChanged({
+          itemId: id,
+          status: workStatusOpen,
+          reason: Option.none(),
+        }),
+      ),
     )
 
     return { id }

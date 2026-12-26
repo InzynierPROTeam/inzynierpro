@@ -9,6 +9,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { ReferenceCheckReader } from '../../application/ports/ReferenceCheckReader.js'
 import { ReferenceCheckRepository } from '../../application/ports/ReferenceCheckRepository.js'
 import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
+import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import * as ReferenceCheckFixtures from '../../testing/ReferenceCheckFixtures.js'
 import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
 
@@ -93,6 +94,37 @@ integration('SqlReferenceCheckRepository', shared => {
         )
 
         expect(first).toEqual([check])
+      }),
+    )
+
+    it.effect('waits for the questions of the checks before taking any of their rows', () =>
+      Effect.gen(function* () {
+        const referenceCheckRepository = yield* ReferenceCheckRepository
+        const workItemRepository = yield* WorkItemRepository
+        const transaction = yield* Transaction
+        const checked = yield* ReferenceCheckFixtures.checkedQuestion
+        const id = yield* WorkItemFixtures.createItem('reference_check')
+        const check = yield* ReferenceCheckFixtures.openCheck(checked, id)
+        const { questionId } = checked.question
+
+        yield* workItemRepository.save([
+          WorkItemEvent.TargetAdded({
+            itemId: id,
+            target: { type: 'written_question', targetId: questionId },
+          }),
+        ])
+
+        const [, locked] = yield* overlap(
+          workItemRepository.lockTarget(questionId),
+          transaction.run(referenceCheckRepository.lockActive(checked.editions, ['open'])),
+          {
+            whileWaiting: transaction
+              .run(workItemRepository.lock(id))
+              .pipe(Effect.timeout('5 seconds')),
+          },
+        )
+
+        expect(locked).toEqual([check])
       }),
     )
 

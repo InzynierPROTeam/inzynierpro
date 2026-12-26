@@ -27,6 +27,7 @@ const sections = documentSectionContents.as('s')
 const essentialReference = Table.select({
   position: references.position,
   currentEditionId: Table.nullable(editions.id),
+  verifiedEditionId: references.verifiedEditionId,
   isCitedInCurrentEdition: Table.expression(Schema.Boolean)`
     (
       ${editions.id} IS NOT NULL

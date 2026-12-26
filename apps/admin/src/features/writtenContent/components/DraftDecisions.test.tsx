@@ -8,8 +8,15 @@ import React from 'react'
 import { expect, test } from 'vitest'
 import { button } from '~admin/features/content/test/RouteHarness'
 
-import { questionPage, revision } from '../test/QuestionRouteHarness'
+import {
+  checkedEditionId,
+  questionPage,
+  replacementEditionId,
+  revision,
+  sourceVerified,
+} from '../test/QuestionRouteHarness'
 import { DraftDecisions } from './DraftDecisions'
+import { DraftReview } from './DraftReview'
 
 const page = questionPage()
 
@@ -49,6 +56,38 @@ test('an unverified draft cannot be published', async () => {
   await page.render(unverified, contentPublishPermission)
 
   expect(button('Opublikuj')?.disabled).toBe(true)
+})
+
+test('a draft checked against a replaced edition has to be verified again', async () => {
+  await page.render(
+    () => (
+      <DraftReview
+        revision={revision(sourceVerified(replacementEditionId))}
+        publishedRevisionId={null}
+      />
+    ),
+    contentVerifyPermission,
+    contentPublishPermission,
+  )
+
+  expect(document.body.textContent).toContain('Zweryfikuj tę wersję ponownie')
+  expect(button('Zweryfikuj')?.disabled).toBe(false)
+  expect(button('Opublikuj')?.disabled).toBe(true)
+})
+
+test('a draft checked against current editions can be published', async () => {
+  await page.render(
+    () => (
+      <DraftReview
+        revision={revision(sourceVerified(checkedEditionId))}
+        publishedRevisionId={null}
+      />
+    ),
+    contentPublishPermission,
+  )
+
+  expect(document.body.textContent).not.toContain('Zweryfikuj tę wersję ponownie')
+  expect(button('Opublikuj')?.disabled).toBe(false)
 })
 
 test('a verified draft can be published', async () => {

@@ -7,6 +7,7 @@ import { Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
 import { adminBootstrapToken, fileStorage, httpRoutes } from '~backend/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
+import { ServedRelease } from '~backend/runtime/http/HealthHandlers.js'
 import * as HttpApplication from '~backend/runtime/http/HttpApplication.js'
 import { TrustedClientIpHeader } from '~backend/runtime/http/RateLimit.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
@@ -52,6 +53,7 @@ export const httpServerLayer = (config: Env) => {
       Digest.layerWebCrypto,
       untracedRequestsLayer,
       Layer.succeed(TrustedClientIpHeader, config.TRUSTED_CLIENT_IP_HEADER),
+      Layer.succeed(ServedRelease, config.RELEASE_SHA),
       adminBootstrapToken(config),
     ]),
   )

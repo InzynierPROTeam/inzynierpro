@@ -54,6 +54,10 @@ A single failure leaves the worker healthy: the consumer has already restarted, 
 
 The health check of the worker image fails when the heartbeat file is older than one minute, and `worker:status` reports its age. A handler that hangs keeps its job running and does not stop the heartbeat; the backlog shows it.
 
+### Release report
+
+Once the worker process has been healthy without interruption for four minutes, it also sets the Redis key `worker-release:<RELEASE_SHA>` with each heartbeat, and the key expires after one minute. The period is longer than it takes to notice a stall or a consumer that keeps failing at once; a restart or an unhealthy spell starts it again. The API answers `/api/v1/health-check/worker` from the key of its own release, and the deploy [checks the worker](deployment.md#worker-check) there. Each release has its own key, so an old and a new worker running side by side do not overwrite each other. A worker that stops, restarts or turns unhealthy before the period ends does not report at all, and one that does so later is forgotten within a minute. A consumer whose failures take minutes to show can still turn the worker unhealthy after it has reported. A report that fails is logged as `Could not report the worker release` and tried again with the next heartbeat; it does not affect the heartbeat file or the jobs.
+
 ## Running locally
 
 With development services up and migrations applied, and `apps/worker/.env` present (copied from `apps/worker/.env.example`):
@@ -62,7 +66,7 @@ With development services up and migrations applied, and `apps/worker/.env` pres
 pnpm --filter @inzpro/worker dev
 ```
 
-The worker waits for Redis for at most a second as it starts and then keeps connecting on its own, so every queue runs while Redis is down. A Redis outage, at start or later, leaves the worker healthy and fails only the jobs that need Redis. The login sessions have a PostgreSQL pool of two connections of their own, next to `DATABASE_POOL_SIZE`.
+The worker waits for Redis for at most a second as it starts and then keeps connecting on its own, so every queue runs while Redis is down. A Redis outage, at start or later, leaves the worker healthy and fails only the jobs that need Redis and the [release report](#release-report). The login sessions have a PostgreSQL pool of two connections of their own, next to `DATABASE_POOL_SIZE`.
 
 The worker checks that it can read the queue table before starting cleanup and job processing. A failed check, for example on a database that was never migrated, stops startup instead of repeatedly polling an unavailable schema. The worker logs `Worker started`; with `LOG_LEVEL=Debug` it also logs the backlog of each queue every minute. Check the queues from another terminal:
 

@@ -14,6 +14,7 @@ const superseded = DocumentEditionId.make('10000000-0000-7000-8000-000000000001'
 const essential = (value: number, isCitedInCurrentEdition = true): EssentialReference => ({
   position: position(value),
   currentEditionId: Option.some(current),
+  verifiedEditionId: Option.none(),
   isCitedInCurrentEdition,
   isLocated: true,
 })

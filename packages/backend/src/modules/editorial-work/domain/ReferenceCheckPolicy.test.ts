@@ -55,11 +55,11 @@ describe('ReferenceCheckPolicy', () => {
   })
 
   it.each([
-    [{ hasPublishedFix: true, isCurrent: false, isPublished: true, isAffected: false }, false],
-    [{ hasPublishedFix: false, isCurrent: false, isPublished: false, isAffected: true }, true],
-    [{ hasPublishedFix: false, isCurrent: true, isPublished: true, isAffected: false }, true],
-    [{ hasPublishedFix: false, isCurrent: true, isPublished: false, isAffected: false }, false],
-    [{ hasPublishedFix: false, isCurrent: true, isPublished: true, isAffected: true }, false],
+    [{ hasPublishedOwnFix: true, isCurrent: false, isPublished: true, isAffected: false }, false],
+    [{ hasPublishedOwnFix: false, isCurrent: false, isPublished: false, isAffected: true }, true],
+    [{ hasPublishedOwnFix: false, isCurrent: true, isPublished: true, isAffected: false }, true],
+    [{ hasPublishedOwnFix: false, isCurrent: true, isPublished: false, isAffected: false }, false],
+    [{ hasPublishedOwnFix: false, isCurrent: true, isPublished: true, isAffected: true }, false],
   ])('judges %o outdated: %s', (check, outdated) => {
     expect(ReferenceCheckPolicy.isOutdatedCheck(check)).toBe(outdated)
   })

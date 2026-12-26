@@ -7,6 +7,7 @@ import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalo
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import {
   ChangeKindMismatch,
+  DraftVerificationOutdated,
   QuestionImageUnknown,
   QuestionPathUnavailable,
   QuestionReferenceDocumentUnknown,
@@ -239,6 +240,7 @@ export const PublishOralDraftEndpoint = HttpApiEndpoint.post(
       OralQuestionNotFound,
       OralDraftConflict,
       OralDraftNotVerified,
+      DraftVerificationOutdated,
       OralDraftContentInvalid,
       ChangeKindMismatch,
     ],

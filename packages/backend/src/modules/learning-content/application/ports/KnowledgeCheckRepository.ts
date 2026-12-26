@@ -19,6 +19,7 @@ import type {
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
 } from '../../domain/knowledge-check/KnowledgeCheck.js'
+import type { RevisionPublication } from '../../domain/QuestionLifecycle.js'
 
 export class KnowledgeCheckRepository extends Context.Service<
   KnowledgeCheckRepository,
@@ -27,6 +28,10 @@ export class KnowledgeCheckRepository extends Context.Service<
       questionId: OralQuestionId,
       checkId: OralKnowledgeCheckId,
     ) => Effect.Effect<Option.Option<KnowledgeCheck>, InfrastructureError>
+    readonly revisionPublication: (
+      checkId: OralKnowledgeCheckId,
+      revisionId: OralKnowledgeCheckRevisionId,
+    ) => Effect.Effect<Option.Option<RevisionPublication>, InfrastructureError>
     readonly createCheck: (check: {
       readonly questionId: OralQuestionId
       readonly oralRevisionId: OralRevisionId

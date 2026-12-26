@@ -7,6 +7,7 @@ import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalo
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import {
   ChangeKindMismatch,
+  DraftVerificationOutdated,
   QuestionImageUnknown,
   QuestionPathUnavailable,
   QuestionReferenceDocumentUnknown,
@@ -27,6 +28,7 @@ import { WorkConflict } from '~api-contracts/modules/work-items/errors.js'
 import {
   QuestionDocumentNotFound,
   WrittenDraftConflict,
+  WrittenDraftContentInvalid,
   WrittenDraftNotVerified,
   WrittenDraftVerificationMismatch,
   WrittenQuestionNotFound,
@@ -195,6 +197,8 @@ export const PublishWrittenDraftEndpoint = HttpApiEndpoint.post(
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       WrittenDraftNotVerified,
+      DraftVerificationOutdated,
+      WrittenDraftContentInvalid,
       ChangeKindMismatch,
     ],
   },

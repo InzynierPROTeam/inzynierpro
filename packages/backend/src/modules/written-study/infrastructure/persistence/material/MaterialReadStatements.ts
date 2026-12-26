@@ -13,6 +13,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import {
+  availableWrittenQuestions,
   pathQuestions,
   questionAnswers,
   questionRevisions,
@@ -48,6 +49,8 @@ const publications = questionRevisions.as('publication')
 
 const revisions = questionRevisions.as('r')
 
+const available = availableWrittenQuestions.as('aq')
+
 const coverage = writtenQuestionCoverage.as('c')
 
 const coveredRevisions = questionRevisions.as('cr')
@@ -60,7 +63,7 @@ const notes = writtenQuestionNotes.as('n')
 
 const documentPool = Table.select({
   ...documents.pick('id', 'abbreviation', 'title'),
-  availableQuestionCount: Table.expression(QuestionCount)`COUNT(${revisions.id})::integer`,
+  availableQuestionCount: Table.expression(QuestionCount)`COUNT(${available.revisionId})::integer`,
   completedQuestionCount: Table.expression(QuestionCount)`COUNT(${coveredRevisions.id})::integer`,
 })
 
@@ -71,13 +74,16 @@ export const PagedDocumentPool = Schema.Struct({
   ...documentPlacement.Result.fields,
 })
 
-const listedQuestion = Table.select({ questionId: questions.id, ...revisions.pick('body') })
+const listedQuestion = Table.select({
+  questionId: available.questionId,
+  ...revisions.pick('body'),
+})
 
 const pathDocument = Table.select(documents.pick('id', 'abbreviation', 'title'))
 
 const candidateQuestion = Table.select({
-  questionId: questions.id,
-  questionRevisionId: revisions.id,
+  questionId: available.questionId,
+  questionRevisionId: available.revisionId,
   ...questions.pick('createdAt'),
 })
 
@@ -88,11 +94,11 @@ const RoundPools = Schema.Struct({ ...PathLearner.fields, round: LearningRoundNu
 export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
   const roundCoverage = (userId: string, round: number | Statement.Fragment) => sql`
     LEFT JOIN ${coverage} ON ${coverage.userId} = ${userId}
-      AND ${coverage.qualificationPathId} = ${paths.qualificationPathId}
-      AND ${coverage.questionId} = ${questions.id}
+      AND ${coverage.qualificationPathId} = ${available.qualificationPathId}
+      AND ${coverage.questionId} = ${available.questionId}
       AND ${coverage.roundNumber} = ${round}
     LEFT JOIN ${coveredRevisions} ON ${coveredRevisions.id} = ${coverage.questionRevisionId}
-      AND ${coveredRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+      AND ${coveredRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
   `
 
   const documentPools = ({ userId, pathId, round }: typeof RoundPools.Encoded) => sql`
@@ -103,8 +109,8 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
     LEFT JOIN ${questions} ON ${questions.id} = ${paths.questionId}
     LEFT JOIN ${publications} ON ${publications.id} = ${questions.currentRevisionId}
       AND ${publications.publishedAt} IS NOT NULL
-    LEFT JOIN ${revisions} ON ${revisions.id} = ${publications.id}
-      AND ${revisions.withdrawnAt} IS NULL
+    LEFT JOIN ${available} ON ${available.qualificationPathId} = ${paths.qualificationPathId}
+      AND ${available.questionId} = ${paths.questionId}
     ${roundCoverage(userId, round)}
     WHERE ${placements.qualificationPathId} = ${pathId}
   `
@@ -129,29 +135,26 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       Request: Schema.Struct({ ...PathLearner.fields, documentId: ReferenceDocumentId }),
       Result: DocumentQuestion,
       key: Schema.Struct({ questionId: WrittenQuestionId }),
-      order: [['questionId', questions.id, 'asc']],
+      order: [['questionId', available.questionId, 'asc']],
       rows: ({ userId, pathId, documentId }, window) => sql`
         SELECT ${listedQuestion.columns},
           EXISTS (
             SELECT 1
             FROM ${favorites}
             WHERE ${favorites.userId} = ${userId}
-              AND ${favorites.questionId} = ${questions.id}
+              AND ${favorites.questionId} = ${available.questionId}
           ) AS is_favorite,
           EXISTS (
             SELECT 1
             FROM ${notes}
             WHERE ${notes.userId} = ${userId}
-              AND ${notes.questionId} = ${questions.id}
+              AND ${notes.questionId} = ${available.questionId}
           ) AS has_note
-        FROM ${paths}
-        JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-        JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-          AND ${revisions.publishedAt} IS NOT NULL
-          AND ${revisions.withdrawnAt} IS NULL
+        FROM ${available}
+        JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
         WHERE ${sql.and([
-          sql`${paths.qualificationPathId} = ${pathId}`,
-          sql`${paths.documentId} = ${documentId}`,
+          sql`${available.qualificationPathId} = ${pathId}`,
+          sql`${available.documentId} = ${documentId}`,
           window.after,
         ])}
         ORDER BY ${window.orderBy}
@@ -174,13 +177,9 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
             1
           ) AS round
         )
-        SELECT lr.round, COUNT(${revisions.id})::integer AS question_count, COUNT(${coveredRevisions.id})::integer AS covered_question_count
+        SELECT lr.round, COUNT(${available.revisionId})::integer AS question_count, COUNT(${coveredRevisions.id})::integer AS covered_question_count
         FROM lr
-        LEFT JOIN ${paths} ON ${paths.qualificationPathId} = ${pathId}
-        LEFT JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-        LEFT JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-          AND ${revisions.publishedAt} IS NOT NULL
-          AND ${revisions.withdrawnAt} IS NULL
+        LEFT JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
         ${roundCoverage(userId, sql`lr.round`)}
         GROUP BY lr.round
       `,
@@ -193,7 +192,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       }),
       Result: DocumentQuestionPool,
       execute: ({ fromDocumentId, skipsStartDocument, ...pools }) => {
-        const isCovered = sql`COUNT(${revisions.id}) <= COUNT(${coveredRevisions.id})`
+        const isCovered = sql`COUNT(${available.revisionId}) <= COUNT(${coveredRevisions.id})`
 
         const order = sql.csv([
           isCovered,
@@ -221,7 +220,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
           SELECT ${documentPool.columns}
           ${documentPools(pools)}
           GROUP BY ${documents.id}, ${documents.abbreviation}, ${documents.title}, ${placements.position}
-          HAVING COUNT(${revisions.id}) > 0
+          HAVING COUNT(${available.revisionId}) > 0
           ORDER BY ${order}
           LIMIT 1
         `
@@ -281,10 +280,10 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
                 FROM ${coverage}
                 JOIN ${coveredRevisions} ON ${coveredRevisions.id} = ${coverage.questionRevisionId}
                 WHERE ${coverage.userId} = ${userId}
-                  AND ${coverage.qualificationPathId} = ${paths.qualificationPathId}
-                  AND ${coverage.questionId} = ${questions.id}
+                  AND ${coverage.qualificationPathId} = ${available.qualificationPathId}
+                  AND ${coverage.questionId} = ${available.questionId}
                   AND ${coverage.roundNumber} = ${round}
-                  AND ${coveredRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+                  AND ${coveredRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
               )`
             : sql`true`
 
@@ -292,15 +291,12 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
           SELECT candidate.question_id, candidate.question_revision_id, ${answers.id} AS answer_id
           FROM (
             SELECT ${candidateQuestion.columns}
-            FROM ${paths}
-            JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-            JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-              AND ${revisions.publishedAt} IS NOT NULL
-              AND ${revisions.withdrawnAt} IS NULL
-            WHERE ${paths.qualificationPathId} = ${pathId}
-              AND ${paths.documentId} = ${documentId}
+            FROM ${available}
+            JOIN ${questions} ON ${questions.id} = ${available.questionId}
+            WHERE ${available.qualificationPathId} = ${pathId}
+              AND ${available.documentId} = ${documentId}
               AND ${uncovered}
-            ORDER BY ${questions.createdAt}, ${questions.id}
+            ORDER BY ${questions.createdAt}, ${available.questionId}
             LIMIT ${limit}
           ) candidate
           JOIN ${answers} ON ${answers.questionRevisionId} = candidate.question_revision_id

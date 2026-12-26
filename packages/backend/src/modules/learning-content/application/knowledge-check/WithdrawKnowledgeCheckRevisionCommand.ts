@@ -32,7 +32,13 @@ export const execute = Effect.fn('LearningContent.WithdrawKnowledgeCheckRevision
           const withdrawal = { revisionId: input.target.revisionId, reason: input.reason }
           yield* KnowledgeCheckDecider.decide(
             Option.some(check),
-            KnowledgeCheckCommand.Withdraw(withdrawal),
+            KnowledgeCheckCommand.Withdraw({
+              ...withdrawal,
+              revision: yield* knowledgeCheckRepository.revisionPublication(
+                input.target.checkId,
+                input.target.revisionId,
+              ),
+            }),
           )
           yield* knowledgeCheckRepository.withdrawRevision(withdrawal)
         }),

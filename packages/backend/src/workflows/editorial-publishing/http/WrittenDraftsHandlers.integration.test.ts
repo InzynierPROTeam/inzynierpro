@@ -105,6 +105,29 @@ integration('the written draft endpoints', shared => {
       }),
     )
 
+    it.effect('refuse an essential reference to a related topic', () =>
+      Effect.gen(function* () {
+        const { jar, baseUrl } = yield* Editors.editor
+        const { documentId } = yield* Editors.pathWithDocument
+
+        const create = (isCritical: boolean) =>
+          Effect.promise(() =>
+            jar.fetch(new URL('/api/v1/admin/written-questions', baseUrl), {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                ...question,
+                documentId,
+                references: [{ kind: 'topic', documentId, address: null, page: null, isCritical }],
+              }),
+            }),
+          )
+
+        expect((yield* create(true)).status).toBe(400)
+        expect((yield* create(false)).ok).toBe(true)
+      }),
+    )
+
     it.effect('report a question, and a document it cites, that do not exist', () =>
       Effect.gen(function* () {
         const { client } = yield* Editors.editor

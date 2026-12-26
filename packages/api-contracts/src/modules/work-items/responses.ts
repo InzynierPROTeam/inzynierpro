@@ -134,6 +134,7 @@ export const WorkHistoryEntry = Schema.Struct({
   relatedId: Schema.NullOr(Uuid),
   assignee: Schema.NullOr(Schema.String),
   position: Schema.NullOr(Schema.Int),
+  reason: Schema.NullOr(Schema.String),
   createdAt: UtcIsoDateTime,
 })
 

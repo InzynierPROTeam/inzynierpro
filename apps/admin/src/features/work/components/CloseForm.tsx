@@ -29,8 +29,11 @@ const CloseDraft = Schema.Struct({
   overrides: Schema.Record(Schema.String, Schema.String),
 })
 
+type CloseOutcome = (typeof CloseDraft.Type)['status']
+
 type CloseFormProps = {
-  outcomes?: ReadonlyArray<(typeof CloseDraft.Type)['status']>
+  outcomes?: ReadonlyArray<CloseOutcome>
+  reasonRequiredFor?: CloseOutcome
   attachedCount: WorkItem['submissionCount']
   close: () => void
 }
@@ -39,6 +42,7 @@ export const CloseForm = ({
   close,
   attachedCount,
   outcomes = CloseDraft.fields.status.literals,
+  reasonRequiredFor = workStatusDismissed,
 }: CloseFormProps) => {
   const params = detailRoute.useParams()
   const mutation = useChangeWorkStatus()
@@ -57,7 +61,7 @@ export const CloseForm = ({
     onSubmit: ({ value }) => {
       const reply = value.reply.trim()
 
-      if (value.status === workStatusDismissed && !reply) {
+      if (value.status === reasonRequiredFor && !reply) {
         return
       }
 
@@ -129,16 +133,20 @@ export const CloseForm = ({
           <form.Field name="reply">
             {field => (
               <Field>
-                <FieldLabel htmlFor={field.name}>{m['work.reply']()}</FieldLabel>
+                <FieldLabel htmlFor={field.name}>
+                  {attachedCount ? m['work.reply']() : m['work.reason']()}
+                </FieldLabel>
                 <Textarea
                   id={field.name}
-                  required={status === workStatusDismissed}
+                  required={status === reasonRequiredFor}
                   maxLength={editorReplyMaxLength}
                   value={field.state.value}
                   onChange={e => field.handleChange(e.currentTarget.value)}
                 />
-                {status === workStatusDismissed && !field.state.value.trim() && (
-                  <span className="text-muted-foreground text-xs">{m['work.required']()}</span>
+                {status === reasonRequiredFor && !field.state.value.trim() && (
+                  <span className="text-muted-foreground text-xs">
+                    {attachedCount ? m['work.required']() : m['work.reasonRequired']()}
+                  </span>
                 )}
               </Field>
             )}

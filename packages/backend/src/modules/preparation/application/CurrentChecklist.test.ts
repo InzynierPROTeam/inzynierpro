@@ -10,11 +10,11 @@ import { ChecklistReader } from './ports/ChecklistReader.js'
 import { ChecklistRepository } from './ports/ChecklistRepository.js'
 
 const tickedAt = DateTime.makeUnsafe('2027-01-02T08:00:00.000Z')
-const items = [LearnerFixtures.checklistItem(1, true), LearnerFixtures.checklistItem(2)]
+const published = [LearnerFixtures.checklistItem(2)]
 
-const previousTicks = items.map(item => ({
+const previousTicks = [1, 2].map(number => ({
   checklistId: LearnerFixtures.checklistId(1),
-  itemId: item.id,
+  itemId: LearnerFixtures.itemId(number),
   tickedAt,
 }))
 
@@ -24,7 +24,10 @@ const setUp = (latest: ReturnType<typeof LearnerFixtures.checklistHeader> | unde
   const journal = makeJournal()
 
   const layer = Layer.mergeAll(
-    Layer.mock(OfficialProcess)({ checklistItems: () => Effect.succeed(items) }),
+    Layer.mock(OfficialProcess)({
+      checklistItems: () => Effect.succeed(published),
+      carryingOverItemIds: () => Effect.succeed([LearnerFixtures.itemId(1)]),
+    }),
     Layer.mock(ChecklistReader)({
       latest: () => Effect.succeed(Option.fromNullishOr(latest)),
 
@@ -68,18 +71,21 @@ describe('CurrentChecklist', () => {
     })
   })
 
-  it.effect('carries the session-independent ticks into the checklist of a new session', () => {
-    const { journal, open } = setUp(LearnerFixtures.checklistHeader(1, previousSession))
+  it.effect(
+    'carries session-independent ticks, unpublished items included, to a new session',
+    () => {
+      const { journal, open } = setUp(LearnerFixtures.checklistHeader(1, previousSession))
 
-    return Effect.gen(function* () {
-      expect((yield* open).ticks).toEqual([
-        {
-          checklistId: LearnerFixtures.checklistId(2),
-          itemId: LearnerFixtures.itemId(1),
-          tickedAt,
-        },
-      ])
-      expect(journal.entries).toEqual(['add checklist 2', `mark ${LearnerFixtures.itemId(1)}`])
-    })
-  })
+      return Effect.gen(function* () {
+        expect((yield* open).ticks).toEqual([
+          {
+            checklistId: LearnerFixtures.checklistId(2),
+            itemId: LearnerFixtures.itemId(1),
+            tickedAt,
+          },
+        ])
+        expect(journal.entries).toEqual(['add checklist 2', `mark ${LearnerFixtures.itemId(1)}`])
+      })
+    },
+  )
 })

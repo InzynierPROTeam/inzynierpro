@@ -50,7 +50,11 @@ export class EditionReviewWork extends Context.Service<
           for (const id of ids) {
             const item = yield* workItems.lock(id)
 
-            yield* workItems.apply(Option.some(actorId), item, WorkItemCommand.Settle({ status }))
+            yield* workItems.apply(
+              Option.some(actorId),
+              item,
+              WorkItemCommand.Settle({ status, reason: Option.none() }),
+            )
           }
         },
         Effect.catchTags({

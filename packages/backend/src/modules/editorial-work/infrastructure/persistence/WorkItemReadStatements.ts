@@ -94,6 +94,7 @@ const HistoryRow = Schema.Struct({
   relatedId: Schema.OptionFromNullOr(Uuid),
   assignee: Schema.OptionFromNullOr(Schema.String),
   position: Schema.OptionFromNullOr(Schema.Int),
+  reason: Schema.OptionFromNullOr(Schema.String),
   createdAt: DateTimeUtc,
 })
 

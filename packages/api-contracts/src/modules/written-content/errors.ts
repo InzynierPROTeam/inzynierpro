@@ -45,6 +45,18 @@ export class WrittenDraftVerificationMismatch extends Schema.TaggedError<
   UnprocessableEntityAnnotations(),
 ) {}
 
+export class WrittenDraftContentInvalid extends Schema.TaggedError<
+  WrittenDraftContentInvalid,
+  { readonly brand: unique symbol }
+>()(
+  'WrittenDraftContentInvalid',
+  contractError(
+    'written_draft_content_invalid',
+    'Add an explanation of the correct answer before publishing.',
+  ),
+  UnprocessableEntityAnnotations(),
+) {}
+
 export class WrittenDraftNotVerified extends Schema.TaggedError<
   WrittenDraftNotVerified,
   { readonly brand: unique symbol }
@@ -61,7 +73,7 @@ export class WrittenRevisionNotWithdrawable extends Schema.TaggedError<
   'WrittenRevisionNotWithdrawable',
   contractError(
     'written_revision_not_withdrawable',
-    'Only the published revision in use can be withdrawn.',
+    'Only a published revision that is still available can be withdrawn.',
   ),
   ConflictAnnotations(),
 ) {}

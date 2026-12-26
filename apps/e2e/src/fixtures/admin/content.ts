@@ -65,7 +65,7 @@ const sendJson = async (jar: CookieJar, method: string, path: string, body: stri
   return response
 }
 
-export const publishQuestion = async (
+export const verifyQuestionDraft = async (
   jar: CookieJar,
   { pathId, documentId }: PreparedContentDocument,
   body: string,
@@ -112,10 +112,21 @@ export const publishQuestion = async (
     } satisfies typeof VerifyDraftPayload.Encoded),
   )
 
+  return { ...draft, path: draftPath }
+}
+
+export const publishQuestion = async (
+  jar: CookieJar,
+  ...question: Parameters<typeof verifyQuestionDraft> extends [CookieJar, ...infer Rest]
+    ? Rest
+    : never
+) => {
+  const draft = await verifyQuestionDraft(jar, ...question)
+
   await sendJson(
     jar,
     'POST',
-    `${draftPath}/publication`,
+    `${draft.path}/publication`,
     JSON.stringify({
       version: draft.version,
       changeKind: null,
