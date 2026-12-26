@@ -69,7 +69,9 @@ export const adapters = Layer.mergeAll(
   WrittenStudy.adapters,
 )
 
-const sourceServices = Sources.services.pipe(Layer.provide(Staff.services))
+const sourceServices = Sources.services.pipe(
+  Layer.provide(Layer.mergeAll(Staff.services, Qualifications.services)),
+)
 
 const learningContentServices = LearningContent.services.pipe(
   Layer.provide(Layer.mergeAll(sourceServices, Staff.services)),

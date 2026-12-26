@@ -13,7 +13,7 @@ describe('SyllabusReviewResponseMapper', () => {
           {
             advisory: 'documentWithoutQuestions',
             pathId: plannedPath.pathId,
-            documentId: Option.none(),
+            documentId: Option.some(plannedPath.addedDocumentIds[0]!),
             section: Option.none(),
             questionIds: [],
           },
@@ -23,8 +23,15 @@ describe('SyllabusReviewResponseMapper', () => {
       interpretationVersion: 1,
       confirmedAt: null,
       itemCount: 1,
-      advisories: [{ documentId: null, section: null }],
-      paths: [{ documentCount: 1, addedDocumentIds: plannedPath.addedDocumentIds }],
+      advisories: [{ document: { id: plannedPath.addedDocumentIds[0] }, section: null }],
+      paths: [
+        {
+          chamberName: 'IARP',
+          documentCount: 1,
+          addedDocuments: [{ id: plannedPath.addedDocumentIds[0] }],
+          droppedDocuments: [],
+        },
+      ],
     })
   })
 })

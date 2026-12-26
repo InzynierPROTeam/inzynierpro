@@ -19,6 +19,8 @@ import {
   type GetReferenceCheckRequest,
   getWorkItem,
   getEditionReview,
+  getSyllabusReview,
+  type GetSyllabusReviewRequest,
   type GetEditionReviewRequest,
   listEditionReviewChanges,
   type ListEditionReviewChangesRequest,
@@ -114,3 +116,9 @@ export const getReferenceCheckQueryOptions = (
   user: UserId,
   req: GetReferenceCheckRequest,
 ) => effectQueryOptions(workKeys.getReferenceCheck(user, req), getReferenceCheck(req), httpClient)
+
+export const getSyllabusReviewQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  user: UserId,
+  req: GetSyllabusReviewRequest,
+) => effectQueryOptions(workKeys.getSyllabusReview(user, req), getSyllabusReview(req), httpClient)

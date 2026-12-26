@@ -59,3 +59,5 @@ export {
 } from './domain/SourceErrors.js'
 
 export type { SourceEdition } from './domain/SourceModel.js'
+
+export type { SourceDocument } from './domain/SourceModel.js'

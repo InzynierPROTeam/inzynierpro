@@ -10,8 +10,15 @@ export const toSyllabusReviewResponse = ({
 }: {
   readonly review: PlannedReview
   readonly advisories: ReadonlyArray<SyllabusAdvice>
-}) =>
-  Schema.decodeSync(SyllabusReview)({
+}) => {
+  const documents = new Map(
+    review.documents.map(({ id, abbreviation, title }) => [id, { id, abbreviation, title }]),
+  )
+
+  const documentsOf = (ids: PlannedReview['paths'][number]['addedDocumentIds']) =>
+    ids.flatMap(id => Option.toArray(Option.fromUndefinedOr(documents.get(id))))
+
+  return Schema.decodeSync(SyllabusReview)({
     editionId: review.edition.id,
     seriesName: review.series.name,
     number: review.edition.number,
@@ -30,13 +37,26 @@ export const toSyllabusReviewResponse = ({
     })),
     advisories: advisories.map(({ documentId, section, ...advice }) => ({
       ...advice,
-      documentId: Option.getOrNull(documentId),
+      document: Option.getOrNull(
+        Option.flatMap(documentId, id => Option.fromUndefinedOr(documents.get(id))),
+      ),
       section: Option.getOrNull(section),
     })),
-    paths: review.paths.map(path => ({
-      pathId: path.pathId,
-      documentCount: path.documents.length,
-      addedDocumentIds: path.addedDocumentIds,
-      droppedDocumentIds: path.droppedDocumentIds,
-    })),
+    paths: review.paths.flatMap(path => {
+      const label = review.pathNames.find(candidate => candidate.pathId === path.pathId)
+
+      return label === undefined
+        ? []
+        : [
+            {
+              pathId: path.pathId,
+              chamberName: label.chamberName,
+              name: label.name,
+              documentCount: path.documents.length,
+              addedDocuments: documentsOf(path.addedDocumentIds),
+              droppedDocuments: documentsOf(path.droppedDocumentIds),
+            },
+          ]
+    }),
   })
+}

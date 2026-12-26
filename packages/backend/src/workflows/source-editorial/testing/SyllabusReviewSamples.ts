@@ -1,6 +1,10 @@
 import { Option } from 'effect'
 import type { SyllabusReview } from '~backend/modules/sources/public.js'
-import { documentId, pathId } from '~backend/modules/sources/testing/SourceSamples.js'
+import {
+  documentId,
+  pathId,
+  sourceDocument,
+} from '~backend/modules/sources/testing/SourceSamples.js'
 import {
   documentItem,
   interpretationSample,
@@ -32,4 +36,6 @@ export const reviewSample: SyllabusReview = {
   differences: [{ change: 'added', title: documentItem.title, aspects: [] }],
   blockers: [{ blocker: 'unpublishedEdition', title: Option.some(documentItem.title) }],
   paths: [plannedPath],
+  pathNames: [{ pathId, chamberName: 'IARP', name: 'Path' }],
+  documents: [sourceDocument()],
 }

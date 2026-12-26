@@ -13,6 +13,8 @@ import type {
   GetWorkItemEndpoint,
   GetEditionReviewEndpoint,
   PublishReviewedEditionEndpoint,
+  GetSyllabusReviewEndpoint,
+  ConfirmSyllabusReviewEndpoint,
   ListEditionReviewChangesEndpoint,
   SearchCatalogueEndpoint,
   GetOriginalEndpoint,
@@ -294,3 +296,23 @@ export type ConfirmReferenceCheckRequest = InferEndpointRequest<
 export type ConfirmReferenceCheckRes = Effect.Success<ReturnType<typeof confirmReferenceCheck>>
 
 export type ConfirmReferenceCheckError = Effect.Error<ReturnType<typeof confirmReferenceCheck>>
+
+export const getSyllabusReview = (req: GetSyllabusReviewRequest) =>
+  apiAction(api => api.WorkReviews.GetSyllabusReview(req))
+
+export type GetSyllabusReviewRequest = InferEndpointRequest<typeof GetSyllabusReviewEndpoint>
+
+export type GetSyllabusReviewRes = Effect.Success<ReturnType<typeof getSyllabusReview>>
+
+export type GetSyllabusReviewError = Effect.Error<ReturnType<typeof getSyllabusReview>>
+
+export const confirmSyllabusReview = (req: ConfirmSyllabusReviewRequest) =>
+  apiAction(api => api.WorkReviews.ConfirmSyllabusReview(req))
+
+export type ConfirmSyllabusReviewRequest = InferEndpointRequest<
+  typeof ConfirmSyllabusReviewEndpoint
+>
+
+export type ConfirmSyllabusReviewRes = Effect.Success<ReturnType<typeof confirmSyllabusReview>>
+
+export type ConfirmSyllabusReviewError = Effect.Error<ReturnType<typeof confirmSyllabusReview>>

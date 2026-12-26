@@ -5,6 +5,7 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Effect, Layer, Option, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import { PdfAsset } from '~backend/runtime/storage/StoredFileModel.js'
@@ -27,6 +28,8 @@ import { baseText, loadedBuild } from './EliSamples.js'
 import * as SourceWorld from './SourceWorld.js'
 
 const sourceModule = Layer.mergeAll(Sources.services, EliImportStoring.layer).pipe(
+  Layer.provideMerge(Qualifications.services),
+  Layer.provideMerge(Qualifications.adapters),
   Layer.provideMerge(staffModule),
   Layer.provideMerge(Sources.adapters),
   Layer.provideMerge(StoredFiles.layer),

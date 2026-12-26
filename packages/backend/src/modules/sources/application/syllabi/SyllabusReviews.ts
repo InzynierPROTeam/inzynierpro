@@ -11,8 +11,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, Effect, Layer, Option } from 'effect'
+import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
+import type { SourceDocument } from '../../domain/SourceModel.js'
 import { SyllabusNotFound } from '../../domain/syllabi/SyllabusErrors.js'
 import type {
   SyllabusEdition,
@@ -40,6 +42,12 @@ export type PlannedPathScope = {
   readonly editionChanges: ReadonlyArray<EditionChange>
 }
 
+export type ReviewedPathName = {
+  readonly pathId: QualificationPathId
+  readonly chamberName: string
+  readonly name: string
+}
+
 export type SyllabusReview = {
   readonly edition: SyllabusEdition
   readonly series: SyllabusSeries
@@ -48,6 +56,8 @@ export type SyllabusReview = {
   readonly differences: ReadonlyArray<SyllabusReviewRules.SyllabusDifference>
   readonly blockers: ReadonlyArray<SyllabusReviewRules.SyllabusBlocking>
   readonly paths: ReadonlyArray<PlannedPathScope>
+  readonly pathNames: ReadonlyArray<ReviewedPathName>
+  readonly documents: ReadonlyArray<SourceDocument>
 }
 
 export class SyllabusReviews extends Context.Service<
@@ -65,6 +75,38 @@ export class SyllabusReviews extends Context.Service<
       const sourceReader = yield* SourceReader
       const eliBuildReader = yield* EliBuildReader
       const pathScopeReader = yield* PathScopeReader
+      const qualificationDirectory = yield* QualificationDirectory
+
+      const pathNamesOf = Effect.fnUntraced(function* (pathIds: ReadonlySet<QualificationPathId>) {
+        const chambers = new Map(
+          (yield* qualificationDirectory.chambers).map(chamber => [chamber.id, chamber.shortName]),
+        )
+
+        return (yield* qualificationDirectory.paths).flatMap(path =>
+          pathIds.has(path.id)
+            ? [
+                {
+                  pathId: path.id,
+                  chamberName: chambers.get(path.generalChamberId) ?? '',
+                  name: path.name,
+                },
+              ]
+            : [],
+        )
+      })
+
+      const documentsOf = Effect.fnUntraced(function* (paths: ReadonlyArray<PlannedPathScope>) {
+        const ids = new Set(
+          paths.flatMap(path => [
+            ...path.documents.map(document => document.documentId),
+            ...path.droppedDocumentIds,
+          ]),
+        )
+
+        return (yield* Effect.forEach([...ids], id => sourceReader.find(id))).flatMap(
+          Option.toArray,
+        )
+      })
 
       const buildsOf = Effect.fnUntraced(function* (items: ReadonlyArray<SyllabusItem>) {
         const outcomes = yield* syllabusReader.buildOutcomes(
@@ -257,6 +299,8 @@ export class SyllabusReviews extends Context.Service<
           ),
           blockers,
           paths,
+          pathNames: yield* pathNamesOf(new Set(paths.map(path => path.pathId))),
+          documents: yield* documentsOf(paths),
         } satisfies SyllabusReview
       })
 

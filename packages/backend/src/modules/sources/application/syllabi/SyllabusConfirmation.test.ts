@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { Effect, Layer, Option } from 'effect'
+import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { AppliedScopeDocument } from '../../domain/PathScopeModel.js'
@@ -67,6 +68,10 @@ const layerOf = ({ published = true, confirmed = false, applying = [] }: Given =
       Layer.mergeAll(
         journal.transaction,
         SourceUploadStubs.staffServices(journal),
+        Layer.mock(QualificationDirectory, {
+          chambers: Effect.succeed([]),
+          paths: Effect.succeed([]),
+        }),
         Layer.mock(SyllabusReader, {
           findEdition: () => Effect.succeedSome(syllabusEditionSample),
           findSeries: () => Effect.succeedSome(syllabusSeriesSample),

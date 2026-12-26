@@ -100,7 +100,7 @@ integration('the syllabus review', shared => {
           editionId,
           confirmedAt: null,
           blockers: [],
-          paths: [{ pathId: path.id, addedDocumentIds: [document.id] }],
+          paths: [{ pathId: path.id, addedDocuments: [{ id: document.id }] }],
         })
 
         yield* client.WorkReviews.ConfirmSyllabusReview({ params })

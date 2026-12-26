@@ -68,6 +68,12 @@ export const WorkItem = Schema.Struct({
 
 export type WorkItem = typeof WorkItem.Type
 
+const SyllabusReviewDocument = Schema.Struct({
+  id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
+  title: Schema.NonEmptyString,
+})
+
 export const SyllabusReview = Schema.Struct({
   editionId: SyllabusEditionId,
   seriesName: Schema.NonEmptyString,
@@ -89,7 +95,7 @@ export const SyllabusReview = Schema.Struct({
     Schema.Struct({
       advisory: SyllabusAdvisory,
       pathId: QualificationPathId,
-      documentId: Schema.NullOr(ReferenceDocumentId),
+      document: Schema.NullOr(SyllabusReviewDocument),
       section: Schema.NullOr(Schema.NonEmptyString),
       questionIds: Schema.Array(WrittenQuestionId),
     }),
@@ -97,9 +103,11 @@ export const SyllabusReview = Schema.Struct({
   paths: Schema.Array(
     Schema.Struct({
       pathId: QualificationPathId,
+      chamberName: Schema.NonEmptyString,
+      name: Schema.NonEmptyString,
       documentCount: Schema.Int,
-      addedDocumentIds: Schema.Array(ReferenceDocumentId),
-      droppedDocumentIds: Schema.Array(ReferenceDocumentId),
+      addedDocuments: Schema.Array(SyllabusReviewDocument),
+      droppedDocuments: Schema.Array(SyllabusReviewDocument),
     }),
   ),
 })
