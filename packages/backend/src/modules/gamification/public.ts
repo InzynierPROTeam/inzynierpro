@@ -4,6 +4,8 @@ export { GamificationAccountData } from './application/GamificationAccountData.j
 
 export { LearningRewards } from './application/LearningRewards.js'
 
+export { execute as rebuildPeriodXp } from './application/RebuildPeriodXpCommand.js'
+
 export {
   AnswerFact,
   type CompletedRound,

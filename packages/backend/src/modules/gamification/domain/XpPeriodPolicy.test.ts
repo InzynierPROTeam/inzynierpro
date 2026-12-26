@@ -47,3 +47,32 @@ it.prop('adds every award to one total of each kind', [Amounts], ([amounts]) => 
 
   expect(totals.map(({ total }) => total)).toEqual(amounts.length === 0 ? [] : [sum, sum, sum, sum])
 })
+
+test('replays the ledger into totals reached with the last award recorded in each period', () => {
+  const entry = (amount: number, awardedAt: string, recordedAt: string) => ({
+    amount: LearningXp.make(amount),
+    examSessionId,
+    awardedAt: DateTime.makeUnsafe(awardedAt),
+    recordedAt: DateTime.makeUnsafe(recordedAt),
+  })
+
+  const standing = (kind: string, key: string, total: number, reachedAt: string) => ({
+    kind,
+    key,
+    total,
+    reachedAt: DateTime.makeUnsafe(reachedAt),
+  })
+
+  expect(
+    XpPeriodPolicy.xpPeriodStandingsOf([
+      entry(20, '2026-11-02T10:00:00Z', '2026-11-02T10:00:00Z'),
+      entry(10, '2026-11-01T10:00:00Z', '2026-11-03T10:00:00Z'),
+    ]),
+  ).toEqual([
+    standing('all_time', 'all', 30, '2026-11-03T10:00:00Z'),
+    standing('exam_session', examSessionId, 30, '2026-11-03T10:00:00Z'),
+    standing('month', '2026-11-01', 30, '2026-11-03T10:00:00Z'),
+    standing('week', '2026-10-26', 10, '2026-11-03T10:00:00Z'),
+    standing('week', '2026-11-02', 20, '2026-11-02T10:00:00Z'),
+  ])
+})

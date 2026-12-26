@@ -169,7 +169,7 @@ describe('lint configuration', () => {
               case: 'pascalCase',
               ignore: [
                 '^[A-Z][A-Za-z0-9]*(\\.integration)?(\\.test)?\\.ts$',
-                '^(main|server|worker|status|env|migrate|layers|public|responses|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$',
+                '^(main|server|worker|status|env|migrate|rebuild|layers|public|responses|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$',
               ],
             },
           ],

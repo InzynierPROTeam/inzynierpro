@@ -129,8 +129,8 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   {
     root: 'apps/api',
     folder: inside(''),
-    files: /^(?:main|server|layers|env|migrate)\.ts$/,
-    description: 'main.ts, server.ts, layers.ts, env.ts and migrate.ts',
+    files: /^(?:main|server|layers|env|migrate|rebuild)\.ts$/,
+    description: 'main.ts, server.ts, layers.ts, env.ts, migrate.ts and rebuild.ts',
   },
   {
     root: 'apps/worker',
