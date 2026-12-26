@@ -53,29 +53,7 @@ const driverPrefixes = Object.keys(drivers).join('|')
 const adapter = `(?:${driverPrefixes})${named}(?:${adapterSuffixes})`
 const statements = `${named}Statements`
 
-export const apiLayerRoles = {
-  domain: {
-    pattern: new RegExp(`^(?:${named}(?:Model|Rules|Event)|(?:${named})?Errors)\\.ts$`),
-    description: '<Concept>Model.ts, <Concept>Rules.ts, <Concept>Event.ts and [<Topic>]Errors.ts',
-  },
-  application: {
-    pattern: new RegExp(`^(?:${named}(?:${applicationSuffixes})|(?:${named})?Errors)\\.ts$`),
-    description:
-      '<Concept>Command.ts, Query.ts, Policy.ts, Reader.ts, Repository.ts, Service.ts, Queue.ts, Projection.ts, Job.ts, EventHandler.ts and [<Topic>]Errors.ts',
-  },
-  infrastructure: {
-    pattern: new RegExp(`^(?:${adapter}|${statements})\\.ts$`),
-    description:
-      '<Sql|Http|Redis|File|Auth|S3><Concept><Reader|Repository|Service|Client>.ts and <Concept>Statements.ts',
-  },
-  http: {
-    pattern: new RegExp(
-      `^(?:(?:${named})?(?:Handlers|Mappers|Errors)|Shared(?:${named})?ResponseMapper)\\.ts$`,
-    ),
-    description:
-      '[<Topic>]Handlers.ts, [<Topic>]Mappers.ts, [<Topic>]Errors.ts and Shared[<Topic>]ResponseMapper.ts',
-  },
-}
+export const sharedAdapterFile = new RegExp(`^(?:${adapter}|${statements})\\.ts$`)
 
 const adapterName = new RegExp(`^(${driverPrefixes})${named}?(${adapterSuffixes})$`)
 const applicationName = new RegExp(`^${named}?(${applicationSuffixes})$`)
