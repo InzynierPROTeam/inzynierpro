@@ -1,5 +1,5 @@
 import { reportResolvedNotification } from '@inzpro/domain/modules/notifications/notification'
-import { Context, DateTime, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Context, DateTime, Effect, Layer, Option, Order } from 'effect'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -51,9 +51,14 @@ export class SubmissionOutcomes extends Context.Service<
         }
       })
 
+      const inLockOrder = Order.mapInput(
+        SubmissionPolicy.inLockOrder,
+        ({ submission }: SubmissionOutcome) => submission,
+      )
+
       return SubmissionOutcomes.of({
         apply: Effect.fn('SubmissionOutcomes.apply')(outcomes =>
-          Effect.forEach(outcomes, applyOne, { discard: true }),
+          Effect.forEach(Arr.sort(outcomes, inLockOrder), applyOne, { discard: true }),
         ),
       })
     }),

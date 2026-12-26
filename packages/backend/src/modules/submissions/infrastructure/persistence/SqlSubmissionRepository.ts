@@ -13,6 +13,7 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { SubmissionRepository } from '../../application/ports/SubmissionRepository.js'
+import { submissionKindsInLockOrder } from '../../domain/Submission.js'
 import {
   makeSubmissionRecordStatements,
   toAppReport,
@@ -30,13 +31,16 @@ export const layer = Layer.effect(
     const tables = {
       [questionReportSubmission]: {
         lock: statements.lockQuestionReport,
+        lockByAuthor: statements.lockQuestionReportsByAuthor,
       },
       [recalledQuestionSetSubmission]: {
         lock: statements.lockRecalledSet,
+        lockByAuthor: statements.lockRecalledSetsByAuthor,
         changeStatus: statements.changeRecalledSetStatus,
       },
       [appReportSubmission]: {
         lock: statements.lockAppReport,
+        lockByAuthor: statements.lockAppReportsByAuthor,
         changeStatus: statements.changeAppReportStatus,
       },
     }
@@ -187,9 +191,9 @@ export const layer = Layer.effect(
         return true
       }, InfrastructureError.wrap('SubmissionRepository')),
       lockByAuthor: Effect.fn('SqlSubmissionRepository.lockByAuthor')(function* (userId) {
-        yield* statements.lockQuestionReportsByAuthor(userId)
-        yield* statements.lockRecalledSetsByAuthor(userId)
-        yield* statements.lockAppReportsByAuthor(userId)
+        for (const type of submissionKindsInLockOrder) {
+          yield* tables[type].lockByAuthor(userId)
+        }
       }, InfrastructureError.wrap('SubmissionRepository')),
       anonymizeAuthor: Effect.fn('SqlSubmissionRepository.anonymizeAuthor')(function* (userId) {
         yield* statements.clearQuestionReportAuthor(userId)
