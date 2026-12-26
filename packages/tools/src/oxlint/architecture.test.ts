@@ -36,6 +36,8 @@ tester.run('architecture/workspace-imports', workspaceImports, {
     { filename: file('packages/utils'), code: 'import "./string"' },
     { filename: file('packages/utils'), code: 'import "~utils/string"' },
     { filename: file('packages/api-client'), code: 'import "@inzpro/api-contracts/api"' },
+    { filename: file('packages/api-client'), code: 'import "@inzpro/rich-content/rich-content"' },
+    { filename: file('packages/queries'), code: 'import "@inzpro/rich-content/rich-content"' },
     { filename: file('apps/platform'), code: 'import "@inzpro/ui/button"' },
     { filename: file('apps/platform'), code: 'import "@inzpro/auth-client"' },
     { filename: file('apps/api'), code: 'import "@inzpro/backend/http"' },

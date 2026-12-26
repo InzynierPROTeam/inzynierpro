@@ -1,5 +1,5 @@
 import { Api } from '@inzpro/api-contracts/api'
-import { getAuthClient } from '@inzpro/auth-client'
+import { type AuthClient, getAuthClient } from '@inzpro/auth-client'
 import { Email } from '@inzpro/domain/common/email'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { makeCookieJar } from '@inzpro/testing/cookie-jar'
@@ -14,6 +14,10 @@ export const platformOrigin = 'http://localhost:8001'
 
 const addressParts = 3
 const addressPartSize = 256
+
+type SendSignInCodeResult = Awaited<ReturnType<AuthClient['emailOtp']['sendVerificationOtp']>>
+
+type SignInResult = Awaited<ReturnType<AuthClient['signIn']['emailOtp']>>
 
 export const signedOutDevice = Effect.gen(function* () {
   const httpServer = yield* HttpServer.HttpServer
@@ -35,9 +39,10 @@ export const signedOutDevice = Effect.gen(function* () {
   const sendSignInCode = (
     email: Email,
     type: Parameters<typeof auth.emailOtp.sendVerificationOtp>[0]['type'] = 'sign-in',
-  ) => Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type }))
+  ): Effect.Effect<SendSignInCodeResult> =>
+    Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type }))
 
-  const signIn = (email: Email, otp: string) =>
+  const signIn = (email: Email, otp: string): Effect.Effect<SignInResult> =>
     Effect.promise(() => auth.signIn.emailOtp({ email, otp }))
 
   return { sendSignInCode, signIn, jar, baseUrl }
