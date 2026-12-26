@@ -125,7 +125,7 @@ class SectionRelocationsRow extends Model.Class<SectionRelocationsRow>(
   'backend/database/SectionRelocationsRow',
 )({
   editionId: DocumentEditionId,
-  fromEditionId: Model.FieldOption(DocumentEditionId),
+  fromEditionId: DocumentEditionId,
   fromAddress: DocumentSectionAddress,
   toAddress: DocumentSectionAddress,
   reason: Schema.String,

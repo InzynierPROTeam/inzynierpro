@@ -28,6 +28,7 @@ const run = (input: {
   readonly saved: string
   readonly position?: number
   readonly warned?: boolean
+  readonly recorded?: string
 }) => {
   const journal = makeJournal()
 
@@ -47,6 +48,8 @@ const run = (input: {
         ),
     }),
     Layer.mock(SourceReader, {
+      relocationSources: () =>
+        Effect.succeed(input.recorded === undefined ? [] : [address(input.recorded)]),
       editionRelocations: () =>
         Effect.succeed([
           { fromAddress: address('art:8'), toAddress: address('art:1'), reason: 'moved' },
@@ -105,6 +108,26 @@ describe('SaveUnitCommand', () => {
       yield* saving
 
       expect(written(journal.entries)).toContain('warnings art:1:true')
+    })
+  })
+
+  it.effect('refuses to rename a unit a later edition records a move from', () => {
+    const { journal, saving } = run({ original: 'art:1', saved: 'art:8', recorded: 'art:1' })
+
+    return Effect.gen(function* () {
+      expect((yield* Effect.flip(saving))._tag).toBe('UnitRelocationRecorded')
+      expect(written(journal.entries)).not.toContain(`sections 1:art:8,2:art:3 of ${editionId}`)
+      expect(journal.entries.at(-1)).toBe('rollback')
+    })
+  })
+
+  it.effect('saves a unit that keeps the address a move was recorded from', () => {
+    const { journal, saving } = run({ original: 'art:1', saved: 'art:1', recorded: 'art:1' })
+
+    return Effect.gen(function* () {
+      yield* saving
+
+      expect(journal.entries.at(-1)).toBe('commit')
     })
   })
 

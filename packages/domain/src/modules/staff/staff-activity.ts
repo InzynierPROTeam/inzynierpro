@@ -128,6 +128,7 @@ export const startEliBuildOperation = 'start_eli_build'
 
 export const createEditionOperation = 'create_edition'
 export const editEditionOperation = 'edit_edition'
+export const discardEditionOperation = 'discard_edition'
 export const saveUnitOperation = 'save_unit'
 export const removeUnitOperation = 'remove_unit'
 export const recordRelocationOperation = 'record_relocation'
@@ -141,6 +142,7 @@ export const analyzeEditionImpactOperation = 'analyze_edition_impact'
 export const editionOperations = [
   createEditionOperation,
   editEditionOperation,
+  discardEditionOperation,
   saveUnitOperation,
   removeUnitOperation,
   recordRelocationOperation,

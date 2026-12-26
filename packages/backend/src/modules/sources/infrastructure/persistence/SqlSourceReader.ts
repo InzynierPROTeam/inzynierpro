@@ -48,6 +48,11 @@ export const layer = Layer.effect(
       editionRelocations: Effect.fn('Sources.SqlSourceReader.editionRelocations')(function* (id) {
         return yield* statements.editionRelocations(id)
       }, InfrastructureError.wrap('SourceReader')),
+      relocationSources: Effect.fn('Sources.SqlSourceReader.relocationSources')(function* (id) {
+        const rows = yield* statements.relocationSources(id)
+
+        return rows.map(row => row.fromAddress)
+      }, InfrastructureError.wrap('SourceReader')),
       comparisonRelocations: Effect.fn('Sources.SqlSourceReader.comparisonRelocations')(function* (
         id,
       ) {

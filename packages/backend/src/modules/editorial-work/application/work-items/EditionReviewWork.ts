@@ -4,6 +4,7 @@ import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-bui
 import {
   workKindEditionReview,
   workSourceEliBuild,
+  workStatusDismissed,
   workStatusDone,
   workStatusOpen,
   workTargetDocumentEdition,
@@ -30,6 +31,10 @@ export class EditionReviewWork extends Context.Service<
       actorId: UserId,
       editionId: DocumentEditionId,
     ) => Effect.Effect<void, InfrastructureError>
+    readonly dismiss: (
+      actorId: UserId,
+      editionId: DocumentEditionId,
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('backend/editorial-work/EditionReviewWork') {
   static readonly layer = Layer.effect(
@@ -37,6 +42,24 @@ export class EditionReviewWork extends Context.Service<
     Effect.gen(function* () {
       const workItemRepository = yield* WorkItemRepository
       const workItems = yield* WorkItems
+
+      const settle = Effect.fnUntraced(
+        function* (actorId: UserId, editionId: DocumentEditionId, status: 'done' | 'dismissed') {
+          const ids = yield* workItemRepository.lockEditionReviews(editionId)
+
+          for (const id of ids) {
+            const item = yield* workItems.lock(id)
+
+            yield* workItems.apply(Option.some(actorId), item, WorkItemCommand.Settle({ status }))
+          }
+        },
+        Effect.catchTags({
+          WorkItemNotFound: cause =>
+            Effect.fail(new InfrastructureError({ service: 'EditionReviewWork', cause })),
+          WorkChangeRefused: cause =>
+            Effect.fail(new InfrastructureError({ service: 'EditionReviewWork', cause })),
+        }),
+      )
 
       return EditionReviewWork.of({
         register: Effect.fn('EditorialWork.EditionReviewWork.register')(
@@ -67,26 +90,13 @@ export class EditionReviewWork extends Context.Service<
             ])
           },
         ),
-        finish: Effect.fn('EditorialWork.EditionReviewWork.finish')(
+        finish: Effect.fn('EditorialWork.EditionReviewWork.finish')(function* (actorId, editionId) {
+          yield* settle(actorId, editionId, workStatusDone)
+        }),
+        dismiss: Effect.fn('EditorialWork.EditionReviewWork.dismiss')(
           function* (actorId, editionId) {
-            const ids = yield* workItemRepository.lockEditionReviews(editionId)
-
-            for (const id of ids) {
-              const item = yield* workItems.lock(id)
-
-              yield* workItems.apply(
-                Option.some(actorId),
-                item,
-                WorkItemCommand.Settle({ status: workStatusDone }),
-              )
-            }
+            yield* settle(actorId, editionId, workStatusDismissed)
           },
-          Effect.catchTags({
-            WorkItemNotFound: cause =>
-              Effect.fail(new InfrastructureError({ service: 'EditionReviewWork', cause })),
-            WorkChangeRefused: cause =>
-              Effect.fail(new InfrastructureError({ service: 'EditionReviewWork', cause })),
-          }),
         ),
       })
     }),

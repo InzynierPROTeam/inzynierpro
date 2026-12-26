@@ -1,3 +1,4 @@
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId, EliWarningIndex } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -69,6 +70,13 @@ export const makeEliBuildWriteStatements = (sql: SqlClient.SqlClient) => ({
       ),
     ),
     execute: rows => sql`INSERT INTO ${eliBuildInstructions} ${sql.insert(rows)}`,
+  }),
+  removeEditionBuilds: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: editionId => sql`
+      DELETE FROM ${eliBuilds}
+      WHERE ${eliBuilds.editionId} = ${editionId}
+    `,
   }),
   updateWarning: SqlSchema.void({
     Request: Schema.Struct({

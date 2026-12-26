@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { Option, Schema } from 'effect'
+import { Schema } from 'effect'
 
 import { followRelocations, relocationChain, retargetRelocations } from './RelocationRules.js'
 
@@ -65,7 +65,7 @@ describe('relocationChain', () => {
 
   const recorded = (from: typeof older, source: string, target: string) => ({
     ...move(source, target),
-    fromEditionId: Option.some(from),
+    fromEditionId: from,
   })
 
   it.each([

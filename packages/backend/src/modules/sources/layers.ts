@@ -2,6 +2,7 @@ import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-bui
 import { type Effect, Layer } from 'effect'
 
 import { EditionComparisons } from './application/editions/EditionComparisons.js'
+import { EditionDiscarding } from './application/editions/EditionDiscarding.js'
 import { EditionPublication } from './application/editions/EditionPublication.js'
 import { EditionReviews } from './application/editions/EditionReviews.js'
 import { EliAmendmentsService } from './application/eli-import/EliAmendmentsService.js'
@@ -39,6 +40,7 @@ export const eliBaseText = Layer.mergeAll(EliBaseTextService.layer, EliAmendment
 
 export const services = Layer.mergeAll(
   EditionComparisons.layer,
+  EditionDiscarding.layer,
   EditionPublication.layer,
   EditionReviews.layer,
 ).pipe(Layer.provideMerge(ReferenceDocuments.layer))

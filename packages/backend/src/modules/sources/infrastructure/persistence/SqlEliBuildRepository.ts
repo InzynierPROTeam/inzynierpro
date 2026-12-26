@@ -61,6 +61,12 @@ export const layer = Layer.effect(
       ) {
         yield* statements.recordFailure({ id, failureReason: Option.some(reason) })
       }, wrap),
+      removeEditionBuilds: Effect.fn('Sources.SqlEliBuildRepository.removeEditionBuilds')(
+        function* (editionId) {
+          yield* statements.removeEditionBuilds(editionId)
+        },
+        wrap,
+      ),
       updateWarnings: Effect.fn('Sources.SqlEliBuildRepository.updateWarnings')(function* (
         warnings,
       ) {

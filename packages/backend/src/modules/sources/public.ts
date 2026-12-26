@@ -1,5 +1,7 @@
 export { EditionComparisons } from './application/editions/EditionComparisons.js'
 
+export { EditionDiscarding } from './application/editions/EditionDiscarding.js'
+
 export { EditionPublication } from './application/editions/EditionPublication.js'
 
 export {
@@ -34,6 +36,7 @@ export {
 } from './domain/ReferenceDocumentModel.js'
 
 export {
+  EditionInUse,
   ReferenceDocumentNotFound,
   ReferenceDocumentTextUnavailable,
   SourceConflict,

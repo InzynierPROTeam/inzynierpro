@@ -69,6 +69,28 @@ integration('the SQL ELI build repository', shared => {
       ),
     )
 
+    it.effect('removes the builds of one edition with their warnings and changes', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const eliBuildRepository = yield* EliBuildRepository
+          const eliBuildReader = yield* EliBuildReader
+          const { editionId, build, neighbour } = yield* world
+          const documentId = yield* SourceWorld.storedDocument('probe-other-builds')
+          const otherEditionId = yield* SourceWorld.storedEdition(documentId)
+
+          yield* eliBuildRepository.complete(build, editionId, warned)
+          yield* eliBuildRepository.complete(neighbour, otherEditionId, warned)
+
+          yield* eliBuildRepository.removeEditionBuilds(editionId)
+
+          expect(yield* eliBuildReader.find(build)).toEqual(Option.none())
+          expect(yield* eliBuildReader.find(neighbour)).toMatchObject(
+            Option.some({ report: Option.some(warned) }),
+          )
+        }),
+      ),
+    )
+
     it.effect('updates the warnings it is given', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {

@@ -1,3 +1,4 @@
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -17,6 +18,9 @@ export type AffectedReference = AffectedQuestion & { readonly address: DocumentS
 export class ReferenceCheckReader extends Context.Service<
   ReferenceCheckReader,
   {
+    readonly refersToEdition: (
+      editionId: DocumentEditionId,
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly find: (
       id: WorkItemId,
     ) => Effect.Effect<Option.Option<ReferenceCheck>, InfrastructureError>

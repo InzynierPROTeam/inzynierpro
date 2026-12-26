@@ -4,7 +4,7 @@ import type {
   SectionPosition,
 } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Context, type Effect, type Option } from 'effect'
+import { Context, type Effect } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { DocumentSection } from '../../domain/ReferenceDocumentModel.js'
@@ -29,6 +29,7 @@ export class EditionRepository extends Context.Service<
     readonly edit: (input: EditionDetails & { readonly id: DocumentEditionId }) => Write
     readonly share: (input: EditionSharing & { readonly id: DocumentEditionId }) => Write
     readonly publish: (id: DocumentEditionId) => Write
+    readonly remove: (id: DocumentEditionId) => Write
     readonly makeCurrent: (documentId: ReferenceDocumentId, id: DocumentEditionId) => Write
     readonly replaceSections: (
       id: DocumentEditionId,
@@ -40,7 +41,7 @@ export class EditionRepository extends Context.Service<
     ) => Write
     readonly addRelocation: (
       id: DocumentEditionId,
-      fromEditionId: Option.Option<DocumentEditionId>,
+      fromEditionId: DocumentEditionId,
       relocation: EditionRelocation,
     ) => Write
     readonly retargetRelocation: (id: DocumentEditionId, relocation: EditionRelocation) => Write

@@ -40,6 +40,9 @@ export class SourceReader extends Context.Service<
     readonly editionRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, InfrastructureError>
+    readonly relocationSources: (
+      id: DocumentEditionId,
+    ) => Effect.Effect<ReadonlyArray<EditionRelocation['fromAddress']>, InfrastructureError>
     readonly comparisonRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, InfrastructureError>

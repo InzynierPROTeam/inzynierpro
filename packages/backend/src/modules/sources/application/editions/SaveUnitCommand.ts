@@ -60,6 +60,8 @@ export const execute = Effect.fn('Sources.SaveUnitCommand.execute')(function* (i
           return yield* new SourceConflict()
         }
 
+        yield* EditionDraft.requireRelocationSources(id, next.value.sections)
+
         const images = Arr.dedupe(
           Option.match(unit.content, {
             onNone: () => [],

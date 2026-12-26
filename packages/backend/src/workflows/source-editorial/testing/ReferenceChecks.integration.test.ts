@@ -153,7 +153,7 @@ const editorialWorld = Effect.gen(function* () {
     ])
 
     yield* SourceFixtures.recordSectionRelocation({
-      fromEditionId: Option.some(fromEditionId),
+      fromEditionId,
       editionId: toEditionId,
       fromAddress: DocumentSectionAddress.make('art:3'),
       toAddress: DocumentSectionAddress.make('art:4'),

@@ -1,6 +1,5 @@
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { Option } from 'effect'
 
 import type { EditionRelocation, RecordedEdition } from '../SourceModel.js'
 import type { AddressMoves } from './BuildWarningRules.js'
@@ -14,7 +13,7 @@ const cameFrom = (
     return earlier.length - 1
   }
 
-  const sources = new Set(relocations.flatMap(row => Option.toArray(row.fromEditionId)))
+  const sources = new Set(relocations.map(row => row.fromEditionId))
 
   return sources.has(olderId) ? 0 : earlier.findLastIndex(id => sources.has(id))
 }
@@ -42,7 +41,7 @@ export const relocationChain = (
 
     chain.unshift(
       relocations
-        .filter(row => Option.exists(row.fromEditionId, id => ids.indexOf(id) === previous))
+        .filter(row => ids.indexOf(row.fromEditionId) === previous)
         .map(({ fromEditionId: _fromEditionId, ...relocation }) => relocation),
     )
     current = previous

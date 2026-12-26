@@ -102,6 +102,43 @@ integration('the SQL edition repository', shared => {
       ),
     )
 
+    it.effect('removes a draft with its sections, official files and relocations', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const editionRepository = yield* EditionRepository
+          const referenceDocumentReader = yield* ReferenceDocumentReader
+          const sourceReader = yield* SourceReader
+          const { edition, neighbour } = yield* world
+
+          const moved = {
+            fromAddress: address('art:2'),
+            toAddress: address('art:1'),
+            reason: 'moved',
+          }
+
+          yield* editionRepository.recordOfficialFiles(edition, [
+            {
+              assetId: yield* SourceWorld.storedPdf(12),
+              title: 'Act',
+              sourceUrl: 'https://example.org/act.pdf',
+              position: 0,
+            },
+          ])
+          yield* editionRepository.addRelocation(edition, neighbour, moved)
+          yield* editionRepository.addRelocation(neighbour, neighbour, moved)
+
+          yield* editionRepository.remove(edition)
+
+          expect(yield* sourceReader.edition(edition)).toEqual(Option.none())
+          expect(yield* sourceReader.relocationSources(neighbour)).toEqual([address('art:2')])
+          expect(yield* sourceReader.editionRelocations(neighbour)).toEqual([moved])
+          expect(
+            yield* referenceDocumentReader.siblingOrderedEditionSections(neighbour),
+          ).toHaveLength(1)
+        }),
+      ),
+    )
+
     it.effect('retargets and removes one relocation of one edition', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {
@@ -116,8 +153,8 @@ integration('the SQL edition repository', shared => {
           })
 
           for (const id of [edition, neighbour]) {
-            yield* editionRepository.addRelocation(id, Option.none(), move('art:1', 'art:2'))
-            yield* editionRepository.addRelocation(id, Option.none(), move('art:3', 'art:4'))
+            yield* editionRepository.addRelocation(id, neighbour, move('art:1', 'art:2'))
+            yield* editionRepository.addRelocation(id, neighbour, move('art:3', 'art:4'))
           }
 
           yield* editionRepository.retargetRelocation(edition, move('art:1', 'art:9'))

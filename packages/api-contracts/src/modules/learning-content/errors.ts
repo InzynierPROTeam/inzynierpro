@@ -1,4 +1,8 @@
 import { ContentUploadRejection } from '@inzpro/domain/modules/learning-content/content-asset'
+import {
+  EditionUse,
+  RelocationRefusal,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { Schema } from 'effect'
 import {
   ConflictAnnotations,
@@ -134,5 +138,44 @@ export class SourceConflict extends Schema.TaggedError<
 >()(
   'SourceConflict',
   contractError('source_conflict', 'The source conflicts with the current catalogue.'),
+  ConflictAnnotations(),
+) {}
+
+export class RelocationRefused extends Schema.TaggedError<
+  RelocationRefused,
+  { readonly brand: unique symbol }
+>()(
+  'RelocationRefused',
+  {
+    ...contractError(
+      'relocation_refused',
+      'The relocation does not match the units of the two editions.',
+    ),
+    reason: RelocationRefusal,
+  },
+  UnprocessableEntityAnnotations(),
+) {}
+
+export class UnitRelocationRecorded extends Schema.TaggedError<
+  UnitRelocationRecorded,
+  { readonly brand: unique symbol }
+>()(
+  'UnitRelocationRecorded',
+  contractError(
+    'unit_relocation_recorded',
+    'A later edition records a relocation from a unit of this edition.',
+  ),
+  ConflictAnnotations(),
+) {}
+
+export class EditionInUse extends Schema.TaggedError<
+  EditionInUse,
+  { readonly brand: unique symbol }
+>()(
+  'EditionInUse',
+  {
+    ...contractError('edition_in_use', 'Other records depend on this edition.'),
+    reason: EditionUse,
+  },
   ConflictAnnotations(),
 ) {}

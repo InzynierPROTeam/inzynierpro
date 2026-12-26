@@ -373,6 +373,53 @@ integration('ELI edition pipeline', shared => {
     )
   })
 
+  shared.layer(pipeline('eli_discard'))(it => {
+    it.effect(
+      'discards a built draft with its build and dismisses its review',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* manager
+          const reviewer = yield* reviewerOnly
+          const identifier = 'DU/2024/725'
+
+          const catalogue = yield* editor.client.AdminSources.ListDocuments({
+            query: { limit: PageLimit.make(100) },
+          })
+
+          const { id: documentId } = catalogue.data.find(
+            document => document.code === 'prawo-budowlane',
+          )!
+
+          const previousEditionId = yield* previousEdition(documentId)
+          const before = yield* editionCount(editor, documentId)
+          const run = yield* startBuilt(editor, { identifier })
+
+          const discard = (visitor: Visitor, editionId: DocumentEditionId) =>
+            visitor.client.SourceEditorial.DiscardEdition({ params: { editionId } })
+
+          expect(yield* tagOf(discard(reviewer, run.editionId))).toBe('StaffPermissionRequired')
+
+          yield* discard(editor, previousEditionId)
+
+          expect(yield* readBuild(editor, run.id)).toMatchObject({
+            report: { comparison: null },
+          })
+
+          yield* discard(editor, run.editionId)
+
+          expect(yield* editionCount(editor, documentId)).toBe(before - 1)
+          expect(yield* tagOf(editionOf(editor, run.editionId))).toBe('ReferenceDocumentNotFound')
+          expect(yield* tagOf(readBuild(editor, run.id))).toBe('EliBuildNotFound')
+          expect(yield* reviewsOf(editor, run.id)).toMatchObject([{ status: 'dismissed' }])
+
+          const rebuilt = yield* startBuilt(editor, { identifier })
+
+          expect(rebuilt.editionId).not.toBe(run.editionId)
+        }),
+      buildTimeout,
+    )
+  })
+
   shared.layer(pipeline('eli_review'))(it => {
     it.effect(
       'keeps no edition of a build whose review cannot be registered',
@@ -388,6 +435,7 @@ integration('ELI edition pipeline', shared => {
               EditionReviewWork.of({
                 register: () => Effect.fail(failure),
                 finish: () => Effect.void,
+                dismiss: () => Effect.void,
               }),
             ),
             Effect.flip,

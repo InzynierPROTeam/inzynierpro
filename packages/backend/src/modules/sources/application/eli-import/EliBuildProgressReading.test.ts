@@ -6,6 +6,7 @@ import { eliBuild, report } from '../../testing/EliSamples.js'
 import { editionId } from '../../testing/SourceSamples.js'
 import { EliBuildBacklogReader } from '../ports/EliBuildBacklogReader.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
+import { SourceReader } from '../ports/SourceReader.js'
 import * as EliBuildProgressReading from './EliBuildProgressReading.js'
 
 const completed = eliBuild({
@@ -24,6 +25,7 @@ describe('EliBuildProgressReading', () => {
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
+          Layer.mock(SourceReader, {}),
           Layer.mock(EliBuildBacklogReader, { isQueued: () => Effect.succeed(queued) }),
           Layer.mock(EliBuildReader, { find: () => Effect.succeedSome(build) }),
         ),
@@ -39,6 +41,7 @@ describe('EliBuildProgressReading', () => {
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
+          Layer.mock(SourceReader, {}),
           Layer.mock(EliBuildBacklogReader, { isQueued: () => Effect.succeed(false) }),
           Layer.mock(EliBuildReader, { find: () => Effect.succeedSome(completed) }),
         ),

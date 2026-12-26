@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import {
+  EditionInUse,
   ReferenceDocumentNotFound,
   SourceConflict,
 } from '@inzpro/api-contracts/modules/learning-content/errors'
@@ -9,6 +10,7 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as AnalyzeEditionImpactCommand from '../application/AnalyzeEditionImpactCommand.js'
+import * as DiscardEditionCommand from '../application/DiscardEditionCommand.js'
 import * as SetCurrentEditionCommand from '../application/SetCurrentEditionCommand.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'SourceEditorial', handlers =>
@@ -23,6 +25,19 @@ export const layer = HttpApiBuilder.group(ServerApi, 'SourceEditorial', handlers
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
           SourceConflict: () => Effect.fail(new SourceConflict()),
+        }),
+      ),
+    )
+    .handle('DiscardEdition', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          DiscardEditionCommand.execute({ actorId: user.id, editionId: params.editionId }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
+          SourceConflict: () => Effect.fail(new SourceConflict()),
+          EditionInUse: ({ reason }) => Effect.fail(new EditionInUse({ reason })),
         }),
       ),
     )

@@ -50,6 +50,8 @@ const editionIdentity = Table.select(editions.pick('id'))
 
 const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
 
+const relocationSource = Table.select(sectionRelocations.pick('fromAddress'))
+
 const recordedRelocation = Table.select({
   editionId: sectionRelocations.editionId,
   ...sectionRelocations.pick('fromEditionId', 'fromAddress', 'toAddress', 'reason'),
@@ -119,6 +121,15 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
       SELECT ${relocation.columns}
       FROM ${sectionRelocations}
       WHERE ${sectionRelocations.editionId} = ${id}
+    `,
+  }),
+  relocationSources: SqlSchema.findAll({
+    Request: DocumentEditionId,
+    Result: relocationSource.Result,
+    execute: id => sql`
+      SELECT ${relocationSource.columns}
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.fromEditionId} = ${id}
     `,
   }),
   comparisonRelocations: SqlSchema.findAll({
