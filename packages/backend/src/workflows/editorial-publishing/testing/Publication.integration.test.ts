@@ -187,6 +187,54 @@ integration('publishing drafts with their editorial work', shared => {
       }),
     )
 
+    it.effect('records a fix started from a task on every open item of the question', () =>
+      Effect.gen(function* () {
+        const editor = yield* contentEditor
+        const { question, params, itemId } = yield* published(editor)
+
+        const task = (title: string) =>
+          editor.client.WorkItems.CreateTask({
+            payload: {
+              title,
+              description: '',
+              priority: 'normal',
+              targets: [{ type: 'written_question', targetId: Uuid.make(question.id) }],
+            },
+          })
+
+        const opened = yield* task('Popraw klucz')
+        const closed = yield* task('Zamknięte')
+
+        yield* editor.client.WorkSubmissions.ChangeWorkStatus({
+          params: { id: closed.id },
+          payload: { status: 'done', reply: null, overrides: [] },
+        })
+
+        const draft = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params,
+          query: { workItemId: opened.id },
+        })
+
+        yield* verifiedByExpert(editor, draft)
+
+        const publication = yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params: { questionId: question.id, revisionId: draft.revisionId },
+          payload: { version: draft.version, changeKind: 'substantive' },
+        })
+
+        const itemOf = (id: WorkItemId) => editor.client.WorkItems.GetWorkItem({ params: { id } })
+        const resolved = { status: 'open', resolvingRevisionId: draft.revisionId }
+
+        expect(publication).toEqual({ workItemId: opened.id })
+        expect(yield* itemOf(opened.id)).toMatchObject(resolved)
+        expect(yield* itemOf(itemId)).toMatchObject(resolved)
+        expect(yield* itemOf(closed.id)).toMatchObject({
+          status: 'done',
+          resolvingRevisionId: null,
+        })
+      }),
+    )
+
     it.effect('opens no draft when the linked work refuses it', () =>
       Effect.gen(function* () {
         const editor = yield* contentEditor

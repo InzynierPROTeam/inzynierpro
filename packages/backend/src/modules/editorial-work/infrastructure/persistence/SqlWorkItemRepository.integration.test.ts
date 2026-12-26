@@ -52,7 +52,7 @@ integration('SqlWorkItemRepository', shared => {
           WorkItemEvent.SourceAttached({ itemId: id, source, pathId: Option.some(pathId) }),
           WorkItemEvent.Assigned({ itemId: id, assigneeId: Option.some(userId) }),
           WorkItemEvent.Prioritized({ itemId: id, priority: 'urgent' }),
-          WorkItemEvent.StatusChanged({ itemId: id, status: 'in_progress' }),
+          WorkItemEvent.StatusChanged({ itemId: id, status: 'in_progress', reason: Option.none() }),
         ])
         yield* workItemRepository.lockTargetsOf(id)
         yield* workItemRepository.lockTarget(questionId)
@@ -293,13 +293,13 @@ integration('SqlWorkItemRepository', shared => {
         expect(yield* workItemRepository.lockLatestIssue(settledQuestionId)).toEqual(
           Option.some({ id: settled[1], status: 'dismissed' }),
         )
-        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(bystander))
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([bystander])
 
         yield* workItemRepository.save([
           WorkItemEvent.FixLinked({ itemId: open, type: 'written_question', revisionId, at }),
         ])
 
-        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(open))
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([open, bystander])
 
         yield* workItemRepository.save([
           WorkItemEvent.FixPublished({ itemId: open, revisionId, at }),
@@ -308,10 +308,12 @@ integration('SqlWorkItemRepository', shared => {
 
         expect(yield* lockItem(open)).toMatchObject({ status: 'merged', hasPublishedFix: true })
         expect(yield* lockItem(target)).toMatchObject({ hasPublishedFix: true })
-        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(target))
-        expect(yield* workItemRepository.findLatestFix(bystanderRevisionId)).toEqual(
-          Option.some(bystander),
-        )
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([
+          target,
+          open,
+          bystander,
+        ])
+        expect(yield* workItemRepository.findFixLinks(bystanderRevisionId)).toEqual([bystander])
         expect((yield* lockItem(bystander)).hasPublishedFix).toBe(false)
         expect((yield* lockItem(closed)).hasActiveSuccessor).toBe(false)
 
@@ -324,7 +326,64 @@ integration('SqlWorkItemRepository', shared => {
           }),
         ])
 
-        expect(yield* workItemRepository.findLatestFix(revisionId)).toEqual(Option.some(bystander))
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([
+          bystander,
+          target,
+          open,
+        ])
+      }),
+    )
+
+    it.effect('finds the active items about a question, by target or by attached report', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const pathId = yield* pathOf(examConfiguration)
+        const questionId = yield* WorkItemFixtures.uuid
+        const question = { type: 'written_question', targetId: questionId } as const
+
+        const targeting = yield* WorkItemFixtures.createItem('reference_check')
+        const reported = yield* WorkItemFixtures.createItem('task')
+        const closed = yield* WorkItemFixtures.createItem('task', { status: 'done' })
+        const unrelated = yield* WorkItemFixtures.createItem('task')
+
+        yield* workItemRepository.save([
+          WorkItemEvent.TargetAdded({ itemId: targeting, target: question }),
+          WorkItemEvent.TargetAdded({ itemId: closed, target: question }),
+          WorkItemEvent.TargetAdded({
+            itemId: unrelated,
+            target: { type: 'written_question', targetId: yield* WorkItemFixtures.uuid },
+          }),
+          WorkItemEvent.SourceAttached({
+            itemId: reported,
+            source: {
+              type: 'question_report',
+              id: yield* WorkItemFixtures.uuid,
+              question: Option.some(question),
+            },
+            pathId: Option.some(pathId),
+          }),
+        ])
+
+        expect(yield* workItemRepository.findActiveItemsAbout(questionId)).toEqual([
+          targeting,
+          reported,
+        ])
+      }),
+    )
+
+    it.effect('records a published fix also on an item that was never linked to it', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const workItemReader = yield* WorkItemReader
+        const revisionId = yield* WorkItemFixtures.uuid
+        const id = yield* WorkItemFixtures.createItem('task')
+
+        yield* workItemRepository.save([WorkItemEvent.FixPublished({ itemId: id, revisionId, at })])
+
+        expect((yield* lockItem(id)).hasPublishedFix).toBe(true)
+        expect(Option.getOrThrow(yield* workItemReader.find(id)).resolvingRevisionId).toEqual(
+          Option.some(revisionId),
+        )
       }),
     )
 

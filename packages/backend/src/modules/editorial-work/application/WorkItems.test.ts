@@ -12,11 +12,20 @@ import { WorkItemRepository } from './ports/WorkItemRepository.js'
 import { WorkItems } from './WorkItems.js'
 
 const item = itemOf()
+const task = itemOf({ id: itemIdOf(2), kind: 'task' })
+const closed = itemOf({ id: itemIdOf(3), status: 'done' })
 const revisionId = idOf(60)
+const fix = { questionId: idOf(50), revisionId }
 
-const scenario = (latestFix = Option.some(item.id)) => {
+const scenario = ({
+  links = [item.id],
+  about = [item.id],
+}: {
+  links?: ReadonlyArray<typeof item.id>
+  about?: ReadonlyArray<typeof item.id>
+} = {}) => {
   const journal = makeJournal()
-  const stored = Ports.makeStoredItems(journal, [item])
+  const stored = Ports.makeStoredItems(journal, [item, task, closed])
 
   return {
     journal,
@@ -24,11 +33,16 @@ const scenario = (latestFix = Option.some(item.id)) => {
     layer: Ports.workItemsOver(
       Layer.mock(WorkItemRepository)({
         ...stored.methods,
-        findLatestFix: () => Effect.succeed(latestFix),
+        findFixLinks: () => Effect.succeed(links),
+        lockTargetsOfQuestion: () => journal.note('lock question targets'),
+        findActiveItemsAbout: () => Effect.succeed(about),
       }),
     ),
   }
 }
+
+const publishedOn = (saved: ReadonlyArray<WorkItemEvent>) =>
+  saved.map(event => (WorkItemEvent.$is('FixPublished')(event) ? event.itemId : event._tag))
 
 describe('WorkItems', () => {
   it.effect('locks the targets before the item and names a missing one', () => {
@@ -69,7 +83,11 @@ describe('WorkItems', () => {
       const workItems = yield* WorkItems
 
       const failure = yield* Effect.flip(
-        workItems.apply(Option.none(), item, WorkItemCommand.Settle({ status: 'done' })),
+        workItems.apply(
+          Option.none(),
+          item,
+          WorkItemCommand.Settle({ status: 'done', reason: Option.none() }),
+        ),
       )
 
       expect(failure).toEqual(new WorkChangeRefused({ reason: 'transition_not_allowed' }))
@@ -83,22 +101,47 @@ describe('WorkItems', () => {
     return Effect.gen(function* () {
       const workItems = yield* WorkItems
 
-      expect(yield* workItems.publishFix(Ports.editor, revisionId)).toEqual(Option.some(item.id))
-      expect(yield* workItems.publishFix(Ports.outsider, revisionId)).toEqual(Option.none())
-      expect((yield* stored.saved).map(event => event._tag)).toEqual([
-        'FixPublished',
-        'FixPublished',
-      ])
+      expect(yield* workItems.publishFix(Ports.editor, fix)).toEqual(Option.some(item.id))
+      expect(yield* workItems.publishFix(Ports.outsider, fix)).toEqual(Option.none())
+      expect(publishedOn(yield* stored.saved)).toEqual([item.id, item.id])
     }).pipe(Effect.provide(layer))
   })
 
-  it.effect('publishes nothing for a revision that fixes no item', () => {
-    const { stored, layer } = scenario(Option.none())
+  it.effect('records the fix on every open item of the question, after locking them', () => {
+    const { journal, stored, layer } = scenario({
+      links: [item.id],
+      about: [item.id, task.id, closed.id],
+    })
 
     return Effect.gen(function* () {
       const workItems = yield* WorkItems
 
-      expect(yield* workItems.publishFix(Ports.editor, revisionId)).toEqual(Option.none())
+      expect(yield* workItems.publishFix(Ports.editor, fix)).toEqual(Option.some(item.id))
+      expect(publishedOn(yield* stored.saved)).toEqual([item.id, task.id])
+      expect(journal.entries.indexOf('lock question targets')).toBeLessThan(
+        journal.entries.indexOf('lock item'),
+      )
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('records the fix on the others when the item it was opened from is closed', () => {
+    const { stored, layer } = scenario({ links: [closed.id], about: [task.id] })
+
+    return Effect.gen(function* () {
+      const workItems = yield* WorkItems
+
+      expect(yield* workItems.publishFix(Ports.editor, fix)).toEqual(Option.none())
+      expect(publishedOn(yield* stored.saved)).toEqual([task.id])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('publishes nothing for a revision that fixes no item', () => {
+    const { stored, layer } = scenario({ links: [] })
+
+    return Effect.gen(function* () {
+      const workItems = yield* WorkItems
+
+      expect(yield* workItems.publishFix(Ports.editor, fix)).toEqual(Option.none())
       expect(yield* stored.saved).toEqual([])
     }).pipe(Effect.provide(layer))
   })

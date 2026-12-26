@@ -48,6 +48,7 @@ class WorkEventsRow extends Model.Class<WorkEventsRow>('backend/database/WorkEve
   relatedId: Model.FieldOption(Uuid),
   assigneeId: Model.FieldOption(UserId),
   position: Model.FieldOption(Schema.Int),
+  reason: Model.FieldOption(Schema.String),
 }) {}
 
 class WorkSourcesRow extends Model.Class<WorkSourcesRow>('backend/database/WorkSourcesRow')({

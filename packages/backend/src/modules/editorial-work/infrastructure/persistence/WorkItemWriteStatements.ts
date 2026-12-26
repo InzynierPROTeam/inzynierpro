@@ -1,4 +1,3 @@
-import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
@@ -54,10 +53,28 @@ const CandidateRow = Schema.Struct({ sourceId: Uuid, position: RecalledQuestionP
 
 const ItemSource = Schema.Struct({ itemId: WorkItemId, sourceId: Uuid })
 
-const ItemRevision = Schema.Struct({ itemId: WorkItemId, revisionId: Uuid })
-
 export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
   const activeStatuses = [workStatusOpen, workStatusInProgress]
+
+  const activeItemsAbout = (questionId: typeof Uuid.Encoded) => sql`
+    SELECT ${workItems.id} AS id
+    FROM ${workItems}
+    WHERE ${workItems.status} IN ${sql.in(activeStatuses)}
+      AND (
+        EXISTS (
+          SELECT 1
+          FROM ${workTargets}
+          WHERE ${workTargets.itemId} = ${workItems.id}
+            AND ${workTargets.targetId} = ${questionId}
+        )
+        OR EXISTS (
+          SELECT 1
+          FROM ${workSources}
+          WHERE ${workSources.itemId} = ${workItems.id}
+            AND ${workSources.questionId} = ${questionId}
+        )
+      )
+  `
 
   return {
     lockTargetsOf: SqlSchema.void({
@@ -173,18 +190,36 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         FOR NO KEY UPDATE OF ${workItems}
       `,
     }),
-    findLatestFix: SqlSchema.findOneOption({
+    findFixLinks: SqlSchema.findAll({
       Request: Uuid,
       Result: itemId.Result,
       execute: revisionId => sql`
-        SELECT ${workItems.id} AS id
+        SELECT ${workItemFixes.itemId} AS id
         FROM ${workItemFixes}
-        JOIN ${workItems} ON ${workItems.id} = ${workItemFixes.itemId}
         WHERE ${workItemFixes.revisionId} = ${revisionId}
-          AND ${workItems.status} IN ${sql.in(activeStatuses)}
-        ORDER BY ${workItemFixes.linkedAt} DESC, ${workItems.id} DESC
-        LIMIT 1
+        ORDER BY ${workItemFixes.linkedAt} DESC, ${workItemFixes.itemId} DESC
       `,
+    }),
+    lockTargetsOfQuestion: SqlSchema.void({
+      Request: Uuid,
+      execute: questionId => sql`
+        SELECT pg_advisory_xact_lock(
+          hashtextextended(${advisoryLockKey('work-target')} || target_id::text, 0)
+        )
+        FROM (
+          SELECT ${questionId}::uuid AS target_id
+          UNION
+          SELECT ${workTargets.targetId}
+          FROM ${workTargets}
+          WHERE ${workTargets.itemId} IN (${activeItemsAbout(questionId)})
+        ) AS locked
+        ORDER BY target_id
+      `,
+    }),
+    findActiveItemsAbout: SqlSchema.findAll({
+      Request: Uuid,
+      Result: itemId.Result,
+      execute: questionId => sql`${activeItemsAbout(questionId)} ORDER BY id`,
     }),
     lockEditionReviews: SqlSchema.findAll({
       Request: DocumentEditionId,
@@ -343,12 +378,11 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
       `,
     }),
     publishFix: SqlSchema.void({
-      Request: Schema.Struct({ ...ItemRevision.fields, at: DateTimeUtc }),
-      execute: ({ itemId, revisionId, at }) => sql`
-        UPDATE ${workItemFixes}
-        SET ${Table.names(workItemFixes.publishedAt)} = ${at}
-        WHERE ${workItemFixes.itemId} = ${itemId}
-          AND ${workItemFixes.revisionId} = ${revisionId}
+      Request: workItemFixes.insertSchema('itemId', 'revisionId', 'linkedAt', 'publishedAt'),
+      execute: values => sql`
+        INSERT INTO ${workItemFixes} ${sql.insert(values)}
+        ON CONFLICT (${Table.names(workItemFixes.itemId, workItemFixes.revisionId)})
+        DO UPDATE SET ${Table.assignExcluded(workItemFixes.publishedAt)}
       `,
     }),
     saveAssessment: SqlSchema.void({
@@ -377,6 +411,7 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         'relatedId',
         'position',
         'assigneeId',
+        'reason',
       ),
       execute: values => sql`INSERT INTO ${workEvents} ${sql.insert(values)}`,
     }),

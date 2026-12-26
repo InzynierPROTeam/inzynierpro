@@ -31,7 +31,7 @@ export const execute = Effect.fn('EditorialPublishing.PublishWrittenDraftCommand
         Effect.gen(function* () {
           yield* writtenQuestionDrafts.publish(target, changeKind)
 
-          return yield* workItems.publishFix(actorId, target.revisionId)
+          return yield* workItems.publishFix(actorId, target)
         }),
         () => ({ operation: publishWrittenDraftOperation, resourceId: target.questionId }),
       ),

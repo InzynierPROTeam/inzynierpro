@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
 import {
   contentEditPermission,
   contentPublishPermission,
@@ -18,6 +19,7 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import { EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import { workStatusDone } from '@inzpro/domain/modules/work-items/work-item'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option } from 'effect'
@@ -181,6 +183,17 @@ const editorialWorld = Effect.gen(function* () {
   const statusOf = (questionId: WrittenQuestionId) =>
     Effect.map(checksOf(questionId), checks => checks.map(check => check.status))
 
+  const reasonsOf = Effect.fnUntraced(function* (questionId: WrittenQuestionId) {
+    const { params } = yield* checkOf(questionId)
+
+    const history = yield* editor.client.WorkItems.ListWorkHistory({
+      params,
+      query: { limit: PageLimit.make(20) },
+    })
+
+    return history.data.flatMap(entry => (entry.reason === null ? [] : [entry.reason]))
+  })
+
   const detailsOf = Effect.fnUntraced(function* (questionId: WrittenQuestionId) {
     return yield* editor.client.WorkReviews.GetReferenceCheck(yield* checkOf(questionId))
   })
@@ -223,6 +236,7 @@ const editorialWorld = Effect.gen(function* () {
     checksOf,
     checkOf,
     statusOf,
+    reasonsOf,
     detailsOf,
     analyze,
     confirm,
@@ -296,6 +310,7 @@ integration('reference checks of an edition pair', shared => {
           verification: reasoning,
         })
         expect(yield* world.statusOf(changed.questionId)).toEqual([workStatusDone])
+        expect(yield* world.reasonsOf(changed.questionId)).toEqual([reasoning])
         expect(yield* world.statusOf(other.questionId)).toEqual(['open'])
         expect(yield* tagOf(world.confirm(changed.questionId))).toBe('WorkConflict')
 
@@ -376,12 +391,24 @@ integration('reference checks of an edition pair', shared => {
         expect(draft.revisionId).not.toBe(moved.revisionId)
         expect(yield* world.statusOf(moved.questionId)).toEqual(['open'])
 
-        yield* client.WorkSubmissions.ChangeWorkStatus({
-          ...check,
-          payload: { status: workStatusDone, reply: null, overrides: [] },
-        })
+        const close = (reply: string | null) =>
+          client.WorkSubmissions.ChangeWorkStatus({
+            ...check,
+            payload: {
+              status: workStatusDone,
+              reply: reply === null ? null : EditorReply.make(reply),
+              overrides: [],
+            },
+          })
+
+        expect(yield* tagOf(close(null))).toBe('WorkConflict')
+
+        yield* close('Cytowany fragment usunięty z odpowiedzi.')
 
         expect(yield* world.statusOf(moved.questionId)).toEqual([workStatusDone])
+        expect(yield* world.reasonsOf(moved.questionId)).toEqual([
+          'Cytowany fragment usunięty z odpowiedzi.',
+        ])
       }),
     )
 

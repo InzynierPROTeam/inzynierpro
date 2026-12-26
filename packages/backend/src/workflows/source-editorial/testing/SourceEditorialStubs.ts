@@ -12,6 +12,7 @@ import {
   ReferenceCheckRecords,
   ReferenceChecks,
   type WorkItem,
+  WorkItemCommand,
   WorkItems,
 } from '~backend/modules/editorial-work/public.js'
 import { idOf, itemIdOf, itemOf } from '~backend/modules/editorial-work/testing/WorkItemSamples.js'
@@ -118,7 +119,14 @@ export const sourceEditorialStubs = ({
     Layer.mock(WorkItems)({
       lock: id =>
         note(`lock ${id}`).pipe(Effect.as(items.find(item => item.id === id) ?? itemOf())),
-      apply: (_, item, command) => note(`${command._tag} ${item.id}`).pipe(Effect.as(item)),
+      apply: (_, item, command) =>
+        note(
+          [
+            command._tag,
+            item.id,
+            ...(WorkItemCommand.$is('Settle')(command) ? Option.toArray(command.reason) : []),
+          ].join(' '),
+        ).pipe(Effect.as(item)),
     }),
   )
 

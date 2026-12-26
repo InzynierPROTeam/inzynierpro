@@ -28,6 +28,7 @@ export const toHistoryEntryResponse = (entry: WorkHistoryEntry) => ({
   relatedId: Option.getOrNull(entry.relatedId),
   assignee: Option.getOrNull(entry.assignee),
   position: Option.getOrNull(entry.position),
+  reason: Option.getOrNull(entry.reason),
   createdAt: dateTimeUtcToUtcIsoDateTime(entry.createdAt),
 })
 

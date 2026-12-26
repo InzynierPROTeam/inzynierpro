@@ -109,8 +109,11 @@ const scenario = ({
 const register = (isPublished: boolean) =>
   ReferenceChecks.use(checks => checks.register(registration(isPublished)))
 
-const settled = (itemId: ReferenceCheck['itemId'], status: 'done' | 'dismissed') =>
-  WorkItemEvent.StatusChanged({ itemId, status })
+const settled = (
+  itemId: ReferenceCheck['itemId'],
+  status: 'done' | 'dismissed',
+  reason: Option.Option<string> = Option.none(),
+) => WorkItemEvent.StatusChanged({ itemId, status, reason })
 
 describe('ReferenceChecks', () => {
   it.effect('opens a check for each affected question, with the fragments it cites', () => {
@@ -136,7 +139,9 @@ describe('ReferenceChecks', () => {
     return Effect.gen(function* () {
       yield* register(true)
 
-      expect((yield* stored.saved).at(-1)).toEqual(settled(Ports.createdId, 'done'))
+      expect((yield* stored.saved).at(-1)).toEqual(
+        settled(Ports.createdId, 'done', Option.some(decision.reasoning)),
+      )
     }).pipe(Effect.provide(layer))
   })
 

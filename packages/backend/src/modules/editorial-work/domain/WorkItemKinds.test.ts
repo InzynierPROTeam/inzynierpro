@@ -72,10 +72,11 @@ describe('work item kinds', () => {
     expect(acceptsSource('task', 'eli_build')).toBe(false)
   })
 
-  it('takes a question fix only on question issues and reference checks', () => {
+  it('takes a question fix on question issues, reference checks and tasks', () => {
     expect(takesQuestionFix('question_issue')).toBe(true)
     expect(takesQuestionFix('reference_check')).toBe(true)
-    expect(takesQuestionFix('task')).toBe(false)
+    expect(takesQuestionFix('task')).toBe(true)
+    expect(takesQuestionFix('app_issue')).toBe(false)
   })
 
   it('leaves edition reviews and reference checks to their workflows', () => {

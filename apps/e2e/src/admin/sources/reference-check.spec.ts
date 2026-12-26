@@ -155,5 +155,7 @@ test('a fragment decision resolves both reference checks after an amended editio
 
   await page.goto(otherCheck!)
   await expect(page.getByText(/Kontrola referencji · Rozwiązane/)).toBeVisible()
-  await expect(page.getByText(decision, { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Historia' }).getByText(decision, { exact: true }),
+  ).toBeVisible()
 })

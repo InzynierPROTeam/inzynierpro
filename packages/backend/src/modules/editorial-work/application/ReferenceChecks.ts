@@ -70,10 +70,15 @@ export class ReferenceChecks extends Context.Service<
         actorId: UserId,
         id: WorkItemId,
         status: typeof workStatusDone | typeof workStatusDismissed,
+        reason: Option.Option<string> = Option.none(),
       ) {
         const item = yield* workItems.lock(id)
 
-        yield* workItems.apply(Option.some(actorId), item, WorkItemCommand.Settle({ status }))
+        yield* workItems.apply(
+          Option.some(actorId),
+          item,
+          WorkItemCommand.Settle({ status, reason }),
+        )
       })
 
       const open = Effect.fnUntraced(function* (
@@ -148,6 +153,8 @@ export class ReferenceChecks extends Context.Service<
           const isDecided =
             isPublished && ReferenceCheckPolicy.allFragmentsDecided(impacted, decisions)
 
+          const reason = Option.some(ReferenceCheckPolicy.reasoningOf(impacted, decisions))
+
           const existing = Arr.findFirst(
             active,
             check => check.questionKind === questionKind && check.revisionId === revisionId,
@@ -160,7 +167,7 @@ export class ReferenceChecks extends Context.Service<
             })
 
             if (isDecided) {
-              yield* settle(actorId, existing.value.itemId, workStatusDone)
+              yield* settle(actorId, existing.value.itemId, workStatusDone, reason)
             }
 
             continue
@@ -173,7 +180,7 @@ export class ReferenceChecks extends Context.Service<
           const id = yield* open({ ...editions, ...question }, impacted)
 
           if (isDecided) {
-            yield* settle(actorId, id, workStatusDone)
+            yield* settle(actorId, id, workStatusDone, reason)
           }
         }
       })

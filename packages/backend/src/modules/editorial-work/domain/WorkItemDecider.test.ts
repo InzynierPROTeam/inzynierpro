@@ -111,7 +111,11 @@ describe('WorkItemDecider', () => {
   it.effect.each(['done', 'dismissed'] as const)('reopens a %s item into progress', status =>
     Effect.gen(function* () {
       expect(yield* WorkItemDecider.decide(itemOf({ status }), changeTo('in_progress'))).toEqual([
-        WorkItemEvent.StatusChanged({ itemId: itemIdOf(1), status: 'in_progress' }),
+        WorkItemEvent.StatusChanged({
+          itemId: itemIdOf(1),
+          status: 'in_progress',
+          reason: Option.none(),
+        }),
       ])
 
       yield* expectRefusal(
@@ -145,18 +149,33 @@ describe('WorkItemDecider', () => {
   it.effect('closes a reference check by hand only once its fix is published', () =>
     Effect.gen(function* () {
       const check = itemOf({ kind: 'reference_check' })
+      const fixed = { ...check, hasPublishedFix: true }
 
-      yield* expectRefusal(check, changeTo('done'), 'transition_not_allowed')
-      yield* WorkItemDecider.decide({ ...check, hasPublishedFix: true }, changeTo('done'))
+      yield* expectRefusal(check, changeTo('done', reply), 'transition_not_allowed')
+      yield* expectRefusal(fixed, changeTo('done'), 'reply_required')
+      expect(yield* WorkItemDecider.decide(fixed, changeTo('done', reply))).toEqual([
+        WorkItemEvent.StatusChanged({ itemId: itemIdOf(1), status: 'done', reason: reply }),
+      ])
     }),
+  )
+
+  it.effect.each(['done', 'dismissed'] as const)(
+    'keeps the reply of closing as %s as the reason, also with no submission to answer',
+    status =>
+      Effect.gen(function* () {
+        expect(
+          yield* WorkItemDecider.decide(itemOf({ kind: 'task' }), changeTo(status, reply)),
+        ).toEqual([WorkItemEvent.StatusChanged({ itemId: itemIdOf(1), status, reason: reply })])
+      }),
   )
 
   it.effect('lets only a workflow settle the work that has one', () =>
     Effect.gen(function* () {
-      const settle = WorkItemCommand.Settle({ status: 'done' })
+      const reason = Option.some('Bez wpływu.')
+      const settle = WorkItemCommand.Settle({ status: 'done', reason })
 
       expect(yield* WorkItemDecider.decide(itemOf({ kind: 'edition_review' }), settle)).toEqual([
-        WorkItemEvent.StatusChanged({ itemId: itemIdOf(1), status: 'done' }),
+        WorkItemEvent.StatusChanged({ itemId: itemIdOf(1), status: 'done', reason }),
       ])
 
       yield* expectRefusal(itemOf(), settle, 'transition_not_allowed')
@@ -372,8 +391,10 @@ describe('WorkItemDecider', () => {
         }),
       ])
 
+      expect(yield* WorkItemDecider.decide({ ...linked, kind: 'task' }, fix)).toHaveLength(1)
       yield* expectRefusal(itemOf(), fix, 'fix_not_accepted')
-      yield* expectRefusal({ ...linked, kind: 'task' }, fix, 'fix_not_accepted')
+      yield* expectRefusal(itemOf({ kind: 'task' }), fix, 'fix_not_accepted')
+      yield* expectRefusal({ ...linked, kind: 'app_issue' }, fix, 'fix_not_accepted')
       yield* expectRefusal({ ...linked, status: 'done' }, fix, 'item_closed')
     }),
   )

@@ -45,7 +45,7 @@ describe('WorkItemHistory', () => {
       [[itemId, 'note', 'Sprawdzić.', null, null, null, null]],
     ],
     [
-      WorkItemEvent.StatusChanged({ itemId, status: 'done' }),
+      WorkItemEvent.StatusChanged({ itemId, status: 'done', reason: Option.none() }),
       [[itemId, 'status', 'done', null, null, null, null]],
     ],
     [
@@ -112,6 +112,18 @@ describe('WorkItemHistory', () => {
     ],
   ])('records %o', (event, entries) => {
     expect(summaryOf(event)).toEqual(entries)
+  })
+
+  it('keeps the reason an item was closed for with its status', () => {
+    const event = WorkItemEvent.StatusChanged({
+      itemId,
+      status: 'dismissed',
+      reason: Option.some('Duplikat.'),
+    })
+
+    expect(historyOf(event)).toMatchObject([
+      { kind: 'status', value: Option.some('dismissed'), reason: Option.some('Duplikat.') },
+    ])
   })
 
   it('records the build an edition review was opened for', () => {

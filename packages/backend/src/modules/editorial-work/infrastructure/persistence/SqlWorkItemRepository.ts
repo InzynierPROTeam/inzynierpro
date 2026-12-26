@@ -44,7 +44,7 @@ export const layer = Layer.effect(
         statements.saveFix({ itemId, revisionId, linkedAt: at }),
       FixPublished: ({ itemId, revisionId, at }) =>
         statements
-          .publishFix({ itemId, revisionId, at })
+          .publishFix({ itemId, revisionId, linkedAt: at, publishedAt: Option.some(at) })
           .pipe(Effect.andThen(statements.touchItem(itemId))),
       NoteAdded: () => Effect.void,
       TextRedacted: () => Effect.void,
@@ -92,11 +92,23 @@ export const layer = Layer.effect(
       ) {
         return yield* statements.lockLatestIssue(questionId)
       }, InfrastructureError.wrap('WorkItemRepository')),
-      findLatestFix: Effect.fn('EditorialWork.SqlWorkItemRepository.findLatestFix')(function* (
+      findFixLinks: Effect.fn('EditorialWork.SqlWorkItemRepository.findFixLinks')(function* (
         revisionId,
       ) {
-        return Option.map(yield* statements.findLatestFix(revisionId), row => row.id)
+        return (yield* statements.findFixLinks(revisionId)).map(row => row.id)
       }, InfrastructureError.wrap('WorkItemRepository')),
+      lockTargetsOfQuestion: Effect.fn('EditorialWork.SqlWorkItemRepository.lockTargetsOfQuestion')(
+        function* (questionId) {
+          yield* statements.lockTargetsOfQuestion(questionId)
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
+      findActiveItemsAbout: Effect.fn('EditorialWork.SqlWorkItemRepository.findActiveItemsAbout')(
+        function* (questionId) {
+          return (yield* statements.findActiveItemsAbout(questionId)).map(row => row.id)
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
       lockEditionReviews: Effect.fn('EditorialWork.SqlWorkItemRepository.lockEditionReviews')(
         function* (editionId) {
           return (yield* statements.lockEditionReviews(editionId)).map(row => row.id)

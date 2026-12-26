@@ -11,6 +11,7 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import {
   workKindQuestionIssue,
   workKindReferenceCheck,
+  workKindTask,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { getWorkItemQueryOptions } from '@inzpro/queries/modules/work-items/queries'
 import { Button } from '@inzpro/ui/components/button'
@@ -81,7 +82,9 @@ export const FixQuestion = ({ target }: FixQuestionProps) => {
       <SuspenseQuery
         options={getWorkItemQueryOptions(apiHttpClient, session.user.id, { params })}
         isDataEmpty={item =>
-          (item.kind !== workKindQuestionIssue && item.kind !== workKindReferenceCheck) ||
+          (item.kind !== workKindQuestionIssue &&
+            item.kind !== workKindReferenceCheck &&
+            item.kind !== workKindTask) ||
           !isActiveWorkStatus(item.status)
         }
         noDataFallback={null}

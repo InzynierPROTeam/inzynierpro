@@ -13,6 +13,20 @@ export const allFragmentsDecided = (
 ) =>
   fragments.every(fragment => decisions.some(decision => sameFragmentVersions(fragment, decision)))
 
+export const reasoningOf = (
+  fragments: ReadonlyArray<FragmentAddresses>,
+  decisions: ReadonlyArray<CheckedFragment>,
+) =>
+  [
+    ...new Set(
+      decisions.flatMap(decision =>
+        fragments.some(fragment => sameFragmentVersions(fragment, decision))
+          ? [decision.reasoning]
+          : [],
+      ),
+    ),
+  ].join('\n')
+
 export const addressesOf = (fragments: ReadonlyArray<FragmentAddresses>) => [
   ...new Set(
     fragments.flatMap(fragment => [

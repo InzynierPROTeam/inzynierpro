@@ -46,7 +46,7 @@ export type WorkItemCommand = Data.TaggedEnum<{
     readonly reply: Option.Option<EditorReply>
     readonly overrides: ReadonlyArray<ReplyOverride>
   }
-  Settle: { readonly status: 'done' | 'dismissed' }
+  Settle: { readonly status: 'done' | 'dismissed'; readonly reason: Option.Option<string> }
   AttachSource: {
     readonly source: AttachedSource
     readonly pathId: Option.Option<QualificationPathId>
@@ -120,7 +120,7 @@ const changeStatus = Effect.fnUntraced(function* (
     return yield* refuse('replaced_by_newer_item')
   }
 
-  if (status === workStatusDismissed && Option.isNone(reply)) {
+  if ((status === workStatusDismissed || closesPublishedCheck) && Option.isNone(reply)) {
     return yield* refuse('reply_required')
   }
 
@@ -136,7 +136,7 @@ const changeStatus = Effect.fnUntraced(function* (
     return yield* refuse('repeated_override')
   }
 
-  return [WorkItemEvent.StatusChanged({ itemId: item.id, status })]
+  return [WorkItemEvent.StatusChanged({ itemId: item.id, status, reason: reply })]
 })
 
 const requireTransfer = Effect.fnUntraced(function* (
@@ -252,7 +252,7 @@ const deciders: Deciders = {
     Effect.succeed([WorkItemEvent.Prioritized({ itemId: item.id, priority })]),
   AddNote: (item, { note }) => Effect.succeed([WorkItemEvent.NoteAdded({ itemId: item.id, note })]),
   ChangeStatus: changeStatus,
-  Settle: Effect.fnUntraced(function* (item, { status }) {
+  Settle: Effect.fnUntraced(function* (item, { status, reason }) {
     if (!isSettledByWorkflow(item.kind)) {
       return yield* refuse('transition_not_allowed')
     }
@@ -261,7 +261,7 @@ const deciders: Deciders = {
       return yield* refuse('item_closed')
     }
 
-    return [WorkItemEvent.StatusChanged({ itemId: item.id, status })]
+    return [WorkItemEvent.StatusChanged({ itemId: item.id, status, reason })]
   }),
   AttachSource: Effect.fnUntraced(function* (item, { source, pathId }) {
     if (!isActiveWork(item.status)) {
