@@ -5,7 +5,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { DateTime, Option } from 'effect'
 
 import { actId } from '../../testing/EliSamples.js'
-import { day, buildId } from '../../testing/SourceSamples.js'
+import { day, buildId, documentId } from '../../testing/SourceSamples.js'
 import { actItem, documentItem } from '../../testing/SyllabusSamples.js'
 import type { SyllabusItem } from './SyllabusModel.js'
 import * as SyllabusReviewRules from './SyllabusReviewRules.js'
@@ -21,6 +21,8 @@ const published: SyllabusReviewRules.BuildState = {
   openWarnings: false,
 }
 
+const withEdition = new Map([[documentId, Option.some(editionId)]])
+
 const blockers = (
   items: ReadonlyArray<SyllabusItem>,
   build: Option.Option<SyllabusReviewRules.BuildState>,
@@ -29,6 +31,7 @@ const blockers = (
     Option.some({ items, savedAt: day('2026-02-01') }),
     Option.none(),
     new Map(Option.match(build, { onNone: () => [], onSome: state => [[buildId, state]] })),
+    withEdition,
   )
 
 describe('SyllabusReviewRules', () => {
@@ -85,9 +88,9 @@ describe('SyllabusReviewRules', () => {
 
   describe('blockers', () => {
     it('blocks a list nobody has interpreted', () => {
-      expect(SyllabusReviewRules.blockers(Option.none(), Option.none(), new Map())).toEqual([
-        { blocker: 'notInterpreted', title: Option.none() },
-      ])
+      expect(
+        SyllabusReviewRules.blockers(Option.none(), Option.none(), new Map(), new Map()),
+      ).toEqual([{ blocker: 'notInterpreted', title: Option.none() }])
     })
 
     it('blocks rows read after the last save', () => {
@@ -96,6 +99,7 @@ describe('SyllabusReviewRules', () => {
           Option.some({ items: [documentItem], savedAt: day('2026-02-01') }),
           Option.some({ unreadableRows: 2, readAt }),
           new Map(),
+          withEdition,
         )
 
       expect(reading(day('2026-02-02'))).toEqual([{ blocker: 'unreadRows', title: Option.none() }])
@@ -112,6 +116,17 @@ describe('SyllabusReviewRules', () => {
       expect(blockers([actItem, documentItem], build)).toEqual([
         { blocker, title: Option.some('Act') },
       ])
+    })
+
+    it('blocks a document learners could not open', () => {
+      expect(
+        SyllabusReviewRules.blockers(
+          Option.some({ items: [documentItem], savedAt: day('2026-02-01') }),
+          Option.none(),
+          new Map(),
+          new Map([[documentId, Option.none()]]),
+        ),
+      ).toEqual([{ blocker: 'unpublishedEdition', title: Option.some('Standard') }])
     })
 
     it('lets through published editions', () => {

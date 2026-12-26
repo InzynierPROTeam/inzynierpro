@@ -250,8 +250,6 @@ export class SyllabusReviews extends Context.Service<
             ? yield* syllabusReader.latestInterpretation(edition.value.previousEditionId.value)
             : confirmed
 
-        const blockers = SyllabusReviewRules.blockers(interpretation, reading, builds)
-
         const currentEditions = new Map<ReferenceDocumentId, Option.Option<DocumentEditionId>>()
 
         for (const item of items) {
@@ -262,6 +260,13 @@ export class SyllabusReviews extends Context.Service<
             )
           }
         }
+
+        const blockers = SyllabusReviewRules.blockers(
+          interpretation,
+          reading,
+          builds,
+          currentEditions,
+        )
 
         const referenceOf = (item: SyllabusItem) => {
           if (item.target.kind !== actSyllabusItem) {

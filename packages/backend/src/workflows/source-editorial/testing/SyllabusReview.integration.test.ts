@@ -11,6 +11,7 @@ import { DateTime, Effect } from 'effect'
 import * as SourcePdfFiles from '~backend/modules/sources/testing/SourcePdfFiles.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 const on = (date: string) => dateTimeUtcToUtcIsoDateTime(DateTime.makeUnsafe(date))
@@ -76,6 +77,25 @@ integration('the syllabus review', shared => {
             eliIdentifier: null,
           },
         })
+
+        const { id: documentEditionId } = yield* client.AdminSources.CreateEdition({
+          params: { documentId: document.id },
+          payload: {
+            label: 'PN',
+            textKind: 'original',
+            effectiveFrom: on('2026-01-01'),
+            externalUrl: 'https://www.pkn.pl/',
+            pdfAssetId: null,
+            availability: 'metadata_only',
+            downloadable: false,
+            baseText: null,
+            amendingProvisions: [],
+            stateDate: null,
+          },
+        })
+
+        yield* client.AdminSources.PublishEdition({ params: { editionId: documentEditionId } })
+        yield* SourceFixtures.makeCurrentEdition(document.id, documentEditionId)
 
         yield* client.AdminSyllabi.SaveSyllabusInterpretation({
           params: { editionId },

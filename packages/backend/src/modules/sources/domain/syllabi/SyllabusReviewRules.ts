@@ -1,5 +1,6 @@
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   actSyllabusItem,
   addedSyllabusItem,
@@ -139,6 +140,7 @@ export const blockers = (
   }>,
   reading: Option.Option<SyllabusReading>,
   builds: ReadonlyMap<EliBuildId, BuildState>,
+  currentEditions: ReadonlyMap<ReferenceDocumentId, Option.Option<DocumentEditionId>>,
 ): ReadonlyArray<SyllabusBlocking> => {
   const isUnread = Option.exists(
     reading,
@@ -157,7 +159,11 @@ export const blockers = (
       onSome: ({ items }) =>
         items.flatMap((item): ReadonlyArray<SyllabusBlocking> => {
           if (item.target.kind !== actSyllabusItem) {
-            return []
+            const edition = currentEditions.get(item.target.documentId) ?? Option.none()
+
+            return Option.isSome(edition)
+              ? []
+              : [{ blocker: unpublishedEditionBlocker, title: Option.some(item.title) }]
           }
 
           return Option.match(buildBlocker(builds.get(item.target.buildId)), {

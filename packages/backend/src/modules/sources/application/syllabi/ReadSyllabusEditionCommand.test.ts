@@ -16,7 +16,13 @@ import { makeJournal } from '~backend/testing/Journal.js'
 
 import { SyllabusNotFound, SyllabusRefused } from '../../domain/syllabi/SyllabusErrors.js'
 import type { PdfPage } from '../../domain/syllabi/SyllabusReadingModel.js'
-import { documentId, pathId, pdfAsset, sourceDocument } from '../../testing/SourceSamples.js'
+import {
+  documentId,
+  editionId as documentEditionId,
+  pathId,
+  pdfAsset,
+  sourceDocument,
+} from '../../testing/SourceSamples.js'
 import * as SourceUploadStubs from '../../testing/SourceUploadStubs.js'
 import {
   chamberId,
@@ -24,6 +30,7 @@ import {
   syllabusEditionSample,
   syllabusSeriesSample,
 } from '../../testing/SyllabusSamples.js'
+import { EditionRepository } from '../ports/EditionRepository.js'
 import { EliClient } from '../ports/EliClient.js'
 import { ReferenceDocumentRepository } from '../ports/ReferenceDocumentRepository.js'
 import { SourceReader } from '../ports/SourceReader.js'
@@ -78,6 +85,7 @@ type Given = {
   readonly edition?: boolean
   readonly chamber?: string
   readonly existing?: boolean
+  readonly published?: boolean
   readonly pages?: ReadonlyArray<PdfPage>
 }
 
@@ -86,6 +94,7 @@ const reading = ({
   chamber = 'iarp',
   kind = 'legal_acts',
   existing = false,
+  published = false,
   pages = [page(...item(1, 'Dz.U. z 2025 r. poz. 418'), ...item(2, 'Dz.U. z 2025 r. poz. 1'))],
 }: Given = {}) => {
   const journal = makeJournal()
@@ -112,11 +121,25 @@ const reading = ({
           : Effect.die('Unexpected act'),
     }),
     Layer.mock(SourceReader, {
-      byCode: () => Effect.succeed(existing ? Option.some(sourceDocument()) : Option.none()),
+      byCode: () =>
+        Effect.succeed(
+          existing
+            ? Option.some({
+                ...sourceDocument(),
+                currentEditionId: published ? Option.some(documentEditionId) : Option.none(),
+              })
+            : Option.none(),
+        ),
     }),
     Layer.mock(ReferenceDocumentRepository, {
       create: details =>
         journal.note(`create ${details.code} ${details.kind}`).pipe(Effect.as({ id: documentId })),
+    }),
+    Layer.mock(EditionRepository, {
+      create: details =>
+        journal.note(`edition ${details.label}`).pipe(Effect.as({ id: documentEditionId })),
+      publish: () => journal.note('publish'),
+      makeCurrent: () => journal.note('current'),
     }),
     Layer.mock(SyllabusRepository, {
       recordReading: (_editionId, unreadableRows) => journal.note(`reading ${unreadableRows}`),
@@ -169,9 +192,18 @@ describe('ReadSyllabusEditionCommand', () => {
         existing: true,
       })
 
+      const published = reading({
+        chamber: 'piib',
+        kind: 'standards',
+        pages: [standardsPage],
+        existing: true,
+        published: true,
+      })
+
       const proposal = yield* added.read
 
       yield* known.read
+      yield* published.read
 
       expect(proposal.items).toMatchObject([
         {
@@ -180,8 +212,17 @@ describe('ReadSyllabusEditionCommand', () => {
           document: Option.some({ abbreviation: 'PN-B-01025:2004' }),
         },
       ])
-      expect(added.journal.entries).toContain('create piib-norm-728 standard')
+      expect(added.journal.entries).toEqual(
+        expect.arrayContaining([
+          'create piib-norm-728 standard',
+          'edition PN-B-01025:2004',
+          'publish',
+          'current',
+        ]),
+      )
       expect(known.journal.entries.filter(entry => entry.startsWith('create'))).toEqual([])
+      expect(known.journal.entries).toContain('publish')
+      expect(published.journal.entries).not.toContain('publish')
     }),
   )
 
