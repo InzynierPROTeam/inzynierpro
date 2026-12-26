@@ -1,3 +1,5 @@
+export { DocumentQuestionPaths } from './application/DocumentQuestionPaths.js'
+
 export { EditorialQuestions } from './application/EditorialQuestions.js'
 
 export { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'

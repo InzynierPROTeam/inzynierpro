@@ -101,6 +101,10 @@ export class WrittenQuestionRepository extends Context.Service<
       documentId: ReferenceDocumentId,
       pathIds: ReadonlyArray<QualificationPathId>,
     ) => Effect.Effect<void, InfrastructureError>
+    readonly assignDocuments: (
+      pathId: QualificationPathId,
+      documentIds: ReadonlyArray<ReferenceDocumentId>,
+    ) => Effect.Effect<ReadonlyArray<WrittenQuestionId>, InfrastructureError>
     readonly unassignPaths: (
       questionId: WrittenQuestionId,
       pathIds: ReadonlyArray<QualificationPathId>,

@@ -90,5 +90,6 @@ export const interpretationSample = (
 ): SyllabusInterpretation => ({
   id: interpretationId,
   version: InterpretationVersion.make(1),
+  savedAt: day('2026-01-11'),
   items,
 })

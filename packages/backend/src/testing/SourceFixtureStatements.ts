@@ -181,9 +181,13 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
         INSERT INTO syllabus_editions (series_id, number, published_on, state_date, pdf_asset_id)
         SELECT series.id, uuidv7()::text, now(), now(), file.id FROM series, file
         RETURNING id
+      ), interpretation AS (
+        INSERT INTO syllabus_interpretations (edition_id, author_id, version)
+        SELECT id, ${authorId}, 1 FROM edition
+        RETURNING id
       )
-      INSERT INTO syllabus_interpretations (edition_id, author_id, version)
-      SELECT id, ${authorId}, 1 FROM edition
+      INSERT INTO syllabus_confirmations (interpretation_id, actor_id)
+      SELECT id, ${authorId} FROM interpretation
     `,
   }),
   findBuildFailure: SqlSchema.findOne({

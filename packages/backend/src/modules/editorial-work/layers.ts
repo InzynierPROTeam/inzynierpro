@@ -4,6 +4,8 @@ import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
 import { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 import { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
+import { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
+import { SyllabusReviewWork } from './application/work-items/SyllabusReviewWork.js'
 import { WorkIntake } from './application/work-items/WorkIntake.js'
 import { WorkItemSources } from './application/work-items/WorkItemSources.js'
 import { WorkItems } from './application/WorkItems.js'
@@ -23,6 +25,8 @@ export const adapters = Layer.mergeAll(
 export const services = Layer.mergeAll(
   EditionReviewItems.layer,
   EditionReviewWork.layer,
+  SyllabusReviewItems.layer,
+  SyllabusReviewWork.layer,
   ReferenceCheckRecords.layer,
   ReferenceChecks.layer,
   WorkIntake.layer,

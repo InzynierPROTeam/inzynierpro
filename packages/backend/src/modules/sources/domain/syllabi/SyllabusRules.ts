@@ -33,7 +33,7 @@ export const toEliAmendments = (
   }
 }
 
-const amendmentsKey = (amendments: SyllabusAmendments) =>
+export const amendmentsKey = (amendments: SyllabusAmendments) =>
   amendments.mode === listedAmendmentMode
     ? amendments.provisions
         .map(provision => `${provision.identifier}#${provision.article}`)

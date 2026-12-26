@@ -1,8 +1,13 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { PathScopeVersion } from '@inzpro/domain/modules/learning-content/path-scope'
-import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type {
+  ReferenceDocumentKind,
+  ReferenceDocumentId,
+} from '@inzpro/domain/modules/learning-content/reference-document'
 import type { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { type Option, Schema } from 'effect'
+
+import type { ScopeDocument } from './syllabi/SyllabusScopeRules.js'
 
 export const StudiedPathScope = Schema.Struct({
   label: Schema.NonEmptyString,
@@ -21,6 +26,10 @@ export type PathDocumentRecord = {
   readonly id: ReferenceDocumentId
   readonly abbreviation: string
   readonly title: string
+}
+
+export type AppliedScopeDocument = ScopeDocument & {
+  readonly kind: ReferenceDocumentKind
 }
 
 export type PathScopeVersionRecord = {

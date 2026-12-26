@@ -2,6 +2,10 @@ export { EditionReviewItems } from './application/work-items/EditionReviewItems.
 
 export { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
 
+export { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
+
+export { SyllabusReviewWork } from './application/work-items/SyllabusReviewWork.js'
+
 export { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 
 export { WorkItemNotFound } from './application/EditorialWorkApplicationErrors.js'

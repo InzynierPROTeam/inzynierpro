@@ -13,6 +13,7 @@ import { DateTime, Effect, Option } from 'effect'
 import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
@@ -26,8 +27,13 @@ import { ReferenceDocumentRepository } from '../ports/ReferenceDocumentRepositor
 import { SourceReader } from '../ports/SourceReader.js'
 import { SyllabusPdfReader } from '../ports/SyllabusPdfReader.js'
 import { SyllabusReader } from '../ports/SyllabusReader.js'
+import { SyllabusRepository } from '../ports/SyllabusRepository.js'
 
-type Input = { readonly actorId: UserId; readonly editionId: SyllabusEditionId }
+type Input = {
+  readonly actorId: UserId
+  readonly editionId: SyllabusEditionId
+  readonly openReview: (editionId: SyllabusEditionId) => Effect.Effect<void, InfrastructureError>
+}
 
 const citationChecks = 4
 
@@ -131,6 +137,7 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
   const transaction = yield* Transaction
   const fileStorage = yield* FileStorage
   const syllabusPdfReader = yield* SyllabusPdfReader
+  const syllabusRepository = yield* SyllabusRepository
   const qualificationDirectory = yield* QualificationDirectory
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)
@@ -185,6 +192,13 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
       ),
     }
   })
+
+  yield* syllabusRepository.recordReading(
+    input.editionId,
+    items.filter(item => item.problems.length > 0).length,
+  )
+
+  yield* transaction.run(input.openReview(input.editionId))
 
   return {
     stateDate: Option.flatMap(read.stateDate, DateTime.make),

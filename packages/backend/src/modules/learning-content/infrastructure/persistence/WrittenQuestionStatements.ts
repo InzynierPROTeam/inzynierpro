@@ -57,6 +57,8 @@ const documentPath = Table.select({ pathId: pathDocuments.qualificationPathId })
 
 const assignedPath = Table.select({ pathId: pathQuestions.qualificationPathId })
 
+const assignedQuestion = Table.select(pathQuestions.pick('questionId'))
+
 const createdQuestion = Table.select(writtenQuestions.pick('id'))
 
 const createdDraft = Table.select({
@@ -351,6 +353,25 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
   assignPath: SqlSchema.void({
     Request: pathQuestions.insertSchema('qualificationPathId', 'documentId', 'questionId'),
     execute: values => sql`INSERT INTO ${pathQuestions} ${sql.insert(values)}`,
+  }),
+  assignDocument: SqlSchema.findAll({
+    Request: Schema.Struct({
+      pathId: QualificationPathId,
+      documentIds: Schema.NonEmptyArray(ReferenceDocumentId),
+    }),
+    Result: assignedQuestion.Result,
+    execute: ({ pathId, documentIds }) => sql`
+      INSERT INTO ${pathQuestions} (${Table.names(
+        pathQuestions.qualificationPathId,
+        pathQuestions.documentId,
+        pathQuestions.questionId,
+      )})
+      SELECT ${pathId}, ${writtenQuestions.documentId}, ${writtenQuestions.id}
+      FROM ${writtenQuestions}
+      WHERE ${writtenQuestions.documentId} IN ${sql.in(documentIds)}
+      ON CONFLICT DO NOTHING
+      RETURNING ${assignedQuestion.columns}
+    `,
   }),
   unassignPath: SqlSchema.void({
     Request: Schema.Struct({ questionId: WrittenQuestionId, pathId: QualificationPathId }),

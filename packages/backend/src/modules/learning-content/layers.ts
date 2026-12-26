@@ -1,5 +1,6 @@
 import { Layer } from 'effect'
 
+import { DocumentQuestionPaths } from './application/DocumentQuestionPaths.js'
 import { EditorialQuestions } from './application/EditorialQuestions.js'
 import { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
 import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
@@ -31,6 +32,7 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  DocumentQuestionPaths.layer,
   EditorialQuestions.layer,
   OralQuestionDrafts.layer,
   PublishedQuestionRevisions.layer,

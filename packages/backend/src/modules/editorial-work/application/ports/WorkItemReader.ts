@@ -3,6 +3,7 @@ import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import type { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type {
   WorkEvent,
@@ -104,6 +105,9 @@ export class WorkItemReader extends Context.Service<
     readonly assessments: (
       sourceIds: ReadonlyArray<Uuid>,
     ) => Effect.Effect<ReadonlyArray<RecallAssessment>, InfrastructureError>
+    readonly syllabusReview: (
+      id: WorkItemId,
+    ) => Effect.Effect<Option.Option<SyllabusEditionId>, InfrastructureError>
     readonly editionReview: (
       id: WorkItemId,
     ) => Effect.Effect<Option.Option<EditionReviewLinks>, InfrastructureError>

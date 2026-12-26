@@ -29,6 +29,7 @@ import { ReferenceDocumentRepository } from '../ports/ReferenceDocumentRepositor
 import { SourceReader } from '../ports/SourceReader.js'
 import { SyllabusPdfReader } from '../ports/SyllabusPdfReader.js'
 import { SyllabusReader } from '../ports/SyllabusReader.js'
+import { SyllabusRepository } from '../ports/SyllabusRepository.js'
 import * as ReadSyllabusEditionCommand from './ReadSyllabusEditionCommand.js'
 
 const { manager } = SourceUploadStubs
@@ -117,11 +118,15 @@ const reading = ({
       create: details =>
         journal.note(`create ${details.code} ${details.kind}`).pipe(Effect.as({ id: documentId })),
     }),
+    Layer.mock(SyllabusRepository, {
+      recordReading: (_editionId, unreadableRows) => journal.note(`reading ${unreadableRows}`),
+    }),
   )
 
   const read = ReadSyllabusEditionCommand.execute({
     actorId: manager,
     editionId: syllabusEditionId,
+    openReview: id => journal.note(`review ${id}`),
   }).pipe(Effect.provide(services))
 
   return { journal, read }
@@ -144,7 +149,12 @@ describe('ReadSyllabusEditionCommand', () => {
           problems: ['unknownMarking', 'unknownCitation'],
         },
       ])
-      expect(found.journal.entries.at(-1)).toBe('commit')
+      expect(found.journal.entries.slice(-4)).toEqual([
+        'reading 1',
+        'begin',
+        `review ${syllabusEditionId}`,
+        'commit',
+      ])
     }),
   )
 

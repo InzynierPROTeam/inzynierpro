@@ -1,4 +1,5 @@
-import { Effect, Layer } from 'effect'
+import { PathDocumentPosition } from '@inzpro/domain/modules/learning-content/reference-document'
+import { Array, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -16,6 +17,47 @@ export const layer = Layer.effect(
         pathId => statements.lockVersions(pathId),
         InfrastructureError.wrap('PathScopeRepository'),
       ),
+      register: Effect.fn('Sources.SqlPathScopeRepository.register')(function* (
+        pathId,
+        documentIds,
+      ) {
+        if (!Array.isReadonlyArrayNonEmpty(documentIds)) {
+          return []
+        }
+
+        const rows = yield* statements.registerDocuments(
+          Array.map(documentIds, documentId => ({ qualificationPathId: pathId, documentId })),
+        )
+
+        return rows.map(row => row.documentId)
+      }, InfrastructureError.wrap('PathScopeRepository')),
+      addVersion: Effect.fn('Sources.SqlPathScopeRepository.addVersion')(function* ({
+        pathId,
+        label,
+        sessionIds,
+        documents,
+      }) {
+        const { id } = yield* statements.createVersion({ pathId, label })
+
+        if (Array.isReadonlyArrayNonEmpty(sessionIds)) {
+          yield* statements.addVersionSessions(
+            Array.map(sessionIds, examSessionId => ({ scopeVersionId: id, examSessionId })),
+          )
+        }
+
+        if (Array.isReadonlyArrayNonEmpty(documents)) {
+          yield* statements.addVersionDocuments(
+            Array.map(documents, (document, index) => ({
+              ...document,
+              scopeVersionId: id,
+              qualificationPathId: pathId,
+              position: PathDocumentPosition.make(index + 1),
+            })),
+          )
+        }
+
+        return { id }
+      }, InfrastructureError.wrap('PathScopeRepository')),
       reorder: Effect.fn('Sources.SqlPathScopeRepository.reorder')(
         (pathId, documentIds) => statements.reorderDocuments({ pathId, documentIds }),
         InfrastructureError.wrap('PathScopeRepository'),

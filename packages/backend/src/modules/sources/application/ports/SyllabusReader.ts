@@ -4,6 +4,7 @@ import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-bui
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   SyllabusEditionId,
+  SyllabusInterpretationId,
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
@@ -15,6 +16,7 @@ import type {
   SyllabusInterpretation,
   SyllabusSeries,
 } from '../../domain/syllabi/SyllabusModel.js'
+import type { SyllabusReading } from '../../domain/syllabi/SyllabusReviewRules.js'
 
 export type BuildOutcome = {
   readonly buildId: EliBuildId
@@ -44,6 +46,16 @@ export class SyllabusReader extends Context.Service<
     readonly latestInterpretation: (
       editionId: SyllabusEditionId,
     ) => Effect.Effect<Option.Option<SyllabusInterpretation>, InfrastructureError>
+    readonly latestConfirmedInterpretation: (
+      seriesId: SyllabusSeriesId,
+      excluded: SyllabusInterpretationId,
+    ) => Effect.Effect<Option.Option<SyllabusInterpretation>, InfrastructureError>
+    readonly reading: (
+      editionId: SyllabusEditionId,
+    ) => Effect.Effect<Option.Option<SyllabusReading>, InfrastructureError>
+    readonly confirmedAt: (
+      interpretationId: SyllabusInterpretationId,
+    ) => Effect.Effect<Option.Option<DateTime.Utc>, InfrastructureError>
     readonly buildOutcomes: (
       buildIds: ReadonlyArray<EliBuildId>,
     ) => Effect.Effect<ReadonlyArray<BuildOutcome>, InfrastructureError>

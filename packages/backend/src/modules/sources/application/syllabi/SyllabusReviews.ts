@@ -1,0 +1,266 @@
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import {
+  type ReferenceDocumentId,
+  standardDocument,
+} from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  actSyllabusItem,
+  standardsSyllabus,
+  type SyllabusEditionId,
+} from '@inzpro/domain/modules/learning-content/syllabus'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Context, type DateTime, Effect, Layer, Option } from 'effect'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import { SyllabusNotFound } from '../../domain/syllabi/SyllabusErrors.js'
+import type {
+  SyllabusEdition,
+  SyllabusInterpretation,
+  SyllabusItem,
+  SyllabusSeries,
+} from '../../domain/syllabi/SyllabusModel.js'
+import * as SyllabusReviewRules from '../../domain/syllabi/SyllabusReviewRules.js'
+import * as SyllabusScopeRules from '../../domain/syllabi/SyllabusScopeRules.js'
+import { EliBuildReader } from '../ports/EliBuildReader.js'
+import { PathScopeReader } from '../ports/PathScopeReader.js'
+import { SourceReader } from '../ports/SourceReader.js'
+import { SyllabusReader } from '../ports/SyllabusReader.js'
+
+export type EditionChange = {
+  readonly fromEditionId: DocumentEditionId
+  readonly toEditionId: DocumentEditionId
+}
+
+export type PlannedPathScope = {
+  readonly pathId: QualificationPathId
+  readonly documents: ReadonlyArray<SyllabusScopeRules.ScopeDocument>
+  readonly addedDocumentIds: ReadonlyArray<ReferenceDocumentId>
+  readonly droppedDocumentIds: ReadonlyArray<ReferenceDocumentId>
+  readonly editionChanges: ReadonlyArray<EditionChange>
+}
+
+export type SyllabusReview = {
+  readonly edition: SyllabusEdition
+  readonly series: SyllabusSeries
+  readonly interpretation: Option.Option<SyllabusInterpretation>
+  readonly confirmedAt: Option.Option<DateTime.Utc>
+  readonly differences: ReadonlyArray<SyllabusReviewRules.SyllabusDifference>
+  readonly blockers: ReadonlyArray<SyllabusReviewRules.SyllabusBlocking>
+  readonly paths: ReadonlyArray<PlannedPathScope>
+}
+
+export class SyllabusReviews extends Context.Service<
+  SyllabusReviews,
+  {
+    readonly review: (
+      editionId: SyllabusEditionId,
+    ) => Effect.Effect<SyllabusReview, InfrastructureError | SyllabusNotFound>
+  }
+>()('backend/sources/SyllabusReviews') {
+  static readonly layer = Layer.effect(
+    SyllabusReviews,
+    Effect.gen(function* () {
+      const syllabusReader = yield* SyllabusReader
+      const sourceReader = yield* SourceReader
+      const eliBuildReader = yield* EliBuildReader
+      const pathScopeReader = yield* PathScopeReader
+
+      const buildsOf = Effect.fnUntraced(function* (items: ReadonlyArray<SyllabusItem>) {
+        const outcomes = yield* syllabusReader.buildOutcomes(
+          items.flatMap(item =>
+            item.target.kind === actSyllabusItem ? [item.target.buildId] : [],
+          ),
+        )
+
+        const states = new Map<
+          EliBuildId,
+          SyllabusReviewRules.BuildState & {
+            readonly documentId: Option.Option<ReferenceDocumentId>
+          }
+        >()
+
+        for (const outcome of outcomes) {
+          const edition = Option.isSome(outcome.editionId)
+            ? yield* sourceReader.edition(outcome.editionId.value)
+            : Option.none()
+
+          const published = Option.exists(edition, ({ publishedAt }) => Option.isSome(publishedAt))
+
+          const openWarnings =
+            Option.isSome(outcome.editionId) && !published
+              ? yield* eliBuildReader.hasOpenWarning(outcome.editionId.value, Option.none())
+              : false
+
+          states.set(outcome.buildId, {
+            failed: outcome.failed,
+            editionId: outcome.editionId,
+            documentId: outcome.documentId,
+            published,
+            openWarnings,
+          })
+        }
+
+        return states
+      })
+
+      const currentEditionOf = Effect.fnUntraced(function* (documentId: ReferenceDocumentId) {
+        return Option.flatMap(
+          yield* sourceReader.find(documentId),
+          document => document.currentEditionId,
+        )
+      })
+
+      const planPath = Effect.fnUntraced(function* (
+        pathId: QualificationPathId,
+        listed: ReadonlyArray<SyllabusScopeRules.ScopeDocument>,
+        series: SyllabusSeries,
+        edition: SyllabusEdition,
+      ) {
+        const applying = yield* pathScopeReader.applying(
+          pathId,
+          Option.fromUndefinedOr(edition.sessionIds[0]),
+        )
+
+        const listedIds = new Set(listed.map(document => document.documentId))
+
+        const carried = applying.filter(
+          document =>
+            !listedIds.has(document.documentId) &&
+            (document.kind === standardDocument) !== (series.kind === standardsSyllabus),
+        )
+
+        const previous = applying.map(({ kind: _kind, ...document }) => document)
+
+        const documents = SyllabusScopeRules.merge(previous, [
+          ...listed,
+          ...carried.map(({ kind: _kind, ...document }) => document),
+        ])
+
+        const earlier = new Map(previous.map(document => [document.documentId, document]))
+        const staying = new Set(documents.map(document => document.documentId))
+        const editionChanges: Array<EditionChange> = []
+
+        for (const document of documents) {
+          const before = earlier.get(document.documentId)
+
+          if (before === undefined || Option.isNone(document.editionId)) {
+            continue
+          }
+
+          const from = Option.isSome(before.editionId)
+            ? before.editionId
+            : yield* currentEditionOf(document.documentId)
+
+          if (Option.isSome(from) && from.value !== document.editionId.value) {
+            editionChanges.push({
+              fromEditionId: from.value,
+              toEditionId: document.editionId.value,
+            })
+          }
+        }
+
+        return {
+          pathId,
+          documents,
+          addedDocumentIds: documents
+            .map(document => document.documentId)
+            .filter(id => !earlier.has(id)),
+          droppedDocumentIds: previous
+            .map(document => document.documentId)
+            .filter(id => !staying.has(id)),
+          editionChanges,
+        } satisfies PlannedPathScope
+      })
+
+      const review = Effect.fnUntraced(function* (editionId: SyllabusEditionId) {
+        const edition = yield* syllabusReader.findEdition(editionId)
+
+        if (Option.isNone(edition)) {
+          return yield* new SyllabusNotFound()
+        }
+
+        const series = yield* syllabusReader.findSeries(edition.value.seriesId)
+
+        if (Option.isNone(series)) {
+          return yield* new SyllabusNotFound()
+        }
+
+        const interpretation = yield* syllabusReader.latestInterpretation(editionId)
+        const reading = yield* syllabusReader.reading(editionId)
+
+        const items = Option.match(interpretation, {
+          onNone: () => [],
+          onSome: value => value.items,
+        })
+
+        const builds = yield* buildsOf(items)
+
+        const confirmed = Option.isSome(interpretation)
+          ? yield* syllabusReader.latestConfirmedInterpretation(
+              series.value.id,
+              interpretation.value.id,
+            )
+          : Option.none()
+
+        const baseline =
+          Option.isNone(confirmed) && Option.isSome(edition.value.previousEditionId)
+            ? yield* syllabusReader.latestInterpretation(edition.value.previousEditionId.value)
+            : confirmed
+
+        const blockers = SyllabusReviewRules.blockers(interpretation, reading, builds)
+
+        const currentEditions = new Map<ReferenceDocumentId, Option.Option<DocumentEditionId>>()
+
+        for (const item of items) {
+          if (item.target.kind !== actSyllabusItem) {
+            currentEditions.set(
+              item.target.documentId,
+              yield* currentEditionOf(item.target.documentId),
+            )
+          }
+        }
+
+        const referenceOf = (item: SyllabusItem) => {
+          if (item.target.kind !== actSyllabusItem) {
+            const { documentId } = item.target
+
+            return Option.some({
+              documentId,
+              editionId: currentEditions.get(documentId) ?? Option.none<DocumentEditionId>(),
+            })
+          }
+
+          return Option.flatMap(
+            Option.fromUndefinedOr(builds.get(item.target.buildId)),
+            ({ documentId, editionId: builtEditionId }) =>
+              Option.map(documentId, value => ({ documentId: value, editionId: builtEditionId })),
+          )
+        }
+
+        const listed = SyllabusScopeRules.listedByPath(items, referenceOf)
+
+        const paths = yield* Effect.forEach([...listed], ([pathId, documents]) =>
+          planPath(pathId, documents, series.value, edition.value),
+        )
+
+        return {
+          edition: edition.value,
+          series: series.value,
+          interpretation,
+          confirmedAt: Option.isSome(interpretation)
+            ? yield* syllabusReader.confirmedAt(interpretation.value.id)
+            : Option.none(),
+          differences: SyllabusReviewRules.differences(
+            Option.match(baseline, { onNone: () => [], onSome: value => value.items }),
+            items,
+          ),
+          blockers,
+          paths,
+        } satisfies SyllabusReview
+      })
+
+      return SyllabusReviews.of({ review: Effect.fn('Sources.SyllabusReviews.review')(review) })
+    }),
+  )
+}

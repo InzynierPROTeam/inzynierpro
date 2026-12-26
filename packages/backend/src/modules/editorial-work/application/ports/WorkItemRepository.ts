@@ -2,6 +2,7 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import type { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import type {
   WorkItemId,
   WorkKind,
@@ -45,6 +46,9 @@ export class WorkItemRepository extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<WorkItemId>, InfrastructureError>
     readonly lockEditionReviews: (
       editionId: DocumentEditionId,
+    ) => Effect.Effect<ReadonlyArray<WorkItemId>, InfrastructureError>
+    readonly lockSyllabusReviews: (
+      editionId: SyllabusEditionId,
     ) => Effect.Effect<ReadonlyArray<WorkItemId>, InfrastructureError>
     readonly hasBuildReview: (buildId: EliBuildId) => Effect.Effect<boolean, InfrastructureError>
     readonly create: (item: NewWorkItem) => Effect.Effect<WorkItemId, InfrastructureError>

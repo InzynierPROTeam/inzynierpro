@@ -14,6 +14,22 @@ export { EliImportLoading, type LoadedBuild } from './application/eli-import/Eli
 
 export { EliImportStoring } from './application/eli-import/EliImportStoring.js'
 
+export {
+  type ConfirmedSyllabus,
+  SyllabusConfirmation,
+} from './application/syllabi/SyllabusConfirmation.js'
+
+export {
+  type EditionChange,
+  type PlannedPathScope,
+  type SyllabusReview,
+  SyllabusReviews,
+} from './application/syllabi/SyllabusReviews.js'
+
+export { SyllabusNotFound, SyllabusRefused } from './domain/syllabi/SyllabusErrors.js'
+
+export type { SyllabusBlocking, SyllabusDifference } from './domain/syllabi/SyllabusReviewRules.js'
+
 export { ReferenceDocuments } from './application/ReferenceDocuments.js'
 
 export type { RecordedWarning } from './domain/editions/BuildWarningRules.js'

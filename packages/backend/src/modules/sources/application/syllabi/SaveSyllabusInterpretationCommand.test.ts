@@ -112,6 +112,7 @@ const saving = ({
     actorId: manager,
     editionId: syllabusEditionId,
     items,
+    openReview: id => journal.note(`review ${id}`),
   }).pipe(Effect.provide(services))
 
   return { journal, save }
@@ -128,6 +129,7 @@ describe('SaveSyllabusInterpretationCommand', () => {
 
     return Effect.gen(function* () {
       expect(yield* save).toEqual({ id: interpretationId, version: 1 })
+      expect(journal.entries).toContain(`review ${syllabusEditionId}`)
       expect(journal.entries).toContain(`offer ${newBuildId}`)
       expect(journal.entries).toContain(`save 1 ${newBuildId}`)
       expect(journal.entries).toContain(`activity save_syllabus_interpretation ${interpretationId}`)

@@ -1,5 +1,5 @@
 import { workAssigneeMe } from '@inzpro/domain/modules/work-items/work-item'
-import { Array as Arr, Effect, Layer } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -44,6 +44,9 @@ export const layer = Layer.effect(
         return Arr.isReadonlyArrayNonEmpty(sourceIds)
           ? yield* statements.findAssessments(sourceIds)
           : []
+      }, InfrastructureError.wrap('WorkItemReader')),
+      syllabusReview: Effect.fn('EditorialWork.SqlWorkItemReader.syllabusReview')(function* (id) {
+        return Option.map(yield* statements.findSyllabusReview(id), row => row.editionId)
       }, InfrastructureError.wrap('WorkItemReader')),
       editionReview: Effect.fn('EditorialWork.SqlWorkItemReader.editionReview')(function* (id) {
         return yield* statements.findEditionReview(id)

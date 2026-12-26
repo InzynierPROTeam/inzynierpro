@@ -117,6 +117,8 @@ const helpers = {
   'editorial-work': [
     'work-items/EditionReviewItems',
     'work-items/EditionReviewWork',
+    'work-items/SyllabusReviewItems',
+    'work-items/SyllabusReviewWork',
     'ReferenceCheckRecords',
     'ReferenceChecks',
     'work-items/WorkIntake',
@@ -171,9 +173,12 @@ const helpers = {
     'eli-import/EliImportLoading',
     'eli-import/EliImportStoring',
     'reading/PathDocumentPdf',
+    'syllabi/SyllabusConfirmation',
+    'syllabi/SyllabusReviews',
     'ReferenceDocuments',
   ],
   'learning-content': [
+    'DocumentQuestionPaths',
     'DraftContent',
     'EditedQuestions',
     'EditorialQuestions',

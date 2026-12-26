@@ -20,6 +20,7 @@ export const workKindRecalledQuestions = 'recalled_questions'
 export const workKindAppIssue = 'app_issue'
 export const workKindEditionReview = 'edition_review'
 export const workKindReferenceCheck = 'reference_check'
+export const workKindSyllabusReview = 'syllabus_review'
 export const workKindTask = 'task'
 export const workKindPersonalDataCheck = 'personal_data_check'
 
@@ -29,6 +30,7 @@ export const workKindValues = [
   workKindAppIssue,
   workKindTask,
   workKindEditionReview,
+  workKindSyllabusReview,
   workKindReferenceCheck,
   workKindPersonalDataCheck,
 ] as const
@@ -142,10 +144,12 @@ export const WorkSourceType = Schema.Literals(workSourceTypeValues)
 export type WorkSourceType = typeof WorkSourceType.Type
 
 export const workTargetDocumentEdition = 'document_edition'
+export const workTargetSyllabusEdition = 'syllabus_edition'
 
 export const workTargetTypeValues = [
   ...questionContentRevisionKindValues,
   workTargetDocumentEdition,
+  workTargetSyllabusEdition,
 ] as const
 
 export const WorkTargetType = Schema.Literals(workTargetTypeValues)

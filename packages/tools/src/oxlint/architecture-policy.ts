@@ -152,6 +152,12 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'A material update collects what was published or withdrawn on a path and lists those questions in study order.',
   },
   {
+    reader: 'workflows/source-editorial/infrastructure/persistence/SyllabusImpactReadStatements.ts',
+    owners: ['learning-content', 'mock-exams'],
+    reason:
+      'The review of a syllabus warns about documents without questions and blueprints it cannot fill.',
+  },
+  {
     reader: 'modules/content-catalogue/infrastructure/persistence/CatalogueReadStatements.ts',
     owners: [
       'editorial-work',

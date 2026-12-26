@@ -10,6 +10,8 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   documentEditions,
   eliBuilds,
+  syllabusConfirmations,
+  syllabusReadings,
   syllabusEditions,
   syllabusEditionSessions,
   syllabusInterpretations,
@@ -36,6 +38,10 @@ const builds = eliBuilds.as('b')
 
 const built = documentEditions.as('d')
 
+const readings = syllabusReadings.as('r')
+
+const confirmations = syllabusConfirmations.as('c')
+
 const listedSeries = Table.select(series.pick('id', 'generalChamberId', 'kind', 'name'))
 
 const listedEdition = Table.select(
@@ -52,7 +58,14 @@ const listedEdition = Table.select(
 
 const listedSession = Table.select(sessions.pick('editionId', 'examSessionId'))
 
-const listedInterpretation = Table.select(interpretations.pick('id', 'version'))
+const listedInterpretation = Table.select({
+  ...interpretations.pick('id', 'version'),
+  savedAt: interpretations.createdAt,
+})
+
+const listedReading = Table.select(readings.pick('unreadableRows', 'readAt'))
+
+const listedConfirmation = Table.select(confirmations.pick('confirmedAt'))
 
 const listedItem = Table.select(
   items.pick('position', 'title', 'target', 'partialScope', 'coveredUnits'),
@@ -145,6 +158,38 @@ export const makeSyllabusReadStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${interpretations.editionId} = ${editionId}
       ORDER BY ${interpretations.version} DESC
       LIMIT 1
+    `,
+  }),
+  findLatestConfirmed: SqlSchema.findOneOption({
+    Request: Schema.Struct({ seriesId: SyllabusSeriesId, excluded: SyllabusInterpretationId }),
+    Result: listedInterpretation.Result,
+    execute: ({ seriesId, excluded }) => sql`
+      SELECT ${listedInterpretation.columns}
+      FROM ${confirmations}
+      JOIN ${interpretations} ON ${interpretations.id} = ${confirmations.interpretationId}
+      JOIN ${editions} ON ${editions.id} = ${interpretations.editionId}
+      WHERE ${editions.seriesId} = ${seriesId}
+        AND ${interpretations.id} <> ${excluded}
+      ORDER BY ${confirmations.confirmedAt} DESC, ${interpretations.id} DESC
+      LIMIT 1
+    `,
+  }),
+  findReading: SqlSchema.findOneOption({
+    Request: SyllabusEditionId,
+    Result: listedReading.Result,
+    execute: editionId => sql`
+      SELECT ${listedReading.columns}
+      FROM ${readings}
+      WHERE ${readings.editionId} = ${editionId}
+    `,
+  }),
+  findConfirmation: SqlSchema.findOneOption({
+    Request: SyllabusInterpretationId,
+    Result: listedConfirmation.Result,
+    execute: id => sql`
+      SELECT ${listedConfirmation.columns}
+      FROM ${confirmations}
+      WHERE ${confirmations.interpretationId} = ${id}
     `,
   }),
   findItems: SqlSchema.findAll({

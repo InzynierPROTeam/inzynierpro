@@ -23,6 +23,14 @@ export class SyllabusRepository extends Context.Service<
     readonly createEdition: (
       edition: Omit<SyllabusEdition, 'id'>,
     ) => Effect.Effect<Option.Option<{ readonly id: SyllabusEditionId }>, InfrastructureError>
+    readonly recordReading: (
+      editionId: SyllabusEditionId,
+      unreadableRows: number,
+    ) => Effect.Effect<void, InfrastructureError>
+    readonly confirm: (
+      interpretationId: SyllabusInterpretationId,
+      actorId: UserId,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockEdition: (id: SyllabusEditionId) => Effect.Effect<boolean, InfrastructureError>
     readonly addInterpretation: (interpretation: {
       readonly editionId: SyllabusEditionId
