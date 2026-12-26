@@ -4,10 +4,11 @@
   "type": "module",
   "sideEffects": false,
   "scripts": {
-    "dev": "vite dev",
+    "dev": "turbo build --filter=@inzpro/platform^... && vite dev",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:unit": "vitest run",
     "type-check": "effect-tsgo tsc --noEmit"
   },
   "dependencies": {

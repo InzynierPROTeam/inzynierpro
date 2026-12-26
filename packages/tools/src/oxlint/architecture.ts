@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
@@ -8,6 +8,7 @@ import { Predicate } from 'effect'
 import {
   applicationDependencies,
   packageDependencies,
+  testDependencies,
   universalPackages,
 } from './architecture-policy.ts'
 import { noReexports } from './no-reexports.ts'
@@ -27,9 +28,49 @@ function workspaceOf(filename: string): Workspace | null {
   return { root, group, name }
 }
 
+const testFolder =
+  /[\\/]src[\\/](?:test(?:ing)?[\\/]|(?:features|modules|workflows)[\\/][^\\/]+[\\/]test(?:ing)?[\\/])/
+
 const isTest = (path: string) =>
   /\.(test|spec)\.[cm]?[jt]sx?$/.test(path) ||
-  /[\\/]src[\\/](?:test[\\/]|features[\\/][^\\/]+[\\/]test[\\/])/.test(path)
+  /[\\/]vitest\.config\.ts$/.test(path) ||
+  testFolder.test(path)
+
+const exportedSubpaths = new Map<string, ReadonlyArray<string> | undefined>()
+
+const subpathsOf = (manifest: string) => {
+  if (!exportedSubpaths.has(manifest)) {
+    const exports = existsSync(manifest)
+      ? JSON.parse(readFileSync(manifest, 'utf8')).exports
+      : undefined
+
+    exportedSubpaths.set(manifest, exports === undefined ? undefined : Object.keys(exports))
+  }
+
+  return exportedSubpaths.get(manifest)
+}
+
+const matchesSubpath = (pattern: string, subpath: string) => {
+  const [prefix = '', suffix] = pattern.split('*')
+
+  return suffix === undefined
+    ? pattern === subpath
+    : subpath.length >= prefix.length + suffix.length &&
+        subpath.startsWith(prefix) &&
+        subpath.endsWith(suffix)
+}
+
+const isExported = (manifest: string, specifier: string) => {
+  const subpaths = subpathsOf(manifest)
+
+  if (subpaths === undefined) {
+    return true
+  }
+
+  const subpath = `.${specifier.replace(/^@inzpro\/[^/]+/, '')}`
+
+  return subpaths.some(pattern => matchesSubpath(pattern, subpath))
+}
 
 const isTestSource = (filename: string, source: string) =>
   isTest(
@@ -65,6 +106,7 @@ export const workspaceImports = defineRule({
       packagePath: 'Import another workspace through its @inzpro package name.',
       platform: 'Keep platform libraries and Node built-ins outside universal package sources.',
       testOnly: 'Import test files and shared test adapters only from tests.',
+      notExported: '{{specifier}} is not an export of its package.',
     },
   },
   create(context) {
@@ -88,6 +130,11 @@ export const workspaceImports = defineRule({
 
     const universal =
       owner.group === 'packages' && universalPackages.some(name => name === owner.name)
+
+    const allowedInTests: ReadonlyArray<string> = [
+      'testing',
+      ...(Object.entries(testDependencies).find(([name]) => name === owner.name)?.[1] ?? []),
+    ]
 
     const check = (node: ESTree.Node, source: string) => {
       if (universal && filename.includes('/src/')) {
@@ -136,7 +183,8 @@ export const workspaceImports = defineRule({
 
       if (
         target.group === 'apps' ||
-        (!allowed?.some(name => name === target.name) && !(target.name === 'testing' && testFile))
+        (!allowed?.some(name => name === target.name) &&
+          !(testFile && allowedInTests.includes(target.name)))
       ) {
         context.report({
           node,
@@ -149,6 +197,14 @@ export const workspaceImports = defineRule({
 
       if (!packageName) {
         context.report({ node, messageId: 'packagePath' })
+
+        return
+      }
+
+      const manifest = join(target.root, target.group, target.name, 'package.json')
+
+      if (!isExported(manifest, source)) {
+        context.report({ node, messageId: 'notExported', data: { specifier: source } })
       }
     }
 

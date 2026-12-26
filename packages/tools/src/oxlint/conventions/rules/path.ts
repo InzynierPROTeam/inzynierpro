@@ -1,6 +1,6 @@
 export const normalizedPath = (filename: string) => filename.replaceAll('\\', '/')
 
-const frontendSource = /\/apps\/(?!(?:api|e2e)\/)([^/]+)\/src\//
+const frontendSource = /\/apps\/(?!(?:api|e2e|worker)\/)([^/]+)\/src\//
 
 export const frontendApp = (filename: string) => frontendSource.exec(normalizedPath(filename))?.[1]
 

@@ -27,9 +27,6 @@ export const SaveAttemptAnswerPayload = Schema.Struct({
 
 export type SaveAttemptAnswerPayload = typeof SaveAttemptAnswerPayload.Type
 
-export const FlagAttemptQuestionPayload = Schema.Struct({
-  isFlagged: Schema.Boolean,
-  expectedVersion: AttemptQuestionVersion,
-})
+export const FlagAttemptQuestionPayload = Schema.Struct({ isFlagged: Schema.Boolean })
 
 export type FlagAttemptQuestionPayload = typeof FlagAttemptQuestionPayload.Type

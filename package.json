@@ -2,36 +2,27 @@
   "name": "inzpro",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "type": "module",
   "scripts": {
-    "dev": "turbo dev",
-    "otp": "pnpm --filter @inzpro/api exec tsx src/lib/otp.ts",
     "build": "turbo build",
-    "start": "turbo start",
-    "seed": "pnpm --filter @inzpro/api seed:technical",
     "type-check": "pnpm type-check:infra && turbo type-check",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "effect-tsgo oxlint --type-aware",
-    "lint:fix": "effect-tsgo oxlint --type-aware --fix",
-    "check": "pnpm lint:fix && pnpm format && pnpm type-check && pnpm test && pnpm build",
+    "lint": "effect-tsgo oxlint --type-aware --deny-warnings",
+    "lint:fix": "effect-tsgo oxlint --type-aware --fix --deny-warnings",
+    "check": "turbo build --filter=./packages/* && pnpm lint:fix && pnpm format && pnpm type-check && pnpm test && pnpm build",
     "test": "pnpm test:infra && scripts/with-test-services.sh turbo test",
-    "test:coverage": "pnpm test:infra && scripts/with-test-services.sh turbo test -- --coverage.enabled --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
+    "test:coverage": "pnpm test:infra && scripts/with-test-services.sh turbo test -- --testTimeout=60000 --coverage.enabled --coverage.include=src/** --coverage.reporter=json-summary --coverage.reporter=text-summary",
     "test:e2e": "scripts/with-test-services.sh pnpm --filter @inzpro/e2e test:e2e",
     "prepare": "effect-tsgo patch --oxlint && (test -n \"$CI\" || test \"$HUSKY\" = \"0\" || husky)",
     "check:ci": "pnpm check:pr && pnpm test:coverage && pnpm build",
-    "check:pr": "pnpm format:check && turbo build --filter=./packages/* && pnpm run --no-bail --workspace-concurrency=2 \"/^(lint|type-check)$/\" && turbo test --filter=@inzpro/tools --filter=@inzpro/api-client",
+    "check:pr": "pnpm format:check && turbo build --filter=./packages/* && pnpm run --no-bail --workspace-concurrency=2 \"/^(lint|type-check)$/\" && pnpm test:infra && turbo test:unit",
     "cloudflare": "tsx infra/cloudflare/cli.ts",
     "test:infra": "vitest run --config infra/cloudflare/vitest.config.ts",
     "type-check:infra": "effect-tsgo tsc -p infra/cloudflare/tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
-    "@babel/preset-typescript": "catalog:",
     "@cloudflare/vite-plugin": "catalog:",
     "@effect/tsgo": "catalog:",
     "@inzpro/tools": "workspace:*",
@@ -49,8 +40,6 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "alchemy": "catalog:",
-    "dotenv": "catalog:",
-    "drizzle-kit": "catalog:",
     "effect": "catalog:",
     "husky": "catalog:",
     "jsdom": "catalog:",
@@ -70,7 +59,7 @@
     "wrangler": "catalog:"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs}": "effect-tsgo oxlint --type-aware --fix --quiet --no-error-on-unmatched-pattern",
+    "*.{ts,tsx,js,mjs,cjs}": "effect-tsgo oxlint --type-aware --fix --deny-warnings --no-error-on-unmatched-pattern",
     "*": "oxfmt --no-error-on-unmatched-pattern"
   },
   "engines": {

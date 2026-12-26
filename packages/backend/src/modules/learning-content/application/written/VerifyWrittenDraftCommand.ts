@@ -1,0 +1,55 @@
+import { contentVerifyPermission } from '@inzpro/domain/common/permission'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { verifyWrittenDraftOperation } from '@inzpro/domain/modules/staff/staff-activity'
+import { DateTime, Effect } from 'effect'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
+
+import type { DraftVerification, WrittenDraftRef } from '../../domain/QuestionDraft.js'
+import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
+import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
+import { lockWrittenQuestion } from '../EditedQuestions.js'
+import { WrittenQuestionRepository } from '../ports/WrittenQuestionRepository.js'
+
+type Input = {
+  readonly actorId: UserId
+  readonly target: WrittenDraftRef
+  readonly verification: DraftVerification
+}
+
+export const execute = Effect.fn('LearningContent.VerifyWrittenDraftCommand.execute')(function* (
+  input: Input,
+) {
+  const transaction = yield* Transaction
+  const staffChanges = yield* StaffChanges
+  const writtenQuestionRepository = yield* WrittenQuestionRepository
+
+  return yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      contentVerifyPermission,
+      Effect.gen(function* () {
+        const question = yield* lockWrittenQuestion(input.target.questionId)
+        const { revisionId } = input.target
+
+        const [verified] = yield* QuestionLifecycleDecider.decide(
+          question,
+          QuestionLifecycleCommand.VerifyDraft({
+            ...input.target,
+            verification: input.verification,
+            essential: yield* writtenQuestionRepository.essentialReferences(revisionId),
+            verifierId: input.actorId,
+            at: yield* DateTime.now,
+          }),
+        )
+
+        for (const reference of verified.references) {
+          yield* writtenQuestionRepository.recordReferenceVerification(revisionId, reference)
+        }
+
+        yield* writtenQuestionRepository.recordVerification(revisionId, verified)
+      }),
+      () => ({ operation: verifyWrittenDraftOperation, resourceId: input.target.questionId }),
+    ),
+  )
+})

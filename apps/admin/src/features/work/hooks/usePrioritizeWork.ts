@@ -9,6 +9,6 @@ export const usePrioritizeWork = () => {
   return useMutation({
     mutationKey: ['prioritizeWork'],
     mutationFn: prioritizeWork,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

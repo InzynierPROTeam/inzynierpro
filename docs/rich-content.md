@@ -26,9 +26,9 @@ Writes decode content with `Schema.decodeEffect(RichContent)`: unknown nodes and
 
 Responses carry `ResolvedRichContent`: the stored content plus an `assets` list of `ContentAssetAddress`, each referenced asset's `url`. Files live in a private S3-compatible bucket behind the learning-content `FileStorage` port (ADR-0017): MinIO locally and in tests, Cloudflare R2 when deployed. The S3 adapter uses `PutObject`, `GetObject`, `HeadObject`, `DeleteObject` and presigned `GetObject` and `PutObject`, all supported by R2.
 
-A handler signs addresses only after its read has authorized the content: path access, and published or session content the learner may see. Mappers stay pure and take the addresses as an argument; the handler wraps them with `withContentAssetAddresses(contentsOf, toDto)`, so one response signs once. `signContentAssetAddresses` collects the image asset IDs of the returned content (for a quiz check, only once it is answered), reads their storage keys in one query and signs a `GET` address valid for one hour. An asset without a stored row keeps `url: null`; when the addresses cannot be signed, the response keeps every `url` `null` and the API logs a warning, so the content stays readable with placeholders. The contract decodes content with the permissive `AnyRichContent`, so a client older than the content still receives it.
+A handler signs addresses only after its read has authorized the content: path access, and published or session content the learner may see. Mappers stay pure and take the addresses as an argument; the handler wraps them with `withContentAssetAddresses(contentsOf, toResponse)`, so one response signs once. `signContentAssetAddresses` collects the image asset IDs of the returned content (for a quiz check, only once it is answered), reads their storage keys in one query and signs a `GET` address valid for one hour. An asset without a stored row keeps `url: null`; when the addresses cannot be signed, the response keeps every `url` `null` and the API logs a warning, so the content stays readable with placeholders. The contract decodes content with the permissive `AnyRichContent`, so a client older than the content still receives it.
 
-The technical seed uploads its diagram from `apps/api/src/seed/assets` and records it in `content_assets`.
+The technical seed uploads its diagram from `packages/backend/src/seed/assets` and records it in `content_assets`.
 
 ## Image upload
 
@@ -38,7 +38,7 @@ Editors upload images straight from the browser to the bucket, under the `conten
 2. The browser sends the file with `PUT` to `uploadUrl`, with `content-type` set to the declared media type. The signature covers the media type and the size, so the bucket refuses another one.
 3. `POST /api/v1/admin/content-assets/uploads/{assetId}/confirmation`, within an hour of the request, reads the stored file, takes its media type and dimensions (as shown, after EXIF rotation) from its bytes and records the row in `content_assets`. It returns the asset with a signed `url`. Confirming a recorded asset returns it again. A missing, oversized or unsupported file is refused with `content_upload_rejected`, and an unknown or expired upload with `content_upload_not_found`.
 
-The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to `content-assets/{assetId}`, so a later `PUT` to the same signed address cannot change a recorded image. Each request is tracked in `content_uploads`, and the worker's hourly purge removes entries older than 24 hours with their staged files ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
+The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to a new key under `content-assets/{assetId}/`, so a later `PUT` to the same signed address cannot change a recorded image. Every object is recorded in `pending_files` before it is written, and recording the asset removes that entry in the same transaction. The worker's hourly purge removes entries older than 24 hours with their objects ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
 
 ## Web editor
 

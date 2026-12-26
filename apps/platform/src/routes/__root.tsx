@@ -1,6 +1,7 @@
 import { POLISH_LANGUAGE } from '@inzpro/config/localization'
 import { mobileAppStoreId } from '@inzpro/config/mobile'
 import { TWITTER_HANDLE } from '@inzpro/config/social'
+import { RenderTimeProvider } from '@inzpro/react-utils/current-time'
 import { getCookie, setCookie } from '@inzpro/react-utils/tanstack-start/cookies'
 import type { ThemeCookies } from '@inzpro/react-utils/theme'
 import { DefaultCatchBoundary } from '@inzpro/ui/components/default-catch-boundary'
@@ -10,10 +11,12 @@ import { CookieConsent, type TrackingConsent } from '@inzpro/ui/containers/cooki
 import { ThemeProvider } from '@inzpro/ui/providers/theme-provider'
 import { loadGoogleTagManager } from '@inzpro/ui/side-effects/google-tag-manager'
 import { setMetaPixelConsent } from '@inzpro/ui/side-effects/meta-pixel'
+import { getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
 import { getCanonicalHref } from '@inzpro/utils/seo'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { Duration } from 'effect'
 import * as React from 'react'
 import { ExternalLinks, appName, seo } from '~platform/config/app'
 import { organizationSchema, webSiteSchema } from '~platform/config/seo-schemas'
@@ -62,13 +65,23 @@ const RootDocument = ({ children }: RootDocumentProps) => (
   </html>
 )
 
-const RootComponent: React.FC = () => <Outlet />
+const RootComponent: React.FC = () => {
+  const { renderedAt } = Route.useLoaderData()
+
+  return (
+    <RenderTimeProvider value={renderedAt}>
+      <Outlet />
+    </RenderTimeProvider>
+  )
+}
 
 type Context = {
   queryClient: QueryClient
 }
 
 export const Route = createRootRouteWithContext<Context>()({
+  loader: () => ({ renderedAt: getCurrentUtcIsoDateTime() }),
+  staleTime: Duration.toMillis(Duration.infinity),
   head: ({ matches }) => {
     const pathname = matches.at(-1)?.pathname ?? '/'
     const canonicalHref = getCanonicalHref(pathname, env.VITE_APP_BASE_URL.href)

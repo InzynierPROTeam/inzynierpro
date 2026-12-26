@@ -5,6 +5,7 @@ import { test } from '~e2e/fixtures/admin/test'
 import { signInThroughApi, uniqueEmail } from '~e2e/fixtures/shared/auth'
 import { shareSession, useOwnClientAddress } from '~e2e/fixtures/shared/browser'
 import { signInToAdmin } from '~e2e/support/admin-sign-in'
+import { toastsOn } from '~e2e/support/live-regions'
 
 const openTeam = async (page: Page, manager: Awaited<ReturnType<typeof createStaffAccount>>) => {
   await shareSession(page, manager.jar, adminUrl)
@@ -23,6 +24,7 @@ const openAddPage = async (page: Page, email: string) => {
 
 const memberRow = async (page: Page, email: string) => {
   await page.getByRole('searchbox', { name: 'Szukaj po nazwie lub e-mailu' }).fill(email)
+  await expect(page).toHaveURL(/\?search=/)
 
   return page.getByRole('row').filter({ hasText: email })
 }
@@ -148,6 +150,8 @@ test('a staff member learns that the person has to sign in first', async ({ visi
   await expect(page.getByRole('radio', { name: 'Administrator' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Dodaj osobę' }).click()
 
-  await expect(page.getByText('Ta osoba musi się najpierw zalogować na platformie.')).toBeVisible()
+  await expect(
+    toastsOn(page).getByText('Ta osoba musi się najpierw zalogować na platformie.'),
+  ).toBeVisible()
   await expect(page).toHaveURL(/\/zespol\/dodaj$/)
 })

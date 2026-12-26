@@ -6,17 +6,12 @@ const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'tsx' 
 const code = 'export const value = 1'
 
 const accepted = [
-  'apps/api/src/modules/preparation/application/access.service.ts',
-  'apps/api/src/modules/preparation/application/access.queue.ts',
-  'apps/api/src/modules/preparation/application/access.projection.ts',
-  'apps/api/src/modules/preparation/domain/nested/goal.model.ts',
-  'apps/api/src/modules/preparation/infrastructure/access.service.http.ts',
-  'apps/api/src/modules/preparation/infrastructure/account.service.auth.ts',
-  'apps/api/src/modules/preparation/infrastructure/storage.service.s3.ts',
-  'apps/api/src/database/table.ts',
-  'apps/api/src/database/tables/submissions.ts',
-  'apps/api/src/lib/transaction.ts',
-  'apps/api/src/layers.ts',
+  'packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+  'packages/backend/src/runtime/jobs/BackgroundJobsStatements.ts',
+  'packages/backend/src/runtime/database/Table.ts',
+  'packages/backend/src/database/tables/submissions.ts',
+  'packages/backend/src/runtime/database/Transaction.ts',
+  'packages/backend/src/layers.ts',
   'apps/platform/src/lib/env.server.ts',
   'apps/platform/src/features/editor/lib/editor.client.ts',
   'apps/platform/src/types/environment.d.ts',
@@ -76,24 +71,11 @@ const accepted = [
   'apps/platform/src/routes/(app)/_authenticated/$id.tsx',
   'apps/platform/src/routeTree.gen.ts',
   'apps/platform/src/vite-env.d.ts',
-  'apps/api/src/migrations/0007_oral_study.ts',
-  'apps/api/src/seed/oral/questions.ts',
+  'packages/backend/src/database/migrations/0007_oral_study.ts',
+  'packages/backend/src/seed/oral/Questions.ts',
 ]
 
 const rejected = [
-  'apps/api/src/modules/preparation/application/access.transaction.ts',
-  'apps/api/src/modules/preparation/application/access.port.ts',
-  'apps/api/src/modules/preparation/infrastructure/access.port.http.ts',
-  'apps/api/src/modules/preparation/application/service.ts',
-  'apps/api/src/modules/preparation/http/study.http.ts',
-  'apps/api/src/modules/preparation/infrastructure/goal.statements.redis.ts',
-  'apps/api/src/modules/preparation/domain/archive-path.command.ts',
-  'apps/api/src/modules/preparation/application/preparation.model.ts',
-  'apps/api/src/modules/preparation/infrastructure/preparation.reader.ts',
-  'apps/api/src/modules/preparation/infrastructure/profile.repository.better-auth.ts',
-  'apps/api/src/modules/preparation/infrastructure/file-storage.service.r2.ts',
-  'apps/api/src/modules/preparation/http/presentation.ts',
-  'apps/api/src/modules/preparation/http/http.ts',
   'apps/platform/src/features/oralSession/components/QuizPage.tsx',
   'apps/platform/src/features/oralSession/utils/QuizPage.tsx',
   'apps/platform/src/components/QuizPage.tsx',
@@ -123,10 +105,10 @@ const rejected = [
   'apps/platform/src/features/oralSession/hooks/quiz.ts',
   'apps/platform/src/features/oralSession/extra/actions.ts',
   'apps/platform/src/extra/actions.ts',
-  'apps/api/src/lib/transaction.repository.postgres.ts',
-  'apps/api/src/lib/nested/mail.client.http.ts',
-  'apps/api/src/migrations/nested/0007_study.ts',
-  'apps/api/src/migrations/study.ts',
+  'packages/backend/src/database/SqlTransactionRepository.ts',
+  'packages/backend/src/runtime/email/HttpMailClient.ts',
+  'packages/backend/src/database/StudyStatements.ts',
+  'packages/backend/src/runtime/StudyStatements.ts',
 ]
 
 tester.run('conventions/file-roles', fileRolesRule, {
@@ -141,6 +123,8 @@ tester.run('conventions/file-roles', fileRolesRule, {
 tester.run('conventions/file-roles page declarations', fileRolesRule, {
   valid: [
     { filename: '/repo/packages/tools/src/repository/documentation.test.ts', code: '' },
+    { filename: '/repo/apps/worker/src/main.ts', code: '' },
+    { filename: '/repo/packages/backend/src/modules/gamification/domain/Streak.ts', code: '' },
     {
       filename: '/repo/apps/platform/src/features/study/utils.ts',
       code: 'export const getNextPage = () => 1',

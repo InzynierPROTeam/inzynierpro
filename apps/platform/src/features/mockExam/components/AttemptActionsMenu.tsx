@@ -92,7 +92,7 @@ const UnfinishedAttemptMenuItem: React.FC<React.ComponentProps<typeof DropdownMe
 
   const { attemptId } = attemptQuestionRouteApi.useParams()
 
-  const { data: isUnfinished = false } = useQuery({
+  const { data: isUnfinished } = useQuery({
     ...mockExamAttemptQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, attemptId },
     }),

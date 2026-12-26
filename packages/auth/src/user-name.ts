@@ -4,7 +4,7 @@ import { Digest } from 'effect/crypto'
 
 const suffixLength = 6
 
-export const generateUserName = Effect.fn('Auth.generateUserName')(function* (seed: Uuid) {
+export const generateUserName = Effect.fn('Auth.UserName.generateUserName')(function* (seed: Uuid) {
   const digest = yield* Digest.Digest
   const hash = yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(seed))
 

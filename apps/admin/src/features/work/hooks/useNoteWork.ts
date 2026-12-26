@@ -9,6 +9,6 @@ export const useNoteWork = () => {
   return useMutation({
     mutationKey: ['noteWork'],
     mutationFn: noteWork,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

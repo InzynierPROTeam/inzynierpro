@@ -9,16 +9,19 @@
   "scripts": {
     "build": "tsc && tsc-alias",
     "type-check": "effect-tsgo tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@inzpro/browser-utils": "workspace:*",
+    "@inzpro/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-start": "catalog:",
     "effect": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {
-    "@tanstack/react-router": "catalog:"
+    "@tanstack/react-router": "catalog:",
+    "react-dom": "catalog:"
   }
 }

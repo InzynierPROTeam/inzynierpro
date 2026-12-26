@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tsconfig/*": "./tsconfig/*"
+    "./tsconfig/*": "./tsconfig/*",
+    "./architecture-policy": "./src/oxlint/architecture-policy.ts"
   },
   "scripts": {
     "type-check": "effect-tsgo tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run"
   },
   "devDependencies": {
     "effect": "catalog:",

@@ -57,7 +57,7 @@ const flag = Schema.decodeSync(FlagAttemptQuestionPayload)
 const questionPath =
   '/api/v1/mock-exams/paths/10000000-0000-7000-8000-000000000001/attempts/b0000000-0000-7000-8000-000000000001/questions/1' as const
 
-test('draft answer and flag writes send the expected version and decode the saved question', () =>
+test('a draft answer sends the expected version, a flag only its value', () =>
   withHttpServer(
     [
       HttpRouter.route(
@@ -80,10 +80,9 @@ test('draft answer and flag writes send the expected version and decode the save
           const request = yield* HttpServerRequest.HttpServerRequest
           expect(yield* request.json.pipe(Effect.orDie)).toEqual({
             isFlagged: true,
-            expectedVersion: 2,
           })
 
-          return HttpServerResponse.jsonUnsafe({ ...question, isFlagged: true, version: 3 })
+          return HttpServerResponse.jsonUnsafe({ ...question, isFlagged: true })
         }),
       ),
     ],
@@ -101,11 +100,11 @@ test('draft answer and flag writes send the expected version and decode the save
         await runApi(
           flagAttemptQuestion({
             params,
-            payload: flag({ isFlagged: true, expectedVersion: 2 }),
+            payload: flag({ isFlagged: true }),
           }),
           httpClient,
         ),
-      ).toEqual({ ...question, isFlagged: true, version: 3 })
+      ).toEqual({ ...question, isFlagged: true })
     },
   ))
 
@@ -147,6 +146,7 @@ test('finishing an attempt decodes the saved score, dates, nullable pass result 
     id: params.attemptId,
     status: 'finished',
     earnedXp: 22,
+    badges: [],
     pauseCount: 0,
     pauseSeconds: 0,
     startedAt: '2026-11-13T12:00:00.000Z',
@@ -197,6 +197,7 @@ test('retrying, pausing and resuming post to attempt commands and decode their c
     id: params.attemptId,
     status: 'paused',
     earnedXp: 0,
+    badges: [],
     pauseCount: 0,
     pauseSeconds: 0,
     startedAt: '2026-11-13T12:00:00.000Z',
@@ -250,6 +251,7 @@ test('abandoning posts to the command and decodes a scoreless attempt or its typ
     id: params.attemptId,
     status: 'abandoned',
     earnedXp: 0,
+    badges: [],
     startedAt: '2026-11-13T12:00:00.000Z',
     finishedAt: '2026-11-13T12:05:00.000Z',
     endReason: null,

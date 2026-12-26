@@ -1,10 +1,11 @@
 import { defineRule } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
 const adapterFile =
-  /\/apps\/api\/src\/(?:modules\/[^/]+\/infrastructure\/.*\.postgres|lib\/transaction)\.ts$/
+  /\/packages\/backend\/src\/(?:(?:modules|workflows)\/[^/]+\/infrastructure\/(?:[^/]+\/)*(?:Sql[A-Z][A-Za-z0-9]*|[A-Z][A-Za-z0-9]*Statements)|runtime\/database\/Transaction)\.ts$/
 
 const jsonConstruction =
   /\b(?:jsonb?_build_(?:object|array)|jsonb?_agg|jsonb?_object_agg|array_agg|row_to_json|to_jsonb?)\s*\(/i
@@ -23,7 +24,10 @@ export const flatSqlSelectsRule = defineRule({
     },
   },
   create(context) {
-    if (!adapterFile.test(normalizedPath(context.filename))) {
+    if (
+      !adapterFile.test(normalizedPath(context.filename)) &&
+      sqlRuntimeSource(context.filename) === undefined
+    ) {
       return {}
     }
 

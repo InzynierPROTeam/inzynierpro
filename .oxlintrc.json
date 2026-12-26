@@ -56,22 +56,31 @@
     "conventions/directory-names": "error",
     "conventions/domain-vocabulary": "error",
     "conventions/effect-layers": "error",
+    "conventions/context-keys": "error",
     "conventions/layer-registration": "error",
     "conventions/transaction-boundaries": "error",
-    "conventions/module-layers": "error",
     "conventions/file-roles": "error",
     "conventions/date-boundaries": "error",
     "conventions/prefer-duration": "error",
     "conventions/hooks-in-hooks-folder": "error",
     "conventions/no-feature-prefix": "error",
-    "conventions/no-module-defects": "error",
+    "conventions/no-defects-in-core": "error",
+    "conventions/no-runtime-outside-boundaries": "error",
+    "conventions/no-promises-in-core": "error",
+    "conventions/no-retries-outside-boundaries": "error",
+    "conventions/no-manual-scopes": "error",
+    "conventions/clock-boundaries": "error",
+    "conventions/schema-derived-types": "error",
+    "conventions/no-swallowed-errors": "error",
+    "conventions/no-unchecked-values": "error",
+    "conventions/no-forks-outside-boundaries": "error",
     "conventions/no-spread-route-hooks": "error",
     "conventions/no-try-catch": "error",
     "conventions/no-uuid-v4": "error",
     "conventions/typed-sql": "error",
     "conventions/paginated-queries": "error",
-    "conventions/error-mappers": "error",
     "conventions/persistence-adapters": "error",
+    "conventions/port-access": "error",
     "conventions/statement-writes": "error",
     "conventions/typed-effect-fn-parameters": "error",
     "conventions/queries-wrap-actions": "error",
@@ -79,6 +88,7 @@
     "conventions/inline-contract-values": "error",
     "conventions/request-schemas": "error",
     "conventions/traced-backend-operations": "error",
+    "conventions/span-names": "error",
     "conventions/infinite-query-names": "error",
     "conventions/named-component-props": "error",
     "conventions/prefer-gap": "error",
@@ -86,7 +96,6 @@
     "conventions/page-sections": "error",
     "conventions/list-wrapper-above-suspense": "error",
     "conventions/queries-read-only": "error",
-    "conventions/handler-rate-limit": "error",
     "conventions/flat-sql-selects": "error",
     "conventions/service-variable-names": "error",
     "conventions/named-event-handlers": "error",
@@ -100,8 +109,28 @@
     "conventions/button-size-prop": "error",
     "conventions/joined-labels": "error",
     "conventions/form-schema-location": "error",
+    "conventions/backend-file-roles": "error",
+    "conventions/backend-imports": "error",
+    "conventions/public-exports": "error",
+    "conventions/table-ownership": "error",
+    "conventions/operation-names": "error",
+    "conventions/written-error-mappings": "error",
+    "conventions/namespace-imports": "error",
+    "conventions/backend-import-paths": "error",
+    "conventions/no-focused-tests": "error",
+    "conventions/skipped-test-issue": "error",
+    "conventions/test-assertions": "error",
+    "conventions/no-test-delays": "error",
+    "conventions/no-global-cleanup": "error",
+    "conventions/unit-test-boundaries": "error",
+    "conventions/test-placement": "error",
     "conventions/no-magic-numbers": "error",
     "conventions/no-magic-strings": "error",
+    "conventions/error-declarations": "error",
+    "conventions/locking-statements": "error",
+    "conventions/logged-values": "error",
+    "conventions/pure-domain": "error",
+    "conventions/sql-text": "error",
     "effecttsgo/unstable-api-usage": "off",
     "anti-slop-effect/no-manual-effect-error-tag": "error",
     "anti-slop-effect/no-manual-tag-comparison": "error",
@@ -296,7 +325,7 @@
       }
     },
     {
-      "files": ["apps/*/src/routes/**", "apps/api/src/migrations/**"],
+      "files": ["apps/*/src/routes/**"],
       "rules": { "unicorn/filename-case": "off" }
     },
     {
@@ -312,8 +341,8 @@
         "**/test/**",
         "**/testing/**",
         "apps/e2e/**",
-        "apps/api/src/migrations/**",
-        "apps/api/src/seed/**"
+        "packages/backend/src/database/migrations/**",
+        "packages/backend/src/seed/**"
       ],
       "rules": { "conventions/no-magic-numbers": "off", "conventions/no-magic-strings": "off" }
     },
@@ -326,12 +355,45 @@
       "rules": { "conventions/no-uuid-v4": "off" }
     },
     {
+      "files": ["apps/*/src/**", "packages/*/src/**"],
+      "excludeFiles": ["packages/tools/src/**"],
+      "rules": { "no-console": "error" }
+    },
+    {
       "files": ["apps/*/src/routeTree.gen.ts"],
       "rules": {
         "import/no-cycle": "off",
         "architecture/workspace-imports": "off",
         "unicorn/filename-case": "off"
       }
+    },
+    {
+      "files": [
+        "packages/backend/src/**",
+        "packages/backend/scripts/**",
+        "apps/api/src/**",
+        "apps/worker/src/**"
+      ],
+      "rules": {
+        "unicorn/filename-case": [
+          "error",
+          {
+            "case": "pascalCase",
+            "ignore": [
+              "^[A-Z][A-Za-z0-9]*(\\.integration)?(\\.test)?\\.ts$",
+              "^(main|server|worker|status|env|migrate|layers|public|http|database|telemetry)(\\.integration)?(\\.test)?\\.ts$"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/backend/src/database/tables/**"],
+      "rules": { "unicorn/filename-case": ["error", { "case": "kebabCase" }] }
+    },
+    {
+      "files": ["packages/backend/src/database/migrations/**"],
+      "rules": { "unicorn/filename-case": "off" }
     }
   ],
   "settings": {

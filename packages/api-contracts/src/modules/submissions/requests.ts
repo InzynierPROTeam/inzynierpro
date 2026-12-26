@@ -73,6 +73,8 @@ export const RecalledQuestion = Schema.Struct({
 export type RecalledQuestion = typeof RecalledQuestion.Type
 
 export const SubmitRecalledQuestionSetPayload = Schema.Struct({
+  // CONTRACT: Chosen by the client for one submission and repeated when it is sent again.
+  submissionId: Uuid,
   examSessionId: ExamSessionId,
   districtChamberId: Schema.NullOr(DistrictChamberId),
   examPart: ExamPart,
@@ -87,6 +89,8 @@ export const SubmitRecalledQuestionSetPayload = Schema.Struct({
 export type SubmitRecalledQuestionSetPayload = typeof SubmitRecalledQuestionSetPayload.Type
 
 export const SubmitAppReportPayload = Schema.Struct({
+  // CONTRACT: Chosen by the client for one submission and repeated when it is sent again.
+  submissionId: Uuid,
   category: AppReportCategory,
   text: AppReportText,
   pageUrl: AppReportPageUrl,

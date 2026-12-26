@@ -69,7 +69,7 @@ export type ListWorkPathsRes = Effect.Success<ReturnType<typeof listWorkPaths>>
 export type ListWorkPathsError = Effect.Error<ReturnType<typeof listWorkPaths>>
 
 export const listWorkSources = (req: ListWorkSourcesRequest) =>
-  apiAction(api => api.WorkItems.ListWorkSources(req))
+  apiAction(api => api.WorkSubmissions.ListWorkSources(req))
 
 export type ListWorkSourcesRequest = InferEndpointRequest<typeof ListWorkSourcesEndpoint>
 
@@ -87,7 +87,7 @@ export type ListWorkTargetsRes = Effect.Success<ReturnType<typeof listWorkTarget
 export type ListWorkTargetsError = Effect.Error<ReturnType<typeof listWorkTargets>>
 
 export const listWorkRedactions = (req: ListWorkRedactionsRequest) =>
-  apiAction(api => api.WorkItems.ListWorkRedactions(req))
+  apiAction(api => api.WorkSubmissions.ListWorkRedactions(req))
 
 export type ListWorkRedactionsRequest = InferEndpointRequest<typeof ListWorkRedactionsEndpoint>
 
@@ -105,7 +105,7 @@ export type ListWorkHistoryRes = Effect.Success<ReturnType<typeof listWorkHistor
 export type ListWorkHistoryError = Effect.Error<ReturnType<typeof listWorkHistory>>
 
 export const publishReviewedEdition = (req: PublishReviewedEditionRequest) =>
-  apiAction(api => api.WorkItems.PublishReviewedEdition(req))
+  apiAction(api => api.WorkReviews.PublishReviewedEdition(req))
 
 export type PublishReviewedEditionRequest = InferEndpointRequest<
   typeof PublishReviewedEditionEndpoint
@@ -116,7 +116,7 @@ export type PublishReviewedEditionRes = Effect.Success<ReturnType<typeof publish
 export type PublishReviewedEditionError = Effect.Error<ReturnType<typeof publishReviewedEdition>>
 
 export const getEditionReview = (req: GetEditionReviewRequest) =>
-  apiAction(api => api.WorkItems.GetEditionReview(req))
+  apiAction(api => api.WorkReviews.GetEditionReview(req))
 
 export type GetEditionReviewRequest = InferEndpointRequest<typeof GetEditionReviewEndpoint>
 
@@ -125,7 +125,7 @@ export type GetEditionReviewRes = Effect.Success<ReturnType<typeof getEditionRev
 export type GetEditionReviewError = Effect.Error<ReturnType<typeof getEditionReview>>
 
 export const listEditionReviewChanges = (req: ListEditionReviewChangesRequest) =>
-  apiAction(api => api.WorkItems.ListEditionReviewChanges(req))
+  apiAction(api => api.WorkReviews.ListEditionReviewChanges(req))
 
 export type ListEditionReviewChangesRequest = InferEndpointRequest<
   typeof ListEditionReviewChangesEndpoint
@@ -158,7 +158,7 @@ export type SearchCatalogueRes = Effect.Success<ReturnType<typeof searchCatalogu
 export type SearchCatalogueError = Effect.Error<ReturnType<typeof searchCatalogue>>
 
 export const getOriginal = (req: GetOriginalRequest) =>
-  apiAction(api => api.WorkItems.GetOriginal(req))
+  apiAction(api => api.WorkSubmissions.GetOriginal(req))
 
 export type GetOriginalRequest = InferEndpointRequest<typeof GetOriginalEndpoint>
 
@@ -193,7 +193,7 @@ export type NoteWorkRes = Effect.Success<ReturnType<typeof noteWork>>
 export type NoteWorkError = Effect.Error<ReturnType<typeof noteWork>>
 
 export const changeWorkStatus = (req: ChangeWorkStatusRequest) =>
-  apiAction(api => api.WorkItems.ChangeWorkStatus(req))
+  apiAction(api => api.WorkSubmissions.ChangeWorkStatus(req))
 
 export type ChangeWorkStatusRequest = InferEndpointRequest<typeof ChangeWorkStatusEndpoint>
 
@@ -211,7 +211,7 @@ export type CreateTaskRes = Effect.Success<ReturnType<typeof createTask>>
 export type CreateTaskError = Effect.Error<ReturnType<typeof createTask>>
 
 export const moveSource = (req: MoveSourceRequest) =>
-  apiAction(api => api.WorkItems.MoveSource(req))
+  apiAction(api => api.WorkSubmissions.MoveSource(req))
 
 export type MoveSourceRequest = InferEndpointRequest<typeof MoveSourceEndpoint>
 
@@ -219,7 +219,8 @@ export type MoveSourceRes = Effect.Success<ReturnType<typeof moveSource>>
 
 export type MoveSourceError = Effect.Error<ReturnType<typeof moveSource>>
 
-export const mergeWork = (req: MergeWorkRequest) => apiAction(api => api.WorkItems.MergeWork(req))
+export const mergeWork = (req: MergeWorkRequest) =>
+  apiAction(api => api.WorkSubmissions.MergeWork(req))
 
 export type MergeWorkRequest = InferEndpointRequest<typeof MergeWorkEndpoint>
 
@@ -228,7 +229,7 @@ export type MergeWorkRes = Effect.Success<ReturnType<typeof mergeWork>>
 export type MergeWorkError = Effect.Error<ReturnType<typeof mergeWork>>
 
 export const detachSource = (req: DetachSourceRequest) =>
-  apiAction(api => api.WorkItems.DetachSource(req))
+  apiAction(api => api.WorkSubmissions.DetachSource(req))
 
 export type DetachSourceRequest = InferEndpointRequest<typeof DetachSourceEndpoint>
 
@@ -237,7 +238,7 @@ export type DetachSourceRes = Effect.Success<ReturnType<typeof detachSource>>
 export type DetachSourceError = Effect.Error<ReturnType<typeof detachSource>>
 
 export const assessRecall = (req: AssessRecallRequest) =>
-  apiAction(api => api.WorkItems.AssessRecall(req))
+  apiAction(api => api.WorkSubmissions.AssessRecall(req))
 
 export type AssessRecallRequest = InferEndpointRequest<typeof AssessRecallEndpoint>
 
@@ -246,7 +247,7 @@ export type AssessRecallRes = Effect.Success<ReturnType<typeof assessRecall>>
 export type AssessRecallError = Effect.Error<ReturnType<typeof assessRecall>>
 
 export const redactField = (req: RedactFieldRequest) =>
-  apiAction(api => api.WorkItems.RedactField(req))
+  apiAction(api => api.WorkSubmissions.RedactField(req))
 
 export type RedactFieldRequest = InferEndpointRequest<typeof RedactFieldEndpoint>
 
@@ -255,7 +256,7 @@ export type RedactFieldRes = Effect.Success<ReturnType<typeof redactField>>
 export type RedactFieldError = Effect.Error<ReturnType<typeof redactField>>
 
 export const restoreField = (req: RestoreFieldRequest) =>
-  apiAction(api => api.WorkItems.RestoreField(req))
+  apiAction(api => api.WorkSubmissions.RestoreField(req))
 
 export type RestoreFieldRequest = InferEndpointRequest<typeof RestoreFieldEndpoint>
 
@@ -264,7 +265,7 @@ export type RestoreFieldRes = Effect.Success<ReturnType<typeof restoreField>>
 export type RestoreFieldError = Effect.Error<ReturnType<typeof restoreField>>
 
 export const getReferenceCheck = (req: GetReferenceCheckRequest) =>
-  apiAction(api => api.WorkItems.GetReferenceCheck(req))
+  apiAction(api => api.WorkReviews.GetReferenceCheck(req))
 
 export type GetReferenceCheckRequest = InferEndpointRequest<typeof GetReferenceCheckEndpoint>
 
@@ -273,7 +274,7 @@ export type GetReferenceCheckRes = Effect.Success<ReturnType<typeof getReference
 export type GetReferenceCheckError = Effect.Error<ReturnType<typeof getReferenceCheck>>
 
 export const decideNoReferenceImpact = (req: DecideNoReferenceImpactRequest) =>
-  apiAction(api => api.WorkItems.DecideNoReferenceImpact(req))
+  apiAction(api => api.WorkReviews.DecideNoReferenceImpact(req))
 
 export type DecideNoReferenceImpactRequest = InferEndpointRequest<
   typeof DecideNoReferenceImpactEndpoint
@@ -284,7 +285,7 @@ export type DecideNoReferenceImpactRes = Effect.Success<ReturnType<typeof decide
 export type DecideNoReferenceImpactError = Effect.Error<ReturnType<typeof decideNoReferenceImpact>>
 
 export const confirmReferenceCheck = (req: ConfirmReferenceCheckRequest) =>
-  apiAction(api => api.WorkItems.ConfirmReferenceCheck(req))
+  apiAction(api => api.WorkReviews.ConfirmReferenceCheck(req))
 
 export type ConfirmReferenceCheckRequest = InferEndpointRequest<
   typeof ConfirmReferenceCheckEndpoint

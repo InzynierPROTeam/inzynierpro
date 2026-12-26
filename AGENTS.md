@@ -2,9 +2,9 @@
 
 ### Code conventions
 
-Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, backend responsibilities, collection contracts, dates and public onboarding; pass those standards to implementers.
+Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, the backend section, collection contracts, dates and public onboarding; pass those standards to implementers.
 
-Before changing `apps/api`, read [ADR-0036](docs/adr/0036-effect-service-composition.md) for Effect services, transaction boundaries and layer registration. When adding a queue, follow [Adding a queue](docs/background-jobs.md#adding-a-queue).
+Before changing backend code (`apps/api`, `apps/worker`, `packages/backend`), read [docs/backend.md](docs/backend.md). New code copies its [reference implementations](docs/backend.md#reference-implementations).
 
 ### Frontend applications
 
@@ -14,15 +14,15 @@ Before changing any application under `apps/` that renders UI (`platform`, `admi
 
 Before adding or reshaping a reusable React component, follow [vercel-composition-patterns](.agents/skills/vercel-composition-patterns/SKILL.md): compound parts sharing context, with variants expressed as composition.
 
-### Review workflow
+### Commits and checks
 
-Before handing back any implementation, the agent responsible for delivery must run [code-review](.agents/skills/code-review/SKILL.md) on the full task change against the original request or issue, even when working without `implement`. Verify findings, fix confirmed issues and rerun affected checks. After any further edits, repeat the affected reviews on the updated change. Completion requires all applicable review reports, no unresolved confirmed findings and a passing final `pnpm check`. Summarize each review, fixes and any fallback used.
+Do not commit on `dev` or `main`; create a branch first.
 
-Leave changes uncommitted for the user to review in the editor. Commit, push, or open a PR only when explicitly requested. While iterating, check only the touched workspace (`pnpm exec turbo type-check --filter=<package>`, `pnpm exec turbo test --filter=<package> -- <path>`; turbo rebuilds the packages it depends on first); `pnpm check` is the final gate before handing back completed code changes. API and E2E tests need the test services, so prefix their focused command with `scripts/with-test-services.sh`. After adding or moving files between features or packages, also run the `@inzpro/tools` tests, which check file layout.
+While iterating, check only the touched workspace (`pnpm exec turbo type-check --filter=<package>`, `pnpm exec turbo test --filter=<package> -- <path>`; turbo rebuilds the packages it depends on first); `pnpm check` is the final gate before handing back completed code changes. API and E2E tests need the test services, so prefix their focused command with `scripts/with-test-services.sh`. After adding or moving files between features or packages, also run the `@inzpro/tools` tests, which check file layout.
 
 After changing how a page looks, open it in the browser preview on that application's running dev server (platform `http://localhost:8001`, admin `http://localhost:8002`), check it at 375 px and at desktop width, and close the tab before handing back. A full page snapshot is costly: check facts (an element is there, nothing overflows) with a small `preview_evaluate` expression and take one screenshot per width.
 
-For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
+For a protected page, reuse the signed-in preview session. If signed out, start e-mail code sign-in for the intended account, asking for the address if unknown. On a local dev server the code is in the local outbox: run `pnpm --filter @inzpro/backend otp`, check that the printed address is the intended one and enter the code yourself. On any other environment request the code through the private `request_secret` input, or let the user enter it on the sign-in page if the preview cannot accept a secret. Keep codes out of chat. Resume verification on the requested page after sign-in.
 
 ### Search
 

@@ -91,7 +91,9 @@ export const staffPage = (path: string, entry: string) => {
   const preload = <Data,>(queryKey: QueryKey, data: Data) =>
     queryClient.setQueryData(queryKey, data)
 
-  return { api, preload, render, sentPayload }
+  const isInvalidated = (queryKey: QueryKey) => queryClient.getQueryState(queryKey)?.isInvalidated
+
+  return { api, isInvalidated, preload, render, sentPayload }
 }
 
 export const button = (name: string, scope: ParentNode = document) =>

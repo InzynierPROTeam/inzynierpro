@@ -3,19 +3,23 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { paginatedQueriesRule } from './paginated-queries.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const infrastructure = '/repo/apps/api/src/modules/study/infrastructure'
-const statements = `${infrastructure}/study.statements.postgres.ts`
-const reader = `${infrastructure}/study.reader.postgres.ts`
+const infrastructure = '/repo/packages/backend/src/modules/study/infrastructure'
+const statements = `${infrastructure}/StudyStatements.ts`
+const reader = `${infrastructure}/StudyReaderPostgres.ts`
 
 tester.run('conventions/paginated-queries', paginatedQueriesRule, {
   valid: [
     { filename: statements, code: 'const q = { paginateNotes: cursorQuery(sql, options) }' },
     { filename: statements, code: 'const q = { paginate: offsetQuery(sql, options) }' },
     { filename: reader, code: 'const page = mapCursorPage(found, toNote)' },
+    {
+      filename: '/repo/packages/backend/src/modules/study/testing/InMemoryStudy.ts',
+      code: "import { makeCursorPage } from '~backend/runtime/database/CursorPagination.js'",
+    },
     { filename: reader, code: 'const page = { ...found, data: yield* withOptions(found.data) }' },
     { filename: reader, code: 'const view = { ...note, data: other.data.map(toNote) }' },
     {
-      filename: '/repo/apps/api/src/lib/offset-pagination.ts',
+      filename: '/repo/packages/backend/src/runtime/database/OffsetPagination.ts',
       code: 'const q = sql`${matching} LIMIT ${limit} OFFSET ${offset}`',
     },
   ],
@@ -37,7 +41,7 @@ tester.run('conventions/paginated-queries', paginatedQueriesRule, {
     },
     {
       filename: reader,
-      code: "import { makeCursorPage } from '~api/lib/cursor-pagination.js'",
+      code: "import { makeCursorPage } from '~backend/runtime/database/CursorPagination.js'",
       errors: [{ messageId: 'internals' }],
     },
     {

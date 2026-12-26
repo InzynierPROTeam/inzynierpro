@@ -1,5 +1,19 @@
 import { defineRule, type ESTree, type Scope } from '@oxlint/plugins'
 
+import { backendSource } from './backend-source.ts'
+
+const packageEntry = /^(?:http|worker|database|telemetry)\.ts$/
+
+const isPublicSurface = (filename: string) => {
+  const source = backendSource(filename)
+
+  if (source?.root !== 'packages/backend') {
+    return false
+  }
+
+  return packageEntry.test(source.path) || (source.layer === 'entry' && source.name === 'public')
+}
+
 export const noReexports = defineRule({
   meta: {
     type: 'problem',
@@ -12,6 +26,8 @@ export const noReexports = defineRule({
     },
   },
   create(context) {
+    const publicSurface = isPublicSurface(context.filename)
+
     const isImportedBinding = (local: Extract<ESTree.Node, { type: 'Identifier' }>): boolean => {
       let scope: Scope | null = context.sourceCode.getScope(local)
 
@@ -38,13 +54,14 @@ export const noReexports = defineRule({
         }
       },
       ExportNamedDeclaration(node) {
-        if (
-          node.source ||
+        const forwarded =
+          node.source !== null ||
           node.specifiers.some(
             specifier =>
               specifier.local.type === 'Identifier' && isImportedBinding(specifier.local),
           )
-        ) {
+
+        if (forwarded && !publicSurface) {
           context.report({ node, messageId: 'reexport' })
         }
       },

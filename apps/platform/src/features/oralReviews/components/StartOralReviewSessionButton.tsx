@@ -2,10 +2,11 @@ import type { StartOralReviewSessionError } from '@inzpro/api-client/modules/ora
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
-import { Button } from '@inzpro/ui/components/button'
+import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
 import type React from 'react'
+import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useStartOralReviewSession } from '../hooks/useStartOralReviewSession'
@@ -62,11 +63,12 @@ export const StartOralReviewSessionButton: React.FC<StartOralReviewSessionButton
     )
 
   return (
-    <Button
+    <PreviewStartButton
+      previewQueryKey={oralStudyKeys.oralProgress(user.id, selectedPath.id)}
       disabled={mutation.isPending}
       onClick={startSession}
     >
       Zacznij powtórkę
-    </Button>
+    </PreviewStartButton>
   )
 }

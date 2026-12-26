@@ -1,15 +1,23 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { apiFileRole } from '../../source-role-policy.ts'
+import { isTypeOnlyImport } from './imports.ts'
 import { memberPath } from './member-path.ts'
 import { normalizedPath } from './path.ts'
+import { importedNames, reachedSources } from './write-dependencies.ts'
 
 const repositoryRole = 'repository'
 
-const domainBehaviour = /\/domain\/(?:[^/]+\/)*(?:[^/]*\.)?(?:rules|errors)\.js$/
+const behaviourFile = '[A-Za-z0-9]*(?:Rules|Errors|Policy|Decider)\\.js$'
+const domainBehaviour = new RegExp(`/domain/(?:[^/]+/)*${behaviourFile}`)
+const runtimeBehaviour = new RegExp(behaviourFile)
+const statementsModule = /Statements\.js$/
+const adapterFolder = /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/infrastructure\//
 const domainPackage = /^@inzpro\/domain\//
 const domainValue = /^[a-z]/
 const statementsFactory = /^make[A-Z]\w*Statements$/
+const statementsEffect = /^\w*Statements$/
 const historyAppend = /^add\w*(?:Event|Change|Activity)$/
 const nonWriting = /^(?:find|list|count|lock|touch|paginate)(?:[A-Z]|$)/
 const comparisons = new Set(['===', '!=='])
@@ -65,18 +73,47 @@ export const persistenceAdaptersRule = defineRule({
   },
   create(context) {
     const path = normalizedPath(context.filename)
-    const { role, driver } = apiFileRole(path)
+    const runtime = sqlRuntimeSource(path)
 
-    if (
-      !/\/apps\/api\/src\/modules\/[^/]+\/infrastructure\//.test(path) ||
-      !driver ||
-      (role !== 'repository' && role !== 'reader' && role !== 'statements')
-    ) {
+    const runtimeRole = () => {
+      const { name } = runtime ?? { name: '' }
+
+      if (name.endsWith('Statements')) {
+        return 'statements'
+      }
+
+      const persists = context.sourceCode.ast.body.some(
+        node => node.type === 'ImportDeclaration' && statementsModule.test(node.source.value),
+      )
+
+      if (!persists) {
+        return undefined
+      }
+
+      return name.endsWith('Reader') ? 'reader' : repositoryRole
+    }
+
+    const moduleRole = () => {
+      const { role, driver } = apiFileRole(path)
+
+      return adapterFolder.test(path) && driver ? role : undefined
+    }
+
+    const role = runtime === undefined ? moduleRole() : runtimeRole()
+
+    if (role !== repositoryRole && role !== 'reader' && role !== 'statements') {
       return {}
     }
 
+    const behaviour = runtime === undefined ? domainBehaviour : runtimeBehaviour
+
     const refuseBehaviour = (node: ESTree.ImportDeclaration) => {
-      if (node.importKind !== 'type' && domainBehaviour.test(node.source.value)) {
+      if (
+        !isTypeOnlyImport(node) &&
+        reachedSources(path, node.source.value, importedNames(node.specifiers)).some(reached =>
+          behaviour.test(reached.source),
+        )
+      ) {
         context.report({ node, messageId: 'behaviour' })
       }
     }
@@ -117,12 +154,21 @@ export const persistenceAdaptersRule = defineRule({
         }
       },
       VariableDeclarator(node) {
-        if (
-          node.id.type === 'Identifier' &&
+        if (node.id.type !== 'Identifier') {
+          return
+        }
+
+        const made =
           node.init?.type === 'CallExpression' &&
           node.init.callee.type === 'Identifier' &&
           statementsFactory.test(node.init.callee.name)
-        ) {
+
+        const yielded =
+          node.init?.type === 'YieldExpression' &&
+          node.init.argument?.type === 'Identifier' &&
+          statementsEffect.test(node.init.argument.name)
+
+        if (made || yielded) {
           statements.add(node.id.name)
         }
       },

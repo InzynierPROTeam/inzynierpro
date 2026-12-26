@@ -10,17 +10,18 @@ import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { apiUrl, platformUrl } from '~e2e/environment'
 import { test as base } from '~e2e/fixtures/admin/test'
-import { prepareLearnerPage } from '~e2e/fixtures/platform/test'
+import { useLearnerPage } from '~e2e/fixtures/platform/test'
 import { runApiScript } from '~e2e/fixtures/shared/api-script'
 
 export const test = base.extend<{ learner: Page }>({
   learner: async ({ browser }, use) => {
     const context = await browser.newContext({ baseURL: platformUrl })
-    const page = await context.newPage()
 
-    await prepareLearnerPage(page)
-    await use(page)
-    await context.close()
+    try {
+      await useLearnerPage(await context.newPage(), use)
+    } finally {
+      await context.close()
+    }
   },
 })
 
@@ -31,7 +32,7 @@ const PreparedDocument = Schema.fromJsonString(
 export const prepareContentDocument = async (specialization: number) => {
   const specializationId = `60000000-0000-7000-8000-00000000000${specialization}`
   const title = `Test-only source ${SecureRandom.uuidV7Unsafe()}`
-  const output = await runApiScript('prepare-content-document', specializationId, title)
+  const output = await runApiScript('PrepareContentDocument', specializationId, title)
 
   return {
     ...Schema.decodeSync(PreparedDocument)(output),
@@ -50,7 +51,7 @@ export const prepareContentDocument = async (specialization: number) => {
 export type PreparedContentDocument = Awaited<ReturnType<typeof prepareContentDocument>>
 
 export const collectMaterialUpdate = (pathId: string) =>
-  runApiScript('collect-material-update', pathId)
+  runApiScript('CollectMaterialUpdate', pathId)
 
 const sendJson = async (jar: CookieJar, method: string, path: string, body: string) => {
   const response = await jar.fetch(`${apiUrl}/api/v1/admin/written-questions${path}`, {

@@ -1,3 +1,4 @@
+import type { FinishMockExamAttemptError } from '@inzpro/api-client/modules/mock-exams'
 import type { MockExamAttemptId } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
@@ -9,7 +10,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { finishExam } from '../actions'
-import { openQuestionsOf, saveAnswerMutationKey } from '../utils'
+import { endAttemptErrorMessage, openQuestionsOf, saveAnswerMutationKey } from '../utils'
 
 export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
   const {
@@ -22,7 +23,7 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
   const isSavingAnswer = useIsMutating({ mutationKey: saveAnswerMutationKey(attemptId) }) > 0
   const params = { qualificationPathId: selectedPath.id, attemptId }
 
-  const { data: needsConfirmation = false } = useQuery({
+  const { data: needsConfirmation } = useQuery({
     ...mockExamAttemptQueryOptions(apiHttpClient, user.id, { params }),
     select: attempt => {
       const { unanswered, flagged } = openQuestionsOf(attempt)
@@ -45,6 +46,10 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
       client.setQueryData(attemptKey, result.attempt)
       collectRewards({ awardedXp: result.attempt.earnedXp, rewards: result.rewards })
     },
+    onError: () =>
+      client.invalidateQueries({
+        queryKey: mockExamKeys.attempt(user.id, selectedPath.id, attemptId),
+      }),
   })
 
   const finish = () =>
@@ -52,7 +57,12 @@ export const useFinishAttempt = (attemptId: MockExamAttemptId) => {
       .promise(mutation.mutateAsync({ params }), {
         loading: { title: 'Zapisywanie wyniku…' },
         success: { title: 'Egzamin został zakończony.' },
-        error: () => ({ title: 'Nie udało się zakończyć egzaminu. Spróbuj ponownie.' }),
+        error: (error: FinishMockExamAttemptError | Error) => ({
+          title: endAttemptErrorMessage(
+            error,
+            'Nie udało się zakończyć egzaminu. Spróbuj ponownie.',
+          ),
+        }),
       })
       .catch(constVoid)
 

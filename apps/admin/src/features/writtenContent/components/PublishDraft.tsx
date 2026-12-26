@@ -236,7 +236,9 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
         success: { title: m['content.publicationDone']() },
         error: (error: PublishWrittenDraftError) => ({
           title: Match.value(error).pipe(
-            Match.tag('WrittenDraftConflict', 'ChangeKindMismatch', () => m['content.conflict']()),
+            Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', 'ChangeKindMismatch', () =>
+              m['content.conflict'](),
+            ),
             Match.tag('WrittenDraftNotVerified', () => m['content.publishNotVerified']()),
             Match.orElse(() => m['content.publishFailed']()),
           ),

@@ -18,13 +18,13 @@ A role changes only through our API, with its guard and its history. The current
 
 ## Authorization
 
-Admin endpoints form the `/admin/*` group of the same API and use the same `Authentication` middleware as the platform. Middleware authorizes nothing. Application-layer policies (`*.policy.ts`) authorize every operation, as `requirePathAccess` does for learners: they read the role and permissions from PostgreSQL on every call rather than from the cached session, so revocation takes effect at once, and refuse with 403. Commands and queries call the policies, so MCP tools reuse the same rules by calling the same operations. Commands check again inside their transaction, under the team lock. Admin endpoints use the per-account read and write limits of ADR-0026.
+Admin endpoints form the `/admin/*` group of the same API and use the same `Authentication` middleware as the platform. Middleware authorizes nothing. Every operation asks the public surface of `staff` in the application layer, as `PreparationAccess` does for learners: `StaffAccess` reads the role and permissions from PostgreSQL on every call rather than from the cached session, so revocation takes effect at once, and the operation is refused with 403. Because commands and queries make the check, MCP tools reuse the same rules by calling the same operations. A change checks inside its transaction, under the team lock ([Staff authorisation](../backend.md#staff-authorisation)). Admin endpoints use the per-account read and write limits of ADR-0026.
 
 `team:manage` adds staff, changes their permissions and removes them. Only an `admin` can give the `admin` role, take it or change an admin's access. A role can only go to an existing account. The last admin cannot lose the role through the panel.
 
 ## First administrator
 
-`POST /admin/bootstrap` with `Authorization: Bearer <ADMIN_BOOTSTRAP_TOKEN>` gives the `admin` role to an existing account identified by e-mail. It is refused once any admin exists, does not exist (404) while the token is unset, and has its own per-client-address limit. The operator removes the token after use. Locally, the technical seed takes the account as an argument (`--admin <email>`), as it takes the demo learner (`--demo <email>`), instead of environment variables.
+`POST /admin/bootstrap` with `Authorization: Bearer <ADMIN_BOOTSTRAP_TOKEN>` gives the `admin` role to an existing account identified by e-mail. It is refused once any admin exists, including one waiting for account deletion, does not exist (404) while the token is unset, and has its own per-client-address limit. The operator removes the token after use. Locally, the technical seed takes the account as an argument (`--admin <email>`), as it takes the demo learner (`--demo <email>`), instead of environment variables.
 
 ## Decision trace and history
 

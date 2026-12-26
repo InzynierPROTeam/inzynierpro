@@ -6,48 +6,17 @@
   "scripts": {
     "build": "tsc && tsc-alias",
     "type-check": "effect-tsgo tsc --noEmit",
-    "dev": "tsx watch src/main.ts",
-    "dev:worker": "tsx watch src/worker/main.ts",
-    "start": "node dist/main.js",
-    "start:worker": "node dist/worker/main.js",
-    "test": "vitest run",
-    "migrate:test": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/lib/migrate.ts",
-    "migrate:latest": "turbo build --filter=@inzpro/api^... && tsx src/lib/migrate.ts",
+    "dev": "turbo build --filter=@inzpro/backend^... && tsx watch --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "migrate:test": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
+    "migrate:latest": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
     "services:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml up -d --wait",
     "services:down": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry down",
-    "services:telemetry:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry up -d otel-lgtm",
-    "services:test:up": "docker compose --env-file .env.test -p inzpro-test -f ../../docker-compose.test.yml up -d --wait --force-recreate",
-    "services:test:down": "docker compose --env-file .env.test -p inzpro-test -f ../../docker-compose.test.yml down --volumes --remove-orphans",
-    "seed:technical": "turbo build --filter=@inzpro/api^... && tsx src/seed/main.ts",
-    "seed:technical:test": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/seed/main.ts",
-    "e2e:serve": "turbo build --filter=@inzpro/api^... && NODE_ENV=test tsx src/test/e2e-server.ts",
-    "worker:status": "turbo build --filter=@inzpro/api^... && tsx src/worker/status.ts"
+    "services:telemetry:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry up -d otel-lgtm"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@inzpro/api-contracts": "workspace:*",
-    "@inzpro/auth": "workspace:*",
-    "@inzpro/config": "workspace:*",
-    "@inzpro/db": "workspace:*",
-    "@inzpro/domain": "workspace:*",
-    "@inzpro/email": "workspace:*",
-    "@inzpro/redis": "workspace:*",
-    "@inzpro/rich-content": "workspace:*",
-    "@inzpro/utils": "workspace:*",
-    "aws4fetch": "catalog:",
-    "dotenv": "catalog:",
-    "effect": "catalog:",
-    "image-size": "catalog:",
-    "jsdom": "catalog:",
-    "pdf-lib": "catalog:",
-    "pdfjs-dist": "catalog:",
-    "ts-fsrs": "catalog:"
-  },
-  "devDependencies": {
-    "@inzpro/auth-client": "workspace:*",
-    "@inzpro/testing": "workspace:*",
-    "@opencoredev/email-sdk": "catalog:",
-    "@vercel/nft": "catalog:",
-    "redis": "catalog:"
+    "@inzpro/backend": "workspace:*",
+    "effect": "catalog:"
   }
 }

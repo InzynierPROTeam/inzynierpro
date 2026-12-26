@@ -4,7 +4,7 @@ import type {
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { SessionQuestionSelection } from '@inzpro/domain/modules/learning/study-session'
-import { Button } from '@inzpro/ui/components/button'
+import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
 import { Predicate, Schema } from 'effect'
@@ -12,6 +12,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { useStartSession } from '../hooks/useStartSession'
+import { PreviewStartButton } from './PreviewStartButton'
 
 type StartSessionButtonProps = {
   documentId: ReferenceDocumentId
@@ -72,11 +73,12 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
     )
 
   return (
-    <Button
+    <PreviewStartButton
+      previewQueryKey={writtenStudyKeys.progress(user.id, selectedPath.id)}
       disabled={disabled || mutation.isPending}
       onClick={startSession}
     >
       Zacznij sesję
-    </Button>
+    </PreviewStartButton>
   )
 }

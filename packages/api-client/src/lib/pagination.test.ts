@@ -1,11 +1,16 @@
 import { Api } from '@inzpro/api-contracts/api'
-import { CursorPaginationMeta, OffsetPaginationMeta } from '@inzpro/api-contracts/utils/pagination'
-import { SchemaAST } from 'effect'
+import {
+  CursorPaginatedResponse,
+  OffsetPaginatedResponse,
+} from '@inzpro/api-contracts/utils/pagination'
+import { Schema, SchemaAST } from 'effect'
 import { constVoid } from 'effect/Function'
 import { HttpApi } from 'effect/http-api'
 import { expect, test } from 'vitest'
 
 const fields = (ast: SchemaAST.AST) => (SchemaAST.isObjects(ast) ? ast.propertySignatures : [])
+const cursorMeta = CursorPaginatedResponse(Schema.Unknown).fields.meta
+const offsetMeta = OffsetPaginatedResponse(Schema.Unknown).fields.meta
 
 test('paginated endpoints return one data array and the matching pagination metadata', () => {
   let checked = 0
@@ -22,7 +27,7 @@ test('paginated endpoints return one data array and the matching pagination meta
         return
       }
 
-      const meta = query.includes('page') ? OffsetPaginationMeta : CursorPaginationMeta
+      const meta = query.includes('page') ? offsetMeta : cursorMeta
       expect(endpoint.success.size, endpoint.name).toBeGreaterThan(0)
 
       for (const response of endpoint.success) {

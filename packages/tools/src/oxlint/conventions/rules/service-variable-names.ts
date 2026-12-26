@@ -1,26 +1,55 @@
-import { defineRule } from '@oxlint/plugins'
+import { defineRule, type ESTree } from '@oxlint/plugins'
 
-import { normalizedPath } from './path.ts'
+import { backendSource } from '../../backend-source.ts'
+import { canRenameReferences, replaceReferences } from '../../rename-binding.ts'
 
-const serviceName = /^[A-Z][A-Za-z0-9]*(?:Reader|Repository|Service)$/
+const tagName = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/
+const leadingCapitals = /^[A-Z]+(?![a-z0-9])|^[A-Z]/
 
-const variableName = (service: string) => service.charAt(0).toLowerCase() + service.slice(1)
+const conventionalNames = new Map([['SqlClient', 'sql']])
+
+const variableName = (service: string) =>
+  conventionalNames.get(service) ??
+  service.replace(leadingCapitals, capitals => capitals.toLowerCase())
+
+const tagOf = (expression: ESTree.Expression) => {
+  if (expression.type === 'Identifier') {
+    return expression.name
+  }
+
+  if (
+    expression.type === 'MemberExpression' &&
+    !expression.computed &&
+    expression.object.type === 'Identifier' &&
+    expression.property.type === 'Identifier'
+  ) {
+    return expression.property.name
+  }
+
+  return undefined
+}
 
 export const serviceVariableNamesRule = defineRule({
   meta: {
     type: 'suggestion',
-    docs: {
-      description:
-        'Name a retrieved Effect reader, repository or service after its concrete service.',
-    },
+    fixable: 'code',
+    docs: { description: 'Name a retrieved Effect service after its concrete service.' },
     schema: [],
     messages: {
       name: 'Name the retrieved `{{service}}` `{{expected}}`, so use cases, adapters and fixtures share one name.',
     },
   },
   create(context) {
-    if (!normalizedPath(context.filename).includes('/apps/api/src/')) {
+    const source = backendSource(context.filename)
+
+    if (source === undefined) {
       return {}
+    }
+
+    const serviceOf = (expression: ESTree.Expression) => {
+      const tag = tagOf(expression)
+
+      return tag !== undefined && tagName.test(tag) ? tag : undefined
     }
 
     return {
@@ -31,21 +60,43 @@ export const serviceVariableNamesRule = defineRule({
           id.type !== 'Identifier' ||
           init?.type !== 'YieldExpression' ||
           !init.delegate ||
-          init.argument?.type !== 'Identifier' ||
-          !serviceName.test(init.argument.name)
+          init.argument === null
         ) {
           return
         }
 
-        const expected = variableName(init.argument.name)
+        const service = serviceOf(init.argument)
 
-        if (id.name !== expected) {
-          context.report({
-            node: id,
-            messageId: 'name',
-            data: { service: init.argument.name, expected },
-          })
+        if (service === undefined) {
+          return
         }
+
+        const expected = variableName(service)
+
+        if (id.name === expected) {
+          return
+        }
+
+        const [variable] = context.sourceCode.getDeclaredVariables(node)
+
+        const fixable =
+          variable !== undefined &&
+          node.parent.parent?.type !== 'ExportNamedDeclaration' &&
+          !context.sourceCode.getScope(node).set.has(expected) &&
+          canRenameReferences(context, variable, expected)
+
+        context.report({
+          node: id,
+          messageId: 'name',
+          data: { service, expected },
+          fix: fixer =>
+            fixable
+              ? [
+                  fixer.replaceTextRange([id.range[0], id.range[0] + id.name.length], expected),
+                  ...replaceReferences(fixer, variable, expected),
+                ]
+              : [],
+        })
       },
     }
   },

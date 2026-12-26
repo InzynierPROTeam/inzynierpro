@@ -73,7 +73,7 @@ const ReportOralQuestionMenuItem: React.FC<ReportOralQuestionMenuItemProps> = ({
 
   const { sessionId, questionNumber } = oralSessionQuestionRouteApi.useParams()
 
-  const { data: hasQuestion = false } = useQuery({
+  const { data: hasQuestion } = useQuery({
     ...oralSessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),

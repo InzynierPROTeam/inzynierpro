@@ -1,7 +1,11 @@
 import { Schema } from 'effect'
-import { ConflictAnnotations, errorFields } from '~api-contracts/utils/api-error.js'
+import { ConflictAnnotations, contractError } from '~api-contracts/utils/api-error.js'
 
 export class WorkConflict extends Schema.TaggedError<
   WorkConflict,
   { readonly brand: unique symbol }
->()('WorkConflict', errorFields('work_conflict'), ConflictAnnotations()) {}
+>()(
+  'WorkConflict',
+  contractError('work_conflict', 'The work item cannot be changed.'),
+  ConflictAnnotations(),
+) {}

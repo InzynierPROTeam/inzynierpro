@@ -10,29 +10,40 @@ import {
 } from '~api-contracts/modules/knowledge-check-content/api.js'
 import {
   AdminSourcesApi,
+  AdminSourcePdfsApi,
   SourceEditorialApi,
   ContentAssetsApi,
   SourcesApi,
+  LinkedQuestionsApi,
 } from '~api-contracts/modules/learning-content/api.js'
 import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
 import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
-import { OralCatalogueApi, OralDraftsApi } from '~api-contracts/modules/oral-content/api.js'
+import {
+  OralCatalogueApi,
+  OralDraftsApi,
+  OralQuestionEditingApi,
+} from '~api-contracts/modules/oral-content/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
-import { ProfilesApi } from '~api-contracts/modules/profiles/api.js'
+import { ProfileSettingsApi, ProfilesApi } from '~api-contracts/modules/profiles/api.js'
 import { QualificationPathsApi } from '~api-contracts/modules/qualification-paths/api.js'
 import { QualificationProcessApi } from '~api-contracts/modules/qualification-process/api.js'
 import { RankingsApi } from '~api-contracts/modules/rankings/api.js'
 import { StaffApi, StaffBootstrapApi } from '~api-contracts/modules/staff/api.js'
 import { StreakApi } from '~api-contracts/modules/streak/api.js'
-import { SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
-import { WorkItemsApi } from '~api-contracts/modules/work-items/api.js'
+import { SubmissionIntakeApi, SubmissionsApi } from '~api-contracts/modules/submissions/api.js'
+import {
+  WorkItemsApi,
+  WorkReviewsApi,
+  WorkSubmissionsApi,
+} from '~api-contracts/modules/work-items/api.js'
 import {
   WrittenCatalogueApi,
   WrittenDraftsApi,
+  WrittenQuestionEditingApi,
 } from '~api-contracts/modules/written-content/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
@@ -47,26 +58,34 @@ export class V1Api extends HttpApi.make('v1')
   .add(MockExamsApi)
   .add(StreakApi)
   .add(LearningXpApi)
+  .add(ProfileSettingsApi)
   .add(ProfilesApi)
   .add(RankingsApi)
   .add(PathResetApi)
   .add(SourcesApi)
+  .add(LinkedQuestionsApi)
   .add(AdminSourcesApi)
+  .add(AdminSourcePdfsApi)
   .add(SourceEditorialApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)
   .add(WrittenDraftsApi)
+  .add(WrittenQuestionEditingApi)
   .add(OralCatalogueApi)
   .add(OralDraftsApi)
+  .add(OralQuestionEditingApi)
   .add(KnowledgeCheckCatalogueApi)
   .add(KnowledgeCheckDraftsApi)
   .add(QualificationProcessApi)
+  .add(SubmissionIntakeApi)
   .add(SubmissionsApi)
   .add(NotificationsApi)
   .add(MaterialUpdatesApi)
   .add(AccountDeletionApi)
   .add(WorkItemsApi)
+  .add(WorkReviewsApi)
+  .add(WorkSubmissionsApi)
   .add(StaffApi)
   .add(StaffBootstrapApi)
   .prefix('/v1') {}

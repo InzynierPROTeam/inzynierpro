@@ -7,7 +7,7 @@ import {
   targetDatePlanPreference,
 } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
-import { formatDate, getDaysUntil } from '@inzpro/utils/date'
+import { type DateInput, formatDate, getDaysUntil } from '@inzpro/utils/date'
 import { hasExamAccess } from '@inzpro/utils/exam-access'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -40,12 +40,12 @@ export const examDatesOf = (path: UserQualificationPath): ReadonlyArray<ExamDate
     : []),
 ]
 
-export const hasPassedExam = (path: UserQualificationPath) =>
-  examDatesOf(path).some(({ date }) => getDaysUntil(date) < 0)
+export const hasPassedExam = (path: UserQualificationPath, now: DateInput) =>
+  examDatesOf(path).some(({ date }) => getDaysUntil(date, now) < 0)
 
-export const upcomingExamDatesOf = (path: UserQualificationPath) =>
+export const upcomingExamDatesOf = (path: UserQualificationPath, now: DateInput) =>
   examDatesOf(path)
-    .filter(({ date }) => getDaysUntil(date) >= 0)
+    .filter(({ date }) => getDaysUntil(date, now) >= 0)
     .filter(({ confirmed }, index) => index === 0 || confirmed)
 
 export const planPreferenceDescription = ({ preference }: DailyPlanSettings) => {

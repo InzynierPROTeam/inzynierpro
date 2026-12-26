@@ -19,7 +19,7 @@
 # Tests, test helpers and docs are not part of the runtime build.
 **/*.test.ts
 **/*.test.tsx
-**/src/test
+packages/backend/src/testing
 **/vitest.config.*
 **/*.md
 

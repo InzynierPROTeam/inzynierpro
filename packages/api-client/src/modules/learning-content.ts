@@ -80,7 +80,7 @@ export type GetDocumentPackageCandidatesError = Effect.Error<
 >
 
 export const getDocumentQuestionCounts = (req: GetDocumentQuestionCountsRequest) =>
-  apiAction(api => api.Sources.GetDocumentQuestionCounts(req))
+  apiAction(api => api.LinkedQuestions.GetDocumentQuestionCounts(req))
 
 export type GetDocumentQuestionCountsRequest = InferEndpointRequest<
   typeof GetDocumentQuestionCountsEndpoint
@@ -95,7 +95,7 @@ export type GetDocumentQuestionCountsError = Effect.Error<
 >
 
 export const getLinkedWrittenQuestions = (req: GetLinkedWrittenQuestionsRequest) =>
-  apiAction(api => api.Sources.GetLinkedWrittenQuestions(req))
+  apiAction(api => api.LinkedQuestions.GetLinkedWrittenQuestions(req))
 
 export type GetLinkedWrittenQuestionsRequest = InferEndpointRequest<
   typeof GetLinkedWrittenQuestionsEndpoint
@@ -110,7 +110,7 @@ export type GetLinkedWrittenQuestionsError = Effect.Error<
 >
 
 export const getLinkedOralQuestions = (req: GetLinkedOralQuestionsRequest) =>
-  apiAction(api => api.Sources.GetLinkedOralQuestions(req))
+  apiAction(api => api.LinkedQuestions.GetLinkedOralQuestions(req))
 
 export type GetLinkedOralQuestionsRequest = InferEndpointRequest<
   typeof GetLinkedOralQuestionsEndpoint

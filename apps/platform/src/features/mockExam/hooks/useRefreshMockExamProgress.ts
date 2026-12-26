@@ -19,6 +19,10 @@ export const useRefreshMockExamProgress = (userId: UserId) => {
         refetchType: 'none',
       }),
       client.invalidateQueries({
+        queryKey: writtenStudyKeys.progress(userId, pathId),
+        refetchType: 'none',
+      }),
+      client.invalidateQueries({
         queryKey: mockExamKeys.path(userId, pathId),
         refetchType: 'none',
       }),

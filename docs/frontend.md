@@ -34,9 +34,16 @@ A sub-page links back with the application's `components/BackLink.tsx` and a typ
 
 Only routes with `staticData.backLabel` are back targets, and the label names the link. A translated application passes the message function, so the label follows the locale. When the origin is a back target, the link steps back through history, which keeps filters and scroll; otherwise (direct entry, new tab, sign-in) it follows the fallback or renders nothing.
 
+## Current time
+
+A component that renders text or a branch depending on the current time takes it from `useCurrentTime` in `@inzpro/react-utils/current-time` and passes it to the date helpers. The server render and hydration share the time that the root route's loader recorded, then each render reads the browser clock. The hook does not render again on its own when time passes. Reading the clock while rendering breaks hydration whenever the server and the browser are on two sides of a minute, hour or midnight. Event handlers read `getCurrentDate` directly.
+
 ## Loading data
 
 - `@inzpro/ui` owns the generic Suspense and error-reset containers. Each application's `components/SuspenseQueryBoundary.tsx` supplies its error and empty states and exports `SuspenseQueryWrapper` and `SuspenseQuery`. Features may replace any state.
 - A component renders query data with `SuspenseQueryWrapper`, its skeleton as `fallback`, around `SuspenseQuery` with render-prop children.
 - A route loader prefetches exactly the queries its page renders, in parallel, and ignores their failures so each section shows its own error state.
+- Whatever the platform server-renders from a query reads it in a `SuspenseQuery`, or with `useSuspenseQuery` inside a `SuspenseQuery` for the same query. A streamed query can arrive between the server render and hydration, so `useQuery` there would render something the server did not. Where an element shows without the data, such as a button the data only disables, the `fallback` and `errorFallback` render that element.
+- A failed `SuspenseQuery` stays in its `errorFallback`, which does not observe the query: nothing reads it again, and data that arrives later is never shown. Where the platform's `errorFallback` stands in for an element the data changes or adds, it renders [RecoveringQuery](../apps/platform/src/components/RecoveringQuery.tsx) with the same options and children, and the stand-in as `fallback`. It reads with `useQuery`, which is safe there because an `errorFallback` is never in the server HTML.
+- `useQuery` is for data that never reaches the server HTML: it feeds a click handler, or a menu or dialog that mounts when opened.
 - Ordinary catalogue queries cache one page per key; infinite queries use their own keys.

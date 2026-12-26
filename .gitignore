@@ -23,6 +23,8 @@ node_modules/
 .env.production
 .env.dev
 .env.test
+!packages/backend/.env.test
+!apps/worker/.env.test
 .dev.vars
 
 logs/
@@ -68,6 +70,7 @@ yarn-error.log*
 apps/video/build
 
 apps/api/.outbox/
+packages/backend/.outbox/
 apps/e2e/.outbox/
 apps/e2e/test-results/
 apps/e2e/playwright-report/

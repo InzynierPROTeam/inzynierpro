@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '~e2e/fixtures/platform/test'
+import { toastsOn } from '~e2e/support/live-regions'
 
 test('a learner reports questions from the exam from the profile and sees the set in My reports', async ({
   onboarded: { page },
@@ -32,7 +33,7 @@ test('a learner reports questions from the exam from the profile and sees the se
     .fill('Pytanie zadał przewodniczący komisji.')
   await form.getByRole('button', { name: 'Wyślij pytania' }).click()
 
-  await expect(page.getByText('Dziękujemy za przesłanie pytań.')).toBeVisible()
+  await expect(toastsOn(page).getByText('Dziękujemy za przesłanie pytań.')).toBeVisible()
   await expect(page).toHaveURL(/\/profil\/zgloszenia$/)
 
   const reports = page.getByRole('region', { name: 'Moje zgłoszenia' })

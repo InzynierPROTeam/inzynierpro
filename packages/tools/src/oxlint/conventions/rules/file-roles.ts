@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs'
 
 import { defineRule } from '@oxlint/plugins'
 
+import { backendSource, type BackendSource } from '../../backend-source.ts'
 import {
-  apiLayerRoles,
+  sharedAdapterFile,
   contractFileRoles,
   contractFolderRoles,
   featureFileRoles,
@@ -201,72 +202,45 @@ const expectedRole = (filename: string) => {
     return 'root *Page.tsx, role.ts or role/**, and nested components/, hooks/, lib/, providers/, styles/, assets/, test/; pages belong only at the feature root'
   }
 
-  const application = path.match(/\/apps\/((?!e2e\/)[^/]+)\/src\/(.+)$/)
+  const application = path.match(/\/apps\/(?!e2e\/)[^/]+\/src\/(.+)$/)
 
   if (application !== null) {
-    const app = application[1]
-    const relative = application[2] ?? ''
+    const relative = application[1] ?? ''
     const parts = relative.split('/')
     const folder = parts[0] ?? ''
-
-    const folders =
-      app === 'api'
-        ? ['database', 'lib', 'middleware', 'migrations', 'modules', 'seed', 'test', 'worker']
-        : frontendFolderRoles
-
-    const roots =
-      app === 'api'
-        ? ['api.ts', 'http.ts', 'main.ts', 'layers.ts']
-        : ['router.tsx', 'routeTree.gen.ts', 'vite-env.d.ts']
-
-    if (parts.length === 1 ? !roots.includes(sourceName(relative)) : !folders.includes(folder)) {
-      return `application entry files or source folders: ${folders.join(', ')}`
-    }
-
-    if (app === 'api' && folder === 'modules' && !/\.(test|spec)\.ts$/.test(relative)) {
-      const layer = parts[2]
-
-      if (
-        layer === 'application' ||
-        layer === 'infrastructure' ||
-        layer === 'domain' ||
-        layer === 'http'
-      ) {
-        const { pattern, description } = apiLayerRoles[layer]
-
-        if (!pattern.test(parts.at(-1) ?? '')) {
-          return layer + '/ holds ' + description
-        }
-      }
-    }
+    const roots = ['router.tsx', 'routeTree.gen.ts', 'vite-env.d.ts']
 
     if (
-      app === 'api' &&
-      folder === 'lib' &&
-      apiLayerRoles.infrastructure.pattern.test(sourceName(parts.at(-1) ?? ''))
+      parts.length === 1
+        ? !roots.includes(sourceName(relative))
+        : !frontendFolderRoles.includes(folder)
     ) {
-      return 'repository, reader and port adapters in the owning module infrastructure/'
+      return `application entry files or source folders: ${frontendFolderRoles.join(', ')}`
     }
 
     if (
-      app !== 'api' &&
       parts.length > 1 &&
       !['features', 'routes'].includes(folder) &&
       !frontendRole(folder, parts.at(-1) ?? '')
     ) {
       return 'nested files named for their global role; *Page.tsx belongs only at the root of a feature'
     }
-
-    if (
-      app === 'api' &&
-      folder === 'migrations' &&
-      (parts.length !== 2 || !/^\d{4}_[a-z0-9_]+\.ts$/.test(parts[1] ?? ''))
-    ) {
-      return 'flat, ordered migrations named NNNN_responsibility.ts'
-    }
   }
 
   return undefined
+}
+
+const sharedMechanismFolders = ['runtime', 'database']
+const sharedTableMechanisms = /^runtime\/(?:jobs|storage)\/[A-Za-z0-9]+Statements\.ts$/
+
+const expectedSharedRole = ({ path }: BackendSource) => {
+  const parts = path.split('/')
+
+  return sharedMechanismFolders.includes(parts[0] ?? '') &&
+    !sharedTableMechanisms.test(path) &&
+    sharedAdapterFile.test(parts.at(-1) ?? '')
+    ? 'repository, reader and port adapters in the owning module infrastructure/'
+    : undefined
 }
 
 export const fileRolesRule = defineRule({
@@ -281,7 +255,15 @@ export const fileRolesRule = defineRule({
     },
   },
   create(context) {
-    const expected = expectedRole(context.filename)
+    const backend = backendSource(context.filename)
+    const shared = backend?.unit.kind === 'area' ? expectedSharedRole(backend) : undefined
+
+    if (backend !== undefined && shared === undefined) {
+      return {}
+    }
+
+    const expected = backend === undefined ? expectedRole(context.filename) : shared
+
     const collision = collisionFor(context.filename)
 
     const featureRootPage =

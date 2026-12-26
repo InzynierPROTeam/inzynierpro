@@ -13,6 +13,7 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { mockExamAttemptQueryOptions } from '@inzpro/queries/modules/mock-exams/queries'
+import { writtenStudyKeys } from '@inzpro/queries/modules/written-study/keys'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -29,6 +30,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
+import { useFinishAttempt } from '../hooks/useFinishAttempt'
+import { useRefreshMockExamProgress } from '../hooks/useRefreshMockExamProgress'
 import { AttemptActionsMenu } from './AttemptActionsMenu'
 import { RetryIncorrectAnswersCard } from './RetryIncorrectAnswersCard'
 
@@ -39,6 +42,7 @@ const attempt = Schema.decodeSync(MockExamAttempt)({
   id: '10000000-0000-7000-8000-000000000003',
   status: 'paused',
   earnedXp: 0,
+  badges: [],
   startedAt: '2026-11-17T12:00:00.000Z',
   finishedAt: null,
   deadline: '2026-11-17T12:10:00.000Z',
@@ -223,6 +227,7 @@ it('reconciles a finish conflict and disables the abandonment action after refet
       expect(queryClient.getQueryData(attemptOptions.queryKey)?.status).toBe('finished'),
     )
   })
+  expect(document.body.textContent).toContain('To podejście już się zakończyło.')
   await act(async () => button('Wróć do egzaminu').click())
   await act(async () =>
     document.querySelector<HTMLButtonElement>('[aria-label="Opcje egzaminu"]')?.click(),
@@ -230,6 +235,55 @@ it('reconciles a finish conflict and disables the abandonment action after refet
   await vi.waitFor(() =>
     expect(menuItem('Porzuć egzamin').hasAttribute('data-disabled')).toBe(true),
   )
+})
+
+const FinishButton = () => {
+  const { finish } = useFinishAttempt(attempt.id)
+
+  return <button onClick={finish}>finish</button>
+}
+
+it('explains a refused finish and reloads the attempt that ended elsewhere', async () => {
+  queryClient.setQueryData(attemptOptions.queryKey, attempt)
+  respond = (_input, init) =>
+    Promise.resolve(
+      init?.method === 'POST'
+        ? Response.json(
+            Schema.encodeSync(MockExamAttemptNotInProgress)(
+              new MockExamAttemptNotInProgress({
+                type: 'mock_exam_attempt_not_in_progress',
+                message: 'Abandoned',
+              }),
+            ),
+            { status: 409 },
+          )
+        : Response.json({ ...attempt, status: 'abandoned' }),
+    )
+  await renderRoute(FinishButton)
+  await act(async () => button('finish').click())
+  await act(async () => {
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(attemptOptions.queryKey)?.status).toBe('abandoned'),
+    )
+  })
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain('To podejście już się zakończyło.'),
+  )
+})
+
+const RefreshProgressButton = () => {
+  const refreshProgress = useRefreshMockExamProgress(userId)
+
+  return <button onClick={() => void refreshProgress(pathId, attempt.id)}>refresh</button>
+}
+
+it('marks the written progress of the path stale when an attempt ends', async () => {
+  const progressKey = writtenStudyKeys.progress(userId, pathId)
+  queryClient.setQueryData(progressKey, {})
+  await renderRoute(RefreshProgressButton)
+  await act(async () => button('refresh').click())
+
+  expect(queryClient.getQueryState(progressKey)?.isInvalidated).toBe(true)
 })
 
 it('disables the retry action while starting and explains an unfinished attempt conflict', async () => {

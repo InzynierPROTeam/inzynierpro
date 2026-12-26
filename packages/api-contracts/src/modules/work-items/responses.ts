@@ -156,6 +156,7 @@ export const WorkSourceDetails = Schema.Struct({
   id: Uuid,
   type: WorkSource,
   path: Schema.NullOr(Schema.String),
+  attached: Schema.Boolean,
   category: Schema.NullOr(Schema.Union([QuestionReportKind, AppReportCategory])),
   comment: Schema.NullOr(Schema.String),
   text: Schema.NullOr(Schema.String),

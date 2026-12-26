@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { QuestionAlreadyReported } from '@inzpro/api-contracts/modules/submissions/errors'
+import {
+  QuestionAlreadyReported,
+  QuestionReportTargetNotFound,
+} from '@inzpro/api-contracts/modules/submissions/errors'
 import type { ReportQuestionPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
@@ -230,4 +233,26 @@ it('tells the learner a problem was already reported and keeps the form open', a
     ),
   )
   expect(done).not.toHaveBeenCalled()
+})
+
+it('explains that the reported question is no longer available', async () => {
+  respond = () =>
+    Response.json(
+      Schema.encodeSync(QuestionReportTargetNotFound)(
+        new QuestionReportTargetNotFound({
+          type: 'question_report_target_not_found',
+          message: 'Gone',
+        }),
+      ),
+      { status: 404 },
+    )
+  await renderForm()
+  await chooseKind('Błędna odpowiedź')
+  await submit()
+
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain(
+      'Tego pytania nie można już zgłosić. Odśwież stronę.',
+    ),
+  )
 })

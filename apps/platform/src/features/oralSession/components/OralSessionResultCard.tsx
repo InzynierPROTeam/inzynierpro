@@ -14,7 +14,6 @@ import { CircleSlash } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { SessionResultRow } from '~platform/features/learningSession/components/SessionResultRow'
-import { BricksAmount } from '~platform/features/learningXp/components/BricksAmount'
 
 import { selfAssessmentLevels } from '../utils'
 
@@ -35,10 +34,7 @@ export const OralSessionResultCard: React.FC<OralSessionResultCardProps> = ({ su
           {summary.category?.name ?? 'Wszystkie kategorie'}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <p className="font-medium">
-          Zdobyte cegiełki: <BricksAmount amount={result.earnedXp} />
-        </p>
+      <CardContent>
         <ItemGroup className={resultRowsClassName}>
           {oralSelfAssessmentValues.map(value => {
             const { Icon, iconClassName, label } = selfAssessmentLevels[value]
@@ -78,11 +74,7 @@ export const OralSessionResultCardSkeleton = () => (
         className="max-w-80"
       />
     </CardHeader>
-    <CardContent className="flex flex-col gap-6">
-      <TextSkeleton
-        size="base"
-        className="w-44"
-      />
+    <CardContent>
       <div className={cx('flex flex-col', resultRowsClassName)}>
         {oralSelfAssessmentValues.map(value => (
           <div

@@ -3,13 +3,17 @@ import { RuleTester } from 'oxlint/plugins-dev'
 import { statementWritesRule } from './statement-writes.ts'
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: 'ts' } } })
-const filename = '/repo/apps/api/src/modules/work/infrastructure/work.statements.postgres.ts'
+const filename = '/repo/packages/backend/src/modules/work/infrastructure/WorkStatements.ts'
 
 const statement = (name: string, query: string) =>
   `const make = sql => ({ ${name}: SqlSchema.void({ execute: () => sql\`${query}\` }) })`
 
 tester.run('conventions/statement-writes', statementWritesRule, {
   valid: [
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: statement('claim', 'UPDATE ${pendingFiles} SET state = ${state}'),
+    },
     {
       filename,
       code: statement('merge', "UPDATE ${items} SET status = ${status} WHERE kind = 'task'"),
@@ -32,6 +36,11 @@ tester.run('conventions/statement-writes', statementWritesRule, {
     },
   ],
   invalid: [
+    {
+      filename: '/repo/packages/backend/src/runtime/storage/StoredFilesStatements.ts',
+      code: statement('claim', "UPDATE ${pendingFiles} SET state = 'claimed'"),
+      errors: [{ messageId: 'literal' }],
+    },
     {
       filename,
       code: statement('merge', "UPDATE ${items} SET status = 'merged' WHERE id = ${id}"),

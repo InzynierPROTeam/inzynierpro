@@ -60,8 +60,8 @@ export const getCurrentDate = (): Date => Effect.runSync(DateTime.nowAsDate)
 export const getCurrentUtcIsoDateTime = (): UtcIsoDateTime =>
   dateTimeUtcToUtcIsoDateTime(Effect.runSync(DateTime.now))
 
-export const getCurrentFullYear = (date: DateInput = getCurrentDate()): number =>
-  toWarsawZoned(date).pipe(DateTime.toParts).year
+export const getCurrentFullYear = (now: DateInput): number =>
+  toWarsawZoned(now).pipe(DateTime.toParts).year
 
 export const formatDateTime = (
   date: DateInput,
@@ -113,10 +113,10 @@ const formatRelativeDateWithoutIntl = (days: number, options: Intl.RelativeTimeF
 
 export const formatRelativeDate = (
   date: DateInput,
+  now: DateInput,
   options: FormatRelativeDateOptions = {
     numeric: 'auto',
   },
-  now: DateInput = getCurrentDate(),
 ): string => {
   const { unit = dayUnit, ...formatOptions } = options
   const currentDay = toWarsawDay(now)
@@ -140,7 +140,7 @@ export const formatRelativeDate = (
   return new RelativeTimeFormat(POLISH_LANGUAGE, formatOptions).format(value, unit)
 }
 
-export const getDaysUntil = (date: DateInput, now: DateInput = getCurrentDate()): number => {
+export const getDaysUntil = (date: DateInput, now: DateInput): number => {
   const currentDay = toWarsawDay(now)
   const targetDay = toWarsawDay(date)
 

@@ -3,8 +3,6 @@ import type {
   SessionQuestion,
 } from '@inzpro/api-contracts/modules/written-study/responses'
 import { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
-import { endedStudySession } from '@inzpro/domain/modules/learning/study-session'
-import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import {
   AnswerOption,
   AnswerOptionIndicator,
@@ -16,21 +14,14 @@ import { Field, FieldError, FieldTitle } from '@inzpro/ui/components/field'
 import { RadioGroup } from '@inzpro/ui/components/radio-group'
 import { withAnswerLetters } from '@inzpro/utils/answer'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { Match, Schema } from 'effect'
 import { CheckIcon, XIcon } from 'lucide-react'
 import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { Reveal } from '~platform/components/Reveal'
-import {
-  sessionWithdrawalNotice,
-  questionWithdrawn,
-  remainingWithdrawn,
-} from '~platform/features/learningSession/utils/session'
 import { EarnedBricksStatus } from '~platform/features/learningXp/components/EarnedBricksStatus'
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useSubmitSessionAnswer } from '../hooks/useSubmitSessionAnswer'
 import { SessionAnswerActions } from './SessionAnswerActions'
@@ -39,7 +30,8 @@ import {
   SessionAnswerExplanationContent,
   SessionAnswerExplanationMore,
 } from './SessionAnswerExplanation'
-import { RemainingQuestionsWithdrawn, SessionQuestionWithdrawn } from './SessionQuestionWithdrawn'
+import { SessionQuestionClosure } from './SessionQuestionClosure'
+import { SessionWithdrawalNotice } from './SessionWithdrawalNotice'
 
 const answerSchema = Schema.Struct({
   answerId: QuestionAnswerId.annotate({ message: 'Wybierz odpowiedź.' }),
@@ -102,15 +94,6 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
 
   const submitted = question.answer
 
-  const { data: session } = useQuery(
-    sessionQueryOptions(apiHttpClient, user.id, {
-      params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
-    }),
-  )
-
-  const isClosed =
-    submitted !== null || question.isWithdrawn || session?.status === endedStudySession
-
   const submitAnswer = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     event.stopPropagation()
@@ -132,35 +115,41 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
           return (
             <Field data-invalid={isInvalid}>
               <FieldTitle id={answerLabelId}>Wybierz odpowiedź</FieldTitle>
-              <RadioGroup
-                aria-labelledby={answerLabelId}
-                aria-invalid={isInvalid}
-                value={submitted?.answerId ?? field.state.value}
-                onValueChange={(value: string) => field.handleChange(value)}
-                disabled={isClosed}
-                className="@container flex flex-col gap-4"
-              >
-                {withAnswerLetters(question.answers).map(([answer, letter]) => {
-                  const tone = answerTone(answer, submitted)
+              <SessionQuestionClosure question={question}>
+                {isClosed => (
+                  <RadioGroup
+                    aria-labelledby={answerLabelId}
+                    aria-invalid={isInvalid}
+                    value={submitted?.answerId ?? field.state.value}
+                    onValueChange={(value: string) => field.handleChange(value)}
+                    disabled={isClosed}
+                    className="@container flex flex-col gap-4"
+                  >
+                    {withAnswerLetters(question.answers).map(([answer, letter]) => {
+                      const tone = answerTone(answer, submitted)
 
-                  return (
-                    <AnswerOption
-                      key={answer.id}
-                      value={answer.id}
-                      tone={tone}
-                    >
-                      <AnswerOptionIndicator>
-                        {Match.value(tone).pipe(
-                          Match.when(answerOptionTones.correct, () => <CheckIcon aria-hidden />),
-                          Match.when(answerOptionTones.incorrect, () => <XIcon aria-hidden />),
-                          Match.orElse(() => letter),
-                        )}
-                      </AnswerOptionIndicator>
-                      <AnswerOptionText>{answer.text}</AnswerOptionText>
-                    </AnswerOption>
-                  )
-                })}
-              </RadioGroup>
+                      return (
+                        <AnswerOption
+                          key={answer.id}
+                          value={answer.id}
+                          tone={tone}
+                        >
+                          <AnswerOptionIndicator>
+                            {Match.value(tone).pipe(
+                              Match.when(answerOptionTones.correct, () => (
+                                <CheckIcon aria-hidden />
+                              )),
+                              Match.when(answerOptionTones.incorrect, () => <XIcon aria-hidden />),
+                              Match.orElse(() => letter),
+                            )}
+                          </AnswerOptionIndicator>
+                          <AnswerOptionText>{answer.text}</AnswerOptionText>
+                        </AnswerOption>
+                      )
+                    })}
+                  </RadioGroup>
+                )}
+              </SessionQuestionClosure>
               {isInvalid && <FieldError errors={field.state.meta.errors} />}
             </Field>
           )
@@ -177,17 +166,17 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
         </Reveal>
       )}
 
-      {Match.value(sessionWithdrawalNotice(question, session)).pipe(
-        Match.when(questionWithdrawn, () => <SessionQuestionWithdrawn />),
-        Match.when(remainingWithdrawn, () => <RemainingQuestionsWithdrawn />),
-        Match.orElse(() => null),
-      )}
+      <SessionWithdrawalNotice question={question} />
 
-      <SessionAnswerActions
-        question={question}
-        isClosed={isClosed}
-        isSubmitting={submission.isPending}
-      />
+      <SessionQuestionClosure question={question}>
+        {isClosed => (
+          <SessionAnswerActions
+            question={question}
+            isClosed={isClosed}
+            isSubmitting={submission.isPending}
+          />
+        )}
+      </SessionQuestionClosure>
     </form>
   )
 }

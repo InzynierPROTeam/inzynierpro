@@ -16,7 +16,22 @@ export const packageDependencies = {
   auth: ['db', 'redis', 'email', 'domain', 'config', 'utils'],
   'auth-client': ['utils'],
   testing: ['utils'],
+  backend: [
+    'api-contracts',
+    'auth',
+    'email',
+    'domain',
+    'rich-content',
+    'db',
+    'redis',
+    'utils',
+    'config',
+  ],
   tools: [],
+} as const
+
+export const testDependencies = {
+  backend: ['auth-client'],
 } as const
 
 const clientDependencies = [
@@ -33,115 +48,14 @@ const clientDependencies = [
 ]
 
 export const applicationDependencies = {
-  api: [
-    'api-contracts',
-    'auth',
-    'auth-client',
-    'email',
-    'domain',
-    'rich-content',
-    'db',
-    'redis',
-    'utils',
-    'config',
-  ],
+  api: ['backend'],
+  worker: ['backend'],
   platform: [...clientDependencies, 'ui'],
   e2e: ['api-contracts', 'auth-client'],
   admin: [...clientDependencies, 'ui'],
   web: [...clientDependencies, 'ui'],
   mobile: [...clientDependencies, 'mobile-ui'],
 } as const
-
-export const apiModuleDependencies = {
-  'background-jobs': [],
-  'exam-calendar': [],
-  health: [],
-  identity: ['staff'],
-  'learning-content': ['background-jobs', 'preparation', 'qualification-paths', 'staff'],
-  'content-catalogue': ['learning-content', 'staff'],
-  preparation: ['identity', 'exam-calendar', 'qualification-paths'],
-  'qualification-paths': [],
-  'qualification-process': ['identity', 'exam-calendar', 'preparation', 'learning-content'],
-  learning: [],
-  'daily-plan': ['learning'],
-  streak: ['learning'],
-  notifications: [],
-  staff: [],
-  'learning-xp': ['learning', 'notifications'],
-  profiles: ['learning-xp', 'streak', 'preparation', 'qualification-paths'],
-  rankings: ['learning-xp', 'profiles'],
-  'written-study': [
-    'identity',
-    'preparation',
-    'learning-content',
-    'learning',
-    'daily-plan',
-    'streak',
-    'learning-xp',
-    'notifications',
-  ],
-  'oral-study': [
-    'identity',
-    'learning-xp',
-    'notifications',
-    'preparation',
-    'learning-content',
-    'learning',
-    'daily-plan',
-    'streak',
-  ],
-  'mock-exams': [
-    'identity',
-    'learning-xp',
-    'notifications',
-    'preparation',
-    'learning-content',
-    'learning',
-    'written-study',
-    'streak',
-  ],
-  'submission-processing': [
-    'submissions',
-    'work-items',
-    'preparation',
-    'learning-content',
-    'exam-calendar',
-    'identity',
-    'learning-xp',
-  ],
-  'source-editorial': ['learning-content', 'staff', 'work-items'],
-  'work-drafts': ['learning-content', 'staff', 'work-items'],
-  'work-items': ['staff', 'submissions', 'learning-content', 'notifications'],
-  submissions: [
-    'identity',
-    'exam-calendar',
-    'preparation',
-    'learning-content',
-    'notifications',
-    'learning-xp',
-  ],
-  'material-updates': ['learning-content', 'notifications', 'preparation', 'qualification-paths'],
-  'path-reset': [
-    'identity',
-    'preparation',
-    'learning',
-    'written-study',
-    'oral-study',
-    'mock-exams',
-    'qualification-process',
-  ],
-  'account-deletion': [
-    'path-reset',
-    'preparation',
-    'written-study',
-    'oral-study',
-    'learning-xp',
-    'streak',
-    'submissions',
-    'notifications',
-    'staff',
-  ],
-} as const satisfies Record<string, ReadonlyArray<string>>
 
 export const universalPackages = [
   'utils',
@@ -154,3 +68,330 @@ export const universalPackages = [
 ]
 
 export const testFilePattern = '\\.(test|spec)\\.[cm]?[jt]sx?$'
+
+export const backendRoots = ['packages/backend', 'apps/api', 'apps/worker']
+
+export const sharedResponseMapperPattern = /^Shared[A-Za-z0-9]*ResponseMapper\.ts$/
+
+const studyModuleDependencies = [
+  'identity',
+  'preparation',
+  'learning-content',
+  'learning',
+  'gamification',
+]
+
+export const backendModuleDependencies = {
+  identity: ['staff'],
+  staff: [],
+  qualifications: [],
+  preparation: ['identity', 'qualifications'],
+  sources: ['preparation', 'qualifications', 'staff'],
+  'learning-content': ['preparation', 'qualifications', 'staff', 'sources'],
+  learning: [],
+  notifications: ['identity'],
+  gamification: ['identity', 'notifications', 'learning'],
+  'written-study': studyModuleDependencies,
+  'oral-study': studyModuleDependencies,
+  'mock-exams': [...studyModuleDependencies, 'written-study'],
+  submissions: [
+    'identity',
+    'preparation',
+    'qualifications',
+    'learning-content',
+    'notifications',
+    'gamification',
+  ],
+  'editorial-work': ['staff', 'qualifications', 'learning-content'],
+  'public-profile': ['identity', 'preparation', 'gamification'],
+  'content-catalogue': ['staff', 'sources', 'learning-content'],
+} as const satisfies Record<string, ReadonlyArray<string>>
+
+export const workflowDependencies = {
+  'editorial-publishing': ['staff', 'sources', 'learning-content', 'editorial-work', 'submissions'],
+  'source-editorial': ['staff', 'sources', 'learning-content', 'editorial-work'],
+  'submission-processing': [
+    'identity',
+    'staff',
+    'qualifications',
+    'preparation',
+    'learning-content',
+    'gamification',
+    'notifications',
+    'submissions',
+    'editorial-work',
+  ],
+  'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
+  'path-reset': ['identity', 'preparation', 'written-study', 'oral-study', 'mock-exams'],
+  'account-deletion': [
+    'identity',
+    'staff',
+    'preparation',
+    'learning-content',
+    'written-study',
+    'oral-study',
+    'mock-exams',
+    'gamification',
+    'notifications',
+    'submissions',
+    'editorial-work',
+  ],
+} as const satisfies Record<string, ReadonlyArray<string>>
+
+export type CrossOwnerRead = {
+  readonly reader: string
+  readonly owners: ReadonlyArray<string>
+  readonly reason: string
+}
+
+export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
+  {
+    reader: 'workflows/material-updates/infrastructure/persistence/MaterialUpdateReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'A material update collects what was published or withdrawn on a path and lists those questions in study order.',
+  },
+  {
+    reader: 'modules/content-catalogue/infrastructure/persistence/CatalogueReadStatements.ts',
+    owners: [
+      'editorial-work',
+      'identity',
+      'learning-content',
+      'qualifications',
+      'sources',
+      'submissions',
+    ],
+    reason: 'The team sees the open work, the cited editions and the paths of any content.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/WrittenCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'identity', 'learning-content', 'sources', 'written-study'],
+    reason:
+      'The written catalogue filters questions by state and open work and shows learner statistics.',
+  },
+  {
+    reader: 'modules/content-catalogue/infrastructure/persistence/OralCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'identity', 'learning-content', 'oral-study', 'qualifications'],
+    reason:
+      'The oral catalogue filters questions by state and open work and shows learner statistics.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/KnowledgeCheckCatalogueReadStatements.ts',
+    owners: ['editorial-work', 'learning-content'],
+    reason: 'Knowledge checks are listed with their open work and whether they need reapproval.',
+  },
+  {
+    reader:
+      'modules/content-catalogue/infrastructure/persistence/ReferenceCatalogueReadStatements.ts',
+    owners: ['sources', 'storage'],
+    reason: 'The team picks documents, units and paths when it writes a question.',
+  },
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/WorkItemReadStatements.ts',
+    owners: ['identity', 'staff', 'qualifications'],
+    reason:
+      'The work queue names its assignees, those who may take work and the path of each source.',
+  },
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/ReferenceCheckReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A reference check finds the current revisions that cite a changed fragment as essential.',
+  },
+  {
+    reader:
+      'modules/learning-content/infrastructure/persistence/QuestionReferenceReadStatements.ts',
+    owners: ['editorial-work', 'sources'],
+    reason: 'A published revision is shown with the sources it cites and the checks made of them.',
+  },
+  {
+    reader:
+      'modules/learning-content/infrastructure/persistence/QuestionReferenceWriteStatements.ts',
+    owners: ['sources', 'storage'],
+    reason:
+      'The essential sources of a draft are verified against the current edition and its stored file.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/LinkedQuestionReadStatements.ts',
+    owners: ['sources'],
+    reason: 'The questions linked to a document follow its sections across editions.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/WrittenQuestionStatements.ts',
+    owners: ['sources'],
+    reason: 'A written question takes its paths from the document it belongs to.',
+  },
+  {
+    reader:
+      'modules/learning-content/infrastructure/persistence/oral/OralQuestionStructureStatements.ts',
+    owners: ['qualifications', 'submissions'],
+    reason:
+      'A regional link names the district chamber and checks the recalled question set it comes from.',
+  },
+  {
+    reader: 'modules/sources/infrastructure/persistence/SourceReadStatements.ts',
+    owners: ['storage'],
+    reason: 'The official files of an edition are listed with the page count of each stored PDF.',
+  },
+  {
+    reader: 'modules/sources/infrastructure/persistence/ReferenceDocumentReadStatements.ts',
+    owners: ['storage'],
+    reason: 'A package candidate is listed with the size of its stored PDF.',
+  },
+  {
+    reader: 'modules/preparation/infrastructure/persistence/PathReadStatements.ts',
+    owners: ['qualifications'],
+    reason: 'A learner path is shown with its catalogue names, exam session and district chamber.',
+  },
+  {
+    reader: 'modules/preparation/infrastructure/persistence/ChecklistReadStatements.ts',
+    owners: ['qualifications'],
+    reason: 'A past checklist is shown with the exam session it was prepared for.',
+  },
+  {
+    reader: 'modules/gamification/infrastructure/persistence/RankingReadStatements.ts',
+    owners: ['identity'],
+    reason:
+      'A ranking shows the name, image and profile visibility of each account and leaves out the ones waiting for deletion.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/material/MaterialReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'Study material is the published questions of a path with the learner coverage of each.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/session/SessionReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'A session shows its pinned question revisions, document and withdrawals with the learner answers.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/ReviewReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Due reviews and their history follow the substantive content of the pinned and current revisions.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/personal/FavoritesReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason: 'Favourites are listed and drawn from the published questions of a path.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/personal/NotesReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason: 'Notes are listed with their question, document and the wording they were written for.',
+  },
+  {
+    reader:
+      'modules/written-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Question details join the current published revision with the learner history.',
+  },
+  {
+    reader: 'modules/written-study/infrastructure/persistence/personal/NotesWriteStatements.ts',
+    owners: ['learning-content'],
+    reason: 'A saved note pins the current revision of its question.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/MaterialReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Study material is the published questions of a path with the learner coverage of each.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/session/SessionReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A session shows its pinned question revisions, category and withdrawals with the learner assessments.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/ReviewReadStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Due reviews and their history follow the substantive content of the pinned and current revisions.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/personal/FavoritesReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Favourites are listed and drawn from the published questions of a path.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/personal/NotesReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Notes are listed with their question, category and the wording they were written for.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Question details join the current published revision with the learner history.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/personal/NotesWriteStatements.ts',
+    owners: ['learning-content'],
+    reason: 'A saved note pins the current revision of its question.',
+  },
+  {
+    reader: 'modules/oral-study/infrastructure/persistence/quiz/SessionQuizReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'A quiz draws published knowledge checks that match the wording pinned by the session.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Attempt details and review join the pinned question revision and answer correctness.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptRecordStatements.ts',
+    owners: ['learning-content'],
+    reason: 'An attempt question is shown with its pinned revision body and answer texts.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/AttemptScoringStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/BlueprintReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'Drawing an exam joins the published questions of a path with the documents of each blueprint section.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/RetryableQuestionStatements.ts',
+    owners: ['learning-content'],
+    reason:
+      'A retry takes the current published revisions of the questions answered wrong that are still on the path.',
+  },
+  {
+    reader: 'modules/staff/infrastructure/persistence/StaffAccessReadStatements.ts',
+    owners: ['identity'],
+    reason: 'Access is the role of an account that is not pending deletion, found by id or e-mail.',
+  },
+  {
+    reader: 'modules/staff/infrastructure/persistence/TeamReadStatements.ts',
+    owners: ['identity'],
+    reason: 'Team members, access history and activity name accounts and drop deleted ones.',
+  },
+]
+
+export type CrossOwnerWrite = {
+  readonly writer: string
+  readonly owner: string
+  readonly table: string
+  readonly column: string
+  readonly reason: string
+}
+
+export const crossOwnerWrites: ReadonlyArray<CrossOwnerWrite> = [
+  {
+    writer: 'modules/staff/infrastructure/persistence/StaffWriteStatements.ts',
+    owner: 'identity',
+    table: 'users',
+    column: 'role',
+    reason: 'The staff role stays in users.role and only staff changes it (ADR-0028).',
+  },
+]

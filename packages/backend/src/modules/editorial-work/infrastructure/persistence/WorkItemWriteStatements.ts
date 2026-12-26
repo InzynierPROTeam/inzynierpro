@@ -1,0 +1,384 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { Uuid } from '@inzpro/domain/common/id'
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  workKindEditionReview,
+  WorkItemId,
+  workKindQuestionIssue,
+  workSourceEliBuild,
+  WorkSource,
+  workSourceValues,
+  workStatusInProgress,
+  workStatusMerged,
+  workStatusOpen,
+  WorkStatus,
+  workTargetDocumentEdition,
+} from '@inzpro/domain/modules/work-items/work-item'
+import { Schema } from 'effect'
+import { type SqlClient, SqlSchema } from 'effect/sql'
+import {
+  workAssessments,
+  workEvents,
+  workItemFixes,
+  workItems,
+  workSources,
+  workTargets,
+  workUnattachedSources,
+} from '~backend/database/tables/editorial-work.js'
+import { advisoryLockKey } from '~backend/runtime/database/AdvisoryLock.js'
+import * as Table from '~backend/runtime/database/Table.js'
+
+const originals = workTargets.as('original')
+
+const others = workTargets.as('other')
+
+const successors = workItems.as('successor')
+
+const itemId = Table.select({ id: workItems.id })
+
+const fixedItem = Table.select({ itemId: workItemFixes.itemId })
+
+const lockedItem = Table.select(workItems.pick('id', 'kind', 'status', 'priority', 'assigneeId'))
+
+const latestIssue = Table.select(workItems.pick('id', 'status'))
+
+const target = Table.select(workTargets.pick('type', 'targetId'))
+
+const source = Table.select(workSources.pick('type', 'sourceId', 'questionType', 'questionId'))
+
+const unattachedSource = Table.select(workUnattachedSources.pick('type', 'sourceId'))
+
+const CandidateRow = Schema.Struct({ sourceId: Uuid, position: RecalledQuestionPosition })
+
+const ItemSource = Schema.Struct({ itemId: WorkItemId, sourceId: Uuid })
+
+const ItemRevision = Schema.Struct({ itemId: WorkItemId, revisionId: Uuid })
+
+export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
+  const activeStatuses = [workStatusOpen, workStatusInProgress]
+
+  return {
+    lockTargetsOf: SqlSchema.void({
+      Request: WorkItemId,
+      execute: id => sql`
+        SELECT pg_advisory_xact_lock(
+          hashtextextended(${advisoryLockKey('work-target')} || ${workTargets.targetId}::text, 0)
+        )
+        FROM ${workTargets}
+        WHERE ${workTargets.itemId} = ${id}
+        ORDER BY ${workTargets.targetId}
+      `,
+    }),
+    lockTarget: SqlSchema.void({
+      Request: Uuid,
+      execute: targetId => sql`
+        SELECT pg_advisory_xact_lock(
+          hashtextextended(${advisoryLockKey('work-target', targetId)}, 0)
+        )
+      `,
+    }),
+    lockItem: SqlSchema.findOneOption({
+      Request: WorkItemId,
+      Result: lockedItem.Result,
+      execute: id => sql`
+        SELECT ${lockedItem.columns}
+        FROM ${workItems}
+        WHERE ${workItems.id} = ${id}
+        FOR NO KEY UPDATE
+      `,
+    }),
+    findTargets: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: target.Result,
+      execute: id => sql`
+        SELECT ${target.columns}
+        FROM ${workTargets}
+        WHERE ${workTargets.itemId} = ${id}
+        ORDER BY ${workTargets.type}, ${workTargets.targetId}
+      `,
+    }),
+    findSources: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: Schema.Struct({ ...source.Result.fields, type: WorkSource }),
+      execute: id => sql`
+        SELECT ${source.columns}
+        FROM ${workSources}
+        WHERE ${workSources.itemId} = ${id}
+          AND ${workSources.type} IN ${sql.in(workSourceValues)}
+        ORDER BY ${workSources.sourceId}
+      `,
+    }),
+    findUnattachedSources: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: unattachedSource.Result,
+      execute: id => sql`
+        SELECT ${unattachedSource.columns}
+        FROM ${workUnattachedSources}
+        WHERE ${workUnattachedSources.itemId} = ${id}
+        ORDER BY ${workUnattachedSources.sourceId}
+      `,
+    }),
+    findCandidates: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: CandidateRow,
+      execute: id => sql`
+        SELECT ${workAssessments.sourceId}, ${workAssessments.position}
+        FROM ${workAssessments}
+        JOIN ${workSources} ON ${workSources.sourceId} = ${workAssessments.sourceId}
+        WHERE ${workSources.itemId} = ${id}
+          AND ${workAssessments.assessment} = 'candidate'
+        ORDER BY ${workAssessments.sourceId}, ${workAssessments.position}
+      `,
+    }),
+    findPublishedFix: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: fixedItem.Result,
+      execute: id => sql`
+        SELECT ${fixedItem.columns}
+        FROM ${workItemFixes}
+        WHERE ${workItemFixes.itemId} = ${id}
+          AND ${workItemFixes.publishedAt} IS NOT NULL
+        LIMIT 1
+      `,
+    }),
+    findActiveSuccessor: SqlSchema.findAll({
+      Request: WorkItemId,
+      Result: itemId.Result,
+      execute: id => sql`
+        SELECT ${successors.id} AS id
+        FROM ${originals}
+        JOIN ${others} ON ${others.type} = ${originals.type}
+          AND ${others.targetId} = ${originals.targetId}
+        JOIN ${successors} ON ${successors.id} = ${others.itemId}
+        WHERE ${originals.itemId} = ${id}
+          AND ${others.itemId} <> ${id}
+          AND ${successors.kind} = ${workKindQuestionIssue}
+          AND ${successors.status} IN ${sql.in(activeStatuses)}
+        LIMIT 1
+      `,
+    }),
+    lockLatestIssue: SqlSchema.findOneOption({
+      Request: Uuid,
+      Result: latestIssue.Result,
+      execute: questionId => sql`
+        SELECT ${latestIssue.columns}
+        FROM ${workItems}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
+        WHERE ${workTargets.targetId} = ${questionId}
+          AND ${workItems.kind} = ${workKindQuestionIssue}
+        ORDER BY (${workItems.status} IN ${sql.in(activeStatuses)}) DESC, ${workItems.id} DESC
+        LIMIT 1
+        FOR NO KEY UPDATE OF ${workItems}
+      `,
+    }),
+    findLatestFix: SqlSchema.findOneOption({
+      Request: Uuid,
+      Result: itemId.Result,
+      execute: revisionId => sql`
+        SELECT ${workItems.id} AS id
+        FROM ${workItemFixes}
+        JOIN ${workItems} ON ${workItems.id} = ${workItemFixes.itemId}
+        WHERE ${workItemFixes.revisionId} = ${revisionId}
+          AND ${workItems.status} IN ${sql.in(activeStatuses)}
+        ORDER BY ${workItemFixes.linkedAt} DESC, ${workItems.id} DESC
+        LIMIT 1
+      `,
+    }),
+    lockEditionReviews: SqlSchema.findAll({
+      Request: DocumentEditionId,
+      Result: itemId.Result,
+      execute: editionId => sql`
+        SELECT ${workItems.id} AS id
+        FROM ${workItems}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
+        WHERE ${workTargets.targetId} = ${editionId}
+          AND ${workTargets.type} = ${workTargetDocumentEdition}
+          AND ${workItems.kind} = ${workKindEditionReview}
+          AND ${workItems.status} IN ${sql.in(activeStatuses)}
+        ORDER BY ${workItems.id}
+        FOR NO KEY UPDATE OF ${workItems}
+      `,
+    }),
+    findBuildReview: SqlSchema.findAll({
+      Request: EliBuildId,
+      Result: fixedItem.Result,
+      execute: buildId => sql`
+        SELECT ${workSources.itemId} AS item_id
+        FROM ${workSources}
+        WHERE ${workSources.type} = ${workSourceEliBuild}
+          AND ${workSources.sourceId} = ${buildId}
+      `,
+    }),
+    addItem: SqlSchema.findOne({
+      Request: workItems.insertSchema(
+        'kind',
+        'title',
+        'description',
+        'priority',
+        'status',
+        'previousId',
+        'questionId',
+      ),
+      Result: itemId.Result,
+      execute: values => sql`
+        INSERT INTO ${workItems} ${sql.insert(values)}
+        RETURNING ${itemId.columns}
+      `,
+    }),
+    addSource: SqlSchema.void({
+      Request: workSources.insertSchema(
+        'itemId',
+        'type',
+        'sourceId',
+        'pathId',
+        'questionType',
+        'questionId',
+      ),
+      execute: values => sql`INSERT INTO ${workSources} ${sql.insert(values)}`,
+    }),
+    addBuildSource: SqlSchema.void({
+      Request: workSources.insertSchema('itemId', 'sourceId'),
+      execute: ({ itemId, sourceId }) => sql`
+        INSERT INTO ${workSources} ${sql.insert({ itemId, type: workSourceEliBuild, sourceId })}
+      `,
+    }),
+    addTarget: SqlSchema.void({
+      Request: workTargets.insertSchema('itemId', 'type', 'targetId'),
+      execute: values => sql`
+        INSERT INTO ${workTargets} ${sql.insert(values)}
+        ON CONFLICT DO NOTHING
+      `,
+    }),
+    addUnattachedSources: SqlSchema.void({
+      Request: Schema.NonEmptyArray(
+        workUnattachedSources.insertSchema('itemId', 'type', 'sourceId', 'pathId'),
+      ),
+      execute: values => sql`INSERT INTO ${workUnattachedSources} ${sql.insert(values)}`,
+    }),
+    keepDetachedSource: SqlSchema.void({
+      Request: ItemSource,
+      execute: ({ itemId, sourceId }) => sql`
+        INSERT INTO ${workUnattachedSources} (${Table.names(workUnattachedSources.itemId, workUnattachedSources.type, workUnattachedSources.sourceId, workUnattachedSources.pathId)})
+        SELECT ${workSources.itemId}, ${workSources.type}, ${workSources.sourceId}, ${workSources.pathId}
+        FROM ${workSources}
+        WHERE ${workSources.itemId} = ${itemId}
+          AND ${workSources.sourceId} = ${sourceId}
+      `,
+    }),
+    moveUnattachedSources: SqlSchema.void({
+      Request: Schema.Struct({ from: WorkItemId, to: WorkItemId }),
+      execute: ({ from, to }) => sql`
+        UPDATE ${workUnattachedSources}
+        SET ${Table.names(workUnattachedSources.itemId)} = ${to}
+        WHERE ${workUnattachedSources.itemId} = ${from}
+      `,
+    }),
+    deleteSource: SqlSchema.void({
+      Request: ItemSource,
+      execute: ({ itemId, sourceId }) => sql`
+        DELETE FROM ${workSources}
+        WHERE ${workSources.itemId} = ${itemId}
+          AND ${workSources.sourceId} = ${sourceId}
+      `,
+    }),
+    moveSource: SqlSchema.void({
+      Request: Schema.Struct({ ...ItemSource.fields, toItemId: WorkItemId }),
+      execute: ({ itemId, toItemId, sourceId }) => sql`
+        UPDATE ${workSources}
+        SET ${Table.names(workSources.itemId)} = ${toItemId}
+        WHERE ${workSources.itemId} = ${itemId}
+          AND ${workSources.sourceId} = ${sourceId}
+      `,
+    }),
+    changeAssignee: SqlSchema.void({
+      Request: Schema.Struct({ id: WorkItemId, ...workItems.updateSchema('assigneeId').fields }),
+      execute: ({ id, ...changes }) => sql`
+        UPDATE ${workItems}
+        SET ${sql.update(changes)}
+        WHERE ${workItems.id} = ${id}
+      `,
+    }),
+    changePriority: SqlSchema.void({
+      Request: Schema.Struct({ id: WorkItemId, ...workItems.updateSchema('priority').fields }),
+      execute: ({ id, ...changes }) => sql`
+        UPDATE ${workItems}
+        SET ${sql.update(changes)}
+        WHERE ${workItems.id} = ${id}
+      `,
+    }),
+    changeStatus: SqlSchema.void({
+      Request: Schema.Struct({ id: WorkItemId, status: WorkStatus }),
+      execute: ({ id, status }) => sql`
+        UPDATE ${workItems}
+        SET ${Table.names(workItems.status)} = ${status}
+        WHERE ${workItems.id} = ${id}
+      `,
+    }),
+    markMerged: SqlSchema.void({
+      Request: Schema.Struct({ id: WorkItemId, into: WorkItemId }),
+      execute: ({ id, into }) => sql`
+        UPDATE ${workItems}
+        SET ${Table.names(workItems.status)} = ${workStatusMerged}, ${Table.names(workItems.mergedInto)} = ${into}
+        WHERE ${workItems.id} = ${id}
+      `,
+    }),
+    copyFixes: SqlSchema.void({
+      Request: Schema.Struct({ from: WorkItemId, to: WorkItemId }),
+      execute: ({ from, to }) => sql`
+        INSERT INTO ${workItemFixes} (${Table.names(workItemFixes.itemId, workItemFixes.revisionId, workItemFixes.linkedAt, workItemFixes.publishedAt)})
+        SELECT ${to}, ${workItemFixes.revisionId}, ${workItemFixes.linkedAt}, ${workItemFixes.publishedAt}
+        FROM ${workItemFixes}
+        WHERE ${workItemFixes.itemId} = ${from}
+        ON CONFLICT DO NOTHING
+      `,
+    }),
+    saveFix: SqlSchema.void({
+      Request: workItemFixes.insertSchema('itemId', 'revisionId', 'linkedAt'),
+      execute: values => sql`
+        INSERT INTO ${workItemFixes} ${sql.insert(values)}
+        ON CONFLICT (${Table.names(workItemFixes.itemId, workItemFixes.revisionId)})
+        DO UPDATE SET ${Table.assignExcluded(workItemFixes.linkedAt)}
+      `,
+    }),
+    publishFix: SqlSchema.void({
+      Request: Schema.Struct({ ...ItemRevision.fields, at: DateTimeUtc }),
+      execute: ({ itemId, revisionId, at }) => sql`
+        UPDATE ${workItemFixes}
+        SET ${Table.names(workItemFixes.publishedAt)} = ${at}
+        WHERE ${workItemFixes.itemId} = ${itemId}
+          AND ${workItemFixes.revisionId} = ${revisionId}
+      `,
+    }),
+    saveAssessment: SqlSchema.void({
+      Request: workAssessments.insertSchema('sourceId', 'position', 'assessment', 'questionId'),
+      execute: values => sql`
+        INSERT INTO ${workAssessments} ${sql.insert(values)}
+        ON CONFLICT (${Table.names(workAssessments.sourceId, workAssessments.position)})
+        DO UPDATE SET ${Table.assignExcluded(workAssessments.assessment, workAssessments.questionId)}
+      `,
+    }),
+    touchItem: SqlSchema.void({
+      Request: WorkItemId,
+      execute: id => sql`
+        UPDATE ${workItems}
+        SET ${Table.names(workItems.updatedAt)} = now()
+        WHERE ${workItems.id} = ${id}
+      `,
+    }),
+    addEvent: SqlSchema.void({
+      Request: workEvents.insertSchema(
+        'itemId',
+        'actorId',
+        'kind',
+        'value',
+        'sourceId',
+        'relatedId',
+        'position',
+        'assigneeId',
+      ),
+      execute: values => sql`INSERT INTO ${workEvents} ${sql.insert(values)}`,
+    }),
+  }
+}

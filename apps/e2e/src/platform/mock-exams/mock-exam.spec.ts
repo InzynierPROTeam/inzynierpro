@@ -1,6 +1,8 @@
+import { AttemptQuestion } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
 import { expect } from '@playwright/test'
 import { Schema } from 'effect'
+import { platformUrl } from '~e2e/environment'
 import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
 import { toastsOn } from '~e2e/support/live-regions'
 import { chooseExamOption, finishMockExam, openQuestionMap } from '~e2e/support/mock-exam'
@@ -341,7 +343,9 @@ test('failed exam answer and flag writes restore the saved question and navigato
   )
   await page.getByRole('radio').first().click()
   await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
-  await expect(page.getByText('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.')).toBeVisible()
+  await expect(
+    toastsOn(page).getByText('Nie udało się zapisać odpowiedzi. Spróbuj ponownie.'),
+  ).toBeVisible()
   await (
     await openQuestionMap(page)
   )
@@ -358,7 +362,9 @@ test('failed exam answer and flag writes restore the saved question and navigato
   )
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
   await flag.click()
-  await expect(page.getByText('Nie udało się oznaczyć pytania. Spróbuj ponownie.')).toBeVisible()
+  await expect(
+    toastsOn(page).getByText('Nie udało się oznaczyć pytania. Spróbuj ponownie.'),
+  ).toBeVisible()
   await expect(flag).toHaveAttribute('aria-pressed', 'false')
   await expect(
     (await openQuestionMap(page)).getByRole('link', {
@@ -368,7 +374,7 @@ test('failed exam answer and flag writes restore the saved question and navigato
   ).toBeVisible()
 })
 
-test('a delayed answer response preserves a newer flag after conflict reconciliation', async ({
+test('a flag set while an answer is on its way survives the delayed answer response', async ({
   onboarded: { page },
 }) => {
   await page.goto('/pisemny/egzamin/start')
@@ -392,11 +398,6 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
     .click()
   const flag = page.getByRole('button', { name: 'Wróć do tego pytania później' })
   await flag.click()
-  await expect(
-    page.getByText('To pytanie zmieniono na innym urządzeniu. Sprawdź je i spróbuj ponownie.'),
-  ).toBeVisible()
-  await expect(flag).toBeEnabled()
-  await flag.click()
   await expect(toastsOn(page).getByText('Pytanie 1 oznaczono do powrotu.')).toBeVisible()
   await expect(flag).toBeEnabled()
 
@@ -413,6 +414,93 @@ test('a delayed answer response preserves a newer flag after conflict reconcilia
       exact: true,
     }),
   ).toBeVisible()
+})
+
+test('an answer saved on another device is shown instead of the one that would overwrite it', async ({
+  onboarded: { page },
+}) => {
+  await page.goto('/pisemny/egzamin/start')
+
+  const shown = page.waitForResponse(
+    response => response.url().endsWith('/questions/1') && response.request().method() === 'GET',
+  )
+
+  await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
+
+  const response = await shown
+
+  const question = Schema.decodeUnknownSync(Schema.toCodecJson(AttemptQuestion))(
+    await response.json(),
+  )
+
+  const answers = page.getByRole('radiogroup', { name: 'Wybierz odpowiedź' }).getByRole('radio')
+
+  await expect(answers).toHaveCount(3)
+
+  const saved = await page.request.put(`${response.url()}/answer`, {
+    headers: { origin: platformUrl },
+    data: { answerId: question.answers[0]!.id, expectedVersion: question.version },
+  })
+
+  expect(saved.ok()).toBe(true)
+
+  await answers.nth(1).click()
+  await page.getByRole('button', { name: 'Zapisz odpowiedź' }).click()
+
+  await expect(
+    page.getByText(
+      'Odpowiedź na to pytanie zmieniono na innym urządzeniu. Sprawdź ją i zapisz ponownie.',
+    ),
+  ).toBeVisible()
+  await (await openQuestionMap(page)).getByRole('link', { name: 'Pytanie 1,' }).click()
+  await expect(answers.first()).toBeChecked()
+})
+
+test('a learner who ran out of time sees the badges the exam earned at every width', async ({
+  onboarded: { page },
+}) => {
+  const attemptUrl = /\/mock-exams\/paths\/[^/]+\/attempts\/[^/]+(\/finish)?$/
+
+  const timedOut = <Attempt extends { readonly status: string }>(attempt: Attempt) => ({
+    ...attempt,
+    endReason: 'time-expired',
+    badges: [
+      { code: 'first_passed_mock_exam', xp: 250 },
+      { code: 'perfect_mock_exam', xp: 250 },
+      { code: 'unpaused_mock_exam_pass', xp: 100 },
+    ],
+  })
+
+  await page.route(attemptUrl, async route => {
+    const response = await route.fetch()
+    const body = await response.json()
+
+    if (route.request().method() === 'POST') {
+      await route.fulfill({ response, json: { ...body, attempt: timedOut(body.attempt) } })
+
+      return
+    }
+
+    await route.fulfill({ response, json: body.status === 'finished' ? timedOut(body) : body })
+  })
+
+  await page.goto('/pisemny/egzamin/start')
+  await page.getByRole('button', { name: 'Rozpocznij egzamin' }).click()
+  await finishMockExam(page)
+  await expect(page.getByText('Czas minął. Wynik obliczono z zapisanych odpowiedzi.')).toBeVisible()
+
+  const badges = page.getByRole('list', { name: 'Zdobyte odznaki' })
+
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(badges.getByRole('listitem')).toHaveCount(3)
+    await expect(badges).toBeInViewport()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true)
+  }
 })
 
 test('a learner answers and flags questions, pauses and resumes the exam, then finishes and sees the pause in the summary', async ({

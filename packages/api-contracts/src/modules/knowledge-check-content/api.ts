@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import {
   KnowledgeCheckBasisUnavailable,
@@ -42,7 +43,7 @@ export const ListKnowledgeChecksEndpoint = HttpApiEndpoint.get(
     success: KnowledgeCheckCatalogueResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListOralKnowledgeChecksEndpoint = HttpApiEndpoint.get(
   'ListOralKnowledgeChecks',
@@ -53,7 +54,7 @@ export const ListOralKnowledgeChecksEndpoint = HttpApiEndpoint.get(
     success: KnowledgeChecksResponse,
     error: catalogueReadErrors,
   },
-)
+).middleware(AccountReadLimit)
 
 export const KnowledgeCheckCatalogueApi = HttpApiGroup.make('KnowledgeCheckCatalogue')
   .add(ListOralKnowledgeChecksEndpoint)
@@ -74,7 +75,7 @@ export const CreateKnowledgeCheckEndpoint = HttpApiEndpoint.post(
       QuestionImageUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const OpenKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
   'OpenKnowledgeCheckDraft',
@@ -84,7 +85,7 @@ export const OpenKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
     success: KnowledgeCheckDraftRef,
     error: [...staffOperationErrors, OralQuestionNotFound, KnowledgeCheckNotFound],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SaveKnowledgeCheckDraftEndpoint = HttpApiEndpoint.put(
   'SaveKnowledgeCheckDraft',
@@ -101,7 +102,7 @@ export const SaveKnowledgeCheckDraftEndpoint = HttpApiEndpoint.put(
       QuestionImageUnknown,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const PublishKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
   'PublishKnowledgeCheckDraft',
@@ -118,7 +119,7 @@ export const PublishKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
       KnowledgeCheckContentInvalid,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ReapproveKnowledgeCheckEndpoint = HttpApiEndpoint.post(
   'ReapproveKnowledgeCheck',
@@ -134,7 +135,7 @@ export const ReapproveKnowledgeCheckEndpoint = HttpApiEndpoint.post(
       KnowledgeCheckNotReapprovable,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const WithdrawKnowledgeCheckRevisionEndpoint = HttpApiEndpoint.post(
   'WithdrawKnowledgeCheckRevision',
@@ -149,7 +150,7 @@ export const WithdrawKnowledgeCheckRevisionEndpoint = HttpApiEndpoint.post(
       KnowledgeCheckNotWithdrawable,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const DiscardKnowledgeCheckDraftEndpoint = HttpApiEndpoint.delete(
   'DiscardKnowledgeCheckDraft',
@@ -165,7 +166,7 @@ export const DiscardKnowledgeCheckDraftEndpoint = HttpApiEndpoint.delete(
       KnowledgeCheckDraftConflict,
     ],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const KnowledgeCheckDraftsApi = HttpApiGroup.make('KnowledgeCheckDrafts')
   .add(CreateKnowledgeCheckEndpoint)

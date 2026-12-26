@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { InternalServerError } from '@inzpro/api-contracts/utils/api-error'
+import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -10,7 +11,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { Schema } from 'effect'
+import { DateTime, Schema } from 'effect'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -18,11 +19,32 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DeleteAccountSection } from './DeleteAccountSection'
 
 let respond: () => Response
+let readSession: () => Response
 let deletions: number
 let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient
 let router: ReturnType<typeof createAppRouter>
+
+const signedInSession = {
+  sessionId: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b70',
+  user: {
+    id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b6a',
+    email: 'kandydat@example.com',
+    name: '',
+    image: null,
+  },
+  role: 'user',
+  permissions: [],
+}
+
+const failure = () =>
+  Response.json(
+    Schema.encodeSync(InternalServerError)(
+      new InternalServerError({ type: 'internal_server_error', message: 'Failure' }),
+    ),
+    { status: 500 },
+  )
 
 const createAppRouter = () => {
   const rootRoute = createRootRoute({ component: Outlet })
@@ -39,6 +61,12 @@ const createAppRouter = () => {
     component: () => <h1>Profil użytkownika</h1>,
   })
 
+  const signIn = createRoute({
+    getParentRoute: () => rootRoute,
+    path: 'logowanie',
+    component: () => <h1>Logowanie</h1>,
+  })
+
   const accountDeletion = createRoute({
     getParentRoute: () => rootRoute,
     path: 'profil/usun-konto',
@@ -46,17 +74,20 @@ const createAppRouter = () => {
   })
 
   return createRouter({
-    routeTree: rootRoute.addChildren([home, profile, accountDeletion]),
+    routeTree: rootRoute.addChildren([home, profile, signIn, accountDeletion]),
     history: createMemoryHistory({ initialEntries: ['/profil/usun-konto'] }),
   })
 }
 
 beforeEach(() => {
   deletions = 0
+  readSession = () => Response.json(signedInSession)
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (new Request(input, init).method === 'DELETE') {
-      deletions++
+    if (new Request(input, init).method !== 'DELETE') {
+      return readSession()
     }
+
+    deletions++
 
     return respond()
   })
@@ -135,13 +166,7 @@ it('deletes the account, forgets cached data and returns home', async () => {
 })
 
 it('stays on the page after a failure so the deletion can be retried', async () => {
-  respond = () =>
-    Response.json(
-      Schema.encodeSync(InternalServerError)(
-        new InternalServerError({ type: 'internal_server_error', message: 'Failure' }),
-      ),
-      { status: 500 },
-    )
+  respond = failure
   await renderAccountDeletion()
   await click('button', 'Usuń konto')
 
@@ -156,4 +181,20 @@ it('stays on the page after a failure so the deletion can be retried', async () 
 
   await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
   expect(deletions).toBe(2)
+})
+
+it('sends a user signed out by a failed deletion to the sign-in page', async () => {
+  respond = failure
+  readSession = () => Response.json(null)
+  queryClient.setQueryData(['profile'], { name: 'Learner' })
+  queryClient.setQueryData(identityKeys.getCurrentSession({}), signedInSession, {
+    updatedAt: DateTime.toEpochMillis(DateTime.add(DateTime.nowUnsafe(), { minutes: 5 })),
+  })
+  await renderAccountDeletion()
+  await click('button', 'Usuń konto')
+
+  await vi.waitFor(() => expect(container.textContent).toContain('Logowanie'))
+  expect(router.state.location.pathname).toBe('/logowanie')
+  expect(router.state.location.search).toEqual({ redirect: '/profil/usun-konto' })
+  expect(queryClient.getQueryData(['profile'])).toBeUndefined()
 })

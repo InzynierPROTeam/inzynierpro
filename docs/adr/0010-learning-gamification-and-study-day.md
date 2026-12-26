@@ -10,7 +10,7 @@ The account earns each badge once. The catalog covers the first ended study and 
 
 Learners see the full catalog, earning criteria and reward amounts on their own profile. The public profile displays only earned badges. Every awarded badge creates an in-app notification. Newly earned streak and first-round badges get a full-screen celebration. When one action grants several rewards together with a celebrated badge, it presents them together. Other actions use toasts.
 
-Additional badges cover the first completed daily study plan, the first completed written topic, perfect written sessions and oral mini-quizzes, five full mock exam passes on a path, unpaused submitted passes, and perfect mock exams. A completed plan awards the badge once per account through the XP ledger.
+Additional badges cover the first completed daily study plan, the first completed written topic, perfect written sessions and oral mini-quizzes, five full mock exam passes on a path, unpaused submitted passes, and perfect mock exams. A completed plan awards the badge once per account through the XP ledger, also when lowering the target below the answered count completed it.
 
 Separate exam feedback badges recognize completed surveys for each exam part after that exam.
 
@@ -28,7 +28,7 @@ The user may deliberately generate and share an image with their streak or mock-
 
 ## XP
 
-XP and streak are per account and aggregate written and oral study across paths; history, rounds and SRS stay separate. A meaningful submitted attempt may earn base XP even when wrong. Independent correctness and due reviews may earn bonus points; an assisted answer gets no independent-success bonus. Opening the app, a question or an explanation earns nothing. Rules limit repeated points for the same question or action. Values and limits are shared backend configuration. A question earns XP at most once per study day and study kind across modes and paths, so repeating it cannot farm points. Completing a learning round earns a large one-off reward, because a round can span thousands of questions. XP lives in an append-only ledger whose unique award keys give idempotency and deduplication, and period totals are projected in the same transaction. The starting values are in the specification (#83).
+XP and streak are per account and aggregate written and oral study across paths; history, rounds and SRS stay separate. A meaningful submitted attempt may earn base XP even when wrong. Independent correctness and due reviews may earn bonus points; an assisted answer gets no independent-success bonus. Opening the app, a question or an explanation earns nothing. Rules limit repeated points for the same question or action. Values and limits are shared backend configuration. A question earns XP at most once per study day and study kind across modes and paths, so repeating it cannot farm points. Exam answers follow the same limit, however many exams contain the question, and earn for the study day on which they were given (ADR-0005). Completing a learning round earns a large one-off reward, because a round can span thousands of questions. XP lives in an append-only ledger whose unique award keys give idempotency and deduplication, and period totals are projected in the same transaction. The starting values are in the specification (#83).
 
 ## Daily goal and streak
 

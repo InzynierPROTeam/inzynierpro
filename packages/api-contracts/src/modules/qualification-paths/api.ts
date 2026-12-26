@@ -1,9 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { PublicReadLimit } from '~api-contracts/middleware/rate-limit/api.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { QualificationKindsQuery, QualificationScopesQuery, ResolvePathQuery } from './requests.js'
@@ -20,9 +17,9 @@ export const ListSpecializationsEndpoint = HttpApiEndpoint.get(
   {
     query: CursorPagination,
     success: SpecializationsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(PublicReadLimit)
 
 export const ListQualificationKindsEndpoint = HttpApiEndpoint.get(
   'ListQualificationKinds',
@@ -30,9 +27,9 @@ export const ListQualificationKindsEndpoint = HttpApiEndpoint.get(
   {
     query: QualificationKindsQuery,
     success: QualificationKindsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(PublicReadLimit)
 
 export const ListQualificationScopesEndpoint = HttpApiEndpoint.get(
   'ListQualificationScopes',
@@ -40,9 +37,9 @@ export const ListQualificationScopesEndpoint = HttpApiEndpoint.get(
   {
     query: QualificationScopesQuery,
     success: QualificationScopesResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(PublicReadLimit)
 
 export const ResolveQualificationPathEndpoint = HttpApiEndpoint.get(
   'ResolveQualificationPath',
@@ -50,9 +47,9 @@ export const ResolveQualificationPathEndpoint = HttpApiEndpoint.get(
   {
     query: ResolvePathQuery,
     success: ResolvedPathResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest],
+    error: [InvalidRequest],
   },
-)
+).middleware(PublicReadLimit)
 
 export const QualificationPathsApi = HttpApiGroup.make('QualificationPaths')
   .add(ListSpecializationsEndpoint)

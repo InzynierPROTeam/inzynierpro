@@ -9,6 +9,6 @@ export const useMergeWork = () => {
   return useMutation({
     mutationKey: ['mergeWork'],
     mutationFn: mergeWork,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

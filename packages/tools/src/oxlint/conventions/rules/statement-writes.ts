@@ -1,10 +1,11 @@
 import { defineRule, type ESTree } from '@oxlint/plugins'
 
+import { sqlRuntimeSource } from '../../backend-source.ts'
 import { normalizedPath } from './path.ts'
 import { isSqlTag } from './sql-tag.ts'
 
 const statementsFile =
-  /\/apps\/api\/src\/modules\/[^/]+\/infrastructure\/(?:[^/]+\/)*[^/]+\.statements\.postgres\.ts$/
+  /\/packages\/backend\/src\/(?:modules|workflows)\/[^/]+\/infrastructure\/(?:[^/]+\/)*[A-Z][A-Za-z0-9]*Statements\.ts$/
 
 const rowLock = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/g
 const writes = /\bINSERT\s+INTO\b|\bUPDATE\s+[?\w]/
@@ -72,7 +73,10 @@ export const statementWritesRule = defineRule({
     },
   },
   create(context) {
-    if (!statementsFile.test(normalizedPath(context.filename))) {
+    if (
+      !statementsFile.test(normalizedPath(context.filename)) &&
+      sqlRuntimeSource(context.filename)?.name.endsWith('Statements') !== true
+    ) {
       return {}
     }
 

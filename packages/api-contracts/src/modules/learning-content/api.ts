@@ -1,5 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
+import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { CatalogueDocumentParams } from '~api-contracts/modules/content-catalogue/requests.js'
 import {
   ContentUploadNotFound,
@@ -41,11 +42,7 @@ import {
 } from '~api-contracts/modules/learning-content/responses.js'
 import { PathAccessDenied } from '~api-contracts/modules/preparation/errors.js'
 import { StaffPermissionRequired } from '~api-contracts/modules/staff/errors.js'
-import {
-  InternalServerError,
-  InvalidRequest,
-  RateLimitExceeded,
-} from '~api-contracts/utils/api-error.js'
+import { InvalidRequest } from '~api-contracts/utils/api-error.js'
 import { OffsetPagination, CursorPagination } from '~api-contracts/utils/pagination.js'
 
 import { EliBuildNotFound, SourceConflict } from './errors.js'
@@ -58,9 +55,9 @@ export const GetReferenceDocumentsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentsParams,
     query: CursorPagination,
     success: ReferenceDocumentsResponse,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, PathAccessDenied],
+    error: [InvalidRequest, PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetReferenceDocumentEndpoint = HttpApiEndpoint.get(
   'GetReferenceDocument',
@@ -69,9 +66,9 @@ export const GetReferenceDocumentEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: ReferenceDocumentResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetDocumentSectionsEndpoint = HttpApiEndpoint.get(
   'GetDocumentSections',
@@ -80,9 +77,9 @@ export const GetDocumentSectionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentSectionsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetDocumentPdfEndpoint = HttpApiEndpoint.get(
   'GetDocumentPdf',
@@ -91,9 +88,9 @@ export const GetDocumentPdfEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentPdfResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetDocumentPdfDownloadEndpoint = HttpApiEndpoint.get(
   'GetDocumentPdfDownload',
@@ -102,15 +99,9 @@ export const GetDocumentPdfDownloadEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentPdfDownloadResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      PathAccessDenied,
-      ReferenceDocumentNotFound,
-      DocumentDownloadNotAllowed,
-    ],
+    error: [PathAccessDenied, ReferenceDocumentNotFound, DocumentDownloadNotAllowed],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetDocumentPackageCandidatesEndpoint = HttpApiEndpoint.get(
   'GetDocumentPackageCandidates',
@@ -118,9 +109,9 @@ export const GetDocumentPackageCandidatesEndpoint = HttpApiEndpoint.get(
   {
     params: GetReferenceDocumentsParams,
     success: DocumentPackageCandidatesResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied],
+    error: [PathAccessDenied],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetDocumentQuestionCountsEndpoint = HttpApiEndpoint.get(
   'GetDocumentQuestionCounts',
@@ -129,9 +120,9 @@ export const GetDocumentQuestionCountsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: DocumentEditionQuery,
     success: DocumentQuestionCountsResponse,
-    error: [InternalServerError, RateLimitExceeded, PathAccessDenied, ReferenceDocumentNotFound],
+    error: [PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetLinkedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
   'GetLinkedWrittenQuestions',
@@ -140,15 +131,9 @@ export const GetLinkedWrittenQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: LinkedQuestionsQuery,
     success: LinkedWrittenQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ReferenceDocumentNotFound,
-    ],
+    error: [InvalidRequest, PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetLinkedOralQuestionsEndpoint = HttpApiEndpoint.get(
   'GetLinkedOralQuestions',
@@ -157,15 +142,9 @@ export const GetLinkedOralQuestionsEndpoint = HttpApiEndpoint.get(
     params: GetReferenceDocumentParams,
     query: LinkedQuestionsQuery,
     success: LinkedOralQuestionsResponse,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      PathAccessDenied,
-      ReferenceDocumentNotFound,
-    ],
+    error: [InvalidRequest, PathAccessDenied, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const SourcesApi = HttpApiGroup.make('Sources')
   .add(GetReferenceDocumentsEndpoint)
@@ -174,6 +153,10 @@ export const SourcesApi = HttpApiGroup.make('Sources')
   .add(GetDocumentPdfEndpoint)
   .add(GetDocumentPdfDownloadEndpoint)
   .add(GetDocumentPackageCandidatesEndpoint)
+  .middleware(Authentication)
+  .prefix('/sources')
+
+export const LinkedQuestionsApi = HttpApiGroup.make('LinkedQuestions')
   .add(GetDocumentQuestionCountsEndpoint)
   .add(GetLinkedWrittenQuestionsEndpoint)
   .add(GetLinkedOralQuestionsEndpoint)
@@ -186,9 +169,9 @@ export const RequestContentUploadEndpoint = HttpApiEndpoint.post(
   {
     payload: RequestContentUploadPayload,
     success: ContentUpload,
-    error: [InternalServerError, RateLimitExceeded, InvalidRequest, StaffPermissionRequired],
+    error: [InvalidRequest, StaffPermissionRequired],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ConfirmContentUploadEndpoint = HttpApiEndpoint.post(
   'ConfirmContentUpload',
@@ -196,16 +179,9 @@ export const ConfirmContentUploadEndpoint = HttpApiEndpoint.post(
   {
     params: ContentUploadParams,
     success: UploadedImage,
-    error: [
-      InternalServerError,
-      RateLimitExceeded,
-      InvalidRequest,
-      StaffPermissionRequired,
-      ContentUploadNotFound,
-      ContentUploadRejected,
-    ],
+    error: [InvalidRequest, StaffPermissionRequired, ContentUploadNotFound, ContentUploadRejected],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
   .add(RequestContentUploadEndpoint)
@@ -213,37 +189,32 @@ export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
   .middleware(Authentication)
   .prefix('/admin/content-assets')
 
-export const staffOperationErrors = [
-  InternalServerError,
-  RateLimitExceeded,
-  InvalidRequest,
-  StaffPermissionRequired,
-] as const
+export const staffOperationErrors = [InvalidRequest, StaffPermissionRequired] as const
 
 export const ListDocumentsEndpoint = HttpApiEndpoint.get('ListDocuments', '/documents', {
   query: OffsetPagination,
   success: Responses.SourceDocuments,
   error: staffOperationErrors,
-})
+}).middleware(AccountReadLimit)
 
 export const GetDocumentEndpoint = HttpApiEndpoint.get('GetDocument', '/documents/:documentId', {
   params: CatalogueDocumentParams,
   success: Responses.SourceDocument,
   error: [...staffOperationErrors, ReferenceDocumentNotFound],
-})
+}).middleware(AccountReadLimit)
 
 export const CreateDocumentEndpoint = HttpApiEndpoint.post('CreateDocument', '/documents', {
   payload: SourceDocumentPayload,
   success: Responses.SavedDocument,
   error: [...staffOperationErrors, SourceConflict],
-})
+}).middleware(AccountWriteLimit)
 
 export const EditDocumentEndpoint = HttpApiEndpoint.put('EditDocument', '/documents/:documentId', {
   params: CatalogueDocumentParams,
   payload: SourceDocumentPayload,
   success: Responses.SavedDocument,
   error: [...staffOperationErrors, SourceConflict, ReferenceDocumentNotFound],
-})
+}).middleware(AccountWriteLimit)
 
 export const ListRelocationsEndpoint = HttpApiEndpoint.get(
   'ListRelocations',
@@ -254,7 +225,7 @@ export const ListRelocationsEndpoint = HttpApiEndpoint.get(
     success: Responses.EditionRelocations,
     error: [...staffOperationErrors, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const ListEditionsEndpoint = HttpApiEndpoint.get(
   'ListEditions',
@@ -265,13 +236,13 @@ export const ListEditionsEndpoint = HttpApiEndpoint.get(
     success: Responses.SourceEditions,
     error: [...staffOperationErrors, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const GetEditionEndpoint = HttpApiEndpoint.get('GetEdition', '/editions/:editionId', {
   params: EditionParams,
   success: Responses.SourceEdition,
   error: [...staffOperationErrors, ReferenceDocumentNotFound],
-})
+}).middleware(AccountReadLimit)
 
 export const GetEditionSectionsEndpoint = HttpApiEndpoint.get(
   'GetEditionSections',
@@ -281,7 +252,7 @@ export const GetEditionSectionsEndpoint = HttpApiEndpoint.get(
     success: Responses.EditionTree,
     error: [...staffOperationErrors, ReferenceDocumentNotFound],
   },
-)
+).middleware(AccountReadLimit)
 
 export const CreateEditionEndpoint = HttpApiEndpoint.post(
   'CreateEdition',
@@ -292,21 +263,21 @@ export const CreateEditionEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const EditEditionEndpoint = HttpApiEndpoint.put('EditEdition', '/editions/:editionId', {
   params: EditionParams,
   payload: EditionPayload,
   success: Responses.SavedEdition,
   error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
-})
+}).middleware(AccountWriteLimit)
 
 export const SaveUnitEndpoint = HttpApiEndpoint.put('SaveUnit', '/editions/:editionId/sections', {
   params: EditionParams,
   payload: SaveUnitPayload,
   success: Responses.SavedEdition,
   error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
-})
+}).middleware(AccountWriteLimit)
 
 export const RemoveUnitEndpoint = HttpApiEndpoint.post(
   'RemoveUnit',
@@ -317,7 +288,7 @@ export const RemoveUnitEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RecordRelocationEndpoint = HttpApiEndpoint.post(
   'RecordRelocation',
@@ -328,7 +299,7 @@ export const RecordRelocationEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const PublishEditionEndpoint = HttpApiEndpoint.post(
   'PublishEdition',
@@ -338,7 +309,7 @@ export const PublishEditionEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const SetCurrentEditionEndpoint = HttpApiEndpoint.post(
   'SetCurrentEdition',
@@ -348,7 +319,7 @@ export const SetCurrentEditionEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const ChangeEditionSharingEndpoint = HttpApiEndpoint.put(
   'ChangeEditionSharing',
@@ -359,13 +330,13 @@ export const ChangeEditionSharingEndpoint = HttpApiEndpoint.put(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const RequestSourcePdfEndpoint = HttpApiEndpoint.post('RequestSourcePdf', '/uploads', {
   payload: SourcePdfUploadPayload,
   success: ContentUpload,
   error: staffOperationErrors,
-})
+}).middleware(AccountWriteLimit)
 
 export const ConfirmSourcePdfEndpoint = HttpApiEndpoint.post(
   'ConfirmSourcePdf',
@@ -375,19 +346,19 @@ export const ConfirmSourcePdfEndpoint = HttpApiEndpoint.post(
     success: Responses.UploadedPdf,
     error: [...staffOperationErrors, ContentUploadNotFound, ContentUploadRejected],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const StartEliBuildEndpoint = HttpApiEndpoint.post('StartEliBuild', '/eli-builds', {
   payload: StartEliBuildPayload,
   success: Responses.StartedEliBuild,
   error: staffOperationErrors,
-})
+}).middleware(AccountWriteLimit)
 
 export const GetEliBuildEndpoint = HttpApiEndpoint.get('GetEliBuild', '/eli-builds/:buildId', {
   params: EliBuildParams,
   success: Responses.EliBuild,
   error: [...staffOperationErrors, EliBuildNotFound],
-})
+}).middleware(AccountReadLimit)
 
 export const AnalyzeEditionImpactEndpoint = HttpApiEndpoint.post(
   'AnalyzeEditionImpact',
@@ -397,13 +368,11 @@ export const AnalyzeEditionImpactEndpoint = HttpApiEndpoint.post(
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
   },
-)
+).middleware(AccountWriteLimit)
 
 export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
   .add(StartEliBuildEndpoint)
   .add(GetEliBuildEndpoint)
-  .add(RequestSourcePdfEndpoint)
-  .add(ConfirmSourcePdfEndpoint)
   .add(ListDocumentsEndpoint)
   .add(GetDocumentEndpoint)
   .add(CreateDocumentEndpoint)
@@ -419,6 +388,12 @@ export const AdminSourcesApi = HttpApiGroup.make('AdminSources')
   .add(RecordRelocationEndpoint)
   .add(PublishEditionEndpoint)
   .add(ChangeEditionSharingEndpoint)
+  .middleware(Authentication)
+  .prefix('/admin/sources')
+
+export const AdminSourcePdfsApi = HttpApiGroup.make('AdminSourcePdfs')
+  .add(RequestSourcePdfEndpoint)
+  .add(ConfirmSourcePdfEndpoint)
   .middleware(Authentication)
   .prefix('/admin/sources')
 

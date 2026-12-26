@@ -1,3 +1,4 @@
+import type { AbandonMockExamAttemptError } from '@inzpro/api-client/modules/mock-exams'
 import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { Button } from '@inzpro/ui/components/button'
 import {
@@ -15,7 +16,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { abandonExam } from '../actions'
-import { attemptQuestionRouteApi } from '../utils'
+import { attemptQuestionRouteApi, endAttemptErrorMessage } from '../utils'
 
 type AbandonAttemptDialogContentProps = Pick<
   React.ComponentProps<typeof DialogContent>,
@@ -49,7 +50,12 @@ export const AbandonAttemptDialogContent: React.FC<AbandonAttemptDialogContentPr
       .promise(mutation.mutateAsync({ params }), {
         loading: { title: 'Porzucanie egzaminu…' },
         success: { title: 'Egzamin został porzucony.' },
-        error: () => ({ title: 'Nie udało się porzucić egzaminu. Spróbuj ponownie.' }),
+        error: (error: AbandonMockExamAttemptError | Error) => ({
+          title: endAttemptErrorMessage(
+            error,
+            'Nie udało się porzucić egzaminu. Spróbuj ponownie.',
+          ),
+        }),
       })
       .catch(constVoid)
 

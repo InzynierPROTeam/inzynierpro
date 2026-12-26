@@ -1,5 +1,4 @@
-import type { OffsetPaginationMeta } from '@inzpro/api-contracts/utils/pagination'
-import { PageNumber } from '@inzpro/domain/common/pagination'
+import { PageNumber, type OffsetPaginationMeta } from '@inzpro/domain/common/pagination'
 import { workSearchMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import {
   Combobox,
@@ -25,7 +24,7 @@ const escapeKeyReason = 'escape-key'
 
 export type ChoicePage = {
   data: readonly { value: string; label: string; description?: string }[]
-  meta: typeof OffsetPaginationMeta.Type
+  meta: OffsetPaginationMeta
 }
 
 export type ChoiceRequest = { search: string | undefined; page: PageNumber }

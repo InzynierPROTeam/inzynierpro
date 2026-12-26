@@ -4,7 +4,7 @@ Judgement calls for review. Mechanical rules live in Oxlint (`.oxlintrc.json`); 
 
 ## Follow V1
 
-When V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an auth flow, a feature folder, a package), the V2 code mirrors its shape and naming. A deviation earns a one-line reason in the change: a V1 bug, a missing V2 dependency, or an Effect v4 API difference.
+For the backend, V1 is a product reference only; backend code takes its shape and names from [docs/backend.md](docs/backend.md). Elsewhere, when V1 (`~/Developer/inzynier-pro`) already solves the same problem (a form, an auth flow, a feature folder, a package), the V2 code mirrors its shape and naming. A deviation earns a one-line reason in the change: a V1 bug, a missing V2 dependency, or an Effect v4 API difference.
 
 ## Simplicity
 
@@ -79,37 +79,21 @@ Default to comment-free code. Names, types, structure and tests express our own 
 
 Use concrete branded schemas for concurrency versions and meaningful quantities. Keep semantic types in catalogue options, request/response fields, service interfaces and query keys. Presentation drafts, arithmetic intermediates and loop indices may remain primitive; decode them at the domain boundary.
 
-## Backend responsibilities
+## Backend
 
-- A query operation owns authorization or composition for one read use case. A handler may call its reader directly when there is no application behavior to add. Create query files only when they do useful work. Queries, policies and projections must stay read-only through their entire service dependency chain. Split a service that grants write access before using it on a read path (`conventions/queries-read-only`). A handler never uses a repository (`conventions/module-layers`).
-- A policy only authorizes: it reads the caller's access, never locks, writes or checks business state, and fails with a permission error. `requirePathAccess` is the shared one; other rules belong in `domain/`.
-- A command owns one intent, its domain decisions, transaction and concurrency order. It opens the transaction with `Transaction.run` from `~api/lib/transaction.js`; repositories expose persistence operations only. Import and call the defining function directly, for example `archivePath(userId, pathId)`. Command aggregator objects are unnecessary facades. Keep different intents in separate functions rather than passing an action discriminator to a switch.
-- A reader exposes purposeful lookups and bounded lists. Fetch a single assignment/document/session when one is needed. Keep a point lookup bounded with LIMIT 1 and rely on the appropriate unique keys/predicates for its cardinality. Authorization and idempotency checks use single-record lookups. It returns stored values; a query, command or application service applies the domain rule to them, such as a deadline, a study day or a document order (`conventions/persistence-adapters`).
-- A repository exposes persistence operations used by commands. Commands can also use readers when they need current data to decide a write.
-- A repository is private to its module (`conventions/module-layers`). A handler or job can start an independent operation by invoking the owning module’s command. Within a transaction, a coordinating command calls the owning module’s application service. Name each method by intent, for example `UserLockService.lockUser`, `AssignmentService.lockForShare`, `StreakDataService.forgetAccount`. The coordinating command owns the transaction and the order of the calls.
-- An application service declares one `Context.Service` with an explicit contract in its `*.service.ts` file. Its implementation is a `static readonly layer` in that class or a `layer` exported by its infrastructure adapter. Capture dependencies when building the layer. Give effectful methods a named `Effect.fn` span matching the class and method. Commands and queries remain named `Effect.fn` functions. Reusable writes belong in services and run inside the transaction opened by the command. Seeds use the same `Transaction` service. A command never calls another command, even in the same file (`conventions/transaction-boundaries`).
-- A repository adapter persists what it is given. Writing the rows of one aggregate in one method is persistence; the following is not, and `conventions/persistence-adapters` and `conventions/statement-writes` reject it:
-  - choosing a stored value: statuses, kinds, actors and other domain values arrive as arguments, never as a literal or a domain constant in the SQL or the adapter. An adapter may only compare domain values.
-  - applying a rule from `domain/*.rules.ts`, raising an error from `domain/errors.ts`, or opening a transaction. Readers and statements files follow the rules and errors part of this too.
-  - appending a history entry together with another write. Give the entry its own method, named in the statements file `add…Event`, `add…Change` or `add…Activity`, and let the command call both.
-- `domain/` and `application/` do not know the database: they import nothing from `effect/sql` or `effect/persistence`, types included (`conventions/module-layers`). An infrastructure error carries its `cause` as `StorageFailure` from `~api/lib/storage-failure.js`.
-- PostgreSQL adapters own SQL, row decoding and persistence conversion, written as [SQL](#sql) describes. Prepare input variables before interpolating SQL. Select flat columns and assemble nested objects in TypeScript. Use SQL joins, predicates, counts and limits for the requested read.
-- A handler maps a module's specific failures with an inline `Effect.catchTags` that refers to the module's `http/errors.ts`, so every endpoint returns the same contract error and message. A business failure maps to a failed contract-error Effect (`PathPermissionDenied: () => pathAccessDenied`); an infrastructure failure maps to a bound `logAndFailInternalServerError` (`PreparationReadError: failPreparationRead`). Failures shared by all modules live in `~api/lib`, such as `invalidCursor`. Another module's failures use that module's `http/errors.ts`. Each endpoint lists its own failures, even when its neighbours list the same ones: a shared or local object of mappings hides what an endpoint can return.
-- Map an unexpected infrastructure failure with `logAndFailInternalServerError(message)` from `~api/lib/internal-server-error.js`, bound once in `http/errors.ts` (`failPreparationRead`): it logs the cause, tags the span with `error.type` and fails with HTTP 500. Do not log it by hand. Business failures keep their own responses.
-- A handler group exports `layer` and reads services per request. `api.ts` installs the request environment with `HttpRouter.provideRequest`. A `*.projection.ts` function adapts a service result to a caller-supplied mapping.
-- Register each adapter, service and queue once in its owning module’s `layers.ts`. Infrastructure exports `layer` for a reader, repository or external service. Import the adapter as a namespace. Only the composition roots connect dependencies. Tests can supply replacement layers before constructing the services that capture them. Full lint checks registration at `apps/api/src/layers.ts` (`conventions/layer-registration`). See [ADR-0036](docs/adr/0036-effect-service-composition.md).
-- Log levels: `error` for failures someone must fix, `warn` for degraded operation (a fallback, a lost connection), `info` for lifecycle events, `debug` for diagnosis only. HTTP request completion is logged at info with method, path without query parameters, status and duration; spans retain the matching request context. Never put e-mail addresses, IP addresses, tokens, codes or note content into a log message or annotation. Span attributes follow OpenTelemetry semantic conventions; our own attributes take the `app.` prefix.
-- API integration tests exercise the real HTTP handlers and real adapters. Prepare fixtures through actual module repositories; assert behavior through the agreed public API/UI. Seed scripts may own fixture SQL.
+Backend code follows [docs/backend.md](docs/backend.md): its layers, names, errors, persistence, jobs, logs and tests. The [SQL](#sql) rules below are part of it.
 
 ## SQL
 
-`apps/api/src/database/tables` describes every application table. `table-definitions.test.ts` compares those definitions with the migrated database, so a schema change edits the migration and the definition together.
+[docs/backend.md](docs/backend.md#persistence) places the files.
+
+`packages/backend/src/database/tables` describes every application table. `testing/TableDefinitions.integration.test.ts` compares those definitions with the migrated database, so a schema change edits the migration and the definition together.
 
 ### Files
 
-- `<topic>.statements.postgres.ts` holds every query and exports `make<Topic>Statements(sql)`, plus `make<Topic>Lookups(sql)` for resolvers.
+- `<Topic>Statements.ts` holds every query and exports `make<Topic>Statements(sql)`, plus `make<Topic>Lookups(sql)` for resolvers.
 - Readers and repositories call those statements and assemble domain values. They only pass the `SqlClient` on; building a query or fragment with it belongs in a statements file (`conventions/typed-sql`).
-- Each infrastructure error has one mapper beside its class in `application/errors.ts`, declared with `wrapCause` and named after it (`toStudyReadError`); adapters import it (`conventions/error-mappers`). A new kind of adapter failure joins `StorageFailure`. A mapper that also lets a business failure through stays in the adapter that needs it.
+- Adapters turn storage failures into `InfrastructureError` with `InfrastructureError.wrap('Name')`, which lets business failures through. A new kind of storage failure joins `StorageFailure` in `runtime/InfrastructureError.ts`.
 - A port implemented across several files closes each part with `satisfies` against a `Pick` of the service, which types the method parameters. `conventions/typed-effect-fn-parameters` rejects parameters that would silently be `any`.
 
 ### Queries
@@ -136,7 +120,7 @@ findAnswerCount: SqlSchema.findOneOption({
 - An existence check is `SELECT 1` with `Result: Schema.Struct({})`, and a query without input has `Request: Schema.Void`. A reader that needs a row's type takes it from the selection (`typeof answerCount.Result.Type`).
 - `SqlResolver.findById` serves shared reference data by id, so concurrent lookups become one query. A read that filters by owner or access stays an `SqlSchema` query with those predicates.
 - Outside a transaction, run independent reads concurrently. Inside one, run statements in order.
-- A paginated query is one `paginate<Subject>` declaration in the statements file, built with `cursorQuery` (`~api/lib/cursor-pagination.js`) or `offsetQuery` (`~api/lib/offset-pagination.js`). Its `rows` statement selects the matching rows; the helper owns ordering, the window, the cursor and the total. A reader maps the page with `mapCursorPage` or `mapOffsetPage`. `conventions/paginated-queries` checks this.
+- A paginated query is one `paginate<Subject>` declaration in the statements file, built with `cursorQuery` (`~backend/runtime/database/CursorPagination.js`) or `offsetQuery` (`~backend/runtime/database/OffsetPagination.js`). Its `rows` statement selects the matching rows; the helper owns ordering, the window, the cursor and the total. A reader maps the page with `mapCursorPage` or `mapOffsetPage`. `conventions/paginated-queries` checks this.
 
 ### Tables and columns
 
@@ -164,21 +148,19 @@ Keywords are uppercase. Each clause and each `AND` or `OR` starts a line. Aliase
 
 ## Testing
 
-ADR-0015 sets the strategy; this section is how to apply it. Name tests after behaviour in English and use glossary terms.
+ADR-0015 sets the strategy; this section is how to apply it. Name tests after behaviour in English and use glossary terms. Backend tests follow [docs/backend.md](docs/backend.md#tests); the rows below are for the other workspaces.
 
-| What changes                                                                                             | Test it with                                                                              |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A pure rule or policy (`*.rules.ts`, `*.policy.ts`, schema messages; a form's messages through the form) | A unit test beside it. Supply services through layers with in-memory values, never mocks. |
-| An API endpoint, SQL adapter, auth or rate limit                                                         | An integration test through `startTestApi` against real PostgreSQL and Redis.             |
-| A client action, query or React hook in a package                                                        | A test beside it with the scoped HTTP test server from `@inzpro/testing`.                 |
-| A UI component with its own logic (state, branching, side effects)                                       | A behaviour test beside it. A pure styling wrapper over shadcn or ui-sdk gets no test.    |
-| A user flow across pages: sign-in, onboarding, guards, study                                             | An E2E test in `apps/e2e`.                                                                |
+| What changes                                                                                           | Test it with                                                                              |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| A pure rule or policy (`*Rules.ts`, `*Policy.ts`, schema messages; a form's messages through the form) | A unit test beside it. Supply services through layers with in-memory values, never mocks. |
+| A client action, query or React hook in a package                                                      | A test beside it with the scoped HTTP test server from `@inzpro/testing`.                 |
+| A UI component with its own logic (state, branching, side effects)                                     | A behaviour test beside it. A pure styling wrapper over shadcn or ui-sdk gets no test.    |
+| A user flow across pages: sign-in, onboarding, guards, study                                           | An E2E test in `apps/e2e`.                                                                |
 
 Data and isolation:
 
 - Every test creates its own account with a unique e-mail. Tests never truncate tables or depend on order, so files and workers run in parallel against one database.
-- A new `testSqlFiles` entry needs a check that repositories cannot express.
-- The catalogue comes from the idempotent technical seed. Test-specific content goes through module repositories (`apps/api/src/test/{content,preparation,written-learning,oral-learning}-fixtures.ts`).
+- The catalogue comes from the idempotent technical seed.
 - Business time is fixed (`catalogueTestTime`), so exam sessions do not expire under the suite.
 
 E2E:

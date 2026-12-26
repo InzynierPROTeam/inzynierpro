@@ -1,41 +1,15 @@
-import type {
-  DocumentSection,
-  DocumentUnitQuestionCount,
-  DocumentQuestionCountsResponse,
-} from '@inzpro/api-contracts/modules/learning-content/responses'
-import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
-import { documentQuestionCountsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
+import type { DocumentSection } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { type DocumentTree, DocumentUnits } from '@inzpro/ui/components/document-units'
-import { useQuery } from '@tanstack/react-query'
 import type React from 'react'
-import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useScrollToUnit } from '../hooks/useScrollToUnit'
 import { referenceDocumentRouteApi } from '../utils'
-import { UnitLinkedQuestions } from './UnitLinkedQuestions'
+import { UnitQuestions } from './UnitQuestions'
 
 type DocumentTextProps = { tree: DocumentTree<DocumentSection> }
 
 export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
-  const { jednostka, wydanie: editionId } = referenceDocumentRouteApi.useSearch()
-  const { code } = referenceDocumentRouteApi.useParams()
-
-  const { data } = useQuery({
-    ...documentQuestionCountsQueryOptions(apiHttpClient, user.id, {
-      params: { qualificationPathId: selectedPath.id, code },
-      query: editionId ? { editionId } : {},
-    }),
-    select: (result: typeof DocumentQuestionCountsResponse.Type) =>
-      new Map<DocumentSectionAddress, DocumentUnitQuestionCount>(
-        result.units.map(unit => [unit.address, unit]),
-      ),
-  })
+  const { jednostka } = referenceDocumentRouteApi.useSearch()
 
   useScrollToUnit(jednostka)
 
@@ -47,11 +21,7 @@ export const DocumentText: React.FC<DocumentTextProps> = ({ tree }) => {
       <DocumentUnits
         tree={tree}
         unitProps={section => ({ 'data-highlighted': section.address === jednostka })}
-        gutter={section => {
-          const linkedQuestions = data?.get(section.address)
-
-          return linkedQuestions && <UnitLinkedQuestions unit={linkedQuestions} />
-        }}
+        gutter={section => <UnitQuestions address={section.address} />}
       />
     </article>
   )

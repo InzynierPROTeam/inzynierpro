@@ -1,6 +1,6 @@
 import { NodeRuntime } from '@effect/platform-node'
 import { Layer } from 'effect'
-import * as Http from '~api/http.js'
-import * as EnvProvider from '~api/lib/env-provider.js'
 
-Http.layer.pipe(Layer.provide(EnvProvider.layer), Layer.launch, NodeRuntime.runMain)
+import * as Server from './server.js'
+
+Server.layer.pipe(Layer.launch, NodeRuntime.runMain)

@@ -21,6 +21,7 @@ export const workKindAppIssue = 'app_issue'
 export const workKindEditionReview = 'edition_review'
 export const workKindReferenceCheck = 'reference_check'
 export const workKindTask = 'task'
+export const workKindPersonalDataCheck = 'personal_data_check'
 
 export const workKindValues = [
   workKindQuestionIssue,
@@ -29,6 +30,7 @@ export const workKindValues = [
   workKindTask,
   workKindEditionReview,
   workKindReferenceCheck,
+  workKindPersonalDataCheck,
 ] as const
 
 export const WorkKind = Schema.Literals(workKindValues)

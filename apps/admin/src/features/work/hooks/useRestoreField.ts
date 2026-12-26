@@ -9,6 +9,6 @@ export const useRestoreField = () => {
   return useMutation({
     mutationKey: ['restoreField'],
     mutationFn: restoreField,
-    onSuccess: invalidateWork,
+    onSettled: invalidateWork,
   })
 }

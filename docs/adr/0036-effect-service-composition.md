@@ -1,16 +1,18 @@
 # Effect services and composition
 
+Superseded by [ADR-0037](0037-target-backend-architecture.md): every module now follows it and [docs/backend.md](../backend.md). The record stays for its reasoning.
+
 A submission once acquired its intake implementation through an unrelated HTTP group. Other operations exposed private repositories in the Effect requirements of callers. Maintaining a second dependency list per handler group made both problems difficult to see.
 
 ## Ownership
 
 An application service implemented in `application/` declares its contract and static `layer` together in one `Context.Service` class. Its layer captures the readers, repositories and other services. A method can preserve the requirements of an Effect supplied by its caller. Request data, timestamps and transaction state are resolved during the operation. Tests can replace either the service or its dependencies.
 
-An external integration declares its `Context.Service` in `application/<name>.service.ts` and exports its adapter `layer` from `infrastructure/<name>.service.<driver>.ts`. Readers and repositories follow the same split using their own names. This keeps database, storage and authentication dependencies outside the application. Queue classes define their own static layer in `*.queue.ts`. Jobs connect durable delivery to application operations.
+An external integration declares its `Context.Service` in `application/<Name>Service.ts` and exports its adapter `layer` from `infrastructure/<Driver><Name>Service.ts`. Readers and repositories follow the same split using their own names. This keeps database, storage and authentication dependencies outside the application. Queue classes define their own static layer in `*Queue.ts`. Jobs connect durable delivery to application operations.
 
-Commands open transactions through `Transaction.run` from `apps/api/src/lib/transaction.ts` and own the order of locks and writes. Services provide reusable operations that run inside the caller’s transaction. Other API entry points such as seeds use the same transaction service. Queries, policies and projections have no write access.
+Commands open transactions through `Transaction.run` from `packages/backend/src/runtime/database/Transaction.ts` and own the order of locks and writes. Services provide reusable operations that run inside the caller’s transaction. Other API entry points such as seeds use the same transaction service. Queries, policies and projections have no write access.
 
-The `submission-processing` module coordinates submission receipt and work item intake. The three submission commands write through `SubmissionReceiptService` and `WorkItemIntakeService` in one transaction. Work item commands call `SubmissionStatusService` inside their own transaction. This preserves the dependency direction from work items to submissions.
+The `submission-processing` module coordinates submission receipt and work item intake. The three submission commands write through `SubmissionIntake` and `WorkIntake` in one transaction. Work item commands call `SubmissionOutcomes` inside their own transaction. This preserves the dependency direction from work items to submissions.
 
 ## Wiring
 

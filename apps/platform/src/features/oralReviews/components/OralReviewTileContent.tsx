@@ -7,6 +7,7 @@ import {
   oralReviewPreviewQueryOptions,
   oralReviewSessionQueryOptions,
 } from '@inzpro/queries/modules/oral-study/queries'
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { Button } from '@inzpro/ui/components/button'
 import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/card'
 import { Link } from '@tanstack/react-router'
@@ -114,21 +115,25 @@ const DueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) =>
   </>
 )
 
-const NoDueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => (
-  <>
-    <CardContent className="my-auto">
-      <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
-    </CardContent>
-    <CardFooter className="*:flex-1">
-      <Button
-        variant="border-primary"
-        disabled
-      >
-        Powtórz pytania
-      </Button>
-    </CardFooter>
-  </>
-)
+const NoDueOralReviewsContent: React.FC<OralReviewPreviewProps> = ({ preview }) => {
+  const now = useCurrentTime()
+
+  return (
+    <>
+      <CardContent className="my-auto">
+        <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt, now)}</CardDescription>
+      </CardContent>
+      <CardFooter className="*:flex-1">
+        <Button
+          variant="border-primary"
+          disabled
+        >
+          Powtórz pytania
+        </Button>
+      </CardFooter>
+    </>
+  )
+}
 
 const NoReviewsContent = () => (
   <>

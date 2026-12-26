@@ -3,7 +3,7 @@ import type { ESTree } from '@oxlint/plugins'
 
 const SERVICE_CONSTRUCTOR_NAME = /^make[A-Z]/u
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/u
-const SQL_STATEMENTS_MODULE = /\.statements\.postgres\.[cm]?[jt]s$/u
+const SQL_STATEMENTS_MODULE = /[A-Za-z0-9]Statements\.[cm]?[jt]s$/u
 
 function isProjectLocalImport(source: string): boolean {
   return source.startsWith('./') || source.startsWith('../')

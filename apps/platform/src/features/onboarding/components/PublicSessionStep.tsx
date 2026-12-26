@@ -1,12 +1,12 @@
-import { PathLimitReached } from '@inzpro/api-contracts/modules/preparation/errors'
+import type { CompleteOnboardingError } from '@inzpro/api-client/modules/preparation'
 import { CompleteOnboardingPayload } from '@inzpro/api-contracts/modules/preparation/requests'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import { maxUserQualificationPaths } from '@inzpro/domain/modules/preparation/config'
 import { toast } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
 
 import { onboardingStep } from '../config'
 import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
+import { onboardingErrorMessage } from '../utils/completion-error'
 import { publicOnboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
 import { PublicStartButton } from './PublicStartButton'
@@ -46,10 +46,8 @@ export const PublicSessionStep = () => {
           ? 'Ta ścieżka znajduje się w Twoim archiwum.'
           : 'Możesz zaczynać naukę!',
       }),
-      error: error => ({
-        title: Schema.is(PathLimitReached)(error)
-          ? `Masz już ${maxUserQualificationPaths} ścieżek. Wybierz jedną z nich w profilu.`
-          : 'Nie udało się rozpocząć. Spróbuj ponownie.',
+      error: (error: CompleteOnboardingError | Error) => ({
+        title: onboardingErrorMessage(error),
       }),
     })
   }

@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: inzpro_test
       POSTGRES_DB: inzpro_test
     ports:
-      - '${TEST_POSTGRES_PORT:-55432}:5432'
+      - '127.0.0.1::5432'
     tmpfs:
       - /var/lib/postgresql
     logging:
@@ -25,16 +25,18 @@ services:
       [
         'redis-server',
         '--requirepass',
-        '${REDIS_PASSWORD:-password}',
+        'password',
         '--save',
         '',
         '--appendonly',
         'no',
+        '--databases',
+        '128',
       ]
     environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD:-password}
+      REDISCLI_AUTH: password
     ports:
-      - '${TEST_REDIS_PORT:-56379}:6379'
+      - '127.0.0.1::6379'
     logging:
       driver: json-file
       options:
@@ -54,12 +56,12 @@ services:
         mc mb --ignore-existing "local/$$FILE_STORAGE_BUCKET" &&
         wait
     environment:
-      MINIO_ROOT_USER: ${FILE_STORAGE_ACCESS_KEY_ID:-inzpro_test}
-      MINIO_ROOT_PASSWORD: ${FILE_STORAGE_SECRET_ACCESS_KEY:-inzpro_test}
-      FILE_STORAGE_BUCKET: ${FILE_STORAGE_BUCKET:-inzpro-files-test}
-      MINIO_API_CORS_ALLOW_ORIGIN: ${E2E_PLATFORM_ORIGIN:-http://localhost:8101},${E2E_ADMIN_ORIGIN:-http://localhost:8102}
+      MINIO_ROOT_USER: inzpro_test
+      MINIO_ROOT_PASSWORD: inzpro_test
+      FILE_STORAGE_BUCKET: inzpro-files-test
+      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:8102,http://localhost:${E2E_PLATFORM_PORT:-8101},http://localhost:${E2E_ADMIN_PORT:-8102}
     ports:
-      - '${TEST_MINIO_PORT:-59000}:9000'
+      - '127.0.0.1::9000'
     tmpfs:
       - /data
     logging:

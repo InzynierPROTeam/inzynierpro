@@ -75,7 +75,7 @@ const ReportQuestionMenuItem: React.FC<ReportQuestionMenuItemProps> = ({ onClick
 
   const { sessionId, questionNumber } = sessionQuestionRouteApi.useParams()
 
-  const { data: hasQuestion = false } = useQuery({
+  const { data: hasQuestion } = useQuery({
     ...sessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),
@@ -144,7 +144,7 @@ const SessionMenuItem = () => {
 
   const { sessionId } = sessionQuestionRouteApi.useParams()
 
-  const { data: isEnded = false } = useQuery({
+  const { data: isEnded } = useQuery({
     ...sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),

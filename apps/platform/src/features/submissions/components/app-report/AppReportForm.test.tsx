@@ -167,12 +167,32 @@ it('sends the category, the trimmed text and the page and version the learner ne
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
   expect(sent).toEqual([
     {
+      submissionId: expect.any(String),
       category: 'idea',
       text: 'Tryb ciemny w czytniku.',
       pageUrl: `${window.location.origin}/zrodla?dokument=1`,
       clientVersion: 'development',
     },
   ])
+})
+
+it('sends a report again under the same id until its content changes', async () => {
+  respond = () => new Response(null, { status: 500 })
+  await renderForm()
+  await chooseCategory('Pomysł')
+  await typeText('Tryb ciemny w czytniku.')
+  await submit()
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  await submit()
+  await vi.waitFor(() => expect(sent).toHaveLength(2))
+  await typeText('Tryb ciemny na telefonie.')
+  await submit()
+  await vi.waitFor(() => expect(sent).toHaveLength(3))
+
+  const [first, resent, changed] = sent.map(report => report.submissionId)
+
+  expect(resent).toBe(first)
+  expect(changed).not.toBe(first)
 })
 
 it('tells the learner when today’s reports are used up and keeps the form open', async () => {

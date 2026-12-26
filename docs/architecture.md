@@ -2,7 +2,7 @@
 
 How the monorepo is split into workspaces and how they may depend on each other. Read it before adding a package, moving shared code or changing dependencies.
 
-Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers) and [ADR-0036](adr/0036-effect-service-composition.md) (Effect services and composition). Each package README describes its own API, runtime and usage.
+Decisions live in [ADR-0012](adr/0012-modular-monolith-and-data-ownership.md) (modules and data ownership), [ADR-0015](adr/0015-monorepo-structure-toolchain-and-verification.md) (monorepo and verification), [ADR-0027](adr/0027-schema-ownership-and-module-layers.md) (schema ownership and module layers), [ADR-0037](adr/0037-target-backend-architecture.md) (target backend architecture). [backend.md](backend.md) holds the standards and module map of the backend. The table of [API modules](#api-modules) below says what each module owns. Each package README describes its own API, runtime and usage.
 
 Application behaviour has its own documents:
 
@@ -17,25 +17,26 @@ Application behaviour has its own documents:
 
 ## Packages
 
-| Package         | Owns                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors. |
-| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.       |
-| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                       |
-| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas.     |
-| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                    |
-| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                 |
-| `browser-utils` | Browser APIs such as cookies and storage.                                                              |
-| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.        |
-| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                               |
-| `config`        | Public organization configuration: branding, contact details, locales.                                 |
-| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `apps/api` modules.           |
-| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                  |
-| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                  |
-| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `apps/api`.                  |
-| `auth-client`   | The shared Better Auth client and its Polish error messages.                                           |
-| `testing`       | Reusable test adapters, for tests only.                                                                |
-| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                          |
+| Package         | Owns                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                                           |
+| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors.                      |
+| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.                            |
+| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                                            |
+| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas apart from page metadata. |
+| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                                         |
+| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                                      |
+| `browser-utils` | Browser APIs such as cookies and storage.                                                                                   |
+| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.                             |
+| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                                                    |
+| `config`        | Public organization configuration: branding, contact details, locales.                                                      |
+| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                                         |
+| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                                       |
+| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                                       |
+| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                                        |
+| `auth-client`   | The shared Better Auth client and its Polish error messages.                                                                |
+| `testing`       | Reusable test adapters, for tests only.                                                                                     |
+| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                                               |
 
 `mobile-ui` is reserved for native controls; it has dependency rules but no scaffold yet.
 
@@ -49,64 +50,63 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A module declares its services, readers and repositories in `application/`, implements adapters in `infrastructure/` and registers its implementations in `layers.ts`. The process composition roots supply dependencies. Commands open transactions through `Transaction.run` from `apps/api/src/lib/transaction.ts`. HTTP handlers and jobs invoke commands. See [ADR-0036](adr/0036-effect-service-composition.md).
+A module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/runtime/database/Transaction.ts`.
 
-What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`apiModuleDependencies`), and lint keeps its layer folders and file roles. A new module or dependency starts with its entry there and its row here.
+What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies`, and `workflowDependencies` for a workflow), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
 
-| Module                  | Owns                                                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account-deletion`      | Account deletion: the request and the cleanup job (ADR-0023).                                                                                                                                     |
-| `background-jobs`       | Job diagnostics and pending-state lookups ([background-jobs.md](background-jobs.md)).                                                                                                             |
-| `content-catalogue`     | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                            |
-| `daily-plan`            | Pure daily plan rules and model shared by both study modes. Each mode keeps its own plan table and counting.                                                                                      |
-| `exam-calendar`         | Official exam sessions.                                                                                                                                                                           |
-| `health`                | Health checks.                                                                                                                                                                                    |
-| `identity`              | Mounts authentication and adds role and permissions to the session.                                                                                                                               |
-| `learning`              | Session rules, review scheduling and models shared by both study modes.                                                                                                                           |
-| `learning-content`      | Shared material: written and oral questions, the team's question editing, sources and document editions, PDF packages, image uploads ([rich-content.md](rich-content.md#image-upload), ADR-0030). |
-| `learning-xp`           | Append-only XP ledger, its period projections, one-off rewards and badges.                                                                                                                        |
-| `material-updates`      | The daily MaterialUpdate job and its notice pages (ADR-0021).                                                                                                                                     |
-| `mock-exams`            | Exam blueprints and written mock exam attempts ([mock-exams.md](mock-exams.md)).                                                                                                                  |
-| `notifications`         | The in-app notification centre.                                                                                                                                                                   |
-| `oral-study`            | Oral learning, including the post-session mini-quiz, and its anonymous statistics ([oral-study.md](oral-study.md)).                                                                               |
-| `path-reset`            | The explicit PathReset command and the deletion of private path state.                                                                                                                            |
-| `preparation`           | Assignments, exam access and goals.                                                                                                                                                               |
-| `profiles`              | Profile name, privacy setting and the public profile read.                                                                                                                                        |
-| `qualification-paths`   | Shared path catalogue.                                                                                                                                                                            |
-| `qualification-process` | Qualification process schedule, guide and personal checklist (ADR-0024).                                                                                                                          |
-| `rankings`              | Ranking read model over the XP projections.                                                                                                                                                       |
-| `staff`                 | Team roles, permissions, access history and the staff activity log (ADR-0028).                                                                                                                    |
-| `streak`                | Daily answer count, account streak and streak bridges.                                                                                                                                            |
-| `source-editorial`      | Coordinates ELI build reviews and the reference checks triggered by an edition change.                                                                                                            |
-| `submission-processing` | Coordinates learner submissions and work item intake in one transaction. Owns the Submissions HTTP group.                                                                                         |
-| `submissions`           | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                          |
-| `work-drafts`           | Coordinates question creation, draft opening and publication with work items (ADR-0029, ADR-0030).                                                                                                |
-| `work-items`            | The editorial work item queue (ADR-0029).                                                                                                                                                         |
-| `written-study`         | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                            |
+| Module              | Owns                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content-catalogue` | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                   |
+| `editorial-work`    | The editorial work item queue: its lifecycle, history, fixes and reference checks (ADR-0029).                                                                                            |
+| `gamification`      | Append-only XP ledger and its period projections, rewards, badges, the account streak with its bridges, and rankings.                                                                    |
+| `identity`          | Mounts authentication, the session and login sessions, the account's name and privacy, profile visibility, user locks, and marking and removing accounts.                                |
+| `learning`          | What both study modes share: session and round rules, review scheduling and the daily plan.                                                                                              |
+| `learning-content`  | Shared material: written and oral questions, the team's question editing, the questions linked to a document, image uploads ([rich-content.md](rich-content.md#image-upload), ADR-0030). |
+| `mock-exams`        | Exam blueprints and written mock exam attempts ([mock-exams.md](mock-exams.md)).                                                                                                         |
+| `notifications`     | The in-app notification centre.                                                                                                                                                          |
+| `oral-study`        | Oral learning, including the post-session mini-quiz, and its anonymous statistics ([oral-study.md](oral-study.md)).                                                                      |
+| `preparation`       | A learner's paths, goals, dates, access to learning on a path, and the personal checklist and process guide (ADR-0024).                                                                  |
+| `public-profile`    | The public profile read.                                                                                                                                                                 |
+| `qualifications`    | Paths, specializations, exam sessions, chambers and their contacts, and the official process stages, dates and checklist items.                                                          |
+| `sources`           | Official documents, editions, their files and sections, and the ELI import and builds.                                                                                                   |
+| `staff`             | Team roles, permissions, access history and the staff activity log (ADR-0028).                                                                                                           |
+| `submissions`       | What learners send in: question reports, recalled exam questions, app reports, exam feedback (ADR-0009).                                                                                 |
+| `written-study`     | Written learning, its review evidence and anonymous statistics ([written-study.md](written-study.md)).                                                                                   |
 
-`apps/api/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035). Migrations stay in `src/migrations`.
+A workflow in `packages/backend/src/workflows` coordinates modules and owns no business data of theirs. No module and no other workflow imports it.
+
+| Workflow                | Coordinates                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `account-deletion`      | The deletion request and the cleanup of an account.                                    |
+| `editorial-publishing`  | Question creation, draft opening and publication with work items (ADR-0029, ADR-0030). |
+| `material-updates`      | The daily MaterialUpdate job and its notice pages (ADR-0021).                          |
+| `path-reset`            | The explicit PathReset command and the deletion of private path state.                 |
+| `source-editorial`      | ELI build reviews and the reference checks triggered by an edition change.             |
+| `submission-processing` | Learner submissions and work item intake in one transaction.                           |
+
+`packages/backend/src/database` sits outside the modules and holds only the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), in `database/tables`, and the migrations, in `database/migrations`. The code that runs them, such as `Transaction`, the pagination helpers and the migrator, is in `packages/backend/src/runtime/database`.
 
 Rules that no single module shows:
 
-- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`apps/api/src/lib/transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
+- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`packages/backend/src/runtime/database/Transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
 - **Mock exam answers count once.** `mock-exams` records the final answers of a finished attempt as written learning events through `written-study`; draft answers never count.
 - **Reading is not learning.** Opening question details records no learning event, review evidence, XP, streak, daily plan progress or coverage.
-- **Lock order.** Every learning command on a path takes `lockUser`, except mock exam draft writes, which take a shared lock on the assignment row before locking their attempt. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Attaching a document or oral category to a path appends it under an exclusive lock on the path.
+- **Lock order.** A command that answers, creates, settles or ends learning work on a path takes `lockUser` first. One that only changes a mock exam attempt in progress (a draft, a flag, pause or resume) takes a shared lock on the assignment row before locking the attempt. A note or a favourite is one statement and takes no lock. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Notification delivery takes a key share lock on each recipient's account until its transaction ends. Account cleanup locks the account for update, so it cannot delete a recipient in between. Before that lock it takes the staff access lock, which every staff change takes first: a change that updates a row twice has Postgres lock the users the row names, so it could wait for the account while deleting the account waits for the row. A question report may update a work item without the staff access lock only because it updates that row once, so the assignee foreign key is not rechecked. `lockUser` is `FOR NO KEY UPDATE`, which a key share lock does not conflict with, so delivery does not wait for a learning action. The development seed writes XP directly and takes no account lock. A submission's row is always locked before any of its redactions: redacting and restoring a field lock the row that holds the text, moving a source and merging items apply the submission outcomes before they move the redactions, and account cleanup locks every row of the author before it lists the remaining texts and purges the originals. A recalled question's text lives on the question's row and its status on the set, and cleanup locks both. Whoever locks several submissions takes them by kind (question reports, then recalled question sets, then app reports) and by id within a kind: a task holds several kinds at once, and its status change, merge and account cleanup must not take them in different orders. Cleanup also rewrites every app report whose address path holds the account's id, so it takes those in the same pass by id as the author's own. Every command that locks or changes an existing app report takes the staff access lock first, so these rows of other authors add no waiting cycle; a new report is an insert that holds nothing cleanup waits for.
 - **What a path reset keeps.** XP, streak, notes, favourites, anonymous statistics, submissions, exam feedback and notifications.
-- **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup reuses the `path-reset` deletions.
+- **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup and path reset both call each owner's account data service.
 - **Anonymous statistics** (ADR-0023) have no user column or foreign key to private data, are updated in the answer transaction and survive resets and account deletion.
-- **Pending deletion.** The deletion request marks the user, offers the cleanup job and revokes every session in one transaction. Such a user cannot get a sign-in code or a session, and rankings, public profiles and notifications skip them.
-- **Drafts and work items.** Commands in `work-drafts` call the learning content and work item services inside one editing transaction. Work items own the links, history and resolving revisions. The queue read side uses the learning content reader for question previews. Only one question issue can be active per identity. Publication uses the latest link to an active issue.
-- **Staff access.** The role is a `users` column that Better Auth does not know about, and every policy reads it from the database. A staff endpoint sits behind `Authentication` alone, so its command or query checks the permission; route guards and navigation only hide pages. Access changes take one advisory lock, so two concurrent changes cannot remove the last admin.
-- **Profile names** change only through `profiles`. Better Auth's `/update-user` route stays disabled so names cannot bypass validation.
+- **Pending deletion.** The deletion request ends every session, then marks the user and offers the cleanup job in one transaction, and ends the sessions once more after the commit. The cleanup ends them again before it removes anything, and it removes the account only after that succeeded. The `account-deletion` workflow in `packages/backend/src/workflows` owns the request and the cleanup. Such a user cannot get a sign-in code or a session, and rankings, public profiles and notifications skip them.
+- **Drafts and work items.** Commands in `editorial-publishing` call the learning content and work item services inside one editing transaction. Work items own the links, history and prepared fixes. The queue read side uses the learning content reader for question previews. Only one question issue can be active per identity. Publication uses the latest link to an active issue.
+- **Staff access.** The role is a `users` column that Better Auth does not know about, and `StaffAccess` reads it from the database. A staff endpoint sits behind `Authentication` alone, so its command or query checks the permission; route guards and navigation only hide pages. Access changes take one advisory lock, so two concurrent changes cannot remove the last admin.
+- **Profile names** change only through `identity`. Better Auth's `/update-user` route stays disabled so names cannot bypass validation.
 - **Time.** Business days are Europe/Warsaw days computed from the API clock.
 - **Document storage.** The browser reads PDFs straight from the bucket, so the bucket allows cross-origin GET from the platform. Download addresses are issued only when the edition's download flag allows it (ADR-0020).
 
 ## Bootstrap migrations
 
-Bootstrap migrations define final tables, columns, indexes and constraints directly; local databases are recreated when the schema changes. An `ALTER TABLE` adding a cyclic foreign key, such as a current revision or a mock exam question's selected option, or a foreign key to a table created by a later migration, such as a written learning event's mock exam answer, is the narrow exception: both referenced tables must first exist. Bootstrap changes do not build a history of column additions or table reshaping. This policy does not govern later migrations of released databases with retained data.
+Bootstrap migrations define final tables, columns, indexes and constraints directly, in one file per owner ([backend.md](backend.md#persistence)) ordered so that a foreign key points at an earlier file or at its own. The migrator never reapplies a file, so after a change to one a local database is recreated with `pnpm --filter @inzpro/backend db:reset`. An `ALTER TABLE` is the narrow exception for a cycle of foreign keys: inside one owner, such as a current revision or a mock exam question's selected option, and for keys between owners, which the later file adds: the recalled question set of an oral regional link, and the mock exam attempt and question of a written learning event, which are removed with them. Bootstrap changes do not build a history of column additions or table reshaping. This policy does not govern later migrations of released databases with retained data.
 
-The job table remains owned and migrated by Effect's queue store ([background-jobs.md](background-jobs.md)). The first migration owns the shared `set_updated_at` trigger function.
+The job table is owned by Effect's queue store and migrated together with these files ([background-jobs.md](background-jobs.md#the-job-table-belongs-to-effect)). The first migration owns the shared `set_updated_at` trigger function.
 
 ## URLs
 

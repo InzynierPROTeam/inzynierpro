@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { Predicate } from 'effect'
 import { parseSync, Visitor } from 'oxc-parser'
 
-import { apiFileRole } from '../../source-role-policy.ts'
+import { classifyBackendPath } from '../../backend-source.ts'
 
 export const layerFacts = (file: string, source: string) => {
   const { program, errors } = parseSync(file, source)
@@ -18,6 +18,7 @@ export const layerFacts = (file: string, source: string) => {
   const uses: string[] = []
   const keys: string[] = []
   const implementations: string[] = []
+  const constructions: string[] = []
   const localLayers = new Set<string>()
 
   for (const statement of program.body) {
@@ -94,6 +95,27 @@ export const layerFacts = (file: string, source: string) => {
       if (
         callee.type === 'MemberExpression' &&
         callee.object.type === 'Identifier' &&
+        callee.object.name === 'Context' &&
+        callee.property.type === 'Identifier' &&
+        ['Reference', 'Service'].includes(callee.property.name) &&
+        tag?.type === 'Literal' &&
+        Predicate.isString(tag.value)
+      ) {
+        keys.push(tag.value)
+      }
+
+      if (
+        callee.type === 'MemberExpression' &&
+        callee.object.type === 'Identifier' &&
+        callee.property.type === 'Identifier' &&
+        callee.property.name === 'of'
+      ) {
+        constructions.push(callee.object.name)
+      }
+
+      if (
+        callee.type === 'MemberExpression' &&
+        callee.object.type === 'Identifier' &&
         callee.object.name === 'Layer' &&
         callee.property.type === 'Identifier' &&
         ['effect', 'sync', 'succeed'].includes(callee.property.name) &&
@@ -106,56 +128,53 @@ export const layerFacts = (file: string, source: string) => {
 
   visitor.visit(program)
 
-  return { groups, uses, keys, implementations, localLayers }
+  return { groups, uses, keys, implementations, constructions, localLayers }
+}
+
+type Read = (file: string) => ReturnType<typeof layerFacts>
+
+const rootFiles = ['layers.ts', 'worker.ts', 'http.ts']
+
+const unusedGroups = (registry: string, groups: ReadonlySet<string>, roots: readonly string[]) => {
+  const path = '~backend/' + registry.replace(/\.ts$/, '.js')
+
+  return [...groups].flatMap(group =>
+    roots.includes(path + '#' + group) ? [] : [registry + ' exports unused group ' + group],
+  )
 }
 
 export const layerProblems = (root: string) => {
   const read = (file: string) => layerFacts(file, readFileSync(join(root, file), 'utf8'))
 
-  const files = globSync('modules/**/*.ts', { cwd: root }).filter(
-    file => !/\.(test|spec)\.ts$/.test(file),
-  )
+  const sources = globSync('{modules,workflows}/**/*.ts', { cwd: root })
+    .map(file => file.replaceAll('\\', '/'))
+    .filter(file => !/\.(test|spec)\.ts$/.test(file))
+    .map(classifyBackendPath)
+    .filter(source => !source.testing)
 
-  return checkLayerGraph(files, read)
+  return checkUnitLayerGraph(
+    sources.map(source => source.path),
+    read,
+  )
 }
 
-export const checkLayerGraph = (
-  files: readonly string[],
-  read: (file: string) => ReturnType<typeof layerFacts>,
-) => {
-  const roots = ['layers.ts', 'worker/worker.ts', 'http.ts'].flatMap(file => read(file).uses)
-
+export const checkUnitLayerGraph = (files: readonly string[], read: Read) => {
+  const roots = rootFiles.flatMap(file => read(file).uses)
   const problems: string[] = []
   const identifiers = new Map<string, string>()
-  const ports = new Set<string>()
-  const adapters: string[] = []
+  const ports: Array<string> = []
+  const adapters = new Map<string, Set<string>>()
   const registries = new Map<string, string[]>()
-  const registrations = new Map<string, string>()
+  const registrations: Array<{ file: string; unit: string; member: string }> = []
 
   for (const file of files) {
-    const [, module] = file.split('/')
-    const { role, adapter } = apiFileRole(file)
-    const registry = file.endsWith('/layers.ts')
-    const service = !adapter && role === 'service'
-    const queue = role === 'queue'
-    const persistence = !adapter && (role === 'reader' || role === 'repository')
-
-    if (!registry && !service && !queue && !persistence && !adapter) {
-      continue
-    }
-
+    const { layer, name } = classifyBackendPath(file)
+    const unit = file.split('/').slice(0, 2).join('/')
     const facts = read(file)
 
-    if (registry) {
+    if (layer === 'entry' && name === 'layers') {
       registries.set(file, facts.uses)
-
-      for (const group of facts.groups) {
-        const path = '~api/' + file.replace(/\.ts$/, '.js')
-
-        if (!roots.includes(path + '#' + group)) {
-          problems.push(file + ' exports unused group ' + group)
-        }
-      }
+      problems.push(...unusedGroups(file, facts.groups, roots))
 
       continue
     }
@@ -169,31 +188,35 @@ export const checkLayerGraph = (
 
       identifiers.set(key, file)
 
-      if (persistence || (service && !facts.localLayers.has(key))) {
-        ports.add(module + '/' + key.split('/').at(-1))
+      if (layer === 'ports') {
+        ports.push(unit + '/' + key.split('/').at(-1))
       }
     }
 
-    if (adapter) {
-      for (const name of facts.implementations) {
-        adapters.push(module + '/' + name)
+    if (layer === 'infrastructure') {
+      for (const port of [...facts.implementations, ...facts.constructions]) {
+        const key = unit + '/' + port
+
+        adapters.set(key, (adapters.get(key) ?? new Set()).add(file))
       }
     }
 
-    if (
-      queue ||
-      (service && facts.localLayers.size > 0) ||
-      (adapter && (facts.groups.has('layer') || facts.implementations.length))
-    ) {
-      registrations.set(file, 'modules/' + module + '/layers.ts')
+    const registered =
+      (layer === 'application' && facts.localLayers.size > 0) ||
+      ((layer === 'infrastructure' || layer === 'http') && facts.groups.has('layer'))
+
+    if (registered) {
+      registrations.push({ file, unit, member: 'layer' })
+    }
+
+    if (layer === 'jobs' && name.endsWith('Handler')) {
+      registrations.push({ file, unit, member: 'handle' })
     }
   }
 
-  for (const [file, registry] of registrations) {
-    const target = file
-      .replace(registry.replace('layers.ts', ''), './')
-      .replace(/\.ts$/, '.js#layer')
-
+  for (const { file, unit, member } of registrations) {
+    const registry = unit + '/layers.ts'
+    const target = file.replace(unit + '/', './').replace(/\.ts$/, '.js#' + member)
     const uses = registries.get(registry)?.filter(path => path === target)
 
     if (uses?.length !== 1) {
@@ -201,9 +224,9 @@ export const checkLayerGraph = (
     }
   }
 
-  for (const name of new Set([...ports, ...adapters])) {
-    if (!ports.has(name) || adapters.filter(adapter => adapter === name).length !== 1) {
-      problems.push('Expected one port and one adapter for ' + name)
+  for (const port of ports) {
+    if (adapters.get(port)?.size !== 1) {
+      problems.push('Expected exactly one adapter for the port ' + port)
     }
   }
 

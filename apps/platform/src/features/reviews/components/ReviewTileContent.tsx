@@ -11,6 +11,7 @@ import {
   reviewPreviewQueryOptions,
   reviewSessionQueryOptions,
 } from '@inzpro/queries/modules/written-study/queries'
+import { useCurrentTime } from '@inzpro/react-utils/current-time'
 import { Button } from '@inzpro/ui/components/button'
 import { CardContent, CardDescription, CardFooter } from '@inzpro/ui/components/card'
 import { Link } from '@tanstack/react-router'
@@ -126,21 +127,25 @@ const DueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
   </>
 )
 
-const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => (
-  <>
-    <CardContent className="my-auto">
-      <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt)}</CardDescription>
-    </CardContent>
-    <CardFooter className="*:flex-1">
-      <Button
-        variant="border-primary"
-        disabled
-      >
-        Powtórz pytania
-      </Button>
-    </CardFooter>
-  </>
-)
+const NoDueReviewsContent: React.FC<ReviewPreviewProps> = ({ preview }) => {
+  const now = useCurrentTime()
+
+  return (
+    <>
+      <CardContent className="my-auto">
+        <CardDescription>{shortNoDueReviewsMessage(preview.nextDueAt, now)}</CardDescription>
+      </CardContent>
+      <CardFooter className="*:flex-1">
+        <Button
+          variant="border-primary"
+          disabled
+        >
+          Powtórz pytania
+        </Button>
+      </CardFooter>
+    </>
+  )
+}
 
 const NoReviewsContent = () => (
   <>

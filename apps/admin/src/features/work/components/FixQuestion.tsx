@@ -1,3 +1,6 @@
+import type { OpenOralDraftError } from '@inzpro/api-client/modules/oral-content'
+import type { OpenWrittenDraftError } from '@inzpro/api-client/modules/written-content'
+import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import type { WorkTarget } from '@inzpro/api-contracts/modules/work-items/responses'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
@@ -14,6 +17,7 @@ import { Button } from '@inzpro/ui/components/button'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
+import { Schema } from 'effect'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { useOpenOralDraft } from '~admin/features/content/hooks/useOpenOralDraft'
 import { useOpenWrittenDraft } from '~admin/features/content/hooks/useOpenWrittenDraft'
@@ -57,11 +61,19 @@ export const FixQuestion = ({ target }: FixQuestionProps) => {
     }
   }
 
+  const fixOrReload = () =>
+    fix().catch((error: OpenWrittenDraftError | OpenOralDraftError) => {
+      void invalidateWork()
+      throw error
+    })
+
   const openDraft = () =>
-    void toast.promise(fix(), {
+    void toast.promise(fixOrReload(), {
       loading: { title: m['content.creating']() },
       success: { title: m['content.created']() },
-      error: { title: m['content.createFailed']() },
+      error: (error: OpenWrittenDraftError | OpenOralDraftError) => ({
+        title: Schema.is(WorkConflict)(error) ? m['work.error']() : m['content.createFailed'](),
+      }),
     })
 
   return (

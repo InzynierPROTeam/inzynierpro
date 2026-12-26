@@ -1,0 +1,94 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
+import { materialUpdateNotification } from '@inzpro/domain/modules/notifications/notification'
+import { examAccessScopeValues } from '@inzpro/domain/modules/preparation/exam-access'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Array as Arr, DateTime, Effect, Option } from 'effect'
+import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+import { LearnerPaths } from '~backend/modules/preparation/public.js'
+
+import {
+  firstMaterialUpdateLookback,
+  type MaterialChanges,
+  type MaterialUpdateRunId,
+} from '../domain/MaterialUpdate.js'
+import * as MaterialUpdatePolicy from '../domain/MaterialUpdatePolicy.js'
+import { MaterialUpdateReader } from './ports/MaterialUpdateReader.js'
+import { MaterialUpdateRepository } from './ports/MaterialUpdateRepository.js'
+
+const learnerBatchSize = 500
+
+const notifyActiveLearners = Effect.fnUntraced(function* (
+  pathId: QualificationPathId,
+  materialUpdateId: MaterialUpdateId,
+  changes: MaterialChanges,
+) {
+  const learnerPaths = yield* LearnerPaths
+  const createdAt = yield* DateTime.now
+
+  let after = Option.none<UserId>()
+  let learnerCount = 0
+
+  do {
+    const learners = yield* learnerPaths.activeLearners(pathId, after, learnerBatchSize)
+
+    yield* Effect.forEach(examAccessScopeValues, accessScope => {
+      const counts = MaterialUpdatePolicy.noticeCounts(changes, accessScope)
+
+      const userIds = learners
+        .filter(learner => learner.accessScope === accessScope)
+        .map(learner => learner.userId)
+
+      return Option.match(counts, {
+        onNone: () => Effect.void,
+        onSome: questionCounts =>
+          NotificationDelivery.use(notificationDelivery =>
+            notificationDelivery.deliver(
+              userIds,
+              {
+                kind: materialUpdateNotification,
+                materialUpdateId,
+                qualificationPathId: pathId,
+                ...questionCounts,
+              },
+              createdAt,
+            ),
+          ),
+      })
+    })
+
+    learnerCount = learners.length
+    after = Option.map(Arr.last(learners), learner => learner.userId)
+  } while (learnerCount === learnerBatchSize)
+})
+
+export const collectPathUpdate = Effect.fn('MaterialUpdates.PathMaterialUpdate.collectPathUpdate')(
+  function* (pathId: QualificationPathId, runId: MaterialUpdateRunId) {
+    const materialUpdateRepository = yield* MaterialUpdateRepository
+    const materialUpdateReader = yield* MaterialUpdateReader
+
+    const started = yield* materialUpdateRepository.start(
+      pathId,
+      runId,
+      firstMaterialUpdateLookback,
+    )
+
+    if (Option.isNone(started)) {
+      return
+    }
+
+    const events = yield* materialUpdateReader.questionEvents(pathId, started.value.window)
+
+    const changes = {
+      written: MaterialUpdatePolicy.changedQuestions(events.written),
+      oral: MaterialUpdatePolicy.changedQuestions(events.oral),
+    }
+
+    if (changes.written.length === 0 && changes.oral.length === 0) {
+      return
+    }
+
+    yield* materialUpdateRepository.recordChanges(started.value.id, changes)
+    yield* notifyActiveLearners(pathId, started.value.id, changes)
+  },
+)
