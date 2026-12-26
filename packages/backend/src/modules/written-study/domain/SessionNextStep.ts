@@ -1,7 +1,4 @@
-import type {
-  QuestionCount,
-  ReferenceDocumentId,
-} from '@inzpro/domain/modules/learning-content/reference-document'
+import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   continueStudyNextStep,
   reviewNextStep,
@@ -12,8 +9,6 @@ import type { Option } from 'effect'
 import type { SessionPreview } from './SessionPreview.js'
 import type { SessionDocument } from './StudyMaterial.js'
 import type { StudySession } from './StudySession.js'
-
-export type ReviewScope = { readonly documentId: Option.Option<ReferenceDocumentId> }
 
 export type SessionNextStep =
   | {
