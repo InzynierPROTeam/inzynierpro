@@ -2,6 +2,7 @@ import { NodeRuntime } from '@effect/platform-node'
 import { Effect, Layer } from 'effect'
 import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
 import { Transaction } from '~backend/database/Transaction.js'
+import { asOneOffProcess } from '~backend/runtime/observability/Observability.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { seedAccounts } from '~backend/seed/Accounts.js'
 import { readSeedArguments } from '~backend/seed/Arguments.js'
@@ -26,5 +27,6 @@ Effect.gen(function* () {
     ),
   ),
   Effect.scoped,
-  NodeRuntime.runMain,
+  asOneOffProcess('inzpro-seed'),
+  NodeRuntime.runMain({ disableErrorReporting: true }),
 )

@@ -20,7 +20,7 @@ Every change gets two separate reviews before it merges to `dev`: **standards** 
 
 ## Local development
 
-Requires Node 26, pnpm 12.16.1, and Docker with Compose. From a fresh checkout:
+Requires Node 26, the pnpm version named by `packageManager` in `package.json`, and Docker with Compose. From a fresh checkout:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -67,7 +67,7 @@ A workspace with tests has a `test:unit` or a `test:integration` script, so that
 `pnpm test` (and so `pnpm check`) starts fresh test PostgreSQL, Redis and MinIO, applies migrations, runs the tests and removes the services, even when a test fails. Test data lives only in memory, so every run starts from an empty database. To run a single file, wrap the command the same way:
 
 ```sh
-scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/http/Sessions.test.ts
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/testing/StudySessions.integration.test.ts
 ```
 
 Stop applications with Ctrl+C. Stop development services with `pnpm services:down`; it preserves volumes.
@@ -110,16 +110,16 @@ The development dataset uses Polish chamber names, construction and architectura
 
 The backend uses CQRS in one PostgreSQL database. Query/command operations depend on reader/repository ports; application policies check active membership and exam part using PostgreSQL on each material request. Each module keeps its transport in `http/`. Personal category/document data is combined in one response and cached only by TanStack Query under account/path/request keys. Authenticated HTTP responses are private and not stored by browser/shared HTTP caches. No server-side learning-data Redis cache is introduced.
 
-`written_question_coverage` is the persisted private read projection for the combined catalogue/progress response. This slice verifies it with isolated SQL fixtures; the subsequent answer ticket must update it atomically with real learning evidence. Creating or answering StudySessions, full daily plans, XP/rankings and reset execution remain separate tasks. No UI suggests those functions are already available.
+`written_question_coverage` is the persisted private read projection for the combined catalogue/progress response. Answering in a study session updates it in the same transaction as the learning evidence.
 
 Run this slice in the separate test environment:
 
 ```sh
-scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/http/Handlers.test.ts src/modules/preparation/http/Onboarding.test.ts
-pnpm exec turbo test --filter=@inzpro/platform -- src/features/learning src/features/onboarding
+scripts/with-test-services.sh pnpm exec turbo test --filter=@inzpro/backend -- src/modules/written-study/testing/StudySessions.integration.test.ts src/modules/preparation/testing/Paths.integration.test.ts
+pnpm exec turbo test --filter=@inzpro/platform -- src/features/learningSession src/features/onboarding
 pnpm check
 ```
 
-API tests use real PostgreSQL, Redis and authenticated sessions. React tests use the actual router, client and query stack against a controlled HTTP boundary, covering URL restoration, dependent choices, explicit confirmation and denied access/extension. They do not replace the complete browser answering E2E planned for the subsequent Foundation slice.
+API tests use real PostgreSQL, Redis and authenticated sessions. React tests use the actual router, client and query stack against a controlled HTTP boundary, covering URL restoration, dependent choices, explicit confirmation and denied access/extension. Browser flows across pages are covered by Playwright in `apps/e2e` (`pnpm test:e2e`).
 
-Exam preparation is divided into `qualifications`, `preparation`, `learning-content` and `study`. Public catalogue groups live at `/api/v1/qualification-paths` and `/api/v1/exam-calendar`; private groups live at `/api/v1/preparation` and `/api/v1/study`. See ADR-0012 for ownership, ADR-0014 for dates and ADR-0025 for goal versions. Local PostgreSQL and Redis ports can be configured with `POSTGRES_PORT` and `REDIS_PORT` when V1 is running alongside V2.
+Exam preparation is divided into `qualifications`, `preparation`, `learning-content`, `written-study` and `oral-study`. Public catalogue groups live at `/api/v1/qualification-paths` and `/api/v1/exam-calendar`; private groups live at `/api/v1/preparation` and `/api/v1/study`. See ADR-0012 for ownership, ADR-0014 for dates and ADR-0025 for goal versions. Local PostgreSQL and Redis ports can be configured with `POSTGRES_PORT` and `REDIS_PORT` when V1 is running alongside V2.

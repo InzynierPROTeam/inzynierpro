@@ -9,8 +9,10 @@ import {
   monthlyXp,
   weeklyXp,
   type XpAward,
+  type RecordedXp,
   type XpPeriod,
   type XpPeriodAmount,
+  type XpPeriodStanding,
 } from './XpAward.js'
 
 export const xpStudyDate = (at: DateTime.Utc) => formatWarsawIsoDate(at)
@@ -45,6 +47,11 @@ export const xpPeriodsOf = (
   allTimeXpPeriod,
 ]
 
+const periodIdOf = ({ kind, key }: XpPeriod) => `${kind}:${key}`
+
+export const inPeriodOrder = <Period extends XpPeriod>(periods: ReadonlyArray<Period>) =>
+  Arr.sortWith(periods, periodIdOf, Order.String)
+
 export const xpPeriodTotalsOf = (
   awards: ReadonlyArray<Pick<XpAward, 'amount' | 'awardedAt' | 'examSessionId'>>,
 ): ReadonlyArray<XpPeriodAmount> => {
@@ -52,7 +59,7 @@ export const xpPeriodTotalsOf = (
 
   for (const award of awards) {
     for (const period of xpPeriodsOf(award)) {
-      const id = `${period.kind}:${period.key}`
+      const id = periodIdOf(period)
 
       totals.set(id, {
         ...period,
@@ -61,5 +68,29 @@ export const xpPeriodTotalsOf = (
     }
   }
 
-  return Arr.sortWith([...totals.values()], ({ kind, key }) => `${kind}:${key}`, Order.String)
+  return inPeriodOrder([...totals.values()])
+}
+
+export const xpPeriodStandingsOf = (
+  ledger: ReadonlyArray<RecordedXp>,
+): ReadonlyArray<XpPeriodStanding> => {
+  const standings = new Map<string, XpPeriodStanding>()
+
+  for (const entry of ledger) {
+    for (const period of xpPeriodsOf(entry)) {
+      const id = periodIdOf(period)
+      const standing = standings.get(id)
+
+      standings.set(id, {
+        ...period,
+        total: LearningXp.make((standing?.total ?? 0) + entry.amount),
+        reachedAt:
+          standing === undefined
+            ? entry.recordedAt
+            : DateTime.max(standing.reachedAt, entry.recordedAt),
+      })
+    }
+  }
+
+  return inPeriodOrder([...standings.values()])
 }

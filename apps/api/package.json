@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "migrate:test": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
     "migrate:latest": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
+    "xp:rebuild": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/rebuild.ts",
     "services:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml up -d --wait",
     "services:down": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry down",
     "services:telemetry:up": "docker compose --env-file .env -p inzpro-dev -f ../../docker-compose.local.yml --profile telemetry up -d otel-lgtm"
