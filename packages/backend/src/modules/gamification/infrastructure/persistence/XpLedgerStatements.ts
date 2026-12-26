@@ -16,7 +16,6 @@ const awardedColumns = [
   'awardedAt',
   'qualificationPathId',
   'examSessionId',
-  'recordedAt',
 ] as const
 
 const AwardRow = xpEvents.insertSchema(...awardedColumns)
@@ -53,9 +52,8 @@ export const makeXpLedgerStatements = (sql: SqlClient.SqlClient) => ({
         xpEvents.awardedAt,
         xpEvents.qualificationPathId,
         xpEvents.examSessionId,
-        xpEvents.recordedAt,
       )})
-      SELECT ${award.userId}, ${award.amount}, ${award.reason}, ${award.awardKey}, ${award.awardedAt}, ${award.qualificationPathId}, ${award.examSessionId}, ${award.recordedAt}
+      SELECT ${award.userId}, ${award.amount}, ${award.reason}, ${award.awardKey}, ${award.awardedAt}, ${award.qualificationPathId}, ${award.examSessionId}
       WHERE (
           SELECT COUNT(*)
           FROM ${xpEvents}

@@ -58,20 +58,16 @@ export class LearningRewards extends Context.Service<
         ]
 
         const recorded = Arr.isReadonlyArrayNonEmpty(awards)
-          ? [...(yield* xpLedgerRepository.recordAwards(awards, recordedAt))]
+          ? [...(yield* xpLedgerRepository.recordAwards(awards))]
           : []
 
         if (Option.isSome(activity.finishedExam)) {
           const award = XpAwardPolicy.finishedExamAward(activity, activity.finishedExam.value)
 
-          const isRecorded = yield* xpLedgerRepository.recordLimitedAward(
-            award,
-            {
-              studyDay: studyDayOf(award.awardedAt).start,
-              awards: XpAwardPolicy.finishedExamDailyLimit,
-            },
-            recordedAt,
-          )
+          const isRecorded = yield* xpLedgerRepository.recordLimitedAward(award, {
+            studyDay: studyDayOf(award.awardedAt).start,
+            awards: XpAwardPolicy.finishedExamDailyLimit,
+          })
 
           if (isRecorded) {
             recorded.push(award)
@@ -104,7 +100,7 @@ export class LearningRewards extends Context.Service<
           return []
         }
 
-        const recorded = yield* xpLedgerRepository.recordAwards(awards, recordedAt)
+        const recorded = yield* xpLedgerRepository.recordAwards(awards)
 
         yield* addToTotals(activity.userId, recorded, recordedAt)
 

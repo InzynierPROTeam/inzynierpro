@@ -122,8 +122,8 @@ const recordSeededAward = (award: XpAward, badgeCode: BadgeCode | null) =>
     const awardedAt = DateTime.formatIso(award.awardedAt)
 
     const recorded =
-      yield* sql`INSERT INTO xp_events (user_id,amount,reason,badge_code,award_key,awarded_at,qualification_path_id,exam_session_id,recorded_at)
- VALUES (${award.userId},${award.amount},${award.reason},${badgeCode},${award.awardKey},${awardedAt},${award.pathId},${award.examSessionId},${awardedAt})
+      yield* sql`INSERT INTO xp_events (user_id,amount,reason,badge_code,award_key,awarded_at,qualification_path_id,exam_session_id)
+ VALUES (${award.userId},${award.amount},${award.reason},${badgeCode},${award.awardKey},${awardedAt},${award.pathId},${award.examSessionId})
  ON CONFLICT (user_id,award_key) DO NOTHING RETURNING award_key`
 
     if (recorded.length === 0) {

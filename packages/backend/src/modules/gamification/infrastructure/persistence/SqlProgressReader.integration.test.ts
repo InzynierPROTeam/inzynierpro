@@ -43,10 +43,9 @@ const add = (
       examSessionId: ExamSessionId.make('90000000-0000-7000-8000-000000000001'),
     }
 
-    return xpLedgerRepository.recordAwards(
-      [badgeCode === undefined ? award : { ...award, reason: badgeXpReason, badgeCode }],
-      at(awardedAt),
-    )
+    return xpLedgerRepository.recordAwards([
+      badgeCode === undefined ? award : { ...award, reason: badgeXpReason, badgeCode },
+    ])
   })
 
 const earnBadge = (userId: UserId, badgeCode: BadgeCode, awardedAt: string) =>

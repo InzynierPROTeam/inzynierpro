@@ -16,12 +16,10 @@ export class XpLedgerRepository extends Context.Service<
   {
     readonly recordAwards: <Award extends XpAward | BadgeXpAward>(
       awards: Arr.NonEmptyReadonlyArray<Award>,
-      recordedAt: DateTime.Utc,
     ) => Effect.Effect<ReadonlyArray<Award>, InfrastructureError>
     readonly recordLimitedAward: (
       award: XpAward,
       limit: { readonly studyDay: DateTime.Utc; readonly awards: DailyXpAwardLimit },
-      recordedAt: DateTime.Utc,
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly addPeriodXp: (
       userId: UserId,
