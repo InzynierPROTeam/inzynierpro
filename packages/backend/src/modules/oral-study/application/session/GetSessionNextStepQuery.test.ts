@@ -96,6 +96,14 @@ describe('GetSessionNextStepQuery', () => {
     }),
   )
 
+  it.effect('counts ten due reviews as enough to suggest them', () =>
+    Effect.gen(function* () {
+      const step = yield* run({ session: Option.some(regular), due: () => 10 })
+
+      expect(Option.getOrThrow(step).type).toBe(reviewNextStep)
+    }),
+  )
+
   it.effect('keeps a smaller pile of reviews for later', () =>
     Effect.gen(function* () {
       const step = yield* run({ session: Option.some(regular), due: () => 9 })
