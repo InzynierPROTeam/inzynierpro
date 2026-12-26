@@ -12,7 +12,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import {
-  pathQuestions,
+  availableWrittenQuestions,
   questionAnswers,
   questionRevisions,
   writtenQuestions,
@@ -30,7 +30,7 @@ const states = writtenReviewStates.as('s')
 
 const events = writtenLearningEvents.as('e')
 
-const paths = pathQuestions.as('pq')
+const available = availableWrittenQuestions.as('aq')
 
 const questions = writtenQuestions.as('q')
 
@@ -43,8 +43,8 @@ const eventRevisions = questionRevisions.as('er')
 const answers = questionAnswers.as('a')
 
 const dueQuestion = Table.select({
-  questionId: questions.id,
-  questionRevisionId: revisions.id,
+  questionId: available.questionId,
+  questionRevisionId: available.revisionId,
   dueAt: states.dueAt,
 })
 
@@ -118,20 +118,16 @@ export const makeReviewReadStatements = (sql: SqlClient.SqlClient) => {
     conditions: ReadonlyArray<Statement.Fragment> = [],
   ) => sql`
     FROM ${states}
-    JOIN ${paths} ON ${paths.qualificationPathId} = ${states.qualificationPathId}
-      AND ${paths.questionId} = ${states.questionId}
-    JOIN ${questions} ON ${questions.id} = ${states.questionId}
-    JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-      AND ${revisions.publishedAt} IS NOT NULL
-      AND ${revisions.withdrawnAt} IS NULL
-      AND ${revisions.substantiveRevisionId} = ${states.substantiveRevisionId}
+    JOIN ${available} ON ${available.qualificationPathId} = ${states.qualificationPathId}
+      AND ${available.questionId} = ${states.questionId}
+      AND ${available.substantiveRevisionId} = ${states.substantiveRevisionId}
     CROSS JOIN LATERAL (SELECT ${writtenReviewAvailableAt(sql, today)} AS available_at) v
     WHERE ${sql.and([
       sql`${states.userId} = ${userId}`,
       sql`${states.qualificationPathId} = ${pathId}`,
       ...Option.match(documentId, {
         onNone: () => [],
-        onSome: id => [sql`${paths.documentId} = ${id}`],
+        onSome: id => [sql`${available.documentId} = ${id}`],
       }),
       ...conditions,
     ])}
@@ -155,7 +151,7 @@ export const makeReviewReadStatements = (sql: SqlClient.SqlClient) => {
         FROM (
           SELECT ${dueQuestion.columns}
           ${reviewStates(scope, [sql`v.available_at <= ${scope.at}`])}
-          ORDER BY ${states.dueAt}, ${questions.id}
+          ORDER BY ${states.dueAt}, ${available.questionId}
           LIMIT ${limit}
         ) candidate
         JOIN ${answers} ON ${answers.questionRevisionId} = candidate.question_revision_id

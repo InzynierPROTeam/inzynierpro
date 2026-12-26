@@ -2,8 +2,10 @@ import { expect } from '@effect/vitest'
 import { AttemptQuestionPosition } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Duration, Effect, Option } from 'effect'
 import {
+  attachExamQuestion,
   examRuntime,
   otherExamConfiguration,
+  pathOf,
   takeQuestionOffPaths,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
@@ -142,6 +144,7 @@ integration('SqlMockExamAttemptRepository', shared => {
         const { id } = published.questions[0]!
 
         yield* takeQuestionOffPaths({ id, documentId: published.documentId }, key.userId)
+        yield* attachExamQuestion(yield* pathOf(otherExamConfiguration), published.documentId, id)
 
         expect(yield* mockExamAttemptRepository.retryableQuestions(key.attemptId)).toEqual([])
       }),

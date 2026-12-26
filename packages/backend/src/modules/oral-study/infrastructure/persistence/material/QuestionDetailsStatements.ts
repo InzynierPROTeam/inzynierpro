@@ -18,10 +18,9 @@ import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
+  availableOralQuestions,
   oralQuestionRegionalLinks,
-  oralQuestions,
   oralRevisions,
-  pathOralQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   oralFavoriteQuestions,
@@ -33,9 +32,7 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 import { oralReviewAvailableAt, StudyDayBounds } from '../ReviewReadStatements.js'
 
-const paths = pathOralQuestions.as('pq')
-
-const questions = oralQuestions.as('q')
+const available = availableOralQuestions.as('aq')
 
 const revisions = oralRevisions.as('r')
 
@@ -74,8 +71,8 @@ export const QuestionDetailsRow = Schema.Struct({
 })
 
 const detailedQuestion = Table.select({
-  questionId: questions.id,
-  oralRevisionId: revisions.id,
+  questionId: available.questionId,
+  oralRevisionId: available.revisionId,
   ...revisions.pick('body', 'answer'),
 })
 
@@ -90,7 +87,7 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {
         EXISTS (
           SELECT 1
           FROM ${regionalLinks}
-          WHERE ${regionalLinks.questionId} = ${questions.id}
+          WHERE ${regionalLinks.questionId} = ${available.questionId}
             AND ${regionalLinks.districtChamberId} = ${id}
             AND ${regionalLinks.sourceKind} = ${sourceKind}
         )
@@ -115,7 +112,7 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {
             SELECT 1
             FROM ${favorites}
             WHERE ${favorites.userId} = ${userId}
-              AND ${favorites.questionId} = ${questions.id}
+              AND ${favorites.questionId} = ${available.questionId}
           ) AS is_favorite,
           history.hard_count, history.medium_count, history.easy_count, history.has_earlier_attempts,
           latest.answered_at AS last_answered_at, latest.last_rating,
@@ -123,44 +120,41 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {
           ${notes.body} AS note_text, ${notes.updatedAt} AS note_updated_at,
           CASE
             WHEN ${notes.userId} IS NOT NULL
-            THEN COALESCE(${noteRevisions.substantiveRevisionId} <> ${revisions.substantiveRevisionId}, false)
+            THEN COALESCE(${noteRevisions.substantiveRevisionId} <> ${available.substantiveRevisionId}, false)
           END AS note_refers_to_earlier_wording
-        FROM ${paths}
-        JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-        JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-          AND ${revisions.publishedAt} IS NOT NULL
-          AND ${revisions.withdrawnAt} IS NULL
+        FROM ${available}
+        JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
         LEFT JOIN ${notes} ON ${notes.userId} = ${userId}
-          AND ${notes.questionId} = ${questions.id}
+          AND ${notes.questionId} = ${available.questionId}
         LEFT JOIN ${noteRevisions} ON ${noteRevisions.id} = ${notes.oralRevisionId}
         LEFT JOIN ${states} ON ${states.userId} = ${userId}
           AND ${states.qualificationPathId} = ${pathId}
-          AND ${states.questionId} = ${questions.id}
-          AND ${states.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+          AND ${states.questionId} = ${available.questionId}
+          AND ${states.substantiveRevisionId} = ${available.substantiveRevisionId}
         CROSS JOIN LATERAL (
-          SELECT COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId} AND ${events.selfAssessment} = 'hard')::integer AS hard_count,
-            COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId} AND ${events.selfAssessment} = 'medium')::integer AS medium_count,
-            COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId} AND ${events.selfAssessment} = 'easy')::integer AS easy_count,
-            COALESCE(bool_or(${eventRevisions.substantiveRevisionId} <> ${revisions.substantiveRevisionId}), false) AS has_earlier_attempts
+          SELECT COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId} AND ${events.selfAssessment} = 'hard')::integer AS hard_count,
+            COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId} AND ${events.selfAssessment} = 'medium')::integer AS medium_count,
+            COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId} AND ${events.selfAssessment} = 'easy')::integer AS easy_count,
+            COALESCE(bool_or(${eventRevisions.substantiveRevisionId} <> ${available.substantiveRevisionId}), false) AS has_earlier_attempts
           FROM ${events}
           JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.oralRevisionId}
           WHERE ${events.userId} = ${userId}
             AND ${events.qualificationPathId} = ${pathId}
-            AND ${events.questionId} = ${questions.id}
+            AND ${events.questionId} = ${available.questionId}
         ) history
         LEFT JOIN LATERAL (
           SELECT ${events.answeredAt}, ${events.selfAssessment} AS last_rating
           FROM ${events}
           JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.oralRevisionId}
-            AND ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+            AND ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
           WHERE ${events.userId} = ${userId}
             AND ${events.qualificationPathId} = ${pathId}
-            AND ${events.questionId} = ${questions.id}
+            AND ${events.questionId} = ${available.questionId}
           ORDER BY ${events.answeredAt} DESC, ${events.id} DESC
           LIMIT 1
         ) latest ON true
-        WHERE ${paths.qualificationPathId} = ${pathId}
-          AND ${paths.questionId} = ${questionId}
+        WHERE ${available.qualificationPathId} = ${pathId}
+          AND ${available.questionId} = ${questionId}
         LIMIT 1
       `,
     }),

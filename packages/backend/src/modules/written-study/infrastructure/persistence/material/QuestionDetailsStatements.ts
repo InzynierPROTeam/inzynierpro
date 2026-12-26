@@ -9,10 +9,9 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
-  pathQuestions,
+  availableWrittenQuestions,
   questionAnswers,
   questionRevisions,
-  writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   writtenFavoriteQuestions,
@@ -24,9 +23,7 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 import { StudyDayBounds, writtenReviewAvailableAt } from '../ReviewReadStatements.js'
 
-const paths = pathQuestions.as('pq')
-
-const questions = writtenQuestions.as('q')
+const available = availableWrittenQuestions.as('aq')
 
 const revisions = questionRevisions.as('r')
 
@@ -43,8 +40,8 @@ const notes = writtenQuestionNotes.as('n')
 const favorites = writtenFavoriteQuestions.as('f')
 
 const detailedQuestion = Table.select({
-  questionId: questions.id,
-  questionRevisionId: revisions.id,
+  questionId: available.questionId,
+  questionRevisionId: available.revisionId,
   ...revisions.pick('body', 'explanation'),
 })
 
@@ -62,7 +59,7 @@ const detailedNote = Table.select({
   noteUpdatedAt: Table.nullable(notes.updatedAt),
   noteRefersToEarlierWording: Table.expression(Schema.NullOr(Schema.Boolean))`CASE
     WHEN ${notes.userId} IS NOT NULL
-    THEN COALESCE(${noteRevisions.substantiveRevisionId} <> ${revisions.substantiveRevisionId}, false)
+    THEN COALESCE(${noteRevisions.substantiveRevisionId} <> ${available.substantiveRevisionId}, false)
   END`,
 })
 
@@ -93,46 +90,43 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => ({
           SELECT 1
           FROM ${favorites}
           WHERE ${favorites.userId} = ${userId}
-            AND ${favorites.questionId} = ${questions.id}
+            AND ${favorites.questionId} = ${available.questionId}
         ) AS is_favorite,
         ${learningHistory.columns},
         ${writtenReviewAvailableAt(sql, today)} AS review_available_at,
         ${detailedNote.columns}
-      FROM ${paths}
-      JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-      JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-        AND ${revisions.publishedAt} IS NOT NULL
-        AND ${revisions.withdrawnAt} IS NULL
+      FROM ${available}
+      JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
       LEFT JOIN ${notes} ON ${notes.userId} = ${userId}
-        AND ${notes.questionId} = ${questions.id}
+        AND ${notes.questionId} = ${available.questionId}
       LEFT JOIN ${noteRevisions} ON ${noteRevisions.id} = ${notes.questionRevisionId}
       LEFT JOIN ${states} ON ${states.userId} = ${userId}
         AND ${states.qualificationPathId} = ${pathId}
-        AND ${states.questionId} = ${questions.id}
-        AND ${states.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+        AND ${states.questionId} = ${available.questionId}
+        AND ${states.substantiveRevisionId} = ${available.substantiveRevisionId}
       CROSS JOIN LATERAL (
-        SELECT COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId})::integer AS answer_count,
-          COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId} AND ${events.isCorrect})::integer AS correct_count,
-          COALESCE(bool_or(${eventRevisions.substantiveRevisionId} <> ${revisions.substantiveRevisionId}), false) AS has_earlier_attempts
+        SELECT COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId})::integer AS answer_count,
+          COUNT(*) FILTER (WHERE ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId} AND ${events.isCorrect})::integer AS correct_count,
+          COALESCE(bool_or(${eventRevisions.substantiveRevisionId} <> ${available.substantiveRevisionId}), false) AS has_earlier_attempts
         FROM ${events}
         JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.questionRevisionId}
         WHERE ${events.userId} = ${userId}
           AND ${events.qualificationPathId} = ${pathId}
-          AND ${events.questionId} = ${questions.id}
+          AND ${events.questionId} = ${available.questionId}
       ) history
       LEFT JOIN LATERAL (
         SELECT ${events.answeredAt}, ${events.isCorrect} AS last_answer_correct, ${events.assistance} <> 'none' AS last_answer_assisted
         FROM ${events}
         JOIN ${eventRevisions} ON ${eventRevisions.id} = ${events.questionRevisionId}
-          AND ${eventRevisions.substantiveRevisionId} = ${revisions.substantiveRevisionId}
+          AND ${eventRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
         WHERE ${events.userId} = ${userId}
           AND ${events.qualificationPathId} = ${pathId}
-          AND ${events.questionId} = ${questions.id}
+          AND ${events.questionId} = ${available.questionId}
         ORDER BY ${events.answeredAt} DESC, ${events.id} DESC
         LIMIT 1
       ) latest ON true
-      WHERE ${paths.qualificationPathId} = ${pathId}
-        AND ${paths.questionId} = ${questionId}
+      WHERE ${available.qualificationPathId} = ${pathId}
+        AND ${available.questionId} = ${questionId}
       LIMIT 1
     `,
   }),
