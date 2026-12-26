@@ -14,8 +14,6 @@ Shared development dependencies and the repository-wide scripts live in the root
 
 A pre-commit hook lints and formats only the staged files. Pull requests run `pnpm check:pr`: formatting, followed by lint with the architecture and naming rules and type checking in parallel on the same runner, followed by the unit tests. Pushes to `dev` and `main` run `pnpm check:ci` (including tests with coverage against real PostgreSQL and Redis and builds), alongside the separate E2E job and the image build with its smoke test. All gates must pass before deployment; a merge can temporarily leave the branch red. A push confined to `docs/` skips CI and deployment; files outside `docs/`, including README files, run the normal checks. See [deployment.md](docs/deployment.md#ci-work-selection) for filtering and cancellation rules.
 
-Every change gets two separate reviews before it merges to `dev`: **standards** (CODING_STANDARDS.md and the ADRs it links) and **spec** (the originating issue and its parent specification). The `code-review` agent skill runs both side by side against a base branch; reviewers read the issue itself rather than a copy of it.
-
 ## Local development
 
 Requires Node 26, the pnpm version named by `packageManager` in `package.json`, and Docker with Compose. From a fresh checkout:
