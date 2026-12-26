@@ -7,11 +7,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@inzpro/ui/components/dropdown-menu'
+import { useQuery } from '@tanstack/react-query'
 import { CircleCheck, LogOut, MoreVertical } from 'lucide-react'
 import type React from 'react'
 import { useRef, useState } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useFinishAttempt } from '../hooks/useFinishAttempt'
@@ -92,7 +92,7 @@ const UnfinishedAttemptMenuItem: React.FC<React.ComponentProps<typeof DropdownMe
 
   const { attemptId } = attemptQuestionRouteApi.useParams()
 
-  const isUnfinished = useHydratedQueryData({
+  const { data: isUnfinished } = useQuery({
     ...mockExamAttemptQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, attemptId },
     }),

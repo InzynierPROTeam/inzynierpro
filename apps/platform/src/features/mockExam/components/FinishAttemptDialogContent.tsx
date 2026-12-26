@@ -8,10 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
+import { useQuery } from '@tanstack/react-query'
 import { CircleDashed, Clock } from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { attemptQuestionRouteApi, openQuestionsOf } from '../utils'
@@ -36,13 +36,12 @@ export const FinishAttemptDialogContent: React.FC<FinishAttemptDialogContentProp
 
   const { attemptId } = attemptQuestionRouteApi.useParams()
 
-  const { unanswered, flagged } =
-    useHydratedQueryData({
-      ...mockExamAttemptQueryOptions(apiHttpClient, user.id, {
-        params: { qualificationPathId: selectedPath.id, attemptId },
-      }),
-      select: openQuestionsOf,
-    }) ?? openQuestionsOf(null)
+  const { data: { unanswered, flagged } = openQuestionsOf(null) } = useQuery({
+    ...mockExamAttemptQueryOptions(apiHttpClient, user.id, {
+      params: { qualificationPathId: selectedPath.id, attemptId },
+    }),
+    select: openQuestionsOf,
+  })
 
   return (
     <DialogContent finalFocus={finalFocus}>

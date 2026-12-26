@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@inzpro/ui/components/dropdown-menu'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Flag, LoaderCircle, MoreVertical } from 'lucide-react'
 import type React from 'react'
@@ -20,7 +21,6 @@ import { useRef, useState } from 'react'
 import { sessionReportLocation } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReportDialogContent } from '~platform/features/submissions/components/QuestionReportDialog'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndOralSession } from '../hooks/useEndOralSession'
@@ -73,7 +73,7 @@ const ReportOralQuestionMenuItem: React.FC<ReportOralQuestionMenuItemProps> = ({
 
   const { sessionId, questionNumber } = oralSessionQuestionRouteApi.useParams()
 
-  const hasQuestion = useHydratedQueryData({
+  const { data: hasQuestion } = useQuery({
     ...oralSessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),
@@ -107,13 +107,13 @@ const OralQuestionReportDialogContent: React.FC<OralQuestionReportDialogContentP
 
   const { sessionId, questionNumber } = oralSessionQuestionRouteApi.useParams()
 
-  const question = useHydratedQueryData(
+  const { data: question } = useQuery(
     oralSessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),
   )
 
-  const session = useHydratedQueryData(
+  const { data: session } = useQuery(
     oralSessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),
@@ -142,7 +142,7 @@ const OralSessionMenuItem = () => {
 
   const { sessionId } = oralSessionQuestionRouteApi.useParams()
 
-  const session = useHydratedQueryData(
+  const { data: session } = useQuery(
     oralSessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),
