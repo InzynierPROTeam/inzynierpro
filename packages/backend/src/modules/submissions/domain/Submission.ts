@@ -5,11 +5,11 @@ import type { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
 import type { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
 import type { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
-import type {
+import {
   appReportSubmission,
   questionReportSubmission,
   recalledQuestionSetSubmission,
-  SubmissionStatus,
+  type SubmissionStatus,
 } from '@inzpro/domain/modules/submissions/submission'
 import type { RedactionField } from '@inzpro/domain/modules/work-items/work-item'
 import type { DateTime, Option } from 'effect'
@@ -17,6 +17,12 @@ import type { DateTime, Option } from 'effect'
 import type { AppReport } from './AppReport.js'
 import type { QuestionReport, ReportedQuestionReport } from './QuestionReport.js'
 import type { RecalledQuestionSet, ReportedRecalledQuestionSet } from './RecalledQuestionSet.js'
+
+export const submissionKindsInLockOrder = [
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+  appReportSubmission,
+] as const
 
 export type SubmissionReceipt = {
   readonly status: SubmissionStatus

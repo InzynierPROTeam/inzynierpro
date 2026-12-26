@@ -1,10 +1,18 @@
 import { describe, expect, it } from '@effect/vitest'
 import { AppReportId } from '@inzpro/domain/modules/submissions/app-report'
-import { appReportSubmission, EditorReply } from '@inzpro/domain/modules/submissions/submission'
+import { QuestionReportId } from '@inzpro/domain/modules/submissions/question-report'
+import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import {
+  appReportSubmission,
+  EditorReply,
+  questionReportSubmission,
+  recalledQuestionSetSubmission,
+} from '@inzpro/domain/modules/submissions/submission'
 import { DateTime, Effect, Layer, Option, Ref } from 'effect'
 import { TestClock } from 'effect/testing'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 
+import type { SubmissionReference } from '../domain/Submission.js'
 import { SubmissionNotFound, SubmissionReopenBlocked } from '../domain/SubmissionErrors.js'
 import { createdAt, userId, uuid } from '../testing/SubmissionSamples.js'
 import { SubmissionRepository } from './ports/SubmissionRepository.js'
@@ -79,6 +87,47 @@ describe('SubmissionOutcomes', () => {
       })
 
       expect(result).toEqual({ failure: Option.none(), delivered: [] })
+    }),
+  )
+
+  it.effect('locks the submissions by kind and then by id', () =>
+    Effect.gen(function* () {
+      const locked = yield* Ref.make<ReadonlyArray<SubmissionReference>>([])
+
+      const [report, set, earlierApp, laterApp] = [
+        { type: questionReportSubmission, id: QuestionReportId.make(uuid(4)) },
+        { type: recalledQuestionSetSubmission, id: RecalledQuestionSetId.make(uuid(3)) },
+        submission,
+        { type: appReportSubmission, id: AppReportId.make(uuid(2)) },
+      ] as const
+
+      yield* SubmissionOutcomes.use(submissionOutcomes =>
+        submissionOutcomes.apply(
+          [laterApp, set, earlierApp, report].map(reference => ({
+            ...outcome,
+            submission: reference,
+          })),
+        ),
+      ).pipe(
+        Effect.provide(
+          SubmissionOutcomes.layer.pipe(
+            Layer.provide(
+              Layer.merge(
+                Layer.mock(SubmissionRepository)({
+                  lock: reference =>
+                    Ref.update(locked, seen => [...seen, reference]).pipe(
+                      Effect.as(Option.some({ authorId: Option.none(), status: 'resolved' })),
+                    ),
+                  changeStatus: () => Effect.succeed(true),
+                }),
+                Layer.mock(NotificationDelivery)({}),
+              ),
+            ),
+          ),
+        ),
+      )
+
+      expect(yield* Ref.get(locked)).toEqual([report, set, earlierApp, laterApp])
     }),
   )
 

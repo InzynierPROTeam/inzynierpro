@@ -14,7 +14,7 @@ import {
   type SubmissionStatus,
   SubmissionResolution,
 } from '@inzpro/domain/modules/submissions/submission'
-import { Option, Schema } from 'effect'
+import { Option, Order, Schema } from 'effect'
 import type { QuestionContentRevision } from '~backend/modules/learning-content/public.js'
 
 import type { AppReport, NewAppReport } from './AppReport.js'
@@ -25,6 +25,14 @@ import {
   type RecalledQuestionSet,
   RecalledQuestionSetContext,
 } from './RecalledQuestionSet.js'
+import { submissionKindsInLockOrder, type SubmissionReference } from './Submission.js'
+
+export const inLockOrder = Order.combine(
+  Order.mapInput(Order.Number, ({ type }: SubmissionReference) =>
+    submissionKindsInLockOrder.indexOf(type),
+  ),
+  Order.mapInput(Order.String, ({ id }: SubmissionReference) => id),
+)
 
 const examPartByTargetKind = {
   [writtenQuestionRevision]: writtenExamAccess,

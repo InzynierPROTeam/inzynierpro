@@ -9,7 +9,7 @@ import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { NotificationAccountData } from '~backend/modules/notifications/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
 import { PreparationAccountData } from '~backend/modules/preparation/public.js'
-import { StaffAccountData } from '~backend/modules/staff/public.js'
+import { StaffAccountData, StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
@@ -72,6 +72,7 @@ export const cleanupStubs = () => {
     }),
     Layer.mock(NotificationAccountData)({ forgetAccount: forgetting('notifications') }),
     Layer.mock(StaffAccountData)({ forgetAccount: forgetting('staff') }),
+    Layer.mock(StaffChanges)({ lockAccess: journal.note('lock staff access') }),
   )
 
   return { journal, layer }

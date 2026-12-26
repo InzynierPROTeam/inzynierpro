@@ -1,6 +1,6 @@
 import { sessionRevocationLayer } from '@inzpro/auth'
 import { pgPoolLayer } from '@inzpro/db/pool'
-import { layer as RedisLayer } from '@inzpro/redis'
+import { layerConnectingInBackground as RedisLayer } from '@inzpro/redis'
 import { Effect, Layer } from 'effect'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'

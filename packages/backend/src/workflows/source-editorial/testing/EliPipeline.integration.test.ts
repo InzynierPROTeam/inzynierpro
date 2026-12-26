@@ -28,7 +28,9 @@ import { HttpClient, HttpClientResponse } from 'effect/http'
 import { processEliBuilds, workerApplication } from '~backend/layers.js'
 import { EditionReviewWork } from '~backend/modules/editorial-work/public.js'
 import * as Sources from '~backend/modules/sources/layers.js'
+import { eliBuildQueueName } from '~backend/modules/sources/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
@@ -108,13 +110,8 @@ const failingFirstUpload = Layer.effect(
   }),
 ).pipe(Layer.provide(testStorage))
 
-const consumedBuilds = Layer.effectDiscard(Effect.forkScoped(processEliBuilds)).pipe(
-  Layer.provide(Sources.eliBuild),
-)
-
-const pipelineOf = <A, E, R>(
+const pipeline = (
   purpose: string,
-  builds: Layer.Layer<A, E, R>,
   {
     eli = recordedEli,
     storage = testStorage,
@@ -125,7 +122,7 @@ const pipelineOf = <A, E, R>(
 ) =>
   onOwnServer(
     purpose,
-    builds.pipe(
+    Layer.mergeAll(Sources.eliBuild, JobBacklogReader.layer).pipe(
       Layer.provide([
         Sources.eliBaseText.pipe(
           Layer.provideMerge([
@@ -139,9 +136,6 @@ const pipelineOf = <A, E, R>(
       Layer.provideMerge(jobQueueStoreLayer({ pollInterval: '50 millis' })),
     ),
   )
-
-const pipeline = (purpose: string, options?: Parameters<typeof pipelineOf>[2]) =>
-  pipelineOf(purpose, consumedBuilds, options)
 
 const manager = staffVisitor({
   role: staffRole,
@@ -164,13 +158,20 @@ const start = ({ client }: Visitor, input: typeof StartEliBuildPayload.Encoded) 
 const readBuild = ({ client }: Visitor, buildId: EliBuildId) =>
   client.AdminSources.GetEliBuild({ params: { buildId } })
 
+const consumedUntilSettled = Effect.fnUntraced(function* (buildId: EliBuildId) {
+  const jobBacklogReader = yield* JobBacklogReader
+
+  const settlement = jobBacklogReader
+    .isPending({ queue: eliBuildQueueName, id: buildId })
+    .pipe(
+      Effect.repeat({ until: isPending => !isPending, schedule: Schedule.spaced('100 millis') }),
+    )
+
+  yield* Effect.raceFirst(processEliBuilds, settlement)
+})
+
 const settled = (visitor: Visitor, buildId: EliBuildId) =>
-  readBuild(visitor, buildId).pipe(
-    Effect.repeat({
-      until: build => build.status !== 'queued',
-      schedule: Schedule.spaced('100 millis'),
-    }),
-  )
+  Effect.andThen(consumedUntilSettled(buildId), readBuild(visitor, buildId))
 
 const built = Effect.fnUntraced(function* (visitor: Visitor, buildId: EliBuildId) {
   const build = yield* settled(visitor, buildId)
@@ -372,7 +373,7 @@ integration('ELI edition pipeline', shared => {
     )
   })
 
-  shared.layer(pipelineOf('eli_review', Sources.eliBuild))(it => {
+  shared.layer(pipeline('eli_review'))(it => {
     it.effect(
       'keeps no edition of a build whose review cannot be registered',
       () =>
