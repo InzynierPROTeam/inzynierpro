@@ -131,7 +131,7 @@ integration('available written questions', shared => {
         ).toEqual([available])
 
         const onPath = yield* Effect.filter(assigned, id =>
-          studyMaterialReader.isPathQuestion(pathId, id),
+          studyMaterialReader.isPathQuestion(userId, pathId, id),
         )
 
         expect(onPath).toEqual([available, withdrawn])

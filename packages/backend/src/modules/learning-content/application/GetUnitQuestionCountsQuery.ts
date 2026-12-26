@@ -24,7 +24,7 @@ export const execute = Effect.fn('LearningContent.GetUnitQuestionCountsQuery.exe
   const { userId, pathId, code, editionId = Option.none() } = input
 
   const assignment = yield* preparationAccess.require(userId, pathId)
-  const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
+  const document = yield* referenceDocuments.requireFullContent(userId, pathId, code, editionId)
 
   return yield* linkedQuestionReader.unitQuestionCounts(
     { pathId, documentId: document.id },

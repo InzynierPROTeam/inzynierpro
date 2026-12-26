@@ -20,6 +20,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-build'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import {
+  PathScopeVersion,
+  PathScopeVersionId,
+} from '@inzpro/domain/modules/learning-content/path-scope'
+import {
   PathDocumentPosition,
   ReferenceDocumentCode,
   ReferenceDocumentId,
@@ -146,7 +150,37 @@ class SectionRelocationsRow extends Model.Class<SectionRelocationsRow>(
 class PathDocumentsRow extends Model.Class<PathDocumentsRow>('backend/database/PathDocumentsRow')({
   qualificationPathId: QualificationPathId,
   documentId: ReferenceDocumentId,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class PathScopeVersionsRow extends Model.Class<PathScopeVersionsRow>(
+  'backend/database/PathScopeVersionsRow',
+)({
+  id: Model.GeneratedByDb(PathScopeVersionId),
+  qualificationPathId: QualificationPathId,
+  version: PathScopeVersion,
+  label: Schema.NonEmptyString,
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class PathScopeVersionSessionsRow extends Model.Class<PathScopeVersionSessionsRow>(
+  'backend/database/PathScopeVersionSessionsRow',
+)({
+  scopeVersionId: PathScopeVersionId,
+  examSessionId: ExamSessionId,
+}) {}
+
+class PathScopeDocumentsRow extends Model.Class<PathScopeDocumentsRow>(
+  'backend/database/PathScopeDocumentsRow',
+)({
+  scopeVersionId: PathScopeVersionId,
+  qualificationPathId: QualificationPathId,
+  documentId: ReferenceDocumentId,
+  editionId: Model.FieldOption(DocumentEditionId),
   position: PathDocumentPosition,
+  depth: Model.FieldOption(KnowledgeDepth),
+  partialScope: Model.FieldOption(Schema.NonEmptyString),
+  coveredUnits: jsonColumn(Schema.Array(DocumentSectionAddress)),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -181,6 +215,15 @@ export const documentSectionContents = Table.make(
 export const sectionRelocations = Table.make('section_relocations', SectionRelocationsRow)
 
 export const pathDocuments = Table.make('path_documents', PathDocumentsRow)
+
+export const pathScopeVersions = Table.make('path_scope_versions', PathScopeVersionsRow)
+
+export const pathScopeVersionSessions = Table.make(
+  'path_scope_version_sessions',
+  PathScopeVersionSessionsRow,
+)
+
+export const pathScopeDocuments = Table.make('path_scope_documents', PathScopeDocumentsRow)
 
 class SyllabusSeriesRow extends Model.Class<SyllabusSeriesRow>(
   'backend/database/SyllabusSeriesRow',

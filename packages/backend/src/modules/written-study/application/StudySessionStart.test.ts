@@ -102,7 +102,11 @@ describe('StudySessionStart', () => {
 
   it.effect('refuses a document outside the path', () =>
     Effect.gen(function* () {
-      const error = yield* requirePathDocument(pathId, Option.some(StudyFixtures.documentId)).pipe(
+      const error = yield* requirePathDocument(
+        userId,
+        pathId,
+        Option.some(StudyFixtures.documentId),
+      ).pipe(
         Effect.provide(Layer.mock(StudyMaterialReader)({ pathDocument: () => Effect.succeedNone })),
         Effect.flip,
       )

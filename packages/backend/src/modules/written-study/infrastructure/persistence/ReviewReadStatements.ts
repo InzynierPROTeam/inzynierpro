@@ -125,6 +125,7 @@ export const makeReviewReadStatements = (sql: SqlClient.SqlClient) => {
     WHERE ${sql.and([
       sql`${states.userId} = ${userId}`,
       sql`${states.qualificationPathId} = ${pathId}`,
+      sql`${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))`,
       ...Option.match(documentId, {
         onNone: () => [],
         onSome: id => [sql`${available.documentId} = ${id}`],

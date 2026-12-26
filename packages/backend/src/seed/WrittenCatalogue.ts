@@ -14,13 +14,14 @@ import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './CatalogueId.js'
 import { seedContentAssets } from './ContentAssets.js'
+import { seedPathScopes } from './PathScopeCatalogue.js'
 import {
   seedQuestionReferences,
   verifiedDraftReferences,
   writtenLaterRevisionReferences,
   writtenQuestionReferences,
 } from './QuestionReferences.js'
-import { seededReferenceDocumentIds, seedReferenceDocuments } from './ReferenceDocuments.js'
+import { seedReferenceDocuments } from './ReferenceDocuments.js'
 import { paragraph } from './RichText.js'
 import {
   buildingLaw,
@@ -141,15 +142,7 @@ export const seedWrittenCatalogue = Effect.fn('Seed.WrittenCatalogue.seedWritten
     yield* seedContentAssets
     yield* seedReferenceDocuments
 
-    for (const pathId of cataloguePathIds) {
-      const documentIds =
-        pathId === catalogueId('10', 2) ? [buildingLaw] : seededReferenceDocumentIds
-
-      for (const [index, documentId] of documentIds.entries()) {
-        yield* sql`INSERT INTO path_documents (qualification_path_id,document_id,position) VALUES (${pathId},${documentId},${index + 1})
-        ON CONFLICT (qualification_path_id,document_id) DO UPDATE SET position=EXCLUDED.position`
-      }
-    }
+    yield* seedPathScopes(cataloguePathIds)
 
     for (const [questionIndex, question] of questions.entries()) {
       const n = questionIndex + 1

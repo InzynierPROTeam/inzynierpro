@@ -27,6 +27,7 @@ export const execute = Effect.fn('MockExams.GetMockExamPreviewQuery.execute')(fu
 
   const availability = Option.isSome(blueprint)
     ? yield* examBlueprintReader.availability({
+        userId,
         pathId,
         blueprintId: blueprint.value.id,
         version: blueprint.value.version,

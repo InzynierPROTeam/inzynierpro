@@ -1,3 +1,4 @@
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   DocumentEditionId,
   DocumentPageCount,
@@ -15,14 +16,16 @@ import {
   documentEditions,
   documentSectionContents,
   editionOfficialFiles,
-  pathDocuments,
   referenceDocuments,
+  pathScopeDocuments,
 } from '~backend/database/tables/sources.js'
 import { storedFiles } from '~backend/database/tables/storage.js'
 import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
-const assigned = pathDocuments.as('pd')
+const scopeDocuments = pathScopeDocuments.as('scope')
+
+const assigned = scopeDocuments
 
 const documents = referenceDocuments.as('d')
 
@@ -48,15 +51,20 @@ const packagePageCount = Table.expression(Schema.OptionFromNullOr(DocumentPageCo
 
 const summaryColumns = documents.pick('id', 'code', 'kind', 'abbreviation', 'title')
 
+const scopeColumns = assigned.pick('depth', 'partialScope')
+
 const documentSummary = Table.select({
   ...summaryColumns,
   editionLabel: editions.label,
+  ...scopeColumns,
   position: assigned.position,
 })
 
 const publishedDocument = Table.select({
   ...summaryColumns,
   description: documents.description,
+  ...scopeColumns,
+  coveredUnits: assigned.coveredUnits,
   editionId: editions.id,
   editionLabel: editions.label,
   ...editions.pick(
@@ -83,18 +91,19 @@ const section = Table.select(
 
 const existingRow = Schema.Struct({})
 
+const PathLearner = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
+
 export const makeReferenceDocumentReadStatements = (sql: SqlClient.SqlClient) => {
-  const publishedDocumentEditions = (editionId: string | null) => sql`
-    FROM ${assigned}
+  const publishedDocumentEditions = (
+    userId: string,
+    pathId: string,
+    editionId: string | null,
+  ) => sql`
+    FROM learner_scope_documents(${userId}, ${pathId}) AS scope
     JOIN ${documents} ON ${documents.id} = ${assigned.documentId}
     JOIN ${editions} ON ${editions.documentId} = ${documents.id}
-      AND ${editions.id} = COALESCE(${editionId}, ${documents.currentEditionId})
+      AND ${editions.id} = COALESCE(${editionId}, ${assigned.editionId}, ${documents.currentEditionId})
       AND ${editions.publishedAt} IS NOT NULL
-  `
-
-  const publishedPathDocuments = (pathId: string, editionId: string | null) => sql`
-    ${publishedDocumentEditions(editionId)}
-    WHERE ${assigned.qualificationPathId} = ${pathId}
   `
 
   return {
@@ -108,40 +117,39 @@ export const makeReferenceDocumentReadStatements = (sql: SqlClient.SqlClient) =>
       `,
     }),
     paginate: cursorQuery(sql, {
-      Request: Schema.Struct({ pathId: QualificationPathId }),
+      Request: PathLearner,
       Result: documentSummary.Result,
       key: Schema.Struct({ position: PathDocumentPosition }),
       order: [['position', assigned.position, 'asc']],
-      rows: ({ pathId }, window) => sql`
+      rows: ({ userId, pathId }, window) => sql`
         SELECT ${documentSummary.columns}
-        ${publishedPathDocuments(pathId, null)}
-          AND ${window.after}
+        ${publishedDocumentEditions(userId, pathId, null)}
+        WHERE ${window.after}
         ORDER BY ${window.orderBy}
         LIMIT ${window.limit}
       `,
     }),
     findPathDocument: SqlSchema.findOneOption({
       Request: Schema.Struct({
-        pathId: QualificationPathId,
+        ...PathLearner.fields,
         code: ReferenceDocumentCode,
         editionId: Schema.OptionFromNullOr(DocumentEditionId),
       }),
       Result: publishedDocument.Result,
-      execute: ({ pathId, code, editionId }) => sql`
+      execute: ({ userId, pathId, code, editionId }) => sql`
         SELECT ${publishedDocument.columns}
-        ${publishedPathDocuments(pathId, editionId)}
-          AND ${documents.code} = ${code}
+        ${publishedDocumentEditions(userId, pathId, editionId)}
+        WHERE ${documents.code} = ${code}
         LIMIT 1
       `,
     }),
     findPackageDocuments: SqlSchema.findAll({
-      Request: QualificationPathId,
+      Request: PathLearner,
       Result: packageDocument.Result,
-      execute: pathId => sql`
+      execute: ({ userId, pathId }) => sql`
         SELECT ${packageDocument.columns}
-        ${publishedDocumentEditions(null)}
+        ${publishedDocumentEditions(userId, pathId, null)}
         LEFT JOIN ${assets} ON ${assets.id} = ${editions.pdfAssetId}
-        WHERE ${assigned.qualificationPathId} = ${pathId}
         ORDER BY ${assigned.position}
       `,
     }),

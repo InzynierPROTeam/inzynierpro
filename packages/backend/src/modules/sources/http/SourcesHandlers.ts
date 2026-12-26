@@ -6,6 +6,7 @@ import {
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
@@ -14,6 +15,7 @@ import * as GetDocumentPdfDownloadQuery from '../application/reading/GetDocument
 import * as GetDocumentPdfQuery from '../application/reading/GetDocumentPdfQuery.js'
 import * as GetDocumentSectionsQuery from '../application/reading/GetDocumentSectionsQuery.js'
 import * as GetPathDocumentQuery from '../application/reading/GetPathDocumentQuery.js'
+import * as GetPathScopeQuery from '../application/reading/GetPathScopeQuery.js'
 import * as ListPackageCandidatesQuery from '../application/reading/ListPackageCandidatesQuery.js'
 import * as ListPathDocumentsQuery from '../application/reading/ListPathDocumentsQuery.js'
 import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
@@ -28,6 +30,17 @@ const toSignedSectionsResponse = withContentAssetAddresses(
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
   handlers
+    .handle('GetPathScope', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetPathScopeQuery.execute({ userId: user.id, pathId: params.qualificationPathId }),
+        ),
+        Effect.map(({ notice }) => ({ notice: Option.getOrNull(notice) })),
+        Effect.catchTags({
+          PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
+        }),
+      ),
+    )
     .handle('GetReferenceDocuments', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
@@ -37,6 +50,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
             page: query,
           }),
         ),
+        Effect.map(page => mapCursorPage(page, ReferenceDocumentResponseMapper.toSummaryResponse)),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           InvalidCursor: () => invalidCursor,

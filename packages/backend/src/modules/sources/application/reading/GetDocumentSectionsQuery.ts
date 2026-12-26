@@ -26,6 +26,7 @@ export const execute = Effect.fn('Sources.GetDocumentSectionsQuery.execute')(fun
   const referenceDocuments = yield* ReferenceDocuments
 
   const { edition } = yield* referenceDocuments.requireFullContent(
+    input.userId,
     input.pathId,
     input.code,
     input.editionId,

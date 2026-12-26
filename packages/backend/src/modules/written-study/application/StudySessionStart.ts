@@ -16,12 +16,16 @@ import { StudySessionRepository } from './ports/StudySessionRepository.js'
 import { StudyDocumentNotFound, UnfinishedSessionExists } from './WrittenStudyErrors.js'
 
 export const requirePathDocument = Effect.fn('WrittenStudy.StudySessionStart.requirePathDocument')(
-  function* (pathId: QualificationPathId, documentId: Option.Option<ReferenceDocumentId>) {
+  function* (
+    userId: UserId,
+    pathId: QualificationPathId,
+    documentId: Option.Option<ReferenceDocumentId>,
+  ) {
     const studyMaterialReader = yield* StudyMaterialReader
 
     if (
       Option.isSome(documentId) &&
-      Option.isNone(yield* studyMaterialReader.pathDocument(pathId, documentId.value))
+      Option.isNone(yield* studyMaterialReader.pathDocument(userId, pathId, documentId.value))
     ) {
       return yield* new StudyDocumentNotFound()
     }

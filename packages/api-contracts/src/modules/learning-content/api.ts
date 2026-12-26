@@ -41,6 +41,7 @@ import {
   LinkedOralQuestionsResponse,
   LinkedWrittenQuestionsResponse,
   ReferenceDocumentResponse,
+  PathScopeResponse,
   ReferenceDocumentsResponse,
   UploadedImage,
 } from '~api-contracts/modules/learning-content/responses.js'
@@ -51,6 +52,16 @@ import { OffsetPagination, CursorPagination } from '~api-contracts/utils/paginat
 
 import { EliBuildNotFound, SourceConflict } from './errors.js'
 import * as Responses from './responses.js'
+
+export const GetPathScopeEndpoint = HttpApiEndpoint.get(
+  'GetPathScope',
+  '/paths/:qualificationPathId/scope',
+  {
+    params: GetReferenceDocumentsParams,
+    success: PathScopeResponse,
+    error: [InvalidRequest, PathAccessDenied],
+  },
+).middleware(AccountReadLimit)
 
 export const GetReferenceDocumentsEndpoint = HttpApiEndpoint.get(
   'GetReferenceDocuments',
@@ -151,6 +162,7 @@ export const GetLinkedOralQuestionsEndpoint = HttpApiEndpoint.get(
 ).middleware(AccountReadLimit)
 
 export const SourcesApi = HttpApiGroup.make('Sources')
+  .add(GetPathScopeEndpoint)
   .add(GetReferenceDocumentsEndpoint)
   .add(GetReferenceDocumentEndpoint)
   .add(GetDocumentSectionsEndpoint)

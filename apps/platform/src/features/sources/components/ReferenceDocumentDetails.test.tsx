@@ -30,6 +30,9 @@ const standard = Schema.decodeSync(ReferenceDocument)({
   abbreviation: 'PN-EN 1990',
   title: 'Eurokod. Podstawy projektowania konstrukcji',
   description: 'Pełny tekst normy można nabyć w Polskim Komitecie Normalizacyjnym.',
+  depth: null,
+  partialScope: null,
+  coveredUnits: [],
   edition: {
     id: '21000000-0000-7000-8000-000000000003',
     label: 'PN-EN 1990:2004',

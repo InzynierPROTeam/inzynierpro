@@ -58,6 +58,7 @@ export const execute = Effect.fn('MockExams.StartAttemptCommand.execute')(functi
     )
 
     const candidates = yield* examBlueprintReader.candidates({
+      userId,
       pathId,
       blueprintId: blueprint.id,
       version: blueprint.version,

@@ -50,7 +50,7 @@ export const execute = Effect.fn('WrittenStudy.StartReviewSessionCommand.execute
         part: writtenExamAccess,
       })
 
-      yield* requirePathDocument(pathId, documentId)
+      yield* requirePathDocument(userId, pathId, documentId)
       yield* refuseUnfinishedSession(userId, pathId, reviewStudySession, documentId)
 
       const moment = studyMomentAt(yield* DateTime.now)

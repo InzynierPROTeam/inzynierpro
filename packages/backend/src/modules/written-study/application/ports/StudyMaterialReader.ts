@@ -60,10 +60,12 @@ export class StudyMaterialReader extends Context.Service<
       },
     ) => Effect.Effect<Option.Option<DocumentQuestionPool>, InfrastructureError>
     readonly pathDocument: (
+      userId: UserId,
       pathId: QualificationPathId,
       documentId: ReferenceDocumentId,
     ) => Effect.Effect<Option.Option<SessionDocument>, InfrastructureError>
     readonly isPathQuestion: (
+      userId: UserId,
       pathId: QualificationPathId,
       questionId: WrittenQuestionId,
     ) => Effect.Effect<boolean, InfrastructureError>

@@ -15,7 +15,7 @@ import type {
   DocumentSectionContent,
   SectionRelocation,
 } from './SourceFixtureModels.js'
-import { write as run } from './SourceFixtureStatements.js'
+import { type ScopeVersionFixture, write as run } from './SourceFixtureStatements.js'
 
 export const createDocument = (document: ReferenceDocument) =>
   run(statements => statements.addDocument(document))
@@ -64,10 +64,14 @@ export const attachPathDocument = Effect.fn('Testing.SourceFixtures.attachPathDo
   return yield* transaction.run(
     Effect.gen(function* () {
       yield* qualificationPaths.lockExclusive(pathId)
-      const { position } = yield* run(statements => statements.findNextDocumentPosition(pathId))
       yield* run(statements =>
-        statements.attachDocument({ qualificationPathId: pathId, documentId, position }),
+        statements.registerDocument({ qualificationPathId: pathId, documentId }),
       )
+      yield* run(statements => statements.ensureScopeVersion(pathId))
+      yield* run(statements => statements.appendToEveryScope({ pathId, documentId }))
     }),
   )
 })
+
+export const addScopeVersion = (version: typeof ScopeVersionFixture.Type) =>
+  run(statements => statements.addScopeVersion(version))

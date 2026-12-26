@@ -79,15 +79,16 @@ export const makeFavoritesReadStatements = (sql: SqlClient.SqlClient) => {
     }),
   ]
 
-  const availableFavorites = (pathId: string) => sql`
+  const availableFavorites = (userId: string, pathId: string) => sql`
     FROM ${favorites}
     JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
       AND ${available.questionId} = ${favorites.questionId}
+      AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
     JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
   `
 
   const favoriteQuestions = (scope: typeof FavoriteScope.Encoded) => sql`
-    ${availableFavorites(scope.pathId)}
+    ${availableFavorites(scope.userId, scope.pathId)}
     WHERE ${sql.and(favoriteConditions(scope))}
   `
 
@@ -109,7 +110,7 @@ export const makeFavoritesReadStatements = (sql: SqlClient.SqlClient) => {
               AND ${notes.questionId} = ${available.questionId}
           ) AS has_note,
           ${favoritedMoment.columns}
-        ${availableFavorites(scope.pathId)}
+        ${availableFavorites(scope.userId, scope.pathId)}
         JOIN ${documents} ON ${documents.id} = ${available.documentId}
         WHERE ${sql.and([...favoriteConditions(scope), window.after])}
         ORDER BY ${window.orderBy}

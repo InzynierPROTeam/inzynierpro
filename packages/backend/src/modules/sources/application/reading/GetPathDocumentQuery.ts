@@ -25,6 +25,7 @@ export const execute = Effect.fn('Sources.GetPathDocumentQuery.execute')(functio
   const sourceReader = yield* SourceReader
 
   const document = yield* referenceDocumentReader.pathDocument(
+    input.userId,
     input.pathId,
     input.code,
     input.editionId,

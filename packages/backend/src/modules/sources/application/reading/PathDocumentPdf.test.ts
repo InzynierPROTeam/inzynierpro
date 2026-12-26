@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Option } from 'effect'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import { pathId, pdfAsset, publishedDocument } from '../../testing/SourceSamples.js'
+import { learner, pathId, pdfAsset, publishedDocument } from '../../testing/SourceSamples.js'
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'
 import * as PathDocumentPdf from './PathDocumentPdf.js'
 
@@ -11,6 +11,7 @@ const located = (input: {
   readonly stored?: boolean
 }) =>
   PathDocumentPdf.locate({
+    userId: learner,
     pathId,
     code: publishedDocument().code,
     editionId: Option.none(),

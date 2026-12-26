@@ -21,6 +21,7 @@ import * as EliBuildQueue from './infrastructure/jobs/EliBuildQueue.js'
 import * as SqlEditionRepository from './infrastructure/persistence/SqlEditionRepository.js'
 import * as SqlEliBuildReader from './infrastructure/persistence/SqlEliBuildReader.js'
 import * as SqlEliBuildRepository from './infrastructure/persistence/SqlEliBuildRepository.js'
+import * as SqlPathScopeReader from './infrastructure/persistence/SqlPathScopeReader.js'
 import * as SqlReferenceDocumentReader from './infrastructure/persistence/SqlReferenceDocumentReader.js'
 import * as SqlReferenceDocumentRepository from './infrastructure/persistence/SqlReferenceDocumentRepository.js'
 import * as SqlSourceReader from './infrastructure/persistence/SqlSourceReader.js'
@@ -32,6 +33,7 @@ export const adapters = Layer.mergeAll(
   SqlEditionRepository.layer,
   SqlEliBuildReader.layer,
   SqlEliBuildRepository.layer,
+  SqlPathScopeReader.layer,
   SqlReferenceDocumentReader.layer,
   SqlReferenceDocumentRepository.layer,
   SqlSourceReader.layer,

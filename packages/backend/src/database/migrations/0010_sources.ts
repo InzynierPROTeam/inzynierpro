@@ -100,14 +100,66 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE path_documents (
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     document_id uuid NOT NULL REFERENCES reference_documents(id),
-    position integer NOT NULL CHECK (position > 0),
     PRIMARY KEY (qualification_path_id, document_id),
-    CONSTRAINT path_documents_position_key UNIQUE (qualification_path_id, position) DEFERRABLE INITIALLY DEFERRED,
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX path_documents_by_document ON path_documents (document_id)`
+  yield* sql`CREATE TABLE path_scope_versions (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
+    version integer NOT NULL CHECK (version > 0),
+    label text NOT NULL CHECK (length(label) > 0),
+    UNIQUE (qualification_path_id, version),
+    UNIQUE (id, qualification_path_id),
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE TABLE path_scope_version_sessions (
+    scope_version_id uuid NOT NULL REFERENCES path_scope_versions(id),
+    exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
+    PRIMARY KEY (scope_version_id, exam_session_id)
+  )`
+  yield* sql`CREATE TABLE path_scope_documents (
+    scope_version_id uuid NOT NULL,
+    qualification_path_id uuid NOT NULL,
+    document_id uuid NOT NULL,
+    edition_id uuid REFERENCES document_editions(id),
+    position integer NOT NULL CHECK (position > 0),
+    depth text CHECK (depth IN ('detailed','general')),
+    partial_scope text CHECK (length(partial_scope) > 0),
+    covered_units jsonb NOT NULL DEFAULT '[]',
+    PRIMARY KEY (scope_version_id, document_id),
+    CONSTRAINT path_scope_documents_position_key UNIQUE (scope_version_id, position) DEFERRABLE INITIALLY DEFERRED,
+    FOREIGN KEY (scope_version_id, qualification_path_id) REFERENCES path_scope_versions(id, qualification_path_id),
+    FOREIGN KEY (qualification_path_id, document_id) REFERENCES path_documents(qualification_path_id, document_id),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
-  yield* sql`CREATE TRIGGER path_documents_updated_at BEFORE UPDATE ON path_documents FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
-  yield* sql`CREATE INDEX path_documents_by_document ON path_documents (document_id)`
+  yield* sql`CREATE TRIGGER path_scope_documents_updated_at BEFORE UPDATE ON path_scope_documents FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE FUNCTION path_scope_version(path uuid, session uuid) RETURNS uuid LANGUAGE sql STABLE AS $$
+    SELECT v.id
+    FROM path_scope_versions v
+    WHERE v.qualification_path_id = path
+    ORDER BY EXISTS (
+      SELECT 1 FROM path_scope_version_sessions s
+      WHERE s.scope_version_id = v.id AND s.exam_session_id = session
+    ) DESC, v.version DESC
+    LIMIT 1
+  $$`
+  yield* sql`CREATE FUNCTION learner_exam_session(learner uuid, path uuid) RETURNS uuid LANGUAGE sql STABLE AS $$
+    SELECT g.exam_session_id
+    FROM user_exam_goals g
+    WHERE g.user_id = learner AND g.qualification_path_id = path
+    ORDER BY g.version DESC
+    LIMIT 1
+  $$`
+  yield* sql`CREATE FUNCTION current_scope_documents(path uuid) RETURNS SETOF path_scope_documents LANGUAGE sql STABLE AS $$
+    SELECT d.* FROM path_scope_documents d
+    WHERE d.scope_version_id = path_scope_version(path, NULL)
+  $$`
+  yield* sql`CREATE FUNCTION learner_scope_documents(learner uuid, path uuid) RETURNS SETOF path_scope_documents LANGUAGE sql STABLE AS $$
+    SELECT d.* FROM path_scope_documents d
+    WHERE d.scope_version_id = path_scope_version(path, learner_exam_session(learner, path))
+  $$`
   yield* sql`CREATE TABLE edition_official_files (
     edition_id uuid NOT NULL REFERENCES document_editions(id),
     position integer NOT NULL CHECK (position >= 0),

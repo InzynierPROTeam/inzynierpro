@@ -28,7 +28,7 @@ export const execute = Effect.fn('WrittenStudy.GetReviewPreviewQuery.execute')(f
   const reviewQueueReader = yield* ReviewQueueReader
 
   const document = yield* Effect.transposeOption(
-    Option.map(documentId, id => studyMaterialReader.pathDocument(pathId, id)),
+    Option.map(documentId, id => studyMaterialReader.pathDocument(userId, pathId, id)),
   )
 
   if (Option.isSome(document) && Option.isNone(document.value)) {

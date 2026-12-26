@@ -7,9 +7,12 @@ import {
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { PathAccessDenied } from '@inzpro/api-contracts/modules/preparation/errors'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
+import { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { FetchHttpClient, HttpServer } from 'effect/http'
@@ -30,6 +33,20 @@ const openPath = QualificationPathId.make('10000000-0000-7000-8000-000000000001'
 
 const code = ReferenceDocumentCode.make('nothing-here')
 
+const designAndWorks = '70000000-0000-7000-8000-000000000001'
+
+const unrestrictedScope = '80000000-0000-7000-8000-000000000001'
+
+const springSession = '90000000-0000-7000-8000-000000000001'
+
+const autumnSession = '90000000-0000-7000-8000-000000000003'
+
+const unlistedSession = '90000000-0000-7000-8000-000000000005'
+
+const buildingLaw = '20000000-0000-7000-8000-000000000001'
+
+const springOnlyDocument = '20000000-0000-7000-8000-000000000003'
+
 type Client = Effect.Success<typeof signedInVisitor>['client']
 
 type Request = Effect.Effect<unknown, { readonly _tag: string }>
@@ -39,6 +56,7 @@ const everyRequest = (client: Client, pathId: QualificationPathId): ReadonlyArra
   const ofDocument = { params: { qualificationPathId: pathId, code }, query: {} }
 
   return [
+    sources.GetPathScope({ params: { qualificationPathId: pathId } }),
     sources.GetReferenceDocuments({ params: { qualificationPathId: pathId }, query: {} }),
     sources.GetReferenceDocument(ofDocument),
     sources.GetDocumentSections(ofDocument),
@@ -161,6 +179,61 @@ integration('SourcesHandlers', shared => {
         expect(
           candidates.documents.find(candidate => candidate.id === published.documentId),
         ).toMatchObject({ availability: 'included', pdf: { pageCount: 40 } })
+      }),
+    )
+
+    it.effect('keeps a learner on the list of their session, or the newest with a notice', () =>
+      Effect.gen(function* () {
+        const studying = Effect.fnUntraced(function* (sessionId: string) {
+          const visitor = yield* signedInVisitor
+
+          const { qualificationPathId } = yield* visitor.client.Preparation.CompleteOnboarding({
+            payload: {
+              ...examConfiguration,
+              qualificationKindId: QualificationKindId.make(designAndWorks),
+              qualificationScopeId: QualificationScopeId.make(unrestrictedScope),
+              examSessionId: ExamSessionId.make(sessionId),
+            },
+          })
+
+          const params = { qualificationPathId }
+
+          const listed = yield* visitor.client.Sources.GetReferenceDocuments({
+            params,
+            query: { limit: PageLimit.make(100) },
+          })
+
+          const packaged = yield* visitor.client.Sources.GetDocumentPackageCandidates({ params })
+          const scope = yield* visitor.client.Sources.GetPathScope({ params })
+
+          return {
+            notice: scope.notice,
+            listsStandards: listed.data.some(document => document.id === springOnlyDocument),
+            packagesStandards: packaged.documents.some(
+              document => document.id === springOnlyDocument,
+            ),
+            buildingLawDepth: listed.data.find(document => document.id === buildingLaw)?.depth,
+          }
+        })
+
+        expect(yield* studying(springSession)).toEqual({
+          notice: null,
+          listsStandards: true,
+          packagesStandards: true,
+          buildingLawDepth: null,
+        })
+
+        const autumnList = {
+          listsStandards: false,
+          packagesStandards: false,
+          buildingLawDepth: 'general',
+        }
+
+        expect(yield* studying(autumnSession)).toEqual({ notice: null, ...autumnList })
+        expect(yield* studying(unlistedSession)).toEqual({
+          notice: { listLabel: 'Wykaz jesień 2027' },
+          ...autumnList,
+        })
       }),
     )
 
