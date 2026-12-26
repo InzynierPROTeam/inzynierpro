@@ -15,6 +15,7 @@
   "dependencies": {
     "@inzpro/api-client": "workspace:*",
     "@inzpro/domain": "workspace:*",
+    "@inzpro/rich-content": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "effect": "catalog:"
   },
