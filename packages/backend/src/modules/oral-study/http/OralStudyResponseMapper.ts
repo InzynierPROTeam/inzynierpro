@@ -32,16 +32,16 @@ import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAsse
 
 import type { FavoriteQuestionItem, QuestionNoteItem } from '../domain/PersonalQuestion.js'
 import type { QuestionDetails } from '../domain/QuestionDetails.js'
-import type { SessionNextStep } from '../domain/SessionNextStep.js'
-import type { FavoritesPreview, ReviewPreview, SessionPreview } from '../domain/SessionPreview.js'
-import type { QuizCheck, SessionQuiz } from '../domain/SessionQuiz.js'
-import type { CategoryQuestion } from '../domain/StudyMaterial.js'
+import type { QuizCheck, SessionQuiz } from '../domain/quiz/SessionQuiz.js'
+import type { SessionNextStep } from '../domain/session/SessionNextStep.js'
 import type {
   SessionQuestion,
   SessionQuestionResult,
   StudySession,
   StudySessionResultCounts,
-} from '../domain/StudySession.js'
+} from '../domain/session/StudySession.js'
+import type { FavoritesPreview, ReviewPreview, SessionPreview } from '../domain/SessionPreview.js'
+import type { CategoryQuestion } from '../domain/StudyMaterial.js'
 
 export const toSessionResponse = (session: StudySession): OralStudySessionDto => ({
   id: session.id,

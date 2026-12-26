@@ -6,7 +6,7 @@ import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { OralQuestionStructureRepository } from '../application/ports/OralQuestionStructureRepository.js'
-import * as SqlOralQuestionStructureRepository from '../infrastructure/persistence/SqlOralQuestionStructureRepository.js'
+import * as SqlOralQuestionStructureRepository from '../infrastructure/persistence/oral/SqlOralQuestionStructureRepository.js'
 import * as Editors from './Editors.js'
 import * as QuestionDrivers from './QuestionDrivers.js'
 

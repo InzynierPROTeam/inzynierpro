@@ -23,9 +23,9 @@ import {
 import type { Journal } from '~backend/testing/Journal.js'
 
 import { StudySessionReader } from '../application/ports/StudySessionReader.js'
+import type { SessionQuestion } from '../domain/session/StudySession.js'
+import type { StudySession } from '../domain/session/StudySession.js'
 import type { DocumentQuestionPool, SessionCandidate } from '../domain/StudyMaterial.js'
-import type { SessionQuestion } from '../domain/StudySession.js'
-import type { StudySession } from '../domain/StudySession.js'
 import * as StudyFixtures from './StudyFixtures.js'
 
 export const userId = UserId.make(StudyFixtures.uuid(10))

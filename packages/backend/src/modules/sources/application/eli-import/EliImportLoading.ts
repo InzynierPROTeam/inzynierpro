@@ -10,9 +10,13 @@ import {
 import { Context, Effect, Layer, Option } from 'effect'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
+import {
+  baseFileTitle,
+  baseFileUrl,
+  isConsolidated,
+} from '../../domain/eli-import/EliImportRules.js'
 import { validateEliSections } from '../../domain/EliBuildRules.js'
 import { DuplicateEliSection } from '../../domain/EliErrors.js'
-import { baseFileTitle, baseFileUrl, isConsolidated } from '../../domain/EliImportRules.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
 import { EliClient } from '../ports/EliClient.js'
 import { SourceReader } from '../ports/SourceReader.js'

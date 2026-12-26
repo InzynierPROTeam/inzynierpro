@@ -16,8 +16,8 @@ import { FetchHttpClient, HttpClient, HttpClientError, HttpClientResponse } from
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EliClient } from '../../application/ports/EliClient.js'
+import type { EliPublication } from '../../domain/eli-import/EliPublication.js'
 import { EliUnavailable } from '../../domain/EliErrors.js'
-import type { EliPublication } from '../../domain/EliPublication.js'
 
 const service = 'EliClient'
 const eliOrigin = 'https://api.sejm.gov.pl'

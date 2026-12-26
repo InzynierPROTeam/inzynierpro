@@ -8,6 +8,7 @@ import {
   backendRoots,
   crossOwnerReads,
   crossOwnerWrites,
+  testFilePattern,
   workflowDependencies,
 } from '../oxlint/architecture-policy.ts'
 import { backendFileRole } from '../oxlint/source-role-policy.ts'
@@ -15,8 +16,11 @@ import { backendFileRole } from '../oxlint/source-role-policy.ts'
 const root = new URL('../../../../', import.meta.url)
 const moduleFolder = 'packages/backend/src/modules'
 const workflowFolder = 'packages/backend/src/workflows'
-const writeModel = /\/infrastructure\/persistence\/(?:Sql\w*Repository|\w*Statements)\.ts$/
-const readModel = /\/infrastructure\/persistence\/(?:Sql\w*Reader|\w*Statements)\.ts$/
+
+const writeModel =
+  /\/infrastructure\/persistence\/(?:[^/]+\/)?(?:Sql\w*Repository|\w*Statements)\.ts$/
+
+const readModel = /\/infrastructure\/persistence\/(?:[^/]+\/)?(?:Sql\w*Reader|\w*Statements)\.ts$/
 
 const exists = (path: string) => existsSync(new URL(path, root))
 
@@ -65,6 +69,44 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
       !path.endsWith('AccountData.ts') &&
       accountDataContribution.test(readFileSync(new URL(path, root), 'utf8')),
   )
+
+const moduleAreas = new Map([
+  ['content-catalogue', ['written', 'oral', 'reference']],
+  ['editorial-work', ['work-items']],
+  ['learning-content', ['written', 'oral', 'knowledge-check']],
+  ['oral-study', ['session', 'review', 'material', 'personal', 'quiz']],
+  ['sources', ['documents', 'editions', 'eli-import', 'source-pdf', 'reading']],
+  ['written-study', ['session', 'review', 'material', 'personal']],
+])
+
+const areaFile =
+  /^packages\/backend\/src\/(?:modules|workflows)\/([^/]+)\/(?:domain|application(?!\/ports\/)|infrastructure\/persistence)\/(.+)\/[^/]+$/
+
+const testFile = new RegExp(testFilePattern)
+
+const smallestArea = 3
+
+const misplacedAreas = (paths: ReadonlyArray<string>) => {
+  const folders = new Map<string, { known: boolean; files: number }>()
+
+  for (const path of paths) {
+    const [, name = '', area] = areaFile.exec(path) ?? []
+
+    if (area === undefined) {
+      continue
+    }
+
+    const folder = path.slice(0, path.lastIndexOf('/'))
+    const known = moduleAreas.get(name)?.includes(area) === true
+    const files = (folders.get(folder)?.files ?? 0) + (testFile.test(path) ? 0 : 1)
+
+    folders.set(folder, { known, files })
+  }
+
+  return [...folders].flatMap(([folder, { known, files }]) =>
+    known && files >= smallestArea ? [] : [folder],
+  )
+}
 
 const workflowHelpers = {
   'material-updates': ['PathMaterialUpdate'],
@@ -216,6 +258,39 @@ describe('backend layout', () => {
         path => path.endsWith('.ts') && readFileSync(new URL(path, root), 'utf8').includes("'api/"),
       ),
     ).toEqual([])
+  })
+
+  it('reports an area folder that is unknown, nested or too small', () => {
+    const module = `${moduleFolder}/written-study`
+
+    const files = (folder: string) =>
+      ['First', 'Second', 'Third'].map(name => `${module}/${folder}/${name}.ts`)
+
+    expect(
+      misplacedAreas([
+        ...files('domain/session'),
+        ...files('domain/scoring'),
+        ...files('application/session/answers'),
+        ...files('application/ports/session'),
+        ...files('infrastructure/persistence/review'),
+        ...files('infrastructure/persistence/quiz'),
+        ...files('domain/review').slice(1),
+        `${module}/domain/review/First.test.ts`,
+        ...files('infrastructure/integrations/eli'),
+      ]),
+    ).toEqual([
+      `${module}/domain/scoring`,
+      `${module}/application/session/answers`,
+      `${module}/infrastructure/persistence/quiz`,
+      `${module}/domain/review`,
+    ])
+  })
+
+  it('groups a layer only into the areas of its module, three files or more in each', () => {
+    const files = sourceFiles('packages/backend')
+
+    expect(files.filter(path => areaFile.test(path))).not.toEqual([])
+    expect(misplacedAreas(files)).toEqual([])
   })
 
   it('names every table file after its owner', () => {

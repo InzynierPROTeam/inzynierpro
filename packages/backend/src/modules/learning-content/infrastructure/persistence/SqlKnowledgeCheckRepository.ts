@@ -4,7 +4,7 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { KnowledgeCheckRepository } from '../../application/ports/KnowledgeCheckRepository.js'
-import type { KnowledgeCheckDraftContent } from '../../domain/KnowledgeCheck.js'
+import type { KnowledgeCheckDraftContent } from '../../domain/knowledge-check/KnowledgeCheck.js'
 import { makeKnowledgeCheckStatements } from './KnowledgeCheckStatements.js'
 
 export const layer = Layer.effect(

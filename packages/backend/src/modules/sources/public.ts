@@ -14,9 +14,9 @@ export { EliImportStoring } from './application/eli-import/EliImportStoring.js'
 
 export { ReferenceDocuments } from './application/ReferenceDocuments.js'
 
-export type { RecordedWarning } from './domain/BuildWarningRules.js'
+export type { RecordedWarning } from './domain/editions/BuildWarningRules.js'
 
-export type { EditionPair, FragmentVersionPair } from './domain/EditionImpactModel.js'
+export type { EditionPair, FragmentVersionPair } from './domain/editions/EditionImpactModel.js'
 
 export { EliBuildNotFound, EliUnavailable } from './domain/EliErrors.js'
 

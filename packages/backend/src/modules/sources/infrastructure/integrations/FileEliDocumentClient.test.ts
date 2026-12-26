@@ -10,7 +10,7 @@ import { recordedEli } from '~backend/testing/RecordedEli.js'
 
 import { EliBaseTextService } from '../../application/eli-import/EliBaseTextService.js'
 import { EliDocumentClient } from '../../application/ports/EliDocumentClient.js'
-import { applyEliInstruction } from '../../domain/EliAmendmentRules.js'
+import { applyEliInstruction } from '../../domain/eli-import/EliAmendmentRules.js'
 import * as FileEliAmendmentParsing from './FileEliAmendmentParsing.js'
 import * as FileEliDocumentClient from './FileEliDocumentClient.js'
 import * as HttpEliClient from './HttpEliClient.js'

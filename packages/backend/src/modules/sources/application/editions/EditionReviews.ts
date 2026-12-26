@@ -16,7 +16,7 @@ import {
 } from '~backend/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { openWarnings, type RecordedWarning } from '../../domain/BuildWarningRules.js'
+import { openWarnings, type RecordedWarning } from '../../domain/editions/BuildWarningRules.js'
 import type { EliAmendmentChange } from '../../domain/EliBuildModel.js'
 import { commonSiblingPositions, compareEliSections } from '../../domain/EliBuildRules.js'
 import { EliBuildNotFound } from '../../domain/EliErrors.js'

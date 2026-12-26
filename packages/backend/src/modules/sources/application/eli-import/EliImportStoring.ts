@@ -16,16 +16,16 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 
 import { positionSections } from '../../domain/DocumentSectionRules.js'
-import type { EliBuildFailure } from '../../domain/EliBuildModel.js'
-import type { EliBuildReport } from '../../domain/EliBuildModel.js'
-import { compareEliSections } from '../../domain/EliBuildRules.js'
 import {
   baseFileUrl,
   consolidationLabel,
   failureReason,
   importedDocumentCode,
   mergeReusedReport,
-} from '../../domain/EliImportRules.js'
+} from '../../domain/eli-import/EliImportRules.js'
+import type { EliBuildFailure } from '../../domain/EliBuildModel.js'
+import type { EliBuildReport } from '../../domain/EliBuildModel.js'
+import { compareEliSections } from '../../domain/EliBuildRules.js'
 import type { DocumentSection } from '../../domain/ReferenceDocumentModel.js'
 import { SourceConflict } from '../../domain/SourceErrors.js'
 import { EditionRepository } from '../ports/EditionRepository.js'

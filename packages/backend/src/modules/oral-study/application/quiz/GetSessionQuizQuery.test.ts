@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Option } from 'effect'
 
-import type { SessionQuiz } from '../../domain/SessionQuiz.js'
-import type { StudySession } from '../../domain/StudySession.js'
+import type { SessionQuiz } from '../../domain/quiz/SessionQuiz.js'
+import type { StudySession } from '../../domain/session/StudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { SessionQuizReader } from '../ports/SessionQuizReader.js'

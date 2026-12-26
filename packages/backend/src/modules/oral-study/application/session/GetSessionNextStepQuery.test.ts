@@ -10,7 +10,7 @@ import {
 } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Layer, Option } from 'effect'
 
-import type { StudySession } from '../../domain/StudySession.js'
+import type { StudySession } from '../../domain/session/StudySession.js'
 import * as ApplicationFixtures from '../../testing/ApplicationFixtures.js'
 import * as StudyFixtures from '../../testing/StudyFixtures.js'
 import { ReviewQueueReader } from '../ports/ReviewQueueReader.js'

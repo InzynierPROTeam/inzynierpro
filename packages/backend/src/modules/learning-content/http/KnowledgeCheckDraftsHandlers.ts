@@ -26,7 +26,7 @@ import * as PublishKnowledgeCheckDraftCommand from '../application/knowledge-che
 import * as ReapproveKnowledgeCheckCommand from '../application/knowledge-check/ReapproveKnowledgeCheckCommand.js'
 import * as SaveKnowledgeCheckDraftCommand from '../application/knowledge-check/SaveKnowledgeCheckDraftCommand.js'
 import * as WithdrawKnowledgeCheckRevisionCommand from '../application/knowledge-check/WithdrawKnowledgeCheckRevisionCommand.js'
-import type { KnowledgeCheckDraftContent } from '../domain/KnowledgeCheck.js'
+import type { KnowledgeCheckDraftContent } from '../domain/knowledge-check/KnowledgeCheck.js'
 
 const toDraftContent = (content: KnowledgeCheckContent): KnowledgeCheckDraftContent => ({
   format: content.format,

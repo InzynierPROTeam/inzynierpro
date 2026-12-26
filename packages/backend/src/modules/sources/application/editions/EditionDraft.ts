@@ -2,7 +2,7 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import { Effect, Option } from 'effect'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import * as EditionRules from '../../domain/EditionRules.js'
+import * as EditionRules from '../../domain/editions/EditionRules.js'
 import { SourceConflict } from '../../domain/SourceErrors.js'
 import { EditionRepository } from '../ports/EditionRepository.js'
 import { ReferenceDocuments } from '../ReferenceDocuments.js'

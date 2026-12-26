@@ -17,8 +17,8 @@ import {
   QuizCheckAlreadyAnswered,
   QuizCheckWithdrawn,
   QuizSelectionNotAllowed,
-} from '../../domain/SessionQuizErrors.js'
-import * as SessionQuizPolicy from '../../domain/SessionQuizPolicy.js'
+} from '../../domain/quiz/SessionQuizErrors.js'
+import * as SessionQuizPolicy from '../../domain/quiz/SessionQuizPolicy.js'
 import { replayReviewState } from '../OralEvidence.js'
 import { QuizCheckNotFound } from '../OralStudyErrors.js'
 import { AnswerStatisticsRepository } from '../ports/AnswerStatisticsRepository.js'

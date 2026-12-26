@@ -2,7 +2,7 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Option } from 'effect'
 
-import type { KnowledgeCheckTarget } from '../domain/KnowledgeCheck.js'
+import type { KnowledgeCheckTarget } from '../domain/knowledge-check/KnowledgeCheck.js'
 import {
   KnowledgeCheckNotFound,
   OralQuestionNotFound,

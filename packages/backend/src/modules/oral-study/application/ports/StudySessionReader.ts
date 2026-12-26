@@ -20,7 +20,7 @@ import type {
   SessionQuestion,
   SessionQuestionResult,
   StudySessionResultCounts,
-} from '../../domain/StudySession.js'
+} from '../../domain/session/StudySession.js'
 import type { SessionKey } from './StudySessionRepository.js'
 
 export class StudySessionReader extends Context.Service<

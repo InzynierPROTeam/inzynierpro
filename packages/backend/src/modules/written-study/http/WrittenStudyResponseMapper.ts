@@ -34,18 +34,18 @@ import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAsse
 
 import type { QuestionNoteItem } from '../domain/PersonalQuestion.js'
 import type { QuestionDetails } from '../domain/QuestionDetails.js'
-import type { SessionNextStep } from '../domain/SessionNextStep.js'
-import type {
-  FavoritesPreview as FavoritesPreviewModel,
-  ReviewPreview as ReviewPreviewModel,
-} from '../domain/SessionPreview.js'
-import type { SessionDocument } from '../domain/StudyMaterial.js'
+import type { SessionNextStep } from '../domain/session/SessionNextStep.js'
 import type {
   SessionQuestion,
   SessionQuestionResult,
   StudySession,
   StudySessionResultCounts,
-} from '../domain/StudySession.js'
+} from '../domain/session/StudySession.js'
+import type {
+  FavoritesPreview as FavoritesPreviewModel,
+  ReviewPreview as ReviewPreviewModel,
+} from '../domain/SessionPreview.js'
+import type { SessionDocument } from '../domain/StudyMaterial.js'
 
 export const toSessionResponse = (session: StudySession): StudySessionDto => ({
   id: session.id,

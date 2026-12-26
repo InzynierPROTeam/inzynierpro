@@ -9,9 +9,9 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import type {
   KnowledgeCheckDraftContent,
   KnowledgeCheckDraftRef,
-} from '../../domain/KnowledgeCheck.js'
-import * as KnowledgeCheckDecider from '../../domain/KnowledgeCheckDecider.js'
-import { KnowledgeCheckCommand } from '../../domain/KnowledgeCheckDecider.js'
+} from '../../domain/knowledge-check/KnowledgeCheck.js'
+import * as KnowledgeCheckDecider from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
+import { KnowledgeCheckCommand } from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
 import { requireStoredImages } from '../DraftContent.js'
 import { lockKnowledgeCheck } from '../EditedQuestions.js'
 import { KnowledgeCheckRepository } from '../ports/KnowledgeCheckRepository.js'
