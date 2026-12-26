@@ -4,7 +4,7 @@ import { EliArticleCount, EliUnitCount } from '@inzpro/domain/modules/learning-c
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Option } from 'effect'
 
-import type { LoadedBuild } from '../application/EliImportLoading.js'
+import type { LoadedBuild } from '../application/eli-import/EliImportLoading.js'
 import type { EliBuild, EliBuildReport } from '../domain/EliBuildModel.js'
 import type { EliBaseText } from '../domain/EliDocumentModel.js'
 import type { EliMetadata } from '../domain/EliPublication.js'

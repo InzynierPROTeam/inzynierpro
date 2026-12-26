@@ -6,7 +6,7 @@ import { StaffAccess, StaffChanges, StaffPermissionMissing } from '~backend/modu
 import type { Journal } from '~backend/testing/Journal.js'
 
 import { type NewWorkItem, WorkItemRepository } from '../application/ports/WorkItemRepository.js'
-import { WorkItems } from '../application/WorkItems.js'
+import { WorkItems } from '../application/work-items/WorkItems.js'
 import type { WorkItem } from '../domain/WorkItem.js'
 import type { WorkItemEvent } from '../domain/WorkItemEvent.js'
 import { idOf, itemIdOf } from './WorkItemSamples.js'

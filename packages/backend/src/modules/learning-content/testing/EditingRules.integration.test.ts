@@ -17,7 +17,7 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
-import { OralQuestionDrafts } from '../application/OralQuestionDrafts.js'
+import { OralQuestionDrafts } from '../application/oral/OralQuestionDrafts.js'
 import { EditorialReader } from '../application/ports/EditorialReader.js'
 import * as SqlEditorialReader from '../infrastructure/persistence/SqlEditorialReader.js'
 import * as Editors from './Editors.js'

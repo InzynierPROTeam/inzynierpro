@@ -22,15 +22,15 @@ import {
 } from '~backend/testing/OralExamContent.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
-import * as AnswerQuizCheckCommand from '../application/AnswerQuizCheckCommand.js'
-import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
-import * as GetCategoriesQuery from '../application/GetCategoriesQuery.js'
-import * as GetSessionPreviewQuery from '../application/GetSessionPreviewQuery.js'
-import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
+import * as GetCategoriesQuery from '../application/material/GetCategoriesQuery.js'
 import { SessionQuizReader } from '../application/ports/SessionQuizReader.js'
-import * as StartSessionQuizCommand from '../application/StartSessionQuizCommand.js'
-import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
-import * as SubmitSelfAssessmentCommand from '../application/SubmitSelfAssessmentCommand.js'
+import * as AnswerQuizCheckCommand from '../application/quiz/AnswerQuizCheckCommand.js'
+import * as StartSessionQuizCommand from '../application/quiz/StartSessionQuizCommand.js'
+import * as EndStudySessionCommand from '../application/session/EndStudySessionCommand.js'
+import * as GetSessionPreviewQuery from '../application/session/GetSessionPreviewQuery.js'
+import * as GetSessionQuestionQuery from '../application/session/GetSessionQuestionQuery.js'
+import * as StartStudySessionCommand from '../application/session/StartStudySessionCommand.js'
+import * as SubmitSelfAssessmentCommand from '../application/session/SubmitSelfAssessmentCommand.js'
 
 export const daysIn = (days: number) => DateTime.add(catalogueTestTime, { days })
 

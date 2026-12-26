@@ -1,0 +1,23 @@
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { Effect } from 'effect'
+import { StaffAccess } from '~backend/modules/staff/public.js'
+
+import { type WorkPathFilter, WorkItemReader } from '../ports/WorkItemReader.js'
+
+type Input = {
+  readonly actorId: UserId
+  readonly filter: WorkPathFilter
+}
+
+export const execute = Effect.fn('ListWorkPathsQuery.execute')(function* ({
+  actorId,
+  filter,
+}: Input) {
+  const staffAccess = yield* StaffAccess
+  const workItemReader = yield* WorkItemReader
+
+  yield* staffAccess.require(actorId, workItemsHandlePermission)
+
+  return yield* workItemReader.paths(filter)
+})

@@ -15,7 +15,7 @@ import { eliBuildSucceeded } from '@inzpro/domain/modules/learning-content/eli-b
 import { type Effect, Option } from 'effect'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
-import type * as GetEditionSectionsQuery from '../application/GetEditionSectionsQuery.js'
+import type * as GetEditionSectionsQuery from '../application/editions/GetEditionSectionsQuery.js'
 import type { EliBuildProgress } from '../domain/EliBuildModel.js'
 import type { SourceDocument, SourceEdition } from '../domain/SourceModel.js'
 import * as SharedEliBuildResponseMapper from './SharedEliBuildResponseMapper.js'

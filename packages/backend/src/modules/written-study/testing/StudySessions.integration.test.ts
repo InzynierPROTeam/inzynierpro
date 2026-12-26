@@ -16,7 +16,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { questionStatisticsOf, reviewCardOf } from '~backend/testing/WrittenStudyStatements.js'
 
 import { StudySessionReader } from '../application/ports/StudySessionReader.js'
-import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
+import * as SubmitAnswerCommand from '../application/session/SubmitAnswerCommand.js'
 import * as StudyLearner from './StudyLearner.js'
 
 const { studyLearner, learnerOn, refusalOf } = StudyLearner

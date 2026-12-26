@@ -8,7 +8,7 @@ import { HttpClient } from 'effect/http'
 import { describe, expect, it, test } from 'vitest'
 import { recordedEli } from '~backend/testing/RecordedEli.js'
 
-import { EliBaseTextService } from '../../application/EliBaseTextService.js'
+import { EliBaseTextService } from '../../application/eli-import/EliBaseTextService.js'
 import { EliDocumentClient } from '../../application/ports/EliDocumentClient.js'
 import { applyEliInstruction } from '../../domain/EliAmendmentRules.js'
 import * as FileEliAmendmentClient from './FileEliAmendmentClient.js'

@@ -7,11 +7,11 @@ import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
-import * as GetCatalogueDocumentFragmentQuery from '../application/GetCatalogueDocumentFragmentQuery.js'
-import * as GetCatalogueDocumentPdfQuery from '../application/GetCatalogueDocumentPdfQuery.js'
-import * as GetCatalogueDocumentSectionsQuery from '../application/GetCatalogueDocumentSectionsQuery.js'
-import * as ListContentDocumentsQuery from '../application/ListContentDocumentsQuery.js'
-import * as ListContentPathsQuery from '../application/ListContentPathsQuery.js'
+import * as GetCatalogueDocumentFragmentQuery from '../application/reference/GetCatalogueDocumentFragmentQuery.js'
+import * as GetCatalogueDocumentPdfQuery from '../application/reference/GetCatalogueDocumentPdfQuery.js'
+import * as GetCatalogueDocumentSectionsQuery from '../application/reference/GetCatalogueDocumentSectionsQuery.js'
+import * as ListContentDocumentsQuery from '../application/reference/ListContentDocumentsQuery.js'
+import * as ListContentPathsQuery from '../application/reference/ListContentPathsQuery.js'
 import * as ReferenceCatalogueResponseMapper from './ReferenceCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handlers =>

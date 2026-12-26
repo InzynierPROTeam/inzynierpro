@@ -14,7 +14,7 @@ import {
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import * as MarkFavoriteCommand from '../application/MarkFavoriteCommand.js'
+import * as MarkFavoriteCommand from '../application/personal/MarkFavoriteCommand.js'
 import * as StudyLearner from './StudyLearner.js'
 
 const { studyLearner, learnerOn, material, refusalOf } = StudyLearner

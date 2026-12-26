@@ -19,12 +19,12 @@ import {
 } from '~backend/testing/ExamContent.js'
 import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
-import * as EndStudySessionCommand from '../application/EndStudySessionCommand.js'
-import * as GetDocumentsQuery from '../application/GetDocumentsQuery.js'
-import * as GetSessionPreviewQuery from '../application/GetSessionPreviewQuery.js'
-import * as GetSessionQuestionQuery from '../application/GetSessionQuestionQuery.js'
-import * as StartStudySessionCommand from '../application/StartStudySessionCommand.js'
-import * as SubmitAnswerCommand from '../application/SubmitAnswerCommand.js'
+import * as GetDocumentsQuery from '../application/material/GetDocumentsQuery.js'
+import * as EndStudySessionCommand from '../application/session/EndStudySessionCommand.js'
+import * as GetSessionPreviewQuery from '../application/session/GetSessionPreviewQuery.js'
+import * as GetSessionQuestionQuery from '../application/session/GetSessionQuestionQuery.js'
+import * as StartStudySessionCommand from '../application/session/StartStudySessionCommand.js'
+import * as SubmitAnswerCommand from '../application/session/SubmitAnswerCommand.js'
 
 export const daysIn = (days: number) => DateTime.add(catalogueTestTime, { days })
 

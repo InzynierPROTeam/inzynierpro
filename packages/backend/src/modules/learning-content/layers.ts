@@ -1,10 +1,10 @@
 import { Layer } from 'effect'
 
 import { EditorialQuestions } from './application/EditorialQuestions.js'
-import { OralQuestionDrafts } from './application/OralQuestionDrafts.js'
+import { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
 import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 import { QuestionReferencesService } from './application/QuestionReferencesService.js'
-import { WrittenQuestionDrafts } from './application/WrittenQuestionDrafts.js'
+import { WrittenQuestionDrafts } from './application/written/WrittenQuestionDrafts.js'
 import * as ContentAssetsHandlers from './http/ContentAssetsHandlers.js'
 import * as KnowledgeCheckDraftsHandlers from './http/KnowledgeCheckDraftsHandlers.js'
 import * as LinkedQuestionsHandlers from './http/LinkedQuestionsHandlers.js'

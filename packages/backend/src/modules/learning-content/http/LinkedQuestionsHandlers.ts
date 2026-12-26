@@ -8,8 +8,8 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 
 import * as GetUnitQuestionCountsQuery from '../application/GetUnitQuestionCountsQuery.js'
-import * as ListLinkedOralQuestionsQuery from '../application/ListLinkedOralQuestionsQuery.js'
-import * as ListLinkedWrittenQuestionsQuery from '../application/ListLinkedWrittenQuestionsQuery.js'
+import * as ListLinkedOralQuestionsQuery from '../application/oral/ListLinkedOralQuestionsQuery.js'
+import * as ListLinkedWrittenQuestionsQuery from '../application/written/ListLinkedWrittenQuestionsQuery.js'
 import * as LearningContentMapper from './LearningContentMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers =>

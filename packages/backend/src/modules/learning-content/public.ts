@@ -1,6 +1,6 @@
 export { EditorialQuestions } from './application/EditorialQuestions.js'
 
-export { OralQuestionDrafts } from './application/OralQuestionDrafts.js'
+export { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
 
 export { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 
@@ -14,7 +14,7 @@ export {
 
 export { QuestionReferencesService } from './application/QuestionReferencesService.js'
 
-export { WrittenQuestionDrafts } from './application/WrittenQuestionDrafts.js'
+export { WrittenQuestionDrafts } from './application/written/WrittenQuestionDrafts.js'
 
 export { QuestionContentRevision } from './domain/QuestionContentRevision.js'
 

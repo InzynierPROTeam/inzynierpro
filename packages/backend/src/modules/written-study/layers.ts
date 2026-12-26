@@ -1,7 +1,7 @@
 import { Layer } from 'effect'
 
+import { WrittenQuestionAnnotations } from './application/personal/WrittenQuestionAnnotations.js'
 import { WrittenEvidence } from './application/WrittenEvidence.js'
-import { WrittenQuestionAnnotations } from './application/WrittenQuestionAnnotations.js'
 import { WrittenStudyAccountData } from './application/WrittenStudyAccountData.js'
 import * as WrittenStudyHandlers from './http/WrittenStudyHandlers.js'
 import * as SqlAnswerStatisticsRepository from './infrastructure/persistence/SqlAnswerStatisticsRepository.js'
