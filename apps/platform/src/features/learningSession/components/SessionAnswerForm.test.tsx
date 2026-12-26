@@ -44,7 +44,7 @@ beforeEach(() => {
   document.body.append(container)
   root = createRoot(container)
   queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, enabled: false } },
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
 })
 
@@ -301,7 +301,6 @@ describe.each(readAgain)('a failed session read followed by $trigger', ({ again 
   ])('$state', async ({ stored, storedSession, isClosed, offered, notice }) => {
     let respond = unreadableResponse
     vi.stubGlobal('fetch', async () => respond())
-    queryClient.setQueryDefaults(sessionOptions.queryKey, { enabled: true })
     queryClient.setQueryData(questionOptions.queryKey, stored)
     await renderForm()
     await vi.waitFor(() => {
