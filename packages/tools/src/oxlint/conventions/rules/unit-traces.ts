@@ -55,7 +55,7 @@ const operationTraces = (context: Context, owner: string, operation: string): Vi
   }
 }
 
-const exportTraces = (context: Context, owner: string): Visitor => ({
+const exportTraces = (context: Context, owner: string, operation?: string): Visitor => ({
   Program(node) {
     const bindings = new Map<string, ESTree.Node>()
     const exported: Array<{ node: ESTree.Node; local: string; name: string }> = []
@@ -89,7 +89,7 @@ const exportTraces = (context: Context, owner: string): Visitor => ({
       const actual = effectFnSpanName(bindings.get(local))
       const span = `${owner}.${name}`
 
-      if (actual !== undefined && actual !== span) {
+      if (name !== operation && actual !== undefined && actual !== span) {
         context.report({ node: at, messageId: 'misnamed', data: { name, span } })
       }
     }
@@ -221,7 +221,9 @@ export const unitTraces = (context: Context, source: BackendSource): Visitor => 
   const owner = `${module}.${name}`
 
   if (operation !== undefined) {
-    return operationTraces(context, owner, operation)
+    const traces = operationTraces(context, owner, operation)
+
+    return layer === 'domain' ? { ...traces, ...exportTraces(context, owner, operation) } : traces
   }
 
   if (inUnit && layer === 'infrastructure') {

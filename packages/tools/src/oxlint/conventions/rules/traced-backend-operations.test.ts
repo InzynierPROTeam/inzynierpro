@@ -116,6 +116,14 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
       errors: [misnamed],
     },
     {
+      filename: decider,
+      code: [
+        traced('decide', 'MockExams.MockExamAttemptDecider.decide'),
+        traced('evolve', 'MockExams.MockExamAttemptDecider.wrongName'),
+      ].join('\n'),
+      errors: [misnamed],
+    },
+    {
       filename: adapter,
       code: "import { Effect, Option } from 'effect'; " + port('() => Effect.void'),
       errors: [untraced],
