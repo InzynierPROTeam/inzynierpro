@@ -16,6 +16,7 @@ import { Route as AuthenticatedNoAccessRouteImport } from './routes/_authenticat
 import { Route as NotauthenticatedSignInRouteImport } from './routes/_notauthenticated/sign-in'
 import { Route as NotauthenticatedVerifyCodeRouteImport } from './routes/_notauthenticated/verify-code'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/_staff/index'
+import { Route as AuthenticatedStaffMockExamBlueprintsRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints'
 import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
 import { Route as AuthenticatedStaffPathCatalogueRouteImport } from './routes/_authenticated/_staff/path-catalogue'
 import { Route as AuthenticatedStaffSourcesRouteImport } from './routes/_authenticated/_staff/sources'
@@ -25,6 +26,9 @@ import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStaffContentKnowledgeChecksRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks'
 import { Route as AuthenticatedStaffContentOralQuestionsRouteImport } from './routes/_authenticated/_staff/content/oral-questions'
 import { Route as AuthenticatedStaffContentWrittenQuestionsRouteImport } from './routes/_authenticated/_staff/content/written-questions'
+import { Route as AuthenticatedStaffMockExamBlueprintsIndexRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints/index'
+import { Route as AuthenticatedStaffMockExamBlueprintsBlueprintIdRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints/$blueprintId'
+import { Route as AuthenticatedStaffMockExamBlueprintsAddRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints/add'
 import { Route as AuthenticatedStaffOralCategoriesIndexRouteImport } from './routes/_authenticated/_staff/oral-categories/index'
 import { Route as AuthenticatedStaffOralCategoriesCategoryIdRouteImport } from './routes/_authenticated/_staff/oral-categories/$categoryId'
 import { Route as AuthenticatedStaffOralCategoriesAddRouteImport } from './routes/_authenticated/_staff/oral-categories/add'
@@ -93,6 +97,12 @@ const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedStaffRoute,
 } as any)
+const AuthenticatedStaffMockExamBlueprintsRoute =
+  AuthenticatedStaffMockExamBlueprintsRouteImport.update({
+    id: '/mock-exam-blueprints',
+    path: '/mock-exam-blueprints',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffOralCategoriesRoute =
   AuthenticatedStaffOralCategoriesRouteImport.update({
     id: '/oral-categories',
@@ -144,6 +154,24 @@ const AuthenticatedStaffContentWrittenQuestionsRoute =
     id: '/content/written-questions',
     path: '/content/written-questions',
     getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffMockExamBlueprintsIndexRoute =
+  AuthenticatedStaffMockExamBlueprintsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffMockExamBlueprintsRoute,
+  } as any)
+const AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute =
+  AuthenticatedStaffMockExamBlueprintsBlueprintIdRouteImport.update({
+    id: '/$blueprintId',
+    path: '/$blueprintId',
+    getParentRoute: () => AuthenticatedStaffMockExamBlueprintsRoute,
+  } as any)
+const AuthenticatedStaffMockExamBlueprintsAddRoute =
+  AuthenticatedStaffMockExamBlueprintsAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffMockExamBlueprintsRoute,
   } as any)
 const AuthenticatedStaffOralCategoriesIndexRoute =
   AuthenticatedStaffOralCategoriesIndexRouteImport.update({
@@ -357,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   '/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -366,6 +395,8 @@ export interface FileRoutesByFullPath {
   '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
+  '/mock-exam-blueprints/$blueprintId': typeof AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute
+  '/mock-exam-blueprints/add': typeof AuthenticatedStaffMockExamBlueprintsAddRoute
   '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
@@ -381,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/mock-exam-blueprints/': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/sources/': typeof AuthenticatedStaffSourcesIndexRoute
@@ -406,6 +438,8 @@ export interface FileRoutesByTo {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/mock-exam-blueprints/$blueprintId': typeof AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute
+  '/mock-exam-blueprints/add': typeof AuthenticatedStaffMockExamBlueprintsAddRoute
   '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
@@ -421,6 +455,7 @@ export interface FileRoutesByTo {
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/sources': typeof AuthenticatedStaffSourcesIndexRoute
@@ -448,6 +483,7 @@ export interface FileRoutesById {
   '/_authenticated/no-access': typeof AuthenticatedNoAccessRoute
   '/_notauthenticated/sign-in': typeof NotauthenticatedSignInRoute
   '/_notauthenticated/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/_authenticated/_staff/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/_authenticated/_staff/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   '/_authenticated/_staff/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -458,6 +494,8 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksRouteWithChildren
   '/_authenticated/_staff/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsRouteWithChildren
   '/_authenticated/_staff/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsRouteWithChildren
+  '/_authenticated/_staff/mock-exam-blueprints/$blueprintId': typeof AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute
+  '/_authenticated/_staff/mock-exam-blueprints/add': typeof AuthenticatedStaffMockExamBlueprintsAddRoute
   '/_authenticated/_staff/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/_authenticated/_staff/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/_authenticated/_staff/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
@@ -473,6 +511,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/_authenticated/_staff/work/$id': typeof AuthenticatedStaffWorkIdRoute
   '/_authenticated/_staff/work/add': typeof AuthenticatedStaffWorkAddRoute
+  '/_authenticated/_staff/mock-exam-blueprints/': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/_authenticated/_staff/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/_authenticated/_staff/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
   '/_authenticated/_staff/sources/': typeof AuthenticatedStaffSourcesIndexRoute
@@ -500,6 +539,7 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
     | '/sources'
@@ -509,6 +549,8 @@ export interface FileRouteTypes {
     | '/content/knowledge-checks'
     | '/content/oral-questions'
     | '/content/written-questions'
+    | '/mock-exam-blueprints/$blueprintId'
+    | '/mock-exam-blueprints/add'
     | '/oral-categories/$categoryId'
     | '/oral-categories/add'
     | '/oral-categories/order'
@@ -524,6 +566,7 @@ export interface FileRouteTypes {
     | '/team/add'
     | '/work/$id'
     | '/work/add'
+    | '/mock-exam-blueprints/'
     | '/oral-categories/'
     | '/path-catalogue/'
     | '/sources/'
@@ -549,6 +592,8 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/mock-exam-blueprints/$blueprintId'
+    | '/mock-exam-blueprints/add'
     | '/oral-categories/$categoryId'
     | '/oral-categories/add'
     | '/oral-categories/order'
@@ -564,6 +609,7 @@ export interface FileRouteTypes {
     | '/team/add'
     | '/work/$id'
     | '/work/add'
+    | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
     | '/sources'
@@ -590,6 +636,7 @@ export interface FileRouteTypes {
     | '/_authenticated/no-access'
     | '/_notauthenticated/sign-in'
     | '/_notauthenticated/verify-code'
+    | '/_authenticated/_staff/mock-exam-blueprints'
     | '/_authenticated/_staff/oral-categories'
     | '/_authenticated/_staff/path-catalogue'
     | '/_authenticated/_staff/sources'
@@ -600,6 +647,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/knowledge-checks'
     | '/_authenticated/_staff/content/oral-questions'
     | '/_authenticated/_staff/content/written-questions'
+    | '/_authenticated/_staff/mock-exam-blueprints/$blueprintId'
+    | '/_authenticated/_staff/mock-exam-blueprints/add'
     | '/_authenticated/_staff/oral-categories/$categoryId'
     | '/_authenticated/_staff/oral-categories/add'
     | '/_authenticated/_staff/oral-categories/order'
@@ -615,6 +664,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/team/add'
     | '/_authenticated/_staff/work/$id'
     | '/_authenticated/_staff/work/add'
+    | '/_authenticated/_staff/mock-exam-blueprints/'
     | '/_authenticated/_staff/oral-categories/'
     | '/_authenticated/_staff/path-catalogue/'
     | '/_authenticated/_staff/sources/'
@@ -692,6 +742,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/mock-exam-blueprints': {
+      id: '/_authenticated/_staff/mock-exam-blueprints'
+      path: '/mock-exam-blueprints'
+      fullPath: '/mock-exam-blueprints'
+      preLoaderRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/oral-categories': {
       id: '/_authenticated/_staff/oral-categories'
       path: '/oral-categories'
@@ -754,6 +811,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/content/written-questions'
       preLoaderRoute: typeof AuthenticatedStaffContentWrittenQuestionsRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/mock-exam-blueprints/': {
+      id: '/_authenticated/_staff/mock-exam-blueprints/'
+      path: '/'
+      fullPath: '/mock-exam-blueprints/'
+      preLoaderRoute: typeof AuthenticatedStaffMockExamBlueprintsIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffMockExamBlueprintsRoute
+    }
+    '/_authenticated/_staff/mock-exam-blueprints/$blueprintId': {
+      id: '/_authenticated/_staff/mock-exam-blueprints/$blueprintId'
+      path: '/$blueprintId'
+      fullPath: '/mock-exam-blueprints/$blueprintId'
+      preLoaderRoute: typeof AuthenticatedStaffMockExamBlueprintsBlueprintIdRouteImport
+      parentRoute: typeof AuthenticatedStaffMockExamBlueprintsRoute
+    }
+    '/_authenticated/_staff/mock-exam-blueprints/add': {
+      id: '/_authenticated/_staff/mock-exam-blueprints/add'
+      path: '/add'
+      fullPath: '/mock-exam-blueprints/add'
+      preLoaderRoute: typeof AuthenticatedStaffMockExamBlueprintsAddRouteImport
+      parentRoute: typeof AuthenticatedStaffMockExamBlueprintsRoute
     }
     '/_authenticated/_staff/oral-categories/': {
       id: '/_authenticated/_staff/oral-categories/'
@@ -996,6 +1074,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedStaffMockExamBlueprintsRouteChildren {
+  AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute: typeof AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute
+  AuthenticatedStaffMockExamBlueprintsAddRoute: typeof AuthenticatedStaffMockExamBlueprintsAddRoute
+  AuthenticatedStaffMockExamBlueprintsIndexRoute: typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
+}
+
+const AuthenticatedStaffMockExamBlueprintsRouteChildren: AuthenticatedStaffMockExamBlueprintsRouteChildren =
+  {
+    AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute:
+      AuthenticatedStaffMockExamBlueprintsBlueprintIdRoute,
+    AuthenticatedStaffMockExamBlueprintsAddRoute:
+      AuthenticatedStaffMockExamBlueprintsAddRoute,
+    AuthenticatedStaffMockExamBlueprintsIndexRoute:
+      AuthenticatedStaffMockExamBlueprintsIndexRoute,
+  }
+
+const AuthenticatedStaffMockExamBlueprintsRouteWithChildren =
+  AuthenticatedStaffMockExamBlueprintsRoute._addFileChildren(
+    AuthenticatedStaffMockExamBlueprintsRouteChildren,
+  )
+
 interface AuthenticatedStaffOralCategoriesRouteChildren {
   AuthenticatedStaffOralCategoriesCategoryIdRoute: typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   AuthenticatedStaffOralCategoriesAddRoute: typeof AuthenticatedStaffOralCategoriesAddRoute
@@ -1207,6 +1306,7 @@ const AuthenticatedStaffContentWrittenQuestionsRouteWithChildren =
   )
 
 interface AuthenticatedStaffRouteChildren {
+  AuthenticatedStaffMockExamBlueprintsRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   AuthenticatedStaffPathCatalogueRoute: typeof AuthenticatedStaffPathCatalogueRouteWithChildren
   AuthenticatedStaffSourcesRoute: typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -1220,6 +1320,8 @@ interface AuthenticatedStaffRouteChildren {
 }
 
 const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
+  AuthenticatedStaffMockExamBlueprintsRoute:
+    AuthenticatedStaffMockExamBlueprintsRouteWithChildren,
   AuthenticatedStaffOralCategoriesRoute:
     AuthenticatedStaffOralCategoriesRouteWithChildren,
   AuthenticatedStaffPathCatalogueRoute:
