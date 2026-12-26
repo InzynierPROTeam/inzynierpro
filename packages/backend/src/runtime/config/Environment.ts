@@ -3,6 +3,7 @@ import { Config, type Effect, Schema } from 'effect'
 const defaultPort = 4000
 const defaultDatabasePoolSize = 20
 const defaultAuthDatabasePoolSize = 10
+const developmentRelease = 'development'
 
 const poolSize = (name: string, size: number) =>
   Config.schema(Schema.FiniteFromString.check(Schema.isInt(), Schema.isGreaterThan(0)), name).pipe(
@@ -14,12 +15,21 @@ const processVariables = {
   LOG_LEVEL: Config.LogLevel('LOG_LEVEL').pipe(Config.withDefault('Info')),
   DATABASE_URL: Config.Redacted('DATABASE_URL'),
   DATABASE_POOL_SIZE: poolSize('DATABASE_POOL_SIZE', defaultDatabasePoolSize),
-  RELEASE_SHA: Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault('development')),
+  RELEASE_SHA: Config.NonEmptyString('RELEASE_SHA').pipe(Config.withDefault(developmentRelease)),
 }
 
 const redisVariables = { REDIS_URL: Config.Redacted('REDIS_URL') }
 
 export const processEnv = Config.all(processVariables)
+
+const orFallback = <Value>(config: Config.Config<Value>, fallback: Value) =>
+  Config.orElse(config, () => Config.succeed(fallback))
+
+export const oneOffEnv = Config.all({
+  NODE_ENV: orFallback(processVariables.NODE_ENV, 'development'),
+  LOG_LEVEL: orFallback(processVariables.LOG_LEVEL, 'Info'),
+  RELEASE_SHA: orFallback(processVariables.RELEASE_SHA, developmentRelease),
+})
 
 export const fileStorageEnv = Config.all({
   endpoint: Config.URL('FILE_STORAGE_ENDPOINT'),

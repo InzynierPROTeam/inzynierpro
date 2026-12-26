@@ -1,4 +1,14 @@
-import { Context, Effect, Formatter, Layer, Logger, Option, References, Tracer } from 'effect'
+import {
+  Cause,
+  Context,
+  Effect,
+  Formatter,
+  Layer,
+  Logger,
+  Option,
+  References,
+  Tracer,
+} from 'effect'
 import { FetchHttpClient, HttpMiddleware, type HttpServerRequest } from 'effect/http'
 import {
   OtlpLogger,
@@ -7,7 +17,9 @@ import {
   OtlpSerialization,
   OtlpTracer,
 } from 'effect/observability'
-import type { ProcessEnv } from '~backend/runtime/config/Environment.js'
+import { oneOffEnv, type ProcessEnv } from '~backend/runtime/config/Environment.js'
+
+import { redactCause } from './RedactedFailure.js'
 
 export const healthCheckPath = '/api/v1/health-check'
 const preflightMethod = 'OPTIONS'
@@ -111,3 +123,21 @@ export const processTelemetryLayer = (
       )
     }),
   )
+
+const oneOffTelemetryLayer = (serviceName: string) =>
+  Layer.unwrap(Effect.map(oneOffEnv, config => processTelemetryLayer(serviceName, config))).pipe(
+    Layer.catchCause(() =>
+      Layer.effectDiscard(Effect.logWarning('Telemetry is off: its settings are invalid')),
+    ),
+  )
+
+export const asOneOffProcess =
+  (serviceName: string) =>
+  <Value, Failure, Services>(process: Effect.Effect<Value, Failure, Services>) =>
+    process.pipe(
+      Effect.tapCauseIf(
+        cause => !Cause.hasInterruptsOnly(cause),
+        cause => Effect.logError('Process failed', redactCause(cause)),
+      ),
+      Effect.provide(oneOffTelemetryLayer(serviceName)),
+    )

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { ConfigProvider, Console, Effect, Layer, References } from 'effect'
+import { type Config, ConfigProvider, Console, Effect, Exit, Layer, References } from 'effect'
 import { HttpMiddleware, HttpServer, HttpServerRequest } from 'effect/http'
 import {
   HttpApi,
@@ -10,11 +10,15 @@ import {
   HttpApiGroup,
   HttpApiTest,
 } from 'effect/http-api'
+import { Migrator, SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
+import { migrate } from '~backend/database/Migrator.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
+  asOneOffProcess,
   isSensitiveAttribute,
   observabilityLayer,
   processTelemetryLayer,
@@ -203,4 +207,82 @@ test('an infrastructure failure exports a failed span and an error log without s
   expect(logs).toContain('Could not read test data.')
   expect(logs).toContain('error.type')
   expect(logs).toMatch(/"traceId":"[0-9a-f]{32}"/)
+})
+
+const runOneOff = <Value, Failure>(
+  process: Effect.Effect<Value, Failure, never>,
+  variables: Record<string, string>,
+) => {
+  const lines: Array<string> = []
+
+  return process
+    .pipe(
+      asOneOffProcess('inzpro-api'),
+      Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(variables))),
+      Effect.provideService(Console.Console, {
+        ...globalThis.console,
+        log: (line: string) => lines.push(line),
+      }),
+      Effect.runPromiseExit,
+    )
+    .then(exit => ({ exit, lines }))
+}
+
+test.each<Record<string, string>>([
+  {},
+  { NODE_ENV: 'staging', LOG_LEVEL: 'loud', RELEASE_SHA: '', DATABASE_POOL_SIZE: 'many' },
+  { NODE_ENV: 'production', OTEL_EXPORTER_OTLP_ENDPOINT: 'nowhere', OTEL_LOGS_EXPORTER: 'otlp' },
+  { NODE_ENV: 'production', OTEL_RESOURCE_ATTRIBUTES: 'broken=%zz' },
+])('a one-off process runs with these logging settings: %o', async variables => {
+  const { exit } = await runOneOff(Effect.succeed('done'), variables)
+
+  expect(exit).toEqual(Exit.succeed('done'))
+})
+
+const password = 'sentinel-password'
+
+test.each<{
+  failure: string
+  process: Effect.Effect<unknown, Config.ConfigError | SqlError.SqlError | Migrator.MigrationError>
+  reported: string
+}>([
+  {
+    failure: 'an unreachable database',
+    process: migrate.pipe(Effect.provide(databaseLayerFromConfig(1))),
+    reported: 'SqlError',
+  },
+  {
+    failure: 'a failed migration',
+    process: Effect.fail(
+      new Migrator.MigrationError({
+        kind: 'Failed',
+        message: 'Migration "0001_probe" failed',
+        cause: new SqlError.SqlError({
+          reason: new SqlError.UnknownError({ cause: new Error(password), message: password }),
+        }),
+      }),
+    ),
+    reported: '0001_probe',
+  },
+])('$failure is reported as one exported line without the password', async probe => {
+  received.length = 0
+
+  const { exit, lines } = await runOneOff(probe.process, {
+    NODE_ENV: 'production',
+    DATABASE_URL: `postgresql://app:${password}@127.0.0.1:1/app`,
+    OTEL_EXPORTER_OTLP_ENDPOINT: endpoint,
+    OTEL_LOGS_EXPORTER: 'otlp',
+  })
+
+  expect(Exit.isFailure(exit)).toBe(true)
+  expect(lines.map(line => JSON.parse(line))).toEqual([
+    expect.objectContaining({
+      level: 'ERROR',
+      message: 'Process failed',
+      cause: expect.stringContaining(probe.reported),
+    }),
+  ])
+  expect(lines.join('')).not.toContain(password)
+  expect(exportedTo('/v1/logs')).toContain(probe.reported)
+  expect(exportedTo('/v1/logs')).not.toContain(password)
 })
