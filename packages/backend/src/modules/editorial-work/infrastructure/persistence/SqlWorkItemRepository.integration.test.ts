@@ -68,6 +68,7 @@ integration('SqlWorkItemRepository', shared => {
           unattached: [],
           candidates: [],
           hasPublishedFix: false,
+          hasPublishedOwnFix: false,
           hasActiveSuccessor: false,
         })
         expect(yield* lockItem(bystander)).toEqual(untouched)
@@ -380,10 +381,46 @@ integration('SqlWorkItemRepository', shared => {
 
         yield* workItemRepository.save([WorkItemEvent.FixPublished({ itemId: id, revisionId, at })])
 
-        expect((yield* lockItem(id)).hasPublishedFix).toBe(true)
+        expect(yield* lockItem(id)).toMatchObject({
+          hasPublishedFix: true,
+          hasPublishedOwnFix: false,
+        })
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([])
         expect(Option.getOrThrow(yield* workItemReader.find(id)).resolvingRevisionId).toEqual(
           Option.some(revisionId),
         )
+      }),
+    )
+
+    it.effect('tells a published fix an item started from one only recorded on it', () =>
+      Effect.gen(function* () {
+        const workItemRepository = yield* WorkItemRepository
+        const revisionId = yield* WorkItemFixtures.uuid
+        const id = yield* WorkItemFixtures.createItem('reference_check')
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixLinked({ itemId: id, type: 'written_question', revisionId, at }),
+        ])
+
+        expect(yield* lockItem(id)).toMatchObject({
+          hasPublishedFix: false,
+          hasPublishedOwnFix: false,
+        })
+
+        yield* workItemRepository.save([
+          WorkItemEvent.FixPublished({ itemId: id, revisionId, at }),
+          WorkItemEvent.FixPublished({
+            itemId: id,
+            revisionId: yield* WorkItemFixtures.uuid,
+            at: DateTime.add(at, { hours: 1 }),
+          }),
+        ])
+
+        expect(yield* lockItem(id)).toMatchObject({
+          hasPublishedFix: true,
+          hasPublishedOwnFix: true,
+        })
+        expect(yield* workItemRepository.findFixLinks(revisionId)).toEqual([id])
       }),
     )
 

@@ -72,7 +72,7 @@ class WorkUnattachedSourcesRow extends Model.Class<WorkUnattachedSourcesRow>(
 class WorkItemFixesRow extends Model.Class<WorkItemFixesRow>('backend/database/WorkItemFixesRow')({
   itemId: WorkItemId,
   revisionId: Uuid,
-  linkedAt: DateTimeUtc,
+  linkedAt: Model.FieldOption(DateTimeUtc),
   publishedAt: Model.FieldOption(DateTimeUtc),
 }) {}
 

@@ -50,16 +50,16 @@ export const citedFragments = <Fragment extends FragmentAddresses>(
 }
 
 export const isOutdatedCheck = ({
-  hasPublishedFix,
+  hasPublishedOwnFix,
   isCurrent,
   isPublished,
   isAffected,
 }: {
-  readonly hasPublishedFix: boolean
+  readonly hasPublishedOwnFix: boolean
   readonly isCurrent: boolean
   readonly isPublished: boolean
   readonly isAffected: boolean
-}) => !hasPublishedFix && (!isCurrent || (isPublished && !isAffected))
+}) => !hasPublishedOwnFix && (!isCurrent || (isPublished && !isAffected))
 
 export const coversCitedFragments = (
   saved: ReadonlyArray<FragmentAddresses>,

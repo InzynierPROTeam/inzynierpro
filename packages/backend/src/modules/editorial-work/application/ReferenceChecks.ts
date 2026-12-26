@@ -126,7 +126,7 @@ export class ReferenceChecks extends Context.Service<
           const isCurrent = yield* referenceCheckReader.isRevisionCurrent(check)
 
           const outdated = ReferenceCheckPolicy.isOutdatedCheck({
-            hasPublishedFix: item.hasPublishedFix,
+            hasPublishedOwnFix: item.hasPublishedOwnFix,
             isCurrent,
             isPublished,
             isAffected: affectedRevisions.has(check.revisionId),

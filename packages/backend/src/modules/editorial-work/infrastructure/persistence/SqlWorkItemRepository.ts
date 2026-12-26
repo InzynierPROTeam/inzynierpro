@@ -41,10 +41,10 @@ export const layer = Layer.effect(
       RecallAssessed: ({ sourceId, position, assessment, questionId }) =>
         statements.saveAssessment({ sourceId, position, assessment, questionId }),
       FixLinked: ({ itemId, revisionId, at }) =>
-        statements.saveFix({ itemId, revisionId, linkedAt: at }),
+        statements.saveFix({ itemId, revisionId, linkedAt: Option.some(at) }),
       FixPublished: ({ itemId, revisionId, at }) =>
         statements
-          .publishFix({ itemId, revisionId, linkedAt: at, publishedAt: Option.some(at) })
+          .publishFix({ itemId, revisionId, linkedAt: Option.none(), publishedAt: Option.some(at) })
           .pipe(Effect.andThen(statements.touchItem(itemId))),
       NoteAdded: () => Effect.void,
       TextRedacted: () => Effect.void,
@@ -84,6 +84,7 @@ export const layer = Layer.effect(
           unattached: unattached.map(source => ({ type: source.type, id: source.sourceId })),
           candidates,
           hasPublishedFix: publishedFix.length > 0,
+          hasPublishedOwnFix: publishedFix.some(fix => Option.isSome(fix.linkedAt)),
           hasActiveSuccessor: successors.length > 0,
         })
       }, InfrastructureError.wrap('WorkItemRepository')),

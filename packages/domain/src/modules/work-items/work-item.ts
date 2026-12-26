@@ -37,6 +37,12 @@ export const WorkKind = Schema.Literals(workKindValues)
 
 export type WorkKind = typeof WorkKind.Type
 
+export const questionFixWorkKindValues = [
+  workKindQuestionIssue,
+  workKindReferenceCheck,
+  workKindTask,
+] as const
+
 export const workStatusOpen = 'open'
 export const workStatusInProgress = 'in_progress'
 export const workStatusDone = 'done'

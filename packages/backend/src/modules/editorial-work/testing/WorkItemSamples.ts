@@ -40,6 +40,7 @@ export const itemOf = (changes: Partial<WorkItem> = {}): WorkItem => ({
   unattached: [],
   candidates: [],
   hasPublishedFix: false,
+  hasPublishedOwnFix: false,
   hasActiveSuccessor: false,
   ...changes,
 })

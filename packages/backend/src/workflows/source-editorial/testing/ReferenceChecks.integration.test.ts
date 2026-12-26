@@ -19,8 +19,8 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { EditorReply } from '@inzpro/domain/modules/submissions/submission'
-import { workStatusDone } from '@inzpro/domain/modules/work-items/work-item'
+import { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
+import { workStatusDismissed, workStatusDone } from '@inzpro/domain/modules/work-items/work-item'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -35,6 +35,7 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import { setStaffAccess, staffVisitor } from '~backend/testing/StaffVisitors.js'
+import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as ConfirmReferenceCheckCommand from '../application/ConfirmReferenceCheckCommand.js'
 
@@ -102,6 +103,28 @@ const editorialWorld = Effect.gen(function* () {
   yield* SourceFixtures.publishEdition(fromEditionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, fromEditionId)
 
+  const citations = (
+    addresses: ReadonlyArray<string>,
+    isCritical: boolean,
+    kind: 'direct_basis' | 'topic' | 'aid' = 'direct_basis',
+  ) =>
+    addresses.map(address => ({
+      documentId,
+      address: DocumentSectionAddress.make(address),
+      page: null,
+      kind,
+      isCritical,
+    }))
+
+  const sourcesCheck = (addresses: ReadonlyArray<string>) => ({
+    kind: 'sources' as const,
+    references: addresses.map((_, index) => ({
+      position: QuestionReferencePosition.make(index + 1),
+      editionId: fromEditionId,
+      reasoning: 'Checked source.',
+    })),
+  })
+
   const publishQuestion = Effect.fnUntraced(function* (
     addresses: ReadonlyArray<string>,
     kind: 'direct_basis' | 'topic' | 'aid' = 'direct_basis',
@@ -112,13 +135,7 @@ const editorialWorld = Effect.gen(function* () {
       payload: {
         documentId,
         ...Editors.writtenContent(`Pytanie ${addresses.join(' ')}`),
-        references: addresses.map(address => ({
-          documentId,
-          address: DocumentSectionAddress.make(address),
-          page: null,
-          kind,
-          isCritical,
-        })),
+        references: citations(addresses, isCritical, kind),
       },
     })
 
@@ -128,16 +145,7 @@ const editorialWorld = Effect.gen(function* () {
       params,
       payload: {
         version: draft.version,
-        verification: isCritical
-          ? {
-              kind: 'sources',
-              references: addresses.map((_, index) => ({
-                position: QuestionReferencePosition.make(index + 1),
-                editionId: fromEditionId,
-                reasoning: 'Checked source.',
-              })),
-            }
-          : Editors.expertCheck,
+        verification: isCritical ? sourcesCheck(addresses) : Editors.expertCheck,
       },
     })
     yield* editor.client.WrittenDrafts.PublishWrittenDraft({
@@ -163,6 +171,62 @@ const editorialWorld = Effect.gen(function* () {
     })
 
     return toEditionId
+  })
+
+  const fixFromReport = Effect.fnUntraced(function* (
+    question: Effect.Success<ReturnType<typeof publishQuestion>>,
+    addresses: ReadonlyArray<string>,
+  ) {
+    const learner = yield* signedInVisitor
+
+    const { qualificationPathId } = yield* learner.client.Preparation.CompleteOnboarding({
+      payload: examConfiguration,
+    })
+
+    const reported = yield* learner.client.SubmissionIntake.ReportQuestion({
+      params: { qualificationPathId },
+      payload: {
+        target: { kind: 'written_question', revisionId: question.revisionId },
+        kind: 'language_error',
+        comment: null,
+        location: 'written_session',
+        locationId: null,
+        clientVersion: ClientVersion.make('web-test'),
+      },
+    })
+
+    const reports = yield* editor.client.WorkItems.ListWorkItems({
+      query: { sourceId: reported.id, limit: PageLimit.make(20) },
+    })
+
+    const params = { questionId: question.questionId }
+
+    const draft = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+      params,
+      query: { workItemId: reports.data[0]!.id },
+    })
+
+    const revision = { ...params, revisionId: draft.revisionId }
+
+    const saved = yield* editor.client.WrittenQuestionEditing.SaveWrittenDraft({
+      params: revision,
+      payload: {
+        version: draft.version,
+        ...Editors.writtenContent('Pytanie po poprawieniu literówki'),
+        references: citations(addresses, true),
+      },
+    })
+
+    yield* editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+      params: revision,
+      payload: { version: saved.version, verification: sourcesCheck(addresses) },
+    })
+    yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+      params: revision,
+      payload: { version: saved.version, changeKind: substantiveChange },
+    })
+
+    return revision
   })
 
   const checksOf = Effect.fnUntraced(function* (questionId: WrittenQuestionId) {
@@ -232,6 +296,7 @@ const editorialWorld = Effect.gen(function* () {
     documentId,
     fromEditionId,
     publishQuestion,
+    fixFromReport,
     nextEdition,
     checksOf,
     checkOf,
@@ -409,6 +474,52 @@ integration('reference checks of an edition pair', shared => {
         expect(yield* world.reasonsOf(moved.questionId)).toEqual([
           'Cytowany fragment usunięty z odpowiedzi.',
         ])
+      }),
+    )
+
+    it.effect('dismisses an outdated check after a fix from a report recorded on it', () =>
+      Effect.gen(function* () {
+        const world = yield* editorialWorld
+        const moved = yield* world.publishQuestion(['art:3'])
+        const toEditionId = yield* world.nextEdition
+
+        yield* world.analyze(toEditionId)
+
+        const check = yield* world.checkOf(moved.questionId)
+        const fixed = yield* world.fixFromReport(moved, ['art:3'])
+
+        yield* world.analyze(toEditionId)
+
+        expect(yield* world.statusOf(moved.questionId)).toEqual(['open', workStatusDismissed])
+
+        const dismissed = yield* world.editor.client.WorkItems.GetWorkItem(check)
+
+        expect(dismissed.resolvingRevisionId).toBe(fixed.revisionId)
+      }),
+    )
+
+    it.effect('closes by hand a check with a recorded fix and checks the revision anew', () =>
+      Effect.gen(function* () {
+        const world = yield* editorialWorld
+        const moved = yield* world.publishQuestion(['art:3'])
+        const toEditionId = yield* world.nextEdition
+
+        yield* world.analyze(toEditionId)
+
+        const check = yield* world.checkOf(moved.questionId)
+
+        yield* world.fixFromReport(moved, ['art:3'])
+        yield* world.editor.client.WorkSubmissions.ChangeWorkStatus({
+          ...check,
+          payload: {
+            status: workStatusDone,
+            reply: EditorReply.make('Poprawiona literówka nie zmienia odpowiedzi.'),
+            overrides: [],
+          },
+        })
+        yield* world.analyze(toEditionId)
+
+        expect(yield* world.statusOf(moved.questionId)).toEqual(['open', workStatusDone])
       }),
     )
 

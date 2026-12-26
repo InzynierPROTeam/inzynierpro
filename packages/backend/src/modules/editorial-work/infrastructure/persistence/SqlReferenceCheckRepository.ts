@@ -21,14 +21,16 @@ export const layer = Layer.effect(
         statements.addCheck(check).pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
       ),
       lockActive: Effect.fn('EditorialWork.SqlReferenceCheckRepository.lockActive')(
-        ({ fromEditionId, toEditionId }, statuses) =>
-          statements
-            .lockActiveChecks({
-              fromEditionId,
-              toEditionId,
-              statuses,
-            })
-            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
+        ({ fromEditionId, toEditionId }, statuses) => {
+          const request = { fromEditionId, toEditionId, statuses }
+
+          return statements
+            .lockActiveCheckTargets(request)
+            .pipe(
+              Effect.andThen(statements.lockActiveChecks(request)),
+              InfrastructureError.wrap('ReferenceCheckRepository'),
+            )
+        },
       ),
       addDecision: Effect.fn('EditorialWork.SqlReferenceCheckRepository.addDecision')(
         ({ fromEditionId, toEditionId, itemId }, fragment, author, reasoning) =>

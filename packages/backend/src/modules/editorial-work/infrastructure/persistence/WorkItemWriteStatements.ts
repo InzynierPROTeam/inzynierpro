@@ -39,6 +39,8 @@ const itemId = Table.select({ id: workItems.id })
 
 const fixedItem = Table.select({ itemId: workItemFixes.itemId })
 
+const publishedFix = Table.select(workItemFixes.pick('itemId', 'linkedAt'))
+
 const lockedItem = Table.select(workItems.pick('id', 'kind', 'status', 'priority', 'assigneeId'))
 
 const latestIssue = Table.select(workItems.pick('id', 'status'))
@@ -151,12 +153,13 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
     }),
     findPublishedFix: SqlSchema.findAll({
       Request: WorkItemId,
-      Result: fixedItem.Result,
+      Result: publishedFix.Result,
       execute: id => sql`
-        SELECT ${fixedItem.columns}
+        SELECT ${publishedFix.columns}
         FROM ${workItemFixes}
         WHERE ${workItemFixes.itemId} = ${id}
           AND ${workItemFixes.publishedAt} IS NOT NULL
+        ORDER BY ${workItemFixes.linkedAt} DESC NULLS LAST
         LIMIT 1
       `,
     }),
@@ -197,6 +200,7 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         SELECT ${workItemFixes.itemId} AS id
         FROM ${workItemFixes}
         WHERE ${workItemFixes.revisionId} = ${revisionId}
+          AND ${workItemFixes.linkedAt} IS NOT NULL
         ORDER BY ${workItemFixes.linkedAt} DESC, ${workItemFixes.itemId} DESC
       `,
     }),

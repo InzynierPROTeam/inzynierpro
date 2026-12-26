@@ -38,6 +38,8 @@ A `personal_data_check` lists the submissions of a deleted account without becom
 
 A fix is a draft opened from a work item. An open or in-progress `question_issue`, `reference_check` or `task` can start one for a question it is about, through a target or an attached report, so a report merged or moved into a task still leads to a fix. Publishing the fix records the resolving revision on every open or in-progress work item about that question, not only on the item the draft was opened from. It closes none of them: closing stays manual.
 
+An item keeps apart a fix started from it and a revision only recorded on it. Both count when an editor closes a reference check by hand: the editor, not the system, judges that the published revision settles the check, and states why. Only a fix started from a check keeps that check from being dismissed as outdated. A check with a recorded revision is therefore dismissed when its edition pair is analysed again, unless an editor has closed it first; either way that analysis opens a check for the new revision if it still cites a changed unit.
+
 ## Recalled questions
 
 Each item of a recalled set gets an editorial assessment: a candidate for a new question, a duplicate of a chosen catalogue question, or unusable. Developing a candidate into a draft belongs to content editing. The original submission never changes.
