@@ -79,6 +79,41 @@ integration('the SQL reference document reader', shared => {
       ),
     )
 
+    it.effect('counts the pages of every official file a package takes', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const referenceDocumentReader = yield* ReferenceDocumentReader
+          const editionRepository = yield* EditionRepository
+          const documentId = yield* SourceWorld.storedDocument('probe-files')
+          const files = [yield* SourceWorld.storedPdf(4), yield* SourceWorld.storedPdf(2)]
+
+          const editionId = yield* SourceWorld.storedEdition(documentId, {
+            availability: 'full_content',
+            pdfAssetId: Option.some(files[0]!),
+          })
+
+          yield* editionRepository.recordOfficialFiles(
+            editionId,
+            files.map((assetId, position) => ({
+              assetId,
+              position,
+              title: `File ${position}`,
+              sourceUrl: `https://example.org/${position}`,
+            })),
+          )
+          yield* editionRepository.publish(editionId)
+          yield* editionRepository.makeCurrent(documentId, editionId)
+          yield* SourceFixtures.attachPathDocument(pathId, documentId)
+
+          const packaged = yield* referenceDocumentReader.packageDocuments(pathId)
+
+          expect(packaged.find(document => document.id === documentId)?.pdf).toEqual(
+            Option.some({ pageCount: 6, size: 10 }),
+          )
+        }),
+      ),
+    )
+
     it.effect('hides drafts and unassigned documents, keeping the order of the path', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {
