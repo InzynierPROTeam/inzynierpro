@@ -1,4 +1,4 @@
-import { Array as Arr, type DateTime, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -30,20 +30,17 @@ export const layer = Layer.effect(
     return XpLedgerRepository.of({
       recordAwards: Effect.fn('Gamification.SqlXpLedgerRepository.recordAwards')(function* <
         Award extends XpAward | BadgeXpAward,
-      >(awards: Arr.NonEmptyReadonlyArray<Award>, recordedAt: DateTime.Utc) {
-        const recorded = yield* statements.addAwardEvent(
-          Arr.map(awards, award => ({ ...rowOf(award), recordedAt })),
-        )
+      >(awards: Arr.NonEmptyReadonlyArray<Award>) {
+        const recorded = yield* statements.addAwardEvent(Arr.map(awards, rowOf))
 
         const awardKeys = new Set(recorded.map(({ awardKey }) => awardKey))
 
         return awards.filter(({ awardKey }) => awardKeys.has(awardKey))
       }, InfrastructureError.wrap('XpLedgerRepository')),
       recordLimitedAward: Effect.fn('Gamification.SqlXpLedgerRepository.recordLimitedAward')(
-        function* (award, limit, recordedAt) {
+        function* (award, limit) {
           const recorded = yield* statements.addLimitedAwardEvent({
             ...rowOf(award),
-            recordedAt,
             studyDay: limit.studyDay,
             dailyLimit: limit.awards,
           })

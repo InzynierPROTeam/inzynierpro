@@ -74,7 +74,6 @@ class XpEventRow extends Model.Class<XpEventRow>('backend/database/XpEventRow')(
   awardedAt: DateTimeUtc,
   qualificationPathId: QualificationPathId,
   examSessionId: ExamSessionId,
-  recordedAt: DateTimeUtc,
 }) {}
 
 class UserPeriodXpRow extends Model.Class<UserPeriodXpRow>('backend/database/UserPeriodXpRow')({

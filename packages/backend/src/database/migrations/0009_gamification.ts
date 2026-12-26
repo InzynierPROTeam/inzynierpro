@@ -52,7 +52,6 @@ export default Effect.gen(function* () {
     awarded_at timestamptz(3) NOT NULL,
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
-    recorded_at timestamptz(3) NOT NULL,
     PRIMARY KEY (user_id, award_key),
     CHECK ((reason = 'badge') = (badge_code IS NOT NULL))
   )`

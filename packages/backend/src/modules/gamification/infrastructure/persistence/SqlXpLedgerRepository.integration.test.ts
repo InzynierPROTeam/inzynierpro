@@ -30,17 +30,16 @@ const award = (userId: UserId, awardKey: string, awardedAt = '2026-11-13T10:00:0
   }) satisfies XpAward
 
 const record = (...awards: Arr.NonEmptyReadonlyArray<XpAward>) =>
-  XpLedgerRepository.use(xpLedgerRepository =>
-    xpLedgerRepository.recordAwards(awards, at('2026-11-13T10:00:00.000Z')),
-  ).pipe(Effect.map(Arr.map(({ awardKey }) => awardKey)))
+  XpLedgerRepository.use(xpLedgerRepository => xpLedgerRepository.recordAwards(awards)).pipe(
+    Effect.map(Arr.map(({ awardKey }) => awardKey)),
+  )
 
 const limited = (userId: UserId, awardKey: string, awardedAt: string, studyDay: string) =>
   XpLedgerRepository.use(xpLedgerRepository =>
-    xpLedgerRepository.recordLimitedAward(
-      award(userId, awardKey, awardedAt),
-      { studyDay: at(studyDay), awards: DailyXpAwardLimit.make(2) },
-      at(awardedAt),
-    ),
+    xpLedgerRepository.recordLimitedAward(award(userId, awardKey, awardedAt), {
+      studyDay: at(studyDay),
+      awards: DailyXpAwardLimit.make(2),
+    }),
   )
 
 const addXp = (userId: UserId, total: number, reachedAt: string) =>
@@ -129,12 +128,7 @@ integration('the SQL XP ledger', shared => {
         expect(yield* totalOf(leaving)).toEqual(Option.none())
         expect(yield* record(award(leaving, 'kept'))).toEqual(['kept'])
         expect(Option.isSome(yield* totalOf(staying))).toBe(true)
-        expect(
-          yield* xpLedgerRepository.recordAwards(
-            [award(staying, 'kept')],
-            at('2026-11-13T10:00:00.000Z'),
-          ),
-        ).toEqual([])
+        expect(yield* xpLedgerRepository.recordAwards([award(staying, 'kept')])).toEqual([])
       }),
     )
   })
