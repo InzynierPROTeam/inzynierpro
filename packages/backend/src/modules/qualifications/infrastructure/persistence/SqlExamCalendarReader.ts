@@ -1,6 +1,6 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { ExamCalendarReader } from '../../application/ports/ExamCalendarReader.js'

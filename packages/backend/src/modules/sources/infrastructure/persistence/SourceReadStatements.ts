@@ -11,8 +11,6 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   documentEditions as editions,
   documentSectionContents,
@@ -21,6 +19,8 @@ import {
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
 import { storedFiles } from '~backend/database/tables/storage.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const fields = ['kind', 'code', 'abbreviation', 'title', 'description', 'eliIdentifier'] as const
 

@@ -14,7 +14,6 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   appReports,
   questionReports,
@@ -22,6 +21,7 @@ import {
   recalledQuestionSets,
   submissionRedactions,
 } from '~backend/database/tables/submissions.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { SubmissionField } from '../../domain/Submission.js'
 

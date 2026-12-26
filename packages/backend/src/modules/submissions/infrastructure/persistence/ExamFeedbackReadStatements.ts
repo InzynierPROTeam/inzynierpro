@@ -4,8 +4,8 @@ import { examPartValues } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { examFeedback } from '~backend/database/tables/submissions.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { ExamFeedbackRecord } from '../../domain/ExamFeedback.js'
 

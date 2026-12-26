@@ -2,12 +2,12 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { EliBuildId, EliBuildWarningKind } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   eliBuildInstructions,
   eliBuilds,
   eliBuildWarnings,
 } from '~backend/database/tables/sources.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const build = Table.select(eliBuilds.pick('id', 'identifier', 'amendments', 'editionId', 'report'))
 

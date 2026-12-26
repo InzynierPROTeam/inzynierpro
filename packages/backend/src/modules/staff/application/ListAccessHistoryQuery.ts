@@ -1,7 +1,7 @@
 import { teamManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 
 import * as StaffActorPolicy from '../domain/StaffActorPolicy.js'
 import { type AccessHistoryPageRequest, TeamReader } from './ports/TeamReader.js'

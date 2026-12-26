@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { ExamCalendar } from '~backend/modules/qualifications/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import { PreparationAccess } from './PreparationAccess.js'
 

@@ -6,7 +6,7 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { DateTime, Effect, Option } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'

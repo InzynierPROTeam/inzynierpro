@@ -2,7 +2,7 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 

@@ -1,7 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Equal } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as XpPeriodPolicy from '../domain/XpPeriodPolicy.js'
 import { XpLedgerRepository } from './ports/XpLedgerRepository.js'

@@ -5,9 +5,9 @@ import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { studyDayColumn } from '~backend/database/StudyDayColumn.js'
-import * as Table from '~backend/database/Table.js'
 import { dailyPlans, dailyPlanSettings } from '~backend/database/tables/learning.js'
+import { studyDayColumn } from '~backend/runtime/database/StudyDayColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { LearningRoundNumber } from '../../domain/LearningRound.js'
 

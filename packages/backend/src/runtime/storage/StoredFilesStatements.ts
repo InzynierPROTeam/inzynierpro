@@ -9,8 +9,8 @@ import {
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlResolver, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { pendingFiles, storedFiles } from '~backend/database/tables/storage.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const location = Table.select(storedFiles.pick('id', 'storageKey'))
 

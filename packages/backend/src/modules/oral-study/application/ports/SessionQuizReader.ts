@@ -9,7 +9,7 @@ import type {
   CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

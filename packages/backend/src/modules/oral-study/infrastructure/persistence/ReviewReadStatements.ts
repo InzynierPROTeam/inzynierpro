@@ -11,7 +11,6 @@ import { OralSelfAssessment } from '@inzpro/domain/modules/oral-study/oral-study
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestions,
   oralRevisions,
@@ -26,6 +25,7 @@ import {
   oralStudySessions,
 } from '~backend/database/tables/oral-study.js'
 import { ReviewQueue } from '~backend/modules/learning/public.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { reportedInChamber } from './MaterialReadStatements.js'
 

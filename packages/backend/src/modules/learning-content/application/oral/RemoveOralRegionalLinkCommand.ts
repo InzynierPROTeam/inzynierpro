@@ -7,8 +7,8 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { removeOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { lockOralQuestion } from '../EditedQuestions.js'
 import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'

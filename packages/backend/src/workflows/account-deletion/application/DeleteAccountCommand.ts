@@ -1,7 +1,7 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { AccountDeletion, AccountSessions } from '~backend/modules/identity/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { AccountCleanupScheduler } from './ports/AccountCleanupScheduler.js'
 

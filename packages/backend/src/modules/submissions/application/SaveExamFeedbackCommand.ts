@@ -1,6 +1,5 @@
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   LearningAchievement,
   LearningRewards,
@@ -8,6 +7,7 @@ import {
 } from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type { ExamFeedbackAnswers } from '../domain/ExamFeedback.js'
 import * as ExamFeedbackPolicy from '../domain/ExamFeedbackPolicy.js'

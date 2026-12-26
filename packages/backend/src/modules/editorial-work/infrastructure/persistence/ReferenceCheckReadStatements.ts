@@ -5,7 +5,6 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   fragmentImpactDecisions,
   referenceCheckVerifications,
@@ -15,6 +14,7 @@ import {
   editorialRevisions,
   questionReferences,
 } from '~backend/database/tables/learning-content.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const EditionPair = Schema.Struct({
   fromEditionId: DocumentEditionId,

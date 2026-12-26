@@ -13,7 +13,7 @@ import {
   offsetWindow,
   type OffsetPage,
   type OffsetPageRequest,
-} from '~backend/database/OffsetPagination.js'
+} from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { openWarnings, type RecordedWarning } from '../../domain/editions/BuildWarningRules.js'

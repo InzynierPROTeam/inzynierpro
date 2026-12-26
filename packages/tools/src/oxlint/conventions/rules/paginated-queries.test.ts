@@ -14,12 +14,12 @@ tester.run('conventions/paginated-queries', paginatedQueriesRule, {
     { filename: reader, code: 'const page = mapCursorPage(found, toNote)' },
     {
       filename: '/repo/packages/backend/src/modules/study/testing/InMemoryStudy.ts',
-      code: "import { makeCursorPage } from '~backend/database/CursorPagination.js'",
+      code: "import { makeCursorPage } from '~backend/runtime/database/CursorPagination.js'",
     },
     { filename: reader, code: 'const page = { ...found, data: yield* withOptions(found.data) }' },
     { filename: reader, code: 'const view = { ...note, data: other.data.map(toNote) }' },
     {
-      filename: '/repo/packages/backend/src/database/OffsetPagination.ts',
+      filename: '/repo/packages/backend/src/runtime/database/OffsetPagination.ts',
       code: 'const q = sql`${matching} LIMIT ${limit} OFFSET ${offset}`',
     },
   ],
@@ -41,7 +41,7 @@ tester.run('conventions/paginated-queries', paginatedQueriesRule, {
     },
     {
       filename: reader,
-      code: "import { makeCursorPage } from '~backend/database/CursorPagination.js'",
+      code: "import { makeCursorPage } from '~backend/runtime/database/CursorPagination.js'",
       errors: [{ messageId: 'internals' }],
     },
     {

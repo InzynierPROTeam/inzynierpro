@@ -5,8 +5,8 @@ import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/materi
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import {
   addExamDocument,
   addExamQuestion,

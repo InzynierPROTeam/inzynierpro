@@ -2,9 +2,9 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { currentLearningRound } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import { StudyMaterialReader } from '../ports/StudyMaterialReader.js'
 

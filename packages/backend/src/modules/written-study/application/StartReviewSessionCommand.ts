@@ -7,7 +7,6 @@ import { reviewStudySession } from '@inzpro/domain/modules/learning/study-sessio
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   isAllowedQuestionCount,
@@ -15,6 +14,7 @@ import {
   studyMomentAt,
 } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as SessionSettingsPolicy from '../domain/SessionSettingsPolicy.js'
 import { ReviewQueueReader } from './ports/ReviewQueueReader.js'

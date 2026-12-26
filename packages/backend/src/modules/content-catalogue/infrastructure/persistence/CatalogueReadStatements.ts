@@ -18,8 +18,6 @@ import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-pat
 import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
-import * as Table from '~backend/database/Table.js'
 import { workItems, workSources, workTargets } from '~backend/database/tables/editorial-work.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
@@ -39,6 +37,8 @@ import {
 } from '~backend/database/tables/qualifications.js'
 import { documentEditions, referenceDocuments } from '~backend/database/tables/sources.js'
 import { questionReports } from '~backend/database/tables/submissions.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { QuestionStateCatalogueFilter } from '../../application/ports/CatalogueReader.js'
 import { type ContentPath, RevisionReference } from '../../domain/CatalogueModel.js'

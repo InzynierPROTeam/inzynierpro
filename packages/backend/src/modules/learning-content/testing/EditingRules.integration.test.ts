@@ -4,8 +4,8 @@ import { staffRole } from '@inzpro/domain/common/role'
 import { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import { RichContent, richContentNode } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Schema } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { contentRuleStatements } from '~backend/testing/ContentRuleStatements.js'
 import {
   addExamDocument,

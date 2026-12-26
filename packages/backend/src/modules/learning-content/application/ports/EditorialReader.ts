@@ -1,6 +1,6 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { Context, type Effect } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

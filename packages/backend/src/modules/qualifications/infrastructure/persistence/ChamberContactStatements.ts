@@ -3,7 +3,6 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   chamberOfficeEmails,
   chamberOfficePhones,
@@ -13,6 +12,7 @@ import {
   qualificationPaths,
   specializations,
 } from '~backend/database/tables/qualifications.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const offices = chamberOffices.as('o')
 

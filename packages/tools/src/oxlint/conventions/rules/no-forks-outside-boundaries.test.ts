@@ -31,7 +31,7 @@ tester.run('conventions/no-forks-outside-boundaries', noForksOutsideBoundariesRu
       errors: [error],
     },
     {
-      filename: file('database/Transaction.ts'),
+      filename: file('database/tables/identity.ts'),
       code: 'const fiber = Effect.forkChild(work)',
       errors: [error],
     },

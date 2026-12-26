@@ -30,8 +30,6 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   workAssessments,
   workEvents,
@@ -44,6 +42,8 @@ import {
 import { users } from '~backend/database/tables/identity.js'
 import { qualificationPaths } from '~backend/database/tables/qualifications.js'
 import { staffPermissions } from '~backend/database/tables/staff.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const items = workItems.as('w')
 

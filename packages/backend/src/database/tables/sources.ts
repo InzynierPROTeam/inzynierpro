@@ -27,13 +27,13 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn, nullableJsonColumn } from '~backend/database/JsonColumn.js'
-import * as Table from '~backend/database/Table.js'
 import {
   EliAmendments,
   EliBuildFailureReason,
   EliBuildSummary,
 } from '~backend/modules/sources/domain/EliBuildModel.js'
+import { jsonColumn, nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class ReferenceDocumentsRow extends Model.Class<ReferenceDocumentsRow>(
   'backend/database/ReferenceDocumentsRow',

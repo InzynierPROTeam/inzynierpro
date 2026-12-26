@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as Staff from '~backend/modules/staff/layers.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { seedAdmin } from './Admin.js'
 import type { SeedArguments } from './Arguments.js'

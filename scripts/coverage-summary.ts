@@ -28,7 +28,7 @@ const backendResponsibilities = [
   { name: 'Workflows', files: /\/src\/workflows\// },
   { name: 'Domain', files: /\/domain\// },
   { name: 'Application', files: /\/application\// },
-  { name: 'Persistence', files: /\/(?:infrastructure\/persistence|src\/database)\// },
+  { name: 'Persistence', files: /\/(?:infrastructure\/persistence|src\/(?:runtime\/)?database)\// },
   {
     name: 'HTTP, jobs and integrations',
     files: /\/modules\/[^/]+\/(?:http|jobs|infrastructure)\//,

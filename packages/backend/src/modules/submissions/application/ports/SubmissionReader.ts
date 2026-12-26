@@ -7,8 +7,8 @@ import type {
   CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

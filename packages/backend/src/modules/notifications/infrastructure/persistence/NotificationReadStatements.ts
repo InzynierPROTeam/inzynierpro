@@ -6,9 +6,9 @@ import {
 } from '@inzpro/domain/modules/notifications/notification'
 import { Schema, SchemaGetter } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { cursorQuery, type KeysetWindow } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import { notifications } from '~backend/database/tables/notifications.js'
+import { cursorQuery, type KeysetWindow } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { Notification } from '../../domain/Notification.js'
 

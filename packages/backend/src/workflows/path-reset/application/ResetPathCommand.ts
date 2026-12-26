@@ -2,7 +2,6 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { UserQualificationPathVersion } from '@inzpro/domain/modules/preparation/user-qualification-path'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { MockExamAccountData } from '~backend/modules/mock-exams/public.js'
 import { OralStudyAccountData } from '~backend/modules/oral-study/public.js'
@@ -12,6 +11,7 @@ import {
   PreparationAccountData,
 } from '~backend/modules/preparation/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type { PathReset } from '../domain/PathReset.js'
 import { StaleUserQualificationPath } from '../domain/PathResetErrors.js'

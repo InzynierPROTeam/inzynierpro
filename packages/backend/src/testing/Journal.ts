@@ -1,5 +1,5 @@
 import { Effect, Exit, Layer } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 export const makeJournal = () => {
   const entries: Array<string> = []

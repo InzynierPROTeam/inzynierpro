@@ -2,9 +2,9 @@ import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { analyzeEditionImpactOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import type { EditionPair } from '~backend/modules/sources/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { openReferenceChecks } from './ReferenceCheckOpening.js'
 

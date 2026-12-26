@@ -8,9 +8,9 @@ const code = 'export const value = 1'
 const accepted = [
   'packages/backend/src/runtime/storage/StoredFilesStatements.ts',
   'packages/backend/src/runtime/jobs/BackgroundJobsStatements.ts',
-  'packages/backend/src/database/Table.ts',
+  'packages/backend/src/runtime/database/Table.ts',
   'packages/backend/src/database/tables/submissions.ts',
-  'packages/backend/src/database/Transaction.ts',
+  'packages/backend/src/runtime/database/Transaction.ts',
   'packages/backend/src/layers.ts',
   'apps/platform/src/lib/env.server.ts',
   'apps/platform/src/features/editor/lib/editor.client.ts',

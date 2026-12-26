@@ -7,7 +7,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   documentEditions,
   documentSectionContents,
@@ -16,6 +15,7 @@ import {
   referenceDocuments,
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
+import * as Table from '~backend/runtime/database/Table.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 const nextDocument = Table.select({

@@ -8,8 +8,8 @@ import type {
 import { saveUnitOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Option, Equal } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { positionSections } from '../../domain/DocumentSectionRules.js'

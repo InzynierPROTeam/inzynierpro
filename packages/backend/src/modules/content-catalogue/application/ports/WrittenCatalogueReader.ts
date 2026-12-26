@@ -5,7 +5,7 @@ import type {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPage, OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { LinkedWorkItem } from '../../domain/CatalogueModel.js'

@@ -2,7 +2,7 @@ import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-con
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
-import type { OffsetPage } from '~backend/database/OffsetPagination.js'
+import type { OffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ContentPath } from '../../domain/CatalogueModel.js'

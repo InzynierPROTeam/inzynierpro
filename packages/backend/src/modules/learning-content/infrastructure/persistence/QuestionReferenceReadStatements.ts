@@ -8,7 +8,6 @@ import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/writ
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   referenceCheckVerifications,
   referenceChecks,
@@ -20,6 +19,7 @@ import {
   pathDocuments,
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const checkedEdition = documentEditions.as('checked_edition')
 

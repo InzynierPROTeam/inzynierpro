@@ -12,8 +12,8 @@ import {
 } from 'effect/http-api'
 import { Migrator, SqlError } from 'effect/sql'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
-import { migrate } from '~backend/database/Migrator.js'
+import { databaseLayerFromConfig } from '~backend/runtime/database/DatabaseLayer.js'
+import { migrate } from '~backend/runtime/database/Migrator.js'
 import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBoundary.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 

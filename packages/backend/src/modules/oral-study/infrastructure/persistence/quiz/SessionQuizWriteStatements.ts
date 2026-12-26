@@ -1,6 +1,5 @@
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralSessionQuizAnswerOptions,
   oralSessionQuizAnswers,
@@ -8,6 +7,7 @@ import {
   oralSessionQuizOptions,
   oralSessionQuizzes,
 } from '~backend/database/tables/oral-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const insertedQuiz = Table.select(oralSessionQuizzes.pick('id'))
 

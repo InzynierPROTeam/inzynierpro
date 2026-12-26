@@ -5,8 +5,8 @@ import { ExamAccessScope } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { userExamGoals, userQualificationPaths } from '~backend/database/tables/preparation.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const advancedVersion = Table.select(userQualificationPaths.pick('version'))
 

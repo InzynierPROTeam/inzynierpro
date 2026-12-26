@@ -3,8 +3,8 @@ import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/m
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import { MaterialUpdateNotFound } from '../domain/MaterialUpdateErrors.js'
 import { MaterialUpdateReader } from './ports/MaterialUpdateReader.js'

@@ -20,7 +20,7 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 
 ### The job table belongs to Effect
 
-`background_jobs` is not defined by our migrations. Effect owns it and its own versioned migrations, tracked in `background_jobs_migrations`. `migrate` from `database/Migrator.ts` runs them after ours, so the API container and `pnpm db:migrate` apply them; the API and the worker only use the table and never migrate when they start. An upgrade of `effect` can change this table with the next migration run, so read the `PersistedQueue` changes in its changelog before upgrading. Our migrations never touch these two tables.
+`background_jobs` is not defined by our migrations. Effect owns it and its own versioned migrations, tracked in `background_jobs_migrations`. `migrate` from `runtime/database/Migrator.ts` runs them after ours, so the API container and `pnpm db:migrate` apply them; the API and the worker only use the table and never migrate when they start. An upgrade of `effect` can change this table with the next migration run, so read the `PersistedQueue` changes in its changelog before upgrading. Our migrations never touch these two tables.
 
 ## Queues
 

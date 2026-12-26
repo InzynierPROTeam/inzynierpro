@@ -24,8 +24,8 @@ import { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exa
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
 import { AssistanceLevel } from '~backend/modules/written-study/domain/WrittenReviewPolicy.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class WrittenStudySessionsRow extends Model.Class<WrittenStudySessionsRow>(
   'backend/database/WrittenStudySessionsRow',

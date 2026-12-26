@@ -1,6 +1,6 @@
 import { databaseLayer } from '@inzpro/db'
 import { Effect, Layer } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { TestDatabase } from './TestDatabase.js'
 

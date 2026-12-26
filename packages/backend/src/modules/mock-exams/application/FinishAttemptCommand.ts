@@ -1,6 +1,6 @@
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import * as MockExamAttemptDecider from '../domain/MockExamAttemptDecider.js'

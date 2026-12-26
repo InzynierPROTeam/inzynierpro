@@ -4,7 +4,7 @@ import type {
   AttemptQuestionVersion,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as AttemptDraftPolicy from '../domain/AttemptDraftPolicy.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'

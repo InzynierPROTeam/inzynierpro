@@ -34,8 +34,8 @@ import {
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~backend/database/JsonColumn.js'
-import * as Table from '~backend/database/Table.js'
+import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class GeneralChamberRow extends Model.Class<GeneralChamberRow>(
   'backend/database/GeneralChamberRow',

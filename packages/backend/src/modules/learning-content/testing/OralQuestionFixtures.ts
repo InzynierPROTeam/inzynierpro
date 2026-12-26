@@ -1,8 +1,8 @@
 import { initialRevision } from '@inzpro/domain/modules/learning-content/question-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import { requireStoredImages } from '../application/DraftContent.js'

@@ -4,9 +4,9 @@ import {
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey, MockExamAttempt } from '../domain/MockExamAttempt.js'

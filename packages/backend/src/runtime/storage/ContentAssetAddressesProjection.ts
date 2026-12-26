@@ -1,8 +1,8 @@
 import type { ResolvedRichContent } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { type AnyRichContent, imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Effect } from 'effect'
-import { type CursorPage, mapCursorPage } from '~backend/database/CursorPagination.js'
-import { type OffsetPage, mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { type CursorPage, mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
+import { type OffsetPage, mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 
 import { ContentAssetService, type ContentAssetAddresses } from './ContentAssetService.js'
 

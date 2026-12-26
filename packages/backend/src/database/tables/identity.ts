@@ -6,7 +6,7 @@ import { LoginSessionId } from '@inzpro/domain/modules/identity/login-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const timestamps = {
   createdAt: Model.GeneratedByDb(DateTimeUtc),

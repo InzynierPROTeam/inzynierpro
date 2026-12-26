@@ -2,9 +2,9 @@ import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/dis
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Equal, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { ExamSelection } from '~backend/modules/qualifications/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type { PathOutcome } from '../domain/LearnerPath.js'
 import { AssignmentRepository } from './ports/AssignmentRepository.js'

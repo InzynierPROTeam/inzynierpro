@@ -8,7 +8,6 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
 import {
   documentEditions,
   documentSectionContents,
@@ -16,6 +15,7 @@ import {
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
 import { storedFiles } from '~backend/database/tables/storage.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 
 import { fragmentSectionFields } from '../../domain/ReferenceCatalogueModel.js'
 import {

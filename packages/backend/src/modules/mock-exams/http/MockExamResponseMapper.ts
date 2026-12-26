@@ -12,8 +12,8 @@ import {
   ExamPauseCount,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { type DateTime, Duration, type Effect, Option } from 'effect'
-import type { CursorPage } from '~backend/database/CursorPagination.js'
 import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
+import type { CursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 

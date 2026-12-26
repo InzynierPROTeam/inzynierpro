@@ -14,9 +14,6 @@ import {
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import { offsetQuery } from '~backend/database/OffsetPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   appReports,
   questionReports,
@@ -24,6 +21,9 @@ import {
   recalledQuestionSets,
   submissionRedactions,
 } from '~backend/database/tables/submissions.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const referenceRow = <Type extends string, Id extends Schema.Constraint>(type: Type, id: Id) =>
   Schema.Struct({ type: Schema.Literal(type), id, createdAt: DateTimeUtc })

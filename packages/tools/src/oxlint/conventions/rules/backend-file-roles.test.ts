@@ -34,7 +34,7 @@ const accepted = [
   'packages/backend/src/modules/gamification/testing/StreakFixtures.ts',
   'packages/backend/src/modules/gamification/testing/StreakLifecycle.integration.test.ts',
   'packages/backend/src/workflows/path-reset/application/ResetPath.ts',
-  'packages/backend/src/database/Transaction.ts',
+  'packages/backend/src/runtime/database/Transaction.ts',
   'packages/backend/src/database/tables/learning-content.ts',
   'packages/backend/src/database/migrations/0009_gamification.ts',
   'packages/backend/src/database/migrations/index.ts',
@@ -92,6 +92,7 @@ const unknownFolders = [
   'packages/backend/src/modules/gamification/infrastructure/persistence/ledger/entries/XpStatements.ts',
   'packages/backend/src/runtime/cache/Cache.ts',
   'packages/backend/src/database/sql/Query.ts',
+  'packages/backend/src/database/Transaction.ts',
   'apps/worker/src/jobs/Handler.ts',
 ]
 

@@ -8,14 +8,14 @@ import type { SessionQuestionSelection } from '@inzpro/domain/modules/learning/s
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
-  CursorPageRequest,
-  InvalidCursor,
-} from '~backend/database/CursorPagination.js'
-import type {
   LearningRoundNumber,
   LearningRoundProgress,
 } from '~backend/modules/learning/public.js'
+import type {
+  CursorPage,
+  CursorPageRequest,
+  InvalidCursor,
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

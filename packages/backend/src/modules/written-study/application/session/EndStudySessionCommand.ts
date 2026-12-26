@@ -3,11 +3,11 @@ import type { StudySessionId } from '@inzpro/domain/modules/learning/study-sessi
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { LearningRewards, noRewards } from '~backend/modules/gamification/public.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { StudySessionNotFound } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import * as WrittenRewardPolicy from '../../domain/session/WrittenRewardPolicy.js'

@@ -8,8 +8,6 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
@@ -21,6 +19,8 @@ import {
   writtenFavoriteQuestions,
   writtenQuestionNotes,
 } from '~backend/database/tables/written-study.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { CandidateRow } from '../CandidateStatements.js'
 

@@ -1,5 +1,5 @@
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import type { AttemptKey } from '../domain/MockExamAttempt.js'

@@ -10,7 +10,7 @@ import {
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class StoredFilesRow extends Model.Class<StoredFilesRow>('backend/database/StoredFilesRow')({
   id: ContentAssetId,

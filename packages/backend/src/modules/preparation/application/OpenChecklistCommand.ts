@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as ChecklistPolicy from '../domain/ChecklistPolicy.js'
 import { openCurrentChecklist } from './CurrentChecklist.js'

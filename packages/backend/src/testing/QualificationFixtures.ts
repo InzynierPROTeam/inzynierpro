@@ -5,7 +5,7 @@ import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/gene
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Array as Arr, Effect, Schema } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import {
   type makeQualificationFixtureStatements,

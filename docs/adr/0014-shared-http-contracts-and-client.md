@@ -16,9 +16,9 @@ Every resource list uses the shared pagination schemas from `@inzpro/api-contrac
 
 Edition review compares the complete document trees in the domain, including the relative order of siblings. The changes endpoint applies the shared offset window to that ordered comparison and signs rich content only for the selected page.
 
-Cursor pages use keyset pagination. A cursor is an opaque base64url token of the sort-key fields; clients pass it back unchanged and never build or parse it. API queries declare their sort columns once through `cursorQuery` (`packages/backend/src/database/CursorPagination.ts`), which derives ORDER BY, the predicate after the cursor and the next cursor from that declaration. Sort columns are NOT NULL and end with a unique column.
+Cursor pages use keyset pagination. A cursor is an opaque base64url token of the sort-key fields; clients pass it back unchanged and never build or parse it. API queries declare their sort columns once through `cursorQuery` (`packages/backend/src/runtime/database/CursorPagination.ts`), which derives ORDER BY, the predicate after the cursor and the next cursor from that declaration. Sort columns are NOT NULL and end with a unique column.
 
-Offset pages return `total`, `page`, `limit` and `offset`. API queries declare them through `offsetQuery` (`packages/backend/src/database/OffsetPagination.ts`), the counterpart of `cursorQuery`: an endpoint declares an allow-list of sortable columns, always ending with a unique column for a stable order, and the helper derives ORDER BY, OFFSET, LIMIT and the total count.
+Offset pages return `total`, `page`, `limit` and `offset`. API queries declare them through `offsetQuery` (`packages/backend/src/runtime/database/OffsetPagination.ts`), the counterpart of `cursorQuery`: an endpoint declares an allow-list of sortable columns, always ending with a unique column for a stable order, and the helper derives ORDER BY, OFFSET, LIMIT and the total count.
 
 ## Dates
 

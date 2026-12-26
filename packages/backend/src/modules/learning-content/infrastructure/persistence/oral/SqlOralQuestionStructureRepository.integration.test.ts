@@ -6,7 +6,7 @@ import {
   OralRegionalLinkId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { DateTime, Effect, Layer, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { contentRuleStatements } from '~backend/testing/ContentRuleStatements.js'
 import { examConfiguration, otherExamConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { overlap } from '~backend/testing/Overlap.js'

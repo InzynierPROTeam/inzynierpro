@@ -3,9 +3,9 @@ import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/writt
 import { QuestionNoteText } from '@inzpro/domain/modules/learning/question-note'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { writtenQuestions } from '~backend/database/tables/learning-content.js'
 import { writtenQuestionNotes } from '~backend/database/tables/written-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const questions = writtenQuestions.as('q')
 

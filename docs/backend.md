@@ -38,7 +38,7 @@ The code to copy for each pattern. There are no example modules: every row is pr
 | Transactional enqueue                                                 | [DeleteAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.ts), [AccountCleanupQueue.ts](../packages/backend/src/workflows/account-deletion/infrastructure/jobs/AccountCleanupQueue.ts)                 | [DeleteAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/DeleteAccountCommand.test.ts), [AttemptClock.integration.test.ts](../packages/backend/src/modules/mock-exams/testing/AttemptClock.integration.test.ts)                                                                                                                                                          |
 | Background job                                                        | [AttemptDeadlineHandler.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.ts), [AttemptDeadlineQueue.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.ts)                                  | [AttemptDeadlineHandler.test.ts](../packages/backend/src/modules/mock-exams/jobs/AttemptDeadlineHandler.test.ts), [AttemptDeadlineQueue.integration.test.ts](../packages/backend/src/modules/mock-exams/infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts)                                                                                                                                         |
 | Workflow across modules                                               | [account-deletion/CleanUpAccountCommand.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.ts)                                                                                                                       | [CleanUpAccountCommand.test.ts](../packages/backend/src/workflows/account-deletion/application/CleanUpAccountCommand.test.ts), [AccountDeletion.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountDeletion.integration.test.ts), [AccountInventory.integration.test.ts](../packages/backend/src/workflows/account-deletion/testing/AccountInventory.integration.test.ts) |
-| Migration                                                             | [0014_mock_exams.ts](../packages/backend/src/database/migrations/0014_mock_exams.ts)                                                                                                                                                                       | [Migrator.test.ts](../packages/backend/src/database/Migrator.test.ts), [TableDefinitions.test.ts](../packages/backend/src/testing/TableDefinitions.integration.test.ts)                                                                                                                                                                                                                                       |
+| Migration                                                             | [0014_mock_exams.ts](../packages/backend/src/database/migrations/0014_mock_exams.ts)                                                                                                                                                                       | [Migrator.test.ts](../packages/backend/src/runtime/database/Migrator.test.ts), [TableDefinitions.test.ts](../packages/backend/src/testing/TableDefinitions.integration.test.ts)                                                                                                                                                                                                                               |
 
 ## Workspaces
 
@@ -50,9 +50,8 @@ packages/backend/src/
   layers.ts                                    every module and workflow layer, one list
   modules/<module>/
   workflows/<workflow>/
-  database/          Transaction, CursorPagination, OffsetPagination, Table, Migrator,
-                     tables/<owner>.ts, migrations/<number>_<owner>.ts, migrations/index.ts
-  runtime/           http/ jobs/ worker/ storage/ email/ observability/ config/
+  database/          tables/<owner>.ts, migrations/<number>_<owner>.ts, migrations/index.ts
+  runtime/           http/ database/ jobs/ worker/ storage/ email/ observability/ config/
   seed/              catalogue and demo data
   testing/           helpers shared by tests, and the E2E server
 ```
@@ -147,13 +146,13 @@ A larger module groups `application/`, `domain/` and `infrastructure/persistence
 | `application/`                | `*Command`, `*Query`, `*Errors`, application services                  | `domain/`, ports, other modules' `public.ts`, `Transaction`, the port types below                                                                     |
 | `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Client`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                                        |
 | `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`                          | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                               |
-| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`, `integrations/Http*Client`      | Ports, their errors, `domain/`, `runtime/`                                                                                                            |
+| `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`, `integrations/Http*Client`      | Ports, their errors, `domain/`, `runtime/` without `runtime/database/`                                                                                |
 | `http/`                       | `*Handlers`, `*RequestMapper`, `*ResponseMapper`                       | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
 | `http/Shared*ResponseMapper`  | Shared wire shapes                                                     | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
 | `jobs/`                       | `*Handler`                                                             | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
 | `testing/`                    | Fixtures, doubles, their contracts and scenario tests                  | What it tests                                                                                                                                         |
 
-The port types are `InfrastructureError` and the page types: what `database/CursorPagination.ts` and `database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
+The port types are `InfrastructureError` and the page types: what `runtime/database/CursorPagination.ts` and `runtime/database/OffsetPagination.ts` export for pages, such as `CursorPage` and `mapCursorPage`. A handler maps a page with them. `domain/` imports nothing from `database/` or `runtime/`. `layers.ts` wires the module's adapters, services and handlers, so it may import every folder of its own module.
 
 Every file has a role. A file that matches none is an error; a new kind of file starts with its entry in the lint policy.
 
@@ -218,7 +217,7 @@ A mapper converts in one direction and is named for it: `*ResponseMapper.ts` tur
 - Import a module of operations as a namespace with the file's name (`import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'`). Import services, schemas, errors and constants by name.
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
-- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`), by `Database`, `Seed` or `Testing`, and by `Api` or `Worker` in the applications. In the packages whose spans the backend's traces carry, the package takes it: `Email.EmailService.send`, `Redis.RateLimiter.consume`, `Auth.UserName.generateUserName`. A name is written out as text and used once. Spans in test files are free.
+- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`, `Database.Transaction.run`), by `Seed` or `Testing`, and by `Api` or `Worker` in the applications. In the packages whose spans the backend's traces carry, the package takes it: `Email.EmailService.send`, `Redis.RateLimiter.consume`, `Auth.UserName.generateUserName`. A name is written out as text and used once. Spans in test files are free.
 - The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts).
 
 ## Effect
@@ -309,7 +308,7 @@ A reader reaches no SQL that writes. A statements file that reads for a reader c
 
 ## Persistence
 
-`Sql*` adapters and `*Statements` are the only places with SQL. Queries are written as in [SQL](../CODING_STANDARDS.md#sql), with these names: statements in `<Topic>Statements.ts`, table definitions in `database/tables/<owner>.ts` ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)), pagination from `database/CursorPagination.ts` and `database/OffsetPagination.ts`. Pagination behaviour is in [ADR-0014](adr/0014-shared-http-contracts-and-client.md#paginated-collections).
+`Sql*` adapters and `*Statements` are the only places with SQL. Queries are written as in [SQL](../CODING_STANDARDS.md#sql), with these names: statements in `<Topic>Statements.ts`, table definitions in `database/tables/<owner>.ts` ([ADR-0035](adr/0035-sql-through-typed-table-definitions.md)), pagination from `runtime/database/CursorPagination.ts` and `runtime/database/OffsetPagination.ts`. Pagination behaviour is in [ADR-0014](adr/0014-shared-http-contracts-and-client.md#paginated-collections).
 
 An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors. Writing the rows of one aggregate in one method is persistence; appending a history entry is its own method, `add…Event`, `add…Change` or `add…Activity`, which the command calls next to the write. A reader bounds every lookup and list and returns stored values: a command or query applies the rule to them, such as a deadline or a study day.
 
@@ -326,7 +325,7 @@ markAllRead: Effect.fn('Notifications.SqlNotificationRepository.markAllRead')(fu
 
 ## Transactions and concurrency
 
-`Transaction.run` from `database/Transaction.ts` runs an operation atomically, across modules when needed. A business failure rolls back and reaches the caller unchanged; a failure of the database itself is an `InfrastructureError`. A nested `run` is a savepoint.
+`Transaction.run` from `runtime/database/Transaction.ts` runs an operation atomically, across modules when needed. A business failure rolls back and reaches the caller unchanged; a failure of the database itself is an `InfrastructureError`. A nested `run` is a savepoint.
 
 A single atomic statement needs no transaction. A row lock that only serializes writers is `FOR NO KEY UPDATE`: `FOR UPDATE` also blocks every insert that references the row. Do not call an external service or file storage while holding one. Choose row locks, expected versions, unique constraints or conditional updates per case. Operations that lock the same resources take them in one documented order ([lock order](architecture.md#api-modules)).
 
@@ -450,7 +449,7 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | Job handler, queue               | A test of what it does and of a redelivered job                                                                | `jobs/AttemptDeadlineHandler.test.ts`, `infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts`                                          |
 | Client adapter                   | `X.integration.test.ts` against a local fake server, never the real service                                    | `sources/infrastructure/integrations/HttpEliClient.integration.test.ts`                                                                        |
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |
-| `runtime/`, `database/`          | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
+| `runtime/`                       | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
 
 A module's own tests catch a broken rule in that module; a test of another module does not count. A test that protects a filter, a condition or a lock is checked once by removing that line and seeing it fail.
 

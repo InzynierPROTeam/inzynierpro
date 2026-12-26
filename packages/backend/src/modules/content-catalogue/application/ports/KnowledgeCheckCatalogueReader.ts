@@ -7,7 +7,7 @@ import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-con
 import type { OpenWorkItemFilter } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
-import type { OffsetPage } from '~backend/database/OffsetPagination.js'
+import type { OffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

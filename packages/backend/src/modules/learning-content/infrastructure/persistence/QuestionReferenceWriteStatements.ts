@@ -3,7 +3,6 @@ import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-conte
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { questionReferences } from '~backend/database/tables/learning-content.js'
 import {
   documentEditions,
@@ -11,6 +10,7 @@ import {
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
 import { storedFiles } from '~backend/database/tables/storage.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { DraftReference, ReferenceVerification } from '../../domain/QuestionDraft.js'
 

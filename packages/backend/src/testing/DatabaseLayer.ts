@@ -1,4 +1,4 @@
-import { databaseLayerFromConfig } from '~backend/database/DatabaseLayer.js'
+import { databaseLayerFromConfig } from '~backend/runtime/database/DatabaseLayer.js'
 
 const testDatabaseConnections = 5
 

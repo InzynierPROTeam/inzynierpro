@@ -1,6 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { GamificationAccountData } from '~backend/modules/gamification/public.js'
 import { AccountDeletion, AccountSessions } from '~backend/modules/identity/public.js'
@@ -11,6 +10,7 @@ import { PreparationAccountData } from '~backend/modules/preparation/public.js'
 import { StaffAccountData, StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionsAccountData } from '~backend/modules/submissions/public.js'
 import { WrittenStudyAccountData } from '~backend/modules/written-study/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 export const execute = Effect.fn('AccountDeletion.CleanUpAccountCommand.execute')(function* (
   userId: UserId,

@@ -6,13 +6,13 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { questionRevisions, writtenQuestions } from '~backend/database/tables/learning-content.js'
 import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
   writtenReviewStates,
 } from '~backend/database/tables/written-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const states = writtenReviewStates.as('s')
 

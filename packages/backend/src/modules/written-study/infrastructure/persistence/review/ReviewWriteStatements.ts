@@ -2,11 +2,11 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   writtenLearningEvents,
   writtenReviewStates,
 } from '~backend/database/tables/written-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const recordedEvent = Table.select(writtenLearningEvents.pick('id', 'questionId'))
 

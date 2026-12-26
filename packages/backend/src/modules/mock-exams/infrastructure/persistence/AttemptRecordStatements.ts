@@ -11,7 +11,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Duration, Effect, Match, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import { questionAnswers, questionRevisions } from '~backend/database/tables/learning-content.js'
 import {
   examBlueprintVersions,
@@ -20,6 +19,7 @@ import {
   mockExamAttemptQuestions,
   mockExamAttempts,
 } from '~backend/database/tables/mock-exams.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'
 import { MockExamAttempt } from '../../domain/MockExamAttempt.js'

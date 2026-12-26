@@ -2,7 +2,7 @@ import type { Email } from '@inzpro/domain/common/email'
 import { adminRole } from '@inzpro/domain/common/role'
 import { bootstrapStaffOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { AccessActor } from '../domain/AccessChange.js'
 import { StaffAccessReader } from './ports/StaffAccessReader.js'
