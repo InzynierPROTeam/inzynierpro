@@ -6,6 +6,7 @@ import { seedMockExamCatalogue } from './MockExamCatalogue.js'
 import { seedOralCatalogue } from './OralCatalogue.js'
 import { seedQualificationCatalogue } from './QualificationCatalogueSeed.js'
 import { seedQualificationProcess } from './QualificationProcess.js'
+import { seedSyllabusCatalogue } from './SyllabusCatalogue.js'
 import { seedWrittenCatalogue } from './WrittenCatalogue.js'
 
 export const seedTechnicalCatalogue = Effect.gen(function* () {
@@ -16,6 +17,7 @@ export const seedTechnicalCatalogue = Effect.gen(function* () {
       yield* seedChamberContacts
       yield* seedQualificationProcess
       yield* seedWrittenCatalogue(pathIds)
+      yield* seedSyllabusCatalogue
       yield* seedOralCatalogue(pathIds)
       yield* seedMockExamCatalogue
     }),
