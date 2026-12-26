@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc && tsc-alias",
     "type-check": "effect-tsgo tsc --noEmit",
-    "dev": "tsx watch --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
+    "dev": "turbo build --filter=@inzpro/backend^... && tsx watch --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/main.ts",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "migrate:test": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
     "migrate:latest": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=.env --tsconfig ../../packages/backend/tsconfig.json --conditions=inzpro-source src/migrate.ts",
