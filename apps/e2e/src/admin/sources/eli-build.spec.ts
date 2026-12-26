@@ -72,10 +72,34 @@ test('a source manager builds a syllabus edition and sees missing official HTML'
   await page.getByRole('link', { name: 'Przegląd wydania' }).click()
   await expect(page.getByRole('heading', { name: 'Przegląd wydania' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Opublikuj wydanie' })).toBeDisabled()
+  const reviewUrl = page.url()
   await expect(page.getByText('Akty zmieniające (1)')).toBeVisible()
   await expectNoSidewaysScroll(page)
   await page.getByRole('link', { name: 'Otwórz edytor drzewa' }).click()
   await expect(
     page.getByRole('heading', { name: 'tekst ujednolicony wg wykazu, stan na 2026-01-01' }),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'Odrzuć szkic' }).click()
+  const discarding = page.getByRole('dialog', { name: 'Odrzucić szkic wydania?' })
+  await expect(discarding.getByText(/zadanie przeglądu zamknięte/)).toBeVisible()
+  await discarding.getByRole('button', { name: 'Odrzuć szkic' }).click()
+  await expect(page.getByText('Szkic wydania został odrzucony.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Dodaj wydanie' })).toBeVisible()
+
+  const reviewRequests: string[] = []
+
+  page.on('request', request => {
+    if (request.url().endsWith('/edition-review')) {
+      reviewRequests.push(request.url())
+    }
+  })
+  await page.goto(reviewUrl)
+  await expect(page.getByText('Szkic tego wydania został odrzucony.')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(reviewRequests).toEqual([])
+
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 })
+    await expectNoSidewaysScroll(page)
+  }
 })

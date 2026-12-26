@@ -75,6 +75,24 @@ describe('EditionReviewWork', () => {
     }).pipe(Effect.provide(layer))
   })
 
+  it.effect('dismisses every open review of a discarded edition', () => {
+    const { stored, layer } = scenario()
+
+    return Effect.gen(function* () {
+      yield* EditionReviewWork.use(work => work.dismiss(Ports.editor, editionId))
+
+      expect(yield* stored.saved).toEqual(
+        reviews.map(review =>
+          WorkItemEvent.StatusChanged({
+            itemId: review.id,
+            status: 'dismissed',
+            reason: Option.none(),
+          }),
+        ),
+      )
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect('closes every open review of the edition', () => {
     const { stored, layer } = scenario()
 

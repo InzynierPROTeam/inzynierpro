@@ -4,6 +4,7 @@ import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication
 import {
   EliBuildNotFound,
   ReferenceDocumentNotFound,
+  RelocationRefused,
   SourceConflict,
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import {
@@ -198,12 +199,14 @@ integration('AdminSourcesHandlers', shared => {
           ...ofDraft,
           payload: { address: DocumentSectionAddress.make('art:2') },
         })
-        yield* sources.RecordRelocation({
-          ...ofDraft,
-          payload: { ...relocation, fromAddress: DocumentSectionAddress.make('art:9') },
-        })
-
-        expect((yield* sources.ListRelocations({ ...ofDraft, query: {} })).meta.total).toBe(1)
+        expect(
+          yield* Effect.flip(
+            sources.RecordRelocation({
+              ...ofDraft,
+              payload: { ...relocation, fromAddress: DocumentSectionAddress.make('art:9') },
+            }),
+          ),
+        ).toEqual(new RelocationRefused({ reason: 'no_previous_edition' }))
         expect(yield* sources.GetEditionSections(ofDraft)).toMatchObject({
           sections: [{ address: 'art:1', title: 'Scope' }],
           previousEditionId: null,
@@ -230,6 +233,17 @@ integration('AdminSourcesHandlers', shared => {
           ...ofDocument,
           payload: editionFrom('2026-01-01T00:00:00.000Z'),
         })
+
+        const ofLater = { params: { editionId: later.id } }
+        const moved = DocumentSectionAddress.make('art:3')
+
+        yield* sources.SaveUnit({ ...ofLater, payload: { ...unit, address: moved } })
+        yield* sources.RecordRelocation({
+          ...ofLater,
+          payload: { ...relocation, toAddress: moved },
+        })
+
+        expect((yield* sources.ListRelocations({ ...ofLater, query: {} })).meta.total).toBe(1)
 
         const editions = yield* sources.ListEditions({ ...ofDocument, query: {} })
 

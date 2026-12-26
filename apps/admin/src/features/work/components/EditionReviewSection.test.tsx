@@ -11,7 +11,11 @@ import {
   EliWarningIndex,
   amendmentUnresolved,
 } from '@inzpro/domain/modules/learning-content/eli-build'
-import { WorkItemId, workStatusOpen } from '@inzpro/domain/modules/work-items/work-item'
+import {
+  WorkItemId,
+  workStatusDismissed,
+  workStatusOpen,
+} from '@inzpro/domain/modules/work-items/work-item'
 import { workKeys } from '@inzpro/queries/modules/work-items/keys'
 import { expect, test } from 'vitest'
 import { button, staffPage, userId } from '~admin/features/content/test/RouteHarness'
@@ -70,4 +74,13 @@ test('a reviewer without source management cannot publish', async () => {
     workItemsHandlePermission,
   )
   expect(button(m['sources.publish']())).toBeUndefined()
+})
+
+test('the review of a discarded draft says so without asking for it', async () => {
+  await page.render(
+    () => <EditionReviewSection status={workStatusDismissed} />,
+    sourcesManagePermission,
+  )
+  expect(document.body.textContent).toContain(m['work.editionDiscarded']())
+  expect(page.api).not.toHaveBeenCalled()
 })

@@ -40,8 +40,8 @@ const world = Effect.gen(function* () {
   yield* SourceWorld.storedSections(older)
   yield* SourceWorld.storedSections(newest, [section('art:3')])
   yield* editionRepository.publish(older)
-  yield* editionRepository.addRelocation(draft, Option.some(older), move('art:1', 'art:2'))
-  yield* editionRepository.addRelocation(newest, Option.some(draft), move('art:2', 'art:3'))
+  yield* editionRepository.addRelocation(draft, older, move('art:1', 'art:2'))
+  yield* editionRepository.addRelocation(newest, draft, move('art:2', 'art:3'))
 
   return { documentId, older, draft, newest }
 })
@@ -104,6 +104,13 @@ integration('the SQL source reader', shared => {
             ),
           ).toEqual(Option.none())
           expect(
+            yield* sourceReader.previousPublishedStructuredEdition(
+              documentId,
+              day('2003-01-01'),
+              Option.some(newest),
+            ),
+          ).toMatchObject(Option.some({ id: older }))
+          expect(
             yield* sourceReader.matchingBaseEdition(documentId, identifier, day('2001-02-01'), []),
           ).toMatchObject(Option.some({ id: older }))
           expect(
@@ -138,17 +145,30 @@ integration('the SQL source reader', shared => {
           expect(between).toEqual([
             {
               id: draft,
-              relocations: [{ ...move('art:1', 'art:2'), fromEditionId: Option.some(older) }],
+              relocations: [{ ...move('art:1', 'art:2'), fromEditionId: older }],
             },
             {
               id: newest,
-              relocations: [{ ...move('art:2', 'art:3'), fromEditionId: Option.some(draft) }],
+              relocations: [{ ...move('art:2', 'art:3'), fromEditionId: draft }],
             },
           ])
           expect(relocationChain(older, between)).toEqual([
             [move('art:1', 'art:2')],
             [move('art:2', 'art:3')],
           ])
+        }),
+      ),
+    )
+
+    it.effect('names the units of an edition that later moves were recorded from', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const sourceReader = yield* SourceReader
+          const { older, draft, newest } = yield* world
+
+          expect(yield* sourceReader.relocationSources(older)).toEqual([address('art:1')])
+          expect(yield* sourceReader.relocationSources(draft)).toEqual([address('art:2')])
+          expect(yield* sourceReader.relocationSources(newest)).toEqual([])
         }),
       ),
     )
@@ -160,7 +180,7 @@ integration('the SQL source reader', shared => {
           const editionRepository = yield* EditionRepository
           const { draft, newest } = yield* world
 
-          yield* editionRepository.addRelocation(newest, Option.some(draft), move('art:9', 'art:3'))
+          yield* editionRepository.addRelocation(newest, draft, move('art:9', 'art:3'))
           yield* SourceFixtures.backdateSectionRelocation(newest, address('art:9'))
 
           expect(yield* sourceReader.comparisonRelocations(newest)).toEqual([
@@ -262,6 +282,13 @@ integration('the SQL source reader', shared => {
 
           expect(yield* previousOf(first)).toEqual(Option.none())
           expect(yield* previousOf(second)).toEqual(Option.some({ id: first }))
+          expect(
+            yield* sourceReader.previousPublishedStructuredEdition(
+              documentId,
+              day('2025-01-01'),
+              Option.some(second!),
+            ),
+          ).toEqual(Option.none())
         }),
       ),
     )

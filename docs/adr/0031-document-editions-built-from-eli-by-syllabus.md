@@ -20,6 +20,12 @@ Each build opens an `edition_review` work item (ADR-0029) with a summary of unit
 
 Acts without HTML and documents outside ELI get `pdf_only` editions from an uploaded PDF, or `metadata_only` ones; we do not parse structure out of PDFs. Copyrighted standards are normally `metadata_only`. A manual tree editor exists for rare corrections, and explicit relocations still never repoint references.
 
+## Discarding a draft
+
+Staff may discard an edition that was never published. Its units, the relocations recorded in it, its list of official files and its ELI builds are deleted with it, its open `edition_review` work item is dismissed, and a later build report no longer offers a comparison with it. A later draft that was compared with it is reviewed against the published edition before that draft, or without a baseline when there is none. Open reference checks that compare the edition are dismissed and the comparisons they stored are deleted; their work items and history stay. The next import of the same act builds the edition again. Uploaded and imported PDFs stay in storage.
+
+Discarding is refused while something else rests on the draft: a later edition records relocations from it. A published edition is never discarded.
+
 ## Files
 
 An editorial consolidation has no official PDF. Learners read it in the fragment viewer. For download and document packages (ADR-0020), the edition carries the official ELI PDFs of the base text and of each amending act, which packages include in order under their own titles. We never generate a PDF that imitates an official document.

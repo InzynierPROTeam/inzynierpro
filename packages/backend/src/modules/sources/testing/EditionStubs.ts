@@ -18,10 +18,11 @@ export const storedEdition = (journal: Journal, edition: Option.Option<SourceEdi
     Layer.mock(EditionRepository, {
       lockEdition: id => journal.note(`lock edition ${id}`),
       edit: changed => journal.note(`edit ${changed.id}`),
+      remove: id => journal.note(`remove edition ${id}`),
       share: changed => journal.note(`share ${changed.id} as ${changed.availability}`),
       addRelocation: (id, previous, relocation) =>
         journal.note(
-          `relocate ${relocation.fromAddress} to ${relocation.toAddress} in ${id} after ${Option.getOrElse(previous, () => 'none')}`,
+          `relocate ${relocation.fromAddress} to ${relocation.toAddress} in ${id} after ${previous}`,
         ),
       replaceSections: (id, sections) =>
         journal.note(

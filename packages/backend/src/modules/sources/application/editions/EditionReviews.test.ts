@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { PageNumber } from '@inzpro/domain/common/pagination'
+import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliUnitCount } from '@inzpro/domain/modules/learning-content/eli-build'
 import { Effect, Layer, Option } from 'effect'
 
@@ -50,9 +51,15 @@ const comparedWithBase = reviewed({
   ],
 })
 
+const publishedBefore = DocumentEditionId.make('00000000-0000-7000-8000-000000000099')
+
+const published = [section('art:1'), section('art:3'), section('art:4'), section('art:5')]
+
 const reviews = (input: {
   readonly build?: Option.Option<EliBuild>
   readonly published?: boolean
+  readonly discarded?: boolean
+  readonly publishedBefore?: Option.Option<DocumentEditionId>
 }) =>
   EditionReviews.layer.pipe(
     Layer.provide(
@@ -62,7 +69,13 @@ const reviews = (input: {
           editionWarnings: () => Effect.succeed([warning(0)]),
         }),
         Layer.mock(ReferenceDocumentReader, {
-          siblingOrderedEditionSections: id => Effect.succeed(id === editionId ? after : before),
+          siblingOrderedEditionSections: id => {
+            if (id === editionId) {
+              return Effect.succeed(after)
+            }
+
+            return Effect.succeed(id === publishedBefore ? published : before)
+          },
         }),
         Layer.mock(ReferenceDocuments, {
           requireEdition: () =>
@@ -74,8 +87,12 @@ const reviews = (input: {
             ),
         }),
         Layer.mock(SourceReader, {
-          edition: () =>
-            Effect.succeedSome(sourceEdition({ publishedAt: Option.some(day('2024-02-01')) })),
+          edition: id =>
+            input.discarded && id === otherEditionId
+              ? Effect.succeedNone
+              : Effect.succeedSome(sourceEdition({ publishedAt: Option.some(day('2024-02-01')) })),
+          previousPublishedStructuredEdition: () =>
+            Effect.succeed(Option.map(input.publishedBefore ?? Option.none(), id => ({ id }))),
         }),
       ),
     ),
@@ -120,6 +137,49 @@ describe('EditionReviews', () => {
     Effect.gen(function* () {
       expect(counts(yield* read)).toEqual(counted)
     }).pipe(Effect.provide(reviews({ build: Option.some(reviewed({ comparison })) }))),
+  )
+
+  it.effect.each([
+    {
+      situation: 'the published edition before it, whatever was read from the discarded one',
+      amendmentBase: Option.some(before),
+      publishedBefore: Option.some(publishedBefore),
+      counted: [0, 1, 1],
+    },
+    {
+      situation: 'the published edition before it, when an import read the draft as it was removed',
+      amendmentBase: Option.some([]),
+      publishedBefore: Option.some(publishedBefore),
+      counted: [0, 1, 1],
+    },
+    {
+      situation: 'nothing without a published edition before it',
+      amendmentBase: Option.some(before),
+      publishedBefore: Option.none(),
+      counted: [null, null, null],
+    },
+  ])('once the compared draft is discarded, compares with $situation', row =>
+    Effect.gen(function* () {
+      expect(counts(yield* read)).toEqual(row.counted)
+    }).pipe(
+      Effect.provide(
+        reviews({
+          build: Option.some(
+            reviewed({
+              amendmentBase: row.amendmentBase,
+              comparison: Option.some({
+                previousEditionId: otherEditionId,
+                added: [],
+                changed: [],
+                removed: [],
+              }),
+            }),
+          ),
+          discarded: true,
+          publishedBefore: row.publishedBefore,
+        }),
+      ),
+    ),
   )
 
   it.effect.each([

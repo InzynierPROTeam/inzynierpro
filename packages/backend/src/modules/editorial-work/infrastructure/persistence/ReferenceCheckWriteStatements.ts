@@ -63,6 +63,33 @@ export const makeReferenceCheckWriteStatements = (sql: SqlClient.SqlClient) => (
       FOR NO KEY UPDATE OF ${workItems}
     `,
   }),
+  lockActiveChecksOfEdition: SqlSchema.findAll({
+    Request: Schema.Struct({
+      editionId: DocumentEditionId,
+      statuses: Schema.Array(WorkStatus),
+    }),
+    Result: check.Result,
+    execute: ({ editionId, statuses }) => sql`
+      SELECT ${check.columns}
+      FROM ${referenceChecks}
+      JOIN ${workItems} ON ${workItems.id} = ${referenceChecks.itemId}
+      WHERE (
+          ${referenceChecks.fromEditionId} = ${editionId}
+          OR ${referenceChecks.toEditionId} = ${editionId}
+        )
+        AND ${workItems.status} IN ${sql.in(statuses)}
+      ORDER BY ${workItems.id}
+      FOR NO KEY UPDATE OF ${workItems}
+    `,
+  }),
+  deleteChecksOfEdition: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: editionId => sql`
+      DELETE FROM ${referenceChecks}
+      WHERE ${referenceChecks.fromEditionId} = ${editionId}
+        OR ${referenceChecks.toEditionId} = ${editionId}
+    `,
+  }),
   updateFragments: SqlSchema.void({
     Request: referenceChecks.updateSchema('itemId', 'fragments'),
     execute: ({ itemId, fragments }) => sql`

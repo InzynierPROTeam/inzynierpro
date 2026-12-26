@@ -44,3 +44,17 @@ export const DocumentPageCount = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
 )
 
 export type DocumentPageCount = typeof DocumentPageCount.Type
+
+export const noPreviousEditionRefusal = 'no_previous_edition'
+export const relocationSourceMissingRefusal = 'source_missing'
+export const relocationTargetMissingRefusal = 'target_missing'
+
+export const relocationRefusals = [
+  noPreviousEditionRefusal,
+  relocationSourceMissingRefusal,
+  relocationTargetMissingRefusal,
+] as const
+
+export const RelocationRefusal = Schema.Literals(relocationRefusals)
+
+export type RelocationRefusal = typeof RelocationRefusal.Type

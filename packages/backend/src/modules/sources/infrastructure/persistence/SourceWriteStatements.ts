@@ -62,6 +62,27 @@ export const makeSourceWriteStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${documentSectionContents.editionId} = ${id}
     `,
   }),
+  clearRelocations: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: id => sql`
+      DELETE FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.editionId} = ${id}
+    `,
+  }),
+  clearOfficialFiles: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: id => sql`
+      DELETE FROM ${editionOfficialFiles}
+      WHERE ${editionOfficialFiles.editionId} = ${id}
+    `,
+  }),
+  removeEdition: SqlSchema.void({
+    Request: DocumentEditionId,
+    execute: id => sql`
+      DELETE FROM ${editions}
+      WHERE ${editions.id} = ${id}
+    `,
+  }),
   createEdition: SqlSchema.findOne({
     Request: editions.insertSchema('documentId', ...editionFields),
     Result: Schema.Struct({ id: DocumentEditionId }),

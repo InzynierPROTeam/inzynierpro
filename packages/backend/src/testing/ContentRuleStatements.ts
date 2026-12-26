@@ -123,11 +123,12 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
     execute: ({ editionId, from }) => sql`
       INSERT INTO ${sectionRelocations} (${Table.names(
         sectionRelocations.editionId,
+        sectionRelocations.fromEditionId,
         sectionRelocations.fromAddress,
         sectionRelocations.toAddress,
         sectionRelocations.reason,
       )})
-      VALUES (${editionId}, ${from}, 'art:1', 'moved')
+      VALUES (${editionId}, ${editionId}, ${from}, 'art:1', 'moved')
     `,
   }),
   rewriteRelocations: SqlSchema.void({

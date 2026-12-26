@@ -32,6 +32,19 @@ export const layer = Layer.effect(
             )
         },
       ),
+      lockActiveOfEdition: Effect.fn(
+        'EditorialWork.SqlReferenceCheckRepository.lockActiveOfEdition',
+      )((editionId, statuses) =>
+        statements
+          .lockActiveChecksOfEdition({ editionId, statuses })
+          .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
+      ),
+      removeOfEdition: Effect.fn('EditorialWork.SqlReferenceCheckRepository.removeOfEdition')(
+        editionId =>
+          statements
+            .deleteChecksOfEdition(editionId)
+            .pipe(InfrastructureError.wrap('ReferenceCheckRepository')),
+      ),
       addDecision: Effect.fn('EditorialWork.SqlReferenceCheckRepository.addDecision')(
         ({ fromEditionId, toEditionId, itemId }, fragment, author, reasoning) =>
           statements

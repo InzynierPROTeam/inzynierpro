@@ -70,6 +70,28 @@ export class EditionReviews extends Context.Service<
       const referenceDocuments = yield* ReferenceDocuments
       const sourceReader = yield* SourceReader
 
+      const publishedBaseline = Effect.fnUntraced(function* (editionId: DocumentEditionId) {
+        const edition = yield* sourceReader.edition(editionId)
+
+        if (Option.isNone(edition)) {
+          return Option.none()
+        }
+
+        const published = yield* sourceReader.previousPublishedStructuredEdition(
+          edition.value.documentId,
+          edition.value.effectiveFrom,
+          Option.some(editionId),
+        )
+
+        if (Option.isNone(published)) {
+          return Option.none()
+        }
+
+        return Option.some(
+          yield* referenceDocumentReader.siblingOrderedEditionSections(published.value.id),
+        )
+      })
+
       const compare = Effect.fnUntraced(function* (
         editionId: DocumentEditionId,
         buildId: EliBuildId,
@@ -91,18 +113,24 @@ export class EditionReviews extends Context.Service<
         )
 
         const baseline = Effect.gen(function* () {
+          if (Option.isNone(previous)) {
+            return report.value.amendmentBase
+          }
+
+          const recorded = yield* sourceReader.edition(previous.value)
+
+          if (Option.isNone(recorded)) {
+            return yield* publishedBaseline(editionId)
+          }
+
           if (Option.isSome(report.value.amendmentBase)) {
             return report.value.amendmentBase
           }
 
-          if (Option.isSome(previous)) {
-            const edition = yield* sourceReader.edition(previous.value)
-
-            if (Option.exists(edition, row => Option.isSome(row.publishedAt))) {
-              return Option.some(
-                yield* referenceDocumentReader.siblingOrderedEditionSections(previous.value),
-              )
-            }
+          if (Option.isSome(recorded.value.publishedAt)) {
+            return Option.some(
+              yield* referenceDocumentReader.siblingOrderedEditionSections(previous.value),
+            )
           }
 
           return Option.none()

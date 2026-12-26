@@ -40,6 +40,45 @@ integration('SqlReferenceCheckRepository', shared => {
       }),
     )
 
+    it.effect('locks and removes the checks with an edition on either side', () =>
+      Effect.gen(function* () {
+        const referenceCheckRepository = yield* ReferenceCheckRepository
+        const referenceCheckReader = yield* ReferenceCheckReader
+        const checked = yield* ReferenceCheckFixtures.checkedQuestion
+        const other = yield* ReferenceCheckFixtures.checkedQuestion
+        const { fromEditionId, toEditionId } = checked.editions
+
+        const check = yield* ReferenceCheckFixtures.openCheck(
+          checked,
+          yield* WorkItemFixtures.createItem('reference_check'),
+        )
+
+        const untouched = yield* ReferenceCheckFixtures.openCheck(
+          other,
+          yield* WorkItemFixtures.createItem('reference_check'),
+        )
+
+        expect(
+          yield* referenceCheckRepository.lockActiveOfEdition(fromEditionId, ['open']),
+        ).toEqual([check])
+        expect(yield* referenceCheckRepository.lockActiveOfEdition(toEditionId, ['open'])).toEqual([
+          check,
+        ])
+        expect(yield* referenceCheckRepository.lockActiveOfEdition(toEditionId, ['done'])).toEqual(
+          [],
+        )
+
+        yield* referenceCheckRepository.removeOfEdition(toEditionId)
+
+        expect(yield* referenceCheckReader.find(check.itemId)).toEqual(Option.none())
+        expect(yield* referenceCheckReader.find(untouched.itemId)).toEqual(Option.some(untouched))
+
+        yield* referenceCheckRepository.removeOfEdition(other.editions.fromEditionId)
+
+        expect(yield* referenceCheckReader.find(untouched.itemId)).toEqual(Option.none())
+      }),
+    )
+
     it.effect('makes a second command wait for the items of the checks it locked', () =>
       Effect.gen(function* () {
         const referenceCheckRepository = yield* ReferenceCheckRepository

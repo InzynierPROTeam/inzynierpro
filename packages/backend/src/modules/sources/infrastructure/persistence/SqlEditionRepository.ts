@@ -26,6 +26,12 @@ export const layer = Layer.effect(
       share: Effect.fn('Sources.SqlEditionRepository.share')(function* (input) {
         yield* statements.share(input)
       }, wrap),
+      remove: Effect.fn('Sources.SqlEditionRepository.remove')(function* (id) {
+        yield* statements.clearRelocations(id)
+        yield* statements.clearOfficialFiles(id)
+        yield* statements.clearSections(id)
+        yield* statements.removeEdition(id)
+      }, wrap),
       publish: Effect.fn('Sources.SqlEditionRepository.publish')(function* (id) {
         yield* statements.publish(id)
       }, wrap),

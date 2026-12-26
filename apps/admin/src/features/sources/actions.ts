@@ -17,6 +17,9 @@ export const editEdition = (req: sources.EditEditionRequest) =>
 export const publishEdition = (req: sources.PublishEditionRequest) =>
   runApi(sources.publishEdition(req), apiHttpClient)
 
+export const discardEdition = (req: sources.DiscardEditionRequest) =>
+  runApi(sources.discardEdition(req), apiHttpClient)
+
 export const setCurrentEdition = (req: sources.SetCurrentEditionRequest) =>
   runApi(sources.setCurrentEdition(req), apiHttpClient)
 

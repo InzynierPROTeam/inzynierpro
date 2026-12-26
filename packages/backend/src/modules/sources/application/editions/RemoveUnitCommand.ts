@@ -15,6 +15,7 @@ import { EditionRepository } from '../ports/EditionRepository.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
 import { EliBuildRepository } from '../ports/EliBuildRepository.js'
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'
+import { SourceReader } from '../ports/SourceReader.js'
 import * as EditionDraft from './EditionDraft.js'
 
 type Input = {
@@ -30,6 +31,7 @@ export const execute = Effect.fn('Sources.RemoveUnitCommand.execute')(function* 
   const eliBuildRepository = yield* EliBuildRepository
   const referenceDocumentReader = yield* ReferenceDocumentReader
   const editionRepository = yield* EditionRepository
+  const sourceReader = yield* SourceReader
 
   return yield* transaction.run(
     staffChanges.perform(
@@ -49,16 +51,25 @@ export const execute = Effect.fn('Sources.RemoveUnitCommand.execute')(function* 
 
         const branch = new Set(documentTree(sections).unitWithDescendants(root))
 
+        const kept = sections.filter(row => !branch.has(row))
+        const removed = new Set([...branch].map(row => row.address))
+
+        yield* EditionDraft.requireRelocationSources(id, kept)
         yield* eliBuildRepository.updateWarnings(
           yield* BuildWarningRules.followUnitRemoval(
             yield* eliBuildReader.editionWarnings(id),
-            new Set([...branch].map(row => row.address)),
+            removed,
           ),
         )
-        yield* editionRepository.replaceSections(
-          id,
-          positionSections(inDocumentOrder(sections.filter(row => !branch.has(row)))),
+
+        const dangling = (yield* sourceReader.editionRelocations(id)).filter(row =>
+          removed.has(row.toAddress),
         )
+
+        yield* Effect.forEach(dangling, row =>
+          editionRepository.removeRelocation(id, row.fromAddress),
+        )
+        yield* editionRepository.replaceSections(id, positionSections(inDocumentOrder(kept)))
 
         return { id }
       }),

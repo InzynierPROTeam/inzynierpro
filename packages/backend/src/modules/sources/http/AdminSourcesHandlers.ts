@@ -2,7 +2,9 @@ import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/cur
 import {
   EliBuildNotFound,
   ReferenceDocumentNotFound,
+  RelocationRefused,
   SourceConflict,
+  UnitRelocationRecorded,
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
@@ -216,6 +218,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
           SourceConflict: () => Effect.fail(new SourceConflict()),
+          UnitRelocationRecorded: () => Effect.fail(new UnitRelocationRecorded()),
         }),
       ),
     )
@@ -232,6 +235,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
           SourceConflict: () => Effect.fail(new SourceConflict()),
+          UnitRelocationRecorded: () => Effect.fail(new UnitRelocationRecorded()),
         }),
       ),
     )
@@ -248,6 +252,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
           SourceConflict: () => Effect.fail(new SourceConflict()),
+          RelocationRefused: ({ reason }) => Effect.fail(new RelocationRefused({ reason })),
         }),
       ),
     )

@@ -37,6 +37,7 @@ import {
 } from './admin-sources.js'
 import {
   changeEditionSharing,
+  discardEdition,
   getEditionSections,
   publishEdition,
   setCurrentEdition,
@@ -64,6 +65,7 @@ test('source actions use the selected edition and send only sharing settings', (
       ),
       HttpRouter.route('POST', `${path}/publish`, HttpServerResponse.jsonUnsafe({ id: editionId })),
       HttpRouter.route('POST', `${path}/current`, HttpServerResponse.jsonUnsafe({ id: editionId })),
+      HttpRouter.route('DELETE', path, HttpServerResponse.jsonUnsafe({ id: editionId })),
       HttpRouter.route(
         'PUT',
         `${path}/sharing`,
@@ -87,6 +89,7 @@ test('source actions use the selected edition and send only sharing settings', (
       })
       expect(await runApi(publishEdition({ params }), httpClient)).toEqual({ id: editionId })
       expect(await runApi(setCurrentEdition({ params }), httpClient)).toEqual({ id: editionId })
+      expect(await runApi(discardEdition({ params }), httpClient)).toEqual({ id: editionId })
       expect(
         await runApi(
           changeEditionSharing({

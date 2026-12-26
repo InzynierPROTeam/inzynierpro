@@ -16,6 +16,7 @@ import type {
   RemoveUnitEndpoint,
   RecordRelocationEndpoint,
   PublishEditionEndpoint,
+  DiscardEditionEndpoint,
   SetCurrentEditionEndpoint,
   ChangeEditionSharingEndpoint,
   RequestSourcePdfEndpoint,
@@ -123,6 +124,15 @@ export type PublishEditionRequest = InferEndpointRequest<typeof PublishEditionEn
 export type PublishEditionRes = Effect.Success<ReturnType<typeof publishEdition>>
 
 export type PublishEditionError = Effect.Error<ReturnType<typeof publishEdition>>
+
+export const discardEdition = (req: DiscardEditionRequest) =>
+  apiAction(api => api.SourceEditorial.DiscardEdition(req))
+
+export type DiscardEditionRequest = InferEndpointRequest<typeof DiscardEditionEndpoint>
+
+export type DiscardEditionRes = Effect.Success<ReturnType<typeof discardEdition>>
+
+export type DiscardEditionError = Effect.Error<ReturnType<typeof discardEdition>>
 
 export const setCurrentEdition = (req: SetCurrentEditionRequest) =>
   apiAction(api => api.SourceEditorial.SetCurrentEdition(req))

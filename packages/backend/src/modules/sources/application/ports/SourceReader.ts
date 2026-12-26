@@ -40,6 +40,9 @@ export class SourceReader extends Context.Service<
     readonly editionRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, InfrastructureError>
+    readonly relocationSources: (
+      id: DocumentEditionId,
+    ) => Effect.Effect<ReadonlyArray<EditionRelocation['fromAddress']>, InfrastructureError>
     readonly comparisonRelocations: (
       id: DocumentEditionId,
     ) => Effect.Effect<ReadonlyArray<EditionRelocation>, InfrastructureError>
@@ -62,6 +65,11 @@ export class SourceReader extends Context.Service<
       provisions: ReadonlyArray<string>,
     ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, InfrastructureError>
     readonly previousStructuredEdition: (
+      documentId: ReferenceDocumentId,
+      effectiveFrom: DateTime.Utc,
+      exclude: Option.Option<DocumentEditionId>,
+    ) => Effect.Effect<Option.Option<{ readonly id: DocumentEditionId }>, InfrastructureError>
+    readonly previousPublishedStructuredEdition: (
       documentId: ReferenceDocumentId,
       effectiveFrom: DateTime.Utc,
       exclude: Option.Option<DocumentEditionId>,

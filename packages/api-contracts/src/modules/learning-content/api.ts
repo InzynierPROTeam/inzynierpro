@@ -7,6 +7,9 @@ import {
   ContentUploadRejected,
   DocumentDownloadNotAllowed,
   ReferenceDocumentNotFound,
+  RelocationRefused,
+  UnitRelocationRecorded,
+  EditionInUse,
 } from '~api-contracts/modules/learning-content/errors.js'
 import {
   SaveUnitPayload,
@@ -276,7 +279,12 @@ export const SaveUnitEndpoint = HttpApiEndpoint.put('SaveUnit', '/editions/:edit
   params: EditionParams,
   payload: SaveUnitPayload,
   success: Responses.SavedEdition,
-  error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+  error: [
+    ...staffOperationErrors,
+    ReferenceDocumentNotFound,
+    SourceConflict,
+    UnitRelocationRecorded,
+  ],
 }).middleware(AccountWriteLimit)
 
 export const RemoveUnitEndpoint = HttpApiEndpoint.post(
@@ -286,7 +294,12 @@ export const RemoveUnitEndpoint = HttpApiEndpoint.post(
     params: EditionParams,
     payload: RemoveUnitPayload,
     success: Responses.SavedEdition,
-    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+    error: [
+      ...staffOperationErrors,
+      ReferenceDocumentNotFound,
+      SourceConflict,
+      UnitRelocationRecorded,
+    ],
   },
 ).middleware(AccountWriteLimit)
 
@@ -297,7 +310,7 @@ export const RecordRelocationEndpoint = HttpApiEndpoint.post(
     params: EditionParams,
     payload: RecordRelocationPayload,
     success: Responses.SavedEdition,
-    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict, RelocationRefused],
   },
 ).middleware(AccountWriteLimit)
 
@@ -308,6 +321,16 @@ export const PublishEditionEndpoint = HttpApiEndpoint.post(
     params: EditionParams,
     success: Responses.SavedEdition,
     error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict],
+  },
+).middleware(AccountWriteLimit)
+
+export const DiscardEditionEndpoint = HttpApiEndpoint.delete(
+  'DiscardEdition',
+  '/editions/:editionId',
+  {
+    params: EditionParams,
+    success: Responses.SavedEdition,
+    error: [...staffOperationErrors, ReferenceDocumentNotFound, SourceConflict, EditionInUse],
   },
 ).middleware(AccountWriteLimit)
 
@@ -399,6 +422,7 @@ export const AdminSourcePdfsApi = HttpApiGroup.make('AdminSourcePdfs')
 
 export const SourceEditorialApi = HttpApiGroup.make('SourceEditorial')
   .add(SetCurrentEditionEndpoint)
+  .add(DiscardEditionEndpoint)
   .add(AnalyzeEditionImpactEndpoint)
   .middleware(Authentication)
   .prefix('/admin/sources')

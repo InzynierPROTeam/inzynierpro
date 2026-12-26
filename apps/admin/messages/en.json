@@ -199,6 +199,7 @@
     "referenceReasoningInvalid": "Enter the reasoning.",
     "referenceReasoning": "Reasoning",
     "referenceDecision": "View the work item with the decision",
+    "referenceDiscarded": "The compared draft edition was discarded.",
     "referenceVerified": "New edition verification",
     "referenceSaved": "Decision saved.",
     "taskOptions": "Task options",
@@ -356,7 +357,8 @@
     "answer": "Explanation",
     "correct": "Correct",
     "exam": "Exam",
-    "action": "Actions"
+    "action": "Actions",
+    "editionDiscarded": "The draft of this edition was discarded."
   },
   "content": {
     "add": "Add question",
@@ -808,6 +810,19 @@
     "dirty": "Save changes before publishing.",
     "amendments": "Amending provisions",
     "amendmentError": "Editorial consolidations require amending provisions. Remove them for other text kinds.",
-    "sharingConflict": "Check content and PDF availability and refresh the edition."
+    "sharingConflict": "Check content and PDF availability and refresh the edition.",
+    "discardEdition": "Discard draft",
+    "discardEditionTitle": "Discard this draft edition?",
+    "discardEditionDescription": "The edition, its units and the relocations recorded in it will be deleted. This cannot be undone.",
+    "discardBuiltEditionDescription": "The edition, its units, relocations and ELI import result will be deleted, and its review task closed. This cannot be undone.",
+    "discardingEdition": "Discarding…",
+    "discardedEdition": "The draft edition was discarded.",
+    "discardEditionFailed": "The edition could not be discarded.",
+    "discardEditionPublished": "A published edition cannot be discarded.",
+    "discardEditionRelocations": "Cannot discard: a later edition records relocations from this one.",
+    "relocationNoPreviousEdition": "There is no earlier edition with units to relocate from.",
+    "relocationSourceMissing": "The previous edition has no unit at the previous address.",
+    "relocationTargetMissing": "This edition has no unit at the new address.",
+    "unitRelocationRecorded": "A later edition records a relocation from this unit, so it cannot be removed or given another address."
   }
 }

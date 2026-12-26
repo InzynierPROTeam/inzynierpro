@@ -1,4 +1,7 @@
-import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import {
+  DocumentEditionId,
+  DocumentPageCount,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   PathDocumentPosition,
@@ -11,6 +14,7 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   documentEditions,
   documentSectionContents,
+  editionOfficialFiles,
   pathDocuments,
   referenceDocuments,
 } from '~backend/database/tables/sources.js'
@@ -25,6 +29,22 @@ const documents = referenceDocuments.as('d')
 const editions = documentEditions.as('e')
 
 const assets = storedFiles.as('a')
+
+const officialFiles = editionOfficialFiles.as('f')
+
+const officialAssets = storedFiles.as('oa')
+
+const packagePageCount = Table.expression(Schema.OptionFromNullOr(DocumentPageCount))`
+  COALESCE(
+    (
+      SELECT SUM(${officialAssets.pageCount})::integer
+      FROM ${officialFiles}
+      JOIN ${officialAssets} ON ${officialAssets.id} = ${officialFiles.assetId}
+      WHERE ${officialFiles.editionId} = ${editions.id}
+    ),
+    ${assets.pageCount}
+  )
+`
 
 const summaryColumns = documents.pick('id', 'code', 'kind', 'abbreviation', 'title')
 
@@ -53,7 +73,7 @@ const packageDocument = Table.select({
   ...summaryColumns,
   editionLabel: editions.label,
   ...editions.pick('textKind', 'availability', 'downloadable'),
-  pageCount: assets.pageCount,
+  pageCount: packagePageCount,
   sizeBytes: Table.nullable(assets.sizeBytes),
 })
 

@@ -161,6 +161,7 @@ const helpers = {
   sources: [
     'documents/DocumentIdentity',
     'editions/EditionComparisons',
+    'editions/EditionDiscarding',
     'editions/EditionDraft',
     'editions/EditionPublication',
     'editions/EditionReviews',

@@ -28,6 +28,7 @@ export class EliBuildRepository extends Context.Service<
       report: EliBuildReport,
     ) => Write
     readonly recordFailure: (id: EliBuildId, reason: EliBuildFailureReason) => Write
+    readonly removeEditionBuilds: (editionId: DocumentEditionId) => Write
     readonly updateWarnings: (warnings: ReadonlyArray<RecordedWarning>) => Write
   }
 >()('backend/sources/EliBuildRepository') {}

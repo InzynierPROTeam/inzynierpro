@@ -1,3 +1,4 @@
+import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import { contentVerifyPermission, hasPermission } from '@inzpro/domain/common/permission'
 import type { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
@@ -9,15 +10,20 @@ import {
   workStatusMerged,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { getReferenceCheckQueryOptions } from '@inzpro/queries/modules/work-items/queries'
+import { Empty, EmptyTitle } from '@inzpro/ui/components/empty'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { Match } from 'effect'
+import { Match, Schema } from 'effect'
 import { ActionDialog } from '~admin/components/ActionDialog'
-import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import {
+  DefaultErrorFallback,
+  SuspenseQuery,
+  SuspenseQueryWrapper,
+} from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -53,7 +59,16 @@ export const ReferenceCheckDetailsSection = ({ status }: ReferenceCheckDetailsSe
           <SectionHeaderTitle>{m['work.referenceComparison']()}</SectionHeaderTitle>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<ReferenceComparisonSkeleton />}>
+      <SuspenseQueryWrapper
+        fallback={<ReferenceComparisonSkeleton />}
+        errorFallback={props =>
+          !active && Schema.is(WorkConflict)(props.error) ? (
+            <DiscardedComparison />
+          ) : (
+            <DefaultErrorFallback {...props} />
+          )
+        }
+      >
         <SuspenseQuery
           options={getReferenceCheckQueryOptions(apiHttpClient, session.user.id, { params })}
           isDataEmpty={() => false}
@@ -97,6 +112,12 @@ export const ReferenceCheckDetailsSection = ({ status }: ReferenceCheckDetailsSe
     </section>
   )
 }
+
+const DiscardedComparison = () => (
+  <Empty>
+    <EmptyTitle>{m['work.referenceDiscarded']()}</EmptyTitle>
+  </Empty>
+)
 
 const ReferenceComparisonSkeleton = () => (
   <div className="grid w-full min-w-0 gap-4 md:grid-cols-2">

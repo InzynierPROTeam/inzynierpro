@@ -217,6 +217,47 @@ describe('ReferenceChecks', () => {
     }).pipe(Effect.provide(layer))
   })
 
+  it.effect('dismisses the active checks of a discarded edition and removes all its checks', () => {
+    const calls = Ref.makeUnsafe<ReadonlyArray<string>>([])
+    const note = (call: string) => Ref.update(calls, seen => [...seen, call])
+    const journal = makeJournal()
+
+    const items = [checkOf(1), checkOf(2)].map(check =>
+      itemOf({ id: check.itemId, kind: 'reference_check' }),
+    )
+
+    const stored = Ports.makeStoredItems(journal, items)
+    const repository = Layer.mock(WorkItemRepository)(stored.methods)
+
+    const layer = ReferenceChecks.layer.pipe(
+      Layer.provide(Ports.workItemsOver(repository)),
+      Layer.provide(repository),
+      Layer.provide(Layer.mock(ReferenceCheckReader)({})),
+      Layer.provide(
+        Layer.mock(ReferenceCheckRepository)({
+          lockActiveOfEdition: (editionId, statuses) =>
+            note(`lock ${editionId} ${statuses.join()}`).pipe(Effect.as([checkOf(1), checkOf(2)])),
+          removeOfEdition: editionId => note(`remove ${editionId}`),
+        }),
+      ),
+    )
+
+    return Effect.gen(function* () {
+      yield* ReferenceChecks.use(checks =>
+        checks.discardForEdition(Ports.editor, editions.toEditionId),
+      )
+
+      expect(yield* stored.saved).toEqual([
+        settled(itemIdOf(1), 'dismissed'),
+        settled(itemIdOf(2), 'dismissed'),
+      ])
+      expect(yield* Ref.get(calls)).toEqual([
+        `lock ${editions.toEditionId} open,in_progress`,
+        `remove ${editions.toEditionId}`,
+      ])
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect('records decisions and verifications of a locked check', () => {
     const calls = Ref.makeUnsafe<ReadonlyArray<string>>([])
 

@@ -229,7 +229,10 @@ const listedAmendments = (
   },
 })
 
-const previousEdition = Effect.fnUntraced(function* (documentId: ReferenceDocumentId) {
+const previousEdition = Effect.fnUntraced(function* (
+  documentId: ReferenceDocumentId,
+  { effectiveFrom = '2024-01-01', published = false, addresses = ['art:1', 'art:9999'] } = {},
+) {
   const secureRandom = yield* SecureRandom.SecureRandom
   const id = DocumentEditionId.make(yield* secureRandom.uuidV7())
 
@@ -238,7 +241,7 @@ const previousEdition = Effect.fnUntraced(function* (documentId: ReferenceDocume
     documentId,
     label: 'Previous base text',
     textKind: 'original',
-    effectiveFrom: DateTime.makeUnsafe('2024-01-01T00:00:00.000Z'),
+    effectiveFrom: DateTime.makeUnsafe(`${effectiveFrom}T00:00:00.000Z`),
     externalUrl: 'https://example.org/previous',
     pdfAssetId: Option.none(),
     availability: 'full_content',
@@ -246,7 +249,7 @@ const previousEdition = Effect.fnUntraced(function* (documentId: ReferenceDocume
     published: false,
   })
 
-  for (const [position, address] of ['art:1', 'art:9999'].entries()) {
+  for (const [position, address] of addresses.entries()) {
     yield* SourceFixtures.saveSectionContent({
       editionId: id,
       address: DocumentSectionAddress.make(address),
@@ -257,6 +260,10 @@ const previousEdition = Effect.fnUntraced(function* (documentId: ReferenceDocume
       status: inForceSection,
       content: Option.some(paragraphs('Previous wording.')),
     })
+  }
+
+  if (published) {
+    yield* SourceFixtures.publishEdition(id)
   }
 
   return id
@@ -373,6 +380,94 @@ integration('ELI edition pipeline', shared => {
     )
   })
 
+  shared.layer(pipeline('eli_discard'))(it => {
+    it.effect(
+      'discards a built draft with its build and dismisses its review',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* manager
+          const reviewer = yield* reviewerOnly
+          const identifier = 'DU/2024/725'
+
+          const catalogue = yield* editor.client.AdminSources.ListDocuments({
+            query: { limit: PageLimit.make(100) },
+          })
+
+          const { id: documentId } = catalogue.data.find(
+            document => document.code === 'prawo-budowlane',
+          )!
+
+          const previousEditionId = yield* previousEdition(documentId)
+          const before = yield* editionCount(editor, documentId)
+          const run = yield* startBuilt(editor, { identifier })
+
+          const discard = (visitor: Visitor, editionId: DocumentEditionId) =>
+            visitor.client.SourceEditorial.DiscardEdition({ params: { editionId } })
+
+          expect(yield* tagOf(discard(reviewer, run.editionId))).toBe('StaffPermissionRequired')
+
+          yield* discard(editor, previousEditionId)
+
+          expect(yield* readBuild(editor, run.id)).toMatchObject({
+            report: { comparison: null },
+          })
+
+          yield* discard(editor, run.editionId)
+
+          expect(yield* editionCount(editor, documentId)).toBe(before - 1)
+          expect(yield* tagOf(editionOf(editor, run.editionId))).toBe('ReferenceDocumentNotFound')
+          expect(yield* tagOf(readBuild(editor, run.id))).toBe('EliBuildNotFound')
+          expect(yield* reviewsOf(editor, run.id)).toMatchObject([{ status: 'dismissed' }])
+
+          const rebuilt = yield* startBuilt(editor, { identifier })
+
+          expect(rebuilt.editionId).not.toBe(run.editionId)
+        }),
+      buildTimeout,
+    )
+  })
+
+  shared.layer(pipeline('eli_baseline'))(it => {
+    it.effect(
+      'reviews a draft against the published edition once the compared draft is discarded',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* manager
+          const reviewer = yield* reviewerOnly
+
+          const catalogue = yield* editor.client.AdminSources.ListDocuments({
+            query: { limit: PageLimit.make(100) },
+          })
+
+          const { id: documentId } = catalogue.data.find(
+            document => document.code === 'prawo-budowlane',
+          )!
+
+          yield* previousEdition(documentId, {
+            effectiveFrom: '2023-01-01',
+            published: true,
+            addresses: ['art:1', 'art:9998', 'art:9999'],
+          })
+          const draftId = yield* previousEdition(documentId)
+          const run = yield* startBuilt(editor, { identifier: 'DU/2024/725' })
+          const review = yield* reviewOf(reviewer, run.id)
+
+          expect(yield* reviewer.client.WorkReviews.GetEditionReview(review)).toMatchObject({
+            removedCount: 1,
+          })
+
+          yield* editor.client.SourceEditorial.DiscardEdition({ params: { editionId: draftId } })
+
+          expect(yield* reviewer.client.WorkReviews.GetEditionReview(review)).toMatchObject({
+            changedCount: 1,
+            addedCount: run.report.unitCount - 1,
+            removedCount: 2,
+          })
+        }),
+      buildTimeout,
+    )
+  })
+
   shared.layer(pipeline('eli_review'))(it => {
     it.effect(
       'keeps no edition of a build whose review cannot be registered',
@@ -388,6 +483,7 @@ integration('ELI edition pipeline', shared => {
               EditionReviewWork.of({
                 register: () => Effect.fail(failure),
                 finish: () => Effect.void,
+                dismiss: () => Effect.void,
               }),
             ),
             Effect.flip,

@@ -50,6 +50,8 @@ const editionIdentity = Table.select(editions.pick('id'))
 
 const relocation = Table.select(sectionRelocations.pick('fromAddress', 'toAddress', 'reason'))
 
+const relocationSource = Table.select(sectionRelocations.pick('fromAddress'))
+
 const recordedRelocation = Table.select({
   editionId: sectionRelocations.editionId,
   ...sectionRelocations.pick('fromEditionId', 'fromAddress', 'toAddress', 'reason'),
@@ -121,6 +123,15 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${sectionRelocations.editionId} = ${id}
     `,
   }),
+  relocationSources: SqlSchema.findAll({
+    Request: DocumentEditionId,
+    Result: relocationSource.Result,
+    execute: id => sql`
+      SELECT ${relocationSource.columns}
+      FROM ${sectionRelocations}
+      WHERE ${sectionRelocations.fromEditionId} = ${id}
+    `,
+  }),
   comparisonRelocations: SqlSchema.findAll({
     Request: DocumentEditionId,
     Result: relocation.Result,
@@ -165,9 +176,10 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
       documentId: ReferenceDocumentId,
       exclude: Schema.OptionFromNullOr(DocumentEditionId),
       effectiveFrom: DateTimeUtc,
+      publishedOnly: Schema.Boolean,
     }),
     Result: editionIdentity.Result,
-    execute: ({ documentId, exclude, effectiveFrom }) => sql`
+    execute: ({ documentId, exclude, effectiveFrom, publishedOnly }) => sql`
       SELECT ${editionIdentity.columns}
       FROM ${editions}
       WHERE ${editions.documentId} = ${documentId}
@@ -177,6 +189,7 @@ export const makeSourceReadStatements = (sql: SqlClient.SqlClient) => ({
           OR ${editions.effectiveFrom} < ${effectiveFrom}
           OR ${editions.id} < ${exclude}::uuid
         )
+        AND (NOT ${publishedOnly}::boolean OR ${editions.publishedAt} IS NOT NULL)
         AND EXISTS (
           SELECT 1
           FROM ${documentSectionContents}

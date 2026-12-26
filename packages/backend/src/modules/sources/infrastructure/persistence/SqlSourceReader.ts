@@ -48,6 +48,11 @@ export const layer = Layer.effect(
       editionRelocations: Effect.fn('Sources.SqlSourceReader.editionRelocations')(function* (id) {
         return yield* statements.editionRelocations(id)
       }, InfrastructureError.wrap('SourceReader')),
+      relocationSources: Effect.fn('Sources.SqlSourceReader.relocationSources')(function* (id) {
+        const rows = yield* statements.relocationSources(id)
+
+        return rows.map(row => row.fromAddress)
+      }, InfrastructureError.wrap('SourceReader')),
       comparisonRelocations: Effect.fn('Sources.SqlSourceReader.comparisonRelocations')(function* (
         id,
       ) {
@@ -79,10 +84,25 @@ export const layer = Layer.effect(
       }, InfrastructureError.wrap('SourceReader')),
       previousStructuredEdition: Effect.fn('Sources.SqlSourceReader.previousStructuredEdition')(
         function* (documentId, effectiveFrom, exclude) {
-          return yield* statements.previousStructuredEdition({ documentId, effectiveFrom, exclude })
+          return yield* statements.previousStructuredEdition({
+            documentId,
+            effectiveFrom,
+            exclude,
+            publishedOnly: false,
+          })
         },
         InfrastructureError.wrap('SourceReader'),
       ),
+      previousPublishedStructuredEdition: Effect.fn(
+        'Sources.SqlSourceReader.previousPublishedStructuredEdition',
+      )(function* (documentId, effectiveFrom, exclude) {
+        return yield* statements.previousStructuredEdition({
+          documentId,
+          effectiveFrom,
+          exclude,
+          publishedOnly: true,
+        })
+      }, InfrastructureError.wrap('SourceReader')),
       hasSections: Effect.fn('Sources.SqlSourceReader.hasSections')(function* (id) {
         return Option.isSome(yield* statements.firstSection(id))
       }, InfrastructureError.wrap('SourceReader')),

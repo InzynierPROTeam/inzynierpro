@@ -1,9 +1,25 @@
+import { RelocationRefusal } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Schema } from 'effect'
 
 export class SourceConflict extends Schema.TaggedError<
   SourceConflict,
   { readonly brand: unique symbol }
 >()('SourceConflict', {}) {}
+
+export class RelocationRefused extends Schema.TaggedError<
+  RelocationRefused,
+  { readonly brand: unique symbol }
+>()('RelocationRefused', { reason: RelocationRefusal }) {}
+
+export class UnitRelocationRecorded extends Schema.TaggedError<
+  UnitRelocationRecorded,
+  { readonly brand: unique symbol }
+>()('UnitRelocationRecorded', {}) {}
+
+export class EditionInUse extends Schema.TaggedError<
+  EditionInUse,
+  { readonly brand: unique symbol }
+>()('EditionInUse', {}) {}
 
 export class ReferenceDocumentNotFound extends Schema.TaggedError<
   ReferenceDocumentNotFound,

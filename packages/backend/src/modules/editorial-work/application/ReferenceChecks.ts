@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
@@ -21,8 +22,10 @@ import type {
 } from '../domain/ReferenceCheck.js'
 import * as ReferenceCheckPolicy from '../domain/ReferenceCheckPolicy.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
+import type { WorkChangeRefused } from '../domain/WorkItemErrors.js'
 import { WorkItemEvent } from '../domain/WorkItemEvent.js'
 import { workKinds } from '../domain/WorkItemKinds.js'
+import type { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
 import { ReferenceCheckReader } from './ports/ReferenceCheckReader.js'
 import { ReferenceCheckRepository } from './ports/ReferenceCheckRepository.js'
 import { WorkItemRepository } from './ports/WorkItemRepository.js'
@@ -42,6 +45,10 @@ export class ReferenceChecks extends Context.Service<
   ReferenceChecks,
   {
     readonly register: (registration: Registration) => Effect.Effect<void, InfrastructureError>
+    readonly discardForEdition: (
+      actorId: UserId,
+      editionId: DocumentEditionId,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lockActive: (
       editions: CheckedEditions,
     ) => Effect.Effect<ReadonlyArray<ReferenceCheck>, InfrastructureError>
@@ -185,15 +192,37 @@ export class ReferenceChecks extends Context.Service<
         }
       })
 
+      const discardForEdition = Effect.fnUntraced(function* (
+        actorId: UserId,
+        editionId: DocumentEditionId,
+      ) {
+        const active = yield* referenceCheckRepository.lockActiveOfEdition(
+          editionId,
+          activeStatuses,
+        )
+
+        for (const check of active) {
+          yield* settle(actorId, check.itemId, workStatusDismissed)
+        }
+
+        yield* referenceCheckRepository.removeOfEdition(editionId)
+      })
+
+      const unexpectedRefusals = {
+        WorkItemNotFound: (cause: WorkItemNotFound) =>
+          Effect.fail(new InfrastructureError({ service: 'ReferenceChecks', cause })),
+        WorkChangeRefused: (cause: WorkChangeRefused) =>
+          Effect.fail(new InfrastructureError({ service: 'ReferenceChecks', cause })),
+      }
+
       return ReferenceChecks.of({
         register: Effect.fn('EditorialWork.ReferenceChecks.register')(
           register,
-          Effect.catchTags({
-            WorkItemNotFound: cause =>
-              Effect.fail(new InfrastructureError({ service: 'ReferenceChecks', cause })),
-            WorkChangeRefused: cause =>
-              Effect.fail(new InfrastructureError({ service: 'ReferenceChecks', cause })),
-          }),
+          Effect.catchTags(unexpectedRefusals),
+        ),
+        discardForEdition: Effect.fn('EditorialWork.ReferenceChecks.discardForEdition')(
+          discardForEdition,
+          Effect.catchTags(unexpectedRefusals),
         ),
         lockActive: Effect.fn('EditorialWork.ReferenceChecks.lockActive')(editions =>
           referenceCheckRepository.lockActive(editions, activeStatuses),

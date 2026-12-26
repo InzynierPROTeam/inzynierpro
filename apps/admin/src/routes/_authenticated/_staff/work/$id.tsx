@@ -4,6 +4,7 @@ import {
   WorkItemId,
   workKindEditionReview,
   workKindReferenceCheck,
+  workStatusDismissed,
 } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getWorkItemQueryOptions,
@@ -41,7 +42,7 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
     void queryClient
       .query(getWorkItemQueryOptions(apiHttpClient, session.user.id, { params }))
       .then(item => {
-        if (item.kind === workKindEditionReview) {
+        if (item.kind === workKindEditionReview && item.status !== workStatusDismissed) {
           void queryClient
             .query(getEditionReviewQueryOptions(apiHttpClient, session.user.id, { params }))
             .then(review => {

@@ -64,7 +64,7 @@ export type EditionRelocation = {
 export type RecordedEdition = {
   readonly id: DocumentEditionId
   readonly relocations: ReadonlyArray<
-    EditionRelocation & { readonly fromEditionId: Option.Option<DocumentEditionId> }
+    EditionRelocation & { readonly fromEditionId: DocumentEditionId }
   >
 }
 
