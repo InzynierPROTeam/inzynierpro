@@ -2,7 +2,7 @@ import type {
   OralSessionQuestion,
   OralStudySession,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
-import { endedStudySession, hasOpenQuestions } from '@inzpro/domain/modules/learning/study-session'
+import { hasOpenQuestions } from '@inzpro/domain/modules/learning/study-session'
 import {
   easySelfAssessment,
   hardSelfAssessment,
@@ -10,10 +10,9 @@ import {
   type OralSelfAssessment,
   oralSelfAssessmentValues,
 } from '@inzpro/domain/modules/oral-study/oral-study-session'
-import { oralSessionQueryOptions } from '@inzpro/queries/modules/oral-study/queries'
 import { Button, type ButtonVariantProps } from '@inzpro/ui/components/button'
 import { Item, ItemContent } from '@inzpro/ui/components/item'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { useId } from 'react'
@@ -21,13 +20,12 @@ import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBr
 import { celebratedBadge } from '~platform/features/learningXp/utils/rewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { oralScaleExplainedStore } from '~platform/features/oralSession/stores'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
-import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndOralSession } from '../hooks/useEndOralSession'
 import { useOralScaleExplained } from '../hooks/useOralScaleExplained'
 import { useSubmitOralSelfAssessment } from '../hooks/useSubmitOralSelfAssessment'
 import { selfAssessmentLevels } from '../utils'
+import { ClosedOralQuestionAction } from './ClosedOralQuestionAction'
 import { OralDifficultyScaleExplanation, OralDifficultyScaleHelp } from './OralDifficultyScale'
 
 const selfAssessmentButtonVariants: Record<OralSelfAssessment, ButtonVariantProps['variant']> = {
@@ -135,78 +133,8 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
         </Item>
       )}
       {(stored !== undefined || question.isWithdrawn) && (
-        <ClosedQuestionAction sessionId={question.sessionId} />
+        <ClosedOralQuestionAction sessionId={question.sessionId} />
       )}
     </div>
-  )
-}
-
-type ClosedQuestionActionProps = { sessionId: OralSessionQuestion['sessionId'] }
-
-const ClosedQuestionAction: React.FC<ClosedQuestionActionProps> = ({ sessionId }) => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
-
-  const ending = useEndOralSession(user.id)
-
-  const session = useHydratedQueryData(
-    oralSessionQueryOptions(apiHttpClient, user.id, {
-      params: { qualificationPathId: selectedPath.id, sessionId },
-    }),
-  )
-
-  const endSession = () =>
-    ending.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })
-
-  if (session === undefined || session === null) {
-    return null
-  }
-
-  if (session.status === endedStudySession) {
-    return (
-      <Button
-        className="w-full max-w-md self-center"
-        render={
-          <Link
-            to="/ustny/sesja/$sessionId/podsumowanie"
-            params={{ sessionId }}
-            replace
-          />
-        }
-      >
-        Zobacz podsumowanie
-      </Button>
-    )
-  }
-
-  if (!hasOpenQuestions(session.progress)) {
-    return (
-      <Button
-        className="w-full max-w-md self-center"
-        disabled={ending.isPending}
-        onClick={endSession}
-      >
-        {ending.isPending && <LoaderCircle className="animate-spin" />}
-        Zobacz podsumowanie
-      </Button>
-    )
-  }
-
-  return (
-    <Button
-      className="w-full max-w-md self-center"
-      render={
-        <Link
-          to="/ustny/sesja/$sessionId/$questionNumber"
-          params={{ sessionId, questionNumber: session.progress.currentQuestion }}
-          resetScroll={false}
-          replace
-        />
-      }
-    >
-      Następne pytanie
-    </Button>
   )
 }

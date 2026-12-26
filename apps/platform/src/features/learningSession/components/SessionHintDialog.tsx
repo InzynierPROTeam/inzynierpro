@@ -15,11 +15,11 @@ import {
   DialogTrigger,
 } from '@inzpro/ui/components/dialog'
 import { RichText } from '@inzpro/ui/components/rich-text'
+import { useQuery } from '@tanstack/react-query'
 import { Lightbulb } from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useRecordSessionAssistance } from '../hooks/useRecordSessionAssistance'
@@ -41,7 +41,7 @@ export const SessionHintDialog: React.FC<SessionHintDialogProps> = ({ question }
     payload: { kind: explanationAssistanceKind },
   })
 
-  const session = useHydratedQueryData(
+  const { data: session } = useQuery(
     sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
     }),

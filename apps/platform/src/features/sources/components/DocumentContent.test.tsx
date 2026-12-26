@@ -26,8 +26,9 @@ import {
 import { Schema } from 'effect'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
+import { hydrateFromServer } from '~platform/test/hydrate-from-server'
 
 import { ReferenceDocumentSearch } from '../validation'
 import { DocumentContent } from './DocumentContent'
@@ -40,6 +41,10 @@ let root: Root
 let container: HTMLDivElement
 let queryClient: QueryClient
 let scrolledTo: Array<string>
+
+const questionCounts = {
+  units: [{ address: 'art:17/pkt:2', writtenQuestionCount: 2, oralQuestionCount: 1 }],
+}
 
 beforeEach(() => {
   scrolledTo = []
@@ -60,9 +65,7 @@ beforeEach(() => {
       query: {},
       params: { qualificationPathId: pathId, code },
     }).queryKey,
-    Schema.decodeSync(DocumentQuestionCountsResponse)({
-      units: [{ address: 'art:17/pkt:2', writtenQuestionCount: 2, oralQuestionCount: 1 }],
-    }),
+    Schema.decodeSync(DocumentQuestionCountsResponse)(questionCounts),
   )
 })
 
@@ -222,7 +225,7 @@ const sections = Schema.decodeSync(Schema.Array(DocumentSection))([
   },
 ])
 
-const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
+const contentPage = async (initialEntry: string, client = queryClient) => {
   const rootRoute = createRootRoute({ component: Outlet })
   const app = createRoute({ getParentRoute: () => rootRoute, id: '(app)' })
   const authenticated = createRoute({ getParentRoute: () => app, id: '_authenticated' })
@@ -248,13 +251,21 @@ const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
   })
 
   await router.load()
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={queryClient}>
+
+  return {
+    router,
+    page: (
+      <QueryClientProvider client={client}>
         <RouterProvider router={router} />
-      </QueryClientProvider>,
+      </QueryClientProvider>
     ),
-  )
+  }
+}
+
+const renderContent = async (initialEntry = '/zrodla/prawo-budowlane') => {
+  const { router, page } = await contentPage(initialEntry)
+
+  await act(async () => root.render(page))
 
   return router
 }
@@ -392,6 +403,42 @@ test('a unit linked to questions on the path offers them with their count', asyn
   expect(buttons).toEqual([
     ['jednostka-art:17/pkt:2', 'Pytania na Twojej ścieżce (3): art. 17 pkt 2', '3'],
   ])
+})
+
+const linkedButtons = (rendered: Element) =>
+  [...rendered.querySelectorAll('article button')].map(button => button.getAttribute('aria-label'))
+
+test('the server render of the linked questions reads the counts and hydrates', async () => {
+  vi.stubGlobal('fetch', async () => Response.json(questionCounts))
+  const serverClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  onTestFinished(() => serverClient.clear())
+  const { page: serverPage } = await contentPage('/zrodla/prawo-budowlane', serverClient)
+  const { page: browserPage } = await contentPage('/zrodla/prawo-budowlane')
+
+  const { host, server } = await hydrateFromServer({ container, serverPage, browserPage })
+
+  for (const rendered of [server, host]) {
+    expect(linkedButtons(rendered)).toEqual(['Pytania na Twojej ścieżce (3): art. 17 pkt 2'])
+  }
+})
+
+test('question counts that cannot be read leave the document text in place', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }))
+  queryClient.removeQueries()
+
+  await renderContent()
+
+  await vi.waitFor(() =>
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map(query => query.state.status),
+    ).toEqual(['error']),
+  )
+  expect(unit('art:17/pkt:2')?.textContent).toBe('2)inspektor nadzoru inwestorskiego;')
+  expect(linkedButtons(container)).toEqual([])
+  expect(container.querySelector('[role="alert"]')).toBeNull()
 })
 
 test('the questions of a unit open grouped into written and oral, each linking to its details page', async () => {

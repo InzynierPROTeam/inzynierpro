@@ -15,13 +15,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@inzpro/ui/components/dialog'
+import { useQuery } from '@tanstack/react-query'
 import { History, NotebookPen } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { cx } from 'tailwind-variants'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionNoteForm } from '~platform/features/questionNotes/components/QuestionNoteForm'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useRecordSessionAssistance } from '../hooks/useRecordSessionAssistance'
@@ -45,7 +45,7 @@ export const QuestionNoteDialog: React.FC<QuestionNoteDialogProps> = ({ question
     payload: { kind: noteAssistanceKind },
   })
 
-  const session = useHydratedQueryData(
+  const { data: session } = useQuery(
     sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
     }),

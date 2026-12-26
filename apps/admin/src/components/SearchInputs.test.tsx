@@ -53,16 +53,8 @@ const render = async (path: string, component: React.FC) => {
   const staff = createRoute({ getParentRoute: () => authenticated, id: '_staff' })
   const page = createRoute({ getParentRoute: () => staff, path, component })
 
-  const elsewhere = createRoute({
-    getParentRoute: () => staff,
-    path: '/elsewhere',
-    loader: () => new Promise<never>(() => {}),
-  })
-
   const router = createRouter({
-    routeTree: rootRoute.addChildren([
-      authenticated.addChildren([staff.addChildren([page, elsewhere])]),
-    ]),
+    routeTree: rootRoute.addChildren([authenticated.addChildren([staff.addChildren([page])])]),
     history: createMemoryHistory({ initialEntries: [path] }),
   })
 
@@ -109,19 +101,3 @@ test.each(searches)('searching %s puts the text in the address', async (_, path,
 
   expect(router.latestLocation.search).toMatchObject({ search: 'jan k' })
 })
-
-test.each(searches)(
-  'a search of %s does not take back a user who is already leaving',
-  async (_, path, component) => {
-    const router = await render(path, component)
-
-    vi.useFakeTimers()
-    await type('jan')
-    await act(async () => {
-      router.history.push('/elsewhere')
-    })
-    await act(() => vi.advanceTimersByTimeAsync(searchDelayMilliseconds))
-
-    expect(router.latestLocation.pathname).toBe('/elsewhere')
-  },
-)

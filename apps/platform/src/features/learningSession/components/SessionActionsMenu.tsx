@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@inzpro/ui/components/dropdown-menu'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Flag, LoaderCircle, MoreVertical } from 'lucide-react'
 import type React from 'react'
@@ -23,7 +24,6 @@ import {
 } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { QuestionReportDialogContent } from '~platform/features/submissions/components/QuestionReportDialog'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndSession } from '../hooks/useEndSession'
@@ -75,7 +75,7 @@ const ReportQuestionMenuItem: React.FC<ReportQuestionMenuItemProps> = ({ onClick
 
   const { sessionId, questionNumber } = sessionQuestionRouteApi.useParams()
 
-  const hasQuestion = useHydratedQueryData({
+  const { data: hasQuestion } = useQuery({
     ...sessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),
@@ -109,13 +109,13 @@ const SessionQuestionReportDialogContent: React.FC<SessionQuestionReportDialogCo
 
   const { sessionId, questionNumber } = sessionQuestionRouteApi.useParams()
 
-  const question = useHydratedQueryData(
+  const { data: question } = useQuery(
     sessionQuestionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId, position: questionNumber },
     }),
   )
 
-  const session = useHydratedQueryData(
+  const { data: session } = useQuery(
     sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),
@@ -144,7 +144,7 @@ const SessionMenuItem = () => {
 
   const { sessionId } = sessionQuestionRouteApi.useParams()
 
-  const isEnded = useHydratedQueryData({
+  const { data: isEnded } = useQuery({
     ...sessionQueryOptions(apiHttpClient, user.id, {
       params: { qualificationPathId: selectedPath.id, sessionId },
     }),

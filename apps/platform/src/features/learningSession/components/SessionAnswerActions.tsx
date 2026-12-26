@@ -1,4 +1,7 @@
-import type { SessionQuestion } from '@inzpro/api-contracts/modules/written-study/responses'
+import type {
+  SessionQuestion,
+  StudySession,
+} from '@inzpro/api-contracts/modules/written-study/responses'
 import { nextQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { sessionQueryOptions } from '@inzpro/queries/modules/written-study/queries'
 import { Button } from '@inzpro/ui/components/button'
@@ -6,13 +9,14 @@ import { useIsMutating } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
+import { RecoveringQuery } from '~platform/components/RecoveringQuery'
+import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import {
   sessionNextStep,
   endStep,
   summaryStep,
 } from '~platform/features/learningSession/utils/session'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { useHydratedQueryData } from '~platform/hooks/useHydratedQueryData'
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { useEndSession } from '../hooks/useEndSession'
@@ -65,16 +69,43 @@ const NextQuestionButton: React.FC<NextQuestionButtonProps> = ({ question }) => 
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const session = useHydratedQueryData(
-    sessionQueryOptions(apiHttpClient, user.id, {
-      params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
-    }),
+  const options = sessionQueryOptions(apiHttpClient, user.id, {
+    params: { qualificationPathId: selectedPath.id, sessionId: question.sessionId },
+  })
+
+  const stepButton = (session: StudySession | null) =>
+    session === null ? null : (
+      <SessionStepButton
+        question={question}
+        session={session}
+      />
+    )
+
+  return (
+    <SuspenseQueryWrapper
+      errorFallback={() => (
+        <RecoveringQuery
+          options={options}
+          fallback={null}
+        >
+          {stepButton}
+        </RecoveringQuery>
+      )}
+    >
+      <SuspenseQuery
+        options={options}
+        isDataEmpty={session => session === null}
+        noDataFallback={null}
+      >
+        {stepButton}
+      </SuspenseQuery>
+    </SuspenseQueryWrapper>
   )
+}
 
-  if (session === undefined || session === null) {
-    return null
-  }
+type SessionStepButtonProps = NextQuestionButtonProps & { session: StudySession }
 
+const SessionStepButton: React.FC<SessionStepButtonProps> = ({ question, session }) => {
   const step = sessionNextStep(question.position, session)
 
   if (step === summaryStep) {
