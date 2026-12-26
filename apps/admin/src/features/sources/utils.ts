@@ -1,3 +1,9 @@
+import type {
+  DiscardEditionError,
+  RecordRelocationError,
+  RemoveUnitError,
+  SaveUnitError,
+} from '@inzpro/api-client/modules/admin-sources'
 import { SourceConflict } from '@inzpro/api-contracts/modules/learning-content/errors'
 import type { EditionTree } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { PageNumber, PageLimit, defaultPageLimit } from '@inzpro/domain/common/pagination'
@@ -13,7 +19,7 @@ import {
 import type { DataTablePageState } from '@inzpro/ui/components/data-table/use-data-table'
 import { formatNumber } from '@inzpro/utils/number'
 import { getRouteApi } from '@tanstack/react-router'
-import { Schema } from 'effect'
+import { Match, Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
@@ -79,7 +85,51 @@ export const sourceTableOptions = (
   onPaginationChange: (pagination: DataTablePageState) => changePage(pageSearch(pagination)),
 })
 
-export const treeToast = () => conflictToast(m['sources.treeError'])
+const relocationRefusalMessages = {
+  no_previous_edition: m['sources.relocationNoPreviousEdition'],
+  source_missing: m['sources.relocationSourceMissing'],
+  target_missing: m['sources.relocationTargetMissing'],
+}
+
+const editionUseMessages = {
+  relocations: m['sources.discardEditionRelocations'],
+  reference_checks: m['sources.discardEditionReferenceChecks'],
+}
+
+export const treeToast = () => ({
+  ...sourceToast(),
+  error: (error: SaveUnitError | RecordRelocationError) => ({
+    title: Match.value(error).pipe(
+      Match.tag('RelocationRefused', ({ reason }) => relocationRefusalMessages[reason]()),
+      Match.tag('UnitRelocationRecorded', () => m['sources.unitRelocationRecorded']()),
+      Match.tag('SourceConflict', () => m['sources.treeError']()),
+      Match.orElse(() => m['sources.error']()),
+    ),
+  }),
+})
+
+export const removalToast = () => ({
+  ...sourceToast(),
+  error: (error: RemoveUnitError) => ({
+    title: Match.value(error).pipe(
+      Match.tag('UnitRelocationRecorded', () => m['sources.unitRelocationRecorded']()),
+      Match.orElse(() => m['sources.cannotRemoveUnit']()),
+    ),
+  }),
+})
+
+export const discardToast = () => ({
+  loading: { title: m['sources.discardingEdition']() },
+  success: { title: m['sources.discardedEdition']() },
+  error: (error: DiscardEditionError) => ({
+    title: Match.value(error).pipe(
+      Match.tag('EditionInUse', ({ reason }) => editionUseMessages[reason]()),
+      Match.tag('SourceConflict', () => m['sources.discardEditionPublished']()),
+      Match.orElse(() => m['sources.discardEditionFailed']()),
+    ),
+  }),
+})
+
 export const sharingToast = () => conflictToast(m['sources.sharingConflict'])
 
 export const sectionLabel = (address: DocumentSectionAddress) =>

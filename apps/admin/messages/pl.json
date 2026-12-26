@@ -357,7 +357,8 @@
     "answer": "Uzasadnienie",
     "correct": "Poprawna",
     "exam": "Egzamin",
-    "action": "Działania"
+    "action": "Działania",
+    "editionDiscarded": "Szkic tego wydania został odrzucony."
   },
   "content": {
     "add": "Dodaj pytanie",
@@ -806,6 +807,20 @@
     "dirty": "Zapisz zmiany przed publikacją.",
     "amendments": "Przepisy zmieniające",
     "amendmentError": "Tekst ujednolicony redakcyjnie wymaga przepisów zmieniających. Usuń je dla pozostałych rodzajów tekstu.",
-    "sharingConflict": "Sprawdź dostępność treści i PDF oraz odśwież wydanie."
+    "sharingConflict": "Sprawdź dostępność treści i PDF oraz odśwież wydanie.",
+    "discardEdition": "Odrzuć szkic",
+    "discardEditionTitle": "Odrzucić szkic wydania?",
+    "discardEditionDescription": "Wydanie, jego jednostki i zapisane w nim przeniesienia zostaną usunięte. Tej operacji nie można cofnąć.",
+    "discardBuiltEditionDescription": "Wydanie, jego jednostki, przeniesienia i wynik importu z ELI zostaną usunięte, a zadanie przeglądu zamknięte. Tej operacji nie można cofnąć.",
+    "discardingEdition": "Odrzucanie…",
+    "discardedEdition": "Szkic wydania został odrzucony.",
+    "discardEditionFailed": "Nie udało się odrzucić wydania.",
+    "discardEditionPublished": "Opublikowanego wydania nie można odrzucić.",
+    "discardEditionRelocations": "Nie można odrzucić: w późniejszym wydaniu zapisano przeniesienia z tego wydania.",
+    "discardEditionReferenceChecks": "Nie można odrzucić: to wydanie jest porównywane przy sprawdzaniu powołań.",
+    "relocationNoPreviousEdition": "Nie ma wcześniejszego wydania z jednostkami, z którego można przenieść.",
+    "relocationSourceMissing": "W poprzednim wydaniu nie ma jednostki o poprzednim adresie.",
+    "relocationTargetMissing": "W tym wydaniu nie ma jednostki o nowym adresie.",
+    "unitRelocationRecorded": "W późniejszym wydaniu zapisano przeniesienie z tej jednostki, więc nie można jej usunąć ani zmienić jej adresu."
   }
 }

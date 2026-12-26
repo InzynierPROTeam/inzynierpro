@@ -7,7 +7,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { removeUnit } from '../actions'
 import { useInvalidateSources, useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
-import { editionRouteApi, removalKey, sourceToast } from '../utils'
+import { editionRouteApi, removalKey, removalToast } from '../utils'
 
 type RemoveUnitProps = { address: DocumentSectionAddress; close: () => void; disabled: boolean }
 
@@ -33,10 +33,7 @@ export const RemoveUnit = ({ address, close, disabled }: RemoveUnitProps) => {
       return
     }
 
-    void toast.promise(remove.mutateAsync({ params, payload: { address } }), {
-      ...sourceToast(),
-      error: { title: m['sources.cannotRemoveUnit']() },
-    })
+    void toast.promise(remove.mutateAsync({ params, payload: { address } }), removalToast())
   }
 
   return (
