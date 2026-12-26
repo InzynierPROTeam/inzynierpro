@@ -18,13 +18,13 @@ import {
 import { workStatusInProgress } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
-import { Transaction } from '~backend/database/Transaction.js'
 import { SubmissionRedactions } from '~backend/modules/submissions/public.js'
 import {
   lockSubmission,
   lockSubmissionsOf,
   purgeOriginalsOf,
 } from '~backend/modules/submissions/testing/SubmissionCleanupSteps.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import {
   addExamDocument,
   addExamQuestion,

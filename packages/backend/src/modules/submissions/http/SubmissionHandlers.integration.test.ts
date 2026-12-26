@@ -8,9 +8,9 @@ import {
   NpsScore,
 } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { DateTime, Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'

@@ -5,9 +5,9 @@ import {
   recalledQuestionSetSubmission,
 } from '@inzpro/domain/modules/submissions/submission'
 import { Effect, Match } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { PublishedQuestionRevisions } from '~backend/modules/learning-content/public.js'
 import { ExamCalendar } from '~backend/modules/qualifications/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import type { ReportedSubmission, Submission } from '../domain/Submission.js'
 import { SubmissionReader } from './ports/SubmissionReader.js'

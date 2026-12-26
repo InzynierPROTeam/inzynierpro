@@ -10,7 +10,7 @@ const file = (role: string) =>
 
 const filename = file('Command')
 const command = "export const save = Effect.fn('Staff.save')(fn)"
-const transaction = "import {Transaction as Tx} from '~backend/database/Transaction.js'"
+const transaction = "import {Transaction as Tx} from '~backend/runtime/database/Transaction.js'"
 const imported = "import {save} from './SaveCommand.js'"
 
 const source = scratchBackend({
@@ -49,14 +49,14 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     { filename: workSource('OpenWorkCommand'), code: `import { CatalogueAccess } ${catalogue}` },
     {
       filename: file('Service'),
-      code: "import type {Transaction} from '~backend/database/Transaction.js'",
+      code: "import type {Transaction} from '~backend/runtime/database/Transaction.js'",
     },
     {
       filename: file('Query'),
-      code: "import {transactionName} from '~backend/database/Transaction.js'",
+      code: "import {transactionName} from '~backend/runtime/database/Transaction.js'",
     },
     {
-      filename: '/repo/packages/backend/src/database/Transaction.ts',
+      filename: '/repo/packages/backend/src/runtime/database/Transaction.ts',
       code: 'sql.withTransaction(effect)',
     },
     { filename, code: transaction },
@@ -113,17 +113,17 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     },
     {
       filename: file('Policy'),
-      code: "import {Transaction} from '~backend/database/Transaction.ts'",
+      code: "import {Transaction} from '~backend/runtime/database/Transaction.ts'",
       errors: [{ messageId: 'transaction' }],
     },
     {
       filename: file('Query'),
-      code: "import {Transaction} from '~backend/database/Transaction'",
+      code: "import {Transaction} from '~backend/runtime/database/Transaction'",
       errors: [{ messageId: 'transaction' }],
     },
     {
       filename: file('Service'),
-      code: "export {Transaction as Tx} from '~backend/database/Transaction.js'",
+      code: "export {Transaction as Tx} from '~backend/runtime/database/Transaction.js'",
       errors: [{ messageId: 'transaction' }],
     },
     {
@@ -135,7 +135,7 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
     { filename: file('Service'), code: transaction, errors: [{ messageId: 'transaction' }] },
     {
       filename: file('Service'),
-      code: "import * as Tx from '~backend/database/Transaction.js'",
+      code: "import * as Tx from '~backend/runtime/database/Transaction.js'",
       errors: [{ messageId: 'transaction' }],
     },
   ],

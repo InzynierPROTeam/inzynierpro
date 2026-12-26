@@ -1,7 +1,7 @@
 import type { UserAccess } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { AccessActor } from '../domain/AccessChange.js'
 import { StaffRepository } from './ports/StaffRepository.js'

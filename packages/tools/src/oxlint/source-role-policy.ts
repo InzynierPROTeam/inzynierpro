@@ -108,8 +108,8 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   {
     root: 'apps/api',
     folder: inside(''),
-    files: /^(?:main|server|layers|env|migrate|rebuild)\.ts$/,
-    description: 'main.ts, server.ts, layers.ts, env.ts, migrate.ts and rebuild.ts',
+    files: /^(?:main|server|layers|env|migrate)\.ts$/,
+    description: 'main.ts, server.ts, layers.ts, env.ts and migrate.ts',
   },
   {
     root: 'apps/worker',
@@ -183,12 +183,6 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside('database'),
-    files: pascalCase,
-    description: 'PascalCase database mechanisms',
-  },
-  {
-    root: 'packages/backend',
     folder: inside('database/tables'),
     files: new RegExp(`^${segment}\\.ts$`),
     description: '<owner>.ts',
@@ -201,7 +195,7 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside('runtime(?:/(?:http|jobs|worker|storage|email|observability|config))?'),
+    folder: inside('runtime(?:/(?:http|database|jobs|worker|storage|email|observability|config))?'),
     files: pascalCase,
     description: 'PascalCase runtime mechanisms',
   },

@@ -29,8 +29,6 @@ export const allTimeXpPeriod: XpPeriod = { kind: allTimeXp, key: 'all' }
 
 export type XpPeriodAmount = XpPeriod & { readonly total: LearningXp }
 
-export type XpPeriodStanding = XpPeriod & XpPeriodTotal
-
 export const DailyXpAwardLimit = Schema.Int.check(Schema.isGreaterThan(0)).pipe(
   Schema.brand('DailyXpAwardLimit'),
 )
@@ -50,10 +48,6 @@ export type XpAward = {
 export type BadgeXpAward = XpAward & {
   readonly reason: typeof badgeXpReason
   readonly badgeCode: BadgeCode
-}
-
-export type RecordedXp = Pick<XpAward, 'amount' | 'awardedAt' | 'examSessionId'> & {
-  readonly recordedAt: DateTime.Utc
 }
 
 export type XpHistoryEntry = {

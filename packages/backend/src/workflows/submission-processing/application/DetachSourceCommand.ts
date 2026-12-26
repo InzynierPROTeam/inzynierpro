@@ -5,7 +5,6 @@ import { detachSourceOperation } from '@inzpro/domain/modules/staff/staff-activi
 import type { EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   detachOutcome,
   WorkItemCommand,
@@ -13,6 +12,7 @@ import {
 } from '~backend/modules/editorial-work/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionOutcomes } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as SubmissionReferencePolicy from '../domain/SubmissionReferencePolicy.js'
 

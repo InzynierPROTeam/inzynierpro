@@ -1,9 +1,12 @@
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Effect, Option } from 'effect'
-import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { QuestionReferencesService } from '~backend/modules/learning-content/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
 import { WrittenQuestionAnnotations } from '~backend/modules/written-study/public.js'
+import {
+  type CursorPageRequest,
+  mapCursorPage,
+} from '~backend/runtime/database/CursorPagination.js'
 
 import type { AttemptKey } from '../domain/MockExamAttempt.js'
 import { MockExamAttemptReader } from './ports/MockExamAttemptReader.js'

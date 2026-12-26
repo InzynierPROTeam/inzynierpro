@@ -6,9 +6,9 @@ import {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import * as MockExams from '~backend/modules/mock-exams/layers.js'
 import { ExamBlueprintPublication } from '~backend/modules/mock-exams/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { catalogueId } from './CatalogueId.js'
 import { buildingLaw, technicalConditions } from './WrittenContent.js'

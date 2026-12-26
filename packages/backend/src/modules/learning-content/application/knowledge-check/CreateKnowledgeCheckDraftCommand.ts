@@ -4,8 +4,8 @@ import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/ora
 import { manualQuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import { createKnowledgeCheckOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import type { KnowledgeCheckDraftContent } from '../../domain/knowledge-check/KnowledgeCheck.js'

@@ -1,8 +1,10 @@
 import {
   Cursor,
+  type CursorPage,
   defaultPageLimit,
   type PageLimit,
   ascendingSort,
+  type SortDirection,
 } from '@inzpro/domain/common/pagination'
 import { type Array as Arr, Data, Effect, Schema } from 'effect'
 import type { Statement } from 'effect/sql'
@@ -10,11 +12,6 @@ import type { Statement } from 'effect/sql'
 export type CursorPageRequest = {
   readonly cursor?: Cursor | undefined
   readonly limit?: PageLimit | undefined
-}
-
-export type CursorPage<A> = {
-  readonly data: ReadonlyArray<A>
-  readonly meta: { readonly hasMore: boolean; readonly nextCursor?: Cursor | undefined }
 }
 
 export class InvalidCursor extends Data.TaggedError('InvalidCursor') {}
@@ -56,8 +53,6 @@ export const mapCursorPage = <A, B>(page: CursorPage<A>, f: (item: A) => B): Cur
   ...page,
   data: page.data.map(f),
 })
-
-export type SortDirection = 'asc' | 'desc'
 
 type KeyFields = {
   readonly [field: string]: Schema.Top & {

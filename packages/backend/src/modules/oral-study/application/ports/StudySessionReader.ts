@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
@@ -9,10 +10,9 @@ import type { OralStudySessionId } from '@inzpro/domain/modules/oral-study/oral-
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

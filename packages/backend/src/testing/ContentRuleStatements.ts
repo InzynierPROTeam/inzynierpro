@@ -12,7 +12,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralKnowledgeCheckRevisions,
   oralRevisions,
@@ -22,6 +21,7 @@ import {
 import { documentSectionContents, sectionRelocations } from '~backend/database/tables/sources.js'
 import { recalledQuestionSets } from '~backend/database/tables/submissions.js'
 import { writtenQuestionCoverage } from '~backend/database/tables/written-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const coverage = Table.select(writtenQuestionCoverage.pick('questionRevisionId'))
 

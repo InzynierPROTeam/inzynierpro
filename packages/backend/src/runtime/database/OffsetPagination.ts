@@ -1,6 +1,7 @@
 import {
   ascendingSort,
   defaultPageLimit,
+  type OffsetPage,
   PageLimit,
   PageNumber,
   type SortDirection,
@@ -13,16 +14,6 @@ export type OffsetPageRequest<Column extends string> = {
   readonly limit?: PageLimit | undefined
   readonly sortBy?: Column | undefined
   readonly sortDirection?: SortDirection | undefined
-}
-
-export type OffsetPage<A> = {
-  readonly data: ReadonlyArray<A>
-  readonly meta: {
-    readonly total: number
-    readonly page: PageNumber
-    readonly limit: PageLimit
-    readonly offset: number
-  }
 }
 
 export const mapOffsetPage = <A, B>(page: OffsetPage<A>, f: (item: A) => B): OffsetPage<B> => ({

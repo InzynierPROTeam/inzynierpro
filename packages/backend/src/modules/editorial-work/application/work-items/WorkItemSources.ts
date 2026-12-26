@@ -1,7 +1,8 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, Effect, Layer } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { RecallAssessment, WorkItemSource } from '../../domain/WorkItem.js'

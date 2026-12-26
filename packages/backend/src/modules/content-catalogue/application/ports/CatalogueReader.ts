@@ -3,7 +3,7 @@ import type {
   QuestionStateFilter,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 
 export type QuestionStateCatalogueFilter = {
   readonly search?: string | undefined

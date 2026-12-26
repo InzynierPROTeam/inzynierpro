@@ -6,7 +6,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   chamberOfficeEmails,
   chamberOfficePhones,
@@ -20,6 +19,7 @@ import {
   qualificationPaths,
   specializations,
 } from '~backend/database/tables/qualifications.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const insertedOffice = Table.select(chamberOffices.pick('id'))
 const insertedWebsite = Table.select(chamberWebsites.pick('id'))

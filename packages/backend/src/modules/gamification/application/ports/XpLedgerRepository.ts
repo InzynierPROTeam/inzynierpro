@@ -5,11 +5,9 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 import type {
   BadgeXpAward,
   DailyXpAwardLimit,
-  RecordedXp,
   XpAward,
   XpPeriod,
   XpPeriodAmount,
-  XpPeriodStanding,
   XpPeriodTotal,
 } from '../../domain/XpAward.js'
 
@@ -35,17 +33,5 @@ export class XpLedgerRepository extends Context.Service<
       period: XpPeriod,
     ) => Effect.Effect<Option.Option<XpPeriodTotal>, InfrastructureError>
     readonly deleteAccount: (userId: UserId) => Effect.Effect<void, InfrastructureError>
-    readonly userIds: Effect.Effect<ReadonlyArray<UserId>, InfrastructureError>
-    readonly lockPeriodTotals: Effect.Effect<void, InfrastructureError>
-    readonly ledger: (
-      userId: UserId,
-    ) => Effect.Effect<ReadonlyArray<RecordedXp>, InfrastructureError>
-    readonly periodStandings: (
-      userId: UserId,
-    ) => Effect.Effect<ReadonlyArray<XpPeriodStanding>, InfrastructureError>
-    readonly replacePeriodStandings: (
-      userId: UserId,
-      standings: ReadonlyArray<XpPeriodStanding>,
-    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('backend/gamification/XpLedgerRepository') {}

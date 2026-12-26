@@ -1,6 +1,6 @@
 import { expect } from '@effect/vitest'
 import { Cause, Effect, Logger } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { transactionProbe } from '~backend/testing/TransactionProbeStatements.js'
 

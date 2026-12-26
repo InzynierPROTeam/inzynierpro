@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -10,12 +11,11 @@ import type {
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type Effect, type Option } from 'effect'
+import type { GrantedBadge } from '~backend/modules/gamification/public.js'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
-import type { GrantedBadge } from '~backend/modules/gamification/public.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { AttemptQuestion } from '../../domain/AttemptQuestion.js'

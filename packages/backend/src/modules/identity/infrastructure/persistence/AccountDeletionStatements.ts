@@ -2,13 +2,13 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   authAccounts,
   authSessions,
   authVerifications,
   users,
 } from '~backend/database/tables/identity.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const emailCodePrefixes = ['sign-in-otp-', 'email-verification-otp-', 'forget-password-otp-']
 

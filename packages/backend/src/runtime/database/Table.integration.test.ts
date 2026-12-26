@@ -1,10 +1,10 @@
 import { expect } from '@effect/vitest'
 import { Effect, Schema } from 'effect'
+import { notifications } from '~backend/database/tables/notifications.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { tableStatements } from '~backend/testing/TableStatements.js'
 
 import * as Table from './Table.js'
-import { notifications } from './tables/notifications.js'
 
 const renamed = notifications.as('n')
 

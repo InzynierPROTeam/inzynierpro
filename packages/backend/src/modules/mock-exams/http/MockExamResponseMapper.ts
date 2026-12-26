@@ -6,13 +6,13 @@ import type {
   MockExamPreview as MockExamPreviewDto,
 } from '@inzpro/api-contracts/modules/mock-exams/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import { ExamDurationMinutes } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import {
   ExamActiveSeconds,
   ExamPauseCount,
 } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { type DateTime, Duration, type Effect, Option } from 'effect'
-import type { CursorPage } from '~backend/database/CursorPagination.js'
 import * as SharedResponseMapper from '~backend/modules/learning-content/http/SharedResponseMapper.js'
 import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'

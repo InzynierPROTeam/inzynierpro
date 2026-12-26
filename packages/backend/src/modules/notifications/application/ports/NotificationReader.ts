@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type {
   NotificationPriority,
@@ -5,10 +6,9 @@ import type {
 } from '@inzpro/domain/modules/notifications/notification'
 import { Context, type Effect } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { Notification } from '../../domain/Notification.js'

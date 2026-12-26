@@ -5,7 +5,6 @@ import { assessRecallOperation } from '@inzpro/domain/modules/staff/staff-activi
 import type { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type { Assessment, WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   WorkChangeRefused,
   WorkItemCommand,
@@ -14,6 +13,7 @@ import {
 import { EditorialQuestions } from '~backend/modules/learning-content/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionsForEditors } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly actorId: UserId

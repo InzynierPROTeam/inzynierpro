@@ -12,8 +12,8 @@ import {
 } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import * as Table from '~backend/database/Table.js'
 import { ChecklistSequence } from '~backend/modules/preparation/domain/QualificationChecklist.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 class UserChecklistRow extends Model.Class<UserChecklistRow>('backend/database/UserChecklistRow')({
   id: Model.GeneratedByDb(UserQualificationChecklistId),

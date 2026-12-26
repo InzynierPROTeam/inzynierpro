@@ -10,7 +10,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionCategories,
   oralQuestionRegionalLinks,
@@ -21,6 +20,7 @@ import {
 } from '~backend/database/tables/learning-content.js'
 import { districtChambers, qualificationPaths } from '~backend/database/tables/qualifications.js'
 import { recalledQuestionSets } from '~backend/database/tables/submissions.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const questions = oralQuestions.as('q')
 

@@ -1,7 +1,7 @@
 import { expect, it } from '@effect/vitest'
 import { databaseLayer } from '@inzpro/db'
 import { Context, Effect, Layer } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { onTestDatabase } from './OnTestDatabase.js'
 import { TestDatabase } from './TestDatabase.js'

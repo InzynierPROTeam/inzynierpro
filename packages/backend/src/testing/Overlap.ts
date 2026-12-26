@@ -1,6 +1,6 @@
 import { Deferred, Effect, Fiber, Schedule } from 'effect'
 import type { Statement } from 'effect/sql'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { overlapStatements } from './OverlapStatements.js'
 

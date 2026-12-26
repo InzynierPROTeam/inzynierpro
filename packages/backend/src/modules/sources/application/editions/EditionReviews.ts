@@ -1,3 +1,4 @@
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
   type DocumentSectionAddress,
@@ -9,11 +10,7 @@ import {
   type EliIdentifier,
 } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Context, Effect, Layer, Option } from 'effect'
-import {
-  offsetWindow,
-  type OffsetPage,
-  type OffsetPageRequest,
-} from '~backend/database/OffsetPagination.js'
+import { offsetWindow, type OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { openWarnings, type RecordedWarning } from '../../domain/editions/BuildWarningRules.js'

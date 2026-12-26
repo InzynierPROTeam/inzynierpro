@@ -17,7 +17,6 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   oralQuestionRegionalLinks,
   oralQuestions,
@@ -30,6 +29,7 @@ import {
   oralQuestionNotes,
   oralReviewStates,
 } from '~backend/database/tables/oral-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { oralReviewAvailableAt, StudyDayBounds } from '../ReviewReadStatements.js'
 

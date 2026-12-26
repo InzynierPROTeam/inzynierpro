@@ -1,3 +1,4 @@
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type {
   OralQuestionId,
@@ -5,7 +6,7 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { Context, type Effect, type Option } from 'effect'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { LinkedWorkItem } from '../../domain/CatalogueModel.js'

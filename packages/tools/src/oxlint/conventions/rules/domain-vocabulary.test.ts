@@ -23,6 +23,10 @@ tester.run('conventions/domain-vocabulary', domainVocabularyRule, {
       filename: '/repo/packages/api-contracts/src/modules/preparation/responses.ts',
       code: "import { Schema } from 'effect'; export const Goal = Schema.Struct({})",
     },
+    {
+      filename: '/repo/packages/domain/src/common/pagination.ts',
+      code: "import { Schema } from 'effect'; export const Meta = Schema.Struct({})",
+    },
   ],
   invalid: [
     {
@@ -32,6 +36,11 @@ tester.run('conventions/domain-vocabulary', domainVocabularyRule, {
     },
     {
       filename: '/repo/packages/domain/src/common/pagination.ts',
+      code: "import { Schema as S } from 'effect'; export class Meta extends S.Class<Meta>('Meta')({}) {}",
+      errors: [{ messageId: 'object' }],
+    },
+    {
+      filename: '/repo/packages/domain/src/common/date-time.ts',
       code: "import { Schema as S } from 'effect'; export const Meta = S.Struct({})",
       errors: [{ messageId: 'object' }],
     },

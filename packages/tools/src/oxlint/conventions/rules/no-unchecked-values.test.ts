@@ -37,7 +37,7 @@ tester.run('conventions/no-unchecked-values', noUncheckedValuesRule, {
       errors: [error],
     },
     {
-      filename: file('database/Table.ts'),
+      filename: file('runtime/database/Table.ts'),
       code: 'const value = Result.getOrThrow(decoded)',
       errors: [error],
     },

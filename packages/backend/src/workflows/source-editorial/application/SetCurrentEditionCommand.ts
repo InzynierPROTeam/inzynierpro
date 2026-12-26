@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { EditionPublication } from '~backend/modules/sources/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { openReferenceChecks } from './ReferenceCheckOpening.js'
 

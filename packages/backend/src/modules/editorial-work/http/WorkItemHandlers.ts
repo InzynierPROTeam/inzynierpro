@@ -3,7 +3,7 @@ import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/err
 import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withOffsetPageContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 

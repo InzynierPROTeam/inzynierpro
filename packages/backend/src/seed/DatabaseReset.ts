@@ -1,6 +1,6 @@
 import { Config, Effect, Redacted, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { migrate } from '~backend/database/Migrator.js'
+import { migrate } from '~backend/runtime/database/Migrator.js'
 
 const localHosts: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]'])
 

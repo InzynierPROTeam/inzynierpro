@@ -11,7 +11,6 @@ import {
   workStatusDone,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   isActiveWork,
   ReferenceCheckRecords,
@@ -23,6 +22,7 @@ import {
 } from '~backend/modules/editorial-work/public.js'
 import { EditionComparisons } from '~backend/modules/sources/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { canResolveReferenceCheck } from './ReferenceCheckResolution.js'
 

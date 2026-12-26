@@ -10,8 +10,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { startEliBuildOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { normalizeAmendments } from '../../domain/eli-import/EliImportRules.js'

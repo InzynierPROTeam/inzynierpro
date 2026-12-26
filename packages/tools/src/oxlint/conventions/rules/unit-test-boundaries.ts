@@ -15,7 +15,7 @@ const infrastructureLibrary =
   /^(?:(?:effect\/(?:sql|persistence)|@effect\/(?:sql-[a-z]+|platform-node)|@inzpro\/(?:auth|db|redis|testing))(?:\/|$)|effect\/http\/FetchHttpClient$|pg$|redis$|aws4fetch$|node:http$)/
 
 const infrastructurePath =
-  /^(?:database\/(?!(?:AdvisoryLock|Transaction|CursorPagination|OffsetPagination|JsonColumn|StudyDayColumn)\.ts$)|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication|storage\/S3FileStorage)\.ts$|(?:modules|workflows)\/[^/]+\/http\/[A-Za-z0-9]*Handlers\.ts$|(?:(?:modules|workflows)\/[^/]+\/)?layers\.ts$|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|(?:http|worker|database)\.ts$)/
+  /^(?:database\/|runtime\/database\/(?!(?:AdvisoryLock|Transaction|CursorPagination|OffsetPagination|JsonColumn|StudyDayColumn)\.ts$)|runtime\/(?:http\/HttpApplication|worker\/WorkerApplication|storage\/S3FileStorage)\.ts$|(?:modules|workflows)\/[^/]+\/http\/[A-Za-z0-9]*Handlers\.ts$|(?:(?:modules|workflows)\/[^/]+\/)?layers\.ts$|testing\/(?:SharedApi|TestApi|TestDatabase)\.ts$|(?:http|worker|database)\.ts$)/
 
 const jobQueue = /^runtime\/jobs\/JobQueue\.ts$/
 const queueConstants = new Set(['jobLockExpiration', 'jobQueueTable', 'jobSkipped'])

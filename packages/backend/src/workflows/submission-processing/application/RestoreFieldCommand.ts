@@ -4,7 +4,6 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { restoreFieldOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import {
   WorkChangeRefused,
   WorkItemCommand,
@@ -12,6 +11,7 @@ import {
 } from '~backend/modules/editorial-work/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { SubmissionRedactions } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly actorId: UserId

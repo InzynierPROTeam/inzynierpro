@@ -1,6 +1,6 @@
 import { StaleSessionPreview } from '@inzpro/api-contracts/modules/learning/errors'
 import { Effect, Option } from 'effect'
-import { mapCursorPage } from '~backend/database/CursorPagination.js'
+import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import type { GroupHandlers } from '~backend/runtime/http/GroupHandlers.js'
 import { invalidCursor } from '~backend/runtime/http/InvalidCursor.js'
 

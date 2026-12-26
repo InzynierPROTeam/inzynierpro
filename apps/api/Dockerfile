@@ -27,7 +27,7 @@ COPY --from=pruner /repo/out/full/ .
 RUN --mount=type=cache,id=inzpro-api-turbo,target=/repo/.turbo \
   turbo build --filter=@inzpro/api \
   && node packages/backend/scripts/TraceRuntime.ts /repo /app \
-  apps/api/dist/main.js apps/api/dist/migrate.js apps/api/dist/rebuild.js
+  apps/api/dist/main.js apps/api/dist/migrate.js
 
 FROM node:${NODE_VERSION}-alpine AS runtime
 ARG RELEASE_SHA=development

@@ -1,14 +1,14 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type { CursorPage, OffsetPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
-import type { OffsetPage, OffsetPageRequest } from '~backend/database/OffsetPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {

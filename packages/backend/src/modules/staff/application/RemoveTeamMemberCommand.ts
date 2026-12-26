@@ -2,7 +2,7 @@ import { noTeamAccess, teamManagePermission } from '@inzpro/domain/common/permis
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { removeTeamMemberOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { StaffChanges } from './StaffChanges.js'
 import * as TeamAccessReplacement from './TeamAccessReplacement.js'

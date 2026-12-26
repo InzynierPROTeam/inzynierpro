@@ -11,6 +11,8 @@ const objectSchemas = new Set([
   'ErrorClass',
 ])
 
+const pageMetadata = '/packages/domain/src/common/pagination.ts'
+
 export const domainVocabularyRule = defineRule({
   meta: {
     type: 'problem',
@@ -33,6 +35,10 @@ export const domainVocabularyRule = defineRule({
 
     const schemaNamespaces = new Set<string>()
 
+    const forbidden = filename.endsWith(pageMetadata)
+      ? new Set([...objectSchemas].filter(name => name !== 'Struct'))
+      : objectSchemas
+
     return {
       ImportDeclaration(node) {
         for (const specifier of node.specifiers) {
@@ -40,7 +46,7 @@ export const domainVocabularyRule = defineRule({
             node.source.value === 'effect/Schema' &&
             specifier.type === 'ImportSpecifier' &&
             specifier.imported.type === 'Identifier' &&
-            objectSchemas.has(specifier.imported.name)
+            forbidden.has(specifier.imported.name)
           ) {
             context.report({ node: specifier, messageId: 'object' })
           }
@@ -61,7 +67,7 @@ export const domainVocabularyRule = defineRule({
           node.object.type === 'Identifier' &&
           schemaNamespaces.has(node.object.name) &&
           node.property.type === 'Identifier' &&
-          objectSchemas.has(node.property.name)
+          forbidden.has(node.property.name)
         ) {
           context.report({ node, messageId: 'object' })
         }

@@ -3,9 +3,9 @@ import { noExamBlueprint } from '@inzpro/domain/modules/mock-exams/exam-blueprin
 import { writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Effect, Option, Random } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as AttemptClockPolicy from '../domain/AttemptClockPolicy.js'
 import * as ExamDrawPolicy from '../domain/ExamDrawPolicy.js'

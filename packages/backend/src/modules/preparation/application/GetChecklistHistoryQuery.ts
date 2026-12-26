@@ -1,8 +1,11 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { type CursorPageRequest, mapCursorPage } from '~backend/database/CursorPagination.js'
 import { OfficialProcess } from '~backend/modules/qualifications/public.js'
+import {
+  type CursorPageRequest,
+  mapCursorPage,
+} from '~backend/runtime/database/CursorPagination.js'
 
 import * as ChecklistPolicy from '../domain/ChecklistPolicy.js'
 import type { QualificationChecklist } from '../domain/QualificationChecklist.js'

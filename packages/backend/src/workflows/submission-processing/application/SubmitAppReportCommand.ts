@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { WorkIntake } from '~backend/modules/editorial-work/public.js'
 import { type NewAppReport, SubmissionIntake } from '~backend/modules/submissions/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 type Input = {
   readonly userId: UserId

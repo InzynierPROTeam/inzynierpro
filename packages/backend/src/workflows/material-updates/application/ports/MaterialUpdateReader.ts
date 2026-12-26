@@ -1,13 +1,13 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChangedOralQuestion, ChangedWrittenQuestion } from '../../domain/ChangedQuestion.js'

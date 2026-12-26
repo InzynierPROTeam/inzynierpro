@@ -23,7 +23,7 @@ import {
 } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { PersistedQueue } from 'effect/persistence'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { TestDatabase } from '~backend/testing/TestDatabase.js'

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Layer } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EditorialReader } from '../../application/ports/EditorialReader.js'

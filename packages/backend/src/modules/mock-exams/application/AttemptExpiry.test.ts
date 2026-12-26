@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { timeExpiredAttempt } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Effect, Layer, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { MockExamAttempt } from '../domain/MockExamAttempt.js'

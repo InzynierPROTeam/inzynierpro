@@ -1,3 +1,4 @@
+import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
@@ -5,10 +6,9 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Context, type Effect, type Option } from 'effect'
 import type {
-  CursorPage,
   CursorPageRequest,
   InvalidCursor,
-} from '~backend/database/CursorPagination.js'
+} from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { DistrictChamber } from '../../domain/DistrictChamber.js'

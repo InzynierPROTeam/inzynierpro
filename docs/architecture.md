@@ -17,26 +17,26 @@ Application behaviour has its own documents:
 
 ## Packages
 
-| Package         | Owns                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                      |
-| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors. |
-| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.       |
-| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                       |
-| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas.     |
-| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                    |
-| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                 |
-| `browser-utils` | Browser APIs such as cookies and storage.                                                              |
-| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.        |
-| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                               |
-| `config`        | Public organization configuration: branding, contact details, locales.                                 |
-| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                    |
-| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                  |
-| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                  |
-| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                   |
-| `auth-client`   | The shared Better Auth client and its Polish error messages.                                           |
-| `testing`       | Reusable test adapters, for tests only.                                                                |
-| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                          |
+| Package         | Owns                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `backend`       | All backend code. `apps/api` and `apps/worker` run it ([backend.md](backend.md)).                                           |
+| `api-contracts` | HTTP endpoints and every object that crosses HTTP: resources, requests, responses, pagination, errors.                      |
+| `api-client`    | Effect actions generated from the contracts, the Promise adapter and HTTP transport composition.                            |
+| `queries`       | Query keys and TanStack Query options over `api-client` actions.                                                            |
+| `domain`        | Shared vocabulary: branded IDs, literal codes, value primitives and pure rules. No object schemas apart from page metadata. |
+| `rich-content`  | The versioned rich content schema, its validation and the shared renderer fixtures.                                         |
+| `utils`         | Environment-independent helpers, including Warsaw date helpers and exam-access labels.                                      |
+| `browser-utils` | Browser APIs such as cookies and storage.                                                                                   |
+| `react-utils`   | Shared hooks, QueryClient factories and React integrations, split into web and native subpaths.                             |
+| `ui`            | Shared web UI on shadcn and ui-sdk, plus the design tokens in its theme.                                                    |
+| `config`        | Public organization configuration: branding, contact details, locales.                                                      |
+| `db`            | The PostgreSQL connection. SQL, persistence rules and migrations stay in `backend`.                                         |
+| `redis`         | The Redis connection as a scoped Effect layer. Key layouts stay with the owning code.                                       |
+| `email`         | React Email templates and the `EmailService`. The owning module decides when to send.                                       |
+| `auth`          | The Better Auth instance as an Effect service. Endpoint mounting stays in `backend`.                                        |
+| `auth-client`   | The shared Better Auth client and its Polish error messages.                                                                |
+| `testing`       | Reusable test adapters, for tests only.                                                                                     |
+| `tools`         | Development checks, including the Oxlint plugins, and their regression tests.                                               |
 
 `mobile-ui` is reserved for native controls; it has dependency rules but no scaffold yet.
 
@@ -50,7 +50,7 @@ Static checks cannot judge whether a model is declared independently of its DTO,
 
 ## API modules
 
-A module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/database/Transaction.ts`.
+A module in `packages/backend/src/modules` has the layout of [backend.md](backend.md#inside-a-module): operations in `application/`, their ports in `application/ports/`, adapters in `infrastructure/`, registered in `layers.ts`. HTTP handlers call commands, queries and readers; job handlers call application operations. The process composition roots supply dependencies, and commands open transactions through `Transaction.run` from `packages/backend/src/runtime/database/Transaction.ts`.
 
 What each business module owns. [architecture-policy.ts](../packages/tools/src/oxlint/architecture-policy.ts) lists what it may depend on (`backendModuleDependencies`, and `workflowDependencies` for a workflow), and lint keeps its layer folders and file roles. Job diagnostics and the health check belong to no module: they are in `runtime/jobs` ([background-jobs.md](background-jobs.md)) and `runtime/http`. A new module or dependency starts with its entry there and its row here.
 
@@ -84,14 +84,14 @@ A workflow in `packages/backend/src/workflows` coordinates modules and owns no b
 | `source-editorial`      | ELI build reviews and the reference checks triggered by an edition change.             |
 | `submission-processing` | Learner submissions and work item intake in one transaction.                           |
 
-`packages/backend/src/database` sits outside the modules: the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), and the migrations in `database/migrations`.
+`packages/backend/src/database` sits outside the modules and holds only the table and view definitions that every module's PostgreSQL adapter shares (ADR-0035), in `database/tables`, and the migrations, in `database/migrations`. The code that runs them, such as `Transaction`, the pagination helpers and the migrator, is in `packages/backend/src/runtime/database`.
 
 Rules that no single module shows:
 
-- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`packages/backend/src/database/Transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
+- **One learning action, one transaction.** Each study mode owns its writes. A command opens one transaction through `Transaction` (`packages/backend/src/runtime/database/Transaction.ts`), so review evidence, XP, badges, streak and notifications written by other modules commit or roll back with the answer (ADR-0012).
 - **Mock exam answers count once.** `mock-exams` records the final answers of a finished attempt as written learning events through `written-study`; draft answers never count.
 - **Reading is not learning.** Opening question details records no learning event, review evidence, XP, streak, daily plan progress or coverage.
-- **Lock order.** A command that answers, creates, settles or ends learning work on a path takes `lockUser` first. One that only changes a mock exam attempt in progress (a draft, a flag, pause or resume) takes a shared lock on the assignment row before locking the attempt. A note or a favourite is one statement and takes no lock. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Notification delivery takes a key share lock on each recipient's account until its transaction ends. Account cleanup locks the account for update, so it cannot delete a recipient in between. Before that lock it takes the staff access lock, which every staff change takes first: a change that updates a row twice has Postgres lock the users the row names, so it could wait for the account while deleting the account waits for the row. A question report may update a work item without the staff access lock only because it updates that row once, so the assignee foreign key is not rechecked. `lockUser` is `FOR NO KEY UPDATE`, which a key share lock does not conflict with, so delivery does not wait for a learning action. The period XP rebuild works one account per transaction and takes `lockUser` before it locks `user_period_xp`, the order in which every application command writes XP, so neither holds the table while it waits for the other's account row. The development seed writes XP directly and takes no account lock. A submission's row is always locked before any of its redactions: redacting and restoring a field lock the row that holds the text, moving a source and merging items apply the submission outcomes before they move the redactions, and account cleanup locks every row of the author before it lists the remaining texts and purges the originals. A recalled question's text lives on the question's row and its status on the set, and cleanup locks both. Whoever locks several submissions takes them by kind (question reports, then recalled question sets, then app reports) and by id within a kind: a task holds several kinds at once, and its status change, merge and account cleanup must not take them in different orders. Cleanup also rewrites every app report whose address path holds the account's id, so it takes those in the same pass by id as the author's own. Every command that locks or changes an existing app report takes the staff access lock first, so these rows of other authors add no waiting cycle; a new report is an insert that holds nothing cleanup waits for.
+- **Lock order.** A command that answers, creates, settles or ends learning work on a path takes `lockUser` first. One that only changes a mock exam attempt in progress (a draft, a flag, pause or resume) takes a shared lock on the assignment row before locking the attempt. A note or a favourite is one statement and takes no lock. PathReset takes `lockUser`, locks the assignment row for update and requires the assignment version the client saw; assignment writes and resets advance it, so a repeated or stale reset is refused. Notification delivery takes a key share lock on each recipient's account until its transaction ends. Account cleanup locks the account for update, so it cannot delete a recipient in between. Before that lock it takes the staff access lock, which every staff change takes first: a change that updates a row twice has Postgres lock the users the row names, so it could wait for the account while deleting the account waits for the row. A question report may update a work item without the staff access lock only because it updates that row once, so the assignee foreign key is not rechecked. `lockUser` is `FOR NO KEY UPDATE`, which a key share lock does not conflict with, so delivery does not wait for a learning action. The development seed writes XP directly and takes no account lock. A submission's row is always locked before any of its redactions: redacting and restoring a field lock the row that holds the text, moving a source and merging items apply the submission outcomes before they move the redactions, and account cleanup locks every row of the author before it lists the remaining texts and purges the originals. A recalled question's text lives on the question's row and its status on the set, and cleanup locks both. Whoever locks several submissions takes them by kind (question reports, then recalled question sets, then app reports) and by id within a kind: a task holds several kinds at once, and its status change, merge and account cleanup must not take them in different orders. Cleanup also rewrites every app report whose address path holds the account's id, so it takes those in the same pass by id as the author's own. Every command that locks or changes an existing app report takes the staff access lock first, so these rows of other authors add no waiting cycle; a new report is an insert that holds nothing cleanup waits for.
 - **What a path reset keeps.** XP, streak, notes, favourites, anonymous statistics, submissions, exam feedback and notifications.
 - **New tables with private data.** A table with `user_id` and `qualification_path_id` is deleted by path reset or deliberately kept, and every table referencing a user is deleted or anonymized by account cleanup. Inventory tests fail otherwise. Cleanup and path reset both call each owner's account data service.
 - **Anonymous statistics** (ADR-0023) have no user column or foreign key to private data, are updated in the answer transaction and survive resets and account deletion.

@@ -5,10 +5,10 @@ import { apiFileRole } from '../../source-role-policy.ts'
 import { normalizedPath } from './path.ts'
 
 const sqlFolder = /\/packages\/backend\/src\/(?:database\/migrations|seed)\//
-const offsetPagination = /\/packages\/backend\/src\/database\/OffsetPagination\.ts$/
+const offsetPagination = /\/packages\/backend\/src\/runtime\/database\/OffsetPagination\.ts$/
 
 const sqlClientFile =
-  /\/packages\/backend\/src\/(?:database\/Transaction|runtime\/jobs\/JobQueue)\.ts$/
+  /\/packages\/backend\/src\/runtime\/(?:database\/Transaction|jobs\/JobQueue)\.ts$/
 
 const moduleFolder = /\/src\/(?:modules|workflows)\//
 

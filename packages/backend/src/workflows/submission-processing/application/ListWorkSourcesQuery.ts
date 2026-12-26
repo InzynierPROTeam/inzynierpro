@@ -7,7 +7,6 @@ import {
 } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect, Option } from 'effect'
-import type { OffsetPageRequest } from '~backend/database/OffsetPagination.js'
 import {
   type RecallAssessment,
   type WorkItemSource,
@@ -19,6 +18,7 @@ import {
   type SubmissionForEditors,
   SubmissionsForEditors,
 } from '~backend/modules/submissions/public.js'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 
 import * as SubmissionReferencePolicy from '../domain/SubmissionReferencePolicy.js'
 

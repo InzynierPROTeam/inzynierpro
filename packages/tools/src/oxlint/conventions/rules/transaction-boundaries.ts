@@ -8,7 +8,7 @@ import { normalizedPath } from './path.ts'
 import { importedNames, isCommand, reachedSources } from './write-dependencies.ts'
 
 const transactionModule = /\/Transaction(?:\.[cm]?[jt]s)?$/
-const transactionFile = /\/packages\/backend\/src\/database\/Transaction\.ts$/
+const transactionFile = /\/packages\/backend\/src\/runtime\/database\/Transaction\.ts$/
 const coreLayers = new Set(['domain', 'ports', 'application'])
 
 export const transactionBoundariesRule = defineRule({
@@ -22,7 +22,7 @@ export const transactionBoundariesRule = defineRule({
       command:
         'Extract shared work into an application service. Commands cannot call other commands.',
       rawTransaction:
-        'Use Transaction.run. The SQL transaction belongs in ~backend/database/Transaction.js.',
+        'Use Transaction.run. The SQL transaction belongs in ~backend/runtime/database/Transaction.js.',
       transaction: 'Only commands can open transactions inside modules.',
     },
   },

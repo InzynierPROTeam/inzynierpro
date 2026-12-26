@@ -3,7 +3,7 @@ import { CatalogueDocumentMaterialNotFound } from '@inzpro/api-contracts/modules
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
-import { mapOffsetPage } from '~backend/database/OffsetPagination.js'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { withContentAssetAddresses } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 

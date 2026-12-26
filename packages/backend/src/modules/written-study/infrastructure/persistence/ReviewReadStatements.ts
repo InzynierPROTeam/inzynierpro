@@ -11,7 +11,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
@@ -23,6 +22,7 @@ import {
   writtenReviewStates,
 } from '~backend/database/tables/written-study.js'
 import { ReviewQueue } from '~backend/modules/learning/public.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import { CandidateRow } from './CandidateStatements.js'
 

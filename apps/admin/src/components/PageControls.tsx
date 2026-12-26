@@ -1,9 +1,9 @@
-import type { OffsetPaginationMeta } from '@inzpro/api-contracts/utils/pagination'
+import type { OffsetPaginationMeta } from '@inzpro/domain/common/pagination'
 import { Button } from '@inzpro/ui/components/button'
 import { m } from '~admin/paraglide/messages.js'
 
 type PageControlsProps = {
-  meta: typeof OffsetPaginationMeta.Type
+  meta: OffsetPaginationMeta
   onPageChange: (page: number) => void
 }
 

@@ -33,3 +33,29 @@ export const sortDirections = [ascendingSort, descendingSort] as const
 export const SortDirection = Schema.Literals(sortDirections)
 
 export type SortDirection = typeof SortDirection.Type
+
+export const CursorPaginationMeta = Schema.Struct({
+  nextCursor: Schema.optional(Cursor),
+  hasMore: Schema.Boolean,
+})
+
+export type CursorPaginationMeta = typeof CursorPaginationMeta.Type
+
+export const OffsetPaginationMeta = Schema.Struct({
+  total: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  page: PageNumber,
+  limit: PageLimit,
+  offset: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+})
+
+export type OffsetPaginationMeta = typeof OffsetPaginationMeta.Type
+
+export type CursorPage<A> = {
+  readonly data: ReadonlyArray<A>
+  readonly meta: CursorPaginationMeta
+}
+
+export type OffsetPage<A> = {
+  readonly data: ReadonlyArray<A>
+  readonly meta: OffsetPaginationMeta
+}

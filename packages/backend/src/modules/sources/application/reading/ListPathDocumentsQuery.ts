@@ -1,8 +1,8 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
-import type { CursorPageRequest } from '~backend/database/CursorPagination.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import type { CursorPageRequest } from '~backend/runtime/database/CursorPagination.js'
 
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'
 

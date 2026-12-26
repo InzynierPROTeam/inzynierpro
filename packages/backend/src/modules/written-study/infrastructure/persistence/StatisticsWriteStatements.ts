@@ -1,10 +1,10 @@
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   writtenAnswerOptionStatistics,
   writtenQuestionStatistics,
 } from '~backend/database/tables/written-study.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const excludedStatistics = writtenQuestionStatistics.as('excluded')
 

@@ -8,14 +8,14 @@ import {
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { cursorQuery } from '~backend/database/CursorPagination.js'
-import * as Table from '~backend/database/Table.js'
 import {
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
   specializations,
 } from '~backend/database/tables/qualifications.js'
+import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import {
   QualificationKind,

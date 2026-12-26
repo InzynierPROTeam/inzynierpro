@@ -1,7 +1,7 @@
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Array as Arr, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type { MaterialUpdateRunId } from '../domain/MaterialUpdate.js'
 import { collectPathUpdate } from './PathMaterialUpdate.js'

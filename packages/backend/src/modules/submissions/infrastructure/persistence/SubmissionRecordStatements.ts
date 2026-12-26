@@ -11,7 +11,6 @@ import {
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Match, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   appReports,
   questionReports,
@@ -19,6 +18,7 @@ import {
   recalledQuestionSets,
 } from '~backend/database/tables/submissions.js'
 import type { QuestionContentRevision } from '~backend/modules/learning-content/public.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 import type { AppReport } from '../../domain/AppReport.js'
 import type { QuestionReport } from '../../domain/QuestionReport.js'

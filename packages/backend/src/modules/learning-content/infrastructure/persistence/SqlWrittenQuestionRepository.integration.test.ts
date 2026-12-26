@@ -1,6 +1,6 @@
 import { expect } from '@effect/vitest'
 import { DateTime, Effect, Layer, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 

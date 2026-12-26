@@ -12,7 +12,6 @@ import {
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   pathQuestions,
   questionAnswers,
@@ -22,6 +21,7 @@ import {
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import { pathDocuments } from '~backend/database/tables/sources.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const questions = writtenQuestions.as('q')
 

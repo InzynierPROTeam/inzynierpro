@@ -7,8 +7,8 @@ import type {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { reorderOralQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { InvalidOralStructure } from '../../domain/LearningContentErrors.js'
 import * as OralQuestionOrderPolicy from '../../domain/OralQuestionOrderPolicy.js'

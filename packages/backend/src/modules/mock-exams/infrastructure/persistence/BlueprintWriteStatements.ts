@@ -1,7 +1,6 @@
 import { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import * as Table from '~backend/database/Table.js'
 import {
   examBlueprintPaths,
   examBlueprintSectionDocuments,
@@ -9,6 +8,7 @@ import {
   examBlueprintVersions,
   examBlueprints,
 } from '~backend/database/tables/mock-exams.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 export const makeBlueprintWriteStatements = (sql: SqlClient.SqlClient) => ({
   createBlueprint: SqlSchema.void({

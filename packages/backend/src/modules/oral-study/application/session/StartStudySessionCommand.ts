@@ -6,7 +6,6 @@ import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-s
 import { oralExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { Transaction } from '~backend/database/Transaction.js'
 import { UserLocks } from '~backend/modules/identity/public.js'
 import {
   currentLearningRound,
@@ -14,6 +13,7 @@ import {
   StaleSessionScope,
 } from '~backend/modules/learning/public.js'
 import { PreparationAccess } from '~backend/modules/preparation/public.js'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as OralQuestionScopePolicy from '../../domain/OralQuestionScopePolicy.js'
 import * as SessionSettingsPolicy from '../../domain/SessionSettingsPolicy.js'

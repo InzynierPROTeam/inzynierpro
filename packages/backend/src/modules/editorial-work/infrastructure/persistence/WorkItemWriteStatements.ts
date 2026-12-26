@@ -18,8 +18,6 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { advisoryLockKey } from '~backend/database/AdvisoryLock.js'
-import * as Table from '~backend/database/Table.js'
 import {
   workAssessments,
   workEvents,
@@ -29,6 +27,8 @@ import {
   workTargets,
   workUnattachedSources,
 } from '~backend/database/tables/editorial-work.js'
+import { advisoryLockKey } from '~backend/runtime/database/AdvisoryLock.js'
+import * as Table from '~backend/runtime/database/Table.js'
 
 const originals = workTargets.as('original')
 
