@@ -27,7 +27,7 @@ import * as SharedResponseMapper from '~backend/modules/learning-content/http/Sh
 import type { WithQuestionReferences } from '~backend/modules/learning-content/public.js'
 import * as SharedQuestionNoteResponseMapper from '~backend/modules/learning/http/SharedQuestionNoteResponseMapper.js'
 import { answeredPercent, studySessionStatus } from '~backend/modules/learning/public.js'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { FavoriteQuestionItem, QuestionNoteItem } from '../domain/PersonalQuestion.js'
@@ -70,10 +70,10 @@ export const toSessionQuestionResponse = (
   addresses: ContentAssetAddresses,
 ): OralSessionQuestionDto => ({
   ...question,
-  body: toResolvedRichContentDto(body, addresses),
-  answer: toResolvedRichContentDto(answer, addresses),
+  body: toResolvedRichContentResponse(body, addresses),
+  answer: toResolvedRichContentResponse(answer, addresses),
   references: references.map(reference =>
-    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+    SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
   note: Option.match(note, {
     onNone: () => null,
@@ -112,10 +112,10 @@ export const toQuestionDetailsResponse = (
     ),
     reviewAvailableAt: Option.getOrNull(Option.map(reviewAvailableAt, dateTimeUtcToUtcIsoDateTime)),
   },
-  body: toResolvedRichContentDto(body, addresses),
-  answer: toResolvedRichContentDto(answer, addresses),
+  body: toResolvedRichContentResponse(body, addresses),
+  answer: toResolvedRichContentResponse(answer, addresses),
   references: references.map(reference =>
-    SharedResponseMapper.toQuestionReferenceDto(reference, addresses),
+    SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
   note: Option.match(note, {
     onNone: () => null,
@@ -207,7 +207,7 @@ export const toQuizCheckResponse = (
       isCorrect,
       selectedOptionIds,
       correctOptionIds: options.filter(option => option.isCorrect).map(option => option.id),
-      explanation: toResolvedRichContentDto(explanation, addresses),
+      explanation: toResolvedRichContentResponse(explanation, addresses),
       answeredAt: dateTimeUtcToUtcIsoDateTime(answeredAt),
     }),
   }),
@@ -234,19 +234,25 @@ export const toSessionQuizResponse = ({
 export const toCategoryQuestionResponse = (
   { body, ...question }: CategoryQuestion,
   addresses: ContentAssetAddresses,
-): OralCategoryQuestionItemDto => ({ ...question, body: toResolvedRichContentDto(body, addresses) })
+): OralCategoryQuestionItemDto => ({
+  ...question,
+  body: toResolvedRichContentResponse(body, addresses),
+})
 
 export const toFavoriteQuestionResponse = (
   { body, ...item }: FavoriteQuestionItem,
   addresses: ContentAssetAddresses,
-): OralFavoriteQuestionItemDto => ({ ...item, body: toResolvedRichContentDto(body, addresses) })
+): OralFavoriteQuestionItemDto => ({
+  ...item,
+  body: toResolvedRichContentResponse(body, addresses),
+})
 
 export const toQuestionNoteResponse = (
   { body, note, ...item }: QuestionNoteItem,
   addresses: ContentAssetAddresses,
 ): OralQuestionNoteItemDto => ({
   ...item,
-  body: toResolvedRichContentDto(body, addresses),
+  body: toResolvedRichContentResponse(body, addresses),
   note: SharedQuestionNoteResponseMapper.toResponse(note),
 })
 

@@ -21,8 +21,8 @@ const unansweredDto = {
 
 it('answers a listed submission in the form of its type', () => {
   expect(
-    SubmissionResponseMapper.toMySubmissionDto({ type: 'app_report', reported: appReport }),
-  ).toEqual(SharedResponseMapper.toAppReportSubmissionDto(appReport))
+    SubmissionResponseMapper.toMySubmissionResponse({ type: 'app_report', reported: appReport }),
+  ).toEqual(SharedResponseMapper.toAppReportSubmissionResponse(appReport))
 })
 
 it('answers feedback with its progress and given answers', () => {
@@ -36,7 +36,7 @@ it('answers feedback with its progress and given answers', () => {
     answers: { ...unansweredExamFeedback, declaredResult: Option.some(passed) },
   }
 
-  expect(SubmissionResponseMapper.toExamFeedbackDto(feedback)).toEqual({
+  expect(SubmissionResponseMapper.toExamFeedbackResponse(feedback)).toEqual({
     ...feedback,
     answers: { ...unansweredDto, declaredResult: 'passed' },
   })

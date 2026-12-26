@@ -26,7 +26,7 @@ it('lists the contents of a preview whose assets need addresses', () => {
 })
 
 it('answers empty fields where there is no current version', () => {
-  expect(SharedPreviewResponseMapper.toPreviewDto(null, new Map<never, string>())).toEqual({
+  expect(SharedPreviewResponseMapper.toPreviewResponse(null, new Map<never, string>())).toEqual({
     questionText: null,
     answers: [],
     oralBody: null,

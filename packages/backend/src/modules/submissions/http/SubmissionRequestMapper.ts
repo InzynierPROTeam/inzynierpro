@@ -3,7 +3,7 @@ import { Option } from 'effect'
 
 import type { ExamFeedbackAnswers } from '../domain/ExamFeedback.js'
 
-export const fromExamFeedbackAnswersDto = (
+export const fromExamFeedbackAnswersPayload = (
   answers: ExamFeedbackAnswersDto,
 ): ExamFeedbackAnswers => ({
   declaredResult: Option.fromNullOr(answers.declaredResult),

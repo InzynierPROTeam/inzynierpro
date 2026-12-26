@@ -29,7 +29,7 @@ const source = {
 
 describe('WorkSourceResponseMapper', () => {
   it('writes what a source does not have as null', () => {
-    expect(WorkSourceResponseMapper.toWorkSourceDto(source, new Map())).toMatchObject({
+    expect(WorkSourceResponseMapper.toWorkSourceResponse(source, new Map())).toMatchObject({
       comment: null,
       revisionId: null,
       questionId: null,
@@ -48,7 +48,7 @@ describe('WorkSourceResponseMapper', () => {
       expiresAt: createdAt,
     }
 
-    expect(WorkSourceResponseMapper.toWorkRedactionDto(redaction)).toEqual({
+    expect(WorkSourceResponseMapper.toWorkRedactionResponse(redaction)).toEqual({
       ...redaction,
       expiresAt: DateTime.formatIso(createdAt),
     })

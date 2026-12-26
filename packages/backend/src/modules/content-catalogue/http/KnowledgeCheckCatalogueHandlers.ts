@@ -21,7 +21,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckCatalogue', 
           }),
         ),
         Effect.map(page =>
-          mapOffsetPage(page, KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckSummaryDto),
+          mapOffsetPage(
+            page,
+            KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckSummaryResponse,
+          ),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
@@ -40,7 +43,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckCatalogue', 
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(
             KnowledgeCheckCatalogueResponseMapper.knowledgeCheckContents,
-            KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckDto,
+            KnowledgeCheckCatalogueResponseMapper.toKnowledgeCheckResponse,
           ),
         ),
         Effect.catchTags({

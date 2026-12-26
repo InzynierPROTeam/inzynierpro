@@ -12,7 +12,7 @@ describe('the learning content response mapper', () => {
       expiresAt: DateTime.makeUnsafe('2026-01-01T12:00:00.000Z'),
     } as never
 
-    expect(LearningContentResponseMapper.toContentUploadDto(upload).expiresAt).toBe(
+    expect(LearningContentResponseMapper.toContentUploadResponse(upload).expiresAt).toBe(
       '2026-01-01T12:00:00.000Z',
     )
   })

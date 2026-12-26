@@ -16,7 +16,7 @@ export const toResponse = (
   status: section.status,
   content: Option.match(section.content, {
     onNone: () => null,
-    onSome: content => ResolvedRichContentMapper.toResolvedRichContentDto(content, addresses),
+    onSome: content => ResolvedRichContentMapper.toResolvedRichContentResponse(content, addresses),
   }),
 })
 

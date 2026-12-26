@@ -6,7 +6,7 @@ import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAsse
 
 import type * as GetReferenceCheckQuery from '../application/GetReferenceCheckQuery.js'
 
-export const toEditionReviewDto = (review: EditionReview) => ({
+export const toEditionReviewResponse = (review: EditionReview) => ({
   ...review,
   addedCount: Option.getOrNull(review.addedCount),
   changedCount: Option.getOrNull(review.changedCount),
@@ -19,7 +19,7 @@ export const editionReviewContents = ({ before, after }: EditionReviewChange) =>
   ...Option.toArray(after.content),
 ]
 
-export const toEditionReviewChangeDto = (
+export const toEditionReviewChangeResponse = (
   {
     before,
     after,
@@ -49,7 +49,7 @@ export const referenceCheckContents = (check: ReferenceCheckDetailsModel) =>
     ),
   )
 
-export const toReferenceCheckDto = (
+export const toReferenceCheckResponse = (
   check: ReferenceCheckDetailsModel,
   addresses: ContentAssetAddresses,
 ) => ({

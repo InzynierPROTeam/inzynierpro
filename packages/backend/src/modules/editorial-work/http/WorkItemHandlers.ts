@@ -75,7 +75,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(
             SharedPreviewResponseMapper.previewContents,
-            WorkItemResponseMapper.toWorkTargetDto,
+            WorkItemResponseMapper.toWorkTargetResponse,
           ),
         ),
         Effect.catchTags({
@@ -88,7 +88,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(user =>
           ListWorkHistoryQuery.execute({ actorId: user.id, itemId: params.id, page: query }),
         ),
-        Effect.map(page => mapOffsetPage(page, WorkItemResponseMapper.toHistoryEntryDto)),
+        Effect.map(page => mapOffsetPage(page, WorkItemResponseMapper.toHistoryEntryResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

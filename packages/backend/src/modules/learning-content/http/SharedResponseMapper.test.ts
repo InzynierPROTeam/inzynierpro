@@ -18,7 +18,7 @@ const reference = {
 
 const map = (value: typeof reference) =>
   // SAFETY: a reference without an excerpt needs no brands and no asset addresses.
-  SharedResponseMapper.toQuestionReferenceDto(value as never, new Map() as never)
+  SharedResponseMapper.toQuestionReferenceResponse(value as never, new Map() as never)
 
 describe('a question reference response', () => {
   it('spells absent values as null and leaves the historical edition out', () => {

@@ -9,7 +9,7 @@ const address = DocumentSectionAddress.make('art:1')
 
 describe('WorkReviewResponseMapper', () => {
   it('writes the unknown counts of an edition review as null', () => {
-    expect(WorkReviewResponseMapper.toEditionReviewDto(editionReview)).toEqual({
+    expect(WorkReviewResponseMapper.toEditionReviewResponse(editionReview)).toEqual({
       ...editionReview,
       addedCount: null,
       changedCount: 1,
@@ -34,7 +34,7 @@ describe('WorkReviewResponseMapper', () => {
       ],
     }
 
-    expect(WorkReviewResponseMapper.toReferenceCheckDto(check, new Map())).toEqual({
+    expect(WorkReviewResponseMapper.toReferenceCheckResponse(check, new Map())).toEqual({
       beforeLabel: 'Before',
       afterLabel: 'After',
       canResolve: false,

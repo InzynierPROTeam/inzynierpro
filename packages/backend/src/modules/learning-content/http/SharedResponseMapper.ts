@@ -9,7 +9,7 @@ import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAsse
 
 import type { QuestionReference, ReferenceExcerpt } from '../domain/QuestionReference.js'
 
-const toReferenceExcerptDto = (
+const toReferenceExcerptResponse = (
   excerpt: ReferenceExcerpt,
   addresses: ContentAssetAddresses,
 ): ReferenceExcerptDto => ({
@@ -21,7 +21,7 @@ const toReferenceExcerptDto = (
   includesSiblings: excerpt.includesSiblings,
 })
 
-export const toQuestionReferenceDto = (
+export const toQuestionReferenceResponse = (
   reference: QuestionReference,
   addresses: ContentAssetAddresses,
 ): QuestionReferenceDto => {
@@ -38,7 +38,7 @@ export const toQuestionReferenceDto = (
     isLinked: reference.isLinked,
     excerpt: Option.match(reference.excerpt, {
       onNone: () => null,
-      onSome: excerpt => toReferenceExcerptDto(excerpt, addresses),
+      onSome: excerpt => toReferenceExcerptResponse(excerpt, addresses),
     }),
   }
 

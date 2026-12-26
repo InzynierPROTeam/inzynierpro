@@ -13,20 +13,20 @@ import type { ExamFeedback } from '../domain/ExamFeedback.js'
 import type { ReportedSubmission } from '../domain/Submission.js'
 import * as SharedResponseMapper from './SharedResponseMapper.js'
 
-export const toMySubmissionDto = Match.type<ReportedSubmission>().pipe(
+export const toMySubmissionResponse = Match.type<ReportedSubmission>().pipe(
   Match.withReturnType<MySubmission>(),
   Match.discriminators('type')({
     [questionReportSubmission]: submission =>
-      SharedResponseMapper.toQuestionReportSubmissionDto(submission.reported),
+      SharedResponseMapper.toQuestionReportSubmissionResponse(submission.reported),
     [recalledQuestionSetSubmission]: submission =>
-      SharedResponseMapper.toRecalledQuestionSetSubmissionDto(submission.reported),
+      SharedResponseMapper.toRecalledQuestionSetSubmissionResponse(submission.reported),
     [appReportSubmission]: submission =>
-      SharedResponseMapper.toAppReportSubmissionDto(submission.reported),
+      SharedResponseMapper.toAppReportSubmissionResponse(submission.reported),
   }),
   Match.exhaustive,
 )
 
-export const toExamFeedbackDto = ({
+export const toExamFeedbackResponse = ({
   examPart,
   examSession,
   isAfterExam,

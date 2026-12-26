@@ -6,7 +6,7 @@ import type {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
 import * as SharedExamSessionResponseMapper from '~backend/modules/qualifications/http/SharedExamSessionResponseMapper.js'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type { ProcessGuide, ProcessGuideStage } from '../domain/ProcessGuide.js'
@@ -20,7 +20,7 @@ const toStageResponse = (
   code: stage.code,
   name: stage.name,
   phase: stage.phase,
-  description: toResolvedRichContentDto(stage.description, addresses),
+  description: toResolvedRichContentResponse(stage.description, addresses),
   sourceUrl: stage.sourceUrl,
   checkedAt: dateTimeUtcToUtcIsoDateTime(stage.checkedAt),
   date: Option.getOrNull(

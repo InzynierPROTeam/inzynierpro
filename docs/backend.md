@@ -144,7 +144,7 @@ A larger module groups `application/` by feature, one directory per area:
 | `application/ports/`          | `*Repository`, `*Reader`, `*Scheduler`, `*Queue`, `*Client`, `*Errors` | `domain/`, the errors of the contract and the port types below                                                                                        |
 | `infrastructure/persistence/` | `Sql*Repository`, `Sql*Reader`, `*Statements`                          | Ports, their errors, `domain/`, `database/`, `runtime/`                                                                                               |
 | `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`, `integrations/Http*Client`      | Ports, their errors, `domain/`, `runtime/`                                                                                                            |
-| `http/`                       | `*Handlers`, `*ResponseMapper`                                         | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
+| `http/`                       | `*Handlers`, `*RequestMapper`, `*ResponseMapper`                       | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
 | `http/Shared*ResponseMapper`  | Shared wire shapes                                                     | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
 | `jobs/`                       | `*Handler`                                                             | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
 | `testing/`                    | Fixtures, doubles, their contracts and scenario tests                  | What it tests                                                                                                                                         |
@@ -197,16 +197,19 @@ Wires the module's adapters, services, HTTP handlers and job handlers, and nothi
 - Lowercase exceptions: `main`, `server`, `worker`, `status`, `env`, `migrate`, `layers`, `public`, the package entries, tables, migrations and tool configuration.
 - A test is `X.test.ts` or `X.integration.test.ts` beside `X.ts`. A scenario over several files lives in `testing/`.
 
-| File        | Exports                     |
-| ----------- | --------------------------- |
-| Command     | `execute`                   |
-| Query       | `execute`                   |
-| Decider     | `decide`, `evolve`          |
-| Policy      | Names of the business rules |
-| Job handler | `handle`                    |
-| Adapter     | `layer`                     |
-| Handlers    | `layer`                     |
-| Mapper      | `toResponse`                |
+| File            | Exports                     |
+| --------------- | --------------------------- |
+| Command         | `execute`                   |
+| Query           | `execute`                   |
+| Decider         | `decide`, `evolve`          |
+| Policy          | Names of the business rules |
+| Job handler     | `handle`                    |
+| Adapter         | `layer`                     |
+| Handlers        | `layer`                     |
+| Response mapper | `toResponse`, `to…Response` |
+| Request mapper  | Names of what it reads      |
+
+A mapper converts in one direction and is named for it: `*ResponseMapper.ts` turns domain values into wire shapes, `*RequestMapper.ts` turns a payload into what `application/` takes. A function that returns a wire shape ends in `Response`, never `Dto`.
 
 - Import a module of operations as a namespace with the file's name (`import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'`). Import services, schemas, errors and constants by name.
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.

@@ -31,7 +31,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkSubmissions', handlers
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(
             SharedPreviewResponseMapper.previewContents,
-            WorkSourceResponseMapper.toWorkSourceDto,
+            WorkSourceResponseMapper.toWorkSourceResponse,
           ),
         ),
         Effect.catchTags({
@@ -44,7 +44,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkSubmissions', handlers
         Effect.flatMap(user =>
           ListWorkRedactionsQuery.execute({ actorId: user.id, itemId: params.id, page: query }),
         ),
-        Effect.map(page => mapOffsetPage(page, WorkSourceResponseMapper.toWorkRedactionDto)),
+        Effect.map(page => mapOffsetPage(page, WorkSourceResponseMapper.toWorkRedactionResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

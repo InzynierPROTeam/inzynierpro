@@ -53,9 +53,9 @@ describe('OralCatalogueResponseMapper', () => {
       updatedAt: at,
     }
 
-    expect(OralCatalogueResponseMapper.toOralQuestionSummaryDto(questionSummary(summary))).toEqual(
-      summary,
-    )
+    expect(
+      OralCatalogueResponseMapper.toOralQuestionSummaryResponse(questionSummary(summary)),
+    ).toEqual(summary)
   })
 
   it('shows a question with its category and draft only when it has one', () => {
@@ -67,7 +67,7 @@ describe('OralCatalogueResponseMapper', () => {
       paths: [],
     }
 
-    expect(OralCatalogueResponseMapper.toOralQuestionDetailsDto(published)).toEqual({
+    expect(OralCatalogueResponseMapper.toOralQuestionDetailsResponse(published)).toEqual({
       questionId: id(3),
       category: { id: id(1), name: 'Roboty ziemne' },
       position: 2,
@@ -77,7 +77,7 @@ describe('OralCatalogueResponseMapper', () => {
       paths: [],
       knowledgeChecksToReapprove: 1,
     })
-    expect(OralCatalogueResponseMapper.toOralQuestionDetailsDto(edited).draft).toEqual({
+    expect(OralCatalogueResponseMapper.toOralQuestionDetailsResponse(edited).draft).toEqual({
       revisionId: id(4),
       version: 2,
     })
@@ -106,7 +106,10 @@ describe('OralCatalogueResponseMapper', () => {
     })
 
     expect(
-      OralCatalogueResponseMapper.toOralRevisionDto({ ...revision, references: [] }, new Map()),
+      OralCatalogueResponseMapper.toOralRevisionResponse(
+        { ...revision, references: [] },
+        new Map(),
+      ),
     ).toEqual({
       revisionId: id(2),
       changeKind: null,
@@ -147,9 +150,9 @@ describe('OralCatalogueResponseMapper', () => {
       sourceKind: 'official',
     }
 
-    expect(OralCatalogueResponseMapper.toOralStructureChangeDto(structureChange(change))).toEqual(
-      change,
-    )
-    expect(OralCatalogueResponseMapper.toOralRegionalLinkDto(regionalLink(link))).toEqual(link)
+    expect(
+      OralCatalogueResponseMapper.toOralStructureChangeResponse(structureChange(change)),
+    ).toEqual(change)
+    expect(OralCatalogueResponseMapper.toOralRegionalLinkResponse(regionalLink(link))).toEqual(link)
   })
 })

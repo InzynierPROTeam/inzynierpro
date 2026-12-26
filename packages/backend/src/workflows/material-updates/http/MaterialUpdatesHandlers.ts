@@ -24,7 +24,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MaterialUpdates', handlers
         }),
       ).pipe(
         Effect.map(page =>
-          mapCursorPage(page, MaterialUpdateResponseMapper.toChangedWrittenQuestionDto),
+          mapCursorPage(page, MaterialUpdateResponseMapper.toChangedWrittenQuestionResponse),
         ),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
@@ -45,7 +45,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'MaterialUpdates', handlers
         Effect.flatMap(
           withPageContentAssetAddresses(
             question => [question.body],
-            MaterialUpdateResponseMapper.toChangedOralQuestionDto,
+            MaterialUpdateResponseMapper.toChangedOralQuestionResponse,
           ),
         ),
         Effect.catchTags({

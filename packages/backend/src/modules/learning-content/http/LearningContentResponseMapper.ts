@@ -3,13 +3,13 @@ import type {
   LinkedOralQuestion as LinkedOralQuestionDto,
 } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 import type { IssuedContentUpload } from '~backend/runtime/storage/StoredFileModel.js'
 
 import type { LinkedOralQuestion } from '../domain/LinkedQuestion.js'
 
-export const toContentUploadDto = ({
+export const toContentUploadResponse = ({
   assetId,
   uploadUrl,
   expiresAt,
@@ -19,10 +19,10 @@ export const toContentUploadDto = ({
   expiresAt: dateTimeUtcToUtcIsoDateTime(expiresAt),
 })
 
-export const toLinkedOralQuestionDto = (
+export const toLinkedOralQuestionResponse = (
   question: LinkedOralQuestion,
   addresses: ContentAssetAddresses,
 ): LinkedOralQuestionDto => ({
   ...question,
-  body: toResolvedRichContentDto(question.body, addresses),
+  body: toResolvedRichContentResponse(question.body, addresses),
 })

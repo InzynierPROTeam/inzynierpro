@@ -53,7 +53,7 @@ it('answers a history entry with the names it has', () => {
     createdAt: at,
   }
 
-  expect(WorkItemResponseMapper.toHistoryEntryDto(entry)).toEqual({
+  expect(WorkItemResponseMapper.toHistoryEntryResponse(entry)).toEqual({
     id: entry.id,
     kind: 'note',
     actor: 'Redaktor',
@@ -68,7 +68,7 @@ it('answers a history entry with the names it has', () => {
 
 it('answers a target without a current version with no revision', () => {
   expect(
-    WorkItemResponseMapper.toWorkTargetDto(
+    WorkItemResponseMapper.toWorkTargetResponse(
       { ...question, preview: Option.none() },
       new Map<never, string>(),
     ),

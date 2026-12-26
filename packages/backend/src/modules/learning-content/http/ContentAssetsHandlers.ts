@@ -19,7 +19,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentAssets', handlers =
         Effect.flatMap(user =>
           RequestContentUploadCommand.execute({ actorId: user.id, ...payload }),
         ),
-        Effect.map(LearningContentResponseMapper.toContentUploadDto),
+        Effect.map(LearningContentResponseMapper.toContentUploadResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
         }),

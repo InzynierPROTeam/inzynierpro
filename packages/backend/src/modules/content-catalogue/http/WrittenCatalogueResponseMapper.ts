@@ -6,7 +6,7 @@ import {
 } from '@inzpro/api-contracts/modules/written-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import {
@@ -17,14 +17,14 @@ import {
 } from '../domain/WrittenCatalogueModel.js'
 import * as CatalogueResponseMapper from './CatalogueResponseMapper.js'
 
-export const toWrittenQuestionSummaryDto = (
+export const toWrittenQuestionSummaryResponse = (
   question: WrittenQuestionSummary,
 ): WrittenQuestionSummaryDto => ({
   ...question,
   updatedAt: dateTimeUtcToUtcIsoDateTime(question.updatedAt),
 })
 
-export const toWrittenQuestionDetailsDto = (
+export const toWrittenQuestionDetailsResponse = (
   question: WrittenQuestionDetails,
 ): WrittenQuestionDetailsDto => ({
   questionId: question.questionId,
@@ -44,23 +44,23 @@ export const toWrittenQuestionDetailsDto = (
   paths: question.paths,
 })
 
-export const toWrittenRevisionDto = (
+export const toWrittenRevisionResponse = (
   revision: WrittenRevision,
   addresses: ContentAssetAddresses,
 ): WrittenRevisionDto => ({
-  ...CatalogueResponseMapper.toRevisionSummaryDto(revision),
+  ...CatalogueResponseMapper.toRevisionSummaryResponse(revision),
   version: revision.version,
   body: revision.body,
   answers: revision.answers,
-  explanation: toResolvedRichContentDto(revision.explanation, addresses),
+  explanation: toResolvedRichContentResponse(revision.explanation, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
-  references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceDto),
-  verification: CatalogueResponseMapper.toVerificationDto(revision),
+  references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
+  verification: CatalogueResponseMapper.toVerificationResponse(revision),
   answerCount: revision.answerCount,
   correctCount: revision.correctCount,
 })
 
-export const toWrittenPathChangeEntryDto = (
+export const toWrittenPathChangeEntryResponse = (
   entry: WrittenPathChangeEntry,
 ): WrittenPathChangeEntryDto => ({
   ...entry,

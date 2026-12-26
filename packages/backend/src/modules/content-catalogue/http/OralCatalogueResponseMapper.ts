@@ -7,7 +7,7 @@ import {
 } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import {
@@ -19,14 +19,14 @@ import {
 } from '../domain/OralCatalogueModel.js'
 import * as CatalogueResponseMapper from './CatalogueResponseMapper.js'
 
-export const toOralQuestionSummaryDto = (
+export const toOralQuestionSummaryResponse = (
   question: OralQuestionSummary,
 ): OralQuestionSummaryDto => ({
   ...question,
   updatedAt: dateTimeUtcToUtcIsoDateTime(question.updatedAt),
 })
 
-export const toOralQuestionDetailsDto = (
+export const toOralQuestionDetailsResponse = (
   question: OralQuestionDetails,
 ): OralQuestionDetailsDto => ({
   questionId: question.questionId,
@@ -44,23 +44,25 @@ export const toOralQuestionDetailsDto = (
   knowledgeChecksToReapprove: question.knowledgeChecksToReapprove,
 })
 
-export const toOralRevisionDto = (
+export const toOralRevisionResponse = (
   revision: OralRevision,
   addresses: ContentAssetAddresses,
 ): OralRevisionDto => ({
-  ...CatalogueResponseMapper.toRevisionSummaryDto(revision),
+  ...CatalogueResponseMapper.toRevisionSummaryResponse(revision),
   version: revision.version,
-  body: toResolvedRichContentDto(revision.body, addresses),
-  answer: toResolvedRichContentDto(revision.answer, addresses),
+  body: toResolvedRichContentResponse(revision.body, addresses),
+  answer: toResolvedRichContentResponse(revision.answer, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
-  references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceDto),
-  verification: CatalogueResponseMapper.toVerificationDto(revision),
+  references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
+  verification: CatalogueResponseMapper.toVerificationResponse(revision),
   hardCount: revision.hardCount,
   mediumCount: revision.mediumCount,
   easyCount: revision.easyCount,
 })
 
-export const toOralStructureChangeDto = (change: OralStructureChange): OralStructureChangeDto => ({
+export const toOralStructureChangeResponse = (
+  change: OralStructureChange,
+): OralStructureChangeDto => ({
   ...change,
   label: Option.getOrNull(change.label),
   previousPosition: Option.getOrNull(change.previousPosition),
@@ -69,7 +71,7 @@ export const toOralStructureChangeDto = (change: OralStructureChange): OralStruc
   changedAt: dateTimeUtcToUtcIsoDateTime(change.changedAt),
 })
 
-export const toOralRegionalLinkDto = (link: OralRegionalLink): OralRegionalLinkDto => ({
+export const toOralRegionalLinkResponse = (link: OralRegionalLink): OralRegionalLinkDto => ({
   ...link,
   recalledSetId: Option.getOrNull(link.recalledSetId),
   sourceKind: Option.getOrNull(link.sourceKind),

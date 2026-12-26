@@ -8,7 +8,7 @@ import type * as ListWorkSourcesQuery from '../application/ListWorkSourcesQuery.
 
 type WorkSource = Effect.Success<ReturnType<typeof ListWorkSourcesQuery.execute>>['data'][number]
 
-export const toWorkSourceDto = (
+export const toWorkSourceResponse = (
   { preview: revision, ...source }: WorkSource & SharedPreviewResponseMapper.WithPreview,
   addresses: ContentAssetAddresses,
 ) => {
@@ -39,14 +39,14 @@ export const toWorkSourceDto = (
     editorReply: Option.getOrNull(source.editorReply),
 
     examDate: Option.getOrNull(Option.map(source.examDate, dateTimeUtcToUtcIsoDateTime)),
-    ...SharedPreviewResponseMapper.toPreviewDto(preview, addresses),
+    ...SharedPreviewResponseMapper.toPreviewResponse(preview, addresses),
     current: preview?.current ?? null,
 
     questionId: preview?.questionId ?? null,
   }
 }
 
-export const toWorkRedactionDto = (redaction: SubmissionRedaction) => ({
+export const toWorkRedactionResponse = (redaction: SubmissionRedaction) => ({
   ...redaction,
   expiresAt: dateTimeUtcToUtcIsoDateTime(redaction.expiresAt),
 })

@@ -25,7 +25,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
           }),
         ),
         Effect.map(page =>
-          mapOffsetPage(page, ReferenceCatalogueResponseMapper.toContentDocumentDto),
+          mapOffsetPage(page, ReferenceCatalogueResponseMapper.toContentDocumentResponse),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
@@ -44,7 +44,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
         Effect.flatMap(
           withContentAssetAddresses(
             fragment => fragment.sections.flatMap(section => Option.toArray(section.content)),
-            ReferenceCatalogueResponseMapper.toDocumentFragmentDto,
+            ReferenceCatalogueResponseMapper.toDocumentFragmentResponse,
           ),
         ),
         Effect.catchTags({
@@ -65,7 +65,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
         Effect.flatMap(
           withContentAssetAddresses(
             fragment => fragment.sections.flatMap(section => Option.toArray(section.content)),
-            ReferenceCatalogueResponseMapper.toDocumentFragmentDto,
+            ReferenceCatalogueResponseMapper.toDocumentFragmentResponse,
           ),
         ),
         Effect.catchTags({

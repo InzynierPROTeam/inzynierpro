@@ -64,7 +64,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'LinkedQuestions', handlers
         Effect.flatMap(
           withPageContentAssetAddresses(
             question => [question.body],
-            LearningContentResponseMapper.toLinkedOralQuestionDto,
+            LearningContentResponseMapper.toLinkedOralQuestionResponse,
           ),
         ),
         Effect.catchTags({

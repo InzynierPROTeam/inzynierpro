@@ -20,7 +20,7 @@ export const toResponse = (item: WorkItemView): WorkItemDto => ({
   updatedAt: dateTimeUtcToUtcIsoDateTime(item.updatedAt),
 })
 
-export const toHistoryEntryDto = (entry: WorkHistoryEntry) => ({
+export const toHistoryEntryResponse = (entry: WorkHistoryEntry) => ({
   ...entry,
   actor: Option.getOrNull(entry.actor),
   value: Option.getOrNull(entry.value),
@@ -31,7 +31,7 @@ export const toHistoryEntryDto = (entry: WorkHistoryEntry) => ({
   createdAt: dateTimeUtcToUtcIsoDateTime(entry.createdAt),
 })
 
-export const toWorkTargetDto = (
+export const toWorkTargetResponse = (
   { preview, ...target }: QuestionTarget & WithPreview,
   addresses: ContentAssetAddresses,
 ) => {
@@ -39,7 +39,7 @@ export const toWorkTargetDto = (
 
   return {
     ...target,
-    ...SharedPreviewResponseMapper.toPreviewDto(current, addresses),
+    ...SharedPreviewResponseMapper.toPreviewResponse(current, addresses),
     revisionId: current?.revisionId ?? null,
   }
 }

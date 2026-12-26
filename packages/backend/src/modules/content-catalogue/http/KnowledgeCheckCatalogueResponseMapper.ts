@@ -5,7 +5,7 @@ import type {
 } from '@inzpro/api-contracts/modules/knowledge-check-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
-import { toResolvedRichContentDto } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
+import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
 import type {
@@ -14,7 +14,7 @@ import type {
   KnowledgeCheckSummary,
 } from '../domain/KnowledgeCheckCatalogueModel.js'
 
-const toRevisionDto = (
+const toRevisionResponse = (
   revision: KnowledgeCheckRevision,
   addresses: ContentAssetAddresses,
 ): KnowledgeCheckRevisionDto => ({
@@ -22,7 +22,7 @@ const toRevisionDto = (
   format: revision.format,
   prompt: revision.prompt,
   options: revision.options,
-  explanation: toResolvedRichContentDto(revision.explanation, addresses),
+  explanation: toResolvedRichContentResponse(revision.explanation, addresses),
   withdrawnAt: Option.getOrNull(Option.map(revision.withdrawnAt, dateTimeUtcToUtcIsoDateTime)),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
 })
@@ -32,25 +32,25 @@ export const knowledgeCheckContents = (check: KnowledgeCheck) =>
     Option.toArray(Option.map(revision, value => value.explanation)),
   )
 
-export const toKnowledgeCheckSummaryDto = (
+export const toKnowledgeCheckSummaryResponse = (
   summary: KnowledgeCheckSummary,
 ): KnowledgeCheckSummaryDto => ({
   ...summary,
   updatedAt: dateTimeUtcToUtcIsoDateTime(summary.updatedAt),
 })
 
-export const toKnowledgeCheckDto = (
+export const toKnowledgeCheckResponse = (
   check: KnowledgeCheck,
   addresses: ContentAssetAddresses,
 ): KnowledgeCheckDto => ({
   checkId: check.checkId,
   toReapprove: check.toReapprove,
   published: Option.getOrNull(
-    Option.map(check.published, revision => toRevisionDto(revision, addresses)),
+    Option.map(check.published, revision => toRevisionResponse(revision, addresses)),
   ),
   draft: Option.getOrNull(
     Option.map(check.draft, revision => ({
-      ...toRevisionDto(revision, addresses),
+      ...toRevisionResponse(revision, addresses),
       version: revision.version,
     })),
   ),

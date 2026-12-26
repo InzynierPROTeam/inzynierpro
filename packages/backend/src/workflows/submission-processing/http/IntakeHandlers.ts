@@ -52,7 +52,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'SubmissionIntake', handler
             }),
           ),
         ),
-        Effect.map(SharedResponseMapper.toQuestionReportSubmissionDto),
+        Effect.map(SharedResponseMapper.toQuestionReportSubmissionResponse),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           QuestionReportCommentRequired: () => Effect.fail(new QuestionReportCommentRequired()),
@@ -72,7 +72,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'SubmissionIntake', handler
             }),
           ),
         ),
-        Effect.map(SharedResponseMapper.toRecalledQuestionSetSubmissionDto),
+        Effect.map(SharedResponseMapper.toRecalledQuestionSetSubmissionResponse),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
           RecalledQuestionSetContextInvalid: () =>
@@ -88,7 +88,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'SubmissionIntake', handler
             SubmitAppReportCommand.execute({ userId: user.id, report: payload }),
           ),
         ),
-        Effect.map(SharedResponseMapper.toAppReportSubmissionDto),
+        Effect.map(SharedResponseMapper.toAppReportSubmissionResponse),
         Effect.catchTags({
           SubmissionIdReused: () => Effect.fail(new SubmissionIdReused()),
         }),

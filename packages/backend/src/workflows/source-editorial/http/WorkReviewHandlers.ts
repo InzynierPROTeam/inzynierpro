@@ -33,7 +33,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         Effect.flatMap(
           withContentAssetAddresses(
             WorkReviewResponseMapper.referenceCheckContents,
-            WorkReviewResponseMapper.toReferenceCheckDto,
+            WorkReviewResponseMapper.toReferenceCheckResponse,
           ),
         ),
         Effect.catchTags({
@@ -88,7 +88,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         Effect.flatMap(user =>
           GetEditionReviewQuery.execute({ actorId: user.id, itemId: params.id }),
         ),
-        Effect.map(WorkReviewResponseMapper.toEditionReviewDto),
+        Effect.map(WorkReviewResponseMapper.toEditionReviewResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WorkItemNotFound: () => Effect.fail(new WorkConflict()),
@@ -109,7 +109,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkReviews', handlers =>
         Effect.flatMap(
           withOffsetPageContentAssetAddresses(
             WorkReviewResponseMapper.editionReviewContents,
-            WorkReviewResponseMapper.toEditionReviewChangeDto,
+            WorkReviewResponseMapper.toEditionReviewChangeResponse,
           ),
         ),
         Effect.catchTags({

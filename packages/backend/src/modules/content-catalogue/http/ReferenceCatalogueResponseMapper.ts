@@ -8,7 +8,7 @@ import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAsse
 
 import { type ContentDocument, type DocumentFragment } from '../domain/ReferenceCatalogueModel.js'
 
-export const toContentDocumentDto = (document: ContentDocument): ContentDocumentDto => ({
+export const toContentDocumentResponse = (document: ContentDocument): ContentDocumentDto => ({
   ...document,
   currentEdition: Option.getOrNull(
     Option.map(document.currentEdition, edition => ({
@@ -18,7 +18,7 @@ export const toContentDocumentDto = (document: ContentDocument): ContentDocument
   ),
 })
 
-export const toDocumentFragmentDto = (
+export const toDocumentFragmentResponse = (
   fragment: DocumentFragment,
   addresses: ContentAssetAddresses,
 ): CatalogueDocumentFragmentDto => ({
