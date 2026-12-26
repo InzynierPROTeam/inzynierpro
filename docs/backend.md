@@ -214,7 +214,7 @@ A mapper converts in one direction and is named for it: `*ResponseMapper.ts` tur
 - Import a module of operations as a namespace with the file's name (`import * as SubmitAnswerCommand from './SubmitAnswerCommand.js'`). Import services, schemas, errors and constants by name.
 - Imports are relative inside a module and use `~backend/` between modules: `~backend/modules/preparation/public.js`. Between workspaces, use package exports.
 - A variable holding a service has the service's full name: `const studySessionRepository = yield* StudySessionRepository`, `const transaction = yield* Transaction`. Never `repository` or `tx`.
-- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`), by `Database` or `Seed`, and by `Api` or `Worker` in the applications. A name is written out as text and used once. Spans in test files are free.
+- A span is named `<Module>.<File>.<function>`: `WrittenStudy.SubmitAnswerCommand.execute`, `MockExams.SqlMockExamAttemptReader.details`. The module or workflow is written in PascalCase. Outside them its place is taken by the folder in `runtime/` (`Jobs.JobQueue.process`), by `Database`, `Seed` or `Testing`, and by `Api` or `Worker` in the applications. A name is written out as text and used once. Spans in test files are free.
 - The id of a service, queue or row class is `backend/<owner>/<Name>`, where the owner is a module, a workflow or, in `runtime/` and `database/`, the folder, as in [FileUploads](../packages/backend/src/runtime/storage/FileUploads.ts).
 
 ## Effect
@@ -245,7 +245,9 @@ A Decider is for a model with a complex lifecycle: study sessions, mock exam att
 A command owns one intent: access checks, the transaction, lock order, domain decisions and writes. A query owns one read that does something: it checks access, composes reads or computes. A read that needs none of that, such as listing the actor's own notifications, needs no query: the handler calls the reader port itself. Never write a query that only forwards to a reader. Repositories, schedulers and queues are out of a handler's reach. A job calls a command, a query or an application service.
 
 ```ts
-export const execute = Effect.fn('MarkNotificationReadCommand.execute')(function* (input: Input) {
+export const execute = Effect.fn('Notifications.MarkNotificationReadCommand.execute')(function* (
+  input: Input,
+) {
   const notificationRepository = yield* NotificationRepository
   const notificationReader = yield* NotificationReader
   const readAt = yield* DateTime.now
@@ -308,7 +310,7 @@ A reader reaches no SQL that writes. A statements file that reads for a reader c
 An adapter persists what it is given: it chooses no status or kind, applies no domain rule, raises no business decision of its own and opens no transaction. It translates storage results into the port's errors. Writing the rows of one aggregate in one method is persistence; appending a history entry is its own method, `add…Event`, `add…Change` or `add…Activity`, which the command calls next to the write. A reader bounds every lookup and list and returns stored values: a command or query applies the rule to them, such as a deadline or a study day.
 
 ```ts
-markAllRead: Effect.fn('SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
+markAllRead: Effect.fn('Notifications.SqlNotificationRepository.markAllRead')(function* (userId, readAt) {
   yield* statements.markAllRead({ userId, readAt })
 }, InfrastructureError.wrap('NotificationRepository')),
 ```
