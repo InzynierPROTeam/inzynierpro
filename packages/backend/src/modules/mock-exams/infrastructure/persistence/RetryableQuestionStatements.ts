@@ -5,10 +5,8 @@ import {
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
-  pathQuestions,
+  availableWrittenQuestions,
   questionAnswers,
-  questionRevisions,
-  writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   examBlueprintVersions,
@@ -27,13 +25,9 @@ const versions = examBlueprintVersions.as('v')
 
 const retriedQuestions = mockExamAttemptQuestions.as('q')
 
-const questions = writtenQuestions.as('w')
-
-const currentRevisions = questionRevisions.as('r')
+const available = availableWrittenQuestions.as('aq')
 
 const answers = questionAnswers.as('qa')
-
-const paths = pathQuestions.as('pq')
 
 const retrySource = Table.select({
   ...attempts.pick('blueprintId', 'blueprintVersion', 'passed'),
@@ -51,7 +45,7 @@ const retrySource = Table.select({
 const retryableQuestion = Table.select({
   section: retriedQuestions.sectionPosition,
   ...retriedQuestions.pick('questionId'),
-  questionRevisionId: currentRevisions.id,
+  questionRevisionId: available.revisionId,
 })
 
 export const fromRetryableQuestions = (
@@ -60,20 +54,12 @@ export const fromRetryableQuestions = (
 ) => sql`
   FROM ${attempts}
   JOIN ${retriedQuestions} ON ${retriedQuestions.attemptId} = ${attempts.id}
-  JOIN ${questions} ON ${questions.id} = ${retriedQuestions.questionId}
-  JOIN ${currentRevisions} ON ${currentRevisions.id} = ${questions.currentRevisionId}
+  JOIN ${available} ON ${available.qualificationPathId} = ${attempts.qualificationPathId}
+    AND ${available.questionId} = ${retriedQuestions.questionId}
   LEFT JOIN ${answers} ON ${answers.id} = ${retriedQuestions.selectedAnswerId}
   WHERE ${attempts.id} = ${attemptId}
     AND ${retriedQuestions.scoredWithdrawn} IS NOT TRUE
-    AND ${currentRevisions.publishedAt} IS NOT NULL
-    AND ${currentRevisions.withdrawnAt} IS NULL
     AND ${answers.isCorrect} IS NOT TRUE
-    AND EXISTS (
-      SELECT 1
-      FROM ${paths}
-      WHERE ${paths.qualificationPathId} = ${attempts.qualificationPathId}
-        AND ${paths.questionId} = ${questions.id}
-    )
 `
 
 export const makeRetryableQuestionStatements = (sql: SqlClient.SqlClient) => ({

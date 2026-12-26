@@ -9,10 +9,9 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
 import {
-  pathQuestions,
+  availableWrittenQuestions,
   questionAnswers,
   questionRevisions,
-  writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import { referenceDocuments } from '~backend/database/tables/sources.js'
 import {
@@ -26,9 +25,7 @@ import { CandidateRow } from '../CandidateStatements.js'
 
 const favorites = writtenFavoriteQuestions.as('f')
 
-const paths = pathQuestions.as('pq')
-
-const questions = writtenQuestions.as('q')
+const available = availableWrittenQuestions.as('aq')
 
 const revisions = questionRevisions.as('r')
 
@@ -39,7 +36,7 @@ const answers = questionAnswers.as('a')
 const notes = writtenQuestionNotes.as('n')
 
 const favoriteQuestion = Table.select({
-  questionId: questions.id,
+  questionId: available.questionId,
   ...revisions.pick('body'),
   documentId: documents.id,
   documentAbbreviation: documents.abbreviation,
@@ -59,8 +56,8 @@ const favoriteCount = Table.select({
 })
 
 const favoriteCandidate = Table.select({
-  questionId: questions.id,
-  questionRevisionId: revisions.id,
+  questionId: available.questionId,
+  questionRevisionId: available.revisionId,
   favoritedAt: favorites.createdAt,
 })
 
@@ -78,18 +75,15 @@ export const makeFavoritesReadStatements = (sql: SqlClient.SqlClient) => {
     sql`${favorites.userId} = ${userId}`,
     ...Option.match(documentId, {
       onNone: () => [],
-      onSome: id => [sql`${paths.documentId} = ${id}`],
+      onSome: id => [sql`${available.documentId} = ${id}`],
     }),
   ]
 
   const availableFavorites = (pathId: string) => sql`
     FROM ${favorites}
-    JOIN ${paths} ON ${paths.qualificationPathId} = ${pathId}
-      AND ${paths.questionId} = ${favorites.questionId}
-    JOIN ${questions} ON ${questions.id} = ${favorites.questionId}
-    JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-      AND ${revisions.publishedAt} IS NOT NULL
-      AND ${revisions.withdrawnAt} IS NULL
+    JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
+      AND ${available.questionId} = ${favorites.questionId}
+    JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
   `
 
   const favoriteQuestions = (scope: typeof FavoriteScope.Encoded) => sql`
@@ -112,11 +106,11 @@ export const makeFavoritesReadStatements = (sql: SqlClient.SqlClient) => {
             SELECT 1
             FROM ${notes}
             WHERE ${notes.userId} = ${scope.userId}
-              AND ${notes.questionId} = ${questions.id}
+              AND ${notes.questionId} = ${available.questionId}
           ) AS has_note,
           ${favoritedMoment.columns}
         ${availableFavorites(scope.pathId)}
-        JOIN ${documents} ON ${documents.id} = ${paths.documentId}
+        JOIN ${documents} ON ${documents.id} = ${available.documentId}
         WHERE ${sql.and([...favoriteConditions(scope), window.after])}
         ORDER BY ${window.orderBy}
         LIMIT ${window.limit}
@@ -138,7 +132,7 @@ export const makeFavoritesReadStatements = (sql: SqlClient.SqlClient) => {
         FROM (
           SELECT ${favoriteCandidate.columns}
           ${favoriteQuestions(scope)}
-          ORDER BY ${favorites.createdAt} DESC, ${questions.id}
+          ORDER BY ${favorites.createdAt} DESC, ${available.questionId}
           LIMIT ${limit}
         ) candidate
         JOIN ${answers} ON ${answers.questionRevisionId} = candidate.question_revision_id

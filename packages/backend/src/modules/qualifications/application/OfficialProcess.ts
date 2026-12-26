@@ -1,6 +1,7 @@
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import type { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Context, Effect, Layer, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -19,6 +20,9 @@ export class OfficialProcess extends Context.Service<
     readonly checklistItems: (
       generalChamberId: GeneralChamberId,
     ) => Effect.Effect<ReadonlyArray<ChecklistItem>, InfrastructureError>
+    readonly carryingOverItemIds: (
+      generalChamberId: GeneralChamberId,
+    ) => Effect.Effect<ReadonlyArray<ChecklistItemId>, InfrastructureError>
   }
 >()('backend/qualifications/OfficialProcess') {
   static readonly layer = Layer.effect(
@@ -33,6 +37,9 @@ export class OfficialProcess extends Context.Service<
         ),
         checklistItems: Effect.fn('Qualifications.OfficialProcess.checklistItems')(
           generalChamberId => officialProcessReader.checklistItems(generalChamberId),
+        ),
+        carryingOverItemIds: Effect.fn('Qualifications.OfficialProcess.carryingOverItemIds')(
+          generalChamberId => officialProcessReader.carryingOverItemIds(generalChamberId),
         ),
       })
     }),

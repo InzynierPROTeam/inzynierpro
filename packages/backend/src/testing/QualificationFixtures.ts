@@ -4,6 +4,7 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import type { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Array as Arr, Effect, Schema } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
@@ -100,6 +101,15 @@ export const addChecklistItem = Effect.fnUntraced(function* (item: NewChecklistI
   const { id } = yield* addChecklistItem(item)
 
   return id
+})
+
+export const setChecklistItemPublished = Effect.fnUntraced(function* (
+  id: ChecklistItemId,
+  published: boolean,
+) {
+  const { setChecklistItemPublished } = yield* statements
+
+  yield* setChecklistItemPublished({ id, published })
 })
 
 export const touchSpecializationOf = Effect.fnUntraced(function* (id: QualificationPathId) {

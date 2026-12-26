@@ -1,3 +1,4 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   type KnowledgeCheckFormat,
   OralKnowledgeCheckOptionId,
@@ -16,6 +17,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { paragraphs, type RichContent } from '@inzpro/rich-content/rich-content'
 import { Effect, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import { changeOralQuestionPaths } from '~backend/modules/learning-content/application/QuestionPaths.js'
 import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import {
   NewOralKnowledgeCheck,
@@ -64,7 +66,9 @@ export const addOralExamQuestion = Effect.fnUntraced(function* (
     body = paragraphs('Oral exam question'),
     answer = paragraphs('Oral exam answer'),
     referencedDocumentId,
+    published = true,
   }: {
+    readonly published?: boolean
     readonly body?: typeof RichContent.Encoded
     readonly answer?: typeof RichContent.Encoded
     readonly referencedDocumentId?: ReferenceDocumentId
@@ -90,12 +94,23 @@ export const addOralExamQuestion = Effect.fnUntraced(function* (
               isCritical: false,
             },
           ],
-    published: true,
+    published,
   })
 
   yield* OralQuestionFixtures.createOralQuestion(question)
 
   return question
+})
+
+export const attachOralExamQuestion = OralQuestionFixtures.assignOralQuestion
+
+export const takeOralQuestionOffPaths = Effect.fnUntraced(function* (
+  question: Parameters<typeof changeOralQuestionPaths>[0]['question'],
+  actorId: UserId,
+) {
+  const transaction = yield* Transaction
+
+  yield* transaction.run(changeOralQuestionPaths({ question, actorId, pathIds: [] }))
 })
 
 export const publishOralExamRevision = Effect.fnUntraced(function* (

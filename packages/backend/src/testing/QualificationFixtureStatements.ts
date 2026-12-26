@@ -4,6 +4,7 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
 import { Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
 import {
@@ -152,6 +153,14 @@ export const makeQualificationFixtureStatements = (sql: SqlClient.SqlClient) => 
     execute: values => sql`
       INSERT INTO ${checklistItems} ${sql.insert(values)}
       RETURNING ${insertedItem.columns}
+    `,
+  }),
+  setChecklistItemPublished: SqlSchema.void({
+    Request: Schema.Struct({ id: ChecklistItemId, published: Schema.Boolean }),
+    execute: ({ id, ...changes }) => sql`
+      UPDATE ${checklistItems}
+      SET ${sql.update(changes)}
+      WHERE ${checklistItems.id} = ${id}
     `,
   }),
   moveDistrictChamber: SqlSchema.void({

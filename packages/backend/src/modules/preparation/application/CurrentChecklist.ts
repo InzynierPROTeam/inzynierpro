@@ -37,8 +37,9 @@ export const openCurrentChecklist = Effect.fnUntraced(function* (
   }
 
   const previousTicks = yield* checklistReader.ticks([latest.value.id])
+  const carryingOver = yield* officialProcess.carryingOverItemIds(path.generalChamberId)
 
-  const ticks = ChecklistPolicy.carriedOverTicks(items, previousTicks).map(tick => ({
+  const ticks = ChecklistPolicy.carriedOverTicks(carryingOver, previousTicks).map(tick => ({
     ...tick,
     checklistId: checklist.id,
   }))

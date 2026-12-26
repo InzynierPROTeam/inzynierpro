@@ -8,14 +8,18 @@ import { Effect, Option } from 'effect'
 import {
   addExamDocument,
   addExamQuestion,
+  attachExamQuestion,
   examlessConfiguration,
   examRuntime,
+  otherExamConfiguration,
   pathOf,
   publishBlueprintVersion,
   publishExam,
+  takeQuestionOffPaths,
   withdrawExamQuestion,
 } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import { ExamBlueprintReader } from '../../application/ports/ExamBlueprintReader.js'
 
@@ -82,17 +86,21 @@ integration('SqlExamBlueprintReader', shared => {
 
         const exam = yield* publishExam({
           sections: [
-            { drawn: 1, eligible: 3 },
+            { drawn: 1, eligible: 4 },
             { drawn: 1, eligible: 0 },
           ],
           passThreshold: 1,
         })
 
         const { documentId, questions } = exam.sections[0]!
-        const [withdrawn, ...standing] = questions
+        const [withdrawn, moved, ...standing] = questions
+        const { userId } = yield* signedInVisitor
+        const otherPathId = yield* pathOf(otherExamConfiguration)
 
         yield* addExamQuestion(exam.pathId, documentId, { published: false })
         yield* withdrawExamQuestion(withdrawn!.revisionId)
+        yield* takeQuestionOffPaths({ id: moved!.id, documentId }, userId)
+        yield* attachExamQuestion(otherPathId, documentId, moved!.id)
 
         const blueprint = {
           pathId: exam.pathId,

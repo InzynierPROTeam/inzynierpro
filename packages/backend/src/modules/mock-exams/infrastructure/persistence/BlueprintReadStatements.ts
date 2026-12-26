@@ -8,10 +8,8 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Array as Arr, Effect, Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
-  pathQuestions,
+  availableWrittenQuestions,
   questionAnswers,
-  questionRevisions,
-  writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
 import {
   examBlueprintPaths,
@@ -34,11 +32,7 @@ const sectionDocuments = examBlueprintSectionDocuments.as('sd')
 
 const documents = referenceDocuments.as('d')
 
-const paths = pathQuestions.as('pq')
-
-const questions = writtenQuestions.as('w')
-
-const revisions = questionRevisions.as('r')
+const available = availableWrittenQuestions.as('aq')
 
 const blueprintVersion = Table.select({
   id: versions.blueprintId,
@@ -57,14 +51,8 @@ const pathDocument = Table.select(pathDocuments.pick('documentId'))
 
 const eligibleQuestion = Table.select({
   section: sectionDocuments.sectionPosition,
-  questionId: questions.id,
-  questionRevisionId: questions.currentRevisionId,
-})
-
-const candidate = Table.select({
-  section: sectionDocuments.sectionPosition,
-  questionId: questions.id,
-  questionRevisionId: revisions.id,
+  questionId: available.questionId,
+  questionRevisionId: available.revisionId,
 })
 
 const sectionAvailability = Table.select({
@@ -91,12 +79,8 @@ export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
   }: typeof PathBlueprintRequest.Encoded) => sql`
     SELECT DISTINCT ${eligibleQuestion.columns}
     FROM ${sectionDocuments}
-    JOIN ${paths} ON ${paths.qualificationPathId} = ${pathId}
-      AND ${paths.documentId} = ${sectionDocuments.documentId}
-    JOIN ${questions} ON ${questions.id} = ${paths.questionId}
-    JOIN ${revisions} ON ${revisions.id} = ${questions.currentRevisionId}
-      AND ${revisions.publishedAt} IS NOT NULL
-      AND ${revisions.withdrawnAt} IS NULL
+    JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
+      AND ${available.documentId} = ${sectionDocuments.documentId}
     WHERE ${sectionDocuments.blueprintId} = ${blueprintId}
       AND ${sectionDocuments.version} = ${version}
   `
@@ -176,7 +160,7 @@ export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
     }),
     findSectionCandidates: SqlSchema.findAll({
       Request: PathBlueprintRequest,
-      Result: candidate.Result,
+      Result: eligibleQuestion.Result,
       execute: request => sql`
         WITH eligible AS (${eligibleQuestions(request)})
         SELECT section, question_id, question_revision_id
