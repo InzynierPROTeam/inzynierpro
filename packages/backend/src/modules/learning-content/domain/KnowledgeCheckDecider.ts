@@ -33,25 +33,48 @@ type CommandOf<Tag extends keyof Decisions> = Extract<KnowledgeCheckCommand, { r
 type Events = ReadonlyArray<KnowledgeCheckEvent>
 
 type Decisions = {
-  readonly Create: Effect.Effect<Events, UnavailableKnowledgeCheckBasis>
-  readonly OpenDraft: Effect.Effect<
-    readonly [Extract<KnowledgeCheckEvent, { readonly _tag: 'DraftOpened' | 'DraftResumed' }>]
-  >
-  readonly SaveDraft: Effect.Effect<Events, StaleDraft>
-  readonly PublishDraft: Effect.Effect<Events, StaleDraft | UnavailableKnowledgeCheckBasis>
-  readonly DiscardDraft: Effect.Effect<Events, StaleDraft>
-  readonly Withdraw: Effect.Effect<Events, UnwithdrawableRevision>
-  readonly Reapprove: Effect.Effect<
-    Events,
-    UnreapprovableKnowledgeCheck | UnavailableKnowledgeCheckBasis
-  >
+  readonly Create: {
+    readonly events: Events
+    readonly refusal: UnavailableKnowledgeCheckBasis
+  }
+  readonly OpenDraft: {
+    readonly events: readonly [
+      Extract<KnowledgeCheckEvent, { readonly _tag: 'DraftOpened' | 'DraftResumed' }>,
+    ]
+    readonly refusal: never
+  }
+  readonly SaveDraft: {
+    readonly events: Events
+    readonly refusal: StaleDraft
+  }
+  readonly PublishDraft: {
+    readonly events: Events
+    readonly refusal: StaleDraft | UnavailableKnowledgeCheckBasis
+  }
+  readonly DiscardDraft: {
+    readonly events: Events
+    readonly refusal: StaleDraft
+  }
+  readonly Withdraw: {
+    readonly events: Events
+    readonly refusal: UnwithdrawableRevision
+  }
+  readonly Reapprove: {
+    readonly events: Events
+    readonly refusal: UnreapprovableKnowledgeCheck | UnavailableKnowledgeCheckBasis
+  }
 }
+
+type Decision<Tag extends keyof Decisions> = Effect.Effect<
+  Decisions[Tag]['events'],
+  Decisions[Tag]['refusal']
+>
 
 type Deciders = {
   readonly [Tag in keyof Decisions]: (
     check: Option.Option<KnowledgeCheck>,
     command: CommandOf<Tag>,
-  ) => Decisions[Tag]
+  ) => Decision<Tag>
 }
 
 const requireOfferableBasis = ({ basis, oralRevisionId }: Offered) =>
@@ -146,14 +169,16 @@ const deciders: Deciders = {
   }),
 }
 
-export const decide = <Tag extends keyof Decisions>(
+export const decide = Effect.fn('LearningContent.KnowledgeCheckDecider.decide')(<
+  Tag extends keyof Decisions,
+>(
   check: Option.Option<KnowledgeCheck>,
   command: CommandOf<Tag> & { readonly _tag: Tag },
-): Decisions[Tag] => {
+): Decision<Tag> => {
   const decider: Deciders[Tag] = deciders[command._tag]
 
   return decider(check, command)
-}
+})
 
 export const evolve = (check: KnowledgeCheck, event: KnowledgeCheckEvent): KnowledgeCheck =>
   KnowledgeCheckEvent.$match(event, {

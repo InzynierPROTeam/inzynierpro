@@ -8,6 +8,7 @@ import { effectFnSpanName, traceCheck } from './trace-check.ts'
 
 const operationFile = /(?:Command|Query|Workflow)$/
 const handlerFile = /Handler$/
+const deciderFile = /Decider$/
 
 const operationOf = ({ unit, layer, name }: BackendSource) => {
   if (unit.kind !== 'module' && unit.kind !== 'workflow') {
@@ -16,6 +17,10 @@ const operationOf = ({ unit, layer, name }: BackendSource) => {
 
   if (layer === 'application' && operationFile.test(name)) {
     return 'execute'
+  }
+
+  if (layer === 'domain' && deciderFile.test(name)) {
+    return 'decide'
   }
 
   return layer === 'jobs' && handlerFile.test(name) ? 'handle' : undefined

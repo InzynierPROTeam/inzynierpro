@@ -27,6 +27,7 @@ const construction = { messageId: 'construction' }
 const literal = { messageId: 'literal' }
 const transition = `${module}/application/AttemptTransition.ts`
 const policy = `${module}/domain/AttemptClockPolicy.ts`
+const decider = `${module}/domain/MockExamAttemptDecider.ts`
 const importPort = "import { AttemptReader } from '../../application/ports/AttemptReader.js'\n"
 const find = "{ find: Effect.fn('MockExams.SqlAttemptReader.find')(fn) }"
 
@@ -84,6 +85,8 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     { filename: transition, code: "const expire = Effect.fn('expire')(run)" },
     { filename: policy, code: 'export const changeAnswer = Effect.fnUntraced(run)' },
     { filename: policy, code: 'export const deadlineOf = (attempt) => attempt.deadline' },
+    { filename: decider, code: traced('decide', 'MockExams.MockExamAttemptDecider.decide') },
+    { filename: decider, code: 'export const evolve = (attempt, event) => attempt' },
   ],
   invalid: [
     { filename: finish, code: 'export const execute = () => Effect.void', errors: [untraced] },
@@ -100,6 +103,16 @@ tester.run('conventions/traced-backend-operations', tracedBackendOperationsRule,
     {
       filename: finish,
       code: traced('execute', 'FinishAttemptCommand.execute'),
+      errors: [misnamed],
+    },
+    {
+      filename: decider,
+      code: 'export const decide = (attempt, command) => deciders[command._tag](attempt)',
+      errors: [untraced],
+    },
+    {
+      filename: decider,
+      code: traced('decide', 'MockExamAttemptDecider.decide'),
       errors: [misnamed],
     },
     {
