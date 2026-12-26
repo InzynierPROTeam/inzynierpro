@@ -1,5 +1,7 @@
 import type { CursorPage } from '@inzpro/domain/common/pagination'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -11,7 +13,11 @@ import type {
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ChangedOralQuestion, ChangedWrittenQuestion } from '../../domain/ChangedQuestion.js'
-import type { MaterialUpdateWindow, QuestionEvent } from '../../domain/MaterialUpdate.js'
+import type {
+  MaterialUpdateWindow,
+  QuestionEvent,
+  ScopeVersionChange,
+} from '../../domain/MaterialUpdate.js'
 
 export type PathMaterialUpdate = {
   readonly pathId: QualificationPathId
@@ -31,6 +37,15 @@ export class MaterialUpdateReader extends Context.Service<
       },
       InfrastructureError
     >
+    readonly scopeChanges: (
+      pathId: QualificationPathId,
+      window: MaterialUpdateWindow,
+    ) => Effect.Effect<ReadonlyArray<ScopeVersionChange>, InfrastructureError>
+    readonly studying: (
+      pathId: QualificationPathId,
+      versionId: PathScopeVersionId,
+      userIds: ReadonlyArray<UserId>,
+    ) => Effect.Effect<ReadonlyArray<UserId>, InfrastructureError>
     readonly exists: (
       materialUpdate: PathMaterialUpdate,
     ) => Effect.Effect<boolean, InfrastructureError>

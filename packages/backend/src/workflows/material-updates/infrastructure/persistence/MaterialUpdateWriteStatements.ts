@@ -1,3 +1,5 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -46,6 +48,25 @@ export const makeMaterialUpdateWriteStatements = (sql: SqlClient.SqlClient) => (
         ),
         CLOCK_TIMESTAMP() - MAKE_INTERVAL(secs => ${lookbackSeconds})
       ), CLOCK_TIMESTAMP()
+      ON CONFLICT (${Table.names(materialUpdates.qualificationPathId, materialUpdates.runId)}) DO NOTHING
+      RETURNING ${startedUpdate.columns}
+    `,
+  }),
+  startScopeChange: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      pathId: QualificationPathId,
+      versionId: PathScopeVersionId,
+      at: DateTimeUtc,
+    }),
+    Result: startedUpdate.Result,
+    execute: ({ pathId, versionId, at }) => sql`
+      INSERT INTO ${materialUpdates} (${Table.names(
+        materialUpdates.qualificationPathId,
+        materialUpdates.runId,
+        materialUpdates.changesFrom,
+        materialUpdates.changesUntil,
+      )})
+      VALUES (${pathId}, ${versionId}, ${at}, ${at})
       ON CONFLICT (${Table.names(materialUpdates.qualificationPathId, materialUpdates.runId)}) DO NOTHING
       RETURNING ${startedUpdate.columns}
     `,

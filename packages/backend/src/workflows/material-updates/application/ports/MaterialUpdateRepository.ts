@@ -1,6 +1,7 @@
+import type { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import type { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Context, type Duration, type Effect, type Option } from 'effect'
+import { Context, type DateTime, type Duration, type Effect, type Option } from 'effect'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
@@ -17,6 +18,11 @@ export class MaterialUpdateRepository extends Context.Service<
       runId: MaterialUpdateRunId,
       firstLookback: Duration.Duration,
     ) => Effect.Effect<Option.Option<StartedMaterialUpdate>, InfrastructureError>
+    readonly startScopeChange: (
+      pathId: QualificationPathId,
+      versionId: PathScopeVersionId,
+      at: DateTime.Utc,
+    ) => Effect.Effect<Option.Option<MaterialUpdateId>, InfrastructureError>
     readonly recordChanges: (
       materialUpdateId: MaterialUpdateId,
       changes: MaterialChanges,

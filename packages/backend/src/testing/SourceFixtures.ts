@@ -51,6 +51,9 @@ export const createEliBuild = (build: { identifier: EliIdentifier; actorId: User
 export const createSyllabusInterpretation = (authorId: UserId) =>
   run(statements => statements.addSyllabusInterpretation(authorId))
 
+export const narrowPathScope = (pathId: QualificationPathId, documentId: ReferenceDocumentId) =>
+  run(statements => statements.addScopeVersionWithout({ pathId, documentId }))
+
 export const findBuildFailure = (buildId: EliBuildId) =>
   run(statements => statements.findBuildFailure(buildId))
 

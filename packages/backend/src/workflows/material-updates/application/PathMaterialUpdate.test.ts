@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { UserId } from '@inzpro/domain/modules/identity/user'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -8,7 +9,11 @@ import { NotificationDelivery } from '~backend/modules/notifications/public.js'
 import { LearnerPaths } from '~backend/modules/preparation/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import { MaterialUpdateRunId, type QuestionEventKind } from '../domain/MaterialUpdate.js'
+import {
+  MaterialUpdateRunId,
+  type QuestionEventKind,
+  type ScopeVersionChange,
+} from '../domain/MaterialUpdate.js'
 import { collectPathUpdate } from './PathMaterialUpdate.js'
 import { MaterialUpdateReader } from './ports/MaterialUpdateReader.js'
 import { MaterialUpdateRepository } from './ports/MaterialUpdateRepository.js'
@@ -33,7 +38,12 @@ const learners = [
 const stubs = ({
   started = true,
   kind = 'substantive',
-}: { readonly started?: boolean; readonly kind?: QuestionEventKind } = {}) => {
+  scoped = [],
+}: {
+  readonly started?: boolean
+  readonly kind?: QuestionEventKind
+  readonly scoped?: ReadonlyArray<ScopeVersionChange>
+} = {}) => {
   const { entries, note } = makeJournal()
 
   const layer = Layer.mergeAll(
@@ -47,10 +57,13 @@ const stubs = ({
           ),
         ),
       recordChanges: () => note('record'),
+      startScopeChange: () => note('start scope change').pipe(Effect.as(Option.some(updateId))),
     }),
     Layer.mock(MaterialUpdateReader)({
       questionEvents: () =>
         note('read events').pipe(Effect.as({ written: [{ questionId, kind, at }], oral: [] })),
+      scopeChanges: () => Effect.succeed(scoped),
+      studying: (_, __, userIds) => Effect.succeed(userIds.slice(0, 1)),
     }),
     Layer.mock(LearnerPaths)({
       activeLearners: (_, after, size) => {
@@ -106,6 +119,30 @@ describe('PathMaterialUpdate', () => {
       yield* collect
 
       expect(entries).toEqual(['start', 'read events'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('tells only the learners of a new scope version what it brought', () => {
+    const { entries, layer } = stubs({
+      kind: 'cosmetic',
+      scoped: [
+        {
+          versionId: PathScopeVersionId.make('0190a000-0000-7000-8000-000000000005'),
+          written: [{ questionId, change: 'new' }],
+        },
+      ],
+    })
+
+    return Effect.gen(function* () {
+      yield* collect
+
+      expect(entries.slice(0, 4)).toEqual(['start', 'read events', 'start scope change', 'record'])
+      expect(entries.filter(entry => entry.startsWith('notify'))).toEqual([
+        'notify 0',
+        'notify 0',
+        'notify 1',
+        'notify 0',
+      ])
     }).pipe(Effect.provide(layer))
   })
 })

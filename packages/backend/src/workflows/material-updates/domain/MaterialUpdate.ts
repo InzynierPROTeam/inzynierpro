@@ -1,5 +1,6 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type {
@@ -66,4 +67,9 @@ export type QuestionChangeCounts = {
   readonly updatedQuestionCount: QuestionCount
   readonly newQuestionCount: QuestionCount
   readonly withdrawnQuestionCount: QuestionCount
+}
+
+export type ScopeVersionChange = {
+  readonly versionId: PathScopeVersionId
+  readonly written: ReadonlyArray<ChangedQuestion<WrittenQuestionId>>
 }

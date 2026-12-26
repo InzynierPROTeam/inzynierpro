@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { DateTime, Duration, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import {
   addExamDocument,
   addExamQuestion,
@@ -18,6 +19,7 @@ import {
   withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { MaterialUpdateReader } from '../../application/ports/MaterialUpdateReader.js'
 import { MaterialUpdateRepository } from '../../application/ports/MaterialUpdateRepository.js'
@@ -94,6 +96,40 @@ integration('SqlMaterialUpdateReader', shared => {
         expect((yield* materialUpdateReader.oralQuestions(recorded, { limit })).data).toMatchObject(
           [{ questionId: oral.id, change: 'withdrawn', isWithdrawn: true }],
         )
+      }),
+    )
+
+    it.effect('reads what a new scope version brought and who studies it', () =>
+      Effect.gen(function* () {
+        const materialUpdateReader = yield* MaterialUpdateReader
+        const materialUpdateRepository = yield* MaterialUpdateRepository
+        const secureRandom = yield* SecureRandom.SecureRandom
+        const pathId = yield* pathOf(oralExamConfiguration)
+        const documentId = yield* addExamDocument(pathId)
+        const question = yield* addExamQuestion(pathId, documentId)
+
+        const learner = yield* Learners.onboardedLearner({
+          ...oralExamConfiguration,
+          accessScope: 'written',
+        })
+
+        const { id: versionId } = yield* SourceFixtures.narrowPathScope(pathId, documentId)
+
+        const { window } = Option.getOrThrow(
+          yield* materialUpdateRepository.start(
+            pathId,
+            MaterialUpdateRunId.make(yield* secureRandom.uuidV7()),
+            Duration.days(1),
+          ),
+        )
+
+        expect(yield* materialUpdateReader.scopeChanges(pathId, window)).toEqual([
+          { versionId, written: [{ questionId: question.id, change: 'withdrawn' }] },
+        ])
+        expect(yield* materialUpdateReader.studying(pathId, versionId, [learner.userId])).toEqual([
+          learner.userId,
+        ])
+        expect(yield* materialUpdateReader.studying(pathId, versionId, [])).toEqual([])
       }),
     )
   })

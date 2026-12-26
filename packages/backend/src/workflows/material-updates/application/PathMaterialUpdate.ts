@@ -11,6 +11,7 @@ import {
   firstMaterialUpdateLookback,
   type MaterialChanges,
   type MaterialUpdateRunId,
+  type StartedMaterialUpdate,
 } from '../domain/MaterialUpdate.js'
 import * as MaterialUpdatePolicy from '../domain/MaterialUpdatePolicy.js'
 import { MaterialUpdateReader } from './ports/MaterialUpdateReader.js'
@@ -18,10 +19,11 @@ import { MaterialUpdateRepository } from './ports/MaterialUpdateRepository.js'
 
 const learnerBatchSize = 500
 
-const notifyActiveLearners = Effect.fnUntraced(function* (
+const notifyActiveLearners = Effect.fnUntraced(function* <E, R>(
   pathId: QualificationPathId,
   materialUpdateId: MaterialUpdateId,
   changes: MaterialChanges,
+  audience: (userIds: ReadonlyArray<UserId>) => Effect.Effect<ReadonlyArray<UserId>, E, R>,
 ) {
   const learnerPaths = yield* LearnerPaths
   const createdAt = yield* DateTime.now
@@ -31,12 +33,13 @@ const notifyActiveLearners = Effect.fnUntraced(function* (
 
   do {
     const learners = yield* learnerPaths.activeLearners(pathId, after, learnerBatchSize)
+    const addressed = new Set(yield* audience(learners.map(learner => learner.userId)))
 
     yield* Effect.forEach(examAccessScopeValues, accessScope => {
       const counts = MaterialUpdatePolicy.noticeCounts(changes, accessScope)
 
       const userIds = learners
-        .filter(learner => learner.accessScope === accessScope)
+        .filter(learner => learner.accessScope === accessScope && addressed.has(learner.userId))
         .map(learner => learner.userId)
 
       return Option.match(counts, {
@@ -62,10 +65,53 @@ const notifyActiveLearners = Effect.fnUntraced(function* (
   } while (learnerCount === learnerBatchSize)
 })
 
+const collectQuestionChanges = Effect.fnUntraced(function* (
+  pathId: QualificationPathId,
+  { id, window }: StartedMaterialUpdate,
+) {
+  const materialUpdateRepository = yield* MaterialUpdateRepository
+  const materialUpdateReader = yield* MaterialUpdateReader
+  const events = yield* materialUpdateReader.questionEvents(pathId, window)
+
+  const changes = {
+    written: MaterialUpdatePolicy.changedQuestions(events.written),
+    oral: MaterialUpdatePolicy.changedQuestions(events.oral),
+  }
+
+  if (changes.written.length === 0 && changes.oral.length === 0) {
+    return
+  }
+
+  yield* materialUpdateRepository.recordChanges(id, changes)
+  yield* notifyActiveLearners(pathId, id, changes, userIds => Effect.succeed(userIds))
+})
+
+const collectScopeChanges = Effect.fnUntraced(function* (
+  pathId: QualificationPathId,
+  { window }: StartedMaterialUpdate,
+) {
+  const materialUpdateRepository = yield* MaterialUpdateRepository
+  const materialUpdateReader = yield* MaterialUpdateReader
+
+  for (const { versionId, written } of yield* materialUpdateReader.scopeChanges(pathId, window)) {
+    const started = yield* materialUpdateRepository.startScopeChange(pathId, versionId, window.from)
+
+    if (Option.isNone(started)) {
+      continue
+    }
+
+    const changes = { written, oral: [] }
+
+    yield* materialUpdateRepository.recordChanges(started.value, changes)
+    yield* notifyActiveLearners(pathId, started.value, changes, userIds =>
+      materialUpdateReader.studying(pathId, versionId, userIds),
+    )
+  }
+})
+
 export const collectPathUpdate = Effect.fn('MaterialUpdates.PathMaterialUpdate.collectPathUpdate')(
   function* (pathId: QualificationPathId, runId: MaterialUpdateRunId) {
     const materialUpdateRepository = yield* MaterialUpdateRepository
-    const materialUpdateReader = yield* MaterialUpdateReader
 
     const started = yield* materialUpdateRepository.start(
       pathId,
@@ -77,18 +123,7 @@ export const collectPathUpdate = Effect.fn('MaterialUpdates.PathMaterialUpdate.c
       return
     }
 
-    const events = yield* materialUpdateReader.questionEvents(pathId, started.value.window)
-
-    const changes = {
-      written: MaterialUpdatePolicy.changedQuestions(events.written),
-      oral: MaterialUpdatePolicy.changedQuestions(events.oral),
-    }
-
-    if (changes.written.length === 0 && changes.oral.length === 0) {
-      return
-    }
-
-    yield* materialUpdateRepository.recordChanges(started.value.id, changes)
-    yield* notifyActiveLearners(pathId, started.value.id, changes)
+    yield* collectQuestionChanges(pathId, started.value)
+    yield* collectScopeChanges(pathId, started.value)
   },
 )

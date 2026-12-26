@@ -1,12 +1,19 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   OralCategoryPosition,
   OralQuestionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import { PathOralCategoryPosition } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { PathDocumentPosition } from '@inzpro/domain/modules/learning-content/reference-document'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
+import {
+  MaterialUpdateId,
+  newQuestion,
+  QuestionChange,
+  withdrawnQuestion,
+} from '@inzpro/domain/modules/material-updates/material-update'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -25,7 +32,11 @@ import {
   materialUpdateWrittenQuestions,
   materialUpdates,
 } from '~backend/database/tables/material-updates.js'
-import { referenceDocuments, pathScopeDocuments } from '~backend/database/tables/sources.js'
+import {
+  referenceDocuments,
+  pathScopeDocuments,
+  pathScopeVersions,
+} from '~backend/database/tables/sources.js'
 import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -58,6 +69,20 @@ const oralChanges = materialUpdateOralQuestions.as('oc')
 const categoryPlacements = pathOralCategories.as('pc')
 
 const categories = oralQuestionCategories.as('cat')
+
+const laterVersions = pathScopeVersions.as('later')
+
+const earlierVersions = pathScopeVersions.as('earlier')
+
+const addedDocuments = pathScopeDocuments.as('added')
+
+const droppedDocuments = pathScopeDocuments.as('dropped')
+
+const scopeChange = Schema.Struct({
+  versionId: PathScopeVersionId,
+  questionId: WrittenQuestionId,
+  change: QuestionChange,
+})
 
 const writtenPublication = Table.select({
   ...writtenRevisions.pick('questionId'),
@@ -203,6 +228,64 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${oralPathQuestions.qualificationPathId} = ${pathId}
         AND ${oralQuestionRevisions.withdrawnAt} > ${from}
         AND ${oralQuestionRevisions.withdrawnAt} <= ${until}
+    `,
+  }),
+  findScopeChanges: SqlSchema.findAll({
+    Request: EventWindow,
+    Result: scopeChange,
+    execute: ({ pathId, from, until }) => sql`
+      WITH versions AS (
+        SELECT ${laterVersions.id}, ${earlierVersions.id} AS previous_id
+        FROM ${laterVersions}
+        JOIN ${earlierVersions} ON ${earlierVersions.qualificationPathId} = ${laterVersions.qualificationPathId}
+          AND ${earlierVersions.version} = ${laterVersions.version} - 1
+        WHERE ${laterVersions.qualificationPathId} = ${pathId}
+          AND ${laterVersions.createdAt} > ${from}
+          AND ${laterVersions.createdAt} <= ${until}
+      ),
+      changed AS (
+        SELECT versions.id AS version_id, ${addedDocuments.documentId}, ${newQuestion} AS change
+        FROM versions
+        JOIN ${addedDocuments} ON ${addedDocuments.scopeVersionId} = versions.id
+        WHERE NOT EXISTS (
+          SELECT 1
+          FROM ${droppedDocuments}
+          WHERE ${droppedDocuments.scopeVersionId} = versions.previous_id
+            AND ${droppedDocuments.documentId} = ${addedDocuments.documentId}
+        )
+        UNION ALL
+        SELECT versions.id, ${droppedDocuments.documentId}, ${withdrawnQuestion}
+        FROM versions
+        JOIN ${droppedDocuments} ON ${droppedDocuments.scopeVersionId} = versions.previous_id
+        WHERE NOT EXISTS (
+          SELECT 1
+          FROM ${addedDocuments}
+          WHERE ${addedDocuments.scopeVersionId} = versions.id
+            AND ${addedDocuments.documentId} = ${droppedDocuments.documentId}
+        )
+      )
+      SELECT changed.version_id, ${writtenPathQuestions.questionId}, changed.change
+      FROM changed
+      JOIN ${writtenPathQuestions} ON ${writtenPathQuestions.documentId} = changed.document_id
+        AND ${writtenPathQuestions.qualificationPathId} = ${pathId}
+      JOIN ${written} ON ${written.id} = ${writtenPathQuestions.questionId}
+      JOIN ${writtenRevisions} ON ${writtenRevisions.id} = ${written.currentRevisionId}
+      WHERE ${writtenRevisions.publishedAt} IS NOT NULL
+        AND ${writtenRevisions.withdrawnAt} IS NULL
+      ORDER BY changed.version_id, ${writtenPathQuestions.questionId}
+    `,
+  }),
+  findStudying: SqlSchema.findAll({
+    Request: Schema.Struct({
+      pathId: QualificationPathId,
+      versionId: PathScopeVersionId,
+      userIds: Schema.NonEmptyArray(UserId),
+    }),
+    Result: Schema.Struct({ userId: UserId }),
+    execute: ({ pathId, versionId, userIds }) => sql`
+      SELECT learner.user_id
+      FROM UNNEST(${userIds}::uuid[]) AS learner(user_id)
+      WHERE path_scope_version(${pathId}, learner_exam_session(learner.user_id, ${pathId})) = ${versionId}
     `,
   }),
   findPathUpdate: SqlSchema.findOneOption({
