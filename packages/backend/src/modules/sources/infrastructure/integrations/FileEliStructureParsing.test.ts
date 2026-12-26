@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { officialConsolidatedText } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DateTime, Option, Result } from 'effect'
 
-import * as FileEliStructureClient from './FileEliStructureClient.js'
+import * as FileEliStructureParsing from './FileEliStructureParsing.js'
 
 const stateDate = DateTime.makeUnsafe('2025-01-01T00:00:00Z')
 
@@ -10,7 +10,7 @@ const article = (number: number, inner = `<div data-template="xText">Text ${numb
   `<div class="unit unit_arti" data-id="arti_${number}"><h3>Art. ${number}.</h3><div class="unit-inner">${inner}</div></div>`
 
 const read = (html: string, textKind = 'original' as const) =>
-  FileEliStructureClient.importEliStructure(html, textKind, stateDate)
+  FileEliStructureParsing.importEliStructure(html, textKind, stateDate)
 
 const outline = (html: string) =>
   Result.getOrThrow(read(html)).map(unit => [unit.address, Option.getOrNull(unit.parentAddress)])
@@ -56,7 +56,7 @@ describe('importEliStructure', () => {
   it('refuses a consolidated text that does not say which part it is', () => {
     expect(
       Result.isFailure(
-        FileEliStructureClient.importEliStructure(
+        FileEliStructureParsing.importEliStructure(
           '<div class="parts"><section id="part_1"></section></div>',
           officialConsolidatedText,
           stateDate,

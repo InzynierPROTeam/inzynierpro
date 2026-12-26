@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { JSDOM } from 'jsdom'
 
-import * as FileEliContentClient from './FileEliContentClient.js'
+import * as FileEliContentParsing from './FileEliContentParsing.js'
 
 const element = (html: string) => {
   const root = new JSDOM(`<div id="root">${html}</div>`).window.document.getElementById('root')
@@ -21,7 +21,7 @@ const paragraphOf = (text: string) => ({
 describe('contentBlocks', () => {
   it('keeps marks, breaks lines and trims the paragraph', () => {
     expect(
-      FileEliContentClient.contentBlocks(element('<p>  a <b><i>b</i></b><br>H<sub>2</sub> </p>')),
+      FileEliContentParsing.contentBlocks(element('<p>  a <b><i>b</i></b><br>H<sub>2</sub> </p>')),
     ).toEqual([
       {
         type: 'paragraph',
@@ -37,14 +37,14 @@ describe('contentBlocks', () => {
   })
 
   it('drops a paragraph, list or table that holds nothing', () => {
-    expect(FileEliContentClient.contentBlocks(element('<p> </p><ul></ul><table></table>'))).toEqual(
-      [],
-    )
+    expect(
+      FileEliContentParsing.contentBlocks(element('<p> </p><ul></ul><table></table>')),
+    ).toEqual([])
   })
 
   it('reads a list, a table with a header and a quotation', () => {
     expect(
-      FileEliContentClient.contentBlocks(
+      FileEliContentParsing.contentBlocks(
         element(
           '<ol><li>one</li></ol><table><thead><tr><th>h</th></tr></thead><tr><td></td></tr></table><div class="cite-box"><div data-template="xText">quoted</div></div>',
         ),

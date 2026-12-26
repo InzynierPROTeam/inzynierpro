@@ -2,7 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { Option } from 'effect'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 
-import * as FileEliPdfClient from './FileEliPdfClient.js'
+import * as FileEliPdfParsing from './FileEliPdfParsing.js'
 
 const pdfOf = async (pages: ReadonlyArray<ReadonlyArray<string>>) => {
   const pdf = await PDFDocument.create()
@@ -18,7 +18,7 @@ const pdfOf = async (pages: ReadonlyArray<ReadonlyArray<string>>) => {
 }
 
 const read = async (pages: ReadonlyArray<ReadonlyArray<string>>, consolidated: boolean) => {
-  const result = await FileEliPdfClient.inspectPdf(await pdfOf(pages), true, consolidated)
+  const result = await FileEliPdfParsing.inspectPdf(await pdfOf(pages), true, consolidated)
 
   return [result.pageCount, Option.getOrNull(result.articleCount)]
 }
@@ -27,7 +27,7 @@ const announcement = ['Art. 7. of the announcement', 'Art. 1. first', 'Art. 2. s
 
 describe('inspectPdf', () => {
   it('counts only the pages of a text whose articles are not needed', async () => {
-    const result = await FileEliPdfClient.inspectPdf(await pdfOf([[], []]), false, false)
+    const result = await FileEliPdfParsing.inspectPdf(await pdfOf([[], []]), false, false)
 
     expect(result).toEqual({ pageCount: 2, articleCount: Option.none() })
   })

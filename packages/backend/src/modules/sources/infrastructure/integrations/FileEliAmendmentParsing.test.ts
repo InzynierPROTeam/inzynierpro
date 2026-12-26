@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DateTime, Option } from 'effect'
 
-import * as FileEliAmendmentClient from './FileEliAmendmentClient.js'
+import * as FileEliAmendmentParsing from './FileEliAmendmentParsing.js'
 
 const accepted = 'DU/1994/414'
 
@@ -20,7 +20,7 @@ const act = (commencement: string, instruction = '') => `
 `
 
 const read = (html: string) =>
-  FileEliAmendmentClient.readEliAmendingArticles(html, [accepted], 'Prawo budowlane', ['1'])
+  FileEliAmendmentParsing.readEliAmendingArticles(html, [accepted], 'Prawo budowlane', ['1'])
 
 const commencementsOf = (commencement: string) =>
   read(act(commencement))[0]?.commencements.map(item => ({
@@ -91,7 +91,7 @@ describe('amending instructions', () => {
   })
 
   it('leaves an article that names another act unconfirmed', () => {
-    const [article] = FileEliAmendmentClient.readEliAmendingArticles(
+    const [article] = FileEliAmendmentParsing.readEliAmendingArticles(
       act(`${general}.`),
       ['DU/2000/1'],
       'Prawo budowlane',

@@ -23,7 +23,7 @@ import { JSDOM } from 'jsdom'
 
 import { UnreadableEliDocument } from '../../domain/EliErrors.js'
 import type { DocumentSection } from '../../domain/ReferenceDocumentModel.js'
-import * as FileEliContentClient from './FileEliContentClient.js'
+import * as FileEliContentParsing from './FileEliContentParsing.js'
 
 const structuralKinds = new Map([
   ['part', 'cz'],
@@ -131,7 +131,7 @@ const importTirets = (
 
     const blocks = elements
       .filter(element => !nested.includes(element))
-      .flatMap(FileEliContentClient.contentBlocks)
+      .flatMap(FileEliContentParsing.contentBlocks)
 
     let offset = 1
 
@@ -141,7 +141,7 @@ const importTirets = (
         parentAddress: Option.some(parent),
         title: Option.none(),
         marker: Option.fromUndefinedOr(
-          FileEliContentClient.printedText(marker ?? null) || undefined,
+          FileEliContentParsing.printedText(marker ?? null) || undefined,
         ),
         status: inForceSection,
         content: contentOf(blocks),
@@ -230,7 +230,7 @@ export const importUnit = (
       children.push(...importTirets(element, address, 'tir', tiretOrdinal))
       tiretOrdinal += element.querySelectorAll(listItem).length
     } else {
-      pending.push(...FileEliContentClient.contentBlocks(element))
+      pending.push(...FileEliContentParsing.contentBlocks(element))
     }
   }
 
@@ -241,7 +241,7 @@ export const importUnit = (
   const marker =
     heading?.querySelector('sup') === null || heading === null
       ? Option.fromUndefinedOr(
-          FileEliContentClient.printedText(
+          FileEliContentParsing.printedText(
             isElement(headingWithoutTitle) ? headingWithoutTitle : null,
           ) || undefined,
         )
@@ -251,7 +251,7 @@ export const importUnit = (
     {
       address,
       parentAddress: Option.fromNullishOr(parent),
-      title: Option.fromUndefinedOr(FileEliContentClient.printedText(title) || undefined),
+      title: Option.fromUndefinedOr(FileEliContentParsing.printedText(title) || undefined),
       marker,
       status:
         children.length === 0 &&
@@ -269,7 +269,7 @@ const importAnnex = (
   ordinal: number,
 ): Result.Result<ReadonlyArray<DocumentSection>, UnreadableEliDocument> => {
   const address = decodeAddress(`zal:${ordinal}`)
-  const title = FileEliContentClient.printedText(part.querySelector('h2.part'))
+  const title = FileEliContentParsing.printedText(part.querySelector('h2.part'))
 
   const elements = Array.from(part.querySelectorAll(':scope > .part > .block')).flatMap(
     unitsAndContent,
@@ -285,7 +285,7 @@ const importAnnex = (
 
   const blocks = elements
     .filter(node => !node.matches('.unit'))
-    .flatMap(FileEliContentClient.contentBlocks)
+    .flatMap(FileEliContentParsing.contentBlocks)
 
   const tableBlocks = blocks.filter(block => block.type === richContentNode.table)
 
@@ -344,14 +344,14 @@ const removeFutureVariants = (base: Element, stateDate: DateTime.Utc) => {
     }
 
     const noteNumber = unitNotes(existing)
-      .map(note => variantNote.exec(FileEliContentClient.printedText(note))?.[1])
+      .map(note => variantNote.exec(FileEliContentParsing.printedText(note))?.[1])
       .find(Boolean)
 
     const note = unitNotes(future).find(
-      link => FileEliContentClient.printedText(link.querySelector('sup')) === `${noteNumber})`,
+      link => FileEliContentParsing.printedText(link.querySelector('sup')) === `${noteNumber})`,
     )
 
-    const match = futureNote.exec(FileEliContentClient.printedText(note ?? null))
+    const match = futureNote.exec(FileEliContentParsing.printedText(note ?? null))
 
     if (match === null) {
       continue
@@ -388,7 +388,9 @@ export const importEliStructure = (
 
     const baseIndex = consolidated
       ? parts.findIndex(part =>
-          /tekst jednolity/iu.test(FileEliContentClient.printedText(part.querySelector('h2.part'))),
+          /tekst jednolity/iu.test(
+            FileEliContentParsing.printedText(part.querySelector('h2.part')),
+          ),
         )
       : 0
 
@@ -425,7 +427,7 @@ export const importEliStructure = (
 
         units.push(...imported.success)
       } else {
-        pending.push(...FileEliContentClient.contentBlocks(element))
+        pending.push(...FileEliContentParsing.contentBlocks(element))
       }
     }
 

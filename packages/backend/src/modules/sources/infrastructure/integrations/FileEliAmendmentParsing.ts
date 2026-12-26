@@ -11,8 +11,8 @@ import {
   type EliParsedInstruction,
   type EliCommencement,
 } from '../../domain/EliAmendmentRules.js'
-import * as FileEliContentClient from './FileEliContentClient.js'
-import * as FileEliStructureClient from './FileEliStructureClient.js'
+import * as FileEliContentParsing from './FileEliContentParsing.js'
+import * as FileEliStructureParsing from './FileEliStructureParsing.js'
 
 const addition = 'dodaje się'
 const repeal = 'uchyla się'
@@ -111,7 +111,7 @@ const readInstruction = (
     ((operation === replacement && /^\s*:\s*$/u.test(afterVerb)) || operation === addition)
   ) {
     const roots = Array.from(quote.querySelector(':scope > .cite-body')?.children ?? [])
-      .flatMap(FileEliStructureClient.unitsAndContent)
+      .flatMap(FileEliStructureParsing.unitsAndContent)
       .filter(node => node.matches('.unit'))
 
     const [root] = roots
@@ -124,7 +124,7 @@ const readInstruction = (
 
     const units = Result.getSuccess(
       Result.flatMap(
-        Result.try(() => FileEliStructureClient.importUnit(root, parent)),
+        Result.try(() => FileEliStructureParsing.importUnit(root, parent)),
         imported => imported,
       ),
     )
@@ -157,7 +157,7 @@ const readPoints = (
   point: string,
 ): ReadonlyArray<EliParsedInstruction> => {
   const inner = unit.querySelector(':scope > .unit-inner') ?? unit
-  const elements = Array.from(inner.children).flatMap(FileEliStructureClient.unitsAndContent)
+  const elements = Array.from(inner.children).flatMap(FileEliStructureParsing.unitsAndContent)
 
   const nested = elements.flatMap(node => {
     if (node.matches('.unit')) {
@@ -176,7 +176,7 @@ const readPoints = (
 
   const text = elements
     .filter(node => !node.matches(`.unit, .cite-box, ${enumeration}`))
-    .map(FileEliContentClient.printedText)
+    .map(FileEliContentParsing.printedText)
     .join(' ')
     .trim()
 
@@ -220,7 +220,7 @@ const statedDate = (text: string) => {
   const month =
     match?.[2] === undefined
       ? 0
-      : FileEliStructureClient.polishMonths.indexOf(match[2].toLowerCase()) + 1
+      : FileEliStructureParsing.polishMonths.indexOf(match[2].toLowerCase()) + 1
 
   if (match?.[1] === undefined || month === 0) {
     return Option.none()
@@ -320,14 +320,14 @@ export const readEliAmendingArticles = (
     const commencementLines = units
       .filter(unit =>
         /^Ustawa wchodzi w życie/iu.test(
-          FileEliContentClient.printedText(
+          FileEliContentParsing.printedText(
             unit.querySelector(':scope > .unit-inner > [data-template="xText"]'),
           ),
         ),
       )
       .flatMap(unit =>
         Array.from(unit.querySelectorAll('[data-template="xText"]')).map(
-          FileEliContentClient.printedText,
+          FileEliContentParsing.printedText,
         ),
       )
 
@@ -339,7 +339,7 @@ export const readEliAmendingArticles = (
       }
 
       const introduction = node.querySelector(':scope > .unit-inner > [data-template="xText"]')
-      const leadIn = FileEliContentClient.printedText(introduction)
+      const leadIn = FileEliContentParsing.printedText(introduction)
 
       const links = Array.from(
         introduction?.querySelectorAll('a.pro-lexlink, span.pro-lexlink') ?? [],
@@ -353,15 +353,15 @@ export const readEliAmendingArticles = (
         firstLink !== undefined &&
         (href === null || href === undefined
           ? (title !== undefined &&
-              FileEliContentClient.printedText(firstLink)
+              FileEliContentParsing.printedText(firstLink)
                 .replace(/^(?:ustawie|rozporządzeniu|dekrecie)\s+[–-]\s+/iu, '')
                 .replace(/\.$/u, '')
                 .toLowerCase() === title) ||
             (title !== undefined &&
               /^(?:ustawie|rozporządzeniu|dekrecie) z dnia /iu.test(
-                FileEliContentClient.printedText(firstLink),
+                FileEliContentParsing.printedText(firstLink),
               ) &&
-              FileEliContentClient.printedText(firstLink)
+              FileEliContentParsing.printedText(firstLink)
                 .replace(/\.$/u, '')
                 .toLowerCase()
                 .endsWith(` ${title}`))
