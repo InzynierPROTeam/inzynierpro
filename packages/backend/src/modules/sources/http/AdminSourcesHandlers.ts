@@ -31,7 +31,7 @@ import * as StartEliBuildCommand from '../application/eli-import/StartEliBuildCo
 import * as AdminSourceRequestMapper from './AdminSourceRequestMapper.js'
 import * as AdminSourceResponseMapper from './AdminSourceResponseMapper.js'
 
-const toSignedEditionTree = withContentAssetAddresses(
+const toSignedEditionTreeResponse = withContentAssetAddresses(
   (tree: Effect.Success<ReturnType<typeof GetEditionSectionsQuery.execute>>) =>
     tree.sections.flatMap(section => Option.toArray(section.content)),
   AdminSourceResponseMapper.toEditionTreeResponse,
@@ -140,7 +140,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
             page: query,
           }),
         ),
-        Effect.map(page => mapOffsetPage(page, AdminSourceResponseMapper.toEditionSummary)),
+        Effect.map(page => mapOffsetPage(page, AdminSourceResponseMapper.toEditionSummaryResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),
@@ -164,7 +164,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
         Effect.flatMap(user =>
           GetEditionSectionsQuery.execute({ actorId: user.id, editionId: params.editionId }),
         ),
-        Effect.flatMap(toSignedEditionTree),
+        Effect.flatMap(toSignedEditionTreeResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           ReferenceDocumentNotFound: () => Effect.fail(new ReferenceDocumentNotFound()),

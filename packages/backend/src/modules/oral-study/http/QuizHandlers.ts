@@ -24,7 +24,7 @@ import * as OralStudyResponseMapper from './OralStudyResponseMapper.js'
 import { pathAccessDenied, studySessionNotFound } from './StudyHandlerErrors.js'
 import * as StudyRequestMapper from './StudyRequestMapper.js'
 
-const signedQuizCheck = withContentAssetAddresses(
+const signedQuizCheckResponse = withContentAssetAddresses(
   (check: QuizCheck) => OralStudyResponseMapper.revealedQuizCheckContents([check]),
   OralStudyResponseMapper.toQuizCheckResponse,
 )
@@ -82,7 +82,7 @@ export const handlers = {
         }),
       ),
       Effect.flatMap(({ awardedXp, rewards, check, quiz }) =>
-        signedQuizCheck(check).pipe(
+        signedQuizCheckResponse(check).pipe(
           Effect.map(signed => ({
             awardedXp,
             rewards: SharedResponseMapper.toResponse(rewards),

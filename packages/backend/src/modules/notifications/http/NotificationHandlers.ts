@@ -12,7 +12,7 @@ import * as MarkNotificationReadCommand from '../application/MarkNotificationRea
 import { NotificationReader } from '../application/ports/NotificationReader.js'
 import * as NotificationResponseMapper from './NotificationResponseMapper.js'
 
-const toUnreadCount = (unreadCount: UnreadNotificationCount) => ({ unreadCount })
+const toUnreadCountResponse = (unreadCount: UnreadNotificationCount) => ({ unreadCount })
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =>
   handlers
@@ -30,7 +30,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =
         Effect.flatMap(user =>
           NotificationReader.use(notificationReader => notificationReader.countUnread(user.id)),
         ),
-        Effect.map(toUnreadCount),
+        Effect.map(toUnreadCountResponse),
       ),
     )
     .handle('MarkNotificationRead', ({ params }) =>
@@ -41,14 +41,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Notifications', handlers =
             notificationId: params.notificationId,
           }),
         ),
-        Effect.map(toUnreadCount),
+        Effect.map(toUnreadCountResponse),
         Effect.catchTags({ NotificationNotFound: () => Effect.fail(new NotificationNotFound()) }),
       ),
     )
     .handle('MarkAllNotificationsRead', () =>
       CurrentUser.pipe(
         Effect.flatMap(user => MarkAllNotificationsReadCommand.execute(user.id)),
-        Effect.map(toUnreadCount),
+        Effect.map(toUnreadCountResponse),
       ),
     ),
 )

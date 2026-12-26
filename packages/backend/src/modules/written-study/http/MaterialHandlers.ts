@@ -27,7 +27,7 @@ import { pathAccessDenied, documentNotFound, questionNotFound } from './StudyHan
 import * as StudyRequestMapper from './StudyRequestMapper.js'
 import * as WrittenStudyResponseMapper from './WrittenStudyResponseMapper.js'
 
-const signedQuestionDetails = withContentAssetAddresses(
+const signedQuestionDetailsResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<QuestionDetails>) => [
     question.explanation,
     ...questionReferenceContents(references),
@@ -36,7 +36,7 @@ const signedQuestionDetails = withContentAssetAddresses(
 )
 
 const questionDetailsResponse = (pathId: QualificationPathId) => (details: QuestionDetails) =>
-  withWrittenQuestionReferences(pathId)(details).pipe(Effect.flatMap(signedQuestionDetails))
+  withWrittenQuestionReferences(pathId)(details).pipe(Effect.flatMap(signedQuestionDetailsResponse))
 
 export const handlers = {
   GetDocuments: ({ params, query }) =>

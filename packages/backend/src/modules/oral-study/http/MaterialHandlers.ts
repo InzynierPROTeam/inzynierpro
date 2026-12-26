@@ -30,7 +30,7 @@ import * as OralStudyResponseMapper from './OralStudyResponseMapper.js'
 import { pathAccessDenied, categoryNotFound, questionNotFound } from './StudyHandlerErrors.js'
 import * as StudyRequestMapper from './StudyRequestMapper.js'
 
-const signedQuestionDetails = withContentAssetAddresses(
+const signedQuestionDetailsResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<QuestionDetails>) => [
     question.body,
     question.answer,
@@ -40,7 +40,7 @@ const signedQuestionDetails = withContentAssetAddresses(
 )
 
 const questionDetailsResponse = (pathId: QualificationPathId) => (details: QuestionDetails) =>
-  withOralQuestionReferences(pathId)(details).pipe(Effect.flatMap(signedQuestionDetails))
+  withOralQuestionReferences(pathId)(details).pipe(Effect.flatMap(signedQuestionDetailsResponse))
 
 export const handlers = {
   GetOralMaterials: ({ params, query }) =>

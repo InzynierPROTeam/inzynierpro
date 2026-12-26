@@ -13,7 +13,7 @@ const unansweredDto = {
   suggestions: null,
 }
 
-it('reads null answers as unanswered and writes them back as null', () => {
+it('reads null answers as unanswered', () => {
   const read = SubmissionRequestMapper.fromExamFeedbackAnswersPayload(unansweredDto)
 
   expect(read).toEqual(unansweredExamFeedback)

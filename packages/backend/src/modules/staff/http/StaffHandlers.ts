@@ -24,7 +24,7 @@ import * as ListTeamQuery from '../application/ListTeamQuery.js'
 import * as RemoveTeamMemberCommand from '../application/RemoveTeamMemberCommand.js'
 import * as StaffResponseMapper from './StaffResponseMapper.js'
 
-const toAccess = (access: TeamAccess): UserAccess =>
+const toAccessResponse = (access: TeamAccess): UserAccess =>
   access.role === adminRole ? { role: access.role, permissions: [] } : access
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
@@ -70,7 +70,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
           AddTeamMemberCommand.execute({
             actorId: user.id,
             email: payload.email,
-            access: toAccess(payload.access),
+            access: toAccessResponse(payload.access),
           }),
         ),
         Effect.map(StaffResponseMapper.toResponse),
@@ -88,7 +88,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Staff', handlers =>
           ChangeTeamMemberAccessCommand.execute({
             actorId: user.id,
             userId: params.userId,
-            access: toAccess(payload.access),
+            access: toAccessResponse(payload.access),
           }),
         ),
         Effect.map(StaffResponseMapper.toResponse),

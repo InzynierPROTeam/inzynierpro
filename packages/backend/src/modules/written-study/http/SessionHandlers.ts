@@ -60,10 +60,10 @@ const sessionQuestionNotFound = () => Effect.fail(new SessionQuestionNotFound())
 
 const studySessionNotFound = () => Effect.fail(new StudySessionNotFound())
 
-const nullableSession = (found: Option.Option<StudySession>) =>
+const nullableSessionResponse = (found: Option.Option<StudySession>) =>
   Option.getOrNull(Option.map(found, WrittenStudyResponseMapper.toSessionResponse))
 
-const signedSessionQuestion = withContentAssetAddresses(
+const signedSessionQuestionResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<SessionQuestion>) => [
     question.explanation,
     ...questionReferenceContents(references),
@@ -72,16 +72,18 @@ const signedSessionQuestion = withContentAssetAddresses(
 )
 
 const sessionQuestionResponse = (pathId: QualificationPathId) => (question: SessionQuestion) =>
-  withWrittenQuestionReferences(pathId)(question).pipe(Effect.flatMap(signedSessionQuestion))
+  withWrittenQuestionReferences(pathId)(question).pipe(
+    Effect.flatMap(signedSessionQuestionResponse),
+  )
 
-const unfinishedSession = (
+const unfinishedSessionResponse = (
   params: PathParams,
   kind: StudySessionKind,
   documentId: Option.Option<ReferenceDocumentId>,
 ) =>
   StudyRequestMapper.pathKey(params).pipe(
     Effect.flatMap(key => GetUnfinishedSessionQuery.execute({ ...key, kind, documentId })),
-    Effect.map(nullableSession),
+    Effect.map(nullableSessionResponse),
     Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
   )
 
@@ -116,9 +118,13 @@ export const handlers = {
       }),
     ),
   GetReviewSession: ({ params, query }) =>
-    unfinishedSession(params, reviewStudySession, Option.fromNullishOr(query.documentId)),
+    unfinishedSessionResponse(params, reviewStudySession, Option.fromNullishOr(query.documentId)),
   GetFavoritesSession: ({ params, query }) =>
-    unfinishedSession(params, favoritesStudySession, Option.fromNullishOr(query.documentId)),
+    unfinishedSessionResponse(
+      params,
+      favoritesStudySession,
+      Option.fromNullishOr(query.documentId),
+    ),
   GetLatestSession: ({ params, query }) =>
     StudyRequestMapper.pathKey(params).pipe(
       Effect.flatMap(key =>
@@ -135,7 +141,7 @@ export const handlers = {
   GetSession: ({ params }) =>
     sessionKey(params).pipe(
       Effect.flatMap(GetSessionQuery.execute),
-      Effect.map(nullableSession),
+      Effect.map(nullableSessionResponse),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetSessionSummary: ({ params }) =>

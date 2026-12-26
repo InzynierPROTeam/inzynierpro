@@ -51,12 +51,12 @@ import {
 import type { PathParams } from './StudyRequestMapper.js'
 import * as StudyRequestMapper from './StudyRequestMapper.js'
 
-const nullableSession = Option.match({
+const nullableSessionResponse = Option.match({
   onNone: () => null,
   onSome: OralStudyResponseMapper.toSessionResponse,
 })
 
-const signedSessionQuestion = withContentAssetAddresses(
+const signedSessionQuestionResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<SessionQuestion>) => [
     question.body,
     question.answer,
@@ -66,16 +66,16 @@ const signedSessionQuestion = withContentAssetAddresses(
 )
 
 const sessionQuestionResponse = (pathId: QualificationPathId) => (question: SessionQuestion) =>
-  withOralQuestionReferences(pathId)(question).pipe(Effect.flatMap(signedSessionQuestion))
+  withOralQuestionReferences(pathId)(question).pipe(Effect.flatMap(signedSessionQuestionResponse))
 
-const unfinishedSession = (
+const unfinishedSessionResponse = (
   params: PathParams,
   kind: StudySessionKind,
   categoryId: Option.Option<OralQuestionCategoryId>,
 ) =>
   StudyRequestMapper.pathKey(params).pipe(
     Effect.flatMap(key => GetUnfinishedSessionQuery.execute({ ...key, kind, categoryId })),
-    Effect.map(nullableSession),
+    Effect.map(nullableSessionResponse),
     Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
   )
 
@@ -117,9 +117,13 @@ export const handlers = {
       }),
     ),
   GetOralReviewSession: ({ params, query }) =>
-    unfinishedSession(params, reviewStudySession, Option.fromNullishOr(query.categoryId)),
+    unfinishedSessionResponse(params, reviewStudySession, Option.fromNullishOr(query.categoryId)),
   GetOralFavoritesSession: ({ params, query }) =>
-    unfinishedSession(params, favoritesStudySession, Option.fromNullishOr(query.categoryId)),
+    unfinishedSessionResponse(
+      params,
+      favoritesStudySession,
+      Option.fromNullishOr(query.categoryId),
+    ),
   GetLatestOralSession: ({ params, query }) =>
     StudyRequestMapper.pathKey(params).pipe(
       Effect.flatMap(key =>
@@ -128,13 +132,13 @@ export const handlers = {
           categoryId: Option.fromNullishOr(query.categoryId),
         }),
       ),
-      Effect.map(nullableSession),
+      Effect.map(nullableSessionResponse),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSession: ({ params }) =>
     StudyRequestMapper.sessionKey(params).pipe(
       Effect.flatMap(GetSessionQuery.execute),
-      Effect.map(nullableSession),
+      Effect.map(nullableSessionResponse),
       Effect.catchTags({ PathPermissionDenied: () => pathAccessDenied }),
     ),
   GetOralSessionNextStep: ({ params }) =>

@@ -20,7 +20,7 @@ import type { DocumentSection } from '../domain/ReferenceDocumentModel.js'
 import * as ReferenceDocumentResponseMapper from './ReferenceDocumentResponseMapper.js'
 import * as SharedSectionResponseMapper from './SharedSectionResponseMapper.js'
 
-const toSignedSections = withContentAssetAddresses(
+const toSignedSectionsResponse = withContentAssetAddresses(
   (sections: ReadonlyArray<DocumentSection>) =>
     sections.flatMap(section => Option.toArray(section.content)),
   SharedSectionResponseMapper.toResponses,
@@ -72,7 +72,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
             editionId: Option.fromUndefinedOr(query.editionId),
           }),
         ),
-        Effect.flatMap(toSignedSections),
+        Effect.flatMap(toSignedSectionsResponse),
         Effect.map(sections => ({ sections })),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),

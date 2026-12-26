@@ -20,7 +20,7 @@ export const toDocumentResponse = (document: SourceDocument) => ({
   currentEditionId: Option.getOrNull(document.currentEditionId),
 })
 
-export const toEditionSummary = (edition: SourceEdition) => ({
+export const toEditionSummaryResponse = (edition: SourceEdition) => ({
   id: edition.id,
   documentId: edition.documentId,
   label: edition.label,
@@ -42,7 +42,7 @@ export const toEditionResponse = ({
   reviewBuildId: Option.getOrNull(reviewBuildId),
   pdf: Option.getOrNull(pdf),
   ...edition,
-  ...toEditionSummary(edition),
+  ...toEditionSummaryResponse(edition),
   effectiveFrom: dateTimeUtcToUtcIsoDateTime(edition.effectiveFrom),
   pdfAssetId: Option.getOrNull(edition.pdfAssetId),
   baseText: Option.getOrNull(edition.baseText),
