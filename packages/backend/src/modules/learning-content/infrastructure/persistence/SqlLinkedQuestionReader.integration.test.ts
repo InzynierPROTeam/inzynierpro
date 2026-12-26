@@ -1,7 +1,13 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Layer } from 'effect'
+import { SecureRandom } from 'effect/crypto'
+import { section } from '~backend/modules/sources/testing/SourceSamples.js'
+import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
 import { LinkedQuestionReader } from '../../application/ports/LinkedQuestionReader.js'
 import * as Editors from '../../testing/Editors.js'
@@ -83,6 +89,49 @@ integration('SqlLinkedQuestionReader', shared => {
         ])
         expect(written.data).toMatchObject([{ questionId: other.written.questionId }])
         expect(oral.data).toMatchObject([{ questionId: other.oral.questionId }])
+      }),
+    )
+
+    it.effect('tells a unit apart from one whose address only starts the same way', () =>
+      Effect.gen(function* () {
+        const linkedQuestionReader = yield* LinkedQuestionReader
+        const secureRandom = yield* SecureRandom.SecureRandom
+        const address = DocumentSectionAddress.make('art:10')
+
+        const documentId = yield* SourceWorld.storedDocument(
+          ReferenceDocumentCode.make(`cited-${yield* secureRandom.uuidV7()}`),
+        )
+
+        const editionId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+        })
+
+        yield* SourceWorld.storedSections(editionId, [
+          section(Editors.citedAddress),
+          section(address),
+        ])
+        yield* SourceFixtures.publishEdition(editionId)
+        yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
+
+        const other = yield* PublishedQuestions.citingOnAnotherPath({
+          documentId,
+          editionId,
+          address,
+        })
+
+        const document = { pathId: other.pathId, documentId }
+        const page = { limit: PageLimit.make(10) }
+        const { citedAddress } = Editors
+
+        const counts = yield* linkedQuestionReader.unitQuestionCounts(document, 'both', editionId)
+
+        expect(counts.map(unit => unit.address)).toEqual([address])
+        expect(
+          (yield* linkedQuestionReader.linkedWrittenQuestions(document, citedAddress, page)).data,
+        ).toEqual([])
+        expect(
+          (yield* linkedQuestionReader.linkedOralQuestions(document, citedAddress, page)).data,
+        ).toEqual([])
       }),
     )
 

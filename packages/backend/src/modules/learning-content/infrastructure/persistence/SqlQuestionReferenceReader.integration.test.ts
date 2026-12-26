@@ -1,7 +1,8 @@
 import { expect } from '@effect/vitest'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
 import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
+import * as ReferenceCheckFixtures from '~backend/testing/ReferenceCheckFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 
@@ -91,6 +92,54 @@ integration('SqlQuestionReferenceReader', shared => {
 
         expect(published[0]!.siblingOrderedSections).not.toEqual([])
         expect(yield* read).toMatchObject([{ siblingOrderedSections: [] }])
+      }),
+    )
+
+    it.effect('applies the verification of a reference check only to an essential reference', () =>
+      Effect.gen(function* () {
+        const questionReferenceReader = yield* QuestionReferenceReader
+        const { client, userId } = yield* Editors.editor
+        const pathId = yield* pathOf(examConfiguration)
+        const { documentId, editionId } = yield* Editors.citedUnit(pathId)
+        const address = Editors.citedAddress
+
+        const nextEditionId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+        })
+
+        yield* SourceWorld.storedSections(nextEditionId)
+        yield* SourceFixtures.publishEdition(nextEditionId)
+
+        const verifiedEditionOf = Effect.fnUntraced(function* (
+          kind: 'direct_basis' | 'aid',
+          isCritical: boolean,
+        ) {
+          const { questionId, revisionId } = yield* client.WrittenDrafts.CreateWrittenQuestion({
+            payload: {
+              documentId,
+              ...Editors.writtenContent(`Pytanie sprawdzone (${kind})`),
+              references: [{ documentId, address, page: null, kind, isCritical }],
+            },
+          })
+
+          yield* ReferenceCheckFixtures.verifiedCheck({
+            actorId: userId,
+            fromEditionId: editionId,
+            toEditionId: nextEditionId,
+            questionId,
+            revisionId,
+            address,
+          })
+
+          const references = yield* questionReferenceReader.writtenRevisionReferences(pathId, [
+            revisionId,
+          ])
+
+          return references.get(revisionId)![0]!.historicalEditionId
+        })
+
+        expect(yield* verifiedEditionOf('direct_basis', true)).toEqual(Option.some(nextEditionId))
+        expect(yield* verifiedEditionOf('aid', false)).toEqual(Option.none())
       }),
     )
 
