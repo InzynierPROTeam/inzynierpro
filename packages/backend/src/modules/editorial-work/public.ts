@@ -10,7 +10,7 @@ export { ReferenceChecks } from './application/ReferenceChecks.js'
 
 export { WorkIntake } from './application/work-items/WorkIntake.js'
 
-export { WorkItems } from './application/work-items/WorkItems.js'
+export { WorkItems } from './application/WorkItems.js'
 
 export { WorkItemSources } from './application/work-items/WorkItemSources.js'
 

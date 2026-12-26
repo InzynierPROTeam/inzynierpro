@@ -79,7 +79,7 @@ const helpers = {
     'ReferenceChecks',
     'work-items/WorkIntake',
     'work-items/WorkItemSources',
-    'work-items/WorkItems',
+    'WorkItems',
   ],
   submissions: [
     'SubmissionDescription',

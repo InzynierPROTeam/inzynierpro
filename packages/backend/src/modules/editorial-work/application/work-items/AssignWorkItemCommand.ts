@@ -8,7 +8,7 @@ import { StaffChanges, StaffAccess } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { WorkItemCommand } from '../../domain/WorkItemDecider.js'
-import { WorkItems } from './WorkItems.js'
+import { WorkItems } from '../WorkItems.js'
 
 type Input = {
   readonly actorId: UserId

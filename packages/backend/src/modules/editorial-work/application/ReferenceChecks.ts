@@ -26,7 +26,7 @@ import { workKinds } from '../domain/WorkItemKinds.js'
 import { ReferenceCheckReader } from './ports/ReferenceCheckReader.js'
 import { ReferenceCheckRepository } from './ports/ReferenceCheckRepository.js'
 import { WorkItemRepository } from './ports/WorkItemRepository.js'
-import { WorkItems } from './work-items/WorkItems.js'
+import { WorkItems } from './WorkItems.js'
 
 type Registration = {
   readonly actorId: UserId

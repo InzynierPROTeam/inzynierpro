@@ -16,7 +16,7 @@ import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import { historyOfBuild } from '../../domain/WorkItemHistory.js'
 import { workKinds } from '../../domain/WorkItemKinds.js'
 import { WorkItemRepository } from '../ports/WorkItemRepository.js'
-import { WorkItems } from './WorkItems.js'
+import { WorkItems } from '../WorkItems.js'
 
 export class EditionReviewWork extends Context.Service<
   EditionReviewWork,

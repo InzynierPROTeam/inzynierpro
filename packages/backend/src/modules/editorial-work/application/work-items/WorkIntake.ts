@@ -28,7 +28,7 @@ import { WorkItemCommand } from '../../domain/WorkItemDecider.js'
 import { isActiveWork, workKinds } from '../../domain/WorkItemKinds.js'
 import { WorkItemNotFound } from '../EditorialWorkApplicationErrors.js'
 import { WorkItemRepository } from '../ports/WorkItemRepository.js'
-import { WorkItems } from './WorkItems.js'
+import { WorkItems } from '../WorkItems.js'
 
 type QuestionReportIntake = {
   readonly authorId: UserId

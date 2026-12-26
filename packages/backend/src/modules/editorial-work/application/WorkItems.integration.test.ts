@@ -5,10 +5,10 @@ import { examConfiguration, examRuntime, pathOf } from '~backend/testing/ExamCon
 import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
-import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
-import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
-import { WorkItemRepository } from '../ports/WorkItemRepository.js'
-import { WorkIntake } from './WorkIntake.js'
+import { WorkItemEvent } from '../domain/WorkItemEvent.js'
+import * as WorkItemFixtures from '../testing/WorkItemFixtures.js'
+import { WorkItemRepository } from './ports/WorkItemRepository.js'
+import { WorkIntake } from './work-items/WorkIntake.js'
 import { WorkItems } from './WorkItems.js'
 
 type Uuid = Effect.Success<typeof WorkItemFixtures.uuid>
