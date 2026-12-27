@@ -20,6 +20,7 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
   application: ['domain', 'ports', 'application'],
   infrastructure: ['domain', 'ports', 'infrastructure'],
   http: ['domain', 'application', 'http', 'shared-mapper'],
+  mcp: ['domain', 'application', 'mcp', 'shared-mapper'],
   jobs: ['domain', 'application', 'jobs'],
   testing: [
     'domain',
@@ -27,13 +28,14 @@ const allowedLayers: Record<BackendLayer, ReadonlyArray<BackendLayer>> = {
     'application',
     'infrastructure',
     'http',
+    'mcp',
     'jobs',
     'testing',
     'shared-mapper',
     'entry',
   ],
   'shared-mapper': ['domain'],
-  entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'jobs', 'entry'],
+  entry: ['domain', 'ports', 'application', 'infrastructure', 'http', 'mcp', 'jobs', 'entry'],
 }
 
 const libraries = {
@@ -62,6 +64,7 @@ const forbiddenLibraries: Record<BackendLayer, ReadonlyArray<Library>> = {
   application: everyLibrary,
   infrastructure: ['contracts'],
   http: ['sql', 'persistence'],
+  mcp: ['sql', 'persistence'],
   jobs: ['contracts', 'sql', 'transport'],
   testing: [],
   'shared-mapper': ['sql', 'persistence', 'transport', 'services', 'platform'],
@@ -82,6 +85,7 @@ const technicalImports: Partial<Record<BackendLayer, ReadonlyArray<RegExp>>> = {
   application: [infrastructureError, pagination, transaction, storage],
   infrastructure: [/^runtime\/(?!database\/)/],
   http: [/^runtime\/http\//, pagination, storage],
+  mcp: [/^runtime\/(?:http|mcp)\//, pagination, storage],
   jobs: [/^runtime\/jobs\//],
   'shared-mapper': [storage],
 }
@@ -102,7 +106,7 @@ const isReachable = (
   from: BackendLayer | undefined,
   target: ReturnType<typeof classifyBackendPath>,
 ) => {
-  const fromHttp = from === 'http' || from === 'shared-mapper'
+  const fromHttp = from === 'http' || from === 'mcp' || from === 'shared-mapper'
 
   return isPublic(target) || (fromHttp && target.layer === 'shared-mapper')
 }
@@ -205,7 +209,7 @@ export const backendImportsRule = defineRule({
         return
       }
 
-      const handlerRead = layer === 'http' && readerPort.test(target.path)
+      const handlerRead = (layer === 'http' || layer === 'mcp') && readerPort.test(target.path)
 
       if (handlerRead || allowedLayers[layer].includes(target.layer)) {
         return

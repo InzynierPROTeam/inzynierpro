@@ -1231,5 +1231,29 @@
     "editStage": "Edit stage",
     "editItem": "Edit item",
     "editDate": "Edit date"
+  },
+  "connectedApps": {
+    "title": "Connected apps",
+    "description": "AI applications that act in InżynierPRO on your behalf. You can disconnect them at any time.",
+    "serverAddress": "MCP server address: {url}",
+    "name": "Application",
+    "connectedAt": "Connected",
+    "unnamed": "Unnamed application",
+    "empty": "You have no connected apps",
+    "total": "Total: {count}",
+    "disconnect": "Disconnect",
+    "disconnectDescription": "{name} will lose access to your account immediately. To use it again you will have to connect it anew.",
+    "disconnecting": "Disconnecting the application",
+    "disconnected": "The application was disconnected",
+    "disconnectFailed": "Could not disconnect the application"
+  },
+  "oauthConsent": {
+    "pageTitle": "Application consent",
+    "title": "Connect {name} to InżynierPRO?",
+    "account": "The application will act as your account: {email}",
+    "access": "It gets the editorial tools within your current permissions. It cannot verify, publish, withdraw or delete content.",
+    "returnsTo": "After answering you will return to: {target}",
+    "allow": "Allow",
+    "deny": "Deny"
   }
 }

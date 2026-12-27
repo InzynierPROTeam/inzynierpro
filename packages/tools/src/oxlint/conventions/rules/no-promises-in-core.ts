@@ -7,6 +7,7 @@ const effectLayers: ReadonlyArray<BackendLayer> = [
   'application',
   'ports',
   'http',
+  'mcp',
   'jobs',
   'shared-mapper',
 ]

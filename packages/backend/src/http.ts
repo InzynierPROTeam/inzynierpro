@@ -12,6 +12,7 @@ import { ServedRelease } from '~backend/runtime/http/HealthHandlers.js'
 import * as HttpApplication from '~backend/runtime/http/HttpApplication.js'
 import { TrustedClientIpHeader } from '~backend/runtime/http/RateLimit.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
+import { PublicApiUrl } from '~backend/runtime/mcp/PublicApiUrl.js'
 import { untracedRequestsLayer } from '~backend/runtime/observability/Observability.js'
 
 export { env, type Env } from '~backend/runtime/config/Environment.js'
@@ -38,6 +39,7 @@ export const httpServerLayer = (
       AuthLayer({
         secret: config.BETTER_AUTH_SECRET,
         baseUrl: config.BETTER_AUTH_URL,
+        adminUrl: config.ADMIN_URL,
         trustedOrigins: config.TRUSTED_ORIGINS,
         cookiesDomain: config.COOKIES_DOMAIN,
         trustedClientIpHeader: config.TRUSTED_CLIENT_IP_HEADER,
@@ -59,6 +61,7 @@ export const httpServerLayer = (
       untracedRequestsLayer,
       Layer.succeed(TrustedClientIpHeader, config.TRUSTED_CLIENT_IP_HEADER),
       Layer.succeed(ServedRelease, config.RELEASE_SHA),
+      Layer.succeed(PublicApiUrl, config.BETTER_AUTH_URL),
       adminBootstrapToken(config),
     ]),
   )

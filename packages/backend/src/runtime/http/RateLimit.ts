@@ -53,6 +53,13 @@ export const accountWritePolicy: RateLimitPolicy = {
   whenStoreUnavailable: 'reject',
 }
 
+export const mcpReadPolicy: RateLimitPolicy = {
+  name: 'mcp-read',
+  limit: 600,
+  window: '1 minute',
+  whenStoreUnavailable: 'allow',
+}
+
 export const TrustedClientIpHeader = Context.Reference<Option.Option<string>>(
   'backend/runtime/http/TrustedClientIpHeader',
   { defaultValue: Option.none },

@@ -20,7 +20,10 @@ export const effectUnitLayers = (context: Context, source: BackendSource): Visit
   const adapter = layer === 'infrastructure'
   const queue = adapter && path.includes('/infrastructure/jobs/') && name.endsWith('Queue')
   const clientAdapter = adapter && path.includes('/infrastructure/integrations/')
-  const handlers = layer === 'http' && name.endsWith('Handlers')
+
+  const handlers =
+    (layer === 'http' && name.endsWith('Handlers')) || (layer === 'mcp' && name.endsWith('Tools'))
+
   const text = (node: ESTree.Node) => context.sourceCode.getText(node)
   const contracts: Array<ESTree.Node> = []
   const services: Array<ESTree.Class> = []

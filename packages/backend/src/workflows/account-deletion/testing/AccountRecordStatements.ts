@@ -86,6 +86,23 @@ export const accountRecordStatements = Effect.gen(function* () {
             VALUES (${userId}, ${userId}, 'google')
           `,
           sql`
+            WITH client AS (
+              INSERT INTO oauth_clients (client_id, user_id, redirect_uris)
+              VALUES (${userId}, ${userId}, '[]')
+              RETURNING client_id
+            ), consent AS (
+              INSERT INTO oauth_consents (client_id, user_id, scopes)
+              SELECT client_id, ${userId}, '[]' FROM client
+            ), refresh AS (
+              INSERT INTO oauth_refresh_tokens (token, client_id, user_id, expires_at, scopes)
+              SELECT client_id, client_id, ${userId}, now(), '[]' FROM client
+              RETURNING id, client_id
+            )
+            INSERT INTO oauth_access_tokens
+              (token, client_id, user_id, refresh_id, expires_at, scopes)
+            SELECT client_id, client_id, ${userId}, id, now(), '[]' FROM refresh
+          `,
+          sql`
             INSERT INTO streak_bridge_events (user_id, event_key, reason, study_day, bridge_change)
             VALUES (${userId}, 'test-milestone', 'streak_milestone', now(), 1)
           `,

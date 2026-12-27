@@ -51,7 +51,7 @@ packages/backend/src/
   modules/<module>/
   workflows/<workflow>/
   database/          tables/<owner>.ts, migrations/<number>_<owner>.ts, migrations/index.ts
-  runtime/           http/ database/ jobs/ worker/ storage/ email/ observability/ config/
+  runtime/           http/ mcp/ database/ jobs/ worker/ storage/ email/ observability/ config/
   seed/              catalogue and demo data
   testing/           helpers shared by tests, and the E2E server
 ```
@@ -151,6 +151,7 @@ A larger module groups `application/`, `domain/` and `infrastructure/persistence
 | `infrastructure/<concern>/`   | Other adapters, such as `jobs/*Queue`, `integrations/Http*Client`      | Ports, their errors, `domain/`, `runtime/` without `runtime/database/`                                                                                |
 | `http/`                       | `*Handlers`, `*RequestMapper`, `*ResponseMapper`                       | `application/` without ports but `*Reader`, `domain/`, `runtime/http`, `@inzpro/api-contracts`, the page types, any permitted `Shared*ResponseMapper` |
 | `http/Shared*ResponseMapper`  | Shared wire shapes                                                     | Own `domain/`, `@inzpro/api-contracts`, `runtime/storage`                                                                                             |
+| `mcp/`                        | `*Toolkit`, `*Tools`, `*Mapper`                                        | `application/` without ports but `*Reader`, `domain/`, `runtime/mcp`, `runtime/http`, the page types, any permitted `Shared*ResponseMapper`           |
 | `jobs/`                       | `*Handler`                                                             | `application/` without ports, `domain/`, `runtime/jobs`                                                                                               |
 | `testing/`                    | Fixtures, doubles, their contracts and scenario tests                  | What it tests                                                                                                                                         |
 
@@ -404,6 +405,8 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 
 `runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
 
+A module's MCP tools are a `<Area>Toolkit` and its handlers, `<Area>Tools`, in `mcp/`. A tool declares `dependencies: [CurrentStaff]` and calls the same commands and queries as the endpoints. Its `layers.ts` exports `McpServer.toolkit(...)` with the handlers provided, and the root `layers.ts` lists it in the `registrations` of the server ([mcp.md](mcp.md)).
+
 A queue is registered in two places. The `layers.ts` of its owner exports its layer as `queues` and its process loop as `consume<Jobs>`, as in [account-deletion](../packages/backend/src/workflows/account-deletion/layers.ts). The root [`layers.ts`](../packages/backend/src/layers.ts) lists `queues` in `requestQueues` when a request can offer a job, else in `workerApplication`, and supervises the loop in `startJobConsumers`.
 
 A periodic job has no command to offer it. Next to the queue layer, `infrastructure/jobs/<Concept>Queue.ts` exports a `schedule<Jobs>` loop that offers one job per period under an ID naming that period, so restarts and several workers offer it once, and logs a failed offer and carries on. It is exported and supervised like a process loop. The [upload purge](../packages/backend/src/runtime/storage/UploadPurgeJob.ts) is the reference for the loop; being in `runtime/`, outside a module's folders, it shares a file with its consumer.
@@ -448,6 +451,7 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | Its transactions and concurrency | A database scenario as well, in `testing/`                                                                     | `testing/AttemptClock.integration.test.ts`                                                                                                     |
 | `Sql*Repository`, `Sql*Reader`   | `X.integration.test.ts` against the database, which also covers its `*Statements`                              | `infrastructure/persistence/SqlMockExamAttemptReader.integration.test.ts`                                                                      |
 | `*Handlers`                      | `X.integration.test.ts` over HTTP, for what no scenario reaches: authentication, permissions, missing, invalid | `http/MockExamHandlers.integration.test.ts`                                                                                                    |
+| `*Tools`                         | `X.test.ts` with `McpTest` and `CurrentStaff` provided                                                         | `modules/identity/mcp/IdentityTools.test.ts`                                                                                                   |
 | Job handler, queue               | A test of what it does and of a redelivered job                                                                | `jobs/AttemptDeadlineHandler.test.ts`, `infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts`                                          |
 | Client adapter                   | `X.integration.test.ts` against a local fake server, never the real service                                    | `sources/infrastructure/integrations/HttpEliClient.integration.test.ts`                                                                        |
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |

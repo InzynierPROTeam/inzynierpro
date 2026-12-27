@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@better-auth/core": "catalog:",
+    "@better-auth/mcp": "catalog:",
+    "@better-auth/oauth-provider": "catalog:",
     "@inzpro/config": "workspace:*",
     "@inzpro/db": "workspace:*",
     "@inzpro/domain": "workspace:*",

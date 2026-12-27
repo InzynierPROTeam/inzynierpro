@@ -1235,5 +1235,29 @@
     "editStage": "Edytuj etap",
     "editItem": "Edytuj pozycję",
     "editDate": "Edytuj termin"
+  },
+  "connectedApps": {
+    "title": "Połączone aplikacje",
+    "description": "Aplikacje AI, które działają w InżynierPRO w Twoim imieniu. Możesz je w każdej chwili odłączyć.",
+    "serverAddress": "Adres serwera MCP: {url}",
+    "name": "Aplikacja",
+    "connectedAt": "Połączono",
+    "unnamed": "Aplikacja bez nazwy",
+    "empty": "Nie masz połączonych aplikacji",
+    "total": "Łącznie: {count}",
+    "disconnect": "Odłącz",
+    "disconnectDescription": "{name} natychmiast straci dostęp do Twojego konta. Aby korzystać z niej ponownie, trzeba ją będzie połączyć od nowa.",
+    "disconnecting": "Odłączanie aplikacji",
+    "disconnected": "Aplikacja została odłączona",
+    "disconnectFailed": "Nie udało się odłączyć aplikacji"
+  },
+  "oauthConsent": {
+    "pageTitle": "Zgoda dla aplikacji",
+    "title": "Połączyć {name} z InżynierPRO?",
+    "account": "Aplikacja będzie działać na Twoim koncie: {email}",
+    "access": "Uzyska dostęp do narzędzi redakcyjnych w granicach Twoich aktualnych uprawnień. Nie może weryfikować, publikować, wycofywać ani usuwać treści.",
+    "returnsTo": "Po udzieleniu odpowiedzi wrócisz do: {target}",
+    "allow": "Zezwól",
+    "deny": "Odmów"
   }
 }

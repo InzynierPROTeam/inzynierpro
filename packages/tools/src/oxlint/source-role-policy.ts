@@ -171,6 +171,12 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
+    folder: inside(`${unit}/mcp`),
+    files: /^[A-Z][A-Za-z0-9]*(?:Toolkit|Tools|Authentication|Mapper)\.ts$/,
+    description: '*Toolkit.ts, *Tools.ts, *Authentication.ts and *Mapper.ts',
+  },
+  {
+    root: 'packages/backend',
     folder: inside(`${unit}/jobs`),
     files: /^[A-Z][A-Za-z0-9]*Handler\.ts$/,
     description: '*Handler.ts',
@@ -195,7 +201,9 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
-    folder: inside('runtime(?:/(?:http|database|jobs|worker|storage|email|observability|config))?'),
+    folder: inside(
+      'runtime(?:/(?:http|mcp|database|jobs|worker|storage|email|observability|config))?',
+    ),
     files: pascalCase,
     description: 'PascalCase runtime mechanisms',
   },

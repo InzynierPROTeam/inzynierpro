@@ -60,6 +60,7 @@ export default defineConfig({
       env: {
         PORT: new URL(apiUrl).port,
         BETTER_AUTH_URL: apiUrl,
+        ADMIN_URL: adminUrl,
         TRUSTED_ORIGINS: `${platformUrl},${adminUrl}`,
         TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for',
         E2E_OUTBOX: outboxPath,

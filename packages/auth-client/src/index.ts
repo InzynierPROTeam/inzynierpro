@@ -1,8 +1,11 @@
+import { oauthProviderClient } from '@better-auth/oauth-provider/client'
 import type { BetterAuthClientOptions } from 'better-auth'
 import { createAuthClient } from 'better-auth/client'
 import { emailOTPClient } from 'better-auth/client/plugins'
 
-export const BASE_PLUGINS = [emailOTPClient()]
+type BasePlugins = [ReturnType<typeof emailOTPClient>, ReturnType<typeof oauthProviderClient>]
+
+export const BASE_PLUGINS: BasePlugins = [emailOTPClient(), oauthProviderClient()]
 
 export const BASE_OPTIONS = {
   plugins: BASE_PLUGINS,

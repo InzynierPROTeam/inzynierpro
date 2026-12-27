@@ -17,6 +17,7 @@ export type BackendLayer =
   | 'application'
   | 'infrastructure'
   | 'http'
+  | 'mcp'
   | 'jobs'
   | 'testing'
   | 'shared-mapper'
@@ -27,6 +28,7 @@ const layerFolders: ReadonlyArray<BackendLayer> = [
   'application',
   'infrastructure',
   'http',
+  'mcp',
   'jobs',
   'testing',
 ]
