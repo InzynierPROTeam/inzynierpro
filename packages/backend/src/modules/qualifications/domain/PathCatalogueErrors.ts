@@ -5,6 +5,11 @@ export class PathCatalogueEntryMissing extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('PathCatalogueEntryMissing', {}) {}
 
+export class CatalogueCodeTaken extends Schema.TaggedError<
+  CatalogueCodeTaken,
+  { readonly brand: unique symbol }
+>()('CatalogueCodeTaken', {}) {}
+
 export class PathAlreadyCatalogued extends Schema.TaggedError<
   PathAlreadyCatalogued,
   { readonly brand: unique symbol }

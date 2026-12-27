@@ -1,6 +1,8 @@
 import { Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
 
+import { CatalogueCode } from './catalogue.js'
+
 export const SpecializationId = Uuid.pipe(Schema.brand('SpecializationId'))
 
 export type SpecializationId = typeof SpecializationId.Type
@@ -17,20 +19,6 @@ export const electricalSpecializationCode = 'instalacyjna-elektryczna'
 export const sanitarySpecializationCode = 'instalacyjna-sanitarna'
 export const telecommunicationsSpecializationCode = 'instalacyjna-teletechniczna'
 
-export const specializationCodes = [
-  architecturalSpecializationCode,
-  structuralSpecializationCode,
-  roadSpecializationCode,
-  bridgeSpecializationCode,
-  railwayStructuresSpecializationCode,
-  railwayControlSpecializationCode,
-  hydrotechnicalSpecializationCode,
-  demolitionSpecializationCode,
-  electricalSpecializationCode,
-  sanitarySpecializationCode,
-  telecommunicationsSpecializationCode,
-] as const
-
-export const SpecializationCode = Schema.Literals(specializationCodes)
+export const SpecializationCode = CatalogueCode
 
 export type SpecializationCode = typeof SpecializationCode.Type

@@ -73,10 +73,11 @@
     "start": "Start",
     "team": "Team",
     "toggle": "Collapse or expand the menu",
-    "content": "Content",
     "sources": "Sources",
     "exams": "Exams",
-    "support": "Operations"
+    "support": "Operations",
+    "written": "Written exam",
+    "oral": "Oral exam"
   },
   "start": {
     "greeting": "Hi, {name}!",
@@ -994,7 +995,13 @@
     "status": "Status",
     "code": "Code",
     "chamber": "Chamber",
-    "notFound": "There is no such entry."
+    "notFound": "There is no such entry.",
+    "addSpecialization": "Add specialization",
+    "addKind": "Add qualification kind",
+    "addScope": "Add scope",
+    "codeHint": "Lowercase letters, digits and hyphens. It cannot be changed later.",
+    "codeInvalid": "Enter a code: lowercase letters, digits and hyphens.",
+    "codeExists": "An entry with this code already exists."
   },
   "oralCategories": {
     "title": "Oral categories",

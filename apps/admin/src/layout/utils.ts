@@ -50,7 +50,7 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
     ],
   },
   {
-    label: m['nav.content'],
+    label: m['nav.written'],
     sections: [
       {
         to: '/content/written-questions',
@@ -58,6 +58,11 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
         icon: ClipboardList,
         permissions: contentPermissions,
       },
+    ],
+  },
+  {
+    label: m['nav.oral'],
+    sections: [
       {
         to: '/content/oral-questions',
         label: m['oralContent.questions'],

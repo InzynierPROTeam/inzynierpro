@@ -1,3 +1,4 @@
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -5,6 +6,7 @@ import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/spe
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
+  generalChambers,
   qualificationKinds,
   qualificationPaths,
   qualificationScopes,
@@ -15,6 +17,12 @@ import * as Table from '~backend/runtime/database/Table.js'
 const found = Schema.Struct({})
 
 const createdPath = Table.select(qualificationPaths.pick('id'))
+
+const createdSpecialization = Table.select(specializations.pick('id'))
+
+const createdKind = Table.select(qualificationKinds.pick('id'))
+
+const createdScope = Table.select(qualificationScopes.pick('id'))
 
 export const makePathCatalogueWriteStatements = (sql: SqlClient.SqlClient) => ({
   editSpecialization: SqlSchema.findAll({
@@ -50,6 +58,65 @@ export const makePathCatalogueWriteStatements = (sql: SqlClient.SqlClient) => ({
       SET ${Table.names(qualificationScopes.name)} = ${name}
       WHERE ${qualificationScopes.id} = ${id}
       RETURNING 1
+    `,
+  }),
+  findChamber: SqlSchema.findAll({
+    Request: Schema.Struct({ id: GeneralChamberId }),
+    Result: found,
+    execute: ({ id }) => sql`
+      SELECT 1 FROM ${generalChambers} WHERE ${generalChambers.id} = ${id}
+    `,
+  }),
+  insertSpecialization: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      code: Schema.String,
+      name: Schema.String,
+      description: Schema.NullOr(Schema.String),
+      generalChamberId: GeneralChamberId,
+    }),
+    Result: createdSpecialization.Result,
+    execute: ({ code, name, description, generalChamberId }) => sql`
+      INSERT INTO ${specializations} (${Table.names(
+        specializations.code,
+        specializations.name,
+        specializations.description,
+        specializations.generalChamberId,
+      )})
+      VALUES (${code}, ${name}, ${description}, ${generalChamberId})
+      ON CONFLICT (${Table.names(specializations.code)}) DO NOTHING
+      RETURNING ${createdSpecialization.columns}
+    `,
+  }),
+  insertKind: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      code: Schema.String,
+      name: Schema.String,
+    }),
+    Result: createdKind.Result,
+    execute: ({ code, name }) => sql`
+      INSERT INTO ${qualificationKinds} (${Table.names(
+        qualificationKinds.code,
+        qualificationKinds.name,
+      )})
+      VALUES (${code}, ${name})
+      ON CONFLICT (${Table.names(qualificationKinds.code)}) DO NOTHING
+      RETURNING ${createdKind.columns}
+    `,
+  }),
+  insertScope: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      code: Schema.String,
+      name: Schema.String,
+    }),
+    Result: createdScope.Result,
+    execute: ({ code, name }) => sql`
+      INSERT INTO ${qualificationScopes} (${Table.names(
+        qualificationScopes.code,
+        qualificationScopes.name,
+      )})
+      VALUES (${code}, ${name})
+      ON CONFLICT (${Table.names(qualificationScopes.code)}) DO NOTHING
+      RETURNING ${createdScope.columns}
     `,
   }),
   findParts: SqlSchema.findAll({

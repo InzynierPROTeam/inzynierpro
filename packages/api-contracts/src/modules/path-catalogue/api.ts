@@ -3,18 +3,26 @@ import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 
-import { CatalogueEntryNotFound, CataloguePathExists } from './errors.js'
+import { CatalogueCodeExists, CatalogueEntryNotFound, CataloguePathExists } from './errors.js'
 import {
   CatalogueNamePayload,
   CataloguePathParams,
   CataloguePathPayload,
   KindParams,
+  NewCatalogueEntryPayload,
+  NewSpecializationPayload,
   PathPublicationPayload,
   ScopeParams,
   SpecializationParams,
   SpecializationPayload,
 } from './requests.js'
-import { CreatedPath, PathCatalogue } from './responses.js'
+import {
+  CreatedPath,
+  CreatedQualificationKind,
+  CreatedQualificationScope,
+  CreatedSpecialization,
+  PathCatalogue,
+} from './responses.js'
 
 export const GetPathCatalogueEndpoint = HttpApiEndpoint.get('GetPathCatalogue', '/', {
   success: PathCatalogue,
@@ -51,6 +59,36 @@ export const EditQualificationScopeEndpoint = HttpApiEndpoint.put(
   },
 ).middleware(AccountWriteLimit)
 
+export const CreateSpecializationEndpoint = HttpApiEndpoint.post(
+  'CreateSpecialization',
+  '/specializations',
+  {
+    payload: NewSpecializationPayload,
+    success: CreatedSpecialization,
+    error: [...staffOperationErrors, CatalogueEntryNotFound, CatalogueCodeExists],
+  },
+).middleware(AccountWriteLimit)
+
+export const CreateQualificationKindEndpoint = HttpApiEndpoint.post(
+  'CreateQualificationKind',
+  '/kinds',
+  {
+    payload: NewCatalogueEntryPayload,
+    success: CreatedQualificationKind,
+    error: [...staffOperationErrors, CatalogueCodeExists],
+  },
+).middleware(AccountWriteLimit)
+
+export const CreateQualificationScopeEndpoint = HttpApiEndpoint.post(
+  'CreateQualificationScope',
+  '/scopes',
+  {
+    payload: NewCatalogueEntryPayload,
+    success: CreatedQualificationScope,
+    error: [...staffOperationErrors, CatalogueCodeExists],
+  },
+).middleware(AccountWriteLimit)
+
 export const CreatePathEndpoint = HttpApiEndpoint.post('CreatePath', '/paths', {
   payload: CataloguePathPayload,
   success: CreatedPath,
@@ -72,6 +110,9 @@ export const AdminPathCatalogueApi = HttpApiGroup.make('AdminPathCatalogue')
   .add(EditSpecializationEndpoint)
   .add(EditQualificationKindEndpoint)
   .add(EditQualificationScopeEndpoint)
+  .add(CreateSpecializationEndpoint)
+  .add(CreateQualificationKindEndpoint)
+  .add(CreateQualificationScopeEndpoint)
   .add(CreatePathEndpoint)
   .add(SetPathPublicationEndpoint)
   .middleware(Authentication)

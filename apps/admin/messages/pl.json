@@ -73,10 +73,11 @@
     "start": "Start",
     "team": "Zespół",
     "toggle": "Zwiń lub rozwiń menu",
-    "content": "Treści",
     "sources": "Źródła",
     "exams": "Egzaminy",
-    "support": "Obsługa"
+    "support": "Obsługa",
+    "written": "Egzamin pisemny",
+    "oral": "Egzamin ustny"
   },
   "start": {
     "greeting": "Cześć, {name}!",
@@ -998,7 +999,13 @@
     "status": "Status",
     "code": "Kod",
     "chamber": "Izba",
-    "notFound": "Nie ma takiej pozycji."
+    "notFound": "Nie ma takiej pozycji.",
+    "addSpecialization": "Dodaj specjalność",
+    "addKind": "Dodaj rodzaj uprawnień",
+    "addScope": "Dodaj zakres",
+    "codeHint": "Małe litery, cyfry i myślniki. Po dodaniu nie można go zmienić.",
+    "codeInvalid": "Podaj kod: małe litery, cyfry i myślniki.",
+    "codeExists": "Pozycja z tym kodem już istnieje."
   },
   "oralCategories": {
     "title": "Kategorie ustne",

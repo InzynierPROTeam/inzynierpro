@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import {
+  CatalogueCodeExists,
   CatalogueEntryNotFound,
   CataloguePathExists,
 } from '@inzpro/api-contracts/modules/path-catalogue/errors'
@@ -72,6 +73,66 @@ integration('the path catalogue', shared => {
         )
 
         expect(missing).toEqual(new CatalogueEntryNotFound())
+      }),
+    )
+  })
+
+  shared.layer(onTestDatabase(staffModule))(it => {
+    it.effect('adds entries once per code, and builds a path from them', () =>
+      Effect.gen(function* () {
+        const { client } = yield* staffVisitor(managing)
+        const before = yield* client.AdminPathCatalogue.GetPathCatalogue()
+        const [chamber] = before.chambers
+
+        if (chamber === undefined) {
+          return yield* Effect.die('no chamber')
+        }
+
+        const specialization = {
+          code: 'nowa-specjalnosc',
+          name: 'Nowa specjalność',
+          description: null,
+          generalChamberId: chamber.id,
+        }
+
+        const kind = { code: 'nowy-rodzaj', name: 'Nowy rodzaj' }
+        const scope = { code: 'nowy-zakres', name: 'Nowy zakres' }
+
+        const addedSpecialization = yield* client.AdminPathCatalogue.CreateSpecialization({
+          payload: specialization,
+        })
+
+        const addedKind = yield* client.AdminPathCatalogue.CreateQualificationKind({
+          payload: kind,
+        })
+
+        const addedScope = yield* client.AdminPathCatalogue.CreateQualificationScope({
+          payload: scope,
+        })
+
+        yield* client.AdminPathCatalogue.CreatePath({
+          payload: {
+            name: 'Nowa ścieżka',
+            specializationId: addedSpecialization.id,
+            qualificationKindId: addedKind.id,
+            qualificationScopeId: addedScope.id,
+          },
+        })
+
+        const after = yield* client.AdminPathCatalogue.GetPathCatalogue()
+
+        expect(after.specializations).toContainEqual({
+          ...specialization,
+          id: addedSpecialization.id,
+        })
+        expect(after.kinds).toContainEqual({ ...kind, id: addedKind.id })
+        expect(after.scopes).toContainEqual({ ...scope, id: addedScope.id })
+
+        const taken = yield* Effect.flip(
+          client.AdminPathCatalogue.CreateQualificationKind({ payload: kind }),
+        )
+
+        expect(taken).toEqual(new CatalogueCodeExists())
       }),
     )
   })

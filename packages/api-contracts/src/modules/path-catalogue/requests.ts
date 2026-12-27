@@ -1,4 +1,6 @@
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import {
+  CatalogueCode,
   maxCatalogueDescriptionLength,
   maxCatalogueNameLength,
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
@@ -32,6 +34,14 @@ export const SpecializationPayload = Schema.Struct({
 })
 
 export const CatalogueNamePayload = Schema.Struct({ name })
+
+export const NewCatalogueEntryPayload = Schema.Struct({ code: CatalogueCode, name })
+
+export const NewSpecializationPayload = Schema.Struct({
+  ...SpecializationPayload.fields,
+  code: CatalogueCode,
+  generalChamberId: GeneralChamberId,
+})
 
 export const CataloguePathPayload = Schema.Struct({
   name,

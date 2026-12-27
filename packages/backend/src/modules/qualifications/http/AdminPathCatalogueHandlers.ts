@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import {
+  CatalogueCodeExists,
   CatalogueEntryNotFound,
   CataloguePathExists,
 } from '@inzpro/api-contracts/modules/path-catalogue/errors'
@@ -9,6 +10,9 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreatePathCommand from '../application/CreatePathCommand.js'
+import * as CreateQualificationKindCommand from '../application/CreateQualificationKindCommand.js'
+import * as CreateQualificationScopeCommand from '../application/CreateQualificationScopeCommand.js'
+import * as CreateSpecializationCommand from '../application/CreateSpecializationCommand.js'
 import * as EditQualificationKindCommand from '../application/EditQualificationKindCommand.js'
 import * as EditQualificationScopeCommand from '../application/EditQualificationScopeCommand.js'
 import * as EditSpecializationCommand from '../application/EditSpecializationCommand.js'
@@ -68,6 +72,43 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminPathCatalogue', handl
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           PathCatalogueEntryMissing: () => Effect.fail(new CatalogueEntryNotFound()),
+        }),
+      ),
+    )
+    .handle('CreateSpecialization', ({ payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateSpecializationCommand.execute({
+            actorId: user.id,
+            entry: { ...payload, description: Option.fromNullOr(payload.description) },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          PathCatalogueEntryMissing: () => Effect.fail(new CatalogueEntryNotFound()),
+          CatalogueCodeTaken: () => Effect.fail(new CatalogueCodeExists()),
+        }),
+      ),
+    )
+    .handle('CreateQualificationKind', ({ payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateQualificationKindCommand.execute({ actorId: user.id, entry: payload }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          CatalogueCodeTaken: () => Effect.fail(new CatalogueCodeExists()),
+        }),
+      ),
+    )
+    .handle('CreateQualificationScope', ({ payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateQualificationScopeCommand.execute({ actorId: user.id, entry: payload }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          CatalogueCodeTaken: () => Effect.fail(new CatalogueCodeExists()),
         }),
       ),
     )

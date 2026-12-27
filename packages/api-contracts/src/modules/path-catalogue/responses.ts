@@ -38,3 +38,9 @@ export const PathCatalogue = Schema.Struct({
 export type PathCatalogue = typeof PathCatalogue.Type
 
 export const CreatedPath = Schema.Struct({ id: QualificationPathId })
+
+export const CreatedSpecialization = Schema.Struct({ id: SpecializationId })
+
+export const CreatedQualificationKind = Schema.Struct({ id: QualificationKindId })
+
+export const CreatedQualificationScope = Schema.Struct({ id: QualificationScopeId })

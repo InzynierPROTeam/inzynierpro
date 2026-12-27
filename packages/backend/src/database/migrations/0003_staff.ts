@@ -14,7 +14,7 @@ export default Effect.gen(function* () {
     actor_kind text NOT NULL CHECK (actor_kind IN ('account','bootstrap')),
     actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     operation text NOT NULL CHECK (operation IN (
-      'start_eli_build','publish_exam_blueprint','publish_exam_blueprint_version','assign_exam_blueprint','create_oral_category','edit_oral_category','delete_oral_category','set_oral_category_paths','reorder_path_oral_categories','edit_specialization','edit_qualification_kind','edit_qualification_scope','create_path','set_path_publication','create_syllabus_series','create_syllabus_edition','save_syllabus_interpretation','read_syllabus_edition','reorder_path_documents','confirm_syllabus_review','create_edition','edit_edition','discard_edition','save_unit','remove_unit',
+      'start_eli_build','publish_exam_blueprint','publish_exam_blueprint_version','assign_exam_blueprint','create_oral_category','edit_oral_category','delete_oral_category','set_oral_category_paths','reorder_path_oral_categories','edit_specialization','edit_qualification_kind','edit_qualification_scope','create_path','create_specialization','create_qualification_kind','create_qualification_scope','set_path_publication','create_syllabus_series','create_syllabus_edition','save_syllabus_interpretation','read_syllabus_edition','reorder_path_documents','confirm_syllabus_review','create_edition','edit_edition','discard_edition','save_unit','remove_unit',
       'record_relocation','publish_edition','publish_reviewed_edition','analyze_edition_impact',
       'set_current_edition','change_edition_sharing','create_document','edit_document',
       'add_team_member','change_team_member_access','remove_team_member','bootstrap_staff',

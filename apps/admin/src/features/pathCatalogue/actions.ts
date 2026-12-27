@@ -11,6 +11,15 @@ export const editQualificationKind = (req: catalogue.EditQualificationKindReques
 export const editQualificationScope = (req: catalogue.EditQualificationScopeRequest) =>
   runApi(catalogue.editQualificationScope(req), apiHttpClient)
 
+export const createSpecialization = (req: catalogue.CreateSpecializationRequest) =>
+  runApi(catalogue.createSpecialization(req), apiHttpClient)
+
+export const createQualificationKind = (req: catalogue.CreateQualificationKindRequest) =>
+  runApi(catalogue.createQualificationKind(req), apiHttpClient)
+
+export const createQualificationScope = (req: catalogue.CreateQualificationScopeRequest) =>
+  runApi(catalogue.createQualificationScope(req), apiHttpClient)
+
 export const createPath = (req: catalogue.CreatePathRequest) =>
   runApi(catalogue.createPath(req), apiHttpClient)
 

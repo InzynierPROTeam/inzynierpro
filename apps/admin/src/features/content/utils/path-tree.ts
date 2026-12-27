@@ -14,12 +14,18 @@ export type PathNode = {
 
 export const allPathsValue = 'all'
 
+const rank = (codes: ReadonlyArray<string>, code: string) => {
+  const index = codes.indexOf(code)
+
+  return index === -1 ? codes.length : index
+}
+
 const byKind = Order.mapInput(Number.Order, (path: ContentPath) =>
-  qualificationKindCodes.indexOf(path.kind.code),
+  rank(qualificationKindCodes, path.kind.code),
 )
 
 const byScope = Order.mapInput(Number.Order, (path: ContentPath) =>
-  qualificationScopeCodes.indexOf(path.scope.code),
+  rank(qualificationScopeCodes, path.scope.code),
 )
 
 const groups = (paths: ReadonlyArray<ContentPath>, key: (path: ContentPath) => string) =>
