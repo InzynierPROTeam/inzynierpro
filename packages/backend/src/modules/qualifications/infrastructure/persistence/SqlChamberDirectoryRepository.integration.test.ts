@@ -1,0 +1,167 @@
+import { expect } from '@effect/vitest'
+import {
+  DistrictChamberId,
+  iarpZachodniopomorskaDistrictChamberCode,
+  piibMazowieckaDistrictChamberCode,
+} from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import { DateTime, Effect, Layer, Option } from 'effect'
+import { Transaction } from '~backend/runtime/database/Transaction.js'
+import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { overlap } from '~backend/testing/Overlap.js'
+import { integration } from '~backend/testing/SharedApi.js'
+
+import {
+  ChamberDirectoryRepository,
+  recordDeleted,
+  recordInUse,
+  recordMissing,
+} from '../../application/ports/ChamberDirectoryRepository.js'
+import * as SqlChamberDirectoryRepository from './SqlChamberDirectoryRepository.js'
+
+const architects = GeneralChamberId.make('50000000-0000-7000-8000-000000000002')
+const seededSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
+const lastDistrictChamber = DistrictChamberId.make('51000000-0000-7000-8000-000000000032')
+
+const entry = {
+  name: 'Sesja testowa',
+  writtenAt: DateTime.makeUnsafe('2031-05-23T07:00:00.000Z'),
+  isConfirmed: false,
+  oralPlanningAt: DateTime.makeUnsafe('2031-06-06T07:00:00.000Z'),
+  selectionClosesAt: DateTime.makeUnsafe('2031-06-30T21:59:00.000Z'),
+  published: false,
+}
+
+integration('SqlChamberDirectoryRepository', shared => {
+  shared.layer(
+    onTestDatabase(Layer.mergeAll(SqlChamberDirectoryRepository.layer, Transaction.layer)),
+  )(it => {
+    it.effect('creates, locks, saves and deletes one exam session', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+        const other = yield* chamberDirectoryRepository.createSession(architects, entry)
+        const id = yield* chamberDirectoryRepository.createSession(architects, entry)
+        const saved = { ...entry, name: 'Sesja przesunięta', isConfirmed: true }
+
+        yield* chamberDirectoryRepository.saveSession(id, saved)
+
+        const found = yield* chamberDirectoryRepository.lockSession(id)
+        const untouched = yield* chamberDirectoryRepository.lockSession(other)
+
+        expect(found).toEqual(Option.some({ ...saved, id, generalChamberId: architects }))
+        expect(untouched).toEqual(
+          Option.some({ ...entry, id: other, generalChamberId: architects }),
+        )
+        expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordDeleted)
+        expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordMissing)
+        expect(yield* chamberDirectoryRepository.deleteSession(other)).toBe(recordDeleted)
+      }),
+    )
+
+    it.effect('makes a second editor wait for each locked row', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+        const transaction = yield* Transaction
+        const session = chamberDirectoryRepository.lockSession(seededSession)
+        const owner = chamberDirectoryRepository.lockDistrictChamberOwner(lastDistrictChamber)
+        const chamber = chamberDirectoryRepository.lockGeneralChamber('iarp')
+
+        const [heldSession, waitingSession] = yield* overlap(session, transaction.run(session))
+        const [heldOwner, waitingOwner] = yield* overlap(owner, transaction.run(chamber))
+        const [heldChamber, waitingChamber] = yield* overlap(chamber, transaction.run(owner))
+
+        expect(waitingSession).toEqual(heldSession)
+        expect(waitingChamber).toEqual(heldOwner)
+        expect(waitingOwner).toEqual(heldChamber)
+      }),
+    )
+
+    it.effect('reports a session in use instead of deleting it', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+
+        expect(yield* chamberDirectoryRepository.deleteSession(seededSession)).toBe(recordInUse)
+      }),
+    )
+
+    it.effect('deletes, creates and saves a district chamber', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+        const transaction = yield* Transaction
+        const code = iarpZachodniopomorskaDistrictChamberCode
+        const chamber = { name: 'Izba', shortName: 'Izba', sortOrder: 900, published: false }
+
+        const outcome = yield* transaction
+          .run(
+            Effect.gen(function* () {
+              const deletion =
+                yield* chamberDirectoryRepository.deleteDistrictChamber(lastDistrictChamber)
+
+              const takenAfterDeletion =
+                yield* chamberDirectoryRepository.hasDistrictChamberCode(code)
+
+              const id = yield* chamberDirectoryRepository.createDistrictChamber({
+                ...chamber,
+                code,
+                generalChamberId: architects,
+              })
+
+              yield* chamberDirectoryRepository.saveDistrictChamber(id, {
+                ...chamber,
+                sortOrder: 901,
+              })
+
+              return yield* Effect.fail({
+                deletion,
+                takenAfterDeletion,
+                owner: yield* chamberDirectoryRepository.lockDistrictChamberOwner(id),
+                ownOrder: yield* chamberDirectoryRepository.isDistrictOrderTaken(
+                  architects,
+                  901,
+                  Option.some(id),
+                ),
+                othersOrder: yield* chamberDirectoryRepository.isDistrictOrderTaken(
+                  architects,
+                  901,
+                  Option.none(),
+                ),
+                previousOrder: yield* chamberDirectoryRepository.isDistrictOrderTaken(
+                  architects,
+                  900,
+                  Option.none(),
+                ),
+              })
+            }),
+          )
+          .pipe(Effect.flip)
+
+        expect(outcome).toEqual({
+          deletion: recordDeleted,
+          takenAfterDeletion: false,
+          owner: Option.some(architects),
+          ownOrder: false,
+          othersOrder: true,
+          previousOrder: false,
+        })
+        expect(
+          yield* chamberDirectoryRepository.hasDistrictChamberCode(
+            piibMazowieckaDistrictChamberCode,
+          ),
+        ).toBe(true)
+      }),
+    )
+
+    it.effect('finds a general chamber by its code', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+
+        expect(yield* chamberDirectoryRepository.lockGeneralChamber('iarp')).toEqual(
+          Option.some(architects),
+        )
+        expect(yield* chamberDirectoryRepository.lockGeneralChamber('brak')).toEqual(Option.none())
+        expect(yield* chamberDirectoryRepository.hasGeneralChamber(architects)).toBe(true)
+      }),
+    )
+  })
+})

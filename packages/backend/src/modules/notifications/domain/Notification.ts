@@ -1,8 +1,11 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { BadgeCode } from '@inzpro/domain/modules/learning-xp/badge'
 import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/material-update'
 import {
   badgeEarnedNotification,
+  examDateChangeNotification,
   materialUpdateNotification,
   NotificationId,
   reportResolvedNotification,
@@ -56,6 +59,14 @@ export const NotificationContent = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal(reportResolvedNotification),
     submission: ResolvedSubmission,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(examDateChangeNotification),
+    examSessionId: ExamSessionId,
+    sessionName: Schema.NonEmptyString,
+    qualificationPathId: QualificationPathId,
+    writtenAt: DateTimeUtc,
+    isConfirmed: Schema.Boolean,
   }),
 ]).pipe(Schema.toTaggedUnion('kind'))
 

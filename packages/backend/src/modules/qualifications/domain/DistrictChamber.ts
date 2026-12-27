@@ -12,3 +12,6 @@ export const DistrictChamber = Schema.Struct({
 })
 
 export type DistrictChamber = typeof DistrictChamber.Type
+
+export const generalChamberCodeOf = (districtChamberCode: string) =>
+  districtChamberCode.slice(0, districtChamberCode.indexOf('-'))

@@ -107,6 +107,22 @@ export const questionOperations = [
   discardKnowledgeCheckDraftOperation,
 ] as const
 
+export const createExamSessionOperation = 'create_exam_session'
+export const editExamSessionOperation = 'edit_exam_session'
+export const deleteExamSessionOperation = 'delete_exam_session'
+export const createDistrictChamberOperation = 'create_district_chamber'
+export const editDistrictChamberOperation = 'edit_district_chamber'
+export const deleteDistrictChamberOperation = 'delete_district_chamber'
+
+export const chamberOperations = [
+  createExamSessionOperation,
+  editExamSessionOperation,
+  deleteExamSessionOperation,
+  createDistrictChamberOperation,
+  editDistrictChamberOperation,
+  deleteDistrictChamberOperation,
+] as const
+
 export const requestContentUploadOperation = 'request_content_upload'
 export const confirmContentUploadOperation = 'confirm_content_upload'
 
@@ -212,6 +228,7 @@ export const staffOperations = [
   startEliBuildOperation,
   ...examBlueprintOperations,
   ...catalogueOperations,
+  ...chamberOperations,
   ...syllabusOperations,
   ...editionOperations,
   ...documentOperations,

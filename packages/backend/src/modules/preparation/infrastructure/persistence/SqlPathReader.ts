@@ -86,6 +86,10 @@ export const layer = Layer.effect(
 
         return assignmentCount
       }, wrap),
+      sessionLearners: Effect.fn('Preparation.SqlPathReader.sessionLearners')(
+        (sessionId, after, limit) => statements.findSessionLearners({ sessionId, after, limit }),
+        wrap,
+      ),
       activeLearners: Effect.fn('Preparation.SqlPathReader.activeLearners')(
         (pathId, after, limit) => statements.findActiveLearners({ pathId, after, limit }),
         wrap,

@@ -4,6 +4,7 @@ import { isAdmin, staffRole, userRole, type UserRole } from './role.js'
 
 export const sourcesManagePermission = 'sources:manage'
 export const teamManagePermission = 'team:manage'
+export const chambersManagePermission = 'chambers:manage'
 
 export const workItemsHandlePermission = 'work_items:handle'
 export const contentEditPermission = 'content:edit'
@@ -19,6 +20,7 @@ export const contentPermissions = [
 export const allPermissions = [
   sourcesManagePermission,
   teamManagePermission,
+  chambersManagePermission,
   workItemsHandlePermission,
   ...contentPermissions,
 ] as const

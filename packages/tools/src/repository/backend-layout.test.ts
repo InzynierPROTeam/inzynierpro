@@ -156,6 +156,7 @@ const helpers = {
   qualifications: [
     'ChamberContacts',
     'ExamCalendar',
+    'ExamSessionEditing',
     'ExamSelection',
     'OfficialProcess',
     'QualificationDirectory',

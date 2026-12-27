@@ -44,6 +44,16 @@ type StoredNotification = {
       }
     }
   | {
+      readonly kind: 'exam_date_change'
+      readonly examDate: {
+        readonly examSessionId: string
+        readonly sessionName: string
+        readonly qualificationPathId: string
+        readonly writtenAt: string
+        readonly isConfirmed: boolean
+      }
+    }
+  | {
       readonly kind: 'report_resolved'
       readonly submission: {
         readonly type: string
@@ -503,4 +513,29 @@ test('opening a resolved report notice marks it read', async () => {
   await vi.waitFor(() =>
     expect(writes).toEqual(['/api/v1/notifications/0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b74/read']),
   )
+})
+
+test.each([
+  { isConfirmed: true, title: 'Potwierdzona data egzaminu pisemnego', suffix: '' },
+  { isConfirmed: false, title: 'Nowa data egzaminu pisemnego', suffix: ' (niepotwierdzona)' },
+])('an exam date notice reads "$title"', async ({ isConfirmed, title, suffix }) => {
+  notifications = [
+    {
+      kind: 'exam_date_change',
+      id: '0190f6a2-9c1d-7c3e-8a4b-1f2e3d4c5b77',
+      examDate: {
+        examSessionId: '90000000-0000-7000-8000-000000000001',
+        sessionName: 'Sesja Wiosenna',
+        qualificationPathId: '10000000-0000-7000-8000-000000000002',
+        writtenAt: '2027-05-28T07:00:00.000Z',
+        isConfirmed,
+      },
+      createdAt: '2026-12-03T06:00:00.000Z',
+      readAt: null,
+    },
+  ]
+  await renderPanel()
+
+  await vi.waitFor(() => expect(container.textContent).toContain(title))
+  expect(container.textContent).toContain(`Sesja Wiosenna: 28 maja 2027${suffix}`)
 })

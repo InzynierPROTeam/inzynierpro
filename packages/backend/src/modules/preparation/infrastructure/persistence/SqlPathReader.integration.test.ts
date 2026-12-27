@@ -73,6 +73,44 @@ integration('SqlPathReader', shared => {
       }),
     )
 
+    it.effect('reads once each learner whose current goal is the session', () =>
+      Effect.gen(function* () {
+        const pathReader = yield* PathReader
+        const sessionId = yield* Learners.addLaterSession
+        const payload = { ...Learners.configuration(), examSessionId: sessionId }
+
+        const twoPaths = yield* Learners.onboardedLearner(payload)
+
+        yield* twoPaths.client.Preparation.CompleteOnboarding({
+          payload: { ...Learners.configuration(2), examSessionId: sessionId },
+        })
+
+        const archived = yield* Learners.onboardedLearner(payload)
+
+        yield* archived.client.Preparation.ArchivePath({ params: archived.params })
+
+        const moved = yield* Learners.onboardedLearner(payload)
+
+        yield* moved.client.Preparation.ChangeGoal({
+          params: moved.params,
+          payload: {
+            examSessionId: Learners.seededSession,
+            oralExamDate: null,
+            expectedVersion: Learners.firstGoalVersion,
+          },
+        })
+
+        const learners = yield* pathReader.sessionLearners(sessionId, Option.none(), 10)
+
+        expect(learners).toEqual([
+          { userId: twoPaths.userId, qualificationPathId: twoPaths.pathId },
+        ])
+        expect(
+          yield* pathReader.sessionLearners(sessionId, Option.some(twoPaths.userId), 10),
+        ).toEqual([])
+      }),
+    )
+
     it.effect('pages the goals of a path from the newest', () =>
       Effect.gen(function* () {
         const pathReader = yield* PathReader

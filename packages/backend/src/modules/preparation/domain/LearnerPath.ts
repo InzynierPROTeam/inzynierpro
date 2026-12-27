@@ -67,3 +67,8 @@ export type PathOutcome = {
   readonly existing: boolean
   readonly archived: boolean
 }
+
+export type SessionLearner = {
+  readonly userId: UserId
+  readonly qualificationPathId: QualificationPathId
+}

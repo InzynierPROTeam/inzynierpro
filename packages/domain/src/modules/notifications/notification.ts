@@ -8,6 +8,7 @@ export type NotificationId = typeof NotificationId.Type
 export const badgeEarnedNotification = 'badge_earned'
 export const materialUpdateNotification = 'material_update'
 export const reportResolvedNotification = 'report_resolved'
+export const examDateChangeNotification = 'exam_date_change'
 
 export const unreadNotificationPriority = 'unread'
 export const notificationPriorityValues = [unreadNotificationPriority] as const

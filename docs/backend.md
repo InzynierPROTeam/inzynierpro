@@ -91,6 +91,7 @@ A workflow owns a process that crosses modules and has no natural owner among th
 | `source-editorial`      | Source changes with the editorial work they cause.       |
 | `submission-processing` | Receiving a submission and opening its work item.        |
 | `material-updates`      | Material changes, their effect and the notices.          |
+| `exam-date-changes`     | Edited exam session dates and the notices about them.    |
 | `path-reset`            | Deleting a learner's private state of one path.          |
 | `account-deletion`      | Deletion request, cleanup, anonymization and retention.  |
 

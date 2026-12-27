@@ -1,5 +1,6 @@
 import {
   sourcesManagePermission,
+  chambersManagePermission,
   hasPermission,
   workItemsHandlePermission,
   teamManagePermission,
@@ -10,6 +11,8 @@ import {
 import type { LinkProps } from '@tanstack/react-router'
 import {
   BadgeCheck,
+  Building2,
+  CalendarDays,
   GraduationCap,
   Ruler,
   Library,
@@ -132,6 +135,23 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
         label: m['mockExamBlueprints.title'],
         icon: FileClock,
         permissions: [sourcesManagePermission],
+      },
+    ],
+  },
+  {
+    label: m['nav.chambers'],
+    sections: [
+      {
+        to: '/exam-sessions',
+        label: m['examSessions.title'],
+        icon: CalendarDays,
+        permissions: [chambersManagePermission],
+      },
+      {
+        to: '/chambers',
+        label: m['chambers.title'],
+        icon: Building2,
+        permissions: [chambersManagePermission],
       },
     ],
   },

@@ -77,7 +77,8 @@
     "exams": "Exams",
     "support": "Operations",
     "written": "Written exam",
-    "oral": "Oral exam"
+    "oral": "Oral exam",
+    "chambers": "Chambers and sessions"
   },
   "start": {
     "greeting": "Hi, {name}!",
@@ -165,7 +166,8 @@
     "teamManage": "Team management",
     "workItems": "Handle submissions",
     "contentVerify": "Content verification",
-    "contentPublish": "Content publication"
+    "contentPublish": "Content publication",
+    "chambersManage": "Chambers and exam sessions"
   },
   "accessHistory": {
     "title": "Access history",
@@ -1074,5 +1076,60 @@
       "sharedDocument": "A document cannot be in two sections.",
       "documentOutsidePath": "A document is outside the scope of a path."
     }
+  },
+  "chambers": {
+    "title": "District chambers",
+    "add": "Add district chamber",
+    "code": "Code",
+    "name": "Name",
+    "shortName": "Short name",
+    "generalChamber": "National chamber",
+    "order": "Order",
+    "status": "Status",
+    "published": "Published",
+    "hidden": "Hidden",
+    "publish": "Visible to learners",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save the changes",
+    "required": "Fill in this field",
+    "orderInvalid": "Enter a number from 0 to 1000",
+    "orderTaken": "Another chamber already has this order",
+    "codeTaken": "A chamber with this code already exists",
+    "noCodes": "Every chamber code is taken",
+    "delete": "Delete",
+    "deleteHint": "The chamber “{name}” will be permanently deleted.",
+    "deleted": "Deleted",
+    "used": "This record is in use. It can only be hidden.",
+    "empty": "No district chambers",
+    "total": "Chambers: {count}",
+    "notFound": "Chamber not found"
+  },
+  "examSessions": {
+    "title": "Exam sessions",
+    "add": "Add session",
+    "name": "Session name",
+    "generalChamber": "National chamber",
+    "writtenAt": "Written exam",
+    "confirmed": "Written exam date confirmed",
+    "oralPlanningAt": "Oral exam planning date",
+    "selectionClosesAt": "Session selection closes",
+    "publish": "Visible to learners",
+    "published": "Published",
+    "hidden": "Hidden",
+    "confirmedShort": "Confirmed",
+    "unconfirmed": "Unconfirmed",
+    "status": "Status",
+    "dateStatus": "Date",
+    "required": "Fill in this field",
+    "dateInvalid": "Enter a valid date and time",
+    "closesTooEarly": "Selection cannot close before the exams",
+    "notifyHint": "Changing or confirming the written exam date notifies the learners with this session.",
+    "delete": "Delete",
+    "deleteHint": "The session “{name}” will be permanently deleted.",
+    "empty": "No sessions",
+    "total": "Sessions: {count}",
+    "notFound": "Session not found"
   }
 }

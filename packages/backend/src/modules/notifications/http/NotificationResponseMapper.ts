@@ -2,6 +2,7 @@ import type { Notification as NotificationResponse } from '@inzpro/api-contracts
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
   badgeEarnedNotification,
+  examDateChangeNotification,
   materialUpdateNotification,
   reportResolvedNotification,
 } from '@inzpro/domain/modules/notifications/notification'
@@ -36,6 +37,11 @@ export const toResponse = ({
       ...common,
       kind,
       submission: { ...submission, editorReply: Option.getOrNull(submission.editorReply) },
+    }),
+    [examDateChangeNotification]: ({ kind, writtenAt, ...examDate }) => ({
+      ...common,
+      kind,
+      examDate: { ...examDate, writtenAt: dateTimeUtcToUtcIsoDateTime(writtenAt) },
     }),
   })
 }
