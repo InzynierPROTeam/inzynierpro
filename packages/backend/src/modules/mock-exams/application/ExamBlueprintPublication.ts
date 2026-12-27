@@ -72,17 +72,10 @@ export class ExamBlueprintPublication extends Context.Service<
               return yield* new ExamBlueprintNotFound()
             }
 
-            const draft = {
-              ...latest.value,
-              sections: latest.value.sections.map(section => ({
-                ...section,
-                documentIds: section.documents.map(document => document.id),
-              })),
-            }
-
-            const violation = ExamBlueprintPolicy.violationOf(draft, [
-              yield* examBlueprintRepository.pathDocumentIds(pathId),
-            ])
+            const violation = ExamBlueprintPolicy.violationOf(
+              ExamBlueprintPolicy.draftOf(latest.value),
+              [yield* examBlueprintRepository.pathDocumentIds(pathId)],
+            )
 
             if (Option.isSome(violation)) {
               return yield* new InvalidExamBlueprint({ reason: violation.value })

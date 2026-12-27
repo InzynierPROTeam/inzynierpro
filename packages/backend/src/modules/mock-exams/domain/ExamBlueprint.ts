@@ -9,7 +9,6 @@ import type {
   ExamSectionName,
   ExamSectionPosition,
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
-import { Schema } from 'effect'
 
 export type ExamSectionDraft = {
   readonly name: ExamSectionName
@@ -42,19 +41,3 @@ export type SectionAvailability = {
   readonly position: ExamSectionPosition
   readonly availableQuestionCount: QuestionCount
 }
-
-export const noExamSections = 'no-sections'
-export const emptyExamSection = 'empty-section'
-export const examThresholdOutOfRange = 'threshold-out-of-range'
-export const examSharedDocument = 'shared-document'
-export const examDocumentOutsidePath = 'document-outside-path'
-
-export const InvalidExamBlueprintReason = Schema.Literals([
-  noExamSections,
-  emptyExamSection,
-  examThresholdOutOfRange,
-  examSharedDocument,
-  examDocumentOutsidePath,
-])
-
-export type InvalidExamBlueprintReason = typeof InvalidExamBlueprintReason.Type

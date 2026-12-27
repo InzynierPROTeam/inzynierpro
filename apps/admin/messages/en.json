@@ -950,7 +950,8 @@
     "listSessions": "Sessions: {sessions}",
     "noListSessions": "Not bound to a session",
     "listDocuments": "Documents: {count}",
-    "noPathList": "This path has no document list yet."
+    "noPathList": "This path has no document list yet.",
+    "stateDateMismatch": "The file is stated as of {date}, but the edition has another date. Check it before confirming."
   },
   "pathCatalogue": {
     "title": "Path catalogue",
@@ -1008,5 +1009,44 @@
     "delete": "Delete category",
     "deleteHint": "The category “{name}” will be deleted.",
     "cannotDelete": "A category with questions cannot be deleted."
+  },
+  "mockExamBlueprints": {
+    "title": "Exam blueprints",
+    "add": "New blueprint",
+    "empty": "There are no blueprints yet.",
+    "summary": "Version {version} · {minutes} min · pass at {threshold} of {questions}",
+    "unassigned": "Not assigned to any path",
+    "version": "Blueprint, version {version}",
+    "newVersion": "New version",
+    "notFound": "There is no such blueprint.",
+    "duration": "Duration in minutes",
+    "threshold": "Pass threshold (questions)",
+    "section": "Section {position}",
+    "sectionName": "Section name",
+    "questionCount": "Number of questions",
+    "documents": "Documents",
+    "noDocuments": "The assigned paths share no documents.",
+    "addSection": "Add section",
+    "removeSection": "Remove section",
+    "publish": "Publish",
+    "published": "Published",
+    "saving": "Saving…",
+    "error": "Could not save",
+    "positiveNumber": "Enter a number above zero.",
+    "nameRequired": "Enter a name (up to 200 characters).",
+    "paths": "Paths",
+    "path": "Path",
+    "choosePath": "Choose a path",
+    "assign": "Assign to path",
+    "alreadyAssigned": "Assigned to this path",
+    "assigned": "Assigned",
+    "available": "Available questions: {available}, drawn: {drawn}",
+    "violation": {
+      "noSections": "A blueprint needs a section.",
+      "emptySection": "Every section needs a document.",
+      "threshold": "The threshold exceeds the number of questions.",
+      "sharedDocument": "A document cannot be in two sections.",
+      "documentOutsidePath": "A document is outside the scope of a path."
+    }
   }
 }

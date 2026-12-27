@@ -11,6 +11,7 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 
 import type { ExamBlueprint, SectionAvailability } from '../../domain/ExamBlueprint.js'
 import type { ExamCandidate } from '../../domain/ExamDrawPolicy.js'
+import type { ManagedExamBlueprint, PathScopeDocument } from '../../domain/ManagedExamBlueprint.js'
 
 type PathBlueprint = {
   readonly userId: UserId
@@ -25,6 +26,15 @@ export class ExamBlueprintReader extends Context.Service<
     readonly assignedTo: (
       pathId: QualificationPathId,
     ) => Effect.Effect<Option.Option<ExamBlueprint>, InfrastructureError>
+    readonly managed: Effect.Effect<ReadonlyArray<ManagedExamBlueprint>, InfrastructureError>
+    readonly scopeDocuments: (
+      pathIds: ReadonlyArray<QualificationPathId>,
+    ) => Effect.Effect<ReadonlyArray<PathScopeDocument>, InfrastructureError>
+    readonly pathAvailability: (request: {
+      readonly pathId: QualificationPathId
+      readonly blueprintId: ExamBlueprintId
+      readonly version: ExamBlueprintVersion
+    }) => Effect.Effect<ReadonlyArray<SectionAvailability>, InfrastructureError>
     readonly availability: (
       blueprint: PathBlueprint,
     ) => Effect.Effect<ReadonlyArray<SectionAvailability>, InfrastructureError>

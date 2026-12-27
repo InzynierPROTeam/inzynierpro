@@ -954,7 +954,8 @@
     "listSessions": "Sesje: {sessions}",
     "noListSessions": "Nieprzypisany do sesji",
     "listDocuments": "Dokumenty: {count}",
-    "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów."
+    "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów.",
+    "stateDateMismatch": "Plik podaje stan na {date}, a wydanie ma inną datę. Sprawdź ją przed zatwierdzeniem."
   },
   "pathCatalogue": {
     "title": "Katalog ścieżek",
@@ -1012,5 +1013,44 @@
     "delete": "Usuń kategorię",
     "deleteHint": "Kategoria „{name}” zostanie usunięta.",
     "cannotDelete": "Kategorii z pytaniami nie można usunąć."
+  },
+  "mockExamBlueprints": {
+    "title": "Szablony egzaminów",
+    "add": "Nowy szablon",
+    "empty": "Nie ma jeszcze szablonów.",
+    "summary": "Wersja {version} · {minutes} min · próg {threshold} z {questions}",
+    "unassigned": "Nieprzypisany do żadnej ścieżki",
+    "version": "Szablon, wersja {version}",
+    "newVersion": "Nowa wersja",
+    "notFound": "Nie ma takiego szablonu.",
+    "duration": "Czas w minutach",
+    "threshold": "Próg zaliczenia (pytania)",
+    "section": "Sekcja {position}",
+    "sectionName": "Nazwa sekcji",
+    "questionCount": "Liczba pytań",
+    "documents": "Dokumenty",
+    "noDocuments": "Brak dokumentów na przypisanych ścieżkach.",
+    "addSection": "Dodaj sekcję",
+    "removeSection": "Usuń sekcję",
+    "publish": "Opublikuj",
+    "published": "Opublikowano",
+    "saving": "Zapisywanie…",
+    "error": "Nie udało się zapisać",
+    "positiveNumber": "Podaj liczbę większą od zera.",
+    "nameRequired": "Podaj nazwę (do 200 znaków).",
+    "paths": "Ścieżki",
+    "path": "Ścieżka",
+    "choosePath": "Wybierz ścieżkę",
+    "assign": "Przypisz do ścieżki",
+    "alreadyAssigned": "Przypisany do tej ścieżki",
+    "assigned": "Przypisano",
+    "available": "Dostępne pytania: {available}, losowane: {drawn}",
+    "violation": {
+      "noSections": "Szablon musi mieć sekcję.",
+      "emptySection": "Każda sekcja potrzebuje dokumentu.",
+      "threshold": "Próg przekracza liczbę pytań.",
+      "sharedDocument": "Ten sam dokument nie może być w dwóch sekcjach.",
+      "documentOutsidePath": "Któregoś dokumentu nie ma w zakresie ścieżki."
+    }
   }
 }

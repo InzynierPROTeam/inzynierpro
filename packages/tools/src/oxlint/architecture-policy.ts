@@ -93,7 +93,7 @@ export const backendModuleDependencies = {
   gamification: ['identity', 'notifications', 'learning'],
   'written-study': studyModuleDependencies,
   'oral-study': studyModuleDependencies,
-  'mock-exams': [...studyModuleDependencies, 'written-study'],
+  'mock-exams': [...studyModuleDependencies, 'written-study', 'qualifications', 'staff'],
   submissions: [
     'identity',
     'preparation',
@@ -364,6 +364,12 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['learning-content'],
     reason:
       'Scoring freezes withdrawal and correctness of the pinned revisions in the finishing transaction.',
+  },
+  {
+    reader: 'modules/mock-exams/infrastructure/persistence/BlueprintCatalogueReadStatements.ts',
+    owners: ['learning-content', 'sources'],
+    reason:
+      'Managing blueprints lists the documents each path studies and counts the questions a section can draw.',
   },
   {
     reader: 'modules/mock-exams/infrastructure/persistence/BlueprintReadStatements.ts',

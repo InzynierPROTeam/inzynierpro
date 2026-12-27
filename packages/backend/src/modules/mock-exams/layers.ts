@@ -2,6 +2,7 @@ import { Layer } from 'effect'
 
 import { ExamBlueprintPublication } from './application/ExamBlueprintPublication.js'
 import { MockExamAccountData } from './application/MockExamAccountData.js'
+import * as AdminExamBlueprintsHandlers from './http/AdminExamBlueprintsHandlers.js'
 import * as MockExamHandlers from './http/MockExamHandlers.js'
 import * as AttemptDeadlineQueue from './infrastructure/jobs/AttemptDeadlineQueue.js'
 import * as SqlExamBlueprintReader from './infrastructure/persistence/SqlExamBlueprintReader.js'
@@ -23,7 +24,7 @@ export const services = Layer.mergeAll(ExamBlueprintPublication.layer, MockExamA
 
 export const queues = AttemptDeadlineQueue.layer
 
-export const handlers = MockExamHandlers.layer
+export const handlers = Layer.mergeAll(AdminExamBlueprintsHandlers.layer, MockExamHandlers.layer)
 
 export const consumeAttemptDeadlines = AttemptDeadlineQueue.AttemptDeadlineQueue.use(queue =>
   queue.process(AttemptDeadlineHandler.handle),

@@ -42,6 +42,15 @@ export const translatedPathnames = {
     en: '/en/oral-categories/$categoryId',
   },
   '/oral-categories': { pl: '/kategorie-ustne', en: '/en/oral-categories' },
+  '/mock-exam-blueprints/add': {
+    pl: '/szablony-egzaminow/dodaj',
+    en: '/en/mock-exam-blueprints/add',
+  },
+  '/mock-exam-blueprints/$blueprintId': {
+    pl: '/szablony-egzaminow/$blueprintId',
+    en: '/en/mock-exam-blueprints/$blueprintId',
+  },
+  '/mock-exam-blueprints': { pl: '/szablony-egzaminow', en: '/en/mock-exam-blueprints' },
   '/': { pl: '/', en: '/en' },
   '/sign-in': { pl: '/logowanie', en: '/en/sign-in' },
   '/verify-code': { pl: '/zweryfikuj-kod', en: '/en/verify-code' },

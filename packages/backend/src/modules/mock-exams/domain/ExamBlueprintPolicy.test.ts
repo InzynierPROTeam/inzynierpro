@@ -4,7 +4,15 @@ import {
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
+  emptyExamSection,
+  examDocumentOutsidePath,
+  examSharedDocument,
+  examThresholdOutOfRange,
+  noExamSections,
+} from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import {
   ExamBlueprintId,
+  ExamBlueprintVersion,
   ExamDurationMinutes,
   ExamSectionName,
   ExamSectionPosition,
@@ -15,13 +23,6 @@ import {
 import { Option, Schema } from 'effect'
 
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
-import {
-  emptyExamSection,
-  examDocumentOutsidePath,
-  examSharedDocument,
-  examThresholdOutOfRange,
-  noExamSections,
-} from './ExamBlueprint.js'
 import * as ExamBlueprintPolicy from './ExamBlueprintPolicy.js'
 
 const law = ReferenceDocumentId.make(AttemptFixtures.uuid(1))
@@ -162,5 +163,36 @@ describe('ExamBlueprintPolicy', () => {
       ExamBlueprintPolicy.unavailableReasonOf(Option.some(blueprint), available(5, 8)),
     ).toEqual(Option.none())
     expect(ExamBlueprintPolicy.questionCountOf(blueprint.sections)).toBe(10)
+  })
+})
+
+describe('the draft of a published blueprint', () => {
+  it('names the documents of each section', () => {
+    const durationMinutes = ExamDurationMinutes.make(10)
+    const passThreshold = QuestionCount.make(1)
+    const name = ExamSectionName.make('Law')
+    const questionCount = QuestionCount.make(2)
+    const id = ReferenceDocumentId.make('0198a000-0000-7000-8000-000000000002')
+
+    expect(
+      ExamBlueprintPolicy.draftOf({
+        id: ExamBlueprintId.make('0198a000-0000-7000-8000-000000000001'),
+        version: ExamBlueprintVersion.make(1),
+        durationMinutes,
+        passThreshold,
+        sections: [
+          {
+            position: ExamSectionPosition.make(1),
+            name,
+            questionCount,
+            documents: [{ id, title: 'Law' }],
+          },
+        ],
+      }),
+    ).toEqual({
+      durationMinutes,
+      passThreshold,
+      sections: [{ name, questionCount, documentIds: [id] }],
+    })
   })
 })

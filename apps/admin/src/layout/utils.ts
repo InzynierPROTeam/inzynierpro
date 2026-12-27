@@ -11,6 +11,7 @@ import type { LinkProps } from '@tanstack/react-router'
 import {
   Library,
   ClipboardList,
+  FileClock,
   House,
   Inbox,
   ListChecks,
@@ -72,6 +73,12 @@ export const navigationSections: ReadonlyArray<NavigationSection> = [
     to: '/path-catalogue',
     label: m['pathCatalogue.title'],
     icon: Route,
+    permissions: [sourcesManagePermission],
+  },
+  {
+    to: '/mock-exam-blueprints',
+    label: m['mockExamBlueprints.title'],
+    icon: FileClock,
     permissions: [sourcesManagePermission],
   },
   { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },

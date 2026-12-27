@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
+import { examDocumentOutsidePath } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import {
   ExamBlueprintId,
   ExamBlueprintVersion,
@@ -24,7 +25,6 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { ExamBlueprintPublication } from '../../application/ExamBlueprintPublication.js'
 import { ExamBlueprintRepository } from '../../application/ports/ExamBlueprintRepository.js'
-import { examDocumentOutsidePath } from '../../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../../domain/MockExamErrors.js'
 
 const newBlueprintId = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7()).pipe(

@@ -1,9 +1,9 @@
+import { InvalidExamBlueprintReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { MockExamUnavailableReason } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { MockExamRetryUnavailableReason } from '@inzpro/domain/modules/mock-exams/mock-exam-attempt'
 import { Schema } from 'effect'
 
 import { AttemptQuestion } from './AttemptQuestion.js'
-import { InvalidExamBlueprintReason } from './ExamBlueprint.js'
 
 export class InvalidExamBlueprint extends Schema.TaggedError<
   InvalidExamBlueprint,

@@ -4,6 +4,11 @@ import {
   ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
+  examDocumentOutsidePath,
+  examThresholdOutOfRange,
+  type InvalidExamBlueprintReason,
+} from '@inzpro/domain/modules/mock-exams/exam-blueprint'
+import {
   ExamBlueprintId,
   ExamBlueprintVersion,
   ExamDurationMinutes,
@@ -14,12 +19,7 @@ import {
 import { Effect, Layer, Option } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
-import {
-  type ExamBlueprint,
-  examDocumentOutsidePath,
-  examThresholdOutOfRange,
-  type InvalidExamBlueprintReason,
-} from '../domain/ExamBlueprint.js'
+import { type ExamBlueprint } from '../domain/ExamBlueprint.js'
 import { InvalidExamBlueprint } from '../domain/MockExamErrors.js'
 import * as AttemptFixtures from '../testing/AttemptFixtures.js'
 import { ExamBlueprintPublication } from './ExamBlueprintPublication.js'

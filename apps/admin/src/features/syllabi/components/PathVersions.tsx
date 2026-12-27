@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@inzpro/ui/components/
 import { formatDate } from '@inzpro/utils/date'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { m } from '~admin/paraglide/messages.js'
+import { getLocale } from '~admin/paraglide/runtime.js'
 
 import { depthNames, unspecifiedDepth } from '../utils'
 
@@ -16,7 +17,7 @@ export const PathVersions = ({ versions, documents, sessions }: PathVersionsProp
   const sessionNames = new Map(
     sessions.map(session => [
       session.id,
-      joinWithDivider([session.name, formatDate(session.writtenAt)], ' '),
+      joinWithDivider([session.name, formatDate(session.writtenAt, undefined, getLocale())], ' '),
     ]),
   )
 

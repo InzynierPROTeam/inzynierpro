@@ -11,6 +11,11 @@ import {
 import * as Table from '~backend/runtime/database/Table.js'
 
 export const makeBlueprintWriteStatements = (sql: SqlClient.SqlClient) => ({
+  reserveBlueprintId: SqlSchema.findOne({
+    Request: Schema.Void,
+    Result: Schema.Struct({ id: ExamBlueprintId }),
+    execute: () => sql`SELECT uuidv7() AS id`,
+  }),
   createBlueprint: SqlSchema.void({
     Request: examBlueprints.insertSchema('id'),
     execute: values => sql`

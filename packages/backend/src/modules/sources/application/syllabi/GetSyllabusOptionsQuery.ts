@@ -13,13 +13,13 @@ export const execute = Effect.fn('Sources.GetSyllabusOptionsQuery.execute')(func
 
   yield* staffAccess.require(actorId, sourcesManagePermission)
 
-  const qualificationDirectory = yield* QualificationDirectory
-  const syllabusReader = yield* SyllabusReader
-
-  const series = yield* syllabusReader.series
-  const chambers = yield* qualificationDirectory.chambers
-  const sessions = yield* qualificationDirectory.sessions
-  const paths = yield* qualificationDirectory.paths
-
-  return { series, chambers, sessions, paths }
+  return yield* Effect.all(
+    {
+      series: SyllabusReader.use(reader => reader.series),
+      chambers: QualificationDirectory.use(directory => directory.chambers),
+      sessions: QualificationDirectory.use(directory => directory.sessions),
+      paths: QualificationDirectory.use(directory => directory.paths),
+    },
+    { concurrency: 'unbounded' },
+  )
 })

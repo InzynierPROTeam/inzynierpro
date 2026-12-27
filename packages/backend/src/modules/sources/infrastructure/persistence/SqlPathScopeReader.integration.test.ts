@@ -13,6 +13,8 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 import { PathScopeReader } from '../../application/ports/PathScopeReader.js'
 import * as Sources from '../../layers.js'
 
+const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
+const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000003')
 const unlistedSession = ExamSessionId.make('90000000-0000-7000-8000-000000000005')
 
 const database = onTestDatabase(
@@ -55,6 +57,40 @@ integration('the SQL path scope reader', shared => {
                 namesLearnerSession: true,
                 learnerHasSession: true,
               }),
+            )
+          }),
+        )
+      }),
+    )
+
+    it.effect('falls back to the list of the latest session, not the one confirmed last', () =>
+      Effect.gen(function* () {
+        const visitor = yield* signedInVisitor
+
+        const { qualificationPathId } = yield* visitor.client.Preparation.CompleteOnboarding({
+          payload: { ...examConfiguration, examSessionId: unlistedSession },
+        })
+
+        const pathId = QualificationPathId.make(qualificationPathId)
+        const pathScopeReader = yield* PathScopeReader
+
+        yield* QualificationFixtures.rolledBack(
+          Effect.gen(function* () {
+            yield* SourceFixtures.addScopeVersion({
+              pathId,
+              label: 'Autumn list',
+              sessionIds: [autumnSession],
+              documents: [],
+            })
+            yield* SourceFixtures.addScopeVersion({
+              pathId,
+              label: 'Corrected spring list',
+              sessionIds: [springSession],
+              documents: [],
+            })
+
+            expect(yield* pathScopeReader.studiedBy(visitor.userId, pathId)).toMatchObject(
+              Option.some({ label: 'Autumn list', namesLearnerSession: false }),
             )
           }),
         )

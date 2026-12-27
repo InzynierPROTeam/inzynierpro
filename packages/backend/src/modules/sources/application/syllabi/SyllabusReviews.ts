@@ -285,7 +285,10 @@ export class SyllabusReviews extends Context.Service<
           )
         }
 
-        const listed = SyllabusScopeRules.listedByPath(items, referenceOf)
+        const listed = SyllabusScopeRules.withRemovedPaths(
+          SyllabusScopeRules.listedByPath(items, referenceOf),
+          Option.match(confirmed, { onNone: () => [], onSome: value => value.items }),
+        )
 
         const paths = yield* Effect.forEach([...listed], ([pathId, documents]) =>
           planPath(pathId, documents, series.value, edition.value),

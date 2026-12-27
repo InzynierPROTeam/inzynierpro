@@ -175,58 +175,64 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
   const read = list.parse(pages)
   const unknown = yield* unknownCitations(read.rows)
 
-  const documents = yield* transaction.run(
-    staffChanges.perform(
-      input.actorId,
-      sourcesManagePermission,
-      standardDocuments(list.chamber.code, list.stateDate, read.rows),
-      () => ({ operation: readSyllabusEditionOperation, resourceId: input.editionId }),
-    ),
-  )
-
   const directory = (yield* qualificationDirectory.paths).filter(
     path => path.generalChamberId === list.chamber.id,
   )
 
-  const items = read.rows.map((row, index) => {
-    const { reference } = row
-    const document = documents[index] ?? Option.none()
-    const paths = SyllabusProposalRules.itemPaths(row.paths, directory)
+  const items = yield* transaction.run(
+    staffChanges.perform(
+      input.actorId,
+      sourcesManagePermission,
+      Effect.gen(function* () {
+        const documents = yield* standardDocuments(list.chamber.code, list.stateDate, read.rows)
 
-    const target = ((): Option.Option<RequestedSyllabusTarget> => {
-      if (reference.kind === actSyllabusItem) {
-        return Option.some({
-          kind: actSyllabusItem,
-          identifier: reference.identifier,
-          amendments: reference.amendments,
+        const items = read.rows.map((row, index) => {
+          const { reference } = row
+          const document = documents[index] ?? Option.none()
+          const paths = SyllabusProposalRules.itemPaths(row.paths, directory)
+
+          const target = ((): Option.Option<RequestedSyllabusTarget> => {
+            if (reference.kind === actSyllabusItem) {
+              return Option.some({
+                kind: actSyllabusItem,
+                identifier: reference.identifier,
+                amendments: reference.amendments,
+              })
+            }
+
+            return Option.map(document, ({ id }) => ({
+              kind: documentSyllabusItem,
+              documentId: id,
+            }))
+          })()
+
+          return {
+            title: row.title,
+            target,
+            document,
+            paths,
+            partialScope: row.partialScope,
+            problems: SyllabusProposalRules.itemProblems(
+              row,
+              paths,
+              reference.kind === actSyllabusItem && unknown.has(reference.identifier)
+                ? [unknownCitationProblem]
+                : [],
+            ),
+          }
         })
-      }
 
-      return Option.map(document, ({ id }) => ({ kind: documentSyllabusItem, documentId: id }))
-    })()
+        yield* syllabusRepository.recordReading(
+          input.editionId,
+          items.filter(item => item.problems.length > 0).length,
+        )
+        yield* input.openReview(input.editionId)
 
-    return {
-      title: row.title,
-      target,
-      document,
-      paths,
-      partialScope: row.partialScope,
-      problems: SyllabusProposalRules.itemProblems(
-        row,
-        paths,
-        reference.kind === actSyllabusItem && unknown.has(reference.identifier)
-          ? [unknownCitationProblem]
-          : [],
-      ),
-    }
-  })
-
-  yield* syllabusRepository.recordReading(
-    input.editionId,
-    items.filter(item => item.problems.length > 0).length,
+        return items
+      }),
+      () => ({ operation: readSyllabusEditionOperation, resourceId: input.editionId }),
+    ),
   )
-
-  yield* transaction.run(input.openReview(input.editionId))
 
   return {
     stateDate: Option.flatMap(read.stateDate, DateTime.make),

@@ -174,8 +174,8 @@ describe('ReadSyllabusEditionCommand', () => {
       ])
       expect(found.journal.entries.slice(-4)).toEqual([
         'reading 1',
-        'begin',
         `review ${syllabusEditionId}`,
+        `activity read_syllabus_edition ${syllabusEditionId}`,
         'commit',
       ])
     }),
