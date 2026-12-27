@@ -20,7 +20,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ChamberUpdates', handlers 
           GetChamberUpdateProposalQuery.execute({ actorId: user.id, itemId: params.itemId }),
         ),
         Effect.map(found =>
-          Option.getOrNull(Option.map(found, ChamberUpdateResponseMapper.toProposal)),
+          Option.getOrNull(Option.map(found, ChamberUpdateResponseMapper.toResponse)),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

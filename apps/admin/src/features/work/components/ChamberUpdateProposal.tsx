@@ -3,14 +3,12 @@ import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/response
 import { chambersManagePermission, hasPermission } from '@inzpro/domain/common/permission'
 import { workStatusInProgress, workStatusOpen } from '@inzpro/domain/modules/work-items/work-item'
 import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
-import { Button } from '@inzpro/ui/components/button'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { toast } from '@inzpro/ui/components/toast'
 import { formatDateTime } from '@inzpro/utils/date'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Predicate } from 'effect'
@@ -18,9 +16,8 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
 
-import { useApplyChamberUpdateMutation } from '../hooks/useApplyChamberUpdateMutation'
-import { useRejectChamberUpdateMutation } from '../hooks/useRejectChamberUpdateMutation'
 import { chamberUpdateRows } from '../lib/chamber-update-rows'
+import { ChamberUpdateDecision } from './ChamberUpdateDecision'
 
 type ChamberUpdateProposalProps = { item: WorkItem; proposal: Proposal }
 
@@ -106,45 +103,3 @@ const ChamberUpdateComparison = ({ proposal }: Pick<ChamberUpdateProposalProps, 
     ))}
   </dl>
 )
-
-type ChamberUpdateDecisionProps = { itemId: WorkItem['id']; isOutdated: boolean }
-
-const ChamberUpdateDecision = ({ itemId, isOutdated }: ChamberUpdateDecisionProps) => {
-  const apply = useApplyChamberUpdateMutation()
-  const reject = useRejectChamberUpdateMutation()
-  const isPending = apply.isPending || reject.isPending
-
-  const applyUpdate = () =>
-    void toast.promise(apply.mutateAsync({ params: { itemId } }), {
-      loading: { title: m['chamberUpdates.applying']() },
-      success: { title: m['chamberUpdates.applied']() },
-      error: { title: m['chamberUpdates.failed']() },
-    })
-
-  const rejectUpdate = () =>
-    void toast.promise(reject.mutateAsync({ params: { itemId } }), {
-      loading: { title: m['chamberUpdates.rejecting']() },
-      success: { title: m['chamberUpdates.rejected']() },
-      error: { title: m['chamberUpdates.failed']() },
-    })
-
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Button
-        type="button"
-        disabled={isPending || isOutdated}
-        onClick={applyUpdate}
-      >
-        {m['chamberUpdates.apply']()}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={isPending}
-        onClick={rejectUpdate}
-      >
-        {m['chamberUpdates.reject']()}
-      </Button>
-    </div>
-  )
-}

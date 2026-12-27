@@ -6,7 +6,7 @@ import * as ChamberUpdateResponseMapper from './ChamberUpdateResponseMapper.js'
 
 describe('the response of a proposed chamber update', () => {
   it('sends the change and the replaced values in the form of the admin forms', () => {
-    const response = ChamberUpdateResponseMapper.toProposal({
+    const response = ChamberUpdateResponseMapper.toResponse({
       recordName: Option.some('Biuro'),
       authorName: Option.none(),
       createdAt: samples.createdAt,

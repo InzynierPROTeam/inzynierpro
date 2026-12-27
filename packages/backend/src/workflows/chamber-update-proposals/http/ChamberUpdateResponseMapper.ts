@@ -16,7 +16,7 @@ type ViewedProposal = {
 const toChange = (update: ChamberUpdate) =>
   Schema.decodeUnknownSync(ChamberUpdateResponse)(Schema.encodeSync(ChamberUpdate)(update))
 
-export const toProposal = (proposal: ViewedProposal): ChamberUpdateProposalResponse => ({
+export const toResponse = (proposal: ViewedProposal): ChamberUpdateProposalResponse => ({
   recordName: Option.getOrNull(proposal.recordName),
   authorName: Option.getOrNull(proposal.authorName),
   createdAt: dateTimeUtcToUtcIsoDateTime(proposal.createdAt),
