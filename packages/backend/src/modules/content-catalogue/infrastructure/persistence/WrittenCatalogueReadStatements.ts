@@ -23,6 +23,7 @@ import {
   questionRevisions,
   writtenQuestionPathChanges,
   writtenQuestions,
+  questionReferences,
 } from '~backend/database/tables/learning-content.js'
 import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
 import {
@@ -42,9 +43,12 @@ import {
 import {
   AssignmentRow,
   catalogueFragments,
+  CitationFilter,
   contentPaths,
   revisionAuthors,
 } from './CatalogueReadStatements.js'
+
+const references = questionReferences.as('f')
 
 const questions = writtenQuestions.as('q')
 
@@ -76,11 +80,13 @@ const QuestionFilter = Schema.Struct({
   pathId: Schema.optional(QualificationPathId),
   state: Schema.optional(QuestionStateFilter),
   openWorkItems: Schema.optional(OpenWorkItemFilter),
+  citation: Schema.optional(CitationFilter),
 })
 
 export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
   const {
     linkedWork,
+    cites,
     state,
     draftState,
     questionStateConditions,
@@ -124,6 +130,17 @@ export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
       AND ${draftRevisions.publishedAt} IS NULL
   ) AS catalogue`
 
+  const searchedRevisionIds = sql`
+    SELECT ${revisions.id}
+    FROM ${revisions}
+    JOIN ${questions} ON ${questions.id} = ${revisions.questionId}
+    WHERE ${revisions.questionId} = catalogue.question_id
+      AND (
+        ${revisions.publishedAt} IS NULL
+        OR ${revisions.id} = ${questions.currentRevisionId}
+      )
+  `
+
   const catalogueConditions = (filter: typeof QuestionFilter.Encoded) => {
     const conditions: Array<Statement.Fragment> = [sql`true`]
     const search = filter.search?.trim()
@@ -139,6 +156,10 @@ export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
         WHERE ${onPath.questionId} = catalogue.question_id
           AND ${onPath.qualificationPathId} = ${filter.pathId}
       )`)
+    }
+
+    if (filter.citation) {
+      conditions.push(cites(filter.citation, references.writtenRevisionId, searchedRevisionIds))
     }
 
     conditions.push(...questionStateConditions(filter))

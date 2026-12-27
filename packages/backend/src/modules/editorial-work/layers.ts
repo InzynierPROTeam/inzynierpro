@@ -9,6 +9,7 @@ import { EditionReviewWork } from './application/work-items/EditionReviewWork.js
 import { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
 import { SyllabusReviewWork } from './application/work-items/SyllabusReviewWork.js'
 import { WorkIntake } from './application/work-items/WorkIntake.js'
+import { WorkItemDescriptions } from './application/work-items/WorkItemDescriptions.js'
 import { WorkItemSources } from './application/work-items/WorkItemSources.js'
 import { WorkItems } from './application/WorkItems.js'
 import * as GuidelinesHandlers from './http/GuidelinesHandlers.js'
@@ -45,6 +46,7 @@ export const services = Layer.mergeAll(
   ReferenceChecks.layer,
   WorkIntake.layer,
   WorkItemSources.layer,
+  WorkItemDescriptions.layer,
 ).pipe(Layer.provideMerge(WorkItems.layer))
 
 export const handlers = Layer.mergeAll(WorkItemHandlers.layer, GuidelinesHandlers.layer)

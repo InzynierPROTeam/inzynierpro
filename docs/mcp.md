@@ -41,6 +41,12 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | ----------------- | ----------------- | ------------------------------------------------------------ |
 | `whoami`          | any team member   | the account, role and permissions of the call                |
 | `read_guidelines` | any content grant | the current editorial guidelines as Markdown, with a version |
+| `search_material` | any content grant | questions, documents or units by text, address, path, state  |
+| `read_question`   | any content grant | published and draft revision, references, statistics         |
+| `read_fragment`   | any content grant | a unit of an edition with what is nested in it, as Markdown  |
+| `read_work_item`  | any content grant | the item and what learners reported                          |
+
+No tool returns private notes, learning history, authors of questions or submissions, assignees or e-mail addresses. Statistics are totals over all learners.
 
 ## Editorial guidelines
 

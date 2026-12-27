@@ -177,7 +177,12 @@ const mcp = McpServer.layerHttp({
     McpProtocol.v2025_03_26,
     McpProtocol.v2026_07_28,
   ],
-  registrations: Layer.mergeAll(Identity.mcpTools, EditorialWork.mcpTools),
+  registrations: Layer.mergeAll(
+    Identity.mcpTools,
+    EditorialWork.mcpTools,
+    SubmissionProcessing.mcpTools,
+    ContentCatalogue.mcpTools,
+  ),
 }).pipe(
   Layer.provide(
     McpAuthentication.layer.pipe(

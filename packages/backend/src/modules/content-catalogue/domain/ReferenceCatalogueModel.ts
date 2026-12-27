@@ -43,3 +43,14 @@ export const fragmentSectionFields = {
   status: DocumentSectionStatus,
   content: Schema.OptionFromNullOr(RichContent),
 }
+
+export const FoundFragment = Schema.Struct({
+  documentId: ReferenceDocumentId,
+  documentAbbreviation: Schema.NonEmptyString,
+  editionId: DocumentEditionId,
+  address: DocumentSectionAddress,
+  title: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  content: Schema.OptionFromNullOr(RichContent),
+})
+
+export type FoundFragment = typeof FoundFragment.Type

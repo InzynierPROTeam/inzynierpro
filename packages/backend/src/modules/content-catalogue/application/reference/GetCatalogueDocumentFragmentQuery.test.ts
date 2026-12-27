@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 
 import * as Catalogue from '../../testing/CataloguePorts.js'
 import { CatalogueDocumentMaterialNotFound } from '../ContentCatalogueApplicationErrors.js'
@@ -24,7 +24,12 @@ const source = {
   sections: [root, child, sibling],
 }
 
-const request = { actorId: Catalogue.editor, documentId, address }
+const request = {
+  actorId: Catalogue.editor,
+  documentId,
+  address,
+  editionId: Option.none(),
+}
 
 describe('GetCatalogueDocumentFragmentQuery', () => {
   it.effect('answers the unit with what is nested in it and nothing beside it', () =>

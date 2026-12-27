@@ -1,5 +1,6 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { descendingSort } from '@inzpro/domain/common/pagination'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import {
   draftQuestionFilter,
@@ -12,6 +13,7 @@ import {
   withOpenWorkItems,
   withdrawnQuestionState,
 } from '@inzpro/domain/modules/learning-content/question-draft'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -103,6 +105,11 @@ const editorial = editorialRevisions.as('e')
 const items = workItems.as('w')
 
 const references = questionReferences.as('f')
+
+export const CitationFilter = Schema.Struct({
+  documentId: ReferenceDocumentId,
+  address: Schema.optional(DocumentSectionAddress),
+})
 
 const documents = referenceDocuments.as('d')
 
@@ -212,6 +219,27 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
       : []
   }
 
+  const cites = (
+    citation: typeof CitationFilter.Encoded,
+    revisionColumn: Table.Column,
+    searchedRevisionIds: Statement.Fragment,
+  ) => {
+    const unit = citation.address
+      ? sql`(
+          ${references.address} = ${citation.address}
+          OR starts_with(${references.address}, ${`${citation.address}/`})
+        )`
+      : sql`true`
+
+    return sql`EXISTS (
+      SELECT 1
+      FROM ${references}
+      WHERE ${references.documentId} = ${citation.documentId}
+        AND ${unit}
+        AND ${revisionColumn} IN (${searchedRevisionIds})
+    )`
+  }
+
   const matchingChoice = (
     { name, id }: NamedChoice,
     filter: {
@@ -285,6 +313,7 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
     openWorkItemConditions,
     questionStateConditions,
     onOralPathConditions,
+    cites,
     matchingChoice,
     knowledgeCheckReapprovalSource,
     knowledgeCheckNeedsReapproval,
