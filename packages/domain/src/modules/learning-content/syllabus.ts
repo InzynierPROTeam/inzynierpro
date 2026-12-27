@@ -81,6 +81,7 @@ export const unreadableAmendmentProblem = 'unreadableAmendment' as const
 export const unknownMarkingProblem = 'unknownMarking' as const
 export const noApplicabilityProblem = 'noApplicability' as const
 export const unknownCitationProblem = 'unknownCitation' as const
+export const uncheckedCitationProblem = 'uncheckedCitation' as const
 
 export const syllabusReadingProblems = [
   unreadableCitationProblem,
@@ -88,6 +89,7 @@ export const syllabusReadingProblems = [
   unknownMarkingProblem,
   noApplicabilityProblem,
   unknownCitationProblem,
+  uncheckedCitationProblem,
 ] as const
 
 export const SyllabusReadingProblem = Schema.Literals(syllabusReadingProblems)

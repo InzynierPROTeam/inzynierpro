@@ -81,4 +81,5 @@ export const readingProblemNames: Record<SyllabusReadingProblem, () => string> =
   unknownMarking: m['syllabi.problemUnknownMarking'],
   noApplicability: m['syllabi.problemNoApplicability'],
   unknownCitation: m['syllabi.problemUnknownCitation'],
+  uncheckedCitation: m['syllabi.problemUncheckedCitation'],
 }

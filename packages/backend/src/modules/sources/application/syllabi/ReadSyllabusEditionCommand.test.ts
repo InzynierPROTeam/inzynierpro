@@ -14,6 +14,7 @@ import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
+import { EliUnavailable } from '../../domain/EliErrors.js'
 import { SyllabusNotFound, SyllabusRefused } from '../../domain/syllabi/SyllabusErrors.js'
 import type { PdfPage } from '../../domain/syllabi/SyllabusReadingModel.js'
 import {
@@ -118,7 +119,7 @@ const reading = ({
       publication: identifier =>
         identifier === missingAct
           ? Effect.fail(new InfrastructureError({ service: 'EliClient', cause: 'missing' }))
-          : Effect.die('Unexpected act'),
+          : Effect.fail(new EliUnavailable({ identifier, cause: 'timeout' })),
     }),
     Layer.mock(SourceReader, {
       byCode: () =>
@@ -156,6 +157,16 @@ const reading = ({
 }
 
 describe('ReadSyllabusEditionCommand', () => {
+  it.effect('reads the whole list while ELI is down and says which acts went unchecked', () =>
+    Effect.gen(function* () {
+      const proposal = yield* reading({
+        pages: [page(...item(1, 'Dz.U. z 2025 r. poz. 2'))],
+      }).read
+
+      expect(proposal.items[0]?.problems).toEqual(['unknownMarking', 'uncheckedCitation'])
+    }),
+  )
+
   it.effect('proposes items and flags citations ELI does not know', () =>
     Effect.gen(function* () {
       const found = reading({
