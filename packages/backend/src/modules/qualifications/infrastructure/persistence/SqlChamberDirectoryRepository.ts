@@ -44,8 +44,10 @@ export const layer = Layer.effect(
         'Qualifications.SqlChamberDirectoryRepository.hasGeneralChamber',
       )(id => statements.findGeneralChamber(id).pipe(Effect.map(Option.isSome)), wrap),
       createSession: Effect.fn('Qualifications.SqlChamberDirectoryRepository.createSession')(
-        (generalChamberId, entry) =>
-          statements.insertSession({ ...entry, generalChamberId }).pipe(Effect.map(row => row.id)),
+        (generalChamberId, entry, checkedAt) =>
+          statements
+            .insertSession({ ...entry, generalChamberId, checkedAt })
+            .pipe(Effect.map(row => row.id)),
         wrap,
       ),
       lockSession: Effect.fn('Qualifications.SqlChamberDirectoryRepository.lockSession')(
@@ -53,7 +55,7 @@ export const layer = Layer.effect(
         wrap,
       ),
       saveSession: Effect.fn('Qualifications.SqlChamberDirectoryRepository.saveSession')(
-        (id, entry) => statements.updateSession({ ...entry, id }),
+        (id, entry, checkedAt) => statements.updateSession({ ...entry, id, checkedAt }),
         wrap,
       ),
       deleteSession: Effect.fn('Qualifications.SqlChamberDirectoryRepository.deleteSession')(id =>
@@ -81,7 +83,13 @@ export const layer = Layer.effect(
       ),
       createDistrictChamber: Effect.fn(
         'Qualifications.SqlChamberDirectoryRepository.createDistrictChamber',
-      )(chamber => statements.insertDistrictChamber(chamber).pipe(Effect.map(row => row.id)), wrap),
+      )(
+        (chamber, checkedAt) =>
+          statements
+            .insertDistrictChamber({ ...chamber, checkedAt })
+            .pipe(Effect.map(row => row.id)),
+        wrap,
+      ),
       lockDistrictChamberOwner: Effect.fn(
         'Qualifications.SqlChamberDirectoryRepository.lockDistrictChamberOwner',
       )(
@@ -93,7 +101,24 @@ export const layer = Layer.effect(
       ),
       saveDistrictChamber: Effect.fn(
         'Qualifications.SqlChamberDirectoryRepository.saveDistrictChamber',
-      )((id, entry) => statements.updateDistrictChamber({ ...entry, id }), wrap),
+      )(
+        (id, entry, checkedAt) => statements.updateDistrictChamber({ ...entry, id, checkedAt }),
+        wrap,
+      ),
+      checkSession: Effect.fn('Qualifications.SqlChamberDirectoryRepository.checkSession')(
+        (id, checkedAt) =>
+          statements.checkSession({ id, checkedAt }).pipe(Effect.map(Arr.isReadonlyArrayNonEmpty)),
+        wrap,
+      ),
+      checkDistrictChamber: Effect.fn(
+        'Qualifications.SqlChamberDirectoryRepository.checkDistrictChamber',
+      )(
+        (id, checkedAt) =>
+          statements
+            .checkDistrictChamber({ id, checkedAt })
+            .pipe(Effect.map(Arr.isReadonlyArrayNonEmpty)),
+        wrap,
+      ),
       deleteDistrictChamber: Effect.fn(
         'Qualifications.SqlChamberDirectoryRepository.deleteDistrictChamber',
       )(id => deletion(statements.deleteDistrictChamber(id))),

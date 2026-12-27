@@ -17,6 +17,7 @@ const entry = {
   oralPlanningAt: writtenAt,
   selectionClosesAt: writtenAt,
   published: true,
+  sourceUrl: 'https://example.org',
 }
 
 const world = ({ found = true } = {}) => {
@@ -25,6 +26,7 @@ const world = ({ found = true } = {}) => {
   const stored = {
     ...entry,
     isConfirmed: false,
+    checkedAt: writtenAt,
     id: sessionId,
     generalChamberId: GeneralChamberId.make('50000000-0000-7000-8000-000000000001'),
   }

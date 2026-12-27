@@ -13,6 +13,8 @@ export const ManagedExamSession = Schema.Struct({
   oralPlanningAt: UtcIsoDateTime,
   selectionClosesAt: UtcIsoDateTime,
   published: Schema.Boolean,
+  sourceUrl: Schema.NonEmptyString,
+  checkedAt: UtcIsoDateTime,
 })
 
 export type ManagedExamSession = typeof ManagedExamSession.Type
@@ -25,6 +27,8 @@ export const ManagedDistrictChamber = Schema.Struct({
   shortName: Schema.NonEmptyString,
   sortOrder: Schema.Int,
   published: Schema.Boolean,
+  sourceUrl: Schema.NonEmptyString,
+  checkedAt: UtcIsoDateTime,
 })
 
 export type ManagedDistrictChamber = typeof ManagedDistrictChamber.Type

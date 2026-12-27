@@ -13,6 +13,7 @@ const addPublishedSession = async (page: Page, name: string) => {
   await page.getByLabel('Egzamin pisemny', { exact: true }).fill('2030-05-24T10:00')
   await page.getByLabel('Planowany termin egzaminu ustnego').fill('2030-06-10T09:00')
   await page.getByLabel('Zamknięcie wyboru sesji').fill('2030-06-30T23:00')
+  await page.getByRole('textbox', { name: 'Adres źródła' }).fill('https://example.org/terminarz')
   await page.getByRole('checkbox', { name: 'Widoczna dla uczących się' }).click()
   await page.getByRole('button', { name: 'Zapisz' }).click()
   await expect(toastsOn(page).getByText('Zapisano')).toBeVisible()

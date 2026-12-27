@@ -39,6 +39,8 @@ export const makeQualificationFixtureStatements = (sql: SqlClient.SqlClient) => 
       'oralPlanningAt',
       'selectionClosesAt',
       'published',
+      'sourceUrl',
+      'checkedAt',
     ),
     Result: insertedSession.Result,
     execute: values => sql`

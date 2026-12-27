@@ -20,6 +20,7 @@ const creating = CreateExamSessionCommand.execute({
     oralPlanningAt: at,
     selectionClosesAt: at,
     published: false,
+    sourceUrl: 'https://example.org',
   },
 })
 

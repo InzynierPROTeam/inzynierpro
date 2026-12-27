@@ -28,8 +28,8 @@ export const insertSession = Effect.fnUntraced(function* (chamberId: GeneralCham
   const [{ id }] = yield* Schema.decodeUnknownEffect(identity(ExamSessionId))(
     yield* sql`
       INSERT INTO exam_sessions
-        (general_chamber_id, name, written_at, is_confirmed, oral_planning_at, selection_closes_at)
-      VALUES (${chamberId}, ${'Probe session'}, now(), true, now(), now())
+        (general_chamber_id, name, written_at, is_confirmed, oral_planning_at, selection_closes_at, source_url, checked_at)
+      VALUES (${chamberId}, ${'Probe session'}, now(), true, now(), now(), 'https://example.org', now())
       RETURNING id
     `,
   )

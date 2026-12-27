@@ -10,3 +10,6 @@ export const editDistrictChamber = (req: chambers.EditDistrictChamberRequest) =>
 
 export const deleteDistrictChamber = (req: chambers.DeleteDistrictChamberRequest) =>
   runApi(chambers.deleteDistrictChamber(req), apiHttpClient)
+
+export const checkDistrictChamber = (req: chambers.CheckDistrictChamberRequest) =>
+  runApi(chambers.checkDistrictChamber(req), apiHttpClient)

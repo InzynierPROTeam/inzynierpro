@@ -113,6 +113,8 @@ export const deleteExamSessionOperation = 'delete_exam_session'
 export const createDistrictChamberOperation = 'create_district_chamber'
 export const editDistrictChamberOperation = 'edit_district_chamber'
 export const deleteDistrictChamberOperation = 'delete_district_chamber'
+export const checkExamSessionOperation = 'check_exam_session'
+export const checkDistrictChamberOperation = 'check_district_chamber'
 
 export const createChamberOfficeOperation = 'create_chamber_office'
 export const editChamberOfficeOperation = 'edit_chamber_office'
@@ -160,6 +162,8 @@ export const chamberOperations = [
   createDistrictChamberOperation,
   editDistrictChamberOperation,
   deleteDistrictChamberOperation,
+  checkExamSessionOperation,
+  checkDistrictChamberOperation,
 ] as const
 
 export const requestContentUploadOperation = 'request_content_upload'

@@ -16,6 +16,7 @@ describe('AdminChambersRequestMapper', () => {
       oralPlanningAt: UtcIsoDateTime.make(at),
       selectionClosesAt: UtcIsoDateTime.make(at),
       published: true,
+      sourceUrl: 'https://example.org',
     })
 
     expect(entry.writtenAt).toEqual(DateTime.makeUnsafe(at))
@@ -23,7 +24,13 @@ describe('AdminChambersRequestMapper', () => {
   })
 
   it('separates the code from what can be edited later', () => {
-    const entry = { name: 'Izba', shortName: 'Izba', sortOrder: 1, published: true }
+    const entry = {
+      name: 'Izba',
+      shortName: 'Izba',
+      sortOrder: 1,
+      published: true,
+      sourceUrl: 'https://example.org',
+    }
 
     expect(
       AdminChambersRequestMapper.newDistrictChamber({

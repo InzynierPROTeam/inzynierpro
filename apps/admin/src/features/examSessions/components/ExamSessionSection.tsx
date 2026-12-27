@@ -8,9 +8,11 @@ import {
 import { Schema } from 'effect'
 import { BackLink } from '~admin/components/BackLink'
 import { EmptyMessage } from '~admin/components/EmptyMessage'
+import { CheckedRecord } from '~admin/features/chambers/components/CheckedRecord'
 import { ManagedChambersData } from '~admin/features/chambers/components/ManagedChambersData'
 import { m } from '~admin/paraglide/messages.js'
 
+import { useCheckExamSessionMutation } from '../hooks/useCheckExamSessionMutation'
 import { useEditExamSessionMutation } from '../hooks/useEditExamSessionMutation'
 import { examSessionRouteApi } from '../utils'
 import { DeleteExamSession } from './DeleteExamSession'
@@ -19,6 +21,7 @@ import { ExamSessionForm } from './ExamSessionForm'
 export const ExamSessionSection = () => {
   const { sessionId } = examSessionRouteApi.useParams()
   const mutation = useEditExamSessionMutation()
+  const check = useCheckExamSessionMutation()
 
   return (
     <section className="app-layout-section gap-6">
@@ -42,6 +45,12 @@ export const ExamSessionSection = () => {
                   </SectionHeaderDescription>
                 </SectionHeaderContent>
               </SectionHeader>
+              <CheckedRecord
+                name={session.name}
+                checkedAt={session.checkedAt}
+                pending={check.isPending}
+                check={() => check.mutateAsync({ params: { sessionId: session.id } })}
+              />
               <ExamSessionForm
                 key={session.id}
                 entry={session}
@@ -56,6 +65,7 @@ export const ExamSessionSection = () => {
                       oralPlanningAt: entry.oralPlanningAt,
                       selectionClosesAt: entry.selectionClosesAt,
                       published: entry.published,
+                      sourceUrl: entry.sourceUrl,
                     }),
                   })
                 }

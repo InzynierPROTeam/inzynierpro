@@ -20,6 +20,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
+import { recordUrl } from '~admin/features/chambers/validation'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -29,6 +30,7 @@ type ChamberEntry = {
   shortName: string
   sortOrder: number
   published: boolean
+  sourceUrl: string
 }
 
 type ChamberFormProps = {
@@ -67,6 +69,7 @@ export const ChamberForm = ({ entry, codes, pending, save }: ChamberFormProps) =
             Schema.makeFilter(isOrder, { message: m['chambers.orderInvalid']() }),
           ),
           published: Schema.Boolean,
+          sourceUrl: recordUrl(),
         }),
       ),
     },
@@ -78,6 +81,7 @@ export const ChamberForm = ({ entry, codes, pending, save }: ChamberFormProps) =
           shortName: value.shortName.trim(),
           sortOrder: Number(value.sortOrder),
           published: value.published,
+          sourceUrl: value.sourceUrl.trim(),
         }),
         {
           loading: { title: m['chambers.saving']() },
@@ -140,6 +144,18 @@ export const ChamberForm = ({ entry, codes, pending, save }: ChamberFormProps) =
           <TextInputField
             label={m['chambers.order']()}
             type="number"
+            value={field.state.value}
+            problem={field.state.meta.errors[0]?.message}
+            onBlur={field.handleBlur}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
+      <form.Field name="sourceUrl">
+        {field => (
+          <TextInputField
+            label={m['records.sourceUrl']()}
+            type="url"
             value={field.state.value}
             problem={field.state.meta.errors[0]?.message}
             onBlur={field.handleBlur}

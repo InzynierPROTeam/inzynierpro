@@ -1,5 +1,5 @@
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
-import { Context, Effect, Layer, Option } from 'effect'
+import { Context, DateTime, Effect, Layer, Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ExamSessionEntry } from '../domain/ManagedChambers.js'
@@ -32,7 +32,7 @@ export class ExamSessionEditing extends Context.Service<
             return yield* new ChamberRecordNotFound()
           }
 
-          yield* chamberDirectoryRepository.saveSession(sessionId, entry)
+          yield* chamberDirectoryRepository.saveSession(sessionId, entry, yield* DateTime.now)
 
           return {
             announcesWrittenDate: WrittenDatePolicy.announcesWrittenDate(current.value, entry),

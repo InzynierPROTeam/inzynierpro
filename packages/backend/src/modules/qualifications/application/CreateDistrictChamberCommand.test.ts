@@ -16,7 +16,13 @@ const chamberId = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')
 const creating = CreateDistrictChamberCommand.execute({
   actorId: fix.actorId,
   code: piibOpolskaDistrictChamberCode,
-  entry: { name: 'Izba', shortName: 'Izba', sortOrder: 8, published: true },
+  entry: {
+    name: 'Izba',
+    shortName: 'Izba',
+    sortOrder: 8,
+    published: true,
+    sourceUrl: 'https://example.org',
+  },
 })
 
 const world = ({ chamber = true, codeTaken = false, orderTaken = false } = {}) => {

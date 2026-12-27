@@ -39,6 +39,24 @@ export const DeleteExamSessionEndpoint = HttpApiEndpoint.delete(
   },
 ).middleware(AccountWriteLimit)
 
+export const CheckExamSessionEndpoint = HttpApiEndpoint.post(
+  'CheckExamSession',
+  '/sessions/:sessionId/check',
+  {
+    params: ExamSessionParams,
+    error: [...staffOperationErrors, ChamberRecordNotFound],
+  },
+).middleware(AccountWriteLimit)
+
+export const CheckDistrictChamberEndpoint = HttpApiEndpoint.post(
+  'CheckDistrictChamber',
+  '/district-chambers/:districtChamberId/check',
+  {
+    params: DistrictChamberParams,
+    error: [...staffOperationErrors, ChamberRecordNotFound],
+  },
+).middleware(AccountWriteLimit)
+
 export const CreateDistrictChamberEndpoint = HttpApiEndpoint.post(
   'CreateDistrictChamber',
   '/district-chambers',
@@ -77,6 +95,8 @@ export const AdminChambersApi = HttpApiGroup.make('AdminChambers')
   .add(GetManagedChambersEndpoint)
   .add(CreateExamSessionEndpoint)
   .add(DeleteExamSessionEndpoint)
+  .add(CheckExamSessionEndpoint)
+  .add(CheckDistrictChamberEndpoint)
   .add(CreateDistrictChamberEndpoint)
   .add(EditDistrictChamberEndpoint)
   .add(DeleteDistrictChamberEndpoint)

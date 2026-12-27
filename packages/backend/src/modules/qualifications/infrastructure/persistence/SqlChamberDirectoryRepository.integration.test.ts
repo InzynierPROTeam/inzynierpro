@@ -24,6 +24,8 @@ const architects = GeneralChamberId.make('50000000-0000-7000-8000-000000000002')
 const seededSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
 const lastDistrictChamber = DistrictChamberId.make('51000000-0000-7000-8000-000000000032')
 
+const checkedAt = DateTime.makeUnsafe('2026-12-01T00:00:00.000Z')
+
 const entry = {
   name: 'Sesja testowa',
   writtenAt: DateTime.makeUnsafe('2031-05-23T07:00:00.000Z'),
@@ -31,6 +33,7 @@ const entry = {
   oralPlanningAt: DateTime.makeUnsafe('2031-06-06T07:00:00.000Z'),
   selectionClosesAt: DateTime.makeUnsafe('2031-06-30T21:59:00.000Z'),
   published: false,
+  sourceUrl: 'https://example.org',
 }
 
 integration('SqlChamberDirectoryRepository', shared => {
@@ -40,18 +43,20 @@ integration('SqlChamberDirectoryRepository', shared => {
     it.effect('creates, locks, saves and deletes one exam session', () =>
       Effect.gen(function* () {
         const chamberDirectoryRepository = yield* ChamberDirectoryRepository
-        const other = yield* chamberDirectoryRepository.createSession(architects, entry)
-        const id = yield* chamberDirectoryRepository.createSession(architects, entry)
+        const other = yield* chamberDirectoryRepository.createSession(architects, entry, checkedAt)
+        const id = yield* chamberDirectoryRepository.createSession(architects, entry, checkedAt)
         const saved = { ...entry, name: 'Sesja przesunięta', isConfirmed: true }
 
-        yield* chamberDirectoryRepository.saveSession(id, saved)
+        yield* chamberDirectoryRepository.saveSession(id, saved, checkedAt)
 
         const found = yield* chamberDirectoryRepository.lockSession(id)
         const untouched = yield* chamberDirectoryRepository.lockSession(other)
 
-        expect(found).toEqual(Option.some({ ...saved, id, generalChamberId: architects }))
+        expect(found).toEqual(
+          Option.some({ ...saved, checkedAt, id, generalChamberId: architects }),
+        )
         expect(untouched).toEqual(
-          Option.some({ ...entry, id: other, generalChamberId: architects }),
+          Option.some({ ...entry, checkedAt, id: other, generalChamberId: architects }),
         )
         expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordDeleted)
         expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordMissing)
@@ -90,7 +95,14 @@ integration('SqlChamberDirectoryRepository', shared => {
         const chamberDirectoryRepository = yield* ChamberDirectoryRepository
         const transaction = yield* Transaction
         const code = iarpZachodniopomorskaDistrictChamberCode
-        const chamber = { name: 'Izba', shortName: 'Izba', sortOrder: 900, published: false }
+
+        const chamber = {
+          name: 'Izba',
+          shortName: 'Izba',
+          sortOrder: 900,
+          published: false,
+          sourceUrl: 'https://example.org',
+        }
 
         const outcome = yield* transaction
           .run(
@@ -101,16 +113,23 @@ integration('SqlChamberDirectoryRepository', shared => {
               const takenAfterDeletion =
                 yield* chamberDirectoryRepository.hasDistrictChamberCode(code)
 
-              const id = yield* chamberDirectoryRepository.createDistrictChamber({
-                ...chamber,
-                code,
-                generalChamberId: architects,
-              })
+              const id = yield* chamberDirectoryRepository.createDistrictChamber(
+                {
+                  ...chamber,
+                  code,
+                  generalChamberId: architects,
+                },
+                checkedAt,
+              )
 
-              yield* chamberDirectoryRepository.saveDistrictChamber(id, {
-                ...chamber,
-                sortOrder: 901,
-              })
+              yield* chamberDirectoryRepository.saveDistrictChamber(
+                id,
+                {
+                  ...chamber,
+                  sortOrder: 901,
+                },
+                checkedAt,
+              )
 
               return yield* Effect.fail({
                 deletion,
@@ -148,6 +167,24 @@ integration('SqlChamberDirectoryRepository', shared => {
           yield* chamberDirectoryRepository.hasDistrictChamberCode(
             piibMazowieckaDistrictChamberCode,
           ),
+        ).toBe(true)
+      }),
+    )
+
+    it.effect('refreshes the checked date of one record', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+        const later = DateTime.makeUnsafe('2027-01-01T00:00:00.000Z')
+        const id = yield* chamberDirectoryRepository.createSession(architects, entry, checkedAt)
+
+        expect(yield* chamberDirectoryRepository.checkSession(id, later)).toBe(true)
+        expect(yield* chamberDirectoryRepository.lockSession(id)).toMatchObject(
+          Option.some({ checkedAt: later }),
+        )
+        expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordDeleted)
+        expect(yield* chamberDirectoryRepository.checkSession(id, later)).toBe(false)
+        expect(
+          yield* chamberDirectoryRepository.checkDistrictChamber(lastDistrictChamber, later),
         ).toBe(true)
       }),
     )

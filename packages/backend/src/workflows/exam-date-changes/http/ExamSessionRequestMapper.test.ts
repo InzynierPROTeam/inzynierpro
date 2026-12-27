@@ -15,6 +15,7 @@ describe('ExamSessionRequestMapper', () => {
       oralPlanningAt: UtcIsoDateTime.make(at),
       selectionClosesAt: UtcIsoDateTime.make(at),
       published: true,
+      sourceUrl: 'https://example.org',
     })
 
     expect(entry.writtenAt).toEqual(DateTime.makeUnsafe(at))

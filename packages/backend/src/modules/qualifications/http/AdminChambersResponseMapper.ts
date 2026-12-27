@@ -17,9 +17,13 @@ export const toManagedChambersResponse = ({
   readonly sessions: ReadonlyArray<ManagedExamSession>
 }): ManagedChambers => ({
   generalChambers,
-  districtChambers,
+  districtChambers: districtChambers.map(chamber => ({
+    ...chamber,
+    checkedAt: dateTimeUtcToUtcIsoDateTime(chamber.checkedAt),
+  })),
   sessions: sessions.map(session => ({
     ...session,
+    checkedAt: dateTimeUtcToUtcIsoDateTime(session.checkedAt),
     writtenAt: dateTimeUtcToUtcIsoDateTime(session.writtenAt),
     oralPlanningAt: dateTimeUtcToUtcIsoDateTime(session.oralPlanningAt),
     selectionClosesAt: dateTimeUtcToUtcIsoDateTime(session.selectionClosesAt),

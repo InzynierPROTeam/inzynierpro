@@ -2,7 +2,7 @@ import { chambersManagePermission } from '@inzpro/domain/common/permission'
 import type { DistrictChamberCode } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { createDistrictChamberOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
@@ -55,11 +55,10 @@ export const execute = Effect.fn('Qualifications.CreateDistrictChamberCommand.ex
           return yield* new DistrictChamberOrderTaken()
         }
 
-        const id = yield* chamberDirectoryRepository.createDistrictChamber({
-          ...input.entry,
-          code: input.code,
-          generalChamberId: generalChamber.value,
-        })
+        const id = yield* chamberDirectoryRepository.createDistrictChamber(
+          { ...input.entry, code: input.code, generalChamberId: generalChamber.value },
+          yield* DateTime.now,
+        )
 
         return { id }
       }),

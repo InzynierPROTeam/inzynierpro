@@ -12,6 +12,7 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
     code text NOT NULL UNIQUE, name text NOT NULL, short_name text NOT NULL,
     sort_order integer NOT NULL, published boolean NOT NULL DEFAULT false,
+    source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     UNIQUE (general_chamber_id, sort_order),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
@@ -21,6 +22,7 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id), name text NOT NULL,
     written_at timestamptz(3) NOT NULL, is_confirmed boolean NOT NULL, oral_planning_at timestamptz(3) NOT NULL,
     selection_closes_at timestamptz(3) NOT NULL, published boolean NOT NULL DEFAULT false,
+    source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     CHECK (selection_closes_at >= written_at), CHECK (selection_closes_at >= oral_planning_at),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()

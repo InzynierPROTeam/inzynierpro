@@ -5,7 +5,7 @@ import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/gene
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import type { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
-import { Array as Arr, Effect, Schema } from 'effect'
+import { DateTime, Array as Arr, Effect, Schema } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import {
@@ -19,7 +19,10 @@ type Request<Name extends keyof ReturnType<typeof makeQualificationFixtureStatem
 
 type OfficeContact = Pick<Request<'addPhones'>[number], 'value' | 'label'>
 
-export type NewExamSession = Omit<Request<'addExamSession'>, 'published'>
+export type NewExamSession = Omit<
+  Request<'addExamSession'>,
+  'published' | 'sourceUrl' | 'checkedAt'
+>
 
 export type NewChamberOffice = Request<'addOffice'> & {
   readonly phones: ReadonlyArray<OfficeContact>
@@ -36,7 +39,13 @@ export type NewChecklistItem = Request<'addChecklistItem'>
 
 export const addExamSession = Effect.fnUntraced(function* (session: NewExamSession) {
   const { addExamSession } = yield* statements
-  const { id } = yield* addExamSession({ ...session, published: true })
+
+  const { id } = yield* addExamSession({
+    ...session,
+    published: true,
+    sourceUrl: 'https://example.org',
+    checkedAt: yield* DateTime.now,
+  })
 
   return id
 })
