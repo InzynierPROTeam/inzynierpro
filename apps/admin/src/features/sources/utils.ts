@@ -7,6 +7,7 @@ import type {
 import { SourceConflict } from '@inzpro/api-contracts/modules/learning-content/errors'
 import type { EditionTree } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { PageNumber, PageLimit, defaultPageLimit } from '@inzpro/domain/common/pagination'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import {
   metadataOnlyAvailability,
   type ContentAvailability,
@@ -171,3 +172,5 @@ export const newUnitRouteApi = getRouteApi(
 export const editionIndexRouteApi = getRouteApi(
   '/_authenticated/_staff/sources/editions/$editionId/',
 )
+
+export const publishManualEditionKey = (id: DocumentEditionId) => ['publishEdition', id] as const

@@ -13,7 +13,7 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useEndOralSession } from '../hooks/useEndOralSession'
+import { useEndOralSessionMutation } from '../hooks/useEndOralSessionMutation'
 
 type ClosedOralQuestionActionProps = { sessionId: OralSessionQuestion['sessionId'] }
 
@@ -62,7 +62,7 @@ const SessionStepButton: React.FC<SessionStepButtonProps> = ({ session }) => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const ending = useEndOralSession(user.id)
+  const ending = useEndOralSessionMutation(user.id)
   const sessionId = session.id
 
   const endSession = () =>

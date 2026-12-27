@@ -15,7 +15,7 @@ import { LoaderCircle } from 'lucide-react'
 import { SubstantiveAfterWithdrawal } from '~admin/features/content/components/SubstantiveAfterWithdrawal'
 import { m } from '~admin/paraglide/messages.js'
 
-import { usePublishOralDraft } from '../../hooks/usePublishOralDraft'
+import { usePublishOralDraftMutation } from '../../hooks/usePublishOralDraftMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 import { OralChangeKindField } from './OralChangeKindField'
 
@@ -45,7 +45,7 @@ export const OralPublicationForm: React.FC<OralPublicationFormProps> = ({
   children,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = usePublishOralDraft(onPublished)
+  const mutation = usePublishOralDraftMutation(onPublished)
 
   const replacesWithdrawn = Boolean(published?.withdrawnAt)
 

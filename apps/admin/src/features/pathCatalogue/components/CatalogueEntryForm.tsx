@@ -3,18 +3,17 @@ import {
   maxCatalogueNameLength,
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { optionalText, requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
+import { useSaveCatalogueEntryMutation } from '../hooks/useSaveCatalogueEntryMutation'
 
 type Entry = { name: string; description: string | null }
 
@@ -25,8 +24,8 @@ type CatalogueEntryFormProps = {
 }
 
 export const CatalogueEntryForm = ({ name, description, save }: CatalogueEntryFormProps) => {
-  const invalidate = useInvalidatePathCatalogue()
-  const mutation = useMutation({ mutationFn: save, onSuccess: invalidate })
+  const id = useId()
+  const mutation = useSaveCatalogueEntryMutation(save)
 
   const form = useForm({
     defaultValues: { name, description: description ?? '' },
@@ -68,9 +67,10 @@ export const CatalogueEntryForm = ({ name, description, save }: CatalogueEntryFo
     >
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.name']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-name`}>{m['pathCatalogue.name']()}</FieldLabel>
             <Input
+              id={`${id}-name`}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -80,15 +80,18 @@ export const CatalogueEntryForm = ({ name, description, save }: CatalogueEntryFo
             {!field.state.meta.isValid && (
               <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
             )}
-          </Label>
+          </Field>
         )}
       </form.Field>
       {description !== undefined && (
         <form.Field name="description">
           {field => (
-            <Label className="flex-col items-start">
-              {m['pathCatalogue.description']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-description`}>
+                {m['pathCatalogue.description']()}
+              </FieldLabel>
               <Textarea
+                id={`${id}-description`}
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
@@ -97,7 +100,7 @@ export const CatalogueEntryForm = ({ name, description, save }: CatalogueEntryFo
               {!field.state.meta.isValid && (
                 <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
               )}
-            </Label>
+            </Field>
           )}
         </form.Field>
       )}

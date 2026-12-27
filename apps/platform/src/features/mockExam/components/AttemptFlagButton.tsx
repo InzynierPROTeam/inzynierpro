@@ -5,7 +5,7 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useFlagAttemptQuestion } from '../hooks/useFlagAttemptQuestion'
+import { useFlagAttemptQuestionMutation } from '../hooks/useFlagAttemptQuestionMutation'
 import { attemptQuestionRouteApi } from '../utils'
 
 type AttemptFlagButtonProps = { question: AttemptQuestion }
@@ -18,7 +18,7 @@ export const AttemptFlagButton: React.FC<AttemptFlagButtonProps> = ({ question }
 
   const { attemptId } = attemptQuestionRouteApi.useParams()
 
-  const mutation = useFlagAttemptQuestion(user.id, {
+  const mutation = useFlagAttemptQuestionMutation(user.id, {
     qualificationPathId: selectedPath.id,
     attemptId,
   })

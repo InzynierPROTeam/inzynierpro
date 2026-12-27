@@ -7,7 +7,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Predicate, Schema } from 'effect'
 import type React from 'react'
-import { useChangeExamGoal } from '~platform/features/examPaths/hooks/useChangeExamGoal'
+import { useChangeExamGoalMutation } from '~platform/features/examPaths/hooks/useChangeExamGoalMutation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { WrittenExamSessionSelect } from './WrittenExamSessionSelect'
@@ -24,7 +24,7 @@ export const WrittenExamDateForm = ({ onSaved }: WrittenExamDateFormProps) => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useChangeExamGoal(user.id)
+  const mutation = useChangeExamGoalMutation(user.id)
   const { goal } = selectedPath
 
   const form = useForm({

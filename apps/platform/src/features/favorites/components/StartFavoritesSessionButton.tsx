@@ -11,7 +11,7 @@ import type React from 'react'
 import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useStartFavoritesSession } from '../hooks/useStartFavoritesSession'
+import { useStartFavoritesSessionMutation } from '../hooks/useStartFavoritesSessionMutation'
 
 type StartFavoritesSessionButtonProps = {
   documentId: ReferenceDocumentId | undefined
@@ -27,7 +27,7 @@ export const StartFavoritesSessionButton: React.FC<StartFavoritesSessionButtonPr
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartFavoritesSession(user.id)
+  const mutation = useStartFavoritesSessionMutation(user.id)
   const navigate = useNavigate()
 
   const startSession = () =>

@@ -15,7 +15,7 @@ import { Match } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useRemoveMember } from '../hooks/useRemoveMember'
+import { useRemoveMemberMutation } from '../hooks/useRemoveMemberMutation'
 import { memberName } from '../utils'
 
 type RemoveMemberDialogProps = {
@@ -29,7 +29,7 @@ export const RemoveMemberDialog: React.FC<RemoveMemberDialogProps> = ({
   open,
   onClose,
 }) => {
-  const mutation = useRemoveMember(onClose)
+  const mutation = useRemoveMemberMutation(onClose)
 
   const remove = () =>
     void toast.promise(mutation.mutateAsync({ params: { userId: member.userId } }), {

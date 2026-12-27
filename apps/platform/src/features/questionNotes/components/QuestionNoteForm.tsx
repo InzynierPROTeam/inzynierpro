@@ -10,7 +10,7 @@ import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useSaveQuestionNote } from '../hooks/useSaveQuestionNote'
+import { useSaveQuestionNoteMutation } from '../hooks/useSaveQuestionNoteMutation'
 import { questionNoteText } from '../validation'
 
 type QuestionNoteFormProps = {
@@ -24,7 +24,7 @@ export const QuestionNoteForm: React.FC<QuestionNoteFormProps> = ({ question, on
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useSaveQuestionNote(user.id, {
+  const mutation = useSaveQuestionNoteMutation(user.id, {
     params: {
       qualificationPathId: selectedPath.id,
       sessionId: question.sessionId,

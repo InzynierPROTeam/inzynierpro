@@ -2,7 +2,6 @@ import type { ManagedOralCategories } from '@inzpro/api-contracts/modules/oral-c
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { Array as Arr } from 'effect'
 import { actionsColumn } from '~admin/components/DefaultDataTable'
 import { EmptyMessage } from '~admin/components/EmptyMessage'
@@ -11,8 +10,7 @@ import { StaticDataTable } from '~admin/components/StaticDataTable'
 import { m } from '~admin/paraglide/messages.js'
 import { movedBy } from '~admin/utils/moved-by'
 
-import { reorderPathOralCategories } from '../actions'
-import { useInvalidateOralCategories } from '../hooks/useInvalidateOralCategories'
+import { useReorderPathOralCategoriesMutation } from '../hooks/useReorderPathOralCategoriesMutation'
 
 type PathCategoryOrderProps = {
   pathId: QualificationPathId
@@ -22,8 +20,7 @@ type PathCategoryOrderProps = {
 const helper = createDataTableColumnHelper<ManagedOralCategories['categories'][number]>()
 
 export const PathCategoryOrder = ({ pathId, categories }: PathCategoryOrderProps) => {
-  const invalidate = useInvalidateOralCategories()
-  const mutation = useMutation({ mutationFn: reorderPathOralCategories, onSuccess: invalidate })
+  const mutation = useReorderPathOralCategoriesMutation()
 
   const ordered = categories
     .flatMap(category => {

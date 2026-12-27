@@ -32,7 +32,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useStartOralSessionQuiz } from '../hooks/useStartOralSessionQuiz'
+import { useStartOralSessionQuizMutation } from '../hooks/useStartOralSessionQuizMutation'
 import {
   availableQuizOffer,
   oralSessionQuizRouteApi,
@@ -106,7 +106,7 @@ const StartQuizButton = () => {
   } = onboardedRouteApi.useRouteContext()
 
   const { sessionId } = oralSessionQuizRouteApi.useParams()
-  const mutation = useStartOralSessionQuiz(user.id)
+  const mutation = useStartOralSessionQuizMutation(user.id)
 
   const startQuiz = () =>
     mutation.mutate({

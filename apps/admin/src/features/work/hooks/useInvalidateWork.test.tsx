@@ -12,18 +12,18 @@ import { Schema } from 'effect'
 import React from 'react'
 import { expect, test, vi } from 'vitest'
 import { press, staffPage, userId } from '~admin/features/content/test/RouteHarness'
-import { useRemoveMember } from '~admin/features/team/hooks/useRemoveMember'
-import { useWithdrawRevision } from '~admin/features/writtenContent/hooks/useWithdrawRevision'
+import { useRemoveMemberMutation } from '~admin/features/team/hooks/useRemoveMemberMutation'
+import { useWithdrawRevisionMutation } from '~admin/features/writtenContent/hooks/useWithdrawRevisionMutation'
 
-import { useAssignWork } from './useAssignWork'
+import { useAssignWorkMutation } from './useAssignWorkMutation'
 
 const id = '20000000-0000-7000-8000-000000000001'
 const page = staffPage('/', '/')
 
 const Writes = () => {
-  const assign = useAssignWork()
-  const remove = useRemoveMember(() => {})
-  const withdraw = useWithdrawRevision(() => {})
+  const assign = useAssignWorkMutation()
+  const remove = useRemoveMemberMutation(() => {})
+  const withdraw = useWithdrawRevisionMutation(() => {})
 
   const assignTask = () =>
     assign.mutate({ params: { id: WorkItemId.make(id) }, payload: { assigneeId: null } })

@@ -8,11 +8,9 @@ import {
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { useMutation } from '@tanstack/react-query'
 import { m } from '~admin/paraglide/messages.js'
 
-import { publishExamBlueprintVersion } from '../actions'
-import { useInvalidateBlueprints } from '../hooks/useInvalidateBlueprints'
+import { usePublishExamBlueprintVersionMutation } from '../hooks/usePublishExamBlueprintVersionMutation'
 import { BlueprintAssignment } from './BlueprintAssignment'
 import { BlueprintForm } from './BlueprintForm'
 
@@ -22,12 +20,7 @@ type BlueprintDetailsProps = {
 }
 
 export const BlueprintDetails = ({ blueprint, options }: BlueprintDetailsProps) => {
-  const invalidate = useInvalidateBlueprints()
-
-  const mutation = useMutation({
-    mutationFn: publishExamBlueprintVersion,
-    onSuccess: invalidate,
-  })
+  const mutation = usePublishExamBlueprintVersionMutation()
 
   const publish = async (payload: PublishExamBlueprintRequest['payload']) => {
     await mutation.mutateAsync({ params: { blueprintId: blueprint.id }, payload })

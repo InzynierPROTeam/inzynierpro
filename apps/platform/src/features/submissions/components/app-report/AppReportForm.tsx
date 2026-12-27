@@ -32,7 +32,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { env } from '~platform/lib/env'
 
 import { useSubmissionId } from '../../hooks/useSubmissionId'
-import { useSubmitAppReport } from '../../hooks/useSubmitAppReport'
+import { useSubmitAppReportMutation } from '../../hooks/useSubmitAppReportMutation'
 import { appReportCategoryLabels } from '../../utils'
 
 const appReportSchema = Schema.Struct({
@@ -70,7 +70,7 @@ export const AppReportForm: React.FC<AppReportFormProps> = ({ onDone }) => {
   } = authenticatedRouteApi.useRouteContext()
 
   const pageHref = useRouterState({ select: state => state.location.href })
-  const mutation = useSubmitAppReport(user.id)
+  const mutation = useSubmitAppReportMutation(user.id)
   const submissionIdFor = useSubmissionId()
 
   const form = useForm({

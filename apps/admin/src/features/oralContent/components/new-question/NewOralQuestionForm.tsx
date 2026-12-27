@@ -14,7 +14,7 @@ import { RichContentField } from '~admin/features/content/components/RichContent
 import { draftReferences, pathIds } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateOralQuestion } from '../../hooks/useCreateOralQuestion'
+import { useCreateOralQuestionMutation } from '../../hooks/useCreateOralQuestionMutation'
 import { emptyOralQuestion, toOralDraftContent } from '../../utils/draft'
 import { CategoryField } from './CategoryField'
 import { CategoryPaths } from './CategoryPaths'
@@ -41,7 +41,7 @@ type NewOralQuestionFormProps = { candidate: Candidate | null }
 export const NewOralQuestionForm = ({ candidate }: NewOralQuestionFormProps) => {
   const navigate = useNavigate()
 
-  const mutation = useCreateOralQuestion(
+  const mutation = useCreateOralQuestionMutation(
     questionId =>
       void navigate({
         to: '/content/oral-questions/$questionId',

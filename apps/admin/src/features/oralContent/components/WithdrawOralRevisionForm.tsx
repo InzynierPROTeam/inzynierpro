@@ -12,7 +12,7 @@ import { LoaderCircle } from 'lucide-react'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useWithdrawOralRevision } from '../hooks/useWithdrawOralRevision'
+import { useWithdrawOralRevisionMutation } from '../hooks/useWithdrawOralRevisionMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 const withdrawalSchema = () =>
@@ -30,7 +30,7 @@ export const WithdrawOralRevisionForm: React.FC<WithdrawOralRevisionFormProps> =
   onWithdrawn,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useWithdrawOralRevision(onWithdrawn)
+  const mutation = useWithdrawOralRevisionMutation(onWithdrawn)
 
   const form = useForm({
     defaultValues: { reason: '' },

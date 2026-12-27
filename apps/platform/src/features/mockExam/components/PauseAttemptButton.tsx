@@ -1,7 +1,7 @@
 import { Button } from '@inzpro/ui/components/button'
 import { Pause, Play } from 'lucide-react'
 
-import { usePauseAttempt, useResumeAttempt } from '../hooks/useChangeAttemptPause'
+import { usePauseAttempt, useResumeAttempt } from '../hooks/useChangeAttemptPauseMutation'
 import { attemptQuestionRouteApi } from '../utils'
 
 export const PauseAttemptButton = () => {

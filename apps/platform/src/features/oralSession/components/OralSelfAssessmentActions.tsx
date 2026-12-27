@@ -21,9 +21,9 @@ import { celebratedBadge } from '~platform/features/learningXp/utils/rewards'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { oralScaleExplainedStore } from '~platform/features/oralSession/stores'
 
-import { useEndOralSession } from '../hooks/useEndOralSession'
+import { useEndOralSessionMutation } from '../hooks/useEndOralSessionMutation'
 import { useOralScaleExplained } from '../hooks/useOralScaleExplained'
-import { useSubmitOralSelfAssessment } from '../hooks/useSubmitOralSelfAssessment'
+import { useSubmitOralSelfAssessmentMutation } from '../hooks/useSubmitOralSelfAssessmentMutation'
 import { selfAssessmentLevels } from '../utils'
 import { ClosedOralQuestionAction } from './ClosedOralQuestionAction'
 import { OralDifficultyScaleExplanation, OralDifficultyScaleHelp } from './OralDifficultyScale'
@@ -45,9 +45,9 @@ export const OralSelfAssessmentActions: React.FC<OralSelfAssessmentActionsProps>
   } = onboardedRouteApi.useRouteContext()
 
   const navigate = useNavigate()
-  const submission = useSubmitOralSelfAssessment(user.id)
+  const submission = useSubmitOralSelfAssessmentMutation(user.id)
   const bricks = useLaunchBricks(user.id)
-  const ending = useEndOralSession(user.id)
+  const ending = useEndOralSessionMutation(user.id)
 
   const params = {
     qualificationPathId: selectedPath.id,

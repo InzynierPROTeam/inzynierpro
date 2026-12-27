@@ -6,7 +6,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { useOpenMaterialUpdate } from '~platform/features/materialUpdates/hooks/useOpenMaterialUpdate'
 import { materialUpdateSummary } from '~platform/features/materialUpdates/utils'
 
-import { useMarkNotificationRead } from '../hooks/useMarkNotificationRead'
+import { useMarkNotificationReadMutation } from '../hooks/useMarkNotificationReadMutation'
 import { NotificationItem } from './NotificationItem'
 
 type MaterialUpdateNotificationItemProps = { notification: MaterialUpdateNotification }
@@ -18,7 +18,7 @@ export const MaterialUpdateNotificationItem: React.FC<MaterialUpdateNotification
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const markRead = useMarkNotificationRead(user.id)
+  const markRead = useMarkNotificationReadMutation(user.id)
   const openMaterialUpdate = useOpenMaterialUpdate(user.id)
 
   const openChanges = async () => {

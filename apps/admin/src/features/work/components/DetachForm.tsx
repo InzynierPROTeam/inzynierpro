@@ -7,14 +7,14 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDetachSource } from '../hooks/useDetachSource'
+import { useDetachSourceMutation } from '../hooks/useDetachSourceMutation'
 import { showWorkProgress, detailRoute } from '../utils'
 
 type DetachFormProps = { sourceId: Uuid; close: () => void }
 
 export const DetachForm = ({ sourceId, close }: DetachFormProps) => {
   const params = detailRoute.useParams()
-  const mutation = useDetachSource()
+  const mutation = useDetachSourceMutation()
 
   const form = useForm({
     defaultValues: { reply: '' },

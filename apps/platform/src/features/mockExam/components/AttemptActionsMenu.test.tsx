@@ -30,7 +30,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useFinishAttempt } from '../hooks/useFinishAttempt'
+import { useFinishAttemptMutation } from '../hooks/useFinishAttemptMutation'
 import { useRefreshMockExamProgress } from '../hooks/useRefreshMockExamProgress'
 import { AttemptActionsMenu } from './AttemptActionsMenu'
 import { RetryIncorrectAnswersCard } from './RetryIncorrectAnswersCard'
@@ -238,7 +238,7 @@ it('reconciles a finish conflict and disables the abandonment action after refet
 })
 
 const FinishButton = () => {
-  const { finish } = useFinishAttempt(attempt.id)
+  const { finish } = useFinishAttemptMutation(attempt.id)
 
   return <button onClick={finish}>finish</button>
 }

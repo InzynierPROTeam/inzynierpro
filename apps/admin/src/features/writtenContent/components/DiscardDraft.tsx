@@ -17,7 +17,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDiscardDraft } from '../hooks/useDiscardDraft'
+import { useDiscardDraftMutation } from '../hooks/useDiscardDraftMutation'
 
 type DiscardDraftProps = {
   draft: WrittenDraftRef
@@ -31,7 +31,7 @@ export const DiscardDraft: React.FC<DiscardDraftProps> = ({
   disabled,
 }) => {
   const [open, setOpen] = useState(false)
-  const mutation = useDiscardDraft(() => setOpen(false))
+  const mutation = useDiscardDraftMutation(() => setOpen(false))
 
   const discard = () =>
     void toast.promise(

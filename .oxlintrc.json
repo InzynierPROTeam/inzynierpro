@@ -63,6 +63,7 @@
     "conventions/date-boundaries": "error",
     "conventions/prefer-duration": "error",
     "conventions/hooks-in-hooks-folder": "error",
+    "conventions/mutation-hook-files": "error",
     "conventions/no-feature-prefix": "error",
     "conventions/no-defects-in-core": "error",
     "conventions/no-runtime-outside-boundaries": "error",

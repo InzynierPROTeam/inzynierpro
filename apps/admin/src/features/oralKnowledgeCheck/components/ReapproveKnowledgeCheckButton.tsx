@@ -10,7 +10,7 @@ import { Match } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useReapproveKnowledgeCheck } from '../hooks/useReapproveKnowledgeCheck'
+import { useReapproveKnowledgeCheckMutation } from '../hooks/useReapproveKnowledgeCheckMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 type ReapproveKnowledgeCheckButtonProps = {
@@ -25,7 +25,7 @@ export const ReapproveKnowledgeCheckButton: React.FC<ReapproveKnowledgeCheckButt
   oralRevisionId,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useReapproveKnowledgeCheck()
+  const mutation = useReapproveKnowledgeCheckMutation()
 
   const reapprove = () => {
     const request = {

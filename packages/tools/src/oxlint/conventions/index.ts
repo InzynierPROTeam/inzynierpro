@@ -30,6 +30,7 @@ import { layerRegistrationRule } from './rules/layer-registration.ts'
 import { listWrapperAboveSuspenseRule } from './rules/list-wrapper-above-suspense.ts'
 import { lockingStatementsRule } from './rules/locking-statements.ts'
 import { loggedValuesRule } from './rules/logged-values.ts'
+import { mutationHookFilesRule } from './rules/mutation-hook-files.ts'
 import { namedComponentPropsRule } from './rules/named-component-props.ts'
 import { namedEventHandlersRule } from './rules/named-event-handlers.ts'
 import { namespaceImportsRule } from './rules/namespace-imports.ts'
@@ -111,6 +112,7 @@ const conventionsPlugin = eslintCompatPlugin({
     'date-boundaries': dateBoundariesRule,
     'prefer-duration': preferDurationRule,
     'hooks-in-hooks-folder': hooksInHooksFolderRule,
+    'mutation-hook-files': mutationHookFilesRule,
     'no-feature-prefix': noFeaturePrefixRule,
     'no-defects-in-core': noDefectsInCoreRule,
     'no-spread-route-hooks': noSpreadRouteHooksRule,

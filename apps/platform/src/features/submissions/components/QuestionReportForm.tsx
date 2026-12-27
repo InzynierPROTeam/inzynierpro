@@ -45,7 +45,7 @@ import { RadioCard } from '~platform/components/RadioCard'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { env } from '~platform/lib/env'
 
-import { useReportQuestion } from '../hooks/useReportQuestion'
+import { useReportQuestionMutation } from '../hooks/useReportQuestionMutation'
 import { questionReportKindLabels } from '../utils'
 
 const questionReportSchema = Schema.Struct({
@@ -112,7 +112,7 @@ export const QuestionReportForm: React.FC<QuestionReportFormProps> = ({
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useReportQuestion(user.id)
+  const mutation = useReportQuestionMutation(user.id)
 
   const form = useForm({
     defaultValues: emptyValues,

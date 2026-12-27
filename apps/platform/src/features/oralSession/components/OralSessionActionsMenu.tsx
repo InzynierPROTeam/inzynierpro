@@ -23,7 +23,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionReportDialogContent } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useEndOralSession } from '../hooks/useEndOralSession'
+import { useEndOralSessionMutation } from '../hooks/useEndOralSessionMutation'
 import { oralSessionQuestionRouteApi } from '../utils'
 
 export const OralSessionActionsMenu = () => {
@@ -173,7 +173,7 @@ const EndOralSessionMenuItem = () => {
   } = onboardedRouteApi.useRouteContext()
 
   const { sessionId } = oralSessionQuestionRouteApi.useParams()
-  const mutation = useEndOralSession(user.id)
+  const mutation = useEndOralSessionMutation(user.id)
 
   const endSession = () =>
     mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })

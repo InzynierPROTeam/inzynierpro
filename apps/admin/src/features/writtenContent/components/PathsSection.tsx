@@ -22,7 +22,7 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useSetQuestionPaths } from '../hooks/useSetQuestionPaths'
+import { useSetQuestionPathsMutation } from '../hooks/useSetQuestionPathsMutation'
 import { questionRouteApi } from '../utils/routes'
 import { QuestionBoundary } from './QuestionBoundary'
 
@@ -76,7 +76,7 @@ const PathsForm: React.FC<PathsFormProps> = ({ paths }) => {
   const { session } = staffRouteApi.useRouteContext()
   const canEdit = hasPermission(session, contentEditPermission)
   const { questionId } = questionRouteApi.useParams()
-  const mutation = useSetQuestionPaths()
+  const mutation = useSetQuestionPathsMutation()
 
   const form = useForm({
     defaultValues: { pathIds: assignedPathIds(paths) },

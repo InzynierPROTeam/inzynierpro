@@ -36,8 +36,8 @@ import { QuestionUnavailable } from '~platform/features/sources/components/Quest
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useSaveOralQuestionDetailsNote } from '../hooks/useSaveOralQuestionDetailsNote'
-import { useToggleOralQuestionDetailsFavorite } from '../hooks/useToggleOralQuestionDetailsFavorite'
+import { useSaveOralQuestionDetailsNoteMutation } from '../hooks/useSaveOralQuestionDetailsNoteMutation'
+import { useToggleOralQuestionDetailsFavoriteMutation } from '../hooks/useToggleOralQuestionDetailsFavoriteMutation'
 import { oralQuestionDetailsRouteApi } from '../utils'
 
 const skeletonLines = 4
@@ -148,8 +148,8 @@ const OralQuestionDetailsActions: React.FC<OralQuestionDetailsActionsProps> = ({
   } = onboardedRouteApi.useRouteContext()
 
   const req = { params: { qualificationPathId: selectedPath.id, questionId: details.questionId } }
-  const favorite = useToggleOralQuestionDetailsFavorite(user.id, req)
-  const note = useSaveOralQuestionDetailsNote(user.id, req)
+  const favorite = useToggleOralQuestionDetailsFavoriteMutation(user.id, req)
+  const note = useSaveOralQuestionDetailsNoteMutation(user.id, req)
 
   return (
     <div className="flex shrink-0 gap-2">

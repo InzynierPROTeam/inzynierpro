@@ -6,7 +6,7 @@ import { Schema } from 'effect'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { onboardingStep } from '../config'
-import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
+import { useCompleteOnboardingMutation } from '../hooks/useCompleteOnboardingMutation'
 import { onboardingErrorMessage } from '../utils/completion-error'
 import { onboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
@@ -20,7 +20,7 @@ export const AppSessionStep = () => {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const mutation = useCompleteOnboarding()
+  const mutation = useCompleteOnboardingMutation()
 
   if (
     draft.specjalnosc === undefined ||

@@ -47,8 +47,8 @@ import { QuestionUnavailable } from '~platform/features/sources/components/Quest
 import { QuestionReportDialog } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useSaveQuestionDetailsNote } from '../hooks/useSaveQuestionDetailsNote'
-import { useToggleQuestionDetailsFavorite } from '../hooks/useToggleQuestionDetailsFavorite'
+import { useSaveQuestionDetailsNoteMutation } from '../hooks/useSaveQuestionDetailsNoteMutation'
+import { useToggleQuestionDetailsFavoriteMutation } from '../hooks/useToggleQuestionDetailsFavoriteMutation'
 import { questionDetailsRouteApi } from '../utils'
 
 export const QuestionDetailsSection = () => (
@@ -196,8 +196,8 @@ const QuestionDetailsActions: React.FC<QuestionDetailsActionsProps> = ({ details
   } = onboardedRouteApi.useRouteContext()
 
   const req = { params: { qualificationPathId: selectedPath.id, questionId: details.questionId } }
-  const favorite = useToggleQuestionDetailsFavorite(user.id, req)
-  const note = useSaveQuestionDetailsNote(user.id, req)
+  const favorite = useToggleQuestionDetailsFavoriteMutation(user.id, req)
+  const note = useSaveQuestionDetailsNoteMutation(user.id, req)
 
   return (
     <div className="flex shrink-0 gap-2">

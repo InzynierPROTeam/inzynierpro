@@ -21,7 +21,7 @@ import { emptyQuestion, toDraftContent } from '~admin/features/writtenContent/ut
 import { writtenAnswers } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateQuestion } from '../hooks/useCreateQuestion'
+import { useCreateQuestionMutation } from '../hooks/useCreateQuestionMutation'
 import { AnswerField } from './AnswerField'
 import { AnswersFieldSet } from './AnswersFieldSet'
 import { DocumentField } from './DocumentField'
@@ -46,7 +46,7 @@ type NewQuestionFormProps = {
 }
 
 export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated, candidate }) => {
-  const mutation = useCreateQuestion(onCreated)
+  const mutation = useCreateQuestionMutation(onCreated)
 
   const form = useForm({
     defaultValues: { ...emptyQuestion(), body: candidate?.text ?? '' },

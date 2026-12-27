@@ -30,7 +30,7 @@ import { RichContentField } from '~admin/features/content/components/RichContent
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useSaveKnowledgeCheckDraft } from '../hooks/useSaveKnowledgeCheckDraft'
+import { useSaveKnowledgeCheckDraftMutation } from '../hooks/useSaveKnowledgeCheckDraftMutation'
 import { toKnowledgeCheckContent, toKnowledgeCheckValues } from '../utils/knowledge-check'
 import { oralQuestionRoute } from '../utils/routes'
 import { DiscardKnowledgeCheckDraft } from './DiscardKnowledgeCheckDraft'
@@ -116,7 +116,7 @@ export const KnowledgeCheckDraftEditor: React.FC<KnowledgeCheckDraftEditorProps>
   const { session } = staffRouteApi.useRouteContext()
   const { questionId } = oralQuestionRoute.useParams()
   const formId = useId()
-  const mutation = useSaveKnowledgeCheckDraft()
+  const mutation = useSaveKnowledgeCheckDraftMutation()
 
   const form = useForm({
     defaultValues: toKnowledgeCheckValues(draft),

@@ -8,7 +8,7 @@ import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
-import { useSetDistrictChamber } from '../hooks/useSetDistrictChamber'
+import { useSetDistrictChamberMutation } from '../hooks/useSetDistrictChamberMutation'
 import { DistrictChamberSelect } from './DistrictChamberSelect'
 
 type DistrictChamberChooserProps = {
@@ -19,7 +19,7 @@ type DistrictChamberChooserProps = {
 export const DistrictChamberChooser = ({ path, onSaved }: DistrictChamberChooserProps) => {
   const { session } = authenticatedRouteApi.useRouteContext()
   const current = path.districtChamber
-  const mutation = useSetDistrictChamber(session.user.id)
+  const mutation = useSetDistrictChamberMutation(session.user.id)
 
   const defaultValues: typeof SetDistrictChamberPayload.Encoded = {
     districtChamberId: current?.id ?? null,

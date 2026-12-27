@@ -22,7 +22,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionReferences } from '~platform/features/sources/components/QuestionReferences'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useRecordSessionAssistance } from '../hooks/useRecordSessionAssistance'
+import { useRecordSessionAssistanceMutation } from '../hooks/useRecordSessionAssistanceMutation'
 
 type SessionHintDialogProps = { question: SessionQuestion }
 
@@ -32,7 +32,7 @@ export const SessionHintDialog: React.FC<SessionHintDialogProps> = ({ question }
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const assistance = useRecordSessionAssistance(user.id, {
+  const assistance = useRecordSessionAssistanceMutation(user.id, {
     params: {
       qualificationPathId: selectedPath.id,
       sessionId: question.sessionId,

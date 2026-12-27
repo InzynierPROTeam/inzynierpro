@@ -1,0 +1,36 @@
+import type {
+  TickChecklistItemError,
+  TickChecklistItemRequest,
+} from '@inzpro/api-client/modules/qualification-process'
+import type { QualificationChecklist } from '@inzpro/api-contracts/modules/qualification-process/responses'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { qualificationProcessKeys } from '@inzpro/queries/modules/qualification-process/keys'
+import { toast } from '@inzpro/ui/components/toast'
+import { useQueryClient } from '@tanstack/react-query'
+import { Predicate } from 'effect'
+
+const markErrorMessage = (error: TickChecklistItemError | Error) =>
+  Predicate.isTagged(error, 'ChecklistNotCurrent')
+    ? 'Twoja sesja egzaminacyjna się zmieniła. Pokazujemy aktualną listę.'
+    : 'Nie udało się zapisać zmiany. Spróbuj ponownie.'
+
+export const useChecklistMarkHandlers = (userId: UserId) => {
+  const client = useQueryClient()
+
+  return {
+    onSuccess: (checklist: QualificationChecklist, req: TickChecklistItemRequest) =>
+      client.setQueryData(
+        qualificationProcessKeys.openChecklist(userId, {
+          params: { qualificationPathId: req.params.qualificationPathId },
+        }),
+        checklist,
+      ),
+    onError: (error: TickChecklistItemError | Error, req: TickChecklistItemRequest) => {
+      toast.error(markErrorMessage(error))
+
+      return client.invalidateQueries({
+        queryKey: qualificationProcessKeys.checklists(userId, req.params.qualificationPathId),
+      })
+    },
+  }
+}

@@ -4,7 +4,7 @@ import { DropdownMenuItem } from '@inzpro/ui/components/dropdown-menu'
 import { Play, RotateCcw } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
+import { useChangeWorkStatusMutation } from '../hooks/useChangeWorkStatusMutation'
 import { showWorkProgress } from '../utils'
 
 type StartWorkItemProps = { id: WorkItemId }
@@ -26,7 +26,7 @@ export const ReopenWorkItem = ({ id }: StartWorkItemProps) => (
 type BeginWorkItemProps = StartWorkItemProps & { children: React.ReactNode }
 
 const BeginWorkItem = ({ id, children }: BeginWorkItemProps) => {
-  const changeStatus = useChangeWorkStatus()
+  const changeStatus = useChangeWorkStatusMutation()
 
   const start = () =>
     showWorkProgress(

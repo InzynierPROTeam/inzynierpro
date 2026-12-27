@@ -14,7 +14,7 @@ import { useRef, useState } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useFinishAttempt } from '../hooks/useFinishAttempt'
+import { useFinishAttemptMutation } from '../hooks/useFinishAttemptMutation'
 import { attemptQuestionRouteApi, isUnfinishedAttempt } from '../utils'
 import { AbandonAttemptDialogContent } from './AbandonAttemptDialogContent'
 import { FinishAttemptDialogContent } from './FinishAttemptDialogContent'
@@ -24,7 +24,7 @@ export const AttemptActionsMenu = () => {
   const [isFinishOpen, setIsFinishOpen] = useState(false)
   const [isAbandonOpen, setIsAbandonOpen] = useState(false)
   const menuTrigger = useRef<HTMLButtonElement>(null)
-  const finishAttempt = useFinishAttempt(attemptId)
+  const finishAttempt = useFinishAttemptMutation(attemptId)
 
   const requestFinish = () =>
     finishAttempt.needsConfirmation ? setIsFinishOpen(true) : void finishAttempt.finish()

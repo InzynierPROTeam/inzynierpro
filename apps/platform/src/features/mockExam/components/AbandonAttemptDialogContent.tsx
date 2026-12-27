@@ -1,5 +1,4 @@
 import type { AbandonMockExamAttemptError } from '@inzpro/api-client/modules/mock-exams'
-import { mockExamKeys } from '@inzpro/queries/modules/mock-exams/keys'
 import { Button } from '@inzpro/ui/components/button'
 import {
   DialogClose,
@@ -10,12 +9,11 @@ import {
   DialogTitle,
 } from '@inzpro/ui/components/dialog'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { constVoid } from 'effect/Function'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { abandonExam } from '../actions'
+import { useAbandonExamMutation } from '../hooks/useAbandonExamMutation'
 import { attemptQuestionRouteApi, endAttemptErrorMessage } from '../utils'
 
 type AbandonAttemptDialogContentProps = Pick<
@@ -26,24 +24,12 @@ type AbandonAttemptDialogContentProps = Pick<
 export const AbandonAttemptDialogContent: React.FC<AbandonAttemptDialogContentProps> = ({
   finalFocus,
 }) => {
-  const {
-    selectedPath,
-    session: { user },
-  } = onboardedRouteApi.useRouteContext()
+  const { selectedPath } = onboardedRouteApi.useRouteContext()
 
   const { attemptId } = attemptQuestionRouteApi.useParams()
   const params = { qualificationPathId: selectedPath.id, attemptId }
-  const client = useQueryClient()
 
-  const mutation = useMutation({
-    mutationFn: abandonExam,
-    onSuccess: result =>
-      client.setQueryData(mockExamKeys.getMockExamAttempt(user.id, { params }), result),
-    onError: () =>
-      client.invalidateQueries({
-        queryKey: mockExamKeys.attempt(user.id, selectedPath.id, attemptId),
-      }),
-  })
+  const mutation = useAbandonExamMutation(attemptId)
 
   const abandon = () =>
     toast

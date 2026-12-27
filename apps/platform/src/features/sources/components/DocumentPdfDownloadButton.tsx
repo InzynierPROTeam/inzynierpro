@@ -1,13 +1,12 @@
 import type { GetDocumentPdfDownloadRes } from '@inzpro/api-client/modules/learning-content'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { constVoid } from 'effect/Function'
 import { Download, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { getPdfDownloadUrl } from '../actions'
+import { useGetPdfDownloadUrlMutation } from '../hooks/useGetPdfDownloadUrlMutation'
 import { referenceDocumentRouteApi } from '../utils'
 
 type PdfDownloadActionProps = {
@@ -20,9 +19,7 @@ export const PdfDownloadAction = ({ children, selectUrl }: PdfDownloadActionProp
   const { code } = referenceDocumentRouteApi.useParams()
   const { wydanie: editionId } = referenceDocumentRouteApi.useSearch()
 
-  const mutation = useMutation({
-    mutationFn: getPdfDownloadUrl,
-  })
+  const mutation = useGetPdfDownloadUrlMutation()
 
   const downloadPdf = () =>
     toast

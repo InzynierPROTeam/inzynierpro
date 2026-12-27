@@ -7,7 +7,7 @@ import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
 import { getOriginal } from '../actions'
-import { useRestoreField } from '../hooks/useRestoreField'
+import { useRestoreFieldMutation } from '../hooks/useRestoreFieldMutation'
 import { showWorkProgress, detailRoute } from '../utils'
 
 type RestoreProps = { redaction: WorkRedaction }
@@ -30,7 +30,7 @@ type OriginalProps = { redactionId: Uuid; close: () => void }
 
 const Original = ({ redactionId, close }: OriginalProps) => {
   const params = detailRoute.useParams()
-  const mutation = useRestoreField()
+  const mutation = useRestoreFieldMutation()
   const [revealed, setRevealed] = useState('')
   const [failed, setFailed] = useState(false)
   const [loading, startTransition] = useTransition()

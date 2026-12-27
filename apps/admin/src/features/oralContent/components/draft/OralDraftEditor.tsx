@@ -19,7 +19,7 @@ import { VerificationStatus } from '~admin/features/content/components/Verificat
 import { draftReferences } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useSaveOralDraft } from '../../hooks/useSaveOralDraft'
+import { useSaveOralDraftMutation } from '../../hooks/useSaveOralDraftMutation'
 import { toOralDraft, toOralDraftContent } from '../../utils/draft'
 import { oralQuestionRoute } from '../../utils/routes'
 import { DiscardOralDraft } from './DiscardOralDraft'
@@ -48,7 +48,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
   const formId = useId()
-  const mutation = useSaveOralDraft()
+  const mutation = useSaveOralDraftMutation()
 
   const form = useForm({
     defaultValues: toOralDraft(revision),

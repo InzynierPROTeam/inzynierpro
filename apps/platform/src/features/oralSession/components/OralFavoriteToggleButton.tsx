@@ -5,7 +5,7 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useToggleOralFavorite } from '../hooks/useToggleOralFavorite'
+import { useToggleOralFavoriteMutation } from '../hooks/useToggleOralFavoriteMutation'
 
 type OralFavoriteToggleButtonProps = { question: OralSessionQuestion }
 
@@ -15,7 +15,7 @@ export const OralFavoriteToggleButton: React.FC<OralFavoriteToggleButtonProps> =
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useToggleOralFavorite(user.id, {
+  const mutation = useToggleOralFavoriteMutation(user.id, {
     params: {
       qualificationPathId: selectedPath.id,
       sessionId: question.sessionId,

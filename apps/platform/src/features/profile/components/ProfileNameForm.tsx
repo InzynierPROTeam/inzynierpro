@@ -9,7 +9,7 @@ import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
-import { useRenameProfile } from '../hooks/useRenameProfile'
+import { useRenameProfileMutation } from '../hooks/useRenameProfileMutation'
 
 const profileNameSchema = Schema.Struct({
   name: Schema.String.check(
@@ -29,7 +29,7 @@ export const ProfileNameForm: React.FC<ProfileNameFormProps> = ({ onDone }) => {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const mutation = useRenameProfile(user.id)
+  const mutation = useRenameProfileMutation(user.id)
 
   const form = useForm({
     onSubmit: ({ value }) =>

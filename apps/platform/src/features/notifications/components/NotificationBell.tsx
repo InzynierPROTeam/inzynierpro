@@ -16,7 +16,7 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useMarkDisplayedNotificationsRead } from '../hooks/useMarkDisplayedNotificationsRead'
+import { useMarkDisplayedNotificationsReadMutation } from '../hooks/useMarkDisplayedNotificationsReadMutation'
 import { formatUnreadCount, unreadNotificationsLabel } from '../utils'
 import { NotificationsPanel } from './NotificationsPanel'
 import { RecentNotifications } from './RecentNotifications'
@@ -67,7 +67,7 @@ const NotificationBellPopover: React.FC<NotificationBellPopoverProps> = ({ unrea
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const { mutate: markRead } = useMarkDisplayedNotificationsRead(user.id)
+  const { mutate: markRead } = useMarkDisplayedNotificationsReadMutation(user.id)
   const displayedUnreadIds = useRef<Set<NotificationId> | null>(null)
   const [opening, setOpening] = useState(0)
 

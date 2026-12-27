@@ -11,7 +11,7 @@ import type React from 'react'
 import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useStartReviewSession } from '../hooks/useStartReviewSession'
+import { useStartReviewSessionMutation } from '../hooks/useStartReviewSessionMutation'
 
 type StartReviewSessionButtonProps = {
   documentId: ReferenceDocumentId | undefined
@@ -27,7 +27,7 @@ export const StartReviewSessionButton: React.FC<StartReviewSessionButtonProps> =
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartReviewSession(user.id)
+  const mutation = useStartReviewSessionMutation(user.id)
   const navigate = useNavigate()
 
   const startSession = () =>

@@ -10,7 +10,7 @@ import type React from 'react'
 import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useStartOralSession } from '../hooks/useStartOralSession'
+import { useStartOralSessionMutation } from '../hooks/useStartOralSessionMutation'
 
 type StartOralSessionButtonProps = {
   categoryId: OralQuestionCategoryId
@@ -28,7 +28,7 @@ export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartOralSession(user.id)
+  const mutation = useStartOralSessionMutation(user.id)
   const navigate = useNavigate()
 
   const startSession = () =>

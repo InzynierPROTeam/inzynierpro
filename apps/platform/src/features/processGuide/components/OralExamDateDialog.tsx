@@ -21,7 +21,7 @@ import { Predicate, Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import type React from 'react'
 import { useState } from 'react'
-import { useChangeExamGoal } from '~platform/features/examPaths/hooks/useChangeExamGoal'
+import { useChangeExamGoalMutation } from '~platform/features/examPaths/hooks/useChangeExamGoalMutation'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 const oralExamWindowDays = 365
@@ -72,7 +72,7 @@ type OralExamDateFormProps = { onSaved: () => void }
 
 const OralExamDateForm = ({ onSaved }: OralExamDateFormProps) => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
-  const { mutateAsync } = useChangeExamGoal(session.user.id)
+  const { mutateAsync } = useChangeExamGoalMutation(session.user.id)
   const { goal } = selectedPath
 
   const save = ({ oralExamDate }: OralExamDateChange) =>

@@ -1,18 +1,17 @@
 import { CatalogueCodeExists } from '@inzpro/api-contracts/modules/path-catalogue/errors'
 import { maxCatalogueNameLength } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { SelectField } from '~admin/components/SelectField'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
+import { useCreateCatalogueEntryMutation } from '../hooks/useCreateCatalogueEntryMutation'
 
 type Entry = { code: string; name: string }
 
@@ -23,15 +22,9 @@ type NewEntryFormProps = {
 }
 
 export const NewEntryForm = ({ codes, create, onCreated }: NewEntryFormProps) => {
-  const invalidate = useInvalidatePathCatalogue()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: create,
-    onSuccess: async () => {
-      await invalidate()
-      await onCreated()
-    },
-  })
+  const mutation = useCreateCatalogueEntryMutation({ create, onCreated })
 
   const form = useForm({
     defaultValues: { code: codes[0], name: '' },
@@ -80,9 +73,10 @@ export const NewEntryForm = ({ codes, create, onCreated }: NewEntryFormProps) =>
       </form.Field>
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.name']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={id}>{m['pathCatalogue.name']()}</FieldLabel>
             <Input
+              id={id}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -90,7 +84,7 @@ export const NewEntryForm = ({ codes, create, onCreated }: NewEntryFormProps) =>
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['pathCatalogue.required']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <Button

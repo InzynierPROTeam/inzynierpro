@@ -5,10 +5,8 @@ import {
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
-import { useMutation } from '@tanstack/react-query'
 
-import { editOralCategory } from '../actions'
-import { useInvalidateOralCategories } from '../hooks/useInvalidateOralCategories'
+import { useEditOralCategoryMutation } from '../hooks/useEditOralCategoryMutation'
 import { CategoryForm } from './CategoryForm'
 import { CategoryPathsForm } from './CategoryPathsForm'
 import { DeleteCategory } from './DeleteCategory'
@@ -19,8 +17,7 @@ type CategoryDetailsProps = {
 }
 
 export const CategoryDetails = ({ category, paths }: CategoryDetailsProps) => {
-  const invalidate = useInvalidateOralCategories()
-  const mutation = useMutation({ mutationFn: editOralCategory, onSuccess: invalidate })
+  const mutation = useEditOralCategoryMutation()
 
   return (
     <>

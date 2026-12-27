@@ -17,7 +17,7 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
-import { useMarkNotificationRead } from '../hooks/useMarkNotificationRead'
+import { useMarkNotificationReadMutation } from '../hooks/useMarkNotificationReadMutation'
 
 type NotificationItemProps = {
   notification: Notification
@@ -88,7 +88,7 @@ const MarkNotificationReadButton: React.FC<MarkNotificationReadButtonProps> = ({
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const markRead = useMarkNotificationRead(user.id)
+  const markRead = useMarkNotificationReadMutation(user.id)
 
   return (
     <Button

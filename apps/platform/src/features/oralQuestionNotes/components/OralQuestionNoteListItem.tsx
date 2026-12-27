@@ -7,7 +7,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionNoteListItemFooter } from '~platform/features/questionNotes/components/QuestionNoteListItemFooter'
 import { WithdrawnQuestionBadge } from '~platform/features/questionNotes/components/WithdrawnQuestionBadge'
 
-import { useSaveListedOralQuestionNote } from '../hooks/useSaveListedOralQuestionNote'
+import { useSaveListedOralQuestionNoteMutation } from '../hooks/useSaveListedOralQuestionNoteMutation'
 
 type OralQuestionNoteListItemProps = { question: OralQuestionNote; description?: React.ReactNode }
 
@@ -20,7 +20,7 @@ export const OralQuestionNoteListItem: React.FC<OralQuestionNoteListItemProps> =
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const note = useSaveListedOralQuestionNote(user.id, {
+  const note = useSaveListedOralQuestionNoteMutation(user.id, {
     params: { qualificationPathId: selectedPath.id, questionId: question.questionId },
   })
 

@@ -8,14 +8,14 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useMarkAllNotificationsRead } from '../hooks/useMarkAllNotificationsRead'
+import { useMarkAllNotificationsReadMutation } from '../hooks/useMarkAllNotificationsReadMutation'
 
 export const MarkAllNotificationsReadButton = () => {
   const {
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const markAllRead = useMarkAllNotificationsRead(user.id)
+  const markAllRead = useMarkAllNotificationsReadMutation(user.id)
 
   const options = queryOptions({
     ...unreadNotificationCountQueryOptions(apiHttpClient, user.id),

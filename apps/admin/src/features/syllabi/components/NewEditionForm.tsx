@@ -6,7 +6,6 @@ import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import {
   Select,
   SelectContent,
@@ -17,15 +16,14 @@ import {
 import { toast } from '@inzpro/ui/components/toast'
 import { pickedDayToUtcIsoDateTime } from '@inzpro/utils/date'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useIsMutating, useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useIsMutating } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { PdfField } from '~admin/features/sources/components/PdfField'
 import { pdfUploadKey } from '~admin/features/sources/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { createSyllabusEdition } from '../actions'
-import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
+import { useCreateSyllabusEditionMutation } from '../hooks/useCreateSyllabusEditionMutation'
 import { seriesLabel } from '../utils'
 import { SessionChoice } from './SessionChoice'
 
@@ -43,17 +41,10 @@ const schema = Schema.Struct({
 type NewEdition = typeof schema.Type
 
 export const NewEditionForm = ({ options }: NewEditionFormProps) => {
-  const invalidate = useInvalidateSyllabi()
-  const navigate = useNavigate()
+  const id = useId()
   const uploading = useIsMutating({ mutationKey: pdfUploadKey }) > 0
 
-  const mutation = useMutation({
-    mutationFn: createSyllabusEdition,
-    onSuccess: async ({ id }) => {
-      await invalidate()
-      await navigate({ to: '/syllabi/$editionId', params: { editionId: id }, replace: true })
-    },
-  })
+  const mutation = useCreateSyllabusEditionMutation()
 
   const blank: NewEdition = {
     seriesId: String(options.series[0]?.id ?? ''),
@@ -150,9 +141,10 @@ export const NewEditionForm = ({ options }: NewEditionFormProps) => {
       </form.Field>
       <form.Field name="number">
         {field => (
-          <Label className="flex-col items-start">
-            {m['syllabi.number']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-number`}>{m['syllabi.number']()}</FieldLabel>
             <Input
+              id={`${id}-number`}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -160,14 +152,15 @@ export const NewEditionForm = ({ options }: NewEditionFormProps) => {
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['syllabi.required']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <form.Field name="publishedOn">
         {field => (
-          <Label className="flex-col items-start">
-            {m['syllabi.publishedOn']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-publishedOn`}>{m['syllabi.publishedOn']()}</FieldLabel>
             <Input
+              id={`${id}-publishedOn`}
               type="date"
               aria-required="true"
               value={field.state.value}
@@ -175,14 +168,15 @@ export const NewEditionForm = ({ options }: NewEditionFormProps) => {
               aria-invalid={!field.state.meta.isValid}
               onChange={event => field.handleChange(event.target.value)}
             />
-          </Label>
+          </Field>
         )}
       </form.Field>
       <form.Field name="stateDate">
         {field => (
-          <Label className="flex-col items-start">
-            {m['syllabi.stateDate']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-stateDate`}>{m['syllabi.stateDate']()}</FieldLabel>
             <Input
+              id={`${id}-stateDate`}
               type="date"
               aria-required="true"
               value={field.state.value}
@@ -190,7 +184,7 @@ export const NewEditionForm = ({ options }: NewEditionFormProps) => {
               aria-invalid={!field.state.meta.isValid}
               onChange={event => field.handleChange(event.target.value)}
             />
-          </Label>
+          </Field>
         )}
       </form.Field>
       <form.Subscribe selector={state => state.values.seriesId}>

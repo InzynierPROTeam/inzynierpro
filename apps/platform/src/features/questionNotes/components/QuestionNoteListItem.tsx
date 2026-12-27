@@ -4,7 +4,7 @@ import type React from 'react'
 import { QuestionListItem } from '~platform/components/QuestionListItem'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useSaveListedQuestionNote } from '../hooks/useSaveListedQuestionNote'
+import { useSaveListedQuestionNoteMutation } from '../hooks/useSaveListedQuestionNoteMutation'
 import { QuestionNoteListItemFooter } from './QuestionNoteListItemFooter'
 import { WithdrawnQuestionBadge } from './WithdrawnQuestionBadge'
 
@@ -19,7 +19,7 @@ export const QuestionNoteListItem: React.FC<QuestionNoteListItemProps> = ({
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const note = useSaveListedQuestionNote(user.id, {
+  const note = useSaveListedQuestionNoteMutation(user.id, {
     params: { qualificationPathId: selectedPath.id, questionId: question.questionId },
   })
 

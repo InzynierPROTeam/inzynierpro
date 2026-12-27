@@ -23,7 +23,7 @@ import { EarnedBricksStatus } from '~platform/features/learningXp/components/Ear
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useSubmitSessionAnswer } from '../hooks/useSubmitSessionAnswer'
+import { useSubmitSessionAnswerMutation } from '../hooks/useSubmitSessionAnswerMutation'
 import { SessionAnswerActions } from './SessionAnswerActions'
 import {
   SessionAnswerExplanation,
@@ -66,7 +66,7 @@ export const SessionAnswerForm: React.FC<SessionAnswerFormProps> = ({ question }
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const submission = useSubmitSessionAnswer(user.id)
+  const submission = useSubmitSessionAnswerMutation(user.id)
   const bricks = useLaunchBricks(user.id)
 
   const params = {

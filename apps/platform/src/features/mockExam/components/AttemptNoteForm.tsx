@@ -10,7 +10,7 @@ import { useId } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { questionNoteText } from '~platform/features/questionNotes/validation'
 
-import { useSaveAttemptNote } from '../hooks/useSaveAttemptNote'
+import { useSaveAttemptNoteMutation } from '../hooks/useSaveAttemptNoteMutation'
 
 type AttemptNoteFormProps = { question: AttemptReviewQuestion; onDone: () => void }
 
@@ -20,7 +20,7 @@ export const AttemptNoteForm: React.FC<AttemptNoteFormProps> = ({ question, onDo
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useSaveAttemptNote(user.id, selectedPath.id)
+  const mutation = useSaveAttemptNoteMutation(user.id, selectedPath.id)
   const fieldId = useId()
 
   const form = useForm({

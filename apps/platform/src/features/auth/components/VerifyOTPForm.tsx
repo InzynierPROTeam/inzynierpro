@@ -1,20 +1,15 @@
 import { getAuthErrorMessage } from '@inzpro/auth-client/error'
 import { signInCodeLength } from '@inzpro/domain/modules/identity/sign-in-code'
-import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@inzpro/ui/components/field'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@inzpro/ui/components/input-otp'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
 import { Schema, Array } from 'effect'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { LoaderCircle } from 'lucide-react'
-import { safeRedirectPath } from '~platform/utils/redirect'
 
-import { signInEmailOtp } from '../actions'
-import type { SignInEmailOtpReq } from '../types/request'
+import { useSignInEmailOtpMutation } from '../hooks/useSignInEmailOtpMutation'
 import { verifyOTPPageRouteApi } from '../utils'
 
 const verifyOTPSchema = Schema.Struct({
@@ -25,21 +20,8 @@ const verifyOTPSchema = Schema.Struct({
 
 export const VerifyOTPForm = () => {
   const { email, redirect } = verifyOTPPageRouteApi.useSearch()
-  const router = useRouter()
 
-  const signInEmailOtpMutation = useMutation({
-    mutationFn: async (data: SignInEmailOtpReq, context) => {
-      await signInEmailOtp(data)
-
-      context.client.removeQueries({ queryKey: identityKeys.all })
-    },
-    mutationKey: ['signInEmailOtp'],
-    onSuccess: () =>
-      router.navigate({
-        href: safeRedirectPath(redirect),
-        replace: true,
-      }),
-  })
+  const signInEmailOtpMutation = useSignInEmailOtpMutation(redirect)
 
   const form = useForm({
     onSubmit: ({ value }) => {

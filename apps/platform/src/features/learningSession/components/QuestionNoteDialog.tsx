@@ -24,7 +24,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionNoteForm } from '~platform/features/questionNotes/components/QuestionNoteForm'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useRecordSessionAssistance } from '../hooks/useRecordSessionAssistance'
+import { useRecordSessionAssistanceMutation } from '../hooks/useRecordSessionAssistanceMutation'
 
 type QuestionNoteDialogProps = { question: SessionQuestion }
 
@@ -36,7 +36,7 @@ export const QuestionNoteDialog: React.FC<QuestionNoteDialogProps> = ({ question
 
   const [isEditing, setIsEditing] = useState(false)
 
-  const assistance = useRecordSessionAssistance(user.id, {
+  const assistance = useRecordSessionAssistanceMutation(user.id, {
     params: {
       qualificationPathId: selectedPath.id,
       sessionId: question.sessionId,

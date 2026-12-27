@@ -9,7 +9,7 @@ import type React from 'react'
 import { PreviewStartButton } from '~platform/features/learningSession/components/PreviewStartButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useStartOralFavoritesSession } from '../hooks/useStartOralFavoritesSession'
+import { useStartOralFavoritesSessionMutation } from '../hooks/useStartOralFavoritesSessionMutation'
 
 type StartOralFavoritesSessionButtonProps = {
   categoryId: OralQuestionCategoryId | undefined
@@ -25,7 +25,7 @@ export const StartOralFavoritesSessionButton: React.FC<StartOralFavoritesSession
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartOralFavoritesSession(user.id)
+  const mutation = useStartOralFavoritesSessionMutation(user.id)
   const navigate = useNavigate()
 
   const startSession = () =>

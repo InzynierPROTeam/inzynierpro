@@ -12,7 +12,7 @@ import {
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useAssignWork } from '../hooks/useAssignWork'
+import { useAssignWorkMutation } from '../hooks/useAssignWorkMutation'
 import { showWorkProgress } from '../utils'
 import { AssigneeChoices } from './AssigneeChoices'
 
@@ -20,7 +20,7 @@ type AssignmentProps = { item: WorkItem }
 
 export const Assignment = ({ item }: AssignmentProps) => {
   const { session } = staffRouteApi.useRouteContext()
-  const mutation = useAssignWork()
+  const mutation = useAssignWorkMutation()
 
   const assign = (assigneeId: UserId | null) =>
     showWorkProgress(mutation.mutateAsync({ params: { id: item.id }, payload: { assigneeId } }))

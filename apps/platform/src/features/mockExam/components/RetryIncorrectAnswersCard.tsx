@@ -18,7 +18,7 @@ import { constVoid } from 'effect/Function'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { retryAttempt } from '../actions'
-import { useStartMockExam } from '../hooks/useStartMockExam'
+import { useStartMockExamMutation } from '../hooks/useStartMockExamMutation'
 import { attemptSummaryRouteApi } from '../utils'
 
 const retryUnavailableMessages = {
@@ -35,7 +35,7 @@ export const RetryIncorrectAnswersCard = ({ questionCount }: RetryIncorrectAnswe
   } = onboardedRouteApi.useRouteContext()
 
   const { attemptId } = attemptSummaryRouteApi.useParams()
-  const mutation = useStartMockExam(user.id, retryAttempt)
+  const mutation = useStartMockExamMutation(user.id, retryAttempt)
 
   const startRetry = () =>
     toast

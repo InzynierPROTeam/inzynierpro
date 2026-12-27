@@ -21,9 +21,9 @@ import {
 import type React from 'react'
 import { useState } from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { useSetDistrictChamber } from '~platform/features/chambers/hooks/useSetDistrictChamber'
-import { useArchivePath } from '~platform/features/examPaths/hooks/useArchivePath'
-import { useRestorePath } from '~platform/features/examPaths/hooks/useRestorePath'
+import { useSetDistrictChamberMutation } from '~platform/features/chambers/hooks/useSetDistrictChamberMutation'
+import { useArchivePathMutation } from '~platform/features/examPaths/hooks/useArchivePathMutation'
+import { useRestorePathMutation } from '~platform/features/examPaths/hooks/useRestorePathMutation'
 import { useSelectPath } from '~platform/features/examPaths/hooks/useSelectPath'
 
 import { DistrictChamberDialog } from './DistrictChamberDialog'
@@ -39,10 +39,10 @@ export const PathActions: React.FC<PathActionsProps> = ({ path, isSelected }) =>
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const archive = useArchivePath(user.id)
-  const restore = useRestorePath(user.id)
+  const archive = useArchivePathMutation(user.id)
+  const restore = useRestorePathMutation(user.id)
   const selectPath = useSelectPath(user.id)
-  const setDistrictChamber = useSetDistrictChamber(user.id)
+  const setDistrictChamber = useSetDistrictChamberMutation(user.id)
   const isPending = archive.isPending || restore.isPending || setDistrictChamber.isPending
   const [isResetOpen, setIsResetOpen] = useState(false)
   const [isDistrictChamberOpen, setIsDistrictChamberOpen] = useState(false)

@@ -15,7 +15,7 @@ import { LoaderCircle } from 'lucide-react'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useWithdrawKnowledgeCheckRevision } from '../hooks/useWithdrawKnowledgeCheckRevision'
+import { useWithdrawKnowledgeCheckRevisionMutation } from '../hooks/useWithdrawKnowledgeCheckRevisionMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 const withdrawalSchema = () =>
@@ -35,7 +35,7 @@ export const WithdrawKnowledgeCheckForm: React.FC<WithdrawKnowledgeCheckFormProp
   onWithdrawn,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useWithdrawKnowledgeCheckRevision(onWithdrawn)
+  const mutation = useWithdrawKnowledgeCheckRevisionMutation(onWithdrawn)
 
   const form = useForm({
     defaultValues: { reason: '' },

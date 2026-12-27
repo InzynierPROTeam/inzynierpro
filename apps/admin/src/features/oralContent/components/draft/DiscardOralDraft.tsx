@@ -18,7 +18,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDiscardOralDraft } from '../../hooks/useDiscardOralDraft'
+import { useDiscardOralDraftMutation } from '../../hooks/useDiscardOralDraftMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 
 type DiscardOralDraftProps = {
@@ -36,7 +36,7 @@ export const DiscardOralDraft: React.FC<DiscardOralDraftProps> = ({
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
   const [open, setOpen] = useState(false)
-  const mutation = useDiscardOralDraft(() => setOpen(false))
+  const mutation = useDiscardOralDraftMutation(() => setOpen(false))
 
   const discard = () => {
     const request = { params: { questionId, revisionId }, query: { version } }
