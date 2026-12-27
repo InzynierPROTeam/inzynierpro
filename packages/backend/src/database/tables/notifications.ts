@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   badgeEarnedNotification,
+  examDateChangeNotification,
   materialUpdateNotification,
   NotificationId,
   reportResolvedNotification,
@@ -18,6 +19,7 @@ class NotificationsRow extends Model.Class<NotificationsRow>('backend/database/N
     badgeEarnedNotification,
     materialUpdateNotification,
     reportResolvedNotification,
+    examDateChangeNotification,
   ]),
   payload: jsonColumn(Schema.Any),
   readAt: Model.FieldOption(DateTimeUtc),

@@ -77,3 +77,7 @@ export const districtChamberCodes = [
 export const DistrictChamberCode = Schema.Literals(districtChamberCodes)
 
 export type DistrictChamberCode = typeof DistrictChamberCode.Type
+
+export const maxDistrictChamberNameLength = 200
+export const maxDistrictChamberShortNameLength = 100
+export const maxDistrictChamberSortOrder = 1000

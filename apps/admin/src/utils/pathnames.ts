@@ -60,6 +60,15 @@ export const translatedPathnames = {
     en: '/en/qualification-scopes/$scopeId',
   },
   '/qualification-scopes': { pl: '/zakresy-uprawnien', en: '/en/qualification-scopes' },
+  '/chambers/add': { pl: '/izby/dodaj', en: '/en/chambers/add' },
+  '/chambers/$chamberId': { pl: '/izby/$chamberId', en: '/en/chambers/$chamberId' },
+  '/chambers': { pl: '/izby', en: '/en/chambers' },
+  '/exam-sessions/add': { pl: '/sesje-egzaminacyjne/dodaj', en: '/en/exam-sessions/add' },
+  '/exam-sessions/$sessionId': {
+    pl: '/sesje-egzaminacyjne/$sessionId',
+    en: '/en/exam-sessions/$sessionId',
+  },
+  '/exam-sessions': { pl: '/sesje-egzaminacyjne', en: '/en/exam-sessions' },
   '/oral-categories/add': { pl: '/kategorie-ustne/dodaj', en: '/en/oral-categories/add' },
   '/oral-categories/order': { pl: '/kategorie-ustne/kolejnosc', en: '/en/oral-categories/order' },
   '/oral-categories/$categoryId': {

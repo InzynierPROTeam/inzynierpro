@@ -1,4 +1,6 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
@@ -23,6 +25,7 @@ import type {
   assetOperations,
   bootstrapStaffOperation,
   catalogueOperations,
+  chamberOperations,
   documentOperations,
   editionOperations,
   examBlueprintOperations,
@@ -70,6 +73,11 @@ export type QuestionActivity = {
   readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
 }
 
+export type ChamberActivity = {
+  readonly operation: (typeof chamberOperations)[number]
+  readonly resourceId: ExamSessionId | DistrictChamberId
+}
+
 type TeamActivity = {
   readonly operation: Exclude<(typeof teamOperations)[number], typeof bootstrapStaffOperation>
   readonly targetId: UserId
@@ -79,6 +87,7 @@ export type StaffChange =
   | TeamActivity
   | SourceActivity
   | CatalogueActivity
+  | ChamberActivity
   | {
       readonly operation: (typeof examBlueprintOperations)[number]
       readonly resourceId: ExamBlueprintId

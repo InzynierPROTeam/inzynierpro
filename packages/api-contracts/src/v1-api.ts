@@ -51,6 +51,8 @@ import {
 } from '~api-contracts/modules/written-content/api.js'
 import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
+import { AdminChambersApi, AdminExamDatesApi } from './modules/admin-chambers/api.js'
+
 export class V1Api extends HttpApi.make('v1')
   .add(HealthCheckApi)
   .add(IdentityApi)
@@ -75,6 +77,8 @@ export class V1Api extends HttpApi.make('v1')
   .add(AdminExamBlueprintsApi)
   .add(AdminOralCategoriesApi)
   .add(AdminPathCatalogueApi)
+  .add(AdminChambersApi)
+  .add(AdminExamDatesApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)

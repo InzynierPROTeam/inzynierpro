@@ -1,4 +1,5 @@
 import type { CursorPage } from '@inzpro/domain/common/pagination'
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { UserExamGoalVersion } from '@inzpro/domain/modules/preparation/user-exam-goal'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -9,7 +10,12 @@ import type {
 } from '~backend/runtime/database/CursorPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import type { PathLearner, UserExamGoal, UserQualificationPath } from '../../domain/LearnerPath.js'
+import type {
+  PathLearner,
+  SessionLearner,
+  UserExamGoal,
+  UserQualificationPath,
+} from '../../domain/LearnerPath.js'
 
 export class PathReader extends Context.Service<
   PathReader,
@@ -26,6 +32,11 @@ export class PathReader extends Context.Service<
       userId: UserId,
     ) => Effect.Effect<ReadonlyArray<UserQualificationPath>, InfrastructureError>
     readonly count: (userId: UserId) => Effect.Effect<number, InfrastructureError>
+    readonly sessionLearners: (
+      sessionId: ExamSessionId,
+      after: Option.Option<UserId>,
+      limit: number,
+    ) => Effect.Effect<ReadonlyArray<SessionLearner>, InfrastructureError>
     readonly activeLearners: (
       pathId: QualificationPathId,
       after: Option.Option<UserId>,

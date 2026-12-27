@@ -1,5 +1,6 @@
 import {
   sourcesManagePermission,
+  chambersManagePermission,
   contentEditPermission,
   contentPublishPermission,
   contentVerifyPermission,
@@ -25,6 +26,7 @@ export const permissionNames = {
   [sourcesManagePermission]: m['sources.manage'],
   [workItemsHandlePermission]: m['permissions.workItems'],
   [teamManagePermission]: m['permissions.teamManage'],
+  [chambersManagePermission]: m['permissions.chambersManage'],
   [contentEditPermission]: m['permissions.contentEdit'],
   [contentVerifyPermission]: m['permissions.contentVerify'],
   [contentPublishPermission]: m['permissions.contentPublish'],

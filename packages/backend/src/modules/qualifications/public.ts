@@ -46,3 +46,9 @@ export {
   QualificationScope,
   Specialization,
 } from './domain/QualificationPath.js'
+
+export { ExamSessionEditing } from './application/ExamSessionEditing.js'
+
+export { ChamberRecordMissing } from './domain/ChamberDirectoryErrors.js'
+
+export type { ExamSessionEntry } from './domain/ManagedChambers.js'

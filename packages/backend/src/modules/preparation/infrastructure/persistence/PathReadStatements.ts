@@ -131,6 +131,11 @@ const pastGoal = Table.select({
 
 const pathLearner = Table.select(userQualificationPaths.pick('userId', 'accessScope'))
 
+const sessionLearner = Table.select({
+  ...assigned.pick('userId'),
+  qualificationPathId: assigned.qualificationPathId,
+})
+
 const UserPath = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
 
 const assignmentTotal = Table.select({
@@ -239,6 +244,34 @@ export const makePathReadStatements = (sql: SqlClient.SqlClient) => {
           AND ${paths.id} = ${pathId}
           AND ${latestGoal}
         LIMIT 1
+      `,
+    }),
+    findSessionLearners: SqlSchema.findAll({
+      Request: Schema.Struct({
+        sessionId: ExamSessionId,
+        after: Schema.Option(UserId),
+        limit: Schema.Int,
+      }),
+      Result: sessionLearner.Result,
+      execute: ({ sessionId, after, limit }) => sql`
+        SELECT DISTINCT ON (${assigned.userId}) ${sessionLearner.columns}
+        FROM ${assigned}
+        JOIN ${goals} ON ${goals.userId} = ${assigned.userId}
+          AND ${goals.qualificationPathId} = ${assigned.qualificationPathId}
+        WHERE ${goals.examSessionId} = ${sessionId}
+          AND ${assigned.archivedAt} IS NULL
+          AND ${goals.version} = (
+            SELECT max(${laterGoals.version})
+            FROM ${laterGoals}
+            WHERE ${laterGoals.userId} = ${assigned.userId}
+              AND ${laterGoals.qualificationPathId} = ${assigned.qualificationPathId}
+          )
+          ${Option.match(after, {
+            onNone: () => sql``,
+            onSome: userId => sql`AND ${assigned.userId} > ${userId}`,
+          })}
+        ORDER BY ${assigned.userId}, ${assigned.qualificationPathId}
+        LIMIT ${limit}
       `,
     }),
     findActiveLearners: SqlSchema.findAll({

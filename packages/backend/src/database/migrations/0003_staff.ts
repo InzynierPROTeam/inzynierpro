@@ -5,7 +5,7 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE staff_permissions (
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    permission text NOT NULL CHECK (permission IN ('sources:manage','team:manage','work_items:handle','content:edit','content:verify','content:publish')),
+    permission text NOT NULL CHECK (permission IN ('sources:manage','team:manage','chambers:manage','work_items:handle','content:edit','content:verify','content:publish')),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, permission)
   )`
@@ -29,7 +29,9 @@ export default Effect.gen(function* () {
       'create_knowledge_check','open_knowledge_check_draft','save_knowledge_check_draft',
       'publish_knowledge_check_draft','reapprove_knowledge_check',
       'withdraw_knowledge_check_revision','discard_knowledge_check_draft','request_source_pdf',
-      'confirm_source_pdf','request_content_upload','confirm_content_upload'
+      'confirm_source_pdf','request_content_upload','confirm_content_upload','create_exam_session',
+      'edit_exam_session','delete_exam_session','create_district_chamber','edit_district_chamber',
+      'delete_district_chamber'
     )),
     target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     resource_id uuid,
@@ -45,7 +47,7 @@ export default Effect.gen(function* () {
     actor_kind text NOT NULL CHECK (actor_kind IN ('account','bootstrap','seed')),
     actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
-    item text NOT NULL CHECK (item IN ('staff','admin','sources:manage','team:manage','work_items:handle','content:edit','content:verify','content:publish')),
+    item text NOT NULL CHECK (item IN ('staff','admin','sources:manage','team:manage','chambers:manage','work_items:handle','content:edit','content:verify','content:publish')),
     change text NOT NULL CHECK (change IN ('added','removed')),
     changed_at timestamptz(3) NOT NULL,
     CHECK (actor_kind = 'account' OR actor_user_id IS NULL)

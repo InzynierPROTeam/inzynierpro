@@ -41,6 +41,7 @@ import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
 import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
+import * as ExamDateChanges from '~backend/workflows/exam-date-changes/layers.js'
 import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
 import * as PathReset from '~backend/workflows/path-reset/layers.js'
 import * as SourceEditorial from '~backend/workflows/source-editorial/layers.js'
@@ -152,6 +153,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       SubmissionProcessing.handlers,
       Notifications.handlers,
       MaterialUpdates.handlers,
+      ExamDateChanges.handlers,
       AccountDeletion.handlers,
       EditorialWork.handlers,
       Staff.handlers,

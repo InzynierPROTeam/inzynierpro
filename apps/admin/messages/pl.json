@@ -77,7 +77,8 @@
     "exams": "Egzaminy",
     "support": "Obsługa",
     "written": "Egzamin pisemny",
-    "oral": "Egzamin ustny"
+    "oral": "Egzamin ustny",
+    "chambers": "Izby i sesje"
   },
   "start": {
     "greeting": "Cześć, {name}!",
@@ -167,7 +168,8 @@
     "teamManage": "Zarządzanie zespołem",
     "workItems": "Obsługa zgłoszeń",
     "contentVerify": "Weryfikacja treści",
-    "contentPublish": "Publikowanie treści"
+    "contentPublish": "Publikowanie treści",
+    "chambersManage": "Izby i sesje egzaminacyjne"
   },
   "accessHistory": {
     "title": "Historia dostępu",
@@ -1078,5 +1080,60 @@
       "sharedDocument": "Ten sam dokument nie może być w dwóch sekcjach.",
       "documentOutsidePath": "Któregoś dokumentu nie ma w zakresie ścieżki."
     }
+  },
+  "chambers": {
+    "title": "Izby okręgowe",
+    "add": "Dodaj izbę okręgową",
+    "code": "Kod",
+    "name": "Nazwa",
+    "shortName": "Nazwa skrócona",
+    "generalChamber": "Izba",
+    "order": "Kolejność",
+    "status": "Status",
+    "published": "Opublikowana",
+    "hidden": "Ukryta",
+    "publish": "Widoczna dla uczących się",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano",
+    "error": "Nie udało się zapisać zmian",
+    "required": "Uzupełnij pole",
+    "orderInvalid": "Podaj liczbę od 0 do 1000",
+    "orderTaken": "Inna izba ma już tę kolejność",
+    "codeTaken": "Izba z tym kodem już istnieje",
+    "noCodes": "Wszystkie kody izb są już zajęte",
+    "delete": "Usuń",
+    "deleteHint": "Izba „{name}” zostanie trwale usunięta.",
+    "deleted": "Usunięto",
+    "used": "Ten wpis jest w użyciu. Można go tylko ukryć.",
+    "empty": "Brak izb okręgowych",
+    "total": "Liczba izb: {count}",
+    "notFound": "Nie znaleziono izby"
+  },
+  "examSessions": {
+    "title": "Sesje egzaminacyjne",
+    "add": "Dodaj sesję",
+    "name": "Nazwa sesji",
+    "generalChamber": "Izba",
+    "writtenAt": "Egzamin pisemny",
+    "confirmed": "Data egzaminu pisemnego potwierdzona",
+    "oralPlanningAt": "Planowany termin egzaminu ustnego",
+    "selectionClosesAt": "Zamknięcie wyboru sesji",
+    "publish": "Widoczna dla uczących się",
+    "published": "Opublikowana",
+    "hidden": "Ukryta",
+    "confirmedShort": "Potwierdzona",
+    "unconfirmed": "Niepotwierdzona",
+    "status": "Status",
+    "dateStatus": "Data",
+    "required": "Uzupełnij pole",
+    "dateInvalid": "Podaj poprawną datę i godzinę",
+    "closesTooEarly": "Wybór sesji nie może się zamknąć przed egzaminami",
+    "notifyHint": "Zmiana lub potwierdzenie daty egzaminu pisemnego wysyła powiadomienie uczącym się z tą sesją.",
+    "delete": "Usuń",
+    "deleteHint": "Sesja „{name}” zostanie trwale usunięta.",
+    "empty": "Brak sesji",
+    "total": "Liczba sesji: {count}",
+    "notFound": "Nie znaleziono sesji"
   }
 }
