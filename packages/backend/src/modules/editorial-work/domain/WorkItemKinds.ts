@@ -20,6 +20,7 @@ import {
   chamberWorkTargetTypeValues,
   workKindChamberDataCheck,
   workKindContentProposal,
+  workKindChamberUpdateProposal,
   workPriorityHigh,
   workPriorityLow,
   workPriorityNormal,
@@ -46,6 +47,8 @@ export const confirmSyllabusClosing = 'confirmSyllabus'
 export const confirmationClosing = 'confirmation'
 
 export const clearedConditionClosing = 'clearedCondition'
+
+export const applyProposalClosing = 'applyProposal'
 
 export const workKinds = {
   [workKindReferenceCheck]: {
@@ -84,6 +87,12 @@ export const workKinds = {
     sources: [],
     closing: replyIfAttachedClosing,
   },
+  [workKindChamberUpdateProposal]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: chamberWorkTargetTypeValues,
+    sources: [],
+    closing: applyProposalClosing,
+  },
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>
       reason === wrongAnswerReport || reason === outdatedLegalBasisReport
@@ -121,7 +130,8 @@ const hasDedicatedResolution = (kind: WorkKind) =>
   workKinds[kind].closing === publishEditionClosing ||
   workKinds[kind].closing === confirmSyllabusClosing ||
   workKinds[kind].closing === resolveReferenceClosing ||
-  workKinds[kind].closing === clearedConditionClosing
+  workKinds[kind].closing === clearedConditionClosing ||
+  workKinds[kind].closing === applyProposalClosing
 
 const isClosedByConfirmation = (kind: WorkKind) => workKinds[kind].closing === confirmationClosing
 

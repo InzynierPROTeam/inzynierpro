@@ -409,7 +409,8 @@
       "staleContacts": "{chamber}: contacts not checked for {days} days",
       "unconfirmedDates": "{chamber}: unconfirmed dates of the next session",
       "missingStageDates": "{chamber}: upcoming session without stage dates"
-    }
+    },
+    "chamber_update_proposal": "Chamber data update"
   },
   "content": {
     "add": "Add question",
@@ -1309,5 +1310,30 @@
   "contentProposals.readRevision": "Revision the client read",
   "contentProposals.savedOver": "Revision the draft was saved over",
   "contentProposals.required": "Check what changed in the sources of this proposal first",
-  "work.content_proposal": "Content proposal"
+  "work.content_proposal": "Content proposal",
+  "chamberUpdates": {
+    "title": "Proposed change",
+    "byline": "{author} · {date}",
+    "system": "System",
+    "source": "Source",
+    "new": "New entry",
+    "before": "Current",
+    "after": "Proposed",
+    "changed": "Changed",
+    "none": "—",
+    "yes": "Yes",
+    "no": "No",
+    "outdatedTitle": "The record changed since the proposal",
+    "outdatedDescription": "It cannot be applied. Reject it and ask for a new one.",
+    "apply": "Apply",
+    "applying": "Saving…",
+    "applied": "Change applied",
+    "reject": "Reject",
+    "rejecting": "Rejecting…",
+    "rejected": "Proposal rejected",
+    "failed": "Could not save the decision",
+    "writtenAt": "Written exam",
+    "oralPlanningAt": "Oral exam planning",
+    "selectionClosesAt": "Selectable until"
+  }
 }

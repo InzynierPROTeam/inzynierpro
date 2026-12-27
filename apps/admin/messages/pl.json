@@ -413,7 +413,8 @@
       "staleContacts": "{chamber}: kontakty niesprawdzone od {days} dni",
       "unconfirmedDates": "{chamber}: niepotwierdzone terminy najbliższej sesji",
       "missingStageDates": "{chamber}: nadchodząca sesja bez terminów etapów"
-    }
+    },
+    "chamber_update_proposal": "Propozycja zmiany danych izby"
   },
   "content": {
     "add": "Dodaj pytanie",
@@ -1313,5 +1314,30 @@
   "contentProposals.readRevision": "Wersja czytana przez klienta",
   "contentProposals.savedOver": "Wersja, nad którą zapisano szkic",
   "contentProposals.required": "Najpierw sprawdź, co się zmieniło w źródłach propozycji",
-  "work.content_proposal": "Propozycja treści"
+  "work.content_proposal": "Propozycja treści",
+  "chamberUpdates": {
+    "title": "Proponowana zmiana",
+    "byline": "{author} · {date}",
+    "system": "System",
+    "source": "Źródło",
+    "new": "Nowy wpis",
+    "before": "Obecnie",
+    "after": "Propozycja",
+    "changed": "Zmienione",
+    "none": "—",
+    "yes": "Tak",
+    "no": "Nie",
+    "outdatedTitle": "Dane zmieniły się od czasu propozycji",
+    "outdatedDescription": "Nie można jej zastosować. Odrzuć ją i poproś o nową.",
+    "apply": "Zastosuj",
+    "applying": "Zapisywanie…",
+    "applied": "Zastosowano zmianę",
+    "reject": "Odrzuć",
+    "rejecting": "Odrzucanie…",
+    "rejected": "Odrzucono propozycję",
+    "failed": "Nie udało się zapisać decyzji",
+    "writtenAt": "Egzamin pisemny",
+    "oralPlanningAt": "Planowany egzamin ustny",
+    "selectionClosesAt": "Wybór sesji do"
+  }
 }

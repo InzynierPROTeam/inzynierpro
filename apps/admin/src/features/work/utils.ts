@@ -129,6 +129,7 @@ const names = {
   personal_data_check: m['work.personal_data_check'],
   chamber_data_check: m['work.chamber_data_check'],
   content_proposal: m['work.content_proposal'],
+  chamber_update_proposal: m['work.chamber_update_proposal'],
   general_chamber: m['work.general_chamber'],
   district_chamber: m['work.district_chamber'],
   reference_check: m['work.reference_check'],

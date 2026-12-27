@@ -127,4 +127,12 @@ export default Effect.gen(function* () {
     UNIQUE (general_chamber_id, sort_order)
   )`
   yield* sql`CREATE TRIGGER checklist_items_updated_at BEFORE UPDATE ON checklist_items FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE TABLE chamber_update_proposals (
+    item_id uuid PRIMARY KEY,
+    author_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    change jsonb NOT NULL,
+    before jsonb
+  )`
+  yield* sql`CREATE INDEX chamber_update_proposals_by_author ON chamber_update_proposals (author_id)`
 })

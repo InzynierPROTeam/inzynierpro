@@ -124,6 +124,13 @@ export const workflowDependencies = {
   ],
   'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
   'chamber-data-checks': ['qualifications', 'editorial-work'],
+  'chamber-update-proposals': [
+    'staff',
+    'qualifications',
+    'preparation',
+    'notifications',
+    'editorial-work',
+  ],
   'exam-date-changes': ['staff', 'qualifications', 'preparation', 'notifications'],
   'path-reset': ['identity', 'preparation', 'written-study', 'oral-study', 'mock-exams'],
   'account-deletion': [
@@ -212,6 +219,12 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     reader: 'modules/learning-content/infrastructure/persistence/ContentProposalReadStatements.ts',
     owners: ['identity'],
     reason: 'A content proposal names who proposed it and who checked it.',
+  },
+  {
+    reader:
+      'modules/qualifications/infrastructure/persistence/ChamberUpdateProposalReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A proposed chamber update names who proposed it.',
   },
   {
     reader: 'modules/editorial-work/infrastructure/persistence/GuidelinesReadStatements.ts',

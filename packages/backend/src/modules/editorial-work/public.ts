@@ -1,5 +1,7 @@
 export { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
 
+export { ChamberProposalWork } from './application/work-items/ChamberProposalWork.js'
+
 export type { ChamberDataFinding } from './domain/ChamberDataCheck.js'
 
 export { EditionReviewItems } from './application/work-items/EditionReviewItems.js'

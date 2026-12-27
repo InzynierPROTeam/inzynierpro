@@ -57,3 +57,19 @@ export { ExamSessionEditing } from './application/ExamSessionEditing.js'
 export { ChamberRecordNotFound } from './application/QualificationApplicationErrors.js'
 
 export type { ExamSessionEntry } from './domain/ManagedChambers.js'
+
+export { ChamberRecords, type ChamberRecord } from './application/ChamberRecords.js'
+
+export { ChamberUpdateProposalLookup } from './application/ChamberUpdateProposalLookup.js'
+
+export { ChamberUpdateProposals } from './application/ChamberUpdateProposals.js'
+
+export { type AnnouncedSession, ChamberUpdates } from './application/ChamberUpdates.js'
+
+export type { ChamberDetails, ChamberList } from './application/ChamberRecords.js'
+
+export { ChamberUpdate, isSameChamberUpdate, UpdatedChamber } from './domain/ChamberUpdate.js'
+
+export type { ChamberUpdateProposal } from './domain/ChamberUpdateProposal.js'
+
+export { ChamberUpdateOutdated } from './domain/QualificationErrors.js'

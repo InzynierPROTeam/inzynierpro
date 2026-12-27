@@ -4,6 +4,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   clearCompatibilityFlagOperation,
   contentProposalOperations,
+  proposeChamberUpdateOperation,
   staffOperations,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
@@ -52,9 +53,12 @@ describe('StaffActivity', () => {
         .map(([name]) => Str.pascalToSnake(name)),
     )
 
-    const proposalTools = contentProposalOperations.filter(
-      operation => operation !== clearCompatibilityFlagOperation,
-    )
+    const proposalTools = [
+      ...contentProposalOperations.filter(
+        operation => operation !== clearCompatibilityFlagOperation,
+      ),
+      proposeChamberUpdateOperation,
+    ]
 
     expect([...staffOperations].sort()).toEqual([...mutations, ...proposalTools].sort())
   })

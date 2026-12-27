@@ -11,6 +11,7 @@ import {
 } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   QualificationKindCode,
   QualificationKindId,
@@ -31,10 +32,12 @@ import {
   ProcessStageId,
   ProcessStagePhase,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
+import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import { ChamberUpdate } from '~backend/modules/qualifications/domain/ChamberUpdate.js'
+import { jsonColumn, nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 class GeneralChamberRow extends Model.Class<GeneralChamberRow>(
@@ -129,6 +132,21 @@ class ChamberWebsiteRow extends Model.Class<ChamberWebsiteRow>(
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
+
+class ChamberUpdateProposalRow extends Model.Class<ChamberUpdateProposalRow>(
+  'backend/database/ChamberUpdateProposalRow',
+)({
+  itemId: WorkItemId,
+  authorId: Model.FieldOption(UserId),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  change: jsonColumn(ChamberUpdate),
+  before: nullableJsonColumn(ChamberUpdate),
+}) {}
+
+export const chamberUpdateProposals = Table.make(
+  'chamber_update_proposals',
+  ChamberUpdateProposalRow,
+)
 
 export const generalChambers = Table.make('general_chambers', GeneralChamberRow)
 
