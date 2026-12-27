@@ -9,7 +9,7 @@ import { ProcessPage } from '~admin/features/process/ProcessPage'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-export const Route = createFileRoute('/_authenticated/_staff/chambers/process/$generalChamberId')({
+export const Route = createFileRoute('/_authenticated/_staff/chamber-process/$generalChamberId')({
   params: { parse: params => Schema.decodeSync(GeneralChamberParams)(params) },
   loader: ({ context: { queryClient, session }, params }) => {
     void queryClient

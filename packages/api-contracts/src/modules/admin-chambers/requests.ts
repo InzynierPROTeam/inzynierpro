@@ -1,4 +1,5 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { ExternalUrl } from '@inzpro/domain/common/external-url'
 import {
   DistrictChamberCode,
   DistrictChamberId,
@@ -28,6 +29,7 @@ const examSessionFields = {
   oralPlanningAt: UtcIsoDateTime,
   selectionClosesAt: UtcIsoDateTime,
   published: Schema.Boolean,
+  sourceUrl: ExternalUrl,
 }
 
 const selectionClose = Schema.makeFilter(closesSelectionAfterExams, {
@@ -48,6 +50,7 @@ const districtChamberFields = {
     Schema.isBetween({ minimum: 0, maximum: maxDistrictChamberSortOrder }),
   ),
   published: Schema.Boolean,
+  sourceUrl: ExternalUrl,
 }
 
 export const DistrictChamberPayload = Schema.Struct(districtChamberFields)

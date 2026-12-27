@@ -14,11 +14,12 @@ const finding = {
   chamberType: 'general_chamber' as const,
   chamberId: Uuid.make('50000000-0000-7000-8000-000000000001'),
   reason: 'stale_contacts' as const,
-  title: 'PIIB: kontakty',
+  chamberName: 'PIIB',
+  examSessionId: Option.none(),
 }
 
 describe('ChamberDataWork', () => {
-  it.effect('opens an item titled by the reason', () =>
+  it.effect('opens an item named after the chamber', () =>
     Effect.gen(function* () {
       const titles = yield* Ref.make<ReadonlyArray<string>>([])
 
@@ -43,7 +44,7 @@ describe('ChamberDataWork', () => {
 
       yield* ChamberDataWork.use(work => work.reconcile([finding])).pipe(Effect.provide(layer))
 
-      expect(yield* Ref.get(titles)).toEqual(['PIIB: kontakty'])
+      expect(yield* Ref.get(titles)).toEqual(['PIIB'])
     }),
   )
 })

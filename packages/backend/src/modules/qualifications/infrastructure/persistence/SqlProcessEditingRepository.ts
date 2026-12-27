@@ -93,8 +93,11 @@ export const layer = Layer.effect(
           statements.updateDate({ ...entry, id, changedAt, checkedAt }).pipe(Effect.asVoid),
         wrap,
       ),
-      deleteDate: Effect.fn('Qualifications.SqlProcessEditingRepository.deleteDate')(
-        id => statements.deleteDate(id).pipe(Effect.map(Arr.isReadonlyArrayNonEmpty)),
+      removeDate: Effect.fn('Qualifications.SqlProcessEditingRepository.removeDate')(
+        (id, removedAt) =>
+          statements
+            .removeDate({ id, removedAt: Option.some(removedAt) })
+            .pipe(Effect.map(Arr.isReadonlyArrayNonEmpty)),
         wrap,
       ),
       createItem: Effect.fn('Qualifications.SqlProcessEditingRepository.createItem')(

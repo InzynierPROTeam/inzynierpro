@@ -2,7 +2,7 @@ import { chambersManagePermission } from '@inzpro/domain/common/permission'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { editDistrictChamberOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect, Option } from 'effect'
+import { DateTime, Effect, Option } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
@@ -49,7 +49,11 @@ export const execute = Effect.fn('Qualifications.EditDistrictChamberCommand.exec
           return yield* new DistrictChamberOrderTaken()
         }
 
-        yield* chamberDirectoryRepository.saveDistrictChamber(input.districtChamberId, input.entry)
+        yield* chamberDirectoryRepository.saveDistrictChamber(
+          input.districtChamberId,
+          input.entry,
+          yield* DateTime.now,
+        )
       }),
       () => ({ operation: editDistrictChamberOperation, resourceId: input.districtChamberId }),
     ),

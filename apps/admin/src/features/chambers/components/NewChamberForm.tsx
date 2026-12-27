@@ -23,7 +23,14 @@ export const NewChamberForm = ({ districtChambers }: NewChamberFormProps) => {
 
   return (
     <ChamberForm
-      entry={{ code: free[0], name: '', shortName: '', sortOrder: 0, published: false }}
+      entry={{
+        code: free[0],
+        name: '',
+        shortName: '',
+        sortOrder: 0,
+        published: false,
+        sourceUrl: '',
+      }}
       codes={free}
       pending={mutation.isPending}
       save={async entry =>

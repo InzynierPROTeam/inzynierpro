@@ -404,7 +404,12 @@
     "recordsToCheck": "Records to check",
     "checkContacts": "Chamber contacts",
     "checkStageDates": "Stages and dates",
-    "checkSessions": "Exam sessions"
+    "checkSession": "Check the session",
+    "chamberData": {
+      "staleContacts": "{chamber}: contacts not checked for {days} days",
+      "unconfirmedDates": "{chamber}: unconfirmed dates of the next session",
+      "missingStageDates": "{chamber}: upcoming session without stage dates"
+    }
   },
   "content": {
     "add": "Add question",
@@ -1141,7 +1146,6 @@
   },
   "contacts": {
     "title": "Contacts",
-    "ofChamber": "Contacts: {name}",
     "offices": "Offices",
     "websites": "Websites",
     "addOffice": "Add office",
@@ -1165,12 +1169,13 @@
     "kindOther": "Other",
     "phoneRequired": "Fill in every phone number",
     "emailInvalid": "Enter valid e-mail addresses",
-    "checkAll": "All checked, no changes"
+    "checkAll": "All checked, no changes",
+    "editOffice": "Edit office",
+    "editWebsite": "Edit website"
   },
   "records": {
     "checkedAt": "Checked: {date}",
     "edit": "Edit",
-    "close": "Close editing",
     "saving": "Saving…",
     "saved": "Saved",
     "save": "Save",
@@ -1185,11 +1190,11 @@
     "publish": "Visible to learners",
     "required": "Fill in this field",
     "urlInvalid": "Enter an address starting with http:// or https://",
-    "orderInvalid": "Enter a number from 0 to 1000"
+    "orderInvalid": "Enter a number from 0 to 1000",
+    "notFound": "This record was not found"
   },
   "process": {
     "title": "Qualification process",
-    "ofChamber": "Process: {name}",
     "stages": "Stages",
     "addStage": "Add stage",
     "code": "Code",
@@ -1222,6 +1227,9 @@
     "noStage": "No stage",
     "carriesOver": "Carries over to the next session",
     "codeTaken": "A stage with this code already exists",
-    "orderTaken": "This order is already taken"
+    "orderTaken": "This order is already taken",
+    "editStage": "Edit stage",
+    "editItem": "Edit item",
+    "editDate": "Edit date"
   }
 }

@@ -11,6 +11,7 @@ import {
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import {
   Assessment,
   WorkEvent,
@@ -35,6 +36,7 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   workAssessments,
+  workChamberDataChecks,
   workEvents,
   workItemFixes,
   workItems,
@@ -66,6 +68,8 @@ const paths = qualificationPaths.as('p')
 
 const fixes = workItemFixes.as('f')
 
+const chamberChecks = workChamberDataChecks.as('c')
+
 const member = Table.select(assignees.pick('id', 'name'))
 
 const pathChoice = Table.select(qualificationPaths.pick('id', 'name'))
@@ -73,6 +77,7 @@ const pathChoice = Table.select(qualificationPaths.pick('id', 'name'))
 const WorkItemRow = Schema.Struct({
   id: WorkItemId,
   title: Schema.OptionFromNullOr(Schema.String),
+  chamberDataReason: Schema.OptionFromNullOr(ChamberDataReason),
   description: Schema.String,
   kind: WorkKind,
   status: WorkStatus,
@@ -159,6 +164,7 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
     SELECT
       w.*,
       ${assignees.name} AS assignee_name,
+      ${chamberChecks.reason} AS chamber_data_reason,
       ${items.assigneeId} IS NOT NULL AND NOT (${eligible}) AS needs_reassignment,
       (
         SELECT count(*)::int
@@ -181,6 +187,7 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
       ) AS resolving_revision_id
     FROM ${items}
     LEFT JOIN ${assignees} ON ${assignees.id} = ${items.assigneeId}
+    LEFT JOIN ${chamberChecks} ON ${chamberChecks.itemId} = ${items.id}
   `
 
   const questionsOf = (itemId: typeof WorkItemId.Encoded) => sql`(

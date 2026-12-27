@@ -10,9 +10,11 @@ export type ExamSessionEntry = {
   readonly oralPlanningAt: DateTime.Utc
   readonly selectionClosesAt: DateTime.Utc
   readonly published: boolean
+  readonly sourceUrl: string
 }
 
 export type ManagedExamSession = ExamSessionEntry & {
+  readonly checkedAt: DateTime.Utc
   readonly id: ExamSessionId
   readonly generalChamberId: GeneralChamberId
 }
@@ -22,9 +24,11 @@ export type DistrictChamberEntry = {
   readonly shortName: string
   readonly sortOrder: number
   readonly published: boolean
+  readonly sourceUrl: string
 }
 
 export type ManagedDistrictChamber = DistrictChamberEntry & {
+  readonly checkedAt: DateTime.Utc
   readonly id: DistrictChamberId
   readonly generalChamberId: GeneralChamberId
   readonly code: string

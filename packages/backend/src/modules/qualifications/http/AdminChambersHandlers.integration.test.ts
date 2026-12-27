@@ -40,6 +40,7 @@ const session = {
   oralPlanningAt: UtcIsoDateTime.make('2031-06-06T07:00:00.000Z'),
   selectionClosesAt: UtcIsoDateTime.make('2031-06-30T21:59:00.000Z'),
   published: false,
+  sourceUrl: 'https://example.org',
 }
 
 integration('the chamber directory in admin', shared => {
@@ -74,7 +75,10 @@ integration('the chamber directory in admin', shared => {
           ...session,
           id,
           generalChamberId: chamber.id,
+          checkedAt: expect.any(String),
         })
+
+        yield* client.AdminChambers.CheckExamSession({ params: { sessionId: id } })
 
         const remove = client.AdminChambers.DeleteExamSession({ params: { sessionId: id } })
 
@@ -127,6 +131,7 @@ integration('the chamber directory in admin', shared => {
           shortName: first.shortName,
           sortOrder: second.sortOrder,
           published: first.published,
+          sourceUrl: 'https://example.org',
         }
 
         const codeTaken = yield* Effect.flip(

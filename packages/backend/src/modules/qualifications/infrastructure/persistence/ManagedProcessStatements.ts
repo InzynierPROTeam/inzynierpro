@@ -73,6 +73,7 @@ export const makeManagedProcessStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${dates}
       JOIN ${stages} ON ${stages.id} = ${dates.stageId}
       WHERE ${stages.generalChamberId} = ${id}
+        AND ${dates.removedAt} IS NULL
       ORDER BY ${dates.startsAt}, ${dates.id}
     `,
   }),

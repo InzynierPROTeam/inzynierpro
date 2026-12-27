@@ -204,6 +204,7 @@ export const makeProcessWriteStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${processStageDates.stageId} = ${stageId}
         AND ${processStageDates.examSessionId} = ${examSessionId}
         AND ${processStageDates.districtChamberId} IS NOT DISTINCT FROM ${districtChamberId}
+        AND ${processStageDates.removedAt} IS NULL
       FOR NO KEY UPDATE
     `,
   }),
@@ -232,11 +233,18 @@ export const makeProcessWriteStatements = (sql: SqlClient.SqlClient) => ({
       RETURNING 1
     `,
   }),
-  deleteDate: SqlSchema.findAll({
-    Request: ProcessStageDateId,
+  removeDate: SqlSchema.findAll({
+    Request: Schema.Struct({
+      id: ProcessStageDateId,
+      ...processStageDates.updateSchema('removedAt').fields,
+    }),
     Result: found,
-    execute: id => sql`
-      DELETE FROM ${processStageDates} WHERE ${processStageDates.id} = ${id} RETURNING 1
+    execute: ({ id, ...values }) => sql`
+      UPDATE ${processStageDates}
+      SET ${sql.update(values)}
+      WHERE ${processStageDates.id} = ${id}
+        AND ${processStageDates.removedAt} IS NULL
+      RETURNING 1
     `,
   }),
   insertItem: SqlSchema.findOne({
@@ -282,6 +290,7 @@ export const makeProcessWriteStatements = (sql: SqlClient.SqlClient) => ({
       UPDATE ${processStageDates}
       SET ${sql.update(values)}
       WHERE ${processStageDates.id} = ${id}
+        AND ${processStageDates.removedAt} IS NULL
       RETURNING 1
     `,
   }),

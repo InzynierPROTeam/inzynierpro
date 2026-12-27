@@ -13,7 +13,13 @@ const chamberId = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')
 const editing = EditDistrictChamberCommand.execute({
   actorId: fix.actorId,
   districtChamberId,
-  entry: { name: 'Izba', shortName: 'Izba', sortOrder: 8, published: false },
+  entry: {
+    name: 'Izba',
+    shortName: 'Izba',
+    sortOrder: 8,
+    published: false,
+    sourceUrl: 'https://example.org',
+  },
 })
 
 const world = ({ found = true, orderTaken = false } = {}) => {

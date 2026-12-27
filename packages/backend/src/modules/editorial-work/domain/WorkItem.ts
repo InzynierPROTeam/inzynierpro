@@ -3,6 +3,7 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import type { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import type {
   Assessment,
   WorkItemCount,
@@ -56,6 +57,7 @@ export type WorkItem = {
 export type WorkItemView = {
   readonly id: WorkItemId
   readonly title: Option.Option<string>
+  readonly chamberDataReason: Option.Option<ChamberDataReason>
   readonly description: string
   readonly kind: WorkKind
   readonly status: WorkStatus

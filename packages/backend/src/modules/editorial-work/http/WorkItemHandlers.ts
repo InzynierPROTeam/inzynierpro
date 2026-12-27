@@ -49,6 +49,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
         Effect.flatMap(user =>
           GetChamberDataCheckQuery.execute({ actorId: user.id, itemId: params.id }),
         ),
+        Effect.map(WorkItemResponseMapper.toChamberDataCheckResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WorkItemNotFound: () => Effect.fail(new WorkConflict()),

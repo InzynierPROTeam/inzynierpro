@@ -1,19 +1,18 @@
-import { WebsitePayload } from '@inzpro/api-contracts/modules/admin-contacts/requests'
 import type { ManagedWebsite } from '@inzpro/api-contracts/modules/admin-contacts/responses'
-import { Schema } from 'effect'
+import { Link } from '@tanstack/react-router'
+import { EditRecordLink } from '~admin/features/chambers/components/EditRecordLink'
 import { RecordActions } from '~admin/features/chambers/components/RecordActions'
 import { RecordCard } from '~admin/features/chambers/components/RecordCard'
 
 import { useCheckWebsiteMutation } from '../hooks/useCheckWebsiteMutation'
 import { useDeleteWebsiteMutation } from '../hooks/useDeleteWebsiteMutation'
-import { useEditWebsiteMutation } from '../hooks/useEditWebsiteMutation'
 import { websiteKindLabel } from '../lib/website-kind-label'
-import { WebsiteForm } from './WebsiteForm'
+import { contactsRouteApi } from '../utils'
 
 type WebsiteCardProps = { website: ManagedWebsite }
 
 export const WebsiteCard = ({ website }: WebsiteCardProps) => {
-  const edit = useEditWebsiteMutation()
+  const routeParams = contactsRouteApi.useParams()
   const check = useCheckWebsiteMutation()
   const remove = useDeleteWebsiteMutation()
   const params = { websiteId: website.id }
@@ -26,21 +25,23 @@ export const WebsiteCard = ({ website }: WebsiteCardProps) => {
       published={website.published}
       checkedAt={website.checkedAt}
       actions={
-        <RecordActions
-          name={title}
-          pending={check.isPending || remove.isPending}
-          check={() => check.mutateAsync({ params })}
-          remove={() => remove.mutateAsync({ params })}
-        />
+        <>
+          <EditRecordLink
+            link={
+              <Link
+                to="/chamber-contacts/$ownerKind/$ownerId/websites/$websiteId"
+                params={{ ...routeParams, websiteId: website.id }}
+              />
+            }
+          />
+          <RecordActions
+            name={title}
+            pending={check.isPending || remove.isPending}
+            check={() => check.mutateAsync({ params })}
+            remove={() => remove.mutateAsync({ params })}
+          />
+        </>
       }
-    >
-      <WebsiteForm
-        website={website}
-        pending={edit.isPending}
-        save={async entry =>
-          edit.mutateAsync({ params, payload: Schema.decodeSync(WebsitePayload)(entry) })
-        }
-      />
-    </RecordCard>
+    />
   )
 }

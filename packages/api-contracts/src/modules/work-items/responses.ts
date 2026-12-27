@@ -1,5 +1,6 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
@@ -53,6 +54,7 @@ import {
 export const WorkItem = Schema.Struct({
   id: WorkItemId,
   title: Schema.NullOr(Schema.String),
+  chamberDataReason: Schema.NullOr(ChamberDataReason),
   description: Schema.String,
   kind: WorkKind,
   status: WorkStatus,
@@ -301,6 +303,7 @@ export const ChamberDataCheck = Schema.Struct({
   chamberType: ChamberWorkTargetType,
   chamberId: Uuid,
   reason: ChamberDataReason,
+  examSessionId: Schema.NullOr(ExamSessionId),
 })
 
 export type ChamberDataCheck = typeof ChamberDataCheck.Type

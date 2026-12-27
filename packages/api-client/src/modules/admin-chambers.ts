@@ -1,4 +1,6 @@
 import type {
+  CheckDistrictChamberEndpoint,
+  CheckExamSessionEndpoint,
   CreateDistrictChamberEndpoint,
   CreateExamSessionEndpoint,
   DeleteDistrictChamberEndpoint,
@@ -77,3 +79,21 @@ export type DeleteDistrictChamberRequest = InferEndpointRequest<
 export type DeleteDistrictChamberRes = Effect.Success<ReturnType<typeof deleteDistrictChamber>>
 
 export type DeleteDistrictChamberError = Effect.Error<ReturnType<typeof deleteDistrictChamber>>
+
+export const checkExamSession = (req: CheckExamSessionRequest) =>
+  apiAction(api => api.AdminChambers.CheckExamSession(req))
+
+export type CheckExamSessionRequest = InferEndpointRequest<typeof CheckExamSessionEndpoint>
+
+export type CheckExamSessionRes = Effect.Success<ReturnType<typeof checkExamSession>>
+
+export type CheckExamSessionError = Effect.Error<ReturnType<typeof checkExamSession>>
+
+export const checkDistrictChamber = (req: CheckDistrictChamberRequest) =>
+  apiAction(api => api.AdminChambers.CheckDistrictChamber(req))
+
+export type CheckDistrictChamberRequest = InferEndpointRequest<typeof CheckDistrictChamberEndpoint>
+
+export type CheckDistrictChamberRes = Effect.Success<ReturnType<typeof checkDistrictChamber>>
+
+export type CheckDistrictChamberError = Effect.Error<ReturnType<typeof checkDistrictChamber>>

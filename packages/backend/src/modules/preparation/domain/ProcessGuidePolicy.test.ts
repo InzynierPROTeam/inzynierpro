@@ -55,6 +55,7 @@ const guide = ({
   ProcessGuidePolicy.buildProcessGuide({
     schedule: {
       stages,
+      removedDistrictDates: [],
       dates: [
         published(1, '2027-03-01T10:00:00.000Z'),
         published(1, '2027-03-05T10:00:00.000Z', Option.some(district)),
@@ -149,6 +150,7 @@ describe('a changed stage date', () => {
             changedAt: Option.some(at('2027-01-10T12:00:00.000Z')),
           },
         ],
+        removedDistrictDates: [],
       },
       writtenExam: { writtenAt: at('2027-05-21T08:00:00.000Z'), isConfirmed: true },
       oralExamDate: Option.none(),
@@ -164,5 +166,37 @@ describe('a changed stage date', () => {
   it('is marked for seven days', () => {
     expect(isChangedOn('2027-01-17T12:00:00.000Z')).toEqual([true, false, null, null])
     expect(isChangedOn('2027-01-17T12:00:00.001Z')).toEqual([false, false, null, null])
+  })
+})
+
+describe('a removed district date', () => {
+  const isChangedFor = (now: string, removedStartsAt: string) => {
+    const { stages: listed } = ProcessGuidePolicy.buildProcessGuide({
+      schedule: {
+        stages,
+        dates: [published(1, '2027-03-01T10:00:00.000Z')],
+        removedDistrictDates: [
+          {
+            ...published(1, removedStartsAt, Option.some(district)),
+            removedAt: Option.some(at('2027-01-10T12:00:00.000Z')),
+          },
+        ],
+      },
+      writtenExam: { writtenAt: at('2027-05-21T08:00:00.000Z'), isConfirmed: true },
+      oralExamDate: Option.none(),
+      districtChamberId: Option.some(district),
+      now: at(now),
+    })
+
+    return Option.getOrNull(Option.map(listed[0]!.date, date => date.isChanged))
+  }
+
+  it('marks the shared date that replaced it for seven days', () => {
+    expect(isChangedFor('2027-01-17T12:00:00.000Z', '2027-03-05T10:00:00.000Z')).toBe(true)
+    expect(isChangedFor('2027-01-17T12:00:00.001Z', '2027-03-05T10:00:00.000Z')).toBe(false)
+  })
+
+  it('leaves an identical shared date unmarked', () => {
+    expect(isChangedFor('2027-01-11T12:00:00.000Z', '2027-03-01T10:00:00.000Z')).toBe(false)
   })
 })

@@ -19,7 +19,7 @@ export const ProcessSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers' }} />
+      <BackLink fallback={{ to: '/chamber-process' }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['process.title']()}</SectionHeaderTitle>

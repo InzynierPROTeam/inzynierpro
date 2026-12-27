@@ -15,6 +15,8 @@ const session = (name: string, writtenAt: string): ManagedExamSession => ({
   oralPlanningAt: UtcIsoDateTime.make(writtenAt),
   selectionClosesAt: UtcIsoDateTime.make(writtenAt),
   published: true,
+  sourceUrl: 'https://example.org',
+  checkedAt: UtcIsoDateTime.make(writtenAt),
 })
 
 const sessions = [

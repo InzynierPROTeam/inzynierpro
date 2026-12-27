@@ -20,7 +20,7 @@ import { Copy } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
-import { label } from '../utils'
+import { label, workItemTitle } from '../utils'
 import { Assignment } from './Assignment'
 import { EditionReviewActions } from './EditionReviewActions'
 import { ItemLink } from './ItemLink'
@@ -44,7 +44,7 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
             className="[overflow-wrap:anywhere]"
             render={<h1 />}
           >
-            {item.title ?? label(item.kind)}
+            {workItemTitle(item) ?? label(item.kind)}
           </SectionHeaderTitle>
           <SectionHeaderDescription>
             {joinWithDivider(

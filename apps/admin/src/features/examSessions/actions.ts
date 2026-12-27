@@ -10,3 +10,6 @@ export const editExamSession = (req: chambers.EditExamSessionRequest) =>
 
 export const deleteExamSession = (req: chambers.DeleteExamSessionRequest) =>
   runApi(chambers.deleteExamSession(req), apiHttpClient)
+
+export const checkExamSession = (req: chambers.CheckExamSessionRequest) =>
+  runApi(chambers.checkExamSession(req), apiHttpClient)

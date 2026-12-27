@@ -20,6 +20,7 @@ export const NewExamSessionForm = ({ generalChambers }: NewExamSessionFormProps)
         oralPlanningAt: '',
         selectionClosesAt: '',
         published: false,
+        sourceUrl: '',
       }}
       generalChambers={generalChambers}
       pending={mutation.isPending}

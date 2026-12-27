@@ -33,7 +33,7 @@ export const makeChamberDataCheckWriteStatements = (sql: SqlClient.SqlClient) =>
     `,
   }),
   addCheck: SqlSchema.void({
-    Request: workChamberDataChecks.insertSchema('itemId', 'reason'),
+    Request: workChamberDataChecks.insertSchema('itemId', 'reason', 'examSessionId'),
     execute: values => sql`INSERT INTO ${workChamberDataChecks} ${sql.insert(values)}`,
   }),
 })

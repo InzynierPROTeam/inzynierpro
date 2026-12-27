@@ -30,7 +30,7 @@ export class ChamberDataWork extends Context.Service<
       const open = Effect.fnUntraced(function* (finding: ChamberDataFinding) {
         const id = yield* workItemRepository.create({
           kind: workKindChamberDataCheck,
-          title: Option.some(finding.title),
+          title: Option.some(finding.chamberName),
           description: '',
           priority: workKinds.chamber_data_check.priority(),
           status: workStatusOpen,
@@ -44,7 +44,11 @@ export class ChamberDataWork extends Context.Service<
             target: { type: finding.chamberType, targetId: finding.chamberId },
           }),
         ])
-        yield* chamberDataCheckRepository.add(id, finding.reason)
+        yield* chamberDataCheckRepository.add({
+          itemId: id,
+          reason: finding.reason,
+          examSessionId: finding.examSessionId,
+        })
       })
 
       return ChamberDataWork.of({

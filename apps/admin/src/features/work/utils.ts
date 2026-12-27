@@ -20,6 +20,12 @@ import {
   type SyllabusChangeAspect,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import {
+  missingStageDatesReason,
+  staleContactsDays,
+  staleContactsReason,
+  unconfirmedDatesReason,
+} from '@inzpro/domain/modules/work-items/chamber-data-check'
+import {
   type WorkStatus,
   workStatusOpen,
   workStatusInProgress,
@@ -31,6 +37,21 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Match, Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
+
+const chamberDataTitles = {
+  [staleContactsReason]: (chamber: string) =>
+    m['work.chamberData.staleContacts']({ chamber, days: staleContactsDays }),
+  [unconfirmedDatesReason]: (chamber: string) =>
+    m['work.chamberData.unconfirmedDates']({ chamber }),
+  [missingStageDatesReason]: (chamber: string) =>
+    m['work.chamberData.missingStageDates']({ chamber }),
+}
+
+export const workItemTitle = ({
+  title,
+  chamberDataReason,
+}: Pick<WorkItem, 'title' | 'chamberDataReason'>) =>
+  chamberDataReason && title ? chamberDataTitles[chamberDataReason](title) : title
 
 export const workRoute = getRouteApi('/_authenticated/_staff/work/')
 export const createTaskRoute = getRouteApi('/_authenticated/_staff/work/add')

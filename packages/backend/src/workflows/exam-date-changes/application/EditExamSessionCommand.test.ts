@@ -23,6 +23,7 @@ const entry = {
   oralPlanningAt: DateTime.makeUnsafe('2027-06-01T09:00:00.000Z'),
   selectionClosesAt: DateTime.makeUnsafe('2027-07-01T09:00:00.000Z'),
   published: true,
+  sourceUrl: 'https://example.org',
 }
 
 const world = ({ announces = true, refused = false } = {}) => {

@@ -31,6 +31,7 @@ const session = {
   oralPlanningAt: UtcIsoDateTime.make('2028-06-09T07:00:00.000Z'),
   selectionClosesAt: UtcIsoDateTime.make('2028-06-30T07:00:00.000Z'),
   published: true,
+  sourceUrl: 'https://example.org',
 }
 
 integration('exam date changes', shared => {
@@ -87,7 +88,12 @@ integration('exam date changes', shared => {
 
         const paths = yield* learner.client.Preparation.GetPaths({ query: {} })
 
-        yield* save({ writtenAt: movedTo, isConfirmed: true, published: false })
+        yield* save({
+          writtenAt: movedTo,
+          isConfirmed: true,
+          published: false,
+          sourceUrl: 'https://example.org',
+        })
 
         expect(rest).toEqual([])
         expect(notice).toMatchObject({

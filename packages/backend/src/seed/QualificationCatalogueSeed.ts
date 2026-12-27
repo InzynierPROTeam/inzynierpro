@@ -7,7 +7,7 @@ import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './CatalogueId.js'
 import { catalogueDistrictChambers, catalogueGeneralChambers } from './ChamberCatalogue.js'
-import { catalogueSessions } from './ExamSessionCatalogue.js'
+import { catalogueSessions, scheduleCheckedAt, scheduleUrlOf } from './ExamSessionCatalogue.js'
 import {
   catalogueSpecializations,
   catalogueKinds,
@@ -23,7 +23,7 @@ export const seedQualificationCatalogue = Effect.gen(function* () {
   }
 
   for (const entry of catalogueDistrictChambers) {
-    yield* sql`INSERT INTO district_chambers (id,general_chamber_id,code,name,short_name,sort_order,published) VALUES (${entry.id},${entry.generalChamberId},${entry.code},${entry.name},${entry.shortName},${entry.sortOrder},true) ON CONFLICT (id) DO UPDATE SET general_chamber_id=EXCLUDED.general_chamber_id,code=EXCLUDED.code,name=EXCLUDED.name,short_name=EXCLUDED.short_name,sort_order=EXCLUDED.sort_order,published=EXCLUDED.published`
+    yield* sql`INSERT INTO district_chambers (id,general_chamber_id,code,name,short_name,sort_order,published,source_url,checked_at) VALUES (${entry.id},${entry.generalChamberId},${entry.code},${entry.name},${entry.shortName},${entry.sortOrder},true,${scheduleUrlOf(entry.generalChamberId)},${scheduleCheckedAt}) ON CONFLICT (id) DO UPDATE SET general_chamber_id=EXCLUDED.general_chamber_id,code=EXCLUDED.code,name=EXCLUDED.name,short_name=EXCLUDED.short_name,sort_order=EXCLUDED.sort_order,published=EXCLUDED.published,source_url=EXCLUDED.source_url,checked_at=EXCLUDED.checked_at`
   }
 
   for (const entry of catalogueSpecializations) {
@@ -47,7 +47,7 @@ export const seedQualificationCatalogue = Effect.gen(function* () {
     const writtenAt = DateTime.formatIso(written)
     const oralPlanningAt = DateTime.formatIso(DateTime.add(written, { days: 14 }))
     const selectionClosesAt = DateTime.formatIso(DateTime.add(written, { days: 60 }))
-    yield* sql`INSERT INTO exam_sessions (id,general_chamber_id,name,written_at,is_confirmed,oral_planning_at,selection_closes_at,published) VALUES (${entry.id},${entry.chamberId},${entry.name},${writtenAt},${entry.isConfirmed},${oralPlanningAt},${selectionClosesAt},true) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,written_at=EXCLUDED.written_at,is_confirmed=EXCLUDED.is_confirmed,oral_planning_at=EXCLUDED.oral_planning_at,selection_closes_at=EXCLUDED.selection_closes_at,published=EXCLUDED.published`
+    yield* sql`INSERT INTO exam_sessions (id,general_chamber_id,name,written_at,is_confirmed,oral_planning_at,selection_closes_at,published,source_url,checked_at) VALUES (${entry.id},${entry.chamberId},${entry.name},${writtenAt},${entry.isConfirmed},${oralPlanningAt},${selectionClosesAt},true,${scheduleUrlOf(entry.chamberId)},${scheduleCheckedAt}) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,written_at=EXCLUDED.written_at,is_confirmed=EXCLUDED.is_confirmed,oral_planning_at=EXCLUDED.oral_planning_at,selection_closes_at=EXCLUDED.selection_closes_at,published=EXCLUDED.published,source_url=EXCLUDED.source_url,checked_at=EXCLUDED.checked_at`
   }
 
   yield* seedRecentArchitectsExamSession

@@ -1,6 +1,17 @@
 import { catalogueId } from './CatalogueId.js'
 
-// EXTERNAL: Verified 2026-11-13 against the official national chamber publications: PIIB: https://www.piib.org.pl/organy/krajowa-komisja-kwalifikacyjna/terminarz-posiedzen-kkk IARP: https://www.izbaarchitektow.pl/kategoria/uprawnienia_egzamin-na-uprawnienia-budowlane-w-specjalnosci-architektonicznej,287 PIIB 2029–2030 are planning estimates, not published exam dates.
+// EXTERNAL: Verified 2026-11-13 against the official national chamber publications linked below. PIIB 2029–2030 are planning estimates, not published exam dates.
+const engineersScheduleUrl =
+  'https://www.piib.org.pl/organy/krajowa-komisja-kwalifikacyjna/terminarz-posiedzen-kkk'
+
+const architectsScheduleUrl =
+  'https://www.izbaarchitektow.pl/kategoria/uprawnienia_egzamin-na-uprawnienia-budowlane-w-specjalnosci-architektonicznej,287'
+
+export const scheduleCheckedAt = '2026-11-13T11:00:00.000Z'
+
+export const scheduleUrlOf = (chamberId: string) =>
+  chamberId === catalogueId('50', 1) ? engineersScheduleUrl : architectsScheduleUrl
+
 export const catalogueSessions = [
   {
     id: catalogueId('90', 1),

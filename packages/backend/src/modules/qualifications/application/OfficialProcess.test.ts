@@ -19,7 +19,7 @@ describe('OfficialProcess', () => {
       schedule: (...request) => {
         asked.push(request)
 
-        return Effect.succeed({ stages: [], dates: [] })
+        return Effect.succeed({ stages: [], dates: [], removedDistrictDates: [] })
       },
       checklistItems: (...request) => {
         asked.push(request)

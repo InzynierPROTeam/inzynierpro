@@ -408,7 +408,12 @@
     "recordsToCheck": "Rekordy do sprawdzenia",
     "checkContacts": "Kontakty izby",
     "checkStageDates": "Etapy i terminy",
-    "checkSessions": "Sesje egzaminacyjne"
+    "checkSession": "Sprawdź sesję",
+    "chamberData": {
+      "staleContacts": "{chamber}: kontakty niesprawdzone od {days} dni",
+      "unconfirmedDates": "{chamber}: niepotwierdzone terminy najbliższej sesji",
+      "missingStageDates": "{chamber}: nadchodząca sesja bez terminów etapów"
+    }
   },
   "content": {
     "add": "Dodaj pytanie",
@@ -1145,7 +1150,6 @@
   },
   "contacts": {
     "title": "Kontakty",
-    "ofChamber": "Kontakty: {name}",
     "offices": "Biura",
     "websites": "Strony",
     "addOffice": "Dodaj biuro",
@@ -1169,12 +1173,13 @@
     "kindOther": "Inna",
     "phoneRequired": "Uzupełnij każdy numer telefonu",
     "emailInvalid": "Podaj poprawne adresy e-mail",
-    "checkAll": "Wszystko sprawdzone, bez zmian"
+    "checkAll": "Wszystko sprawdzone, bez zmian",
+    "editOffice": "Edytuj biuro",
+    "editWebsite": "Edytuj stronę WWW"
   },
   "records": {
     "checkedAt": "Sprawdzono: {date}",
     "edit": "Edytuj",
-    "close": "Zamknij edycję",
     "saving": "Zapisywanie…",
     "saved": "Zapisano",
     "save": "Zapisz",
@@ -1189,11 +1194,11 @@
     "publish": "Widoczne dla uczących się",
     "required": "Uzupełnij pole",
     "urlInvalid": "Podaj adres zaczynający się od http:// lub https://",
-    "orderInvalid": "Podaj liczbę od 0 do 1000"
+    "orderInvalid": "Podaj liczbę od 0 do 1000",
+    "notFound": "Nie znaleziono tego rekordu"
   },
   "process": {
     "title": "Przebieg kwalifikacji",
-    "ofChamber": "Przebieg: {name}",
     "stages": "Etapy",
     "addStage": "Dodaj etap",
     "code": "Kod",
@@ -1226,6 +1231,9 @@
     "noStage": "Bez etapu",
     "carriesOver": "Przenosi się na kolejną sesję",
     "codeTaken": "Etap o tym kodzie już istnieje",
-    "orderTaken": "Ta kolejność jest już zajęta"
+    "orderTaken": "Ta kolejność jest już zajęta",
+    "editStage": "Edytuj etap",
+    "editItem": "Edytuj pozycję",
+    "editDate": "Edytuj termin"
   }
 }

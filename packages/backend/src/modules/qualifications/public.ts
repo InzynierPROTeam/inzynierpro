@@ -30,6 +30,7 @@ export {
   ProcessStage,
   type ProcessSchedule,
   type PublishedStageDate,
+  type RemovedStageDate,
 } from './domain/ProcessStage.js'
 
 export type {

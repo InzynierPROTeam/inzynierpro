@@ -19,6 +19,7 @@ import type {
   ProcessSchedule,
   ProcessStage,
   PublishedStageDate,
+  RemovedStageDate,
 } from '~backend/modules/qualifications/public.js'
 
 import type { ProcessGuideStage, StageDate } from './ProcessGuide.js'
@@ -70,21 +71,39 @@ const publishedDateFor = (
 
 type UndatedStageDate = Omit<StageDate, 'timing'>
 
+const isRecentChange = (changedAt: Option.Option<DateTime.Utc>, now: DateTime.Utc) =>
+  Option.exists(changedAt, at =>
+    DateTime.isGreaterThanOrEqualTo(at, DateTime.subtract(now, { days: changedStageDateDays })),
+  )
+
+const showsOtherValues = (removed: RemovedStageDate, shown: PublishedStageDate) =>
+  removed.isConfirmed !== shown.isConfirmed ||
+  !DateTime.Equivalence(removed.startsAt, shown.startsAt) ||
+  !Option.makeEquivalence(DateTime.Equivalence)(removed.endsAt, shown.endsAt)
+
+const replacesRemovedDistrictDate = (
+  shown: PublishedStageDate,
+  { schedule, now }: ProcessGuideInput,
+) =>
+  Option.isNone(shown.districtChamberId) &&
+  schedule.removedDistrictDates.some(
+    removed =>
+      removed.stageId === shown.stageId &&
+      isRecentChange(removed.removedAt, now) &&
+      showsOtherValues(removed, shown),
+  )
+
 const publishedStageDateOf = (
   stage: ProcessStage,
-  { schedule, districtChamberId, now }: ProcessGuideInput,
+  input: ProcessGuideInput,
 ): Option.Option<UndatedStageDate> =>
-  Option.map(publishedDateFor(stage, schedule.dates, districtChamberId), date => ({
+  Option.map(publishedDateFor(stage, input.schedule.dates, input.districtChamberId), date => ({
     scope: Option.isSome(date.districtChamberId) ? districtStageDateScope : sharedStageDateScope,
     startsAt: date.startsAt,
     endsAt: date.endsAt,
     isConfirmed: date.isConfirmed,
-    isChanged: Option.exists(date.changedAt, changedAt =>
-      DateTime.isGreaterThanOrEqualTo(
-        changedAt,
-        DateTime.subtract(now, { days: changedStageDateDays }),
-      ),
-    ),
+    isChanged:
+      isRecentChange(date.changedAt, input.now) || replacesRemovedDistrictDate(date, input),
     source: Option.some({ url: date.sourceUrl, checkedAt: date.checkedAt }),
   }))
 

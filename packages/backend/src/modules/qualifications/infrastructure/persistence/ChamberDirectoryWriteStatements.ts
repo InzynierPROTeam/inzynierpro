@@ -1,3 +1,4 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
@@ -7,6 +8,7 @@ import {
   districtChambers,
   examSessions,
   generalChambers,
+  processStageDates,
 } from '~backend/database/tables/qualifications.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -27,6 +29,8 @@ const sessionFields = examSessions.updateSchema(
   'oralPlanningAt',
   'selectionClosesAt',
   'published',
+  'sourceUrl',
+  'checkedAt',
 ).fields
 
 export const lockedSession = Table.select(
@@ -39,6 +43,8 @@ export const lockedSession = Table.select(
     'oralPlanningAt',
     'selectionClosesAt',
     'published',
+    'sourceUrl',
+    'checkedAt',
   ),
 )
 
@@ -50,6 +56,8 @@ const newSession = examSessions.insertSchema(
   'oralPlanningAt',
   'selectionClosesAt',
   'published',
+  'sourceUrl',
+  'checkedAt',
 )
 
 const districtFields = districtChambers.updateSchema(
@@ -57,6 +65,8 @@ const districtFields = districtChambers.updateSchema(
   'shortName',
   'sortOrder',
   'published',
+  'sourceUrl',
+  'checkedAt',
 ).fields
 
 export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) => ({
@@ -107,8 +117,33 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
     Request: ExamSessionId,
     Result: found,
     execute: id => sql`
+      WITH purged AS (
+        DELETE FROM ${processStageDates}
+        WHERE ${processStageDates.examSessionId} = ${id}
+          AND ${processStageDates.removedAt} IS NOT NULL
+      )
       DELETE FROM ${examSessions}
       WHERE ${examSessions.id} = ${id}
+      RETURNING 1
+    `,
+  }),
+  checkSession: SqlSchema.findAll({
+    Request: Schema.Struct({ id: ExamSessionId, checkedAt: DateTimeUtc }),
+    Result: found,
+    execute: ({ id, ...values }) => sql`
+      UPDATE ${examSessions}
+      SET ${sql.update(values)}
+      WHERE ${examSessions.id} = ${id}
+      RETURNING 1
+    `,
+  }),
+  checkDistrictChamber: SqlSchema.findAll({
+    Request: Schema.Struct({ id: DistrictChamberId, checkedAt: DateTimeUtc }),
+    Result: found,
+    execute: ({ id, ...values }) => sql`
+      UPDATE ${districtChambers}
+      SET ${sql.update(values)}
+      WHERE ${districtChambers.id} = ${id}
       RETURNING 1
     `,
   }),
@@ -143,6 +178,8 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
       'shortName',
       'sortOrder',
       'published',
+      'sourceUrl',
+      'checkedAt',
     ),
     Result: createdDistrictChamber.Result,
     execute: values => sql`
@@ -173,6 +210,11 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
     Request: DistrictChamberId,
     Result: found,
     execute: id => sql`
+      WITH purged AS (
+        DELETE FROM ${processStageDates}
+        WHERE ${processStageDates.districtChamberId} = ${id}
+          AND ${processStageDates.removedAt} IS NOT NULL
+      )
       DELETE FROM ${districtChambers}
       WHERE ${districtChambers.id} = ${id}
       RETURNING 1

@@ -18,6 +18,8 @@ const districtChamber = Table.select(
     'shortName',
     'sortOrder',
     'published',
+    'sourceUrl',
+    'checkedAt',
   ),
 )
 
@@ -31,6 +33,8 @@ const session = Table.select(
     'oralPlanningAt',
     'selectionClosesAt',
     'published',
+    'sourceUrl',
+    'checkedAt',
   ),
 )
 

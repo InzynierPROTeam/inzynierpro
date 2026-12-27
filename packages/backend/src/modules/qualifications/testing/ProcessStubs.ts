@@ -97,7 +97,7 @@ export const processWorld = ({
         journal.note(
           `save date changed ${Option.getOrNull(Option.map(changedAt, at => at.epochMilliseconds))}`,
         ),
-      deleteDate: () => Effect.succeed(found),
+      removeDate: () => Effect.succeed(found),
       createItem: () => Effect.succeed(itemId),
       saveItem: () => journal.note('save item'),
       checkRecord: () => Effect.succeed(found),

@@ -27,6 +27,11 @@ export const layer = Layer.effect(
               examSessionId,
               districtChamberId,
             }),
+            removedDistrictDates: statements.findRemovedDistrictDates({
+              generalChamberId,
+              examSessionId,
+              districtChamberId,
+            }),
           },
           { concurrency: 'unbounded' },
         )

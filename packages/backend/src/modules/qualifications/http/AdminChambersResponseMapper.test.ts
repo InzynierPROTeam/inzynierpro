@@ -23,6 +23,8 @@ describe('AdminChambersResponseMapper', () => {
           oralPlanningAt: DateTime.makeUnsafe(at),
           selectionClosesAt: DateTime.makeUnsafe(at),
           published: false,
+          sourceUrl: 'https://example.org',
+          checkedAt: DateTime.makeUnsafe(at),
         },
       ],
     })

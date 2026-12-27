@@ -60,30 +60,48 @@ export const translatedPathnames = {
     en: '/en/qualification-scopes/$scopeId',
   },
   '/qualification-scopes': { pl: '/zakresy-uprawnien', en: '/en/qualification-scopes' },
+  '/chamber-contacts': { pl: '/kontakty-izb', en: '/en/chamber-contacts' },
+  '/chamber-process': { pl: '/przebieg-izb', en: '/en/chamber-process' },
+  '/chamber-contacts/$ownerKind/$ownerId/offices/$officeId': {
+    pl: '/kontakty-izb/$ownerKind/$ownerId/biura/$officeId',
+    en: '/en/chamber-contacts/$ownerKind/$ownerId/offices/$officeId',
+  },
+  '/chamber-contacts/$ownerKind/$ownerId/websites/$websiteId': {
+    pl: '/kontakty-izb/$ownerKind/$ownerId/strony/$websiteId',
+    en: '/en/chamber-contacts/$ownerKind/$ownerId/websites/$websiteId',
+  },
+  '/chamber-process/$generalChamberId/stages/$stageId': {
+    pl: '/przebieg-izb/$generalChamberId/etapy/$stageId',
+    en: '/en/chamber-process/$generalChamberId/stages/$stageId',
+  },
+  '/chamber-process/$generalChamberId/items/$itemId': {
+    pl: '/przebieg-izb/$generalChamberId/pozycje/$itemId',
+    en: '/en/chamber-process/$generalChamberId/items/$itemId',
+  },
   '/chambers/add': { pl: '/izby/dodaj', en: '/en/chambers/add' },
-  '/chambers/contacts/$ownerKind/$ownerId/add-office': {
-    pl: '/izby/kontakty/$ownerKind/$ownerId/dodaj-biuro',
-    en: '/en/chambers/contacts/$ownerKind/$ownerId/add-office',
+  '/chamber-contacts/$ownerKind/$ownerId/add-office': {
+    pl: '/kontakty-izb/$ownerKind/$ownerId/dodaj-biuro',
+    en: '/en/chamber-contacts/$ownerKind/$ownerId/add-office',
   },
-  '/chambers/contacts/$ownerKind/$ownerId/add-website': {
-    pl: '/izby/kontakty/$ownerKind/$ownerId/dodaj-strone',
-    en: '/en/chambers/contacts/$ownerKind/$ownerId/add-website',
+  '/chamber-contacts/$ownerKind/$ownerId/add-website': {
+    pl: '/kontakty-izb/$ownerKind/$ownerId/dodaj-strone',
+    en: '/en/chamber-contacts/$ownerKind/$ownerId/add-website',
   },
-  '/chambers/contacts/$ownerKind/$ownerId': {
-    pl: '/izby/kontakty/$ownerKind/$ownerId',
-    en: '/en/chambers/contacts/$ownerKind/$ownerId',
+  '/chamber-contacts/$ownerKind/$ownerId': {
+    pl: '/kontakty-izb/$ownerKind/$ownerId',
+    en: '/en/chamber-contacts/$ownerKind/$ownerId',
   },
-  '/chambers/process/$generalChamberId/add-stage': {
-    pl: '/izby/proces/$generalChamberId/dodaj-etap',
-    en: '/en/chambers/process/$generalChamberId/add-stage',
+  '/chamber-process/$generalChamberId/add-stage': {
+    pl: '/przebieg-izb/$generalChamberId/dodaj-etap',
+    en: '/en/chamber-process/$generalChamberId/add-stage',
   },
-  '/chambers/process/$generalChamberId/add-item': {
-    pl: '/izby/proces/$generalChamberId/dodaj-pozycje',
-    en: '/en/chambers/process/$generalChamberId/add-item',
+  '/chamber-process/$generalChamberId/add-item': {
+    pl: '/przebieg-izb/$generalChamberId/dodaj-pozycje',
+    en: '/en/chamber-process/$generalChamberId/add-item',
   },
-  '/chambers/process/$generalChamberId': {
-    pl: '/izby/proces/$generalChamberId',
-    en: '/en/chambers/process/$generalChamberId',
+  '/chamber-process/$generalChamberId': {
+    pl: '/przebieg-izb/$generalChamberId',
+    en: '/en/chamber-process/$generalChamberId',
   },
   '/chambers/$chamberId': { pl: '/izby/$chamberId', en: '/en/chambers/$chamberId' },
   '/chambers': { pl: '/izby', en: '/en/chambers' },

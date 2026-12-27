@@ -1,8 +1,9 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import type { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import type { ChamberWorkTargetType } from '@inzpro/domain/modules/work-items/work-item'
-import type { DateTime } from 'effect'
+import type { DateTime, Option } from 'effect'
 
 export type CheckedContacts = {
   readonly chamberType: ChamberWorkTargetType
@@ -12,6 +13,7 @@ export type CheckedContacts = {
 }
 
 export type UpcomingSession = {
+  readonly examSessionId: ExamSessionId
   readonly generalChamberId: GeneralChamberId
   readonly shortName: string
   readonly writtenAt: DateTime.Utc
@@ -28,6 +30,7 @@ export type ChamberDataFacts = {
 export type ChamberDataProblem = {
   readonly chamberType: ChamberWorkTargetType
   readonly chamberId: Uuid
+  readonly chamberName: string
   readonly reason: ChamberDataReason
-  readonly title: string
+  readonly examSessionId: Option.Option<ExamSessionId>
 }

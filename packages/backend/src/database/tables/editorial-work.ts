@@ -1,5 +1,6 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
@@ -97,6 +98,7 @@ class WorkChamberDataChecksRow extends Model.Class<WorkChamberDataChecksRow>(
 )({
   itemId: WorkItemId,
   reason: ChamberDataReason,
+  examSessionId: Model.FieldOption(ExamSessionId),
 }) {}
 
 export const workChamberDataChecks = Table.make(

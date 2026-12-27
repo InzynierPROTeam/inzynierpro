@@ -16,6 +16,7 @@ const entry = {
   oralPlanningAt: '2030-06-10T07:00:00.000Z',
   selectionClosesAt: '2030-06-30T21:00:00.000Z',
   published: true,
+  sourceUrl: 'https://example.org',
 }
 
 const save = vi.fn(() => Promise.resolve())

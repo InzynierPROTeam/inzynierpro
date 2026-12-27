@@ -30,7 +30,7 @@ integration('SqlChamberDataCheckRepository', shared => {
 
         const itemId = yield* workItemRepository.create({
           kind: 'chamber_data_check',
-          title: Option.some('PIIB: kontakty'),
+          title: Option.some('PIIB'),
           description: '',
           priority: 'normal',
           status: 'open',
@@ -44,7 +44,11 @@ integration('SqlChamberDataCheckRepository', shared => {
             target: { type: 'general_chamber', targetId: chamberId },
           }),
         ])
-        yield* chamberDataCheckRepository.add(itemId, 'stale_contacts')
+        yield* chamberDataCheckRepository.add({
+          itemId,
+          reason: 'stale_contacts',
+          examSessionId: Option.none(),
+        })
 
         const open = yield* (yield* Transaction).run(chamberDataCheckRepository.lockOpen)
 
@@ -53,6 +57,7 @@ integration('SqlChamberDataCheckRepository', shared => {
           chamberType: 'general_chamber',
           chamberId,
           reason: 'stale_contacts',
+          examSessionId: Option.none(),
         })
       }),
     )

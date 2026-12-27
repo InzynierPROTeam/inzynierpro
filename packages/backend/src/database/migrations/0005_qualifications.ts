@@ -12,6 +12,7 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
     code text NOT NULL UNIQUE, name text NOT NULL, short_name text NOT NULL,
     sort_order integer NOT NULL, published boolean NOT NULL DEFAULT false,
+    source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     UNIQUE (general_chamber_id, sort_order),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
@@ -21,6 +22,7 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(), general_chamber_id uuid NOT NULL REFERENCES general_chambers(id), name text NOT NULL,
     written_at timestamptz(3) NOT NULL, is_confirmed boolean NOT NULL, oral_planning_at timestamptz(3) NOT NULL,
     selection_closes_at timestamptz(3) NOT NULL, published boolean NOT NULL DEFAULT false,
+    source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     CHECK (selection_closes_at >= written_at), CHECK (selection_closes_at >= oral_planning_at),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
@@ -108,11 +110,12 @@ export default Effect.gen(function* () {
     district_chamber_id uuid REFERENCES district_chambers(id),
     starts_at timestamptz(3) NOT NULL, ends_at timestamptz(3), is_confirmed boolean NOT NULL,
     changed_at timestamptz(3),
+    removed_at timestamptz(3),
     source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(), updated_at timestamptz(3) NOT NULL DEFAULT now(),
     CHECK (ends_at IS NULL OR ends_at > starts_at)
   )`
-  yield* sql`CREATE UNIQUE INDEX process_stage_dates_scope ON process_stage_dates (stage_id, exam_session_id, district_chamber_id) NULLS NOT DISTINCT`
+  yield* sql`CREATE UNIQUE INDEX process_stage_dates_scope ON process_stage_dates (stage_id, exam_session_id, district_chamber_id) NULLS NOT DISTINCT WHERE removed_at IS NULL`
   yield* sql`CREATE INDEX process_stage_dates_session ON process_stage_dates (exam_session_id)`
   yield* sql`CREATE TRIGGER process_stage_dates_updated_at BEFORE UPDATE ON process_stage_dates FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE checklist_items (

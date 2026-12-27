@@ -12,6 +12,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
+import { recordUrl } from '~admin/features/chambers/validation'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -23,6 +24,7 @@ type ExamSessionValues = {
   oralPlanningAt: string
   selectionClosesAt: string
   published: boolean
+  sourceUrl: string
 }
 
 type ExamSessionFormProps = {
@@ -65,6 +67,7 @@ export const ExamSessionForm = ({
           oralPlanningAt: dateTime(),
           selectionClosesAt: dateTime(),
           published: Schema.Boolean,
+          sourceUrl: recordUrl(),
         }).check(
           Schema.makeFilter(value =>
             closesSelectionAfterExams({
@@ -83,6 +86,7 @@ export const ExamSessionForm = ({
         save({
           ...value,
           name: value.name.trim(),
+          sourceUrl: value.sourceUrl.trim(),
           writtenAt: toUtc(value.writtenAt),
           oralPlanningAt: toUtc(value.oralPlanningAt),
           selectionClosesAt: toUtc(value.selectionClosesAt),
@@ -170,6 +174,18 @@ export const ExamSessionForm = ({
           <TextInputField
             label={m['examSessions.selectionClosesAt']()}
             type="datetime-local"
+            value={field.state.value}
+            problem={field.state.meta.errors[0]?.message}
+            onBlur={field.handleBlur}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
+      <form.Field name="sourceUrl">
+        {field => (
+          <TextInputField
+            label={m['records.sourceUrl']()}
+            type="url"
             value={field.state.value}
             problem={field.state.meta.errors[0]?.message}
             onBlur={field.handleBlur}

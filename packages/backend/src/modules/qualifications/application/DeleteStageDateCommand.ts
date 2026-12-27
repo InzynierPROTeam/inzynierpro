@@ -2,7 +2,7 @@ import { chambersManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ProcessStageDateId } from '@inzpro/domain/modules/qualification-process/process-stage'
 import { deleteStageDateOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
@@ -26,7 +26,9 @@ export const execute = Effect.fn('Qualifications.DeleteStageDateCommand.execute'
       input.actorId,
       chambersManagePermission,
       Effect.gen(function* () {
-        if (!(yield* processEditingRepository.deleteDate(input.dateId))) {
+        const now = yield* DateTime.now
+
+        if (!(yield* processEditingRepository.removeDate(input.dateId, now))) {
           return yield* new ChamberRecordNotFound()
         }
       }),

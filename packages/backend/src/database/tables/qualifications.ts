@@ -57,6 +57,8 @@ class ExamSessionRow extends Model.Class<ExamSessionRow>('backend/database/ExamS
   oralPlanningAt: DateTimeUtc,
   selectionClosesAt: DateTimeUtc,
   published: Schema.Boolean,
+  sourceUrl: Schema.NonEmptyString,
+  checkedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -71,6 +73,8 @@ class DistrictChamberRow extends Model.Class<DistrictChamberRow>(
   shortName: Schema.NonEmptyString,
   sortOrder: Schema.Int,
   published: Schema.Boolean,
+  sourceUrl: Schema.NonEmptyString,
+  checkedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -219,6 +223,7 @@ class ProcessStageDateRow extends Model.Class<ProcessStageDateRow>(
   endsAt: Model.FieldOption(DateTimeUtc),
   isConfirmed: Schema.Boolean,
   changedAt: Model.FieldOption(DateTimeUtc),
+  removedAt: Model.FieldOption(DateTimeUtc),
   sourceUrl: Schema.NonEmptyString,
   checkedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),

@@ -13,7 +13,7 @@ import { useCreateWebsiteMutation } from '../hooks/useCreateWebsiteMutation'
 import { WebsiteForm } from './WebsiteForm'
 
 const route = getRouteApi(
-  '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId_/add-website',
+  '/_authenticated/_staff/chamber-contacts/$ownerKind/$ownerId_/add-website',
 )
 
 export const NewWebsiteSection = () => {
@@ -23,7 +23,7 @@ export const NewWebsiteSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers/contacts/$ownerKind/$ownerId', params }} />
+      <BackLink fallback={{ to: '/chamber-contacts/$ownerKind/$ownerId', params }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['contacts.addWebsite']()}</SectionHeaderTitle>
@@ -33,7 +33,7 @@ export const NewWebsiteSection = () => {
         pending={create.isPending}
         save={async entry => {
           await create.mutateAsync({ params, payload: Schema.decodeSync(WebsitePayload)(entry) })
-          await navigate({ to: '/chambers/contacts/$ownerKind/$ownerId', params })
+          await navigate({ to: '/chamber-contacts/$ownerKind/$ownerId', params })
         }}
       />
     </section>

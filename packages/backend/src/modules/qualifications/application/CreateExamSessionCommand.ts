@@ -2,7 +2,7 @@ import { chambersManagePermission } from '@inzpro/domain/common/permission'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { createExamSessionOperation } from '@inzpro/domain/modules/staff/staff-activity'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
@@ -35,6 +35,7 @@ export const execute = Effect.fn('Qualifications.CreateExamSessionCommand.execut
         const id = yield* chamberDirectoryRepository.createSession(
           input.generalChamberId,
           input.entry,
+          yield* DateTime.now,
         )
 
         return { id }

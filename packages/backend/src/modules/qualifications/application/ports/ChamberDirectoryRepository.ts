@@ -4,7 +4,7 @@ import type {
 } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
-import { Context, type Effect, type Option } from 'effect'
+import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type {
@@ -36,6 +36,7 @@ export class ChamberDirectoryRepository extends Context.Service<
     readonly createSession: (
       generalChamberId: GeneralChamberId,
       entry: ExamSessionEntry,
+      checkedAt: DateTime.Utc,
     ) => Effect.Effect<ExamSessionId, InfrastructureError>
     readonly lockSession: (
       id: ExamSessionId,
@@ -43,10 +44,19 @@ export class ChamberDirectoryRepository extends Context.Service<
     readonly saveSession: (
       id: ExamSessionId,
       entry: ExamSessionEntry,
+      checkedAt: DateTime.Utc,
     ) => Effect.Effect<void, InfrastructureError>
     readonly deleteSession: (
       id: ExamSessionId,
     ) => Effect.Effect<RecordDeletion, InfrastructureError>
+    readonly checkSession: (
+      id: ExamSessionId,
+      checkedAt: DateTime.Utc,
+    ) => Effect.Effect<boolean, InfrastructureError>
+    readonly checkDistrictChamber: (
+      id: DistrictChamberId,
+      checkedAt: DateTime.Utc,
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly hasDistrictChamberCode: (
       code: DistrictChamberCode,
     ) => Effect.Effect<boolean, InfrastructureError>
@@ -57,6 +67,7 @@ export class ChamberDirectoryRepository extends Context.Service<
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly createDistrictChamber: (
       chamber: NewDistrictChamber,
+      checkedAt: DateTime.Utc,
     ) => Effect.Effect<DistrictChamberId, InfrastructureError>
     readonly lockDistrictChamberOwner: (
       id: DistrictChamberId,
@@ -64,6 +75,7 @@ export class ChamberDirectoryRepository extends Context.Service<
     readonly saveDistrictChamber: (
       id: DistrictChamberId,
       entry: DistrictChamberEntry,
+      checkedAt: DateTime.Utc,
     ) => Effect.Effect<void, InfrastructureError>
     readonly deleteDistrictChamber: (
       id: DistrictChamberId,

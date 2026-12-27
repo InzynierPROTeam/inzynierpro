@@ -11,6 +11,7 @@ export const examSessionEntry = (payload: typeof ExamSessionPayload.Type) => ({
   oralPlanningAt: utcIsoDateTimeToDateTimeUtc(payload.oralPlanningAt),
   selectionClosesAt: utcIsoDateTimeToDateTimeUtc(payload.selectionClosesAt),
   published: payload.published,
+  sourceUrl: payload.sourceUrl,
 })
 
 export const newDistrictChamber = ({ code, ...entry }: typeof NewDistrictChamberPayload.Type) => ({

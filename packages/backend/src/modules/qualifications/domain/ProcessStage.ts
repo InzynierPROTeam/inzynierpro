@@ -33,7 +33,19 @@ export const PublishedStageDate = Schema.Struct({
 
 export type PublishedStageDate = typeof PublishedStageDate.Type
 
+export const RemovedStageDate = Schema.Struct({
+  stageId: ProcessStageId,
+  districtChamberId: Schema.OptionFromNullOr(DistrictChamberId),
+  startsAt: DateTimeUtc,
+  endsAt: Schema.OptionFromNullOr(DateTimeUtc),
+  isConfirmed: Schema.Boolean,
+  removedAt: Schema.OptionFromNullOr(DateTimeUtc),
+})
+
+export type RemovedStageDate = typeof RemovedStageDate.Type
+
 export type ProcessSchedule = {
   readonly stages: ReadonlyArray<ProcessStage>
   readonly dates: ReadonlyArray<PublishedStageDate>
+  readonly removedDistrictDates: ReadonlyArray<RemovedStageDate>
 }

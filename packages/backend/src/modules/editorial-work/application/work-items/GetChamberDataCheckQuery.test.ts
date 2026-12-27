@@ -18,6 +18,7 @@ const check = {
   chamberType: 'district_chamber' as const,
   chamberId: Uuid.make('51000000-0000-7000-8000-000000000001'),
   reason: 'stale_contacts' as const,
+  examSessionId: Option.none(),
 }
 
 const world = (found: boolean) =>

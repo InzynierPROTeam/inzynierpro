@@ -86,7 +86,10 @@ export class ProcessEditingRepository extends Context.Service<
       changedAt: Option.Option<DateTime.Utc>,
       checkedAt: DateTime.Utc,
     ) => Effect.Effect<void, InfrastructureError>
-    readonly deleteDate: (id: ProcessStageDateId) => Effect.Effect<boolean, InfrastructureError>
+    readonly removeDate: (
+      id: ProcessStageDateId,
+      removedAt: DateTime.Utc,
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly createItem: (
       generalChamberId: GeneralChamberId,
       entry: ChecklistItemEntry,
