@@ -32,7 +32,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('CreateOffice', ({ params, payload }) =>
+    .handle('CreateChamberOffice', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           CreateChamberOfficeCommand.execute({
@@ -47,7 +47,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('EditOffice', ({ params, payload }) =>
+    .handle('EditChamberOffice', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           EditChamberOfficeCommand.execute({
@@ -62,7 +62,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('DeleteOffice', ({ params }) =>
+    .handle('DeleteChamberOffice', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           DeleteContactRecordCommand.execute({
@@ -76,7 +76,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('CheckOffice', ({ params }) =>
+    .handle('CheckChamberOffice', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           CheckContactRecordCommand.execute({
@@ -90,7 +90,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('CreateWebsite', ({ params, payload }) =>
+    .handle('CreateChamberWebsite', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           CreateChamberWebsiteCommand.execute({
@@ -105,7 +105,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('EditWebsite', ({ params, payload }) =>
+    .handle('EditChamberWebsite', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           EditChamberWebsiteCommand.execute({
@@ -120,7 +120,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('DeleteWebsite', ({ params }) =>
+    .handle('DeleteChamberWebsite', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           DeleteContactRecordCommand.execute({
@@ -134,7 +134,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         }),
       ),
     )
-    .handle('CheckWebsite', ({ params }) =>
+    .handle('CheckChamberWebsite', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
           CheckContactRecordCommand.execute({

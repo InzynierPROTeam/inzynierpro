@@ -25,8 +25,8 @@ export const GetChamberContactsEndpoint = HttpApiEndpoint.get(
   },
 ).middleware(AccountReadLimit)
 
-export const CreateOfficeEndpoint = HttpApiEndpoint.post(
-  'CreateOffice',
+export const CreateChamberOfficeEndpoint = HttpApiEndpoint.post(
+  'CreateChamberOffice',
   '/:ownerKind/:ownerId/offices',
   {
     params: ChamberOwnerParams,
@@ -36,8 +36,8 @@ export const CreateOfficeEndpoint = HttpApiEndpoint.post(
   },
 ).middleware(AccountWriteLimit)
 
-export const CreateWebsiteEndpoint = HttpApiEndpoint.post(
-  'CreateWebsite',
+export const CreateChamberWebsiteEndpoint = HttpApiEndpoint.post(
+  'CreateChamberWebsite',
   '/:ownerKind/:ownerId/websites',
   {
     params: ChamberOwnerParams,
@@ -56,30 +56,46 @@ export const CheckChamberContactsEndpoint = HttpApiEndpoint.post(
   },
 ).middleware(AccountWriteLimit)
 
-export const EditOfficeEndpoint = HttpApiEndpoint.put('EditOffice', '/offices/:officeId', {
-  params: OfficeParams,
-  payload: OfficePayload,
-  error: errors,
-}).middleware(AccountWriteLimit)
+export const EditChamberOfficeEndpoint = HttpApiEndpoint.put(
+  'EditChamberOffice',
+  '/offices/:officeId',
+  {
+    params: OfficeParams,
+    payload: OfficePayload,
+    error: errors,
+  },
+).middleware(AccountWriteLimit)
 
-export const DeleteOfficeEndpoint = HttpApiEndpoint.delete('DeleteOffice', '/offices/:officeId', {
-  params: OfficeParams,
-  error: errors,
-}).middleware(AccountWriteLimit)
+export const DeleteChamberOfficeEndpoint = HttpApiEndpoint.delete(
+  'DeleteChamberOffice',
+  '/offices/:officeId',
+  {
+    params: OfficeParams,
+    error: errors,
+  },
+).middleware(AccountWriteLimit)
 
-export const CheckOfficeEndpoint = HttpApiEndpoint.post('CheckOffice', '/offices/:officeId/check', {
-  params: OfficeParams,
-  error: errors,
-}).middleware(AccountWriteLimit)
+export const CheckChamberOfficeEndpoint = HttpApiEndpoint.post(
+  'CheckChamberOffice',
+  '/offices/:officeId/check',
+  {
+    params: OfficeParams,
+    error: errors,
+  },
+).middleware(AccountWriteLimit)
 
-export const EditWebsiteEndpoint = HttpApiEndpoint.put('EditWebsite', '/websites/:websiteId', {
-  params: WebsiteParams,
-  payload: WebsitePayload,
-  error: errors,
-}).middleware(AccountWriteLimit)
+export const EditChamberWebsiteEndpoint = HttpApiEndpoint.put(
+  'EditChamberWebsite',
+  '/websites/:websiteId',
+  {
+    params: WebsiteParams,
+    payload: WebsitePayload,
+    error: errors,
+  },
+).middleware(AccountWriteLimit)
 
-export const DeleteWebsiteEndpoint = HttpApiEndpoint.delete(
-  'DeleteWebsite',
+export const DeleteChamberWebsiteEndpoint = HttpApiEndpoint.delete(
+  'DeleteChamberWebsite',
   '/websites/:websiteId',
   {
     params: WebsiteParams,
@@ -87,8 +103,8 @@ export const DeleteWebsiteEndpoint = HttpApiEndpoint.delete(
   },
 ).middleware(AccountWriteLimit)
 
-export const CheckWebsiteEndpoint = HttpApiEndpoint.post(
-  'CheckWebsite',
+export const CheckChamberWebsiteEndpoint = HttpApiEndpoint.post(
+  'CheckChamberWebsite',
   '/websites/:websiteId/check',
   {
     params: WebsiteParams,
@@ -98,14 +114,14 @@ export const CheckWebsiteEndpoint = HttpApiEndpoint.post(
 
 export const AdminContactsApi = HttpApiGroup.make('AdminContacts')
   .add(GetChamberContactsEndpoint)
-  .add(CreateOfficeEndpoint)
-  .add(CreateWebsiteEndpoint)
+  .add(CreateChamberOfficeEndpoint)
+  .add(CreateChamberWebsiteEndpoint)
   .add(CheckChamberContactsEndpoint)
-  .add(EditOfficeEndpoint)
-  .add(DeleteOfficeEndpoint)
-  .add(CheckOfficeEndpoint)
-  .add(EditWebsiteEndpoint)
-  .add(DeleteWebsiteEndpoint)
-  .add(CheckWebsiteEndpoint)
+  .add(EditChamberOfficeEndpoint)
+  .add(DeleteChamberOfficeEndpoint)
+  .add(CheckChamberOfficeEndpoint)
+  .add(EditChamberWebsiteEndpoint)
+  .add(DeleteChamberWebsiteEndpoint)
+  .add(CheckChamberWebsiteEndpoint)
   .middleware(Authentication)
   .prefix('/admin/chambers/contacts')

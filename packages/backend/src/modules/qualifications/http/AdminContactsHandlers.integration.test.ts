@@ -65,12 +65,12 @@ integration('chamber contacts in admin', shared => {
       Effect.gen(function* () {
         const { client } = yield* staffVisitor(managing)
 
-        const { id: officeId } = yield* client.AdminContacts.CreateOffice({
+        const { id: officeId } = yield* client.AdminContacts.CreateChamberOffice({
           params,
           payload: office,
         })
 
-        const { id: websiteId } = yield* client.AdminContacts.CreateWebsite({
+        const { id: websiteId } = yield* client.AdminContacts.CreateChamberWebsite({
           params,
           payload: website,
         })
@@ -78,11 +78,11 @@ integration('chamber contacts in admin', shared => {
         const created = yield* client.AdminContacts.GetChamberContacts({ params })
 
         expect(created.offices).toContainEqual(expect.objectContaining({ ...office, id: officeId }))
-        yield* client.AdminContacts.EditOffice({
+        yield* client.AdminContacts.EditChamberOffice({
           params: { officeId },
           payload: { ...office, phones: [], name: 'Biuro po zmianie' },
         })
-        yield* client.AdminContacts.CheckWebsite({ params: { websiteId } })
+        yield* client.AdminContacts.CheckChamberWebsite({ params: { websiteId } })
 
         const edited = yield* client.AdminContacts.GetChamberContacts({ params })
 
@@ -97,8 +97,8 @@ integration('chamber contacts in admin', shared => {
         )
         yield* client.AdminContacts.CheckChamberContacts({ params })
 
-        yield* client.AdminContacts.DeleteOffice({ params: { officeId } })
-        yield* client.AdminContacts.DeleteWebsite({ params: { websiteId } })
+        yield* client.AdminContacts.DeleteChamberOffice({ params: { officeId } })
+        yield* client.AdminContacts.DeleteChamberWebsite({ params: { websiteId } })
 
         const left = yield* client.AdminContacts.GetChamberContacts({ params })
 
@@ -113,10 +113,10 @@ integration('chamber contacts in admin', shared => {
         const chamberContactReader = yield* ChamberContactReader
         const districtChamberId = DistrictChamberId.make(params.ownerId)
 
-        const { id } = yield* client.AdminContacts.CreateOffice({ params, payload: office })
+        const { id } = yield* client.AdminContacts.CreateChamberOffice({ params, payload: office })
         const shown = yield* chamberContactReader.district(districtChamberId)
 
-        yield* client.AdminContacts.EditOffice({
+        yield* client.AdminContacts.EditChamberOffice({
           params: { officeId: id },
           payload: { ...office, published: false },
         })
@@ -133,7 +133,7 @@ integration('chamber contacts in admin', shared => {
         const { client } = yield* staffVisitor(managing)
 
         const refused = yield* Effect.flip(
-          client.AdminContacts.DeleteOffice({
+          client.AdminContacts.DeleteChamberOffice({
             params: {
               officeId: ChamberOfficeId.make('52000000-0000-7000-8000-0000000000ff'),
             },
