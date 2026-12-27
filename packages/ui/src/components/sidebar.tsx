@@ -230,6 +230,16 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
+function SidebarGroupLabel({ className, ...props }: React.ComponentProps<'p'>) {
+  return (
+    <p
+      data-slot="sidebar-group-label"
+      className={cn('text-muted-foreground px-3 pb-1 text-xs font-medium', className)}
+      {...props}
+    />
+  )
+}
+
 function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) {
   return (
     <ul
@@ -276,6 +286,7 @@ export {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,

@@ -34,7 +34,32 @@ export const translatedPathnames = {
   '/syllabi/$editionId': { pl: '/wykazy/$editionId', en: '/en/syllabi/$editionId' },
   '/syllabi': { pl: '/wykazy', en: '/en/syllabi' },
   '/path-catalogue/add': { pl: '/katalog-sciezek/dodaj', en: '/en/path-catalogue/add' },
+  '/path-catalogue/$pathId': {
+    pl: '/katalog-sciezek/$pathId',
+    en: '/en/path-catalogue/$pathId',
+  },
   '/path-catalogue': { pl: '/katalog-sciezek', en: '/en/path-catalogue' },
+  '/specializations/add': { pl: '/specjalnosci/dodaj', en: '/en/specializations/add' },
+  '/specializations/$specializationId': {
+    pl: '/specjalnosci/$specializationId',
+    en: '/en/specializations/$specializationId',
+  },
+  '/specializations': { pl: '/specjalnosci', en: '/en/specializations' },
+  '/qualification-kinds/add': { pl: '/rodzaje-uprawnien/dodaj', en: '/en/qualification-kinds/add' },
+  '/qualification-kinds/$kindId': {
+    pl: '/rodzaje-uprawnien/$kindId',
+    en: '/en/qualification-kinds/$kindId',
+  },
+  '/qualification-kinds': { pl: '/rodzaje-uprawnien', en: '/en/qualification-kinds' },
+  '/qualification-scopes/add': {
+    pl: '/zakresy-uprawnien/dodaj',
+    en: '/en/qualification-scopes/add',
+  },
+  '/qualification-scopes/$scopeId': {
+    pl: '/zakresy-uprawnien/$scopeId',
+    en: '/en/qualification-scopes/$scopeId',
+  },
+  '/qualification-scopes': { pl: '/zakresy-uprawnien', en: '/en/qualification-scopes' },
   '/oral-categories/add': { pl: '/kategorie-ustne/dodaj', en: '/en/oral-categories/add' },
   '/oral-categories/order': { pl: '/kategorie-ustne/kolejnosc', en: '/en/oral-categories/order' },
   '/oral-categories/$categoryId': {

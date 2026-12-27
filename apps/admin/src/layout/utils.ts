@@ -9,6 +9,9 @@ import {
 } from '@inzpro/domain/common/permission'
 import type { LinkProps } from '@tanstack/react-router'
 import {
+  BadgeCheck,
+  GraduationCap,
+  Ruler,
   Library,
   ClipboardList,
   FileClock,
@@ -31,59 +34,127 @@ export type NavigationSection = {
   permissions?: ReadonlyArray<Permission>
 }
 
-export const navigationSections: ReadonlyArray<NavigationSection> = [
-  { to: '/', label: m['nav.start'], icon: House },
+export type NavigationGroup = {
+  label?: () => string
+  sections: ReadonlyArray<NavigationSection>
+}
+
+export const navigationGroups: ReadonlyArray<NavigationGroup> = [
   {
-    to: '/content/written-questions',
-    label: m['writtenContent.questions'],
-    icon: ClipboardList,
-    permissions: contentPermissions,
+    sections: [
+      {
+        to: '/',
+        label: m['nav.start'],
+        icon: House,
+      },
+    ],
   },
   {
-    to: '/content/oral-questions',
-    label: m['oralContent.questions'],
-    icon: MessageSquareText,
-    permissions: contentPermissions,
+    label: m['nav.written'],
+    sections: [
+      {
+        to: '/content/written-questions',
+        label: m['writtenContent.questions'],
+        icon: ClipboardList,
+        permissions: contentPermissions,
+      },
+    ],
   },
   {
-    to: '/content/knowledge-checks',
-    label: m['knowledgeCheckContent.title'],
-    icon: ListChecks,
-    permissions: contentPermissions,
+    label: m['nav.oral'],
+    sections: [
+      {
+        to: '/content/oral-questions',
+        label: m['oralContent.questions'],
+        icon: MessageSquareText,
+        permissions: contentPermissions,
+      },
+      {
+        to: '/content/knowledge-checks',
+        label: m['knowledgeCheckContent.title'],
+        icon: ListChecks,
+        permissions: contentPermissions,
+      },
+      {
+        to: '/oral-categories',
+        label: m['oralCategories.title'],
+        icon: Tags,
+        permissions: [sourcesManagePermission],
+      },
+    ],
   },
   {
-    to: '/sources',
-    label: m['sources.title'],
-    icon: Library,
-    permissions: [sourcesManagePermission],
+    label: m['nav.sources'],
+    sections: [
+      {
+        to: '/sources',
+        label: m['sources.title'],
+        icon: Library,
+        permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/syllabi',
+        label: m['syllabi.title'],
+        icon: ScrollText,
+        permissions: [sourcesManagePermission],
+      },
+    ],
   },
   {
-    to: '/syllabi',
-    label: m['syllabi.title'],
-    icon: ScrollText,
-    permissions: [sourcesManagePermission],
+    label: m['nav.exams'],
+    sections: [
+      {
+        to: '/path-catalogue',
+        label: m['pathCatalogue.title'],
+        icon: Route,
+        permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/specializations',
+        label: m['pathCatalogue.specializations'],
+        icon: GraduationCap,
+        permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/qualification-kinds',
+        label: m['pathCatalogue.kinds'],
+        icon: BadgeCheck,
+        permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/qualification-scopes',
+        label: m['pathCatalogue.scopes'],
+        icon: Ruler,
+        permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/mock-exam-blueprints',
+        label: m['mockExamBlueprints.title'],
+        icon: FileClock,
+        permissions: [sourcesManagePermission],
+      },
+    ],
   },
   {
-    to: '/oral-categories',
-    label: m['oralCategories.title'],
-    icon: Tags,
-    permissions: [sourcesManagePermission],
+    label: m['nav.support'],
+    sections: [
+      {
+        to: '/work',
+        label: m['work.title'],
+        icon: Inbox,
+        permissions: [workItemsHandlePermission],
+      },
+      {
+        to: '/team',
+        label: m['nav.team'],
+        icon: Users,
+        permissions: [teamManagePermission],
+      },
+    ],
   },
-  {
-    to: '/path-catalogue',
-    label: m['pathCatalogue.title'],
-    icon: Route,
-    permissions: [sourcesManagePermission],
-  },
-  {
-    to: '/mock-exam-blueprints',
-    label: m['mockExamBlueprints.title'],
-    icon: FileClock,
-    permissions: [sourcesManagePermission],
-  },
-  { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },
-  { to: '/team', label: m['nav.team'], icon: Users, permissions: [teamManagePermission] },
 ]
+
+export const navigationSections = navigationGroups.flatMap(({ sections }) => sections)
 
 export const visibleSections = (
   access: UserAccess,
@@ -94,3 +165,10 @@ export const visibleSections = (
       permissions === undefined ||
       permissions.some(permission => hasPermission(access, permission)),
   )
+
+export const visibleGroups = (access: UserAccess) =>
+  navigationGroups.flatMap(group => {
+    const sections = visibleSections(access, group.sections)
+
+    return sections.length > 0 ? [{ ...group, sections }] : []
+  })

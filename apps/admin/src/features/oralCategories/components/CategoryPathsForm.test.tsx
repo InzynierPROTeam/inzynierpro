@@ -25,8 +25,20 @@ const {
     },
   ],
   paths: [
-    { id: '10000000-0000-7000-8000-000000000001', name: 'Road design' },
-    { id: '10000000-0000-7000-8000-000000000002', name: 'Road works' },
+    {
+      id: '10000000-0000-7000-8000-000000000001',
+      name: 'Road design',
+      specialization: { code: 'inzynieryjna-drogowa', name: 'Road', description: null },
+      kind: { code: 'projektowanie', name: 'Road design' },
+      scope: { code: 'bez-ograniczen', name: 'Unlimited' },
+    },
+    {
+      id: '10000000-0000-7000-8000-000000000002',
+      name: 'Road works',
+      specialization: { code: 'inzynieryjna-drogowa', name: 'Road', description: null },
+      kind: { code: 'kierowanie', name: 'Road works' },
+      scope: { code: 'bez-ograniczen', name: 'Unlimited' },
+    },
   ],
 })
 
@@ -40,10 +52,12 @@ const Form = () => (
 test('saving sends every chosen path of the category', async () => {
   await page.render(Form, sourcesManagePermission)
 
-  const unchecked = document.querySelector<HTMLElement>('[role="checkbox"][aria-checked="false"]')
+  const allPaths = document.querySelector<HTMLElement>('[data-slot="tree-checkbox"]')
 
-  await act(async () => unchecked?.click())
+  await act(async () => allPaths?.click())
   await press(m['oralCategories.savePaths']())
 
-  expect(await page.sentPayload()).toEqual({ pathIds: paths.map(path => path.id) })
+  expect(await page.sentPayload()).toEqual({
+    pathIds: expect.arrayContaining(paths.map(path => path.id)),
+  })
 })

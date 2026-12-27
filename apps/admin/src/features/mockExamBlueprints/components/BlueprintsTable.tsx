@@ -13,8 +13,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -69,6 +71,21 @@ export const BlueprintsTable = () => {
         row.original.pathIds.length === 0
           ? m['mockExamBlueprints.unassigned']()
           : joinWithDivider(row.original.pathIds.map(pathId => pathNames.get(pathId))),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <TableDetailsLink
+            link={
+              <Link
+                to="/mock-exam-blueprints/$blueprintId"
+                params={{ blueprintId: row.original.id }}
+              />
+            }
+          />
+        </div>
+      ),
     }),
   ])
 

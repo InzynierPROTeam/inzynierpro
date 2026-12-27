@@ -9,8 +9,7 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { CategoryList } from './CategoryList'
-import { ManagedCategories } from './ManagedCategories'
+import { CategoriesTable } from './CategoriesTable'
 
 export const OralCategoriesSection = () => (
   <section className="app-layout-section gap-6">
@@ -31,6 +30,6 @@ export const OralCategoriesSection = () => (
         </Button>
       </SectionHeaderActions>
     </SectionHeader>
-    <ManagedCategories>{data => <CategoryList data={data} />}</ManagedCategories>
+    <CategoriesTable />
   </section>
 )

@@ -51,6 +51,32 @@ integration('the path catalogue repository', shared => {
       ),
     )
 
+    it.effect('adds nothing under a code that is already taken', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const pathCatalogueRepository = yield* PathCatalogueRepository
+          const before = yield* catalogue
+          const [specialization] = before.specializations
+          const [kind] = before.kinds
+          const [scope] = before.scopes
+
+          if (!specialization || !kind || !scope) {
+            return yield* Effect.die('empty catalogue')
+          }
+
+          expect(yield* pathCatalogueRepository.hasChamber(specialization.generalChamberId)).toBe(
+            true,
+          )
+          expect(yield* pathCatalogueRepository.createSpecialization(specialization)).toEqual(
+            Option.none(),
+          )
+          expect(yield* pathCatalogueRepository.createKind(kind)).toEqual(Option.none())
+          expect(yield* pathCatalogueRepository.createScope(scope)).toEqual(Option.none())
+          expect(yield* catalogue).toEqual(before)
+        }),
+      ),
+    )
+
     it.effect('creates a path once per combination and changes its publication', () =>
       QualificationFixtures.rolledBack(
         Effect.gen(function* () {

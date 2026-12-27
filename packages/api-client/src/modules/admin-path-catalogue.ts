@@ -3,6 +3,9 @@ import type {
   EditSpecializationEndpoint,
   EditQualificationKindEndpoint,
   EditQualificationScopeEndpoint,
+  CreateSpecializationEndpoint,
+  CreateQualificationKindEndpoint,
+  CreateQualificationScopeEndpoint,
   CreatePathEndpoint,
   SetPathPublicationEndpoint,
 } from '@inzpro/api-contracts/modules/path-catalogue/api'
@@ -49,6 +52,41 @@ export type EditQualificationScopeRequest = InferEndpointRequest<
 export type EditQualificationScopeRes = Effect.Success<ReturnType<typeof editQualificationScope>>
 
 export type EditQualificationScopeError = Effect.Error<ReturnType<typeof editQualificationScope>>
+
+export const createSpecialization = (req: CreateSpecializationRequest) =>
+  apiAction(api => api.AdminPathCatalogue.CreateSpecialization(req))
+
+export type CreateSpecializationRequest = InferEndpointRequest<typeof CreateSpecializationEndpoint>
+
+export type CreateSpecializationRes = Effect.Success<ReturnType<typeof createSpecialization>>
+
+export type CreateSpecializationError = Effect.Error<ReturnType<typeof createSpecialization>>
+
+export const createQualificationKind = (req: CreateQualificationKindRequest) =>
+  apiAction(api => api.AdminPathCatalogue.CreateQualificationKind(req))
+
+export type CreateQualificationKindRequest = InferEndpointRequest<
+  typeof CreateQualificationKindEndpoint
+>
+
+export type CreateQualificationKindRes = Effect.Success<ReturnType<typeof createQualificationKind>>
+
+export type CreateQualificationKindError = Effect.Error<ReturnType<typeof createQualificationKind>>
+
+export const createQualificationScope = (req: CreateQualificationScopeRequest) =>
+  apiAction(api => api.AdminPathCatalogue.CreateQualificationScope(req))
+
+export type CreateQualificationScopeRequest = InferEndpointRequest<
+  typeof CreateQualificationScopeEndpoint
+>
+
+export type CreateQualificationScopeRes = Effect.Success<
+  ReturnType<typeof createQualificationScope>
+>
+
+export type CreateQualificationScopeError = Effect.Error<
+  ReturnType<typeof createQualificationScope>
+>
 
 export const createPath = (req: CreatePathRequest) =>
   apiAction(api => api.AdminPathCatalogue.CreatePath(req))

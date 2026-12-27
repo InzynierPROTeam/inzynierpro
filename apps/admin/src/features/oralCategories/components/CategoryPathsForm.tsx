@@ -1,12 +1,11 @@
 import type { ManagedOralCategories } from '@inzpro/api-contracts/modules/oral-categories/responses'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Button } from '@inzpro/ui/components/button'
-import { Checkbox } from '@inzpro/ui/components/checkbox'
-import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { PathTree } from '~admin/features/content/components/PathTree'
 import { m } from '~admin/paraglide/messages.js'
 
 import { setOralCategoryPaths } from '../actions'
@@ -20,10 +19,6 @@ type CategoryPathsFormProps = {
 export const CategoryPathsForm = ({ category, paths }: CategoryPathsFormProps) => {
   const invalidate = useInvalidateOralCategories()
   const mutation = useMutation({ mutationFn: setOralCategoryPaths, onSuccess: invalidate })
-
-  const toggled =
-    (pathId: QualificationPathId, checked: boolean) => (chosen: Array<QualificationPathId>) =>
-      checked ? [...chosen, pathId] : chosen.filter(chosenId => chosenId !== pathId)
 
   const form = useForm({
     defaultValues: { pathIds: category.paths.map(({ pathId }) => pathId) },
@@ -63,26 +58,18 @@ export const CategoryPathsForm = ({ category, paths }: CategoryPathsFormProps) =
         <p className="text-muted-foreground text-sm">{m['oralCategories.pathsHint']()}</p>
         <form.Field name="pathIds">
           {field => (
-            <div className="flex max-h-96 min-w-0 flex-col gap-2 overflow-y-auto rounded-md border p-2">
-              {paths.map(path => (
-                <Label
-                  key={path.id}
-                  className="wrap-anywhere"
-                >
-                  <Checkbox
-                    checked={field.state.value.includes(path.id)}
-                    onCheckedChange={on => field.handleChange(toggled(path.id, on))}
-                  />
-                  {path.name}
-                </Label>
-              ))}
-            </div>
+            <PathTree
+              paths={paths}
+              value={field.state.value}
+              onValueChange={field.handleChange}
+              disabled={mutation.isPending}
+            />
           )}
         </form.Field>
       </fieldset>
       <Button
         type="submit"
-        variant="outline"
+        variant="secondary"
         className="self-start"
         disabled={mutation.isPending}
       >

@@ -5,6 +5,7 @@ import {
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
+import { ContentPath } from '~api-contracts/modules/content-catalogue/responses.js'
 
 export const ManagedOralCategories = Schema.Struct({
   categories: Schema.Array(
@@ -18,7 +19,7 @@ export const ManagedOralCategories = Schema.Struct({
       ),
     }),
   ),
-  paths: Schema.Array(Schema.Struct({ id: QualificationPathId, name: Schema.NonEmptyString })),
+  paths: Schema.Array(ContentPath),
 })
 
 export type ManagedOralCategories = typeof ManagedOralCategories.Type

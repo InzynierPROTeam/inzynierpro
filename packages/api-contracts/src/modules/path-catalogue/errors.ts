@@ -22,3 +22,12 @@ export class CataloguePathExists extends Schema.TaggedError<
   contractError('catalogue_path_exists', 'This path already exists.'),
   ConflictAnnotations(),
 ) {}
+
+export class CatalogueCodeExists extends Schema.TaggedError<
+  CatalogueCodeExists,
+  { readonly brand: unique symbol }
+>()(
+  'CatalogueCodeExists',
+  contractError('catalogue_code_exists', 'An entry with this code already exists.'),
+  ConflictAnnotations(),
+) {}

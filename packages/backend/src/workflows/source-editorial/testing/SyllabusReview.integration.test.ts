@@ -113,8 +113,14 @@ integration('the syllabus review', shared => {
         })
 
         const work = yield* client.WorkItems.ListWorkItems({ query: { kind: 'syllabus_review' } })
-        const params = { id: work.data[0]!.id }
-        const review = yield* client.WorkReviews.GetSyllabusReview({ params })
+
+        const reviews = yield* Effect.forEach(work.data, ({ id }) =>
+          client.WorkReviews.GetSyllabusReview({ params: { id } }).pipe(
+            Effect.map(review => ({ params: { id }, review })),
+          ),
+        )
+
+        const { params, review } = reviews.find(item => item.review.editionId === editionId)!
 
         expect(review).toMatchObject({
           editionId,

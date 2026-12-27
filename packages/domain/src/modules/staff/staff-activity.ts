@@ -178,6 +178,9 @@ export const editSpecializationOperation = 'edit_specialization'
 export const editQualificationKindOperation = 'edit_qualification_kind'
 export const editQualificationScopeOperation = 'edit_qualification_scope'
 export const createPathOperation = 'create_path'
+export const createSpecializationOperation = 'create_specialization'
+export const createQualificationKindOperation = 'create_qualification_kind'
+export const createQualificationScopeOperation = 'create_qualification_scope'
 export const publishExamBlueprintOperation = 'publish_exam_blueprint'
 export const publishExamBlueprintVersionOperation = 'publish_exam_blueprint_version'
 export const assignExamBlueprintOperation = 'assign_exam_blueprint'
@@ -193,6 +196,9 @@ export const catalogueOperations = [
   editQualificationKindOperation,
   editQualificationScopeOperation,
   createPathOperation,
+  createSpecializationOperation,
+  createQualificationKindOperation,
+  createQualificationScopeOperation,
   setPathPublicationOperation,
 ] as const
 

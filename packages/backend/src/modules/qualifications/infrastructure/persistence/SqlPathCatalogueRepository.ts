@@ -33,6 +33,27 @@ export const layer = Layer.effect(
         path => statements.findParts(path).pipe(Effect.map(Array.isReadonlyArrayNonEmpty)),
         InfrastructureError.wrap('PathCatalogueRepository'),
       ),
+      hasChamber: Effect.fn('Qualifications.SqlPathCatalogueRepository.hasChamber')(
+        id => statements.findChamber({ id }).pipe(Effect.map(Array.isReadonlyArrayNonEmpty)),
+        InfrastructureError.wrap('PathCatalogueRepository'),
+      ),
+      createSpecialization: Effect.fn(
+        'Qualifications.SqlPathCatalogueRepository.createSpecialization',
+      )(
+        entry =>
+          statements
+            .insertSpecialization({ ...entry, description: Option.getOrNull(entry.description) })
+            .pipe(Effect.map(Option.map(row => row.id))),
+        InfrastructureError.wrap('PathCatalogueRepository'),
+      ),
+      createKind: Effect.fn('Qualifications.SqlPathCatalogueRepository.createKind')(
+        entry => statements.insertKind(entry).pipe(Effect.map(Option.map(row => row.id))),
+        InfrastructureError.wrap('PathCatalogueRepository'),
+      ),
+      createScope: Effect.fn('Qualifications.SqlPathCatalogueRepository.createScope')(
+        entry => statements.insertScope(entry).pipe(Effect.map(Option.map(row => row.id))),
+        InfrastructureError.wrap('PathCatalogueRepository'),
+      ),
       createPath: Effect.fn('Qualifications.SqlPathCatalogueRepository.createPath')(
         path => statements.insertPath(path).pipe(Effect.map(Option.map(row => row.id))),
         InfrastructureError.wrap('PathCatalogueRepository'),

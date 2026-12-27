@@ -13,6 +13,13 @@ export type CatalogueSpecialization = Named<SpecializationId> & {
   readonly generalChamberId: GeneralChamberId
 }
 
+export type NewCatalogueEntry = { readonly code: string; readonly name: string }
+
+export type NewSpecialization = NewCatalogueEntry & {
+  readonly description: Option.Option<string>
+  readonly generalChamberId: GeneralChamberId
+}
+
 export type NewCataloguePath = {
   readonly name: string
   readonly specializationId: SpecializationId

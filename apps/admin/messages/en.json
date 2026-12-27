@@ -72,7 +72,12 @@
     "label": "Navigation",
     "start": "Start",
     "team": "Team",
-    "toggle": "Collapse or expand the menu"
+    "toggle": "Collapse or expand the menu",
+    "sources": "Sources",
+    "exams": "Exams",
+    "support": "Operations",
+    "written": "Written exam",
+    "oral": "Oral exam"
   },
   "start": {
     "greeting": "Hi, {name}!",
@@ -875,7 +880,7 @@
     "legalActs": "Legal acts",
     "standards": "Standards",
     "name": "Series name",
-    "sessions": "Exam sessions",
+    "sessions": "Sessions",
     "sessionsRequired": "Choose at least one session.",
     "noSeries": "Add a syllabus series first.",
     "required": "This field is required.",
@@ -953,12 +958,13 @@
     "noListSessions": "Not bound to a session",
     "listDocuments": "Documents: {count}",
     "noPathList": "This path has no document list yet.",
-    "stateDateMismatch": "The file is stated as of {date}, but the edition has another date. Check it before confirming."
+    "stateDateMismatch": "The file is stated as of {date}, but the edition has another date. Check it before confirming.",
+    "documents": "Documents",
+    "depthOfPaths": "Knowledge depth per path"
   },
   "pathCatalogue": {
-    "title": "Path catalogue",
+    "title": "Paths",
     "addPath": "Add path",
-    "paths": "Paths",
     "specializations": "Specializations",
     "kinds": "Qualification kinds",
     "scopes": "Scopes",
@@ -982,14 +988,25 @@
     "unpublishHint": "The path disappears from new preparation setups. Existing assignments ({count}) keep working.",
     "assignments": "Assignments: {count}",
     "pathExists": "A path with this combination already exists.",
-    "newPathHint": "A new path stays unpublished until you publish it."
+    "newPathHint": "A new path stays unpublished until you publish it.",
+    "total": "Entries: {count}",
+    "empty": "There are no entries yet.",
+    "assignmentsColumn": "Assignments",
+    "status": "Status",
+    "code": "Code",
+    "chamber": "Chamber",
+    "notFound": "There is no such entry.",
+    "addSpecialization": "Add specialization",
+    "addKind": "Add qualification kind",
+    "addScope": "Add scope",
+    "codeExists": "An entry with this code already exists.",
+    "noCodes": "Every available code has already been added."
   },
   "oralCategories": {
     "title": "Oral categories",
     "add": "Add category",
     "order": "Order on a path",
     "empty": "There are no categories yet.",
-    "counts": "Questions: {questions} · Paths: {paths}",
     "name": "Name",
     "description": "Description",
     "save": "Save",
@@ -1010,7 +1027,9 @@
     "moveDown": "Move down: {name}",
     "delete": "Delete category",
     "deleteHint": "The category “{name}” will be deleted.",
-    "cannotDelete": "A category with questions cannot be deleted."
+    "cannotDelete": "A category with questions cannot be deleted.",
+    "questions": "Questions",
+    "total": "Categories: {count}"
   },
   "mockExamBlueprints": {
     "sections": "Sections",

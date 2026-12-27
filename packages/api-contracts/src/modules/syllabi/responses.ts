@@ -16,11 +16,9 @@ import {
   SyllabusReadingProblem,
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
-import { QualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
-import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
+import { ContentPath } from '~api-contracts/modules/content-catalogue/responses.js'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 import { SyllabusItemPayload, SyllabusTargetPayload } from './requests.js'
@@ -45,16 +43,7 @@ export const SyllabusOptions = Schema.Struct({
       writtenAt: UtcIsoDateTime,
     }),
   ),
-  paths: Schema.Array(
-    Schema.Struct({
-      id: QualificationPathId,
-      generalChamberId: GeneralChamberId,
-      name: Schema.NonEmptyString,
-      specialization: SpecializationCode,
-      kind: QualificationKindCode,
-      scope: QualificationScopeCode,
-    }),
-  ),
+  paths: Schema.Array(Schema.Struct({ ...ContentPath.fields, generalChamberId: GeneralChamberId })),
 })
 
 export type SyllabusOptions = typeof SyllabusOptions.Type

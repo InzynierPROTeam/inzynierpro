@@ -19,7 +19,10 @@ import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedStaffMockExamBlueprintsRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints'
 import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
 import { Route as AuthenticatedStaffPathCatalogueRouteImport } from './routes/_authenticated/_staff/path-catalogue'
+import { Route as AuthenticatedStaffQualificationKindsRouteImport } from './routes/_authenticated/_staff/qualification-kinds'
+import { Route as AuthenticatedStaffQualificationScopesRouteImport } from './routes/_authenticated/_staff/qualification-scopes'
 import { Route as AuthenticatedStaffSourcesRouteImport } from './routes/_authenticated/_staff/sources'
+import { Route as AuthenticatedStaffSpecializationsRouteImport } from './routes/_authenticated/_staff/specializations'
 import { Route as AuthenticatedStaffSyllabiRouteImport } from './routes/_authenticated/_staff/syllabi'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/_staff/team'
 import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authenticated/_staff/work'
@@ -34,11 +37,21 @@ import { Route as AuthenticatedStaffOralCategoriesCategoryIdRouteImport } from '
 import { Route as AuthenticatedStaffOralCategoriesAddRouteImport } from './routes/_authenticated/_staff/oral-categories/add'
 import { Route as AuthenticatedStaffOralCategoriesOrderRouteImport } from './routes/_authenticated/_staff/oral-categories/order'
 import { Route as AuthenticatedStaffPathCatalogueIndexRouteImport } from './routes/_authenticated/_staff/path-catalogue/index'
+import { Route as AuthenticatedStaffPathCataloguePathIdRouteImport } from './routes/_authenticated/_staff/path-catalogue/$pathId'
 import { Route as AuthenticatedStaffPathCatalogueAddRouteImport } from './routes/_authenticated/_staff/path-catalogue/add'
+import { Route as AuthenticatedStaffQualificationKindsIndexRouteImport } from './routes/_authenticated/_staff/qualification-kinds/index'
+import { Route as AuthenticatedStaffQualificationKindsKindIdRouteImport } from './routes/_authenticated/_staff/qualification-kinds/$kindId'
+import { Route as AuthenticatedStaffQualificationKindsAddRouteImport } from './routes/_authenticated/_staff/qualification-kinds/add'
+import { Route as AuthenticatedStaffQualificationScopesIndexRouteImport } from './routes/_authenticated/_staff/qualification-scopes/index'
+import { Route as AuthenticatedStaffQualificationScopesScopeIdRouteImport } from './routes/_authenticated/_staff/qualification-scopes/$scopeId'
+import { Route as AuthenticatedStaffQualificationScopesAddRouteImport } from './routes/_authenticated/_staff/qualification-scopes/add'
 import { Route as AuthenticatedStaffSourcesIndexRouteImport } from './routes/_authenticated/_staff/sources/index'
 import { Route as AuthenticatedStaffSourcesDocumentIdRouteImport } from './routes/_authenticated/_staff/sources/$documentId'
 import { Route as AuthenticatedStaffSourcesAddRouteImport } from './routes/_authenticated/_staff/sources/add'
 import { Route as AuthenticatedStaffSourcesAddEliRouteImport } from './routes/_authenticated/_staff/sources/add-eli'
+import { Route as AuthenticatedStaffSpecializationsIndexRouteImport } from './routes/_authenticated/_staff/specializations/index'
+import { Route as AuthenticatedStaffSpecializationsSpecializationIdRouteImport } from './routes/_authenticated/_staff/specializations/$specializationId'
+import { Route as AuthenticatedStaffSpecializationsAddRouteImport } from './routes/_authenticated/_staff/specializations/add'
 import { Route as AuthenticatedStaffSyllabiIndexRouteImport } from './routes/_authenticated/_staff/syllabi/index'
 import { Route as AuthenticatedStaffSyllabiEditionIdRouteImport } from './routes/_authenticated/_staff/syllabi/$editionId'
 import { Route as AuthenticatedStaffSyllabiAddRouteImport } from './routes/_authenticated/_staff/syllabi/add'
@@ -115,10 +128,28 @@ const AuthenticatedStaffPathCatalogueRoute =
     path: '/path-catalogue',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
+const AuthenticatedStaffQualificationKindsRoute =
+  AuthenticatedStaffQualificationKindsRouteImport.update({
+    id: '/qualification-kinds',
+    path: '/qualification-kinds',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffQualificationScopesRoute =
+  AuthenticatedStaffQualificationScopesRouteImport.update({
+    id: '/qualification-scopes',
+    path: '/qualification-scopes',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffSourcesRoute =
   AuthenticatedStaffSourcesRouteImport.update({
     id: '/sources',
     path: '/sources',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffSpecializationsRoute =
+  AuthenticatedStaffSpecializationsRouteImport.update({
+    id: '/specializations',
+    path: '/specializations',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
 const AuthenticatedStaffSyllabiRoute =
@@ -203,11 +234,53 @@ const AuthenticatedStaffPathCatalogueIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedStaffPathCatalogueRoute,
   } as any)
+const AuthenticatedStaffPathCataloguePathIdRoute =
+  AuthenticatedStaffPathCataloguePathIdRouteImport.update({
+    id: '/$pathId',
+    path: '/$pathId',
+    getParentRoute: () => AuthenticatedStaffPathCatalogueRoute,
+  } as any)
 const AuthenticatedStaffPathCatalogueAddRoute =
   AuthenticatedStaffPathCatalogueAddRouteImport.update({
     id: '/add',
     path: '/add',
     getParentRoute: () => AuthenticatedStaffPathCatalogueRoute,
+  } as any)
+const AuthenticatedStaffQualificationKindsIndexRoute =
+  AuthenticatedStaffQualificationKindsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffQualificationKindsRoute,
+  } as any)
+const AuthenticatedStaffQualificationKindsKindIdRoute =
+  AuthenticatedStaffQualificationKindsKindIdRouteImport.update({
+    id: '/$kindId',
+    path: '/$kindId',
+    getParentRoute: () => AuthenticatedStaffQualificationKindsRoute,
+  } as any)
+const AuthenticatedStaffQualificationKindsAddRoute =
+  AuthenticatedStaffQualificationKindsAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffQualificationKindsRoute,
+  } as any)
+const AuthenticatedStaffQualificationScopesIndexRoute =
+  AuthenticatedStaffQualificationScopesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffQualificationScopesRoute,
+  } as any)
+const AuthenticatedStaffQualificationScopesScopeIdRoute =
+  AuthenticatedStaffQualificationScopesScopeIdRouteImport.update({
+    id: '/$scopeId',
+    path: '/$scopeId',
+    getParentRoute: () => AuthenticatedStaffQualificationScopesRoute,
+  } as any)
+const AuthenticatedStaffQualificationScopesAddRoute =
+  AuthenticatedStaffQualificationScopesAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffQualificationScopesRoute,
   } as any)
 const AuthenticatedStaffSourcesIndexRoute =
   AuthenticatedStaffSourcesIndexRouteImport.update({
@@ -232,6 +305,24 @@ const AuthenticatedStaffSourcesAddEliRoute =
     id: '/add-eli',
     path: '/add-eli',
     getParentRoute: () => AuthenticatedStaffSourcesRoute,
+  } as any)
+const AuthenticatedStaffSpecializationsIndexRoute =
+  AuthenticatedStaffSpecializationsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStaffSpecializationsRoute,
+  } as any)
+const AuthenticatedStaffSpecializationsSpecializationIdRoute =
+  AuthenticatedStaffSpecializationsSpecializationIdRouteImport.update({
+    id: '/$specializationId',
+    path: '/$specializationId',
+    getParentRoute: () => AuthenticatedStaffSpecializationsRoute,
+  } as any)
+const AuthenticatedStaffSpecializationsAddRoute =
+  AuthenticatedStaffSpecializationsAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => AuthenticatedStaffSpecializationsRoute,
   } as any)
 const AuthenticatedStaffSyllabiIndexRoute =
   AuthenticatedStaffSyllabiIndexRouteImport.update({
@@ -388,7 +479,10 @@ export interface FileRoutesByFullPath {
   '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  '/qualification-kinds': typeof AuthenticatedStaffQualificationKindsRouteWithChildren
+  '/qualification-scopes': typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   '/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
+  '/specializations': typeof AuthenticatedStaffSpecializationsRouteWithChildren
   '/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/work': typeof AuthenticatedStaffWorkRouteWithChildren
@@ -400,10 +494,17 @@ export interface FileRoutesByFullPath {
   '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/path-catalogue/$pathId': typeof AuthenticatedStaffPathCataloguePathIdRoute
   '/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
+  '/qualification-kinds/$kindId': typeof AuthenticatedStaffQualificationKindsKindIdRoute
+  '/qualification-kinds/add': typeof AuthenticatedStaffQualificationKindsAddRoute
+  '/qualification-scopes/$scopeId': typeof AuthenticatedStaffQualificationScopesScopeIdRoute
+  '/qualification-scopes/add': typeof AuthenticatedStaffQualificationScopesAddRoute
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/specializations/$specializationId': typeof AuthenticatedStaffSpecializationsSpecializationIdRoute
+  '/specializations/add': typeof AuthenticatedStaffSpecializationsAddRoute
   '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
@@ -415,7 +516,10 @@ export interface FileRoutesByFullPath {
   '/mock-exam-blueprints/': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
+  '/qualification-kinds/': typeof AuthenticatedStaffQualificationKindsIndexRoute
+  '/qualification-scopes/': typeof AuthenticatedStaffQualificationScopesIndexRoute
   '/sources/': typeof AuthenticatedStaffSourcesIndexRoute
+  '/specializations/': typeof AuthenticatedStaffSpecializationsIndexRoute
   '/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/work/': typeof AuthenticatedStaffWorkIndexRoute
@@ -443,10 +547,17 @@ export interface FileRoutesByTo {
   '/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/path-catalogue/$pathId': typeof AuthenticatedStaffPathCataloguePathIdRoute
   '/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
+  '/qualification-kinds/$kindId': typeof AuthenticatedStaffQualificationKindsKindIdRoute
+  '/qualification-kinds/add': typeof AuthenticatedStaffQualificationKindsAddRoute
+  '/qualification-scopes/$scopeId': typeof AuthenticatedStaffQualificationScopesScopeIdRoute
+  '/qualification-scopes/add': typeof AuthenticatedStaffQualificationScopesAddRoute
   '/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/specializations/$specializationId': typeof AuthenticatedStaffSpecializationsSpecializationIdRoute
+  '/specializations/add': typeof AuthenticatedStaffSpecializationsAddRoute
   '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
@@ -458,7 +569,10 @@ export interface FileRoutesByTo {
   '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueIndexRoute
+  '/qualification-kinds': typeof AuthenticatedStaffQualificationKindsIndexRoute
+  '/qualification-scopes': typeof AuthenticatedStaffQualificationScopesIndexRoute
   '/sources': typeof AuthenticatedStaffSourcesIndexRoute
+  '/specializations': typeof AuthenticatedStaffSpecializationsIndexRoute
   '/syllabi': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team': typeof AuthenticatedStaffTeamIndexRoute
   '/work': typeof AuthenticatedStaffWorkIndexRoute
@@ -486,7 +600,10 @@ export interface FileRoutesById {
   '/_authenticated/_staff/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/_authenticated/_staff/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  '/_authenticated/_staff/qualification-kinds': typeof AuthenticatedStaffQualificationKindsRouteWithChildren
+  '/_authenticated/_staff/qualification-scopes': typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   '/_authenticated/_staff/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
+  '/_authenticated/_staff/specializations': typeof AuthenticatedStaffSpecializationsRouteWithChildren
   '/_authenticated/_staff/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/_authenticated/_staff/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/_authenticated/_staff/work': typeof AuthenticatedStaffWorkRouteWithChildren
@@ -499,10 +616,17 @@ export interface FileRoutesById {
   '/_authenticated/_staff/oral-categories/$categoryId': typeof AuthenticatedStaffOralCategoriesCategoryIdRoute
   '/_authenticated/_staff/oral-categories/add': typeof AuthenticatedStaffOralCategoriesAddRoute
   '/_authenticated/_staff/oral-categories/order': typeof AuthenticatedStaffOralCategoriesOrderRoute
+  '/_authenticated/_staff/path-catalogue/$pathId': typeof AuthenticatedStaffPathCataloguePathIdRoute
   '/_authenticated/_staff/path-catalogue/add': typeof AuthenticatedStaffPathCatalogueAddRoute
+  '/_authenticated/_staff/qualification-kinds/$kindId': typeof AuthenticatedStaffQualificationKindsKindIdRoute
+  '/_authenticated/_staff/qualification-kinds/add': typeof AuthenticatedStaffQualificationKindsAddRoute
+  '/_authenticated/_staff/qualification-scopes/$scopeId': typeof AuthenticatedStaffQualificationScopesScopeIdRoute
+  '/_authenticated/_staff/qualification-scopes/add': typeof AuthenticatedStaffQualificationScopesAddRoute
   '/_authenticated/_staff/sources/$documentId': typeof AuthenticatedStaffSourcesDocumentIdRoute
   '/_authenticated/_staff/sources/add': typeof AuthenticatedStaffSourcesAddRoute
   '/_authenticated/_staff/sources/add-eli': typeof AuthenticatedStaffSourcesAddEliRoute
+  '/_authenticated/_staff/specializations/$specializationId': typeof AuthenticatedStaffSpecializationsSpecializationIdRoute
+  '/_authenticated/_staff/specializations/add': typeof AuthenticatedStaffSpecializationsAddRoute
   '/_authenticated/_staff/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/_authenticated/_staff/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/_authenticated/_staff/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
@@ -514,7 +638,10 @@ export interface FileRoutesById {
   '/_authenticated/_staff/mock-exam-blueprints/': typeof AuthenticatedStaffMockExamBlueprintsIndexRoute
   '/_authenticated/_staff/oral-categories/': typeof AuthenticatedStaffOralCategoriesIndexRoute
   '/_authenticated/_staff/path-catalogue/': typeof AuthenticatedStaffPathCatalogueIndexRoute
+  '/_authenticated/_staff/qualification-kinds/': typeof AuthenticatedStaffQualificationKindsIndexRoute
+  '/_authenticated/_staff/qualification-scopes/': typeof AuthenticatedStaffQualificationScopesIndexRoute
   '/_authenticated/_staff/sources/': typeof AuthenticatedStaffSourcesIndexRoute
+  '/_authenticated/_staff/specializations/': typeof AuthenticatedStaffSpecializationsIndexRoute
   '/_authenticated/_staff/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/_authenticated/_staff/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/_authenticated/_staff/work/': typeof AuthenticatedStaffWorkIndexRoute
@@ -542,7 +669,10 @@ export interface FileRouteTypes {
     | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
+    | '/qualification-kinds'
+    | '/qualification-scopes'
     | '/sources'
+    | '/specializations'
     | '/syllabi'
     | '/team'
     | '/work'
@@ -554,10 +684,17 @@ export interface FileRouteTypes {
     | '/oral-categories/$categoryId'
     | '/oral-categories/add'
     | '/oral-categories/order'
+    | '/path-catalogue/$pathId'
     | '/path-catalogue/add'
+    | '/qualification-kinds/$kindId'
+    | '/qualification-kinds/add'
+    | '/qualification-scopes/$scopeId'
+    | '/qualification-scopes/add'
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
+    | '/specializations/$specializationId'
+    | '/specializations/add'
     | '/syllabi/$editionId'
     | '/syllabi/add'
     | '/syllabi/add-series'
@@ -569,7 +706,10 @@ export interface FileRouteTypes {
     | '/mock-exam-blueprints/'
     | '/oral-categories/'
     | '/path-catalogue/'
+    | '/qualification-kinds/'
+    | '/qualification-scopes/'
     | '/sources/'
+    | '/specializations/'
     | '/syllabi/'
     | '/team/'
     | '/work/'
@@ -597,10 +737,17 @@ export interface FileRouteTypes {
     | '/oral-categories/$categoryId'
     | '/oral-categories/add'
     | '/oral-categories/order'
+    | '/path-catalogue/$pathId'
     | '/path-catalogue/add'
+    | '/qualification-kinds/$kindId'
+    | '/qualification-kinds/add'
+    | '/qualification-scopes/$scopeId'
+    | '/qualification-scopes/add'
     | '/sources/$documentId'
     | '/sources/add'
     | '/sources/add-eli'
+    | '/specializations/$specializationId'
+    | '/specializations/add'
     | '/syllabi/$editionId'
     | '/syllabi/add'
     | '/syllabi/add-series'
@@ -612,7 +759,10 @@ export interface FileRouteTypes {
     | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
+    | '/qualification-kinds'
+    | '/qualification-scopes'
     | '/sources'
+    | '/specializations'
     | '/syllabi'
     | '/team'
     | '/work'
@@ -639,7 +789,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/mock-exam-blueprints'
     | '/_authenticated/_staff/oral-categories'
     | '/_authenticated/_staff/path-catalogue'
+    | '/_authenticated/_staff/qualification-kinds'
+    | '/_authenticated/_staff/qualification-scopes'
     | '/_authenticated/_staff/sources'
+    | '/_authenticated/_staff/specializations'
     | '/_authenticated/_staff/syllabi'
     | '/_authenticated/_staff/team'
     | '/_authenticated/_staff/work'
@@ -652,10 +805,17 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/oral-categories/$categoryId'
     | '/_authenticated/_staff/oral-categories/add'
     | '/_authenticated/_staff/oral-categories/order'
+    | '/_authenticated/_staff/path-catalogue/$pathId'
     | '/_authenticated/_staff/path-catalogue/add'
+    | '/_authenticated/_staff/qualification-kinds/$kindId'
+    | '/_authenticated/_staff/qualification-kinds/add'
+    | '/_authenticated/_staff/qualification-scopes/$scopeId'
+    | '/_authenticated/_staff/qualification-scopes/add'
     | '/_authenticated/_staff/sources/$documentId'
     | '/_authenticated/_staff/sources/add'
     | '/_authenticated/_staff/sources/add-eli'
+    | '/_authenticated/_staff/specializations/$specializationId'
+    | '/_authenticated/_staff/specializations/add'
     | '/_authenticated/_staff/syllabi/$editionId'
     | '/_authenticated/_staff/syllabi/add'
     | '/_authenticated/_staff/syllabi/add-series'
@@ -667,7 +827,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/mock-exam-blueprints/'
     | '/_authenticated/_staff/oral-categories/'
     | '/_authenticated/_staff/path-catalogue/'
+    | '/_authenticated/_staff/qualification-kinds/'
+    | '/_authenticated/_staff/qualification-scopes/'
     | '/_authenticated/_staff/sources/'
+    | '/_authenticated/_staff/specializations/'
     | '/_authenticated/_staff/syllabi/'
     | '/_authenticated/_staff/team/'
     | '/_authenticated/_staff/work/'
@@ -763,11 +926,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffPathCatalogueRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/qualification-kinds': {
+      id: '/_authenticated/_staff/qualification-kinds'
+      path: '/qualification-kinds'
+      fullPath: '/qualification-kinds'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationKindsRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/qualification-scopes': {
+      id: '/_authenticated/_staff/qualification-scopes'
+      path: '/qualification-scopes'
+      fullPath: '/qualification-scopes'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationScopesRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/sources': {
       id: '/_authenticated/_staff/sources'
       path: '/sources'
       fullPath: '/sources'
       preLoaderRoute: typeof AuthenticatedStaffSourcesRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/specializations': {
+      id: '/_authenticated/_staff/specializations'
+      path: '/specializations'
+      fullPath: '/specializations'
+      preLoaderRoute: typeof AuthenticatedStaffSpecializationsRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
     '/_authenticated/_staff/syllabi': {
@@ -868,12 +1052,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffPathCatalogueIndexRouteImport
       parentRoute: typeof AuthenticatedStaffPathCatalogueRoute
     }
+    '/_authenticated/_staff/path-catalogue/$pathId': {
+      id: '/_authenticated/_staff/path-catalogue/$pathId'
+      path: '/$pathId'
+      fullPath: '/path-catalogue/$pathId'
+      preLoaderRoute: typeof AuthenticatedStaffPathCataloguePathIdRouteImport
+      parentRoute: typeof AuthenticatedStaffPathCatalogueRoute
+    }
     '/_authenticated/_staff/path-catalogue/add': {
       id: '/_authenticated/_staff/path-catalogue/add'
       path: '/add'
       fullPath: '/path-catalogue/add'
       preLoaderRoute: typeof AuthenticatedStaffPathCatalogueAddRouteImport
       parentRoute: typeof AuthenticatedStaffPathCatalogueRoute
+    }
+    '/_authenticated/_staff/qualification-kinds/': {
+      id: '/_authenticated/_staff/qualification-kinds/'
+      path: '/'
+      fullPath: '/qualification-kinds/'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationKindsIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationKindsRoute
+    }
+    '/_authenticated/_staff/qualification-kinds/$kindId': {
+      id: '/_authenticated/_staff/qualification-kinds/$kindId'
+      path: '/$kindId'
+      fullPath: '/qualification-kinds/$kindId'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationKindsKindIdRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationKindsRoute
+    }
+    '/_authenticated/_staff/qualification-kinds/add': {
+      id: '/_authenticated/_staff/qualification-kinds/add'
+      path: '/add'
+      fullPath: '/qualification-kinds/add'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationKindsAddRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationKindsRoute
+    }
+    '/_authenticated/_staff/qualification-scopes/': {
+      id: '/_authenticated/_staff/qualification-scopes/'
+      path: '/'
+      fullPath: '/qualification-scopes/'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationScopesIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationScopesRoute
+    }
+    '/_authenticated/_staff/qualification-scopes/$scopeId': {
+      id: '/_authenticated/_staff/qualification-scopes/$scopeId'
+      path: '/$scopeId'
+      fullPath: '/qualification-scopes/$scopeId'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationScopesScopeIdRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationScopesRoute
+    }
+    '/_authenticated/_staff/qualification-scopes/add': {
+      id: '/_authenticated/_staff/qualification-scopes/add'
+      path: '/add'
+      fullPath: '/qualification-scopes/add'
+      preLoaderRoute: typeof AuthenticatedStaffQualificationScopesAddRouteImport
+      parentRoute: typeof AuthenticatedStaffQualificationScopesRoute
     }
     '/_authenticated/_staff/sources/': {
       id: '/_authenticated/_staff/sources/'
@@ -902,6 +1135,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/sources/add-eli'
       preLoaderRoute: typeof AuthenticatedStaffSourcesAddEliRouteImport
       parentRoute: typeof AuthenticatedStaffSourcesRoute
+    }
+    '/_authenticated/_staff/specializations/': {
+      id: '/_authenticated/_staff/specializations/'
+      path: '/'
+      fullPath: '/specializations/'
+      preLoaderRoute: typeof AuthenticatedStaffSpecializationsIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffSpecializationsRoute
+    }
+    '/_authenticated/_staff/specializations/$specializationId': {
+      id: '/_authenticated/_staff/specializations/$specializationId'
+      path: '/$specializationId'
+      fullPath: '/specializations/$specializationId'
+      preLoaderRoute: typeof AuthenticatedStaffSpecializationsSpecializationIdRouteImport
+      parentRoute: typeof AuthenticatedStaffSpecializationsRoute
+    }
+    '/_authenticated/_staff/specializations/add': {
+      id: '/_authenticated/_staff/specializations/add'
+      path: '/add'
+      fullPath: '/specializations/add'
+      preLoaderRoute: typeof AuthenticatedStaffSpecializationsAddRouteImport
+      parentRoute: typeof AuthenticatedStaffSpecializationsRoute
     }
     '/_authenticated/_staff/syllabi/': {
       id: '/_authenticated/_staff/syllabi/'
@@ -1120,12 +1374,15 @@ const AuthenticatedStaffOralCategoriesRouteWithChildren =
   )
 
 interface AuthenticatedStaffPathCatalogueRouteChildren {
+  AuthenticatedStaffPathCataloguePathIdRoute: typeof AuthenticatedStaffPathCataloguePathIdRoute
   AuthenticatedStaffPathCatalogueAddRoute: typeof AuthenticatedStaffPathCatalogueAddRoute
   AuthenticatedStaffPathCatalogueIndexRoute: typeof AuthenticatedStaffPathCatalogueIndexRoute
 }
 
 const AuthenticatedStaffPathCatalogueRouteChildren: AuthenticatedStaffPathCatalogueRouteChildren =
   {
+    AuthenticatedStaffPathCataloguePathIdRoute:
+      AuthenticatedStaffPathCataloguePathIdRoute,
     AuthenticatedStaffPathCatalogueAddRoute:
       AuthenticatedStaffPathCatalogueAddRoute,
     AuthenticatedStaffPathCatalogueIndexRoute:
@@ -1135,6 +1392,48 @@ const AuthenticatedStaffPathCatalogueRouteChildren: AuthenticatedStaffPathCatalo
 const AuthenticatedStaffPathCatalogueRouteWithChildren =
   AuthenticatedStaffPathCatalogueRoute._addFileChildren(
     AuthenticatedStaffPathCatalogueRouteChildren,
+  )
+
+interface AuthenticatedStaffQualificationKindsRouteChildren {
+  AuthenticatedStaffQualificationKindsKindIdRoute: typeof AuthenticatedStaffQualificationKindsKindIdRoute
+  AuthenticatedStaffQualificationKindsAddRoute: typeof AuthenticatedStaffQualificationKindsAddRoute
+  AuthenticatedStaffQualificationKindsIndexRoute: typeof AuthenticatedStaffQualificationKindsIndexRoute
+}
+
+const AuthenticatedStaffQualificationKindsRouteChildren: AuthenticatedStaffQualificationKindsRouteChildren =
+  {
+    AuthenticatedStaffQualificationKindsKindIdRoute:
+      AuthenticatedStaffQualificationKindsKindIdRoute,
+    AuthenticatedStaffQualificationKindsAddRoute:
+      AuthenticatedStaffQualificationKindsAddRoute,
+    AuthenticatedStaffQualificationKindsIndexRoute:
+      AuthenticatedStaffQualificationKindsIndexRoute,
+  }
+
+const AuthenticatedStaffQualificationKindsRouteWithChildren =
+  AuthenticatedStaffQualificationKindsRoute._addFileChildren(
+    AuthenticatedStaffQualificationKindsRouteChildren,
+  )
+
+interface AuthenticatedStaffQualificationScopesRouteChildren {
+  AuthenticatedStaffQualificationScopesScopeIdRoute: typeof AuthenticatedStaffQualificationScopesScopeIdRoute
+  AuthenticatedStaffQualificationScopesAddRoute: typeof AuthenticatedStaffQualificationScopesAddRoute
+  AuthenticatedStaffQualificationScopesIndexRoute: typeof AuthenticatedStaffQualificationScopesIndexRoute
+}
+
+const AuthenticatedStaffQualificationScopesRouteChildren: AuthenticatedStaffQualificationScopesRouteChildren =
+  {
+    AuthenticatedStaffQualificationScopesScopeIdRoute:
+      AuthenticatedStaffQualificationScopesScopeIdRoute,
+    AuthenticatedStaffQualificationScopesAddRoute:
+      AuthenticatedStaffQualificationScopesAddRoute,
+    AuthenticatedStaffQualificationScopesIndexRoute:
+      AuthenticatedStaffQualificationScopesIndexRoute,
+  }
+
+const AuthenticatedStaffQualificationScopesRouteWithChildren =
+  AuthenticatedStaffQualificationScopesRoute._addFileChildren(
+    AuthenticatedStaffQualificationScopesRouteChildren,
   )
 
 interface AuthenticatedStaffSourcesEditionsEditionIdRouteChildren {
@@ -1183,6 +1482,27 @@ const AuthenticatedStaffSourcesRouteChildren: AuthenticatedStaffSourcesRouteChil
 const AuthenticatedStaffSourcesRouteWithChildren =
   AuthenticatedStaffSourcesRoute._addFileChildren(
     AuthenticatedStaffSourcesRouteChildren,
+  )
+
+interface AuthenticatedStaffSpecializationsRouteChildren {
+  AuthenticatedStaffSpecializationsSpecializationIdRoute: typeof AuthenticatedStaffSpecializationsSpecializationIdRoute
+  AuthenticatedStaffSpecializationsAddRoute: typeof AuthenticatedStaffSpecializationsAddRoute
+  AuthenticatedStaffSpecializationsIndexRoute: typeof AuthenticatedStaffSpecializationsIndexRoute
+}
+
+const AuthenticatedStaffSpecializationsRouteChildren: AuthenticatedStaffSpecializationsRouteChildren =
+  {
+    AuthenticatedStaffSpecializationsSpecializationIdRoute:
+      AuthenticatedStaffSpecializationsSpecializationIdRoute,
+    AuthenticatedStaffSpecializationsAddRoute:
+      AuthenticatedStaffSpecializationsAddRoute,
+    AuthenticatedStaffSpecializationsIndexRoute:
+      AuthenticatedStaffSpecializationsIndexRoute,
+  }
+
+const AuthenticatedStaffSpecializationsRouteWithChildren =
+  AuthenticatedStaffSpecializationsRoute._addFileChildren(
+    AuthenticatedStaffSpecializationsRouteChildren,
   )
 
 interface AuthenticatedStaffSyllabiRouteChildren {
@@ -1309,7 +1629,10 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffMockExamBlueprintsRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   AuthenticatedStaffPathCatalogueRoute: typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  AuthenticatedStaffQualificationKindsRoute: typeof AuthenticatedStaffQualificationKindsRouteWithChildren
+  AuthenticatedStaffQualificationScopesRoute: typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   AuthenticatedStaffSourcesRoute: typeof AuthenticatedStaffSourcesRouteWithChildren
+  AuthenticatedStaffSpecializationsRoute: typeof AuthenticatedStaffSpecializationsRouteWithChildren
   AuthenticatedStaffSyllabiRoute: typeof AuthenticatedStaffSyllabiRouteWithChildren
   AuthenticatedStaffTeamRoute: typeof AuthenticatedStaffTeamRouteWithChildren
   AuthenticatedStaffWorkRoute: typeof AuthenticatedStaffWorkRouteWithChildren
@@ -1326,7 +1649,13 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
     AuthenticatedStaffOralCategoriesRouteWithChildren,
   AuthenticatedStaffPathCatalogueRoute:
     AuthenticatedStaffPathCatalogueRouteWithChildren,
+  AuthenticatedStaffQualificationKindsRoute:
+    AuthenticatedStaffQualificationKindsRouteWithChildren,
+  AuthenticatedStaffQualificationScopesRoute:
+    AuthenticatedStaffQualificationScopesRouteWithChildren,
   AuthenticatedStaffSourcesRoute: AuthenticatedStaffSourcesRouteWithChildren,
+  AuthenticatedStaffSpecializationsRoute:
+    AuthenticatedStaffSpecializationsRouteWithChildren,
   AuthenticatedStaffSyllabiRoute: AuthenticatedStaffSyllabiRouteWithChildren,
   AuthenticatedStaffTeamRoute: AuthenticatedStaffTeamRouteWithChildren,
   AuthenticatedStaffWorkRoute: AuthenticatedStaffWorkRouteWithChildren,

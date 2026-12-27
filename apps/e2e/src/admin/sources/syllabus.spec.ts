@@ -8,8 +8,6 @@ import { standardsSyllabusPdf } from '~e2e/support/syllabus-pdf'
 
 const sessionWithoutList = '90000000-0000-7000-8000-000000000005'
 
-const structuralConstructionPath = 'Konstrukcyjno-budowlana — kierowanie robotami bez ograniczeń'
-
 const seriesName = 'Wykaz norm PIIB (test)'
 
 const createSeriesOnce = async (page: Page) => {
@@ -83,8 +81,12 @@ test('a confirmed syllabus edition reaches the learners of its session only', as
   await page.getByRole('button', { name: 'Odczytaj z PDF' }).click()
   const flagged = page.getByRole('group').filter({ hasText: flaggedTitle }).first()
   await expect(flagged.getByText('Do sprawdzenia')).toBeVisible()
-  await flagged.locator('summary').click()
-  await flagged.getByRole('checkbox', { name: structuralConstructionPath }).click()
+  await flagged.getByRole('button', { name: new RegExp(flaggedTitle) }).click()
+  const specialization = flagged.getByRole('treeitem', { name: 'Konstrukcyjno-budowlana' })
+  await specialization.getByText('Konstrukcyjno-budowlana', { exact: true }).click()
+  const kind = specialization.getByRole('treeitem', { name: 'Kierowania robotami' })
+  await kind.getByText('Kierowania robotami', { exact: true }).click()
+  await kind.getByRole('treeitem', { name: 'Bez ograniczeń' }).click()
   await flagged.getByRole('checkbox', { name: 'Sprawdziłem tę pozycję' }).click()
   await page.getByRole('button', { name: 'Zapisz interpretację' }).click()
   await expect(page.getByText('Interpretacja w wersji 1')).toBeVisible()

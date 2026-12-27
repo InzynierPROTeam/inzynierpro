@@ -31,7 +31,7 @@ export const BuildStatus = ({ item, listed }: BuildStatusProps) => {
   }
 
   return (
-    <span className="ms-2 inline-flex flex-wrap items-center gap-2 font-normal">
+    <span className="inline-flex flex-wrap items-center gap-2 px-4 pb-2 sm:py-2">
       <Badge variant="outline">{buildStatusNames[build.status]()}</Badge>
       {build.editionId && (
         <Link

@@ -13,8 +13,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -65,6 +67,21 @@ export const SyllabiTable = () => {
       header: m['syllabi.stateDate'](),
       enableSorting: false,
       cell: ({ row }) => formatDate(row.original.stateDate, undefined, getLocale()),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <TableDetailsLink
+            link={
+              <Link
+                to="/syllabi/$editionId"
+                params={{ editionId: row.original.id }}
+              />
+            }
+          />
+        </div>
+      ),
     }),
   ])
 

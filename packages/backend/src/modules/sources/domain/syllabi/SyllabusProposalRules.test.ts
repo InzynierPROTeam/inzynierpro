@@ -17,7 +17,16 @@ const codes: SyllabusPathCodes = {
 
 const pathId = QualificationPathId.make('0198a000-0000-7000-8000-000000000041')
 
-const directory = [{ ...codes, id: pathId, generalChamberId: chamberId, name: 'Path' }]
+const directory = [
+  {
+    id: pathId,
+    generalChamberId: chamberId,
+    name: 'Path',
+    specialization: { code: codes.specialization, name: 'Specialization', description: null },
+    kind: { code: codes.kind, name: 'Kind' },
+    scope: { code: codes.scope, name: 'Scope' },
+  },
+]
 
 describe('syllabus proposal rules', () => {
   it('knows the lists each chamber publishes', () => {

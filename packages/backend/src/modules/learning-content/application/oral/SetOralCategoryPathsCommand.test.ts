@@ -17,9 +17,13 @@ const pathNamed = (id: QualificationPathId) => ({
   id,
   generalChamberId: GeneralChamberId.make(fix.actorId),
   name: id,
-  specialization: SpecializationCode.make('architektoniczna'),
-  kind: QualificationKindCode.make('projektowanie'),
-  scope: QualificationScopeCode.make('bez-ograniczen'),
+  specialization: {
+    code: SpecializationCode.make('architektoniczna'),
+    name: 'Specialization',
+    description: null,
+  },
+  kind: { code: QualificationKindCode.make('projektowanie'), name: 'Kind' },
+  scope: { code: QualificationScopeCode.make('bez-ograniczen'), name: 'Scope' },
 })
 
 const world = ({ exists = true } = {}) => {

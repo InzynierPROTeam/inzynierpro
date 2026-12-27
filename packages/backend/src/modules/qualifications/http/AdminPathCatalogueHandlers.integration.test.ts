@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import {
+  CatalogueCodeExists,
   CatalogueEntryNotFound,
   CataloguePathExists,
 } from '@inzpro/api-contracts/modules/path-catalogue/errors'
@@ -10,6 +11,7 @@ import {
   type UserAccess,
 } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
+import { designQualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Effect } from 'effect'
 import { examConfiguration } from '~backend/testing/ExamContent.js'
@@ -72,6 +74,22 @@ integration('the path catalogue', shared => {
         )
 
         expect(missing).toEqual(new CatalogueEntryNotFound())
+      }),
+    )
+  })
+
+  shared.layer(onTestDatabase(staffModule))(it => {
+    it.effect('refuses an entry whose code is already in the catalogue', () =>
+      Effect.gen(function* () {
+        const { client } = yield* staffVisitor(managing)
+
+        const taken = yield* Effect.flip(
+          client.AdminPathCatalogue.CreateQualificationKind({
+            payload: { code: designQualificationKindCode, name: 'Drugie projektowanie' },
+          }),
+        )
+
+        expect(taken).toEqual(new CatalogueCodeExists())
       }),
     )
   })
