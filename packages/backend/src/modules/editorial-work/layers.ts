@@ -2,6 +2,7 @@ import { Layer } from 'effect'
 
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
+import { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
 import { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 import { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
 import { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
@@ -10,12 +11,16 @@ import { WorkIntake } from './application/work-items/WorkIntake.js'
 import { WorkItemSources } from './application/work-items/WorkItemSources.js'
 import { WorkItems } from './application/WorkItems.js'
 import * as WorkItemHandlers from './http/WorkItemHandlers.js'
+import * as SqlChamberDataCheckReader from './infrastructure/persistence/SqlChamberDataCheckReader.js'
+import * as SqlChamberDataCheckRepository from './infrastructure/persistence/SqlChamberDataCheckRepository.js'
 import * as SqlReferenceCheckReader from './infrastructure/persistence/SqlReferenceCheckReader.js'
 import * as SqlReferenceCheckRepository from './infrastructure/persistence/SqlReferenceCheckRepository.js'
 import * as SqlWorkItemReader from './infrastructure/persistence/SqlWorkItemReader.js'
 import * as SqlWorkItemRepository from './infrastructure/persistence/SqlWorkItemRepository.js'
 
 export const adapters = Layer.mergeAll(
+  SqlChamberDataCheckReader.layer,
+  SqlChamberDataCheckRepository.layer,
   SqlReferenceCheckReader.layer,
   SqlReferenceCheckRepository.layer,
   SqlWorkItemReader.layer,
@@ -23,6 +28,7 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  ChamberDataWork.layer,
   EditionReviewItems.layer,
   EditionReviewWork.layer,
   SyllabusReviewItems.layer,

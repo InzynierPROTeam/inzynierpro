@@ -17,6 +17,8 @@ import {
   workStatusDismissed,
   workSourceValues,
   questionFixWorkKindValues,
+  chamberWorkTargetTypeValues,
+  workKindChamberDataCheck,
   workPriorityHigh,
   workPriorityLow,
   workPriorityNormal,
@@ -42,6 +44,8 @@ export const confirmSyllabusClosing = 'confirmSyllabus'
 
 export const confirmationClosing = 'confirmation'
 
+export const clearedConditionClosing = 'clearedCondition'
+
 export const workKinds = {
   [workKindReferenceCheck]: {
     priority: (): WorkPriority => workPriorityNormal,
@@ -66,6 +70,12 @@ export const workKinds = {
     targets: [],
     sources: [],
     closing: confirmationClosing,
+  },
+  [workKindChamberDataCheck]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: chamberWorkTargetTypeValues,
+    sources: [],
+    closing: clearedConditionClosing,
   },
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>
@@ -103,7 +113,8 @@ export const isActiveWork = (status: WorkStatus) =>
 const hasDedicatedResolution = (kind: WorkKind) =>
   workKinds[kind].closing === publishEditionClosing ||
   workKinds[kind].closing === confirmSyllabusClosing ||
-  workKinds[kind].closing === resolveReferenceClosing
+  workKinds[kind].closing === resolveReferenceClosing ||
+  workKinds[kind].closing === clearedConditionClosing
 
 const isClosedByConfirmation = (kind: WorkKind) => workKinds[kind].closing === confirmationClosing
 

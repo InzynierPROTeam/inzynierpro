@@ -22,6 +22,7 @@ export const workKindEditionReview = 'edition_review'
 export const workKindReferenceCheck = 'reference_check'
 export const workKindSyllabusReview = 'syllabus_review'
 export const workKindTask = 'task'
+export const workKindChamberDataCheck = 'chamber_data_check'
 export const workKindPersonalDataCheck = 'personal_data_check'
 
 export const workKindValues = [
@@ -33,6 +34,7 @@ export const workKindValues = [
   workKindSyllabusReview,
   workKindReferenceCheck,
   workKindPersonalDataCheck,
+  workKindChamberDataCheck,
 ] as const
 
 export const WorkKind = Schema.Literals(workKindValues)
@@ -146,10 +148,23 @@ export type WorkSourceType = typeof WorkSourceType.Type
 export const workTargetDocumentEdition = 'document_edition'
 export const workTargetSyllabusEdition = 'syllabus_edition'
 
+export const workTargetGeneralChamber = 'general_chamber'
+export const workTargetDistrictChamber = 'district_chamber'
+
+export const chamberWorkTargetTypeValues = [
+  workTargetGeneralChamber,
+  workTargetDistrictChamber,
+] as const
+
+export const ChamberWorkTargetType = Schema.Literals(chamberWorkTargetTypeValues)
+
+export type ChamberWorkTargetType = typeof ChamberWorkTargetType.Type
+
 export const workTargetTypeValues = [
   ...questionContentRevisionKindValues,
   workTargetDocumentEdition,
   workTargetSyllabusEdition,
+  ...chamberWorkTargetTypeValues,
 ] as const
 
 export const WorkTargetType = Schema.Literals(workTargetTypeValues)

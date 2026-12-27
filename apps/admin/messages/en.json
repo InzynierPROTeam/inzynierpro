@@ -397,7 +397,14 @@
     "syllabusOutsideScope": "Questions outside the partial scope of {title}: {count}",
     "syllabusShortSection": "The mock exam has too few questions for the section “{section}”.",
     "syllabusConfirm": "Confirm the list",
-    "syllabusConfirmBlocked": "Confirming is possible once nothing blocks it."
+    "syllabusConfirmBlocked": "Confirming is possible once nothing blocks it.",
+    "chamber_data_check": "Chamber data check",
+    "general_chamber": "Chamber",
+    "district_chamber": "District chamber",
+    "recordsToCheck": "Records to check",
+    "checkContacts": "Chamber contacts",
+    "checkStageDates": "Stages and dates",
+    "checkSessions": "Exam sessions"
   },
   "content": {
     "add": "Add question",

@@ -11,6 +11,7 @@ import * as SearchCatalogueQuery from '../application/SearchCatalogueQuery.js'
 import * as AddWorkNoteCommand from '../application/work-items/AddWorkNoteCommand.js'
 import * as AssignWorkItemCommand from '../application/work-items/AssignWorkItemCommand.js'
 import * as CreateTaskCommand from '../application/work-items/CreateTaskCommand.js'
+import * as GetChamberDataCheckQuery from '../application/work-items/GetChamberDataCheckQuery.js'
 import * as GetWorkCountsQuery from '../application/work-items/GetWorkCountsQuery.js'
 import * as GetWorkItemQuery from '../application/work-items/GetWorkItemQuery.js'
 import * as ListWorkAssigneesQuery from '../application/work-items/ListWorkAssigneesQuery.js'
@@ -37,6 +38,17 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WorkItems', handlers =>
       CurrentUser.pipe(
         Effect.flatMap(user => GetWorkItemQuery.execute({ actorId: user.id, itemId: params.id })),
         Effect.map(WorkItemResponseMapper.toResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          WorkItemNotFound: () => Effect.fail(new WorkConflict()),
+        }),
+      ),
+    )
+    .handle('GetChamberDataCheck', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetChamberDataCheckQuery.execute({ actorId: user.id, itemId: params.id }),
+        ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WorkItemNotFound: () => Effect.fail(new WorkConflict()),

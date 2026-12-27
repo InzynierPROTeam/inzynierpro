@@ -401,7 +401,14 @@
     "syllabusOutsideScope": "Pytania spoza zakresu częściowego dokumentu {title}: {count}",
     "syllabusShortSection": "Arkusz nie ma dość pytań w części „{section}”.",
     "syllabusConfirm": "Potwierdź wykaz",
-    "syllabusConfirmBlocked": "Potwierdzenie będzie możliwe po usunięciu blokad."
+    "syllabusConfirmBlocked": "Potwierdzenie będzie możliwe po usunięciu blokad.",
+    "chamber_data_check": "Sprawdzenie danych izby",
+    "general_chamber": "Izba krajowa",
+    "district_chamber": "Izba okręgowa",
+    "recordsToCheck": "Rekordy do sprawdzenia",
+    "checkContacts": "Kontakty izby",
+    "checkStageDates": "Etapy i terminy",
+    "checkSessions": "Sesje egzaminacyjne"
   },
   "content": {
     "add": "Dodaj pytanie",

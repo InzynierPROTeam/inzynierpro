@@ -26,6 +26,8 @@ import {
   QuestionReportLocation,
 } from '@inzpro/domain/modules/submissions/question-report'
 import { WordingCertainty } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
+import { ChamberWorkTargetType } from '@inzpro/domain/modules/work-items/work-item'
 import {
   WorkItemCount,
   WorkSourceCount,
@@ -294,3 +296,11 @@ export type Catalogue = typeof Catalogue.Type
 export const Original = Schema.Struct({ original: Schema.String })
 
 export type Original = typeof Original.Type
+
+export const ChamberDataCheck = Schema.Struct({
+  chamberType: ChamberWorkTargetType,
+  chamberId: Uuid,
+  reason: ChamberDataReason,
+})
+
+export type ChamberDataCheck = typeof ChamberDataCheck.Type

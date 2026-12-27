@@ -1,5 +1,7 @@
 export { ChamberContacts } from './application/ChamberContacts.js'
 
+export { ChamberDataAudit } from './application/ChamberDataAudit.js'
+
 export { ExamCalendar } from './application/ExamCalendar.js'
 
 export { ExamSelection } from './application/ExamSelection.js'
@@ -15,6 +17,8 @@ export type {
   DistrictChamberContacts,
   GeneralChamberContacts,
 } from './domain/ChamberContact.js'
+
+export type { ChamberDataProblem } from './domain/ChamberData.js'
 
 export { ChecklistItem } from './domain/ChecklistItem.js'
 

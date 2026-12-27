@@ -5,8 +5,8 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE work_items (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','syllabus_review','reference_check','personal_data_check')),
-    title text CHECK ((kind='task') = (title IS NOT NULL)),
+    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','syllabus_review','reference_check','personal_data_check','chamber_data_check')),
+    title text CHECK ((kind IN ('task','chamber_data_check')) = (title IS NOT NULL)),
     description text NOT NULL DEFAULT '',
     status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','done','dismissed','merged')),
     priority text NOT NULL CHECK (priority IN ('urgent','high','normal','low')),
@@ -25,7 +25,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX work_items_by_assignee ON work_items (assignee_id)`
   yield* sql`CREATE TABLE work_targets (
     item_id uuid REFERENCES work_items,
-    type text CHECK (type IN ('written_question','oral_question','knowledge_check','document_edition','syllabus_edition')),
+    type text CHECK (type IN ('written_question','oral_question','knowledge_check','document_edition','syllabus_edition','general_chamber','district_chamber')),
     target_id uuid,
     PRIMARY KEY (item_id,type,target_id)
   )`
@@ -34,6 +34,10 @@ export default Effect.gen(function* () {
     ON work_targets (item_id) WHERE type = 'document_edition'`
   yield* sql`CREATE UNIQUE INDEX work_targets_one_syllabus_per_review
     ON work_targets (item_id) WHERE type = 'syllabus_edition'`
+  yield* sql`CREATE TABLE work_chamber_data_checks (
+    item_id uuid PRIMARY KEY REFERENCES work_items,
+    reason text NOT NULL CHECK (reason IN ('stale_contacts','unconfirmed_dates','missing_stage_dates'))
+  )`
   yield* sql`CREATE TABLE work_sources (
     item_id uuid NOT NULL REFERENCES work_items,
     type text CHECK (type IN ('question_report','recalled_question_set','app_report','eli_build')),

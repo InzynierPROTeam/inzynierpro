@@ -1,5 +1,6 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import {
+  workKindChamberDataCheck,
   workKindEditionReview,
   workKindPersonalDataCheck,
   workKindSyllabusReview,
@@ -53,7 +54,9 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>
-          {item.kind === workKindEditionReview || item.kind === workKindSyllabusReview ? (
+          {item.kind === workKindEditionReview ||
+          item.kind === workKindSyllabusReview ||
+          item.kind === workKindChamberDataCheck ? (
             <EditionReviewActions item={item} />
           ) : (
             <WorkActions item={item} />

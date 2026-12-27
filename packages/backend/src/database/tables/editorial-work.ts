@@ -6,6 +6,7 @@ import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import {
   Assessment,
   WorkEvent,
@@ -90,6 +91,18 @@ class WorkAssessmentsRow extends Model.Class<WorkAssessmentsRow>(
   assessment: Assessment,
   questionId: Model.FieldOption(Uuid),
 }) {}
+
+class WorkChamberDataChecksRow extends Model.Class<WorkChamberDataChecksRow>(
+  'backend/database/WorkChamberDataChecksRow',
+)({
+  itemId: WorkItemId,
+  reason: ChamberDataReason,
+}) {}
+
+export const workChamberDataChecks = Table.make(
+  'work_chamber_data_checks',
+  WorkChamberDataChecksRow,
+)
 
 export const workItems = Table.make('work_items', WorkItemsRow)
 
