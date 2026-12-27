@@ -1,4 +1,4 @@
-import { getManagedExamBlueprintsQueryOptions } from '@inzpro/queries/modules/admin-exam-blueprints/queries'
+import { getExamBlueprintOptionsQueryOptions } from '@inzpro/queries/modules/admin-exam-blueprints/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
 import { seo } from '~admin/config/app'
@@ -9,7 +9,7 @@ import { m } from '~admin/paraglide/messages.js'
 export const Route = createFileRoute('/_authenticated/_staff/mock-exam-blueprints/add')({
   loader: ({ context: { queryClient, session } }) => {
     void queryClient
-      .query(getManagedExamBlueprintsQueryOptions(apiHttpClient, session.user.id))
+      .query(getExamBlueprintOptionsQueryOptions(apiHttpClient, session.user.id))
       .catch(constVoid)
   },
   head: () => ({ meta: seo({ title: m['mockExamBlueprints.add']() }) }),

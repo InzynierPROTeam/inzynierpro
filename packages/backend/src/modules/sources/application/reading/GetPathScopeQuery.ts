@@ -19,5 +19,8 @@ export const execute = Effect.fn('Sources.GetPathScopeQuery.execute')(function* 
   const pathScopeReader = yield* PathScopeReader
   const scope = yield* pathScopeReader.studiedBy(input.userId, input.pathId)
 
-  return { notice: Option.flatMap(scope, PathScopeRules.noticeOf) }
+  return Option.match(scope, {
+    onNone: () => PathScopeRules.noListStatuses,
+    onSome: PathScopeRules.listStatusesOf,
+  })
 })

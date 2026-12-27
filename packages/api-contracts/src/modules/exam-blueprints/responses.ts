@@ -12,6 +12,7 @@ import {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
+import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 const section = {
   position: ExamSectionPosition,
@@ -19,24 +20,27 @@ const section = {
   questionCount: QuestionCount,
 }
 
-export const ManagedExamBlueprints = Schema.Struct({
-  blueprints: Schema.Array(
+export const ManagedExamBlueprint = Schema.Struct({
+  id: ExamBlueprintId,
+  version: ExamBlueprintVersion,
+  durationMinutes: ExamDurationMinutes,
+  passThreshold: QuestionCount,
+  sections: Schema.Array(
     Schema.Struct({
-      id: ExamBlueprintId,
-      version: ExamBlueprintVersion,
-      durationMinutes: ExamDurationMinutes,
-      passThreshold: QuestionCount,
-      sections: Schema.Array(
-        Schema.Struct({
-          ...section,
-          documents: Schema.Array(
-            Schema.Struct({ id: ReferenceDocumentId, title: Schema.NonEmptyString }),
-          ),
-        }),
+      ...section,
+      documents: Schema.Array(
+        Schema.Struct({ id: ReferenceDocumentId, title: Schema.NonEmptyString }),
       ),
-      pathIds: Schema.Array(QualificationPathId),
     }),
   ),
+  pathIds: Schema.Array(QualificationPathId),
+})
+
+export type ManagedExamBlueprint = typeof ManagedExamBlueprint.Type
+
+export const ManagedExamBlueprints = OffsetPaginatedResponse(ManagedExamBlueprint)
+
+export const ExamBlueprintOptions = Schema.Struct({
   paths: Schema.Array(Schema.Struct({ id: QualificationPathId, name: Schema.NonEmptyString })),
   documents: Schema.Array(
     Schema.Struct({
@@ -47,7 +51,7 @@ export const ManagedExamBlueprints = Schema.Struct({
   ),
 })
 
-export type ManagedExamBlueprints = typeof ManagedExamBlueprints.Type
+export type ExamBlueprintOptions = typeof ExamBlueprintOptions.Type
 
 export const ExamBlueprintPathPreview = Schema.Struct({
   violation: Schema.NullOr(InvalidExamBlueprintReason),

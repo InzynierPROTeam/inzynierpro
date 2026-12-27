@@ -34,23 +34,33 @@ export const makePathScopeWriteStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   createVersion: SqlSchema.findOne({
-    Request: Schema.Struct({ pathId: QualificationPathId, label: Schema.NonEmptyString }),
+    Request: pathScopeVersions.insertSchema(
+      'qualificationPathId',
+      'label',
+      'actsLabel',
+      'standardsLabel',
+      'previousVersionId',
+    ),
     Result: createdVersion.Result,
-    execute: ({ pathId, label }) => sql`
+    execute: ({ qualificationPathId, label, actsLabel, standardsLabel, previousVersionId }) => sql`
       INSERT INTO ${pathScopeVersions} (${Table.names(
         pathScopeVersions.qualificationPathId,
         pathScopeVersions.version,
         pathScopeVersions.label,
+        pathScopeVersions.actsLabel,
+        pathScopeVersions.standardsLabel,
+        pathScopeVersions.previousVersionId,
       )})
-      SELECT ${pathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label}
+      SELECT ${qualificationPathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label},
+        ${actsLabel}, ${standardsLabel}, ${previousVersionId}
       FROM ${pathScopeVersions}
-      WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+      WHERE ${pathScopeVersions.qualificationPathId} = ${qualificationPathId}
       RETURNING ${createdVersion.columns}
     `,
   }),
   addVersionSessions: SqlSchema.void({
     Request: Schema.NonEmptyArray(
-      pathScopeVersionSessions.insertSchema('scopeVersionId', 'examSessionId'),
+      pathScopeVersionSessions.insertSchema('scopeVersionId', 'examSessionId', 'listKind'),
     ),
     execute: rows => sql`INSERT INTO ${pathScopeVersionSessions} ${sql.insert(rows)}`,
   }),

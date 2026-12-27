@@ -7,7 +7,8 @@ import {
 } from '~admin/components/ChoiceCombobox'
 import { m } from '~admin/paraglide/messages.js'
 
-import { DocumentChoices, DocumentLabel } from './DocumentChoices'
+import { DocumentChoices } from './DocumentChoices'
+import { DocumentLabel } from './DocumentLabel'
 
 type DocumentFieldProps = {
   documentId: string

@@ -1,4 +1,5 @@
 import type { PublishExamBlueprintVersionError } from '@inzpro/api-client/modules/admin-exam-blueprints'
+import { defaultPageLimit, PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import {
   emptyExamSection,
   examDocumentOutsidePath,
@@ -10,6 +11,15 @@ import {
 import { getRouteApi } from '@tanstack/react-router'
 import { Match } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
+
+import type { BlueprintsSearch } from './validation'
+
+export const blueprintsRouteApi = getRouteApi('/_authenticated/_staff/mock-exam-blueprints/')
+
+export const blueprintsPage = ({
+  page = PageNumber.make(1),
+  pageSize = defaultPageLimit,
+}: BlueprintsSearch) => ({ page, limit: PageLimit.make(pageSize) })
 
 export const blueprintRouteApi = getRouteApi(
   '/_authenticated/_staff/mock-exam-blueprints/$blueprintId',

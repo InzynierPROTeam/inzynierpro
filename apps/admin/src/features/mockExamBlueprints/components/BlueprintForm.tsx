@@ -1,5 +1,8 @@
 import type { PublishExamBlueprintRequest } from '@inzpro/api-client/modules/admin-exam-blueprints'
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   maxExamSectionNameLength,
@@ -40,8 +43,8 @@ const blueprintFormSchema = () =>
   })
 
 type BlueprintFormProps = {
-  blueprint?: ManagedExamBlueprints['blueprints'][number]
-  documents: ManagedExamBlueprints['documents']
+  blueprint?: ManagedExamBlueprint
+  documents: ExamBlueprintOptions['documents']
   pending: boolean
   publish: (payload: PublishExamBlueprintRequest['payload']) => Promise<void>
 }

@@ -8,34 +8,38 @@ import {
 } from '@inzpro/ui/components/select'
 import { useId } from 'react'
 
-type CataloguePartSelectProps = {
+type SelectFieldProps<Value extends string> = {
   label: string
-  value: string
-  items: ReadonlyArray<{ value: string; label: string }>
-  onChange: (value: string) => void
+  value: Value | undefined
+  items: ReadonlyArray<{ value: Value; label: string }>
+  placeholder?: string
+  className?: string
+  onChange: (value: Value) => void
 }
 
-export const CataloguePartSelect = ({
+export function SelectField<Value extends string>({
   label,
   value,
   items,
+  placeholder,
+  className,
   onChange,
-}: CataloguePartSelectProps) => {
+}: SelectFieldProps<Value>) {
   const id = useId()
 
   return (
-    <Field>
+    <Field className={className}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select
-        value={value}
-        onValueChange={next => onChange(next ?? value)}
+      <Select<Value>
+        value={value ?? null}
+        onValueChange={next => next !== null && onChange(next)}
         items={[...items]}
       >
         <SelectTrigger
           id={id}
           className="w-full min-w-0"
         >
-          <SelectValue />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {items.map(item => (

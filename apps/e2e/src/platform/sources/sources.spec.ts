@@ -2,7 +2,12 @@ import { readFile } from 'node:fs/promises'
 
 import { expect } from '@playwright/test'
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
-import { smallPathConfiguration, test } from '~e2e/fixtures/platform/test'
+import {
+  onboardLearner,
+  smallPathConfiguration,
+  technicalConfiguration,
+  test,
+} from '~e2e/fixtures/platform/test'
 import { alertsOn } from '~e2e/support/live-regions'
 import { reportUnclearQuestion } from '~e2e/support/question-reports'
 
@@ -352,3 +357,40 @@ test('official files in an editorial edition fit the source page and download by
   await file.click()
   expect((await download).suggestedFilename()).toBe('nowelizacja.pdf')
 })
+
+const sessionLists = [
+  {
+    session: 'spring',
+    examSessionId: technicalConfiguration.examSessionId,
+    acts: 'Wykaz aktów prawnych jest aktualny na Twoją sesję',
+    standards: /Normy: aktualne na Twoją sesję/,
+  },
+  {
+    session: 'autumn',
+    examSessionId: '90000000-0000-7000-8000-000000000003',
+    acts: 'Wykaz aktów prawnych jest aktualny na Twoją sesję',
+    standards: null,
+  },
+  {
+    session: 'not yet listed',
+    examSessionId: '90000000-0000-7000-8000-000000000005',
+    acts: 'Wykaz aktów prawnych na Twoją sesję nie został jeszcze opublikowany',
+    standards: null,
+  },
+]
+
+for (const { session, examSessionId, acts, standards } of sessionLists) {
+  test(`a learner of the ${session} session sees whether their lists are current`, async ({
+    visitor: page,
+  }) => {
+    await onboardLearner(page, { ...technicalConfiguration, examSessionId })
+    await page.goto('/zrodla')
+
+    await expect(alertsOn(page).getByText(acts, { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Normy:/)).toHaveCount(standards === null ? 0 : 1)
+
+    if (standards !== null) {
+      await expect(page.getByText(standards)).toBeVisible()
+    }
+  })
+}

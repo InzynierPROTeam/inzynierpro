@@ -1,4 +1,8 @@
-import { generalKnowledge } from '@inzpro/domain/modules/learning-content/syllabus'
+import {
+  generalKnowledge,
+  legalActsSyllabus,
+  standardsSyllabus,
+} from '@inzpro/domain/modules/learning-content/syllabus'
 import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 
@@ -24,19 +28,32 @@ const scopeVersions = (pathId: string) => {
         sessionIds: [springSession],
         documentIds: seededReferenceDocumentIds,
         scopeNote: null,
+        actsLabel: 'Wykaz wiosna 2027',
+        standardsLabel: 'Wykaz norm wiosna 2027',
       },
       {
         label: 'Wykaz jesień 2027',
         sessionIds: [autumnSession],
         documentIds: seededReferenceDocumentIds.slice(0, -1),
         scopeNote: 'Tylko przepisy dotyczące projektowania i wykonywania robót budowlanych.',
+        actsLabel: 'Wykaz jesień 2027',
+        standardsLabel: null,
       },
     ]
   }
 
   const documentIds = pathId === buildingLawOnlyPath ? [buildingLaw] : seededReferenceDocumentIds
 
-  return [{ label: startingLabel, sessionIds: [], documentIds, scopeNote: null }]
+  return [
+    {
+      label: startingLabel,
+      sessionIds: [],
+      documentIds,
+      scopeNote: null,
+      actsLabel: null,
+      standardsLabel: null,
+    },
+  ]
 }
 
 const seedPathScope = Effect.fnUntraced(function* (pathId: string) {
@@ -45,13 +62,20 @@ const seedPathScope = Effect.fnUntraced(function* (pathId: string) {
   for (const [versionIndex, scope] of scopeVersions(pathId).entries()) {
     const version = versionIndex + 1
 
-    yield* sql`INSERT INTO path_scope_versions (qualification_path_id,version,label) VALUES (${pathId},${version},${scope.label})
+    yield* sql`INSERT INTO path_scope_versions (qualification_path_id,version,label,acts_label,standards_label,previous_version_id)
+      VALUES (${pathId},${version},${scope.label},${scope.actsLabel},${scope.standardsLabel},
+        (SELECT id FROM path_scope_versions WHERE qualification_path_id=${pathId} AND version=${version - 1}))
       ON CONFLICT (qualification_path_id,version) DO NOTHING`
 
+    const listKinds =
+      scope.standardsLabel === null ? [legalActsSyllabus] : [legalActsSyllabus, standardsSyllabus]
+
     for (const sessionId of scope.sessionIds) {
-      yield* sql`INSERT INTO path_scope_version_sessions (scope_version_id,exam_session_id)
-        SELECT id,${sessionId} FROM path_scope_versions WHERE qualification_path_id=${pathId} AND version=${version}
-        ON CONFLICT DO NOTHING`
+      for (const listKind of listKinds) {
+        yield* sql`INSERT INTO path_scope_version_sessions (scope_version_id,exam_session_id,list_kind)
+          SELECT id,${sessionId},${listKind} FROM path_scope_versions WHERE qualification_path_id=${pathId} AND version=${version}
+          ON CONFLICT DO NOTHING`
+      }
     }
 
     for (const [index, documentId] of scope.documentIds.entries()) {

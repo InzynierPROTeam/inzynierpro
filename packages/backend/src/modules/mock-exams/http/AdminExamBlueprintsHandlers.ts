@@ -9,23 +9,45 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as AssignExamBlueprintCommand from '../application/AssignExamBlueprintCommand.js'
+import * as GetExamBlueprintOptionsQuery from '../application/GetExamBlueprintOptionsQuery.js'
 import * as GetExamBlueprintPathPreviewQuery from '../application/GetExamBlueprintPathPreviewQuery.js'
+import * as GetManagedExamBlueprintQuery from '../application/GetManagedExamBlueprintQuery.js'
 import * as GetManagedExamBlueprintsQuery from '../application/GetManagedExamBlueprintsQuery.js'
 import * as PublishExamBlueprintCommand from '../application/PublishExamBlueprintCommand.js'
 import * as PublishExamBlueprintVersionCommand from '../application/PublishExamBlueprintVersionCommand.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'AdminExamBlueprints', handlers =>
   handlers
-    .handle('GetManagedExamBlueprints', () =>
+    .handle('GetManagedExamBlueprints', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => GetManagedExamBlueprintsQuery.execute({ actorId: user.id })),
-        Effect.map(({ blueprints, paths, documents }) => ({
-          blueprints,
+        Effect.flatMap(user =>
+          GetManagedExamBlueprintsQuery.execute({ actorId: user.id, page: query }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('GetExamBlueprintOptions', () =>
+      CurrentUser.pipe(
+        Effect.flatMap(user => GetExamBlueprintOptionsQuery.execute({ actorId: user.id })),
+        Effect.map(({ paths, documents }) => ({
           documents,
           paths: paths.map(({ id, name }) => ({ id, name })),
         })),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('GetManagedExamBlueprint', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetManagedExamBlueprintQuery.execute({ actorId: user.id, ...params }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ExamBlueprintNotFound: () => Effect.fail(new ManagedExamBlueprintNotFound()),
         }),
       ),
     )

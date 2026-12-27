@@ -2,11 +2,11 @@ import type { SyllabusOptions } from '@inzpro/api-contracts/modules/syllabi/resp
 import { knowledgeDepths } from '@inzpro/domain/modules/learning-content/syllabus'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { Label } from '@inzpro/ui/components/label'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import type { InterpretationItem } from '../lib/interpretation'
 import { depthNames, unspecifiedDepth } from '../utils'
-import { OptionSelect } from './OptionSelect'
 
 type PathChoiceProps = {
   path: SyllabusOptions['paths'][number]
@@ -39,11 +39,10 @@ export const PathChoice = ({ path, selected, onChange }: PathChoiceProps) => {
         {path.name}
       </Label>
       {chosen && (
-        <OptionSelect
+        <SelectField
           label={m['syllabi.depth']()}
           value={chosen.depth}
-          values={depthChoices}
-          names={depthNames}
+          items={depthChoices.map(item => ({ value: item, label: depthNames[item]() }))}
           onChange={changeDepth}
         />
       )}

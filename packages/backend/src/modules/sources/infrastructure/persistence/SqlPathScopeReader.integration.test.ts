@@ -40,7 +40,7 @@ integration('the SQL path scope reader', shared => {
         yield* QualificationFixtures.rolledBack(
           Effect.gen(function* () {
             expect(yield* pathScopeReader.studiedBy(visitor.userId, pathId)).toMatchObject(
-              Option.some({ namesLearnerSession: false, learnerHasSession: true }),
+              Option.some({ namesLearnerActsSession: false, learnerHasSession: true }),
             )
 
             yield* SourceFixtures.addScopeVersion({
@@ -52,9 +52,12 @@ integration('the SQL path scope reader', shared => {
 
             expect(yield* pathScopeReader.studiedBy(visitor.userId, pathId)).toEqual(
               Option.some({
-                label: 'Their list',
-                namesSessions: true,
-                namesLearnerSession: true,
+                actsLabel: Option.some('Their list'),
+                standardsLabel: Option.none(),
+                namesActsSessions: true,
+                namesStandardsSessions: expect.any(Boolean),
+                namesLearnerActsSession: true,
+                namesLearnerStandardsSession: false,
                 learnerHasSession: true,
               }),
             )
@@ -90,7 +93,10 @@ integration('the SQL path scope reader', shared => {
             })
 
             expect(yield* pathScopeReader.studiedBy(visitor.userId, pathId)).toMatchObject(
-              Option.some({ label: 'Autumn list', namesLearnerSession: false }),
+              Option.some({
+                actsLabel: Option.some('Autumn list'),
+                namesLearnerActsSession: false,
+              }),
             )
           }),
         )

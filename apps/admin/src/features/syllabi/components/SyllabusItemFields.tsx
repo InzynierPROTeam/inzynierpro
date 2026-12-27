@@ -16,6 +16,7 @@ import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import type { InterpretationItem } from '../lib/interpretation'
@@ -23,7 +24,6 @@ import { amendmentModeNames, itemKindNames } from '../utils'
 import { BuildStatus } from './BuildStatus'
 import { CitationField } from './CitationField'
 import { DocumentField } from './DocumentField'
-import { OptionSelect } from './OptionSelect'
 import { PathsField } from './PathsField'
 import { ReadingProblems } from './ReadingProblems'
 
@@ -85,11 +85,10 @@ export const SyllabusItemFields = ({
               onChange={event => change({ title: event.target.value })}
             />
           </Label>
-          <OptionSelect
+          <SelectField
             label={m['syllabi.itemKind']()}
             value={item.kind}
-            values={syllabusItemKinds}
-            names={itemKindNames}
+            items={syllabusItemKinds.map(item => ({ value: item, label: itemKindNames[item]() }))}
             onChange={kind => change({ kind })}
           />
           {item.kind === actSyllabusItem ? (
@@ -98,11 +97,13 @@ export const SyllabusItemFields = ({
                 value={item.citation}
                 onChange={citation => change({ citation })}
               />
-              <OptionSelect
+              <SelectField
                 label={m['syllabi.amendments']()}
                 value={item.mode}
-                values={amendmentModes}
-                names={amendmentModeNames}
+                items={amendmentModes.map(item => ({
+                  value: item,
+                  label: amendmentModeNames[item](),
+                }))}
                 onChange={mode => change({ mode })}
               />
               {item.mode === listedAmendmentMode && (

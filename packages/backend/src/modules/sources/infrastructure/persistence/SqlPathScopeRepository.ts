@@ -34,14 +34,27 @@ export const layer = Layer.effect(
       addVersion: Effect.fn('Sources.SqlPathScopeRepository.addVersion')(function* ({
         pathId,
         label,
-        sessionIds,
+        actsLabel,
+        standardsLabel,
+        previousVersionId,
+        sessions,
         documents,
       }) {
-        const { id } = yield* statements.createVersion({ pathId, label })
+        const { id } = yield* statements.createVersion({
+          qualificationPathId: pathId,
+          label,
+          actsLabel,
+          standardsLabel,
+          previousVersionId,
+        })
 
-        if (Array.isReadonlyArrayNonEmpty(sessionIds)) {
+        if (Array.isReadonlyArrayNonEmpty(sessions)) {
           yield* statements.addVersionSessions(
-            Array.map(sessionIds, examSessionId => ({ scopeVersionId: id, examSessionId })),
+            Array.map(sessions, ({ sessionId, listKind }) => ({
+              scopeVersionId: id,
+              examSessionId: sessionId,
+              listKind,
+            })),
           )
         }
 

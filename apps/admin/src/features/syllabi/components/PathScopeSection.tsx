@@ -12,6 +12,8 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { BackLink } from '~admin/components/BackLink'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
+import { SelectField } from '~admin/components/SelectField'
 import {
   DefaultErrorFallback,
   SuspenseQuery,
@@ -21,10 +23,18 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-import { pathScopeRouteApi } from '../utils'
+import { pathLabel, pathScopeRouteApi } from '../utils'
 import { PathDocumentOrder } from './PathDocumentOrder'
-import { PathSelect } from './PathSelect'
 import { PathVersions } from './PathVersions'
+
+const PathSelectSkeleton = () => <Skeleton className="h-16 w-full max-w-2xl" />
+
+const ScopeSkeleton = () => (
+  <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
+    <Skeleton className="h-64 w-full" />
+    <Skeleton className="h-64 w-full" />
+  </div>
+)
 
 export const PathScopeSection = () => {
   const { session } = staffRouteApi.useRouteContext()
@@ -39,25 +49,31 @@ export const PathScopeSection = () => {
           <SectionHeaderTitle render={<h1 />}>{m['syllabi.pathOrder']()}</SectionHeaderTitle>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
+      <SuspenseQueryWrapper fallback={<PathSelectSkeleton />}>
         <SuspenseQuery
           options={getSyllabusOptionsQueryOptions(apiHttpClient, session.user.id)}
           isDataEmpty={() => false}
         >
           {options => (
             <>
-              <PathSelect
-                options={options}
-                pathId={pathId}
+              <SelectField
+                className="max-w-2xl"
+                label={m['syllabi.path']()}
+                placeholder={m['syllabi.choosePath']()}
+                value={pathId}
+                items={options.paths.map(path => ({
+                  value: path.id,
+                  label: pathLabel(path, options),
+                }))}
                 onChange={path => void navigate({ to: '/syllabi/paths', search: { path } })}
               />
               {pathId !== undefined && (
                 <SuspenseQueryWrapper
                   key={pathId}
-                  fallback={<Skeleton className="h-96 w-full" />}
+                  fallback={<ScopeSkeleton />}
                   errorFallback={props =>
                     Schema.is(SyllabusNotFound)(props.error) ? (
-                      <p className="text-muted-foreground text-sm">{m['syllabi.noPathList']()}</p>
+                      <EmptyMessage title={m['syllabi.noPathList']()} />
                     ) : (
                       <DefaultErrorFallback {...props} />
                     )

@@ -88,6 +88,9 @@ export const CategoryForm = ({ name, description, pending, save }: CategoryFormP
               aria-invalid={!field.state.meta.isValid}
               onChange={event => field.handleChange(event.target.value)}
             />
+            {!field.state.meta.isValid && (
+              <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+            )}
           </Label>
         )}
       </form.Field>

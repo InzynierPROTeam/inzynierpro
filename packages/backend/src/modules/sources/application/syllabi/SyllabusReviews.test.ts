@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
@@ -7,6 +8,7 @@ import { makeJournal } from '~backend/testing/Journal.js'
 
 import type { AppliedScopeDocument } from '../../domain/PathScopeModel.js'
 import type { SyllabusInterpretation } from '../../domain/syllabi/SyllabusModel.js'
+import type { ScopeBase } from '../../domain/syllabi/SyllabusScopeRules.js'
 import {
   buildId,
   day,
@@ -35,6 +37,22 @@ import { SyllabusReviews } from './SyllabusReviews.js'
 
 const removedPathId = QualificationPathId.make('10000000-0000-7000-8000-000000000099')
 
+const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
+
+const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000003')
+
+const springBase: ScopeBase = {
+  id: PathScopeVersionId.make('0198a000-0000-7000-8000-000000000071'),
+  actsLabel: Option.some('Acts spring'),
+  standardsLabel: Option.none(),
+  sessions: [],
+}
+
+const autumnBase: ScopeBase = {
+  ...springBase,
+  id: PathScopeVersionId.make('0198a000-0000-7000-8000-000000000072'),
+}
+
 const kept: AppliedScopeDocument = {
   documentId: otherDocumentId,
   kind: 'standard',
@@ -56,6 +74,8 @@ type Given = {
   readonly confirmed?: boolean
   readonly applying?: ReadonlyArray<AppliedScopeDocument>
   readonly confirmedBefore?: Option.Option<SyllabusInterpretation>
+  readonly sessionIds?: ReadonlyArray<ExamSessionId>
+  readonly appliedVersions?: ReadonlyMap<ExamSessionId, ScopeBase>
 }
 
 const layerOf = ({
@@ -63,6 +83,8 @@ const layerOf = ({
   confirmed = false,
   applying = [],
   confirmedBefore = Option.none(),
+  sessionIds = [],
+  appliedVersions = new Map(),
 }: Given = {}) => {
   const journal = makeJournal()
 
@@ -76,7 +98,7 @@ const layerOf = ({
           paths: Effect.succeed([]),
         }),
         Layer.mock(SyllabusReader, {
-          findEdition: () => Effect.succeedSome(syllabusEditionSample),
+          findEdition: () => Effect.succeedSome({ ...syllabusEditionSample, sessionIds }),
           findSeries: () => Effect.succeedSome(syllabusSeriesSample),
           latestInterpretation: () => Effect.succeedSome(interpretationSample([actItem])),
           latestConfirmedInterpretation: () => Effect.succeed(confirmedBefore),
@@ -107,7 +129,13 @@ const layerOf = ({
           find: () => Effect.succeedSome(sourceDocument()),
         }),
         Layer.mock(EliBuildReader, { hasOpenWarning: () => Effect.succeed(false) }),
-        Layer.mock(PathScopeReader, { applying: () => Effect.succeed(applying) }),
+        Layer.mock(PathScopeReader, {
+          applying: () => Effect.succeed(applying),
+          appliedVersion: (_, sessionId) =>
+            Effect.succeed(
+              Option.flatMap(sessionId, id => Option.fromUndefinedOr(appliedVersions.get(id))),
+            ),
+        }),
         Layer.mock(PathScopeRepository, {
           lock: () => Effect.void,
           register: (_, ids) =>
@@ -165,6 +193,27 @@ describe('SyllabusReviews', () => {
           droppedDocumentIds: [documentId],
         }),
       )
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('keeps each session on its own base when the sessions studied different lists', () => {
+    const { layer } = layerOf({
+      sessionIds: [springSession, autumnSession],
+      appliedVersions: new Map([
+        [springSession, springBase],
+        [autumnSession, autumnBase],
+      ]),
+    })
+
+    return Effect.gen(function* () {
+      const review = yield* SyllabusReviews.use(reviews => reviews.review(syllabusEditionId))
+
+      expect(
+        review.paths[0]?.versions.map(({ base, sessionIds }) => ({ base, sessionIds })),
+      ).toEqual([
+        { base: Option.some(springBase), sessionIds: [springSession] },
+        { base: Option.some(autumnBase), sessionIds: [autumnSession] },
+      ])
     }).pipe(Effect.provide(layer))
   })
 })

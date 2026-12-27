@@ -10,6 +10,7 @@ import type {
   PathScopeVersionRecord,
   StudiedPathScope,
 } from '../../domain/PathScopeModel.js'
+import type { ScopeBase } from '../../domain/syllabi/SyllabusScopeRules.js'
 
 export class PathScopeReader extends Context.Service<
   PathScopeReader,
@@ -24,6 +25,10 @@ export class PathScopeReader extends Context.Service<
       pathId: QualificationPathId,
       sessionId: Option.Option<ExamSessionId>,
     ) => Effect.Effect<ReadonlyArray<AppliedScopeDocument>, InfrastructureError>
+    readonly appliedVersion: (
+      pathId: QualificationPathId,
+      sessionId: Option.Option<ExamSessionId>,
+    ) => Effect.Effect<Option.Option<ScopeBase>, InfrastructureError>
     readonly studiedBy: (
       userId: UserId,
       pathId: QualificationPathId,

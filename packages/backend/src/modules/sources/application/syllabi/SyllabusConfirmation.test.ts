@@ -104,7 +104,10 @@ const layerOf = ({ published = true, confirmed = false, applying = [] }: Given =
           find: () => Effect.succeedSome(sourceDocument()),
         }),
         Layer.mock(EliBuildReader, { hasOpenWarning: () => Effect.succeed(false) }),
-        Layer.mock(PathScopeReader, { applying: () => Effect.succeed(applying) }),
+        Layer.mock(PathScopeReader, {
+          applying: () => Effect.succeed(applying),
+          appliedVersion: () => Effect.succeedNone,
+        }),
         Layer.mock(PathScopeRepository, {
           lock: () => Effect.void,
           register: (_, ids) =>

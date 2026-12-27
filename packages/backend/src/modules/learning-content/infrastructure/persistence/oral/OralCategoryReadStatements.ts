@@ -1,3 +1,4 @@
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
@@ -15,7 +16,7 @@ const pathCategories = pathOralCategories.as('pc')
 
 const category = Table.select({
   ...categories.pick('id', 'name', 'description'),
-  questionCount: Table.expression(Schema.Int)`
+  questionCount: Table.expression(QuestionCount)`
     (SELECT count(*)::int FROM ${questions} WHERE ${questions.categoryId} = ${categories.id})`,
 })
 

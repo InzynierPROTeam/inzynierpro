@@ -35,7 +35,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Sources', handlers =>
         Effect.flatMap(user =>
           GetPathScopeQuery.execute({ userId: user.id, pathId: params.qualificationPathId }),
         ),
-        Effect.map(({ notice }) => ({ notice: Option.getOrNull(notice) })),
+        Effect.map(({ acts, standards }) => ({
+          acts: Option.getOrNull(acts),
+          standards: Option.getOrNull(standards),
+        })),
         Effect.catchTags({
           PathPermissionDenied: () => Effect.fail(new PathAccessDenied()),
         }),

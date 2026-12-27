@@ -1,3 +1,4 @@
+import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -14,11 +15,15 @@ export const layer = Layer.effect(
 
     const catalogue = makeBlueprintCatalogueReadStatements(sql)
 
-    const findManaged = Effect.gen(function* () {
-      const assignments = yield* catalogue.findAssignments()
+    const withPaths = Effect.fnUntraced(function* (blueprintIds: ReadonlyArray<ExamBlueprintId>) {
+      if (!Arr.isReadonlyArrayNonEmpty(blueprintIds)) {
+        return []
+      }
+
+      const assignments = yield* catalogue.findAssignments(blueprintIds)
       const paths = Map.groupBy(assignments, assignment => assignment.blueprintId)
 
-      return yield* Effect.forEach(yield* catalogue.findBlueprints(), ({ id }) =>
+      return yield* Effect.forEach(blueprintIds, id =>
         statements.findLatestVersion(id).pipe(
           Effect.flatMap(version => readBlueprint(statements, version)),
           Effect.map(
@@ -32,10 +37,20 @@ export const layer = Layer.effect(
     })
 
     return ExamBlueprintReader.of({
-      managed: findManaged.pipe(
-        InfrastructureError.wrap('ExamBlueprintReader'),
-        Effect.withSpan('MockExams.SqlExamBlueprintReader.managed'),
-      ),
+      managedPage: Effect.fn('MockExams.SqlExamBlueprintReader.managedPage')(function* (request) {
+        const { data, meta } = yield* catalogue.paginateBlueprints(undefined, request)
+
+        return { data: yield* withPaths(data.map(({ id }) => id)), meta }
+      }, InfrastructureError.wrap('ExamBlueprintReader')),
+      managed: Effect.fn('MockExams.SqlExamBlueprintReader.managed')(function* (blueprintId) {
+        const found = yield* catalogue.findBlueprint(blueprintId)
+
+        if (Option.isNone(found)) {
+          return Option.none()
+        }
+
+        return Arr.head(yield* withPaths([found.value.id]))
+      }, InfrastructureError.wrap('ExamBlueprintReader')),
       scopeDocuments: Effect.fn('MockExams.SqlExamBlueprintReader.scopeDocuments')(
         pathIds => catalogue.findScopeDocuments(pathIds),
         InfrastructureError.wrap('ExamBlueprintReader'),

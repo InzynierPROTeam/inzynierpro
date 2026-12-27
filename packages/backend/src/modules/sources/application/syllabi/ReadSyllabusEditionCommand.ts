@@ -6,6 +6,8 @@ import {
   actSyllabusItem,
   documentSyllabusItem,
   type SyllabusEditionId,
+  type SyllabusReadingProblem,
+  uncheckedCitationProblem,
   unknownCitationProblem,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import { readSyllabusEditionOperation } from '@inzpro/domain/modules/staff/staff-activity'
@@ -73,24 +75,28 @@ const listOf = Effect.fnUntraced(function* (editionId: SyllabusEditionId) {
   }
 })
 
-const unknownCitations = Effect.fnUntraced(function* (rows: ReadonlyArray<ReadRow>) {
+const citationProblems = Effect.fnUntraced(function* (rows: ReadonlyArray<ReadRow>) {
   const eliClient = yield* EliClient
 
   const identifiers = new Set(
     rows.flatMap(row => (row.reference.kind === actSyllabusItem ? [row.reference.identifier] : [])),
   )
 
-  const unknown = yield* Effect.filter(
+  const checked = yield* Effect.forEach(
     [...identifiers],
     identifier =>
       eliClient.publication(identifier).pipe(
-        Effect.as(false),
-        Effect.catchTag('InfrastructureError', () => Effect.succeed(true)),
+        Effect.as(Option.none<SyllabusReadingProblem>()),
+        Effect.catchTags({
+          EliUnavailable: () => Effect.succeedSome(uncheckedCitationProblem),
+          InfrastructureError: () => Effect.succeedSome(unknownCitationProblem),
+        }),
+        Effect.map(problem => [identifier, problem] as const),
       ),
     { concurrency: citationChecks },
   )
 
-  return new Set<EliIdentifier>(unknown)
+  return new Map<EliIdentifier, Option.Option<SyllabusReadingProblem>>(checked)
 })
 
 const publishStandard = Effect.fnUntraced(function* (
@@ -173,7 +179,7 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
   const list = yield* listOf(input.editionId)
   const pages = yield* syllabusPdfReader.pages(yield* fileStorage.read(list.storageKey))
   const read = list.parse(pages)
-  const unknown = yield* unknownCitations(read.rows)
+  const citations = yield* citationProblems(read.rows)
 
   const directory = (yield* qualificationDirectory.paths).filter(
     path => path.generalChamberId === list.chamber.id,
@@ -215,8 +221,8 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
             problems: SyllabusProposalRules.itemProblems(
               row,
               paths,
-              reference.kind === actSyllabusItem && unknown.has(reference.identifier)
-                ? [unknownCitationProblem]
+              reference.kind === actSyllabusItem
+                ? Option.toArray(citations.get(reference.identifier) ?? Option.none())
                 : [],
             ),
           }

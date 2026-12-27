@@ -93,14 +93,15 @@ const collectScopeChanges = Effect.fnUntraced(function* (
   const materialUpdateRepository = yield* MaterialUpdateRepository
   const materialUpdateReader = yield* MaterialUpdateReader
 
-  for (const { versionId, written } of yield* materialUpdateReader.scopeChanges(pathId, window)) {
+  for (const { versionId, ...changes } of yield* materialUpdateReader.scopeChanges(
+    pathId,
+    window,
+  )) {
     const started = yield* materialUpdateRepository.startScopeChange(pathId, versionId, window.from)
 
     if (Option.isNone(started)) {
       continue
     }
-
-    const changes = { written, oral: [] }
 
     yield* materialUpdateRepository.recordChanges(started.value, changes)
     yield* notifyActiveLearners(pathId, started.value, changes, userIds =>

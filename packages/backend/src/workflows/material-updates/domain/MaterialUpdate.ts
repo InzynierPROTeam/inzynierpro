@@ -69,7 +69,6 @@ export type QuestionChangeCounts = {
   readonly withdrawnQuestionCount: QuestionCount
 }
 
-export type ScopeVersionChange = {
+export type ScopeVersionChange = MaterialChanges & {
   readonly versionId: PathScopeVersionId
-  readonly written: ReadonlyArray<ChangedQuestion<WrittenQuestionId>>
 }

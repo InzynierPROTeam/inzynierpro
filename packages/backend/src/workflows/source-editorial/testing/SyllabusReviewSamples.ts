@@ -22,6 +22,7 @@ export const scopedDocument = {
 
 export const plannedPath = {
   pathId,
+  versions: [{ base: Option.none(), sessionIds: [], documents: [scopedDocument] }],
   documents: [scopedDocument],
   addedDocumentIds: [documentId],
   droppedDocumentIds: [],

@@ -1,5 +1,8 @@
 import { ExamBlueprintPayload } from '@inzpro/api-contracts/modules/exam-blueprints/requests'
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 
@@ -25,9 +28,7 @@ export const emptySection = (): BlueprintSectionValue => ({
   documentIds: [],
 })
 
-export const toFormValue = (
-  blueprint?: ManagedExamBlueprints['blueprints'][number],
-): BlueprintFormValue => ({
+export const toFormValue = (blueprint?: ManagedExamBlueprint): BlueprintFormValue => ({
   durationMinutes: blueprint ? String(blueprint.durationMinutes) : '',
   passThreshold: blueprint ? String(blueprint.passThreshold) : '',
   sections: blueprint
@@ -52,8 +53,8 @@ export const toPayload = (value: BlueprintFormValue) =>
   })
 
 export const selectableDocuments = (
-  documents: ManagedExamBlueprints['documents'],
-  pathIds: ManagedExamBlueprints['blueprints'][number]['pathIds'],
+  documents: ExamBlueprintOptions['documents'],
+  pathIds: ManagedExamBlueprint['pathIds'],
   chosen: ReadonlyArray<ReferenceDocumentId>,
 ) =>
   documents.filter(

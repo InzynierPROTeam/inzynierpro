@@ -2,6 +2,7 @@ import {
   OralQuestionCategoryId,
   PathOralCategoryPosition,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 
@@ -11,7 +12,7 @@ export const ManagedOralCategories = Schema.Struct({
       id: OralQuestionCategoryId,
       name: Schema.NonEmptyString,
       description: Schema.NullOr(Schema.NonEmptyString),
-      questionCount: Schema.Int,
+      questionCount: QuestionCount,
       paths: Schema.Array(
         Schema.Struct({ pathId: QualificationPathId, position: PathOralCategoryPosition }),
       ),

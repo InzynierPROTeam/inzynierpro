@@ -124,12 +124,43 @@ integration('SqlMaterialUpdateReader', shared => {
         )
 
         expect(yield* materialUpdateReader.scopeChanges(pathId, window)).toEqual([
-          { versionId, written: [{ questionId: question.id, change: 'withdrawn' }] },
+          { versionId, written: [{ questionId: question.id, change: 'withdrawn' }], oral: [] },
         ])
         expect(yield* materialUpdateReader.studying(pathId, versionId, [learner.userId])).toEqual([
           learner.userId,
         ])
         expect(yield* materialUpdateReader.studying(pathId, versionId, [])).toEqual([])
+      }),
+    )
+
+    it.effect('counts the questions on a document whose required part changed as updated', () =>
+      Effect.gen(function* () {
+        const materialUpdateReader = yield* MaterialUpdateReader
+        const materialUpdateRepository = yield* MaterialUpdateRepository
+        const secureRandom = yield* SecureRandom.SecureRandom
+        const pathId = yield* pathOf(oralExamConfiguration)
+        const documentId = yield* addExamDocument(pathId)
+        const written = yield* addExamQuestion(pathId, documentId)
+
+        const oral = yield* addOralExamQuestion(pathId, yield* addOralExamCategory(), 1, {
+          referencedDocumentId: documentId,
+        })
+
+        const { id: versionId } = yield* SourceFixtures.limitPathScope(pathId, documentId)
+
+        const { window } = Option.getOrThrow(
+          yield* materialUpdateRepository.start(
+            pathId,
+            MaterialUpdateRunId.make(yield* secureRandom.uuidV7()),
+            Duration.days(1),
+          ),
+        )
+
+        expect(yield* materialUpdateReader.scopeChanges(pathId, window)).toContainEqual({
+          versionId,
+          written: [{ questionId: written.id, change: 'updated' }],
+          oral: [{ questionId: oral.id, change: 'updated' }],
+        })
       }),
     )
   })

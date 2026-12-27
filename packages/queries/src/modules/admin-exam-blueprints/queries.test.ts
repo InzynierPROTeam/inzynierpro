@@ -25,7 +25,12 @@ test('are read for one account', () =>
       HttpRouter.route(
         'GET',
         '/api/v1/admin/mock-exam-blueprints',
-        Effect.succeed(HttpServerResponse.jsonUnsafe({ blueprints: [], paths: [], documents: [] })),
+        Effect.succeed(
+          HttpServerResponse.jsonUnsafe({
+            data: [],
+            meta: { total: 0, page: 1, limit: 25, offset: 0 },
+          }),
+        ),
       ),
       HttpRouter.route(
         'GET',
@@ -35,13 +40,15 @@ test('are read for one account', () =>
     ],
     ({ httpClient }) =>
       withQueryClient(async client => {
-        const managed = await client.query(getManagedExamBlueprintsQueryOptions(httpClient, user))
+        const managed = await client.query(
+          getManagedExamBlueprintsQueryOptions(httpClient, user, { query: {} }),
+        )
 
         const preview = await client.query(
           getExamBlueprintPathPreviewQueryOptions(httpClient, user, { params }),
         )
 
-        expect(managed.blueprints).toEqual([])
+        expect(managed.data).toEqual([])
         expect(preview.violation).toBeNull()
         expect(
           client.getQueryCache().findAll({ queryKey: adminExamBlueprintsKeys.account(user) }),

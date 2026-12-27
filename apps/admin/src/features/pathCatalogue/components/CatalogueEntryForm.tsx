@@ -3,6 +3,7 @@ import {
   maxCatalogueNameLength,
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { Button } from '@inzpro/ui/components/button'
+import { FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
@@ -78,6 +79,9 @@ export const CatalogueEntryForm = ({ code, name, description, save }: CatalogueE
               aria-invalid={!field.state.meta.isValid}
               onChange={event => field.handleChange(event.target.value)}
             />
+            {!field.state.meta.isValid && (
+              <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+            )}
           </Label>
         )}
       </form.Field>
@@ -92,6 +96,9 @@ export const CatalogueEntryForm = ({ code, name, description, save }: CatalogueE
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
+              {!field.state.meta.isValid && (
+                <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+              )}
             </Label>
           )}
         </form.Field>

@@ -1,15 +1,18 @@
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { useState } from 'react'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import { BlueprintPathPreview } from './BlueprintPathPreview'
-import { BlueprintPathSelect } from './BlueprintPathSelect'
 
 type BlueprintAssignmentProps = {
-  blueprint: ManagedExamBlueprints['blueprints'][number]
-  paths: ManagedExamBlueprints['paths']
+  blueprint: ManagedExamBlueprint
+  paths: ExamBlueprintOptions['paths']
 }
 
 export const BlueprintAssignment = ({ blueprint, paths }: BlueprintAssignmentProps) => {
@@ -24,9 +27,11 @@ export const BlueprintAssignment = ({ blueprint, paths }: BlueprintAssignmentPro
           ? m['mockExamBlueprints.unassigned']()
           : joinWithDivider(assigned.map(({ name }) => name))}
       </p>
-      <BlueprintPathSelect
-        paths={paths}
-        pathId={pathId}
+      <SelectField
+        label={m['mockExamBlueprints.path']()}
+        placeholder={m['mockExamBlueprints.choosePath']()}
+        value={pathId}
+        items={paths.map(path => ({ value: path.id, label: path.name }))}
         onChange={setPathId}
       />
       {pathId !== undefined && (

@@ -1,9 +1,13 @@
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
 import { selectableDocuments, type BlueprintSectionValue } from '../lib/blueprint-form'
@@ -14,8 +18,8 @@ type BlueprintSectionFieldsProps = {
   section: BlueprintSectionValue
   nameProblem: string | undefined
   countProblem: string | undefined
-  documents: ManagedExamBlueprints['documents']
-  pathIds: ManagedExamBlueprints['blueprints'][number]['pathIds']
+  documents: ExamBlueprintOptions['documents']
+  pathIds: ManagedExamBlueprint['pathIds']
   onChange: (section: BlueprintSectionValue) => void
   onRemove: () => void
 }
@@ -63,7 +67,7 @@ export const BlueprintSectionFields = ({
       />
       <span className="text-sm font-medium">{m['mockExamBlueprints.documents']()}</span>
       {choices.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{m['mockExamBlueprints.noDocuments']()}</p>
+        <EmptyMessage title={m['mockExamBlueprints.noDocuments']()} />
       ) : (
         <div className="flex max-h-64 min-w-0 flex-col gap-2 overflow-y-auto rounded-md border p-2">
           {choices.map(document => (

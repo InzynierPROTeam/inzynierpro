@@ -78,9 +78,11 @@ export const ReferenceDocumentSummary = Schema.Struct({
 
 export type ReferenceDocumentSummary = typeof ReferenceDocumentSummary.Type
 
-export const PathScopeResponse = Schema.Struct({
-  notice: Schema.NullOr(Schema.Struct({ listLabel: Schema.NonEmptyString })),
-})
+const ListStatus = Schema.NullOr(
+  Schema.Struct({ listLabel: Schema.NonEmptyString, isCurrent: Schema.Boolean }),
+)
+
+export const PathScopeResponse = Schema.Struct({ acts: ListStatus, standards: ListStatus })
 
 export type PathScopeResponse = typeof PathScopeResponse.Type
 

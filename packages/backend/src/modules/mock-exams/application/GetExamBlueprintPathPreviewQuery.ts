@@ -2,7 +2,7 @@ import { sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 
 import * as ExamBlueprintPolicy from '../domain/ExamBlueprintPolicy.js'
@@ -23,11 +23,13 @@ export const execute = Effect.fn('MockExams.GetExamBlueprintPathPreviewQuery.exe
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)
 
-  const blueprint = (yield* examBlueprintReader.managed).find(({ id }) => id === input.blueprintId)
+  const found = yield* examBlueprintReader.managed(input.blueprintId)
 
-  if (blueprint === undefined) {
+  if (Option.isNone(found)) {
     return yield* new ExamBlueprintNotFound()
   }
+
+  const blueprint = found.value
 
   const onPath = yield* examBlueprintReader.scopeDocuments([input.pathId])
 

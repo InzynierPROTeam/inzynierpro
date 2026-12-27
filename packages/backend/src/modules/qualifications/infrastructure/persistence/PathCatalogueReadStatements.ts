@@ -1,3 +1,4 @@
+import { AssignmentCount } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { userQualificationPaths } from '~backend/database/tables/preparation.js'
@@ -36,7 +37,7 @@ const path = Table.select({
     'qualificationScopeId',
     'published',
   ),
-  assignmentCount: Table.expression(Schema.Int)`
+  assignmentCount: Table.expression(AssignmentCount)`
     (SELECT count(*)::int FROM ${assignments}
       WHERE ${assignments.qualificationPathId} = ${paths.id}
         AND ${assignments.archivedAt} IS NULL)`,

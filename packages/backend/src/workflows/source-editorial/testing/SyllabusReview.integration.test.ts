@@ -120,7 +120,12 @@ integration('the syllabus review', shared => {
           editionId,
           confirmedAt: null,
           blockers: [],
-          paths: [{ pathId: path.id, addedDocuments: [{ id: document.id }] }],
+          paths: expect.arrayContaining([
+            expect.objectContaining({
+              pathId: path.id,
+              addedDocuments: [expect.objectContaining({ id: document.id })],
+            }),
+          ]),
         })
 
         yield* client.WorkReviews.ConfirmSyllabusReview({ params })

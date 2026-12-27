@@ -1,5 +1,7 @@
 import type {
   GetManagedExamBlueprintsEndpoint,
+  GetExamBlueprintOptionsEndpoint,
+  GetManagedExamBlueprintEndpoint,
   GetExamBlueprintPathPreviewEndpoint,
   PublishExamBlueprintEndpoint,
   PublishExamBlueprintVersionEndpoint,
@@ -9,7 +11,7 @@ import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
 import type { InferEndpointRequest } from '~api-client/lib/types.js'
 
-export const getManagedExamBlueprints = (req: GetManagedExamBlueprintsRequest = {}) =>
+export const getManagedExamBlueprints = (req: GetManagedExamBlueprintsRequest) =>
   apiAction(api => api.AdminExamBlueprints.GetManagedExamBlueprints(req))
 
 export type GetManagedExamBlueprintsRequest = InferEndpointRequest<
@@ -23,6 +25,28 @@ export type GetManagedExamBlueprintsRes = Effect.Success<
 export type GetManagedExamBlueprintsError = Effect.Error<
   ReturnType<typeof getManagedExamBlueprints>
 >
+
+export const getExamBlueprintOptions = (req: GetExamBlueprintOptionsRequest = {}) =>
+  apiAction(api => api.AdminExamBlueprints.GetExamBlueprintOptions(req))
+
+export type GetExamBlueprintOptionsRequest = InferEndpointRequest<
+  typeof GetExamBlueprintOptionsEndpoint
+>
+
+export type GetExamBlueprintOptionsRes = Effect.Success<ReturnType<typeof getExamBlueprintOptions>>
+
+export type GetExamBlueprintOptionsError = Effect.Error<ReturnType<typeof getExamBlueprintOptions>>
+
+export const getManagedExamBlueprint = (req: GetManagedExamBlueprintRequest) =>
+  apiAction(api => api.AdminExamBlueprints.GetManagedExamBlueprint(req))
+
+export type GetManagedExamBlueprintRequest = InferEndpointRequest<
+  typeof GetManagedExamBlueprintEndpoint
+>
+
+export type GetManagedExamBlueprintRes = Effect.Success<ReturnType<typeof getManagedExamBlueprint>>
+
+export type GetManagedExamBlueprintError = Effect.Error<ReturnType<typeof getManagedExamBlueprint>>
 
 export const getExamBlueprintPathPreview = (req: GetExamBlueprintPathPreviewRequest) =>
   apiAction(api => api.AdminExamBlueprints.GetExamBlueprintPathPreview(req))
