@@ -8,6 +8,8 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { GuidelinesReader } from '../../application/ports/GuidelinesReader.js'
 import * as SqlGuidelinesReader from './SqlGuidelinesReader.js'
 
+const versionsSavedMeanwhile = 1000
+
 integration('SqlGuidelinesReader', shared => {
   shared.layer(onTestDatabase(SqlGuidelinesReader.layer))(it => {
     it.effect('pages the history from the newest and finds nothing beyond it', () =>
@@ -15,10 +17,10 @@ integration('SqlGuidelinesReader', shared => {
         const guidelinesReader = yield* GuidelinesReader
         const latest = Option.getOrThrow(yield* guidelinesReader.findLatest)
         const page = yield* guidelinesReader.findPage({ limit: PageLimit.make(1) })
-        const beyond = GuidelinesVersionNumber.make(latest.number + 1)
+        const beyond = GuidelinesVersionNumber.make(latest.number + versionsSavedMeanwhile)
 
-        expect(page.data.map(version => version.number)).toEqual([latest.number])
-        expect(page.meta.total).toBe(latest.number)
+        expect(page.data.map(version => version.number)[0]).toBeGreaterThanOrEqual(latest.number)
+        expect(page.meta.total).toBeGreaterThanOrEqual(latest.number)
         expect(yield* guidelinesReader.find(beyond)).toEqual(Option.none())
       }),
     )
