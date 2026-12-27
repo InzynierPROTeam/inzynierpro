@@ -186,6 +186,7 @@ const headingTags = ['h2', 'h3', 'h4'] as const
 
 type UnitFrameProps = React.ComponentProps<'div'> & {
   'data-highlighted'?: boolean
+  'data-covered'?: boolean
   'data-selectable'?: boolean
 }
 
@@ -235,7 +236,7 @@ const DocumentUnit = <Unit extends DocumentUnitData>({
       id={unitAnchor(section.address)}
       tabIndex={-1}
       className={cn(
-        'ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 flex scroll-mt-32 flex-col gap-2 rounded-md outline-none data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4',
+        'ring-offset-background data-[highlighted=true]:bg-primary/10 data-[highlighted=true]:ring-primary/40 data-[covered=true]:border-primary/50 flex scroll-mt-32 flex-col gap-2 rounded-md outline-none data-[covered=true]:border-s-2 data-[covered=true]:ps-3 data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-offset-4',
         className,
       )}
       {...props}

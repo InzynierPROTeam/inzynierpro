@@ -13,11 +13,13 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreateSyllabusEditionCommand from '../application/syllabi/CreateSyllabusEditionCommand.js'
 import * as CreateSyllabusSeriesCommand from '../application/syllabi/CreateSyllabusSeriesCommand.js'
+import * as GetScopedPathQuery from '../application/syllabi/GetScopedPathQuery.js'
 import * as GetSyllabusEditionQuery from '../application/syllabi/GetSyllabusEditionQuery.js'
 import * as GetSyllabusOptionsQuery from '../application/syllabi/GetSyllabusOptionsQuery.js'
 import * as ListSyllabusEditionsQuery from '../application/syllabi/ListSyllabusEditionsQuery.js'
 import * as LookupCitationQuery from '../application/syllabi/LookupCitationQuery.js'
 import * as ReadSyllabusEditionCommand from '../application/syllabi/ReadSyllabusEditionCommand.js'
+import * as ReorderPathDocumentsCommand from '../application/syllabi/ReorderPathDocumentsCommand.js'
 import * as SaveSyllabusInterpretationCommand from '../application/syllabi/SaveSyllabusInterpretationCommand.js'
 import * as SyllabusRequestMapper from './SyllabusRequestMapper.js'
 import * as SyllabusResponseMapper from './SyllabusResponseMapper.js'
@@ -30,6 +32,34 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSyllabi', handlers =>
         Effect.map(SyllabusResponseMapper.toOptionsResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('GetScopedPath', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetScopedPathQuery.execute({ actorId: user.id, pathId: params.pathId }),
+        ),
+        Effect.map(SyllabusResponseMapper.toScopedPathResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+        }),
+      ),
+    )
+    .handle('ReorderPathDocuments', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ReorderPathDocumentsCommand.execute({
+            actorId: user.id,
+            pathId: params.pathId,
+            documentIds: payload.documentIds,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
         }),
       ),
     )

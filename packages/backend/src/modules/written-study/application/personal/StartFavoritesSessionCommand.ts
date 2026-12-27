@@ -46,7 +46,7 @@ export const execute = Effect.fn('WrittenStudy.StartFavoritesSessionCommand.exec
         part: writtenExamAccess,
       })
 
-      yield* requirePathDocument(pathId, documentId)
+      yield* requirePathDocument(userId, pathId, documentId)
       yield* refuseUnfinishedSession(userId, pathId, favoritesStudySession, documentId)
 
       const settings = SessionSettingsPolicy.favoritesSessionSettings(

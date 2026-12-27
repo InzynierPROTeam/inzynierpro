@@ -1,3 +1,4 @@
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
@@ -17,10 +18,12 @@ import {
   examBlueprintSections,
   examBlueprintVersions,
 } from '~backend/database/tables/mock-exams.js'
-import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
+import { referenceDocuments, pathScopeDocuments } from '~backend/database/tables/sources.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 import type { ExamBlueprint } from '../../domain/ExamBlueprint.js'
+
+const scopeDocuments = pathScopeDocuments.as('scope')
 
 const assignments = examBlueprintPaths.as('p')
 
@@ -47,7 +50,7 @@ const sectionDocument = Table.select({
 
 const assignedPath = Table.select(examBlueprintPaths.pick('qualificationPathId'))
 
-const pathDocument = Table.select(pathDocuments.pick('documentId'))
+const pathDocument = Table.select(scopeDocuments.pick('documentId'))
 
 const eligibleQuestion = Table.select({
   section: sectionDocuments.sectionPosition,
@@ -66,6 +69,7 @@ const candidateAnswer = Table.select({
 })
 
 const PathBlueprintRequest = Schema.Struct({
+  userId: UserId,
   pathId: QualificationPathId,
   blueprintId: ExamBlueprintId,
   version: ExamBlueprintVersion,
@@ -73,6 +77,7 @@ const PathBlueprintRequest = Schema.Struct({
 
 export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
   const eligibleQuestions = ({
+    userId,
     pathId,
     blueprintId,
     version,
@@ -81,6 +86,7 @@ export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
     FROM ${sectionDocuments}
     JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
       AND ${available.documentId} = ${sectionDocuments.documentId}
+      AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
     WHERE ${sectionDocuments.blueprintId} = ${blueprintId}
       AND ${sectionDocuments.version} = ${version}
   `
@@ -139,9 +145,8 @@ export const makeBlueprintReadStatements = (sql: SqlClient.SqlClient) => {
       Result: pathDocument.Result,
       execute: pathId => sql`
         SELECT ${pathDocument.columns}
-        FROM ${pathDocuments}
-        WHERE ${pathDocuments.qualificationPathId} = ${pathId}
-        ORDER BY ${pathDocuments.position}
+        FROM current_scope_documents(${pathId}) AS scope
+        ORDER BY ${scopeDocuments.position}
       `,
     }),
     findSectionAvailability: SqlSchema.findAll({

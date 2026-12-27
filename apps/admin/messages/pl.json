@@ -910,6 +910,18 @@
     "problemUnreadableAmendment": "Nie udało się odczytać którejś zmiany.",
     "problemUnknownMarking": "Wykaz zawiera nieznane lub brakujące oznaczenie zakresu.",
     "problemNoApplicability": "Nie rozpoznano żadnej ścieżki.",
-    "problemUnknownCitation": "ELI nie zna tego publikatora."
+    "problemUnknownCitation": "ELI nie zna tego publikatora.",
+    "pathOrder": "Kolejność na ścieżkach",
+    "choosePath": "Wybierz ścieżkę",
+    "path": "Ścieżka",
+    "pathDocuments": "Kolejność dokumentów",
+    "pathDocumentsHint": "Kolejność obowiązuje we wszystkich wykazach ścieżki i przechodzi na kolejne.",
+    "moveUp": "Przesuń wyżej: {title}",
+    "moveDown": "Przesuń niżej: {title}",
+    "pathLists": "Wykazy ścieżki",
+    "listSessions": "Sesje: {sessions}",
+    "noListSessions": "Nieprzypisany do sesji",
+    "listDocuments": "Dokumenty: {count}",
+    "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów."
   }
 }

@@ -3,6 +3,7 @@ import {
   type GetDocumentPackageCandidatesEndpoint,
   type GetDocumentPdfDownloadEndpoint,
   type GetDocumentPdfEndpoint,
+  type GetPathScopeEndpoint,
   type GetDocumentQuestionCountsEndpoint,
   type GetDocumentSectionsEndpoint,
   type GetLinkedOralQuestionsEndpoint,
@@ -14,6 +15,15 @@ import {
 import { type Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
 import { type InferEndpointRequest } from '~api-client/lib/types.js'
+
+export const getPathScope = (req: GetPathScopeRequest) =>
+  apiAction(api => api.Sources.GetPathScope(req))
+
+export type GetPathScopeRequest = InferEndpointRequest<typeof GetPathScopeEndpoint>
+
+export type GetPathScopeRes = Effect.Success<ReturnType<typeof getPathScope>>
+
+export type GetPathScopeError = Effect.Error<ReturnType<typeof getPathScope>>
 
 export const getReferenceDocuments = (req: GetReferenceDocumentsRequest) =>
   apiAction(api => api.Sources.GetReferenceDocuments(req))

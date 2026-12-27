@@ -906,6 +906,18 @@
     "problemUnreadableAmendment": "One of the amendments could not be read.",
     "problemUnknownMarking": "The list has an unknown or missing scope marking.",
     "problemNoApplicability": "No path was recognised.",
-    "problemUnknownCitation": "ELI does not know this citation."
+    "problemUnknownCitation": "ELI does not know this citation.",
+    "pathOrder": "Order on paths",
+    "choosePath": "Choose a path",
+    "path": "Path",
+    "pathDocuments": "Document order",
+    "pathDocumentsHint": "The order applies to every list of the path and carries over to later ones.",
+    "moveUp": "Move up: {title}",
+    "moveDown": "Move down: {title}",
+    "pathLists": "Lists of the path",
+    "listSessions": "Sessions: {sessions}",
+    "noListSessions": "Not bound to a session",
+    "listDocuments": "Documents: {count}",
+    "noPathList": "This path has no document list yet."
   }
 }

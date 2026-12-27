@@ -130,12 +130,14 @@ export const createSyllabusSeriesOperation = 'create_syllabus_series'
 export const createSyllabusEditionOperation = 'create_syllabus_edition'
 export const saveSyllabusInterpretationOperation = 'save_syllabus_interpretation'
 export const readSyllabusEditionOperation = 'read_syllabus_edition'
+export const reorderPathDocumentsOperation = 'reorder_path_documents'
 
 export const syllabusOperations = [
   createSyllabusSeriesOperation,
   createSyllabusEditionOperation,
   saveSyllabusInterpretationOperation,
   readSyllabusEditionOperation,
+  reorderPathDocumentsOperation,
 ] as const
 
 export const createEditionOperation = 'create_edition'

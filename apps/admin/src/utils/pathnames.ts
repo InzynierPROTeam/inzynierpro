@@ -30,6 +30,7 @@ export const translatedPathnames = {
   '/sources': { pl: '/zrodla', en: '/en/sources' },
   '/syllabi/add-series': { pl: '/wykazy/dodaj-serie', en: '/en/syllabi/add-series' },
   '/syllabi/add': { pl: '/wykazy/dodaj', en: '/en/syllabi/add' },
+  '/syllabi/paths': { pl: '/wykazy/sciezki', en: '/en/syllabi/paths' },
   '/syllabi/$editionId': { pl: '/wykazy/$editionId', en: '/en/syllabi/$editionId' },
   '/syllabi': { pl: '/wykazy', en: '/en/syllabi' },
   '/': { pl: '/', en: '/en' },

@@ -31,6 +31,7 @@ import { Route as AuthenticatedStaffSyllabiIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedStaffSyllabiEditionIdRouteImport } from './routes/_authenticated/_staff/syllabi/$editionId'
 import { Route as AuthenticatedStaffSyllabiAddRouteImport } from './routes/_authenticated/_staff/syllabi/add'
 import { Route as AuthenticatedStaffSyllabiAddSeriesRouteImport } from './routes/_authenticated/_staff/syllabi/add-series'
+import { Route as AuthenticatedStaffSyllabiPathsRouteImport } from './routes/_authenticated/_staff/syllabi/paths'
 import { Route as AuthenticatedStaffTeamIndexRouteImport } from './routes/_authenticated/_staff/team/index'
 import { Route as AuthenticatedStaffTeamUserIdRouteImport } from './routes/_authenticated/_staff/team/$userId'
 import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authenticated/_staff/team/add'
@@ -172,6 +173,12 @@ const AuthenticatedStaffSyllabiAddSeriesRoute =
     path: '/add-series',
     getParentRoute: () => AuthenticatedStaffSyllabiRoute,
   } as any)
+const AuthenticatedStaffSyllabiPathsRoute =
+  AuthenticatedStaffSyllabiPathsRouteImport.update({
+    id: '/paths',
+    path: '/paths',
+    getParentRoute: () => AuthenticatedStaffSyllabiRoute,
+  } as any)
 const AuthenticatedStaffTeamIndexRoute =
   AuthenticatedStaffTeamIndexRouteImport.update({
     id: '/',
@@ -307,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
+  '/syllabi/paths': typeof AuthenticatedStaffSyllabiPathsRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -340,6 +348,7 @@ export interface FileRoutesByTo {
   '/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
+  '/syllabi/paths': typeof AuthenticatedStaffSyllabiPathsRoute
   '/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -383,6 +392,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/syllabi/$editionId': typeof AuthenticatedStaffSyllabiEditionIdRoute
   '/_authenticated/_staff/syllabi/add': typeof AuthenticatedStaffSyllabiAddRoute
   '/_authenticated/_staff/syllabi/add-series': typeof AuthenticatedStaffSyllabiAddSeriesRoute
+  '/_authenticated/_staff/syllabi/paths': typeof AuthenticatedStaffSyllabiPathsRoute
   '/_authenticated/_staff/team/$userId': typeof AuthenticatedStaffTeamUserIdRoute
   '/_authenticated/_staff/team/add': typeof AuthenticatedStaffTeamAddRoute
   '/_authenticated/_staff/work/$id': typeof AuthenticatedStaffWorkIdRoute
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/syllabi/$editionId'
     | '/syllabi/add'
     | '/syllabi/add-series'
+    | '/syllabi/paths'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/syllabi/$editionId'
     | '/syllabi/add'
     | '/syllabi/add-series'
+    | '/syllabi/paths'
     | '/team/$userId'
     | '/team/add'
     | '/work/$id'
@@ -500,6 +512,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/syllabi/$editionId'
     | '/_authenticated/_staff/syllabi/add'
     | '/_authenticated/_staff/syllabi/add-series'
+    | '/_authenticated/_staff/syllabi/paths'
     | '/_authenticated/_staff/team/$userId'
     | '/_authenticated/_staff/team/add'
     | '/_authenticated/_staff/work/$id'
@@ -682,6 +695,13 @@ declare module '@tanstack/react-router' {
       path: '/add-series'
       fullPath: '/syllabi/add-series'
       preLoaderRoute: typeof AuthenticatedStaffSyllabiAddSeriesRouteImport
+      parentRoute: typeof AuthenticatedStaffSyllabiRoute
+    }
+    '/_authenticated/_staff/syllabi/paths': {
+      id: '/_authenticated/_staff/syllabi/paths'
+      path: '/paths'
+      fullPath: '/syllabi/paths'
+      preLoaderRoute: typeof AuthenticatedStaffSyllabiPathsRouteImport
       parentRoute: typeof AuthenticatedStaffSyllabiRoute
     }
     '/_authenticated/_staff/team/': {
@@ -872,6 +892,7 @@ interface AuthenticatedStaffSyllabiRouteChildren {
   AuthenticatedStaffSyllabiEditionIdRoute: typeof AuthenticatedStaffSyllabiEditionIdRoute
   AuthenticatedStaffSyllabiAddRoute: typeof AuthenticatedStaffSyllabiAddRoute
   AuthenticatedStaffSyllabiAddSeriesRoute: typeof AuthenticatedStaffSyllabiAddSeriesRoute
+  AuthenticatedStaffSyllabiPathsRoute: typeof AuthenticatedStaffSyllabiPathsRoute
   AuthenticatedStaffSyllabiIndexRoute: typeof AuthenticatedStaffSyllabiIndexRoute
 }
 
@@ -882,6 +903,7 @@ const AuthenticatedStaffSyllabiRouteChildren: AuthenticatedStaffSyllabiRouteChil
     AuthenticatedStaffSyllabiAddRoute: AuthenticatedStaffSyllabiAddRoute,
     AuthenticatedStaffSyllabiAddSeriesRoute:
       AuthenticatedStaffSyllabiAddSeriesRoute,
+    AuthenticatedStaffSyllabiPathsRoute: AuthenticatedStaffSyllabiPathsRoute,
     AuthenticatedStaffSyllabiIndexRoute: AuthenticatedStaffSyllabiIndexRoute,
   }
 

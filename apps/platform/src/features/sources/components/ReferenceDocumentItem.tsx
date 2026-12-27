@@ -12,7 +12,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import type React from 'react'
 
-import { documentKindLabel } from '../utils'
+import { documentKindLabel, knowledgeDepthLabel } from '../utils'
 
 type ReferenceDocumentItemProps = { document: GetReferenceDocumentsRes['data'][number] }
 
@@ -30,11 +30,19 @@ export const ReferenceDocumentItem: React.FC<ReferenceDocumentItemProps> = ({ do
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{documentKindLabel(document.kind)}</Badge>
         <Badge variant="outline-primary">{document.abbreviation}</Badge>
+        {document.depth !== null && (
+          <Badge variant="outline">{knowledgeDepthLabel(document.depth)}</Badge>
+        )}
       </div>
       <ItemTitle>
         <h2>{document.title}</h2>
       </ItemTitle>
       <ItemDescription className="text-xs">{document.editionLabel}</ItemDescription>
+      {document.partialScope !== null && (
+        <ItemDescription className="text-xs">
+          Zakres częściowy: {document.partialScope}
+        </ItemDescription>
+      )}
     </ItemContent>
     <ItemActions>
       <ChevronRight

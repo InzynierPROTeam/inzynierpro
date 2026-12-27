@@ -1,3 +1,4 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { metadataOnlyAvailability } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -12,6 +13,7 @@ import {
 import { ReferenceDocumentReader } from '../ports/ReferenceDocumentReader.js'
 
 export const locate = Effect.fnUntraced(function* (input: {
+  readonly userId: UserId
   readonly pathId: QualificationPathId
   readonly code: ReferenceDocumentCode
   readonly editionId: Option.Option<DocumentEditionId>
@@ -20,6 +22,7 @@ export const locate = Effect.fnUntraced(function* (input: {
   const storedFiles = yield* StoredFiles
 
   const document = yield* referenceDocumentReader.pathDocument(
+    input.userId,
     input.pathId,
     input.code,
     input.editionId,

@@ -9,6 +9,7 @@ import {
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 
+import { PathScopeNotice } from './PathScopeNotice'
 import { ReferenceDocuments } from './ReferenceDocuments'
 
 export const SourcesSection = () => (
@@ -33,6 +34,7 @@ export const SourcesSection = () => (
         </Button>
       </SectionHeaderActions>
     </SectionHeader>
+    <PathScopeNotice />
     <ReferenceDocuments />
   </section>
 )

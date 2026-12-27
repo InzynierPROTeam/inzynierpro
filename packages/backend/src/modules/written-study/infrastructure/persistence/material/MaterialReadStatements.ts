@@ -19,7 +19,7 @@ import {
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
-import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
+import { referenceDocuments, pathScopeDocuments } from '~backend/database/tables/sources.js'
 import {
   writtenFavoriteQuestions,
   writtenLearningRounds,
@@ -37,7 +37,9 @@ import {
 } from '../../../domain/StudyMaterial.js'
 import { CandidateRow } from '../CandidateStatements.js'
 
-const placements = pathDocuments.as('pd')
+const scopeDocuments = pathScopeDocuments.as('scope')
+
+const placements = scopeDocuments
 
 const documents = referenceDocuments.as('d')
 
@@ -102,7 +104,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
   `
 
   const documentPools = ({ userId, pathId, round }: typeof RoundPools.Encoded) => sql`
-    FROM ${placements}
+    FROM learner_scope_documents(${userId}, ${pathId}) AS scope
     JOIN ${documents} ON ${documents.id} = ${placements.documentId}
     LEFT JOIN ${paths} ON ${paths.qualificationPathId} = ${placements.qualificationPathId}
       AND ${paths.documentId} = ${documents.id}
@@ -155,6 +157,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
         WHERE ${sql.and([
           sql`${available.qualificationPathId} = ${pathId}`,
           sql`${available.documentId} = ${documentId}`,
+          sql`${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))`,
           window.after,
         ])}
         ORDER BY ${window.orderBy}
@@ -180,6 +183,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
         SELECT lr.round, COUNT(${available.revisionId})::integer AS question_count, COUNT(${coveredRevisions.id})::integer AS covered_question_count
         FROM lr
         LEFT JOIN ${available} ON ${available.qualificationPathId} = ${pathId}
+          AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
         ${roundCoverage(userId, sql`lr.round`)}
         GROUP BY lr.round
       `,
@@ -200,10 +204,9 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
             onNone: () => [],
             onSome: id => {
               const start = sql`(
-                SELECT ${pathDocuments.position}
-                FROM ${pathDocuments}
-                WHERE ${pathDocuments.qualificationPathId} = ${pools.pathId}
-                  AND ${pathDocuments.documentId} = ${id}
+                SELECT ${placements.position}
+                FROM learner_scope_documents(${pools.userId}, ${pools.pathId}) AS scope
+                WHERE ${placements.documentId} = ${id}
               )`
 
               return [
@@ -238,21 +241,20 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       `,
     }),
     findPathDocument: SqlSchema.findOneOption({
-      Request: Schema.Struct({ pathId: QualificationPathId, documentId: ReferenceDocumentId }),
+      Request: Schema.Struct({ ...PathLearner.fields, documentId: ReferenceDocumentId }),
       Result: SessionDocument,
-      execute: ({ pathId, documentId }) => sql`
+      execute: ({ userId, pathId, documentId }) => sql`
         SELECT ${pathDocument.columns}
-        FROM ${placements}
+        FROM learner_scope_documents(${userId}, ${pathId}) AS scope
         JOIN ${documents} ON ${documents.id} = ${placements.documentId}
-        WHERE ${placements.qualificationPathId} = ${pathId}
-          AND ${placements.documentId} = ${documentId}
+        WHERE ${placements.documentId} = ${documentId}
         LIMIT 1
       `,
     }),
     findPathPresence: SqlSchema.findOne({
-      Request: Schema.Struct({ pathId: QualificationPathId, questionId: WrittenQuestionId }),
+      Request: Schema.Struct({ ...PathLearner.fields, questionId: WrittenQuestionId }),
       Result: Schema.Struct({ isOnPath: Schema.Boolean }),
-      execute: ({ pathId, questionId }) => sql`
+      execute: ({ userId, pathId, questionId }) => sql`
         SELECT EXISTS (
           SELECT 1
           FROM ${paths}
@@ -261,6 +263,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
             AND ${revisions.publishedAt} IS NOT NULL
           WHERE ${paths.qualificationPathId} = ${pathId}
             AND ${paths.questionId} = ${questionId}
+            AND ${paths.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
         ) AS is_on_path
       `,
     }),
@@ -295,6 +298,7 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
             JOIN ${questions} ON ${questions.id} = ${available.questionId}
             WHERE ${available.qualificationPathId} = ${pathId}
               AND ${available.documentId} = ${documentId}
+              AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
               AND ${uncovered}
             ORDER BY ${questions.createdAt}, ${available.questionId}
             LIMIT ${limit}

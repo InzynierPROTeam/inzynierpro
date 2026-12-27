@@ -25,11 +25,13 @@ import {
   materialUpdateWrittenQuestions,
   materialUpdates,
 } from '~backend/database/tables/material-updates.js'
-import { pathDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
+import { referenceDocuments, pathScopeDocuments } from '~backend/database/tables/sources.js'
 import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 import { QuestionEventKind, revisionWithdrawal } from '../../domain/MaterialUpdate.js'
+
+const scopeDocuments = pathScopeDocuments.as('scope')
 
 const writtenPathQuestions = pathQuestions.as('pq')
 
@@ -39,7 +41,9 @@ const writtenRevisions = questionRevisions.as('r')
 
 const writtenChanges = materialUpdateWrittenQuestions.as('c')
 
-const placements = pathDocuments.as('pd')
+const listedDocumentPosition = Table.expression(PathDocumentPosition)`
+  COALESCE(${scopeDocuments.position}, 2147483647)
+`
 
 const documents = referenceDocuments.as('d')
 
@@ -79,7 +83,7 @@ const changedWrittenQuestion = Table.select({
   ...writtenRevisions.pick('body'),
   documentCode: documents.code,
   documentTitle: documents.title,
-  documentPosition: placements.position,
+  documentPosition: listedDocumentPosition,
 })
 
 const changedOralQuestion = Table.select({
@@ -113,7 +117,7 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
     Result: changedWrittenQuestion.Result,
     key: Schema.Struct({ documentPosition: PathDocumentPosition, questionId: WrittenQuestionId }),
     order: [
-      ['documentPosition', placements.position, 'asc'],
+      ['documentPosition', listedDocumentPosition, 'asc'],
       ['questionId', written.id, 'asc'],
     ],
     rows: ({ pathId, materialUpdateId }, window) => sql`
@@ -123,8 +127,8 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
       JOIN ${writtenRevisions} ON ${writtenRevisions.id} = ${written.currentRevisionId}
       JOIN ${writtenPathQuestions} ON ${writtenPathQuestions.questionId} = ${written.id}
         AND ${writtenPathQuestions.qualificationPathId} = ${pathId}
-      JOIN ${placements} ON ${placements.qualificationPathId} = ${writtenPathQuestions.qualificationPathId}
-        AND ${placements.documentId} = ${writtenPathQuestions.documentId}
+      LEFT JOIN current_scope_documents(${pathId}) AS scope
+        ON ${scopeDocuments.documentId} = ${writtenPathQuestions.documentId}
       JOIN ${documents} ON ${documents.id} = ${writtenPathQuestions.documentId}
       WHERE ${writtenChanges.materialUpdateId} = ${materialUpdateId}
         AND ${window.after}

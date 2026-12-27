@@ -4,6 +4,7 @@ import {
   SectionHeaderTitle,
   SectionHeaderDescription,
 } from '@inzpro/ui/components/section-header'
+import { PathScopeNotice } from '~platform/features/sources/components/PathScopeNotice'
 
 import { Documents } from './Documents'
 
@@ -17,6 +18,7 @@ export const WrittenStudySection = () => (
         </SectionHeaderDescription>
       </SectionHeaderContent>
     </SectionHeader>
+    <PathScopeNotice />
     <Documents />
   </section>
 )

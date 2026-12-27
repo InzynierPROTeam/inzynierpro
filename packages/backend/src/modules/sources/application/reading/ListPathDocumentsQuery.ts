@@ -21,5 +21,5 @@ export const execute = Effect.fn('Sources.ListPathDocumentsQuery.execute')(funct
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
 
-  return yield* referenceDocumentReader.pathDocuments(input.pathId, input.page)
+  return yield* referenceDocumentReader.pathDocuments(input.userId, input.pathId, input.page)
 })

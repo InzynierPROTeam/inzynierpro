@@ -285,6 +285,9 @@ const stubDownloads = () => {
       document: {
         ...document,
         description: null,
+        depth: null,
+        partialScope: null,
+        coveredUnits: [],
         edition: {
           id: '10000000-0000-7000-8000-000000000003',
           label: document.editionLabel,

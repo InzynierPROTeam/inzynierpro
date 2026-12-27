@@ -66,7 +66,9 @@ export const ReferenceDocumentSection = () => {
             <>
               <ReferenceDocumentDetails document={document} />
               {document.files !== undefined && <OfficialDocumentFiles files={document.files} />}
-              {document.edition.availability === fullContentAvailability && <DocumentReader />}
+              {document.edition.availability === fullContentAvailability && (
+                <DocumentReader coveredUnits={document.coveredUnits} />
+              )}
               {document.edition.availability === pdfOnlyAvailability &&
                 document.edition.textKind !== editorialConsolidationText && (
                   <DocumentPdf downloadable={document.edition.downloadable} />

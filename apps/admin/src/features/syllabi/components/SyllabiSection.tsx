@@ -20,6 +20,12 @@ export const SyllabiSection = () => (
       <SectionHeaderActions>
         <Button
           variant="outline"
+          render={<Link to="/syllabi/paths" />}
+        >
+          {m['syllabi.pathOrder']()}
+        </Button>
+        <Button
+          variant="outline"
           render={<Link to="/syllabi/add-series" />}
         >
           {m['syllabi.addSeries']()}

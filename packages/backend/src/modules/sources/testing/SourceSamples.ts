@@ -103,6 +103,9 @@ export const publishedDocument = (
   abbreviation: 'PB',
   title: 'Building law',
   description: Option.none(),
+  depth: Option.none(),
+  partialScope: Option.none(),
+  coveredUnits: [],
   edition: {
     id: editionId,
     label: '2025',

@@ -4,6 +4,7 @@ import { Effect, Layer, Option } from 'effect'
 import {
   documentId,
   editionId,
+  learner,
   pathId,
   publishedDocument,
   section,
@@ -61,7 +62,7 @@ describe('ReferenceDocuments', () => {
   ])('requires full content of a path document: $situation', ({ input, failure }) =>
     Effect.gen(function* () {
       const referenceDocuments = yield* ReferenceDocuments
-      const reading = referenceDocuments.requireFullContent(pathId, code, Option.none())
+      const reading = referenceDocuments.requireFullContent(learner, pathId, code, Option.none())
 
       expect(yield* failureOf(reading)).toBe(failure)
     }).pipe(Effect.provide(reading(input))),

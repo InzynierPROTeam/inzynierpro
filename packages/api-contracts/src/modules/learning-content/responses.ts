@@ -41,6 +41,7 @@ import {
   ReferenceDocumentId,
   ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
+import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
@@ -71,9 +72,17 @@ export const ReferenceDocumentSummary = Schema.Struct({
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   editionLabel: Schema.NonEmptyString,
+  depth: Schema.NullOr(KnowledgeDepth),
+  partialScope: Schema.NullOr(Schema.NonEmptyString),
 })
 
 export type ReferenceDocumentSummary = typeof ReferenceDocumentSummary.Type
+
+export const PathScopeResponse = Schema.Struct({
+  notice: Schema.NullOr(Schema.Struct({ listLabel: Schema.NonEmptyString })),
+})
+
+export type PathScopeResponse = typeof PathScopeResponse.Type
 
 export const ReferenceDocumentsResponse = CursorPaginatedResponse(ReferenceDocumentSummary)
 
@@ -106,6 +115,9 @@ export const ReferenceDocument = Schema.Struct({
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   description: Schema.NullOr(Schema.NonEmptyString),
+  depth: Schema.NullOr(KnowledgeDepth),
+  partialScope: Schema.NullOr(Schema.NonEmptyString),
+  coveredUnits: Schema.Array(DocumentSectionAddress),
   edition: DocumentEdition,
 })
 

@@ -17,7 +17,7 @@ import { ExternalLink as ExternalLinkIcon } from 'lucide-react'
 import type React from 'react'
 import { ExternalLink } from '~platform/components/ExternalLink'
 
-import { documentKindLabel, textKindLabel } from '../utils'
+import { documentKindLabel, knowledgeDepthLabel, textKindLabel } from '../utils'
 
 type ReferenceDocumentDetailsProps = { document: GetReferenceDocumentRes['document'] }
 
@@ -33,6 +33,12 @@ export const ReferenceDocumentDetails: React.FC<ReferenceDocumentDetailsProps> =
           <span className="text-muted-foreground font-normal">{document.title}</span>
         </h1>
       </CardTitle>
+      {document.depth !== null && (
+        <p className="text-muted-foreground text-sm">{knowledgeDepthLabel(document.depth)}</p>
+      )}
+      {document.partialScope !== null && (
+        <p className="text-sm">Zakres częściowy: {document.partialScope}</p>
+      )}
       {document.description !== null && (
         <CardDescription>
           <p>{document.description}</p>

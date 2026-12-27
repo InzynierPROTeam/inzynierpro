@@ -56,6 +56,7 @@ export const fromRetryableQuestions = (
   JOIN ${retriedQuestions} ON ${retriedQuestions.attemptId} = ${attempts.id}
   JOIN ${available} ON ${available.qualificationPathId} = ${attempts.qualificationPathId}
     AND ${available.questionId} = ${retriedQuestions.questionId}
+    AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${attempts.userId}, ${attempts.qualificationPathId}))
   LEFT JOIN ${answers} ON ${answers.id} = ${retriedQuestions.selectedAnswerId}
   WHERE ${attempts.id} = ${attemptId}
     AND ${retriedQuestions.scoredWithdrawn} IS NOT TRUE

@@ -28,7 +28,7 @@ export const execute = Effect.fn('WrittenStudy.SaveQuestionNoteCommand.execute')
   const studyMaterialReader = yield* StudyMaterialReader
   const personalQuestionRepository = yield* PersonalQuestionRepository
 
-  if (!(yield* studyMaterialReader.isPathQuestion(pathId, questionId))) {
+  if (!(yield* studyMaterialReader.isPathQuestion(userId, pathId, questionId))) {
     return yield* new QuestionNotOnPath()
   }
 

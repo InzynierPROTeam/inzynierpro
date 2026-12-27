@@ -97,7 +97,9 @@ export const staffPage = (path: string, entry: string) => {
 }
 
 export const button = (name: string, scope: ParentNode = document) =>
-  [...scope.querySelectorAll('button')].find(element => element.textContent === name)
+  [...scope.querySelectorAll('button')].find(
+    element => (element.getAttribute('aria-label') ?? element.textContent) === name,
+  )
 
 export const press = async (name: string, scope: ParentNode = document) => {
   const element = button(name, scope)

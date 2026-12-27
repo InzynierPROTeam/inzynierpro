@@ -1,3 +1,4 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import type {
@@ -12,6 +13,7 @@ import type { ExamBlueprint, SectionAvailability } from '../../domain/ExamBluepr
 import type { ExamCandidate } from '../../domain/ExamDrawPolicy.js'
 
 type PathBlueprint = {
+  readonly userId: UserId
   readonly pathId: QualificationPathId
   readonly blueprintId: ExamBlueprintId
   readonly version: ExamBlueprintVersion

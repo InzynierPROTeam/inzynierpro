@@ -1,4 +1,5 @@
 import type { CursorPage } from '@inzpro/domain/common/pagination'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type {
@@ -27,15 +28,18 @@ export class ReferenceDocumentReader extends Context.Service<
       documentIds: ReadonlyArray<ReferenceDocumentId>,
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly pathDocuments: (
+      userId: UserId,
       pathId: QualificationPathId,
       page: CursorPageRequest,
     ) => Effect.Effect<CursorPage<ReferenceDocumentSummary>, InfrastructureError | InvalidCursor>
     readonly pathDocument: (
+      userId: UserId,
       pathId: QualificationPathId,
       code: ReferenceDocumentCode,
       editionId?: Option.Option<DocumentEditionId>,
     ) => Effect.Effect<Option.Option<PublishedReferenceDocument>, InfrastructureError>
     readonly packageDocuments: (
+      userId: UserId,
       pathId: QualificationPathId,
     ) => Effect.Effect<ReadonlyArray<PackageDocument>, InfrastructureError>
     readonly editionSectionsAt: (

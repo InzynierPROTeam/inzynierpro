@@ -14,7 +14,7 @@ export default Effect.gen(function* () {
     actor_kind text NOT NULL CHECK (actor_kind IN ('account','bootstrap')),
     actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     operation text NOT NULL CHECK (operation IN (
-      'start_eli_build','create_syllabus_series','create_syllabus_edition','save_syllabus_interpretation','read_syllabus_edition','create_edition','edit_edition','discard_edition','save_unit','remove_unit',
+      'start_eli_build','create_syllabus_series','create_syllabus_edition','save_syllabus_interpretation','read_syllabus_edition','reorder_path_documents','create_edition','edit_edition','discard_edition','save_unit','remove_unit',
       'record_relocation','publish_edition','publish_reviewed_edition','analyze_edition_impact',
       'set_current_edition','change_edition_sharing','create_document','edit_document',
       'add_team_member','change_team_member_access','remove_team_member','bootstrap_staff',

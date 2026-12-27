@@ -27,7 +27,7 @@ export const execute = Effect.fn('WrittenStudy.GetFavoritesPreviewQuery.execute'
   const personalQuestionReader = yield* PersonalQuestionReader
 
   const document = yield* Effect.transposeOption(
-    Option.map(documentId, id => studyMaterialReader.pathDocument(pathId, id)),
+    Option.map(documentId, id => studyMaterialReader.pathDocument(userId, pathId, id)),
   )
 
   if (Option.isSome(document) && Option.isNone(document.value)) {

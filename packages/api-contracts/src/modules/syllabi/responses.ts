@@ -5,6 +5,7 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { DocumentPageCount } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
+import { PathScopeVersion } from '@inzpro/domain/modules/learning-content/path-scope'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   InterpretationVersion,
@@ -151,3 +152,29 @@ export const LegalCitation = Schema.Struct({
 })
 
 export type LegalCitation = typeof LegalCitation.Type
+
+export const ScopedPath = Schema.Struct({
+  documents: Schema.Array(
+    Schema.Struct({
+      id: ReferenceDocumentId,
+      abbreviation: Schema.NonEmptyString,
+      title: Schema.NonEmptyString,
+    }),
+  ),
+  versions: Schema.Array(
+    Schema.Struct({
+      version: PathScopeVersion,
+      label: Schema.NonEmptyString,
+      sessionIds: Schema.Array(ExamSessionId),
+      documents: Schema.Array(
+        Schema.Struct({
+          documentId: ReferenceDocumentId,
+          depth: Schema.NullOr(KnowledgeDepth),
+          partialScope: Schema.NullOr(Schema.NonEmptyString),
+        }),
+      ),
+    }),
+  ),
+})
+
+export type ScopedPath = typeof ScopedPath.Type

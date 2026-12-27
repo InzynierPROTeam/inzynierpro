@@ -125,16 +125,20 @@ integration('SqlStudyMaterialReader', shared => {
 
     it.effect('knows which documents and questions belong to the path', () =>
       Effect.gen(function* () {
-        const { documentId, pathId, questions } = yield* studyLearner(1)
+        const { learner, documentId, pathId, questions } = yield* studyLearner(1)
         const elsewhere = yield* studyLearner(0)
         const studyMaterialReader = yield* StudyMaterialReader
         const outside = yield* addExamDocument(elsewhere.pathId)
 
-        expect(yield* studyMaterialReader.isPathQuestion(pathId, questions[0]!.id)).toBe(true)
-        expect(Option.isSome(yield* studyMaterialReader.pathDocument(pathId, documentId))).toBe(
-          true,
-        )
-        expect(yield* studyMaterialReader.pathDocument(pathId, outside)).toEqual(
+        expect(
+          yield* studyMaterialReader.isPathQuestion(learner.userId, pathId, questions[0]!.id),
+        ).toBe(true)
+        expect(
+          Option.isSome(
+            yield* studyMaterialReader.pathDocument(learner.userId, pathId, documentId),
+          ),
+        ).toBe(true)
+        expect(yield* studyMaterialReader.pathDocument(learner.userId, pathId, outside)).toEqual(
           pathId === elsewhere.pathId ? expect.anything() : Option.none(),
         )
       }),

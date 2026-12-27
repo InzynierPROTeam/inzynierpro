@@ -29,7 +29,7 @@ export const execute = Effect.fn('LearningContent.ListLinkedOralQuestionsQuery.e
   const { userId, pathId, code, address, page, editionId = Option.none() } = input
 
   yield* preparationAccess.require(userId, pathId, { part: oralExamAccess })
-  const document = yield* referenceDocuments.requireFullContent(pathId, code, editionId)
+  const document = yield* referenceDocuments.requireFullContent(userId, pathId, code, editionId)
 
   return yield* linkedQuestionReader.linkedOralQuestions(
     { pathId, documentId: document.id },

@@ -1,10 +1,10 @@
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
-import {
-  PathDocumentPosition,
-  ReferenceDocumentId,
-} from '@inzpro/domain/modules/learning-content/reference-document'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
@@ -13,14 +13,35 @@ import {
   documentSectionContents,
   eliBuilds,
   pathDocuments,
+  pathScopeDocuments,
+  pathScopeVersions,
+  pathScopeVersionSessions,
   referenceDocuments,
   sectionRelocations,
 } from '~backend/database/tables/sources.js'
 import * as Table from '~backend/runtime/database/Table.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-const nextDocument = Table.select({
-  position: Table.expression(PathDocumentPosition)`COALESCE(MAX(${pathDocuments.position}), 0) + 1`,
+const testScopeLabel = 'Test list'
+
+const PathDocument = Schema.Struct({
+  pathId: QualificationPathId,
+  documentId: ReferenceDocumentId,
+})
+
+export const ScopeVersionFixture = Schema.Struct({
+  pathId: QualificationPathId,
+  label: Schema.NonEmptyString,
+  sessionIds: Schema.Array(ExamSessionId),
+  documents: Schema.Array(
+    Schema.Struct({
+      documentId: ReferenceDocumentId,
+      editionId: Schema.optionalKey(DocumentEditionId),
+      depth: Schema.optionalKey(KnowledgeDepth),
+      partialScope: Schema.optionalKey(Schema.NonEmptyString),
+      coveredUnits: Schema.optionalKey(Schema.Array(DocumentSectionAddress)),
+    }),
+  ),
 })
 
 const buildFailure = Table.select({ failureReason: eliBuilds.failureReason })
@@ -140,15 +161,6 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${referenceDocuments.id} = ${documentId}
     `,
   }),
-  findNextDocumentPosition: SqlSchema.findOne({
-    Request: QualificationPathId,
-    Result: nextDocument.Result,
-    execute: pathId => sql`
-      SELECT ${nextDocument.columns}
-      FROM ${pathDocuments}
-      WHERE ${pathDocuments.qualificationPathId} = ${pathId}
-    `,
-  }),
   addEliBuild: SqlSchema.void({
     Request: eliBuilds.insertSchema('identifier', 'actorId'),
     execute: values => sql`INSERT INTO ${eliBuilds} ${sql.insert(values)}`,
@@ -183,9 +195,89 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${eliBuilds.id} = ${id}
     `,
   }),
-  attachDocument: SqlSchema.void({
-    Request: pathDocuments.insertSchema('qualificationPathId', 'documentId', 'position'),
+  registerDocument: SqlSchema.void({
+    Request: pathDocuments.insertSchema('qualificationPathId', 'documentId'),
     execute: values => sql`INSERT INTO ${pathDocuments} ${sql.insert(values)}`,
+  }),
+  ensureScopeVersion: SqlSchema.void({
+    Request: QualificationPathId,
+    execute: pathId => sql`
+      INSERT INTO ${pathScopeVersions} (${Table.names(
+        pathScopeVersions.qualificationPathId,
+        pathScopeVersions.version,
+        pathScopeVersions.label,
+      )})
+      VALUES (${pathId}, 1, ${testScopeLabel})
+      ON CONFLICT (${Table.names(pathScopeVersions.qualificationPathId, pathScopeVersions.version)}) DO NOTHING
+    `,
+  }),
+  appendToEveryScope: SqlSchema.void({
+    Request: PathDocument,
+    execute: ({ pathId, documentId }) => sql`
+      INSERT INTO ${pathScopeDocuments} (${Table.names(
+        pathScopeDocuments.scopeVersionId,
+        pathScopeDocuments.qualificationPathId,
+        pathScopeDocuments.documentId,
+        pathScopeDocuments.position,
+      )})
+      SELECT ${pathScopeVersions.id}, ${pathId}, ${documentId},
+        COALESCE((
+          SELECT MAX(${pathScopeDocuments.position})
+          FROM ${pathScopeDocuments}
+          WHERE ${pathScopeDocuments.scopeVersionId} = ${pathScopeVersions.id}
+        ), 0) + 1
+      FROM ${pathScopeVersions}
+      WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+    `,
+  }),
+  addScopeVersion: SqlSchema.void({
+    Request: ScopeVersionFixture,
+    execute: ({ pathId, label, sessionIds, documents }) => sql`
+      WITH version AS (
+        INSERT INTO ${pathScopeVersions} (${Table.names(
+          pathScopeVersions.qualificationPathId,
+          pathScopeVersions.version,
+          pathScopeVersions.label,
+        )})
+        SELECT ${pathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label}
+        FROM ${pathScopeVersions}
+        WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+        RETURNING id
+      ), sessions AS (
+        INSERT INTO ${pathScopeVersionSessions} (${Table.names(
+          pathScopeVersionSessions.scopeVersionId,
+          pathScopeVersionSessions.examSessionId,
+        )})
+        SELECT version.id, session.id
+        FROM version, unnest(${sessionIds}::uuid[]) AS session(id)
+      ), registered AS (
+        INSERT INTO ${pathDocuments} (${Table.names(
+          pathDocuments.qualificationPathId,
+          pathDocuments.documentId,
+        )})
+        SELECT ${pathId}, listed.id
+        FROM unnest(${documents.map(document => document.documentId)}::uuid[]) AS listed(id)
+        ON CONFLICT DO NOTHING
+      )
+      INSERT INTO ${pathScopeDocuments} (${Table.names(
+        pathScopeDocuments.scopeVersionId,
+        pathScopeDocuments.qualificationPathId,
+        pathScopeDocuments.documentId,
+        pathScopeDocuments.editionId,
+        pathScopeDocuments.position,
+        pathScopeDocuments.depth,
+        pathScopeDocuments.partialScope,
+        pathScopeDocuments.coveredUnits,
+      )})
+      SELECT version.id, ${pathId}, listed."documentId", listed."editionId", listed.position,
+        listed.depth, listed."partialScope", COALESCE(listed."coveredUnits", '[]'::jsonb)
+      FROM version, jsonb_to_recordset(${JSON.stringify(
+        documents.map((document, index) => ({ ...document, position: index + 1 })),
+      )}::jsonb) AS listed(
+        "documentId" uuid, "editionId" uuid, position integer, depth text,
+        "partialScope" text, "coveredUnits" jsonb
+      )
+    `,
   }),
 })
 

@@ -1,5 +1,7 @@
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { documentSectionsQueryOptions } from '@inzpro/queries/modules/learning-content/queries'
 import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
+import type React from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
@@ -7,7 +9,11 @@ import { apiHttpClient } from '~platform/lib/api-client'
 import { referenceDocumentRouteApi } from '../utils'
 import { DocumentContent } from './DocumentContent'
 
-export const DocumentReader = () => {
+type DocumentReaderProps = {
+  coveredUnits: ReadonlyArray<DocumentSectionAddress>
+}
+
+export const DocumentReader: React.FC<DocumentReaderProps> = ({ coveredUnits }) => {
   const {
     selectedPath,
     session: { user },
@@ -25,7 +31,12 @@ export const DocumentReader = () => {
         })}
         isDataEmpty={() => false}
       >
-        {({ sections }) => <DocumentContent sections={sections} />}
+        {({ sections }) => (
+          <DocumentContent
+            sections={sections}
+            coveredUnits={coveredUnits}
+          />
+        )}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )

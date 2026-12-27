@@ -32,6 +32,9 @@ const toPublishedDocument = (row: PublishedDocumentRecord): PublishedReferenceDo
   abbreviation: row.abbreviation,
   title: row.title,
   description: row.description,
+  depth: row.depth,
+  partialScope: row.partialScope,
+  coveredUnits: row.coveredUnits,
   edition: {
     id: row.editionId,
     label: row.editionLabel,
@@ -84,19 +87,22 @@ export const layer = Layer.effect(
         return rows.length === ids.length
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
       pathDocuments: Effect.fn('Sources.SqlReferenceDocumentReader.pathDocuments')(function* (
+        userId,
         pathId,
         req,
       ) {
-        const page = yield* statements.paginate({ pathId }, req)
+        const page = yield* statements.paginate({ userId, pathId }, req)
 
         return mapCursorPage(page, toDocumentSummary)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
       pathDocument: Effect.fn('Sources.SqlReferenceDocumentReader.pathDocument')(function* (
+        userId,
         pathId,
         code,
         editionId,
       ) {
         const document = yield* statements.findPathDocument({
+          userId,
           pathId,
           code,
           editionId: editionId ?? Option.none(),
@@ -105,9 +111,10 @@ export const layer = Layer.effect(
         return Option.map(document, toPublishedDocument)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),
       packageDocuments: Effect.fn('Sources.SqlReferenceDocumentReader.packageDocuments')(function* (
+        userId,
         pathId,
       ) {
-        const rows = yield* statements.findPackageDocuments(pathId)
+        const rows = yield* statements.findPackageDocuments({ userId, pathId })
 
         return rows.map(toPackageDocument)
       }, InfrastructureError.wrap('ReferenceDocumentReader')),

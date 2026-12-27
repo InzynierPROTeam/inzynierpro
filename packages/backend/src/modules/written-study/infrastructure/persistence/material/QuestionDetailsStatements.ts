@@ -127,6 +127,7 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => ({
       ) latest ON true
       WHERE ${available.qualificationPathId} = ${pathId}
         AND ${available.questionId} = ${questionId}
+        AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
       LIMIT 1
     `,
   }),

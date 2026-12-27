@@ -1,3 +1,4 @@
+import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   type DocumentEditionId,
   fullContentAvailability,
@@ -30,6 +31,7 @@ export class ReferenceDocuments extends Context.Service<
       documentIds: ReadonlyArray<ReferenceDocumentId>,
     ) => Effect.Effect<boolean, InfrastructureError>
     readonly requireFullContent: (
+      userId: UserId,
       pathId: QualificationPathId,
       code: ReferenceDocumentCode,
       editionId: Option.Option<DocumentEditionId>,
@@ -60,8 +62,13 @@ export class ReferenceDocuments extends Context.Service<
           return yield* referenceDocumentReader.documentsExist(documentIds)
         }),
         requireFullContent: Effect.fn('Sources.ReferenceDocuments.requireFullContent')(
-          function* (pathId, code, editionId) {
-            const document = yield* referenceDocumentReader.pathDocument(pathId, code, editionId)
+          function* (userId, pathId, code, editionId) {
+            const document = yield* referenceDocumentReader.pathDocument(
+              userId,
+              pathId,
+              code,
+              editionId,
+            )
 
             if (Option.isNone(document)) {
               return yield* new ReferenceDocumentNotFound()

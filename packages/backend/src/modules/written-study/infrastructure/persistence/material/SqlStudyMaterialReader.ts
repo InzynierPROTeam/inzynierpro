@@ -44,14 +44,15 @@ export const layer = Layer.effect(
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
       pathDocument: Effect.fn('WrittenStudy.SqlStudyMaterialReader.pathDocument')(
-        (pathId, documentId) => statements.findPathDocument({ pathId, documentId }),
+        (userId, pathId, documentId) => statements.findPathDocument({ userId, pathId, documentId }),
         InfrastructureError.wrap('StudyMaterialReader'),
       ),
       isPathQuestion: Effect.fn('WrittenStudy.SqlStudyMaterialReader.isPathQuestion')(function* (
+        userId,
         pathId,
         questionId,
       ) {
-        const { isOnPath } = yield* statements.findPathPresence({ pathId, questionId })
+        const { isOnPath } = yield* statements.findPathPresence({ userId, pathId, questionId })
 
         return isOnPath
       }, InfrastructureError.wrap('StudyMaterialReader')),

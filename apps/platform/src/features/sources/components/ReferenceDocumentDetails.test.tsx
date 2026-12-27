@@ -30,6 +30,9 @@ const standard = Schema.decodeSync(ReferenceDocument)({
   abbreviation: 'PN-EN 1990',
   title: 'Eurokod. Podstawy projektowania konstrukcji',
   description: 'Pełny tekst normy można nabyć w Polskim Komitecie Normalizacyjnym.',
+  depth: null,
+  partialScope: null,
+  coveredUnits: [],
   edition: {
     id: '21000000-0000-7000-8000-000000000003',
     label: 'PN-EN 1990:2004',
@@ -57,4 +60,15 @@ test('a metadata-only standard shows its description and external link', async (
   expect(container.textContent).toContain('Tekst pierwotny')
   expect(container.textContent).toContain('1 listopada 2004')
   expect(container.querySelector('a')?.getAttribute('href')).toBe('https://www.pkn.pl/')
+})
+
+test('shows the depth and the partial scope the list asks for', async () => {
+  await renderDocument({
+    ...standard,
+    depth: 'general',
+    partialScope: 'Tylko przepisy o projektowaniu.',
+  })
+
+  expect(container.textContent).toContain('Znajomość ogólna')
+  expect(container.textContent).toContain('Zakres częściowy: Tylko przepisy o projektowaniu.')
 })

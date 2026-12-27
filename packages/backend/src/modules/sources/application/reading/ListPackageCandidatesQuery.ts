@@ -19,7 +19,7 @@ export const execute = Effect.fn('Sources.ListPackageCandidatesQuery.execute')(f
   yield* preparationAccess.require(input.userId, input.pathId)
 
   const referenceDocumentReader = yield* ReferenceDocumentReader
-  const documents = yield* referenceDocumentReader.packageDocuments(input.pathId)
+  const documents = yield* referenceDocumentReader.packageDocuments(input.userId, input.pathId)
 
   return documents.map(toPackageCandidate)
 })

@@ -103,6 +103,7 @@ integration('SqlExamBlueprintReader', shared => {
         yield* attachExamQuestion(otherPathId, documentId, moved!.id)
 
         const blueprint = {
+          userId,
           pathId: exam.pathId,
           blueprintId: exam.blueprintId,
           version: exam.version,

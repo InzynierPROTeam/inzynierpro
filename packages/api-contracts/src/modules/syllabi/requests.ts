@@ -35,6 +35,14 @@ export const SyllabusEditionsQuery = Schema.Struct({
   seriesId: Schema.optional(SyllabusSeriesId),
 })
 
+export const ScopedPathParams = Schema.Struct({ pathId: QualificationPathId })
+
+export const PathDocumentOrderPayload = Schema.Struct({
+  documentIds: Schema.NonEmptyArray(ReferenceDocumentId).check(
+    Schema.isMaxLength(maxSyllabusItems),
+  ),
+})
+
 export const CitationQuery = Schema.Struct({ citation: text(maxSyllabusTitleLength) })
 
 export const SyllabusSeriesPayload = Schema.Struct({

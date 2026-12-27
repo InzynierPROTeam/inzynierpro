@@ -13,6 +13,7 @@ import {
   ReferenceDocumentId,
   ReferenceDocumentKind,
 } from '@inzpro/domain/modules/learning-content/reference-document'
+import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 
@@ -23,6 +24,8 @@ export const ReferenceDocumentSummary = Schema.Struct({
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   editionLabel: Schema.NonEmptyString,
+  depth: Schema.OptionFromNullOr(KnowledgeDepth),
+  partialScope: Schema.OptionFromNullOr(Schema.NonEmptyString),
 })
 
 export type ReferenceDocumentSummary = typeof ReferenceDocumentSummary.Type
@@ -47,6 +50,9 @@ export const PublishedReferenceDocument = Schema.Struct({
   abbreviation: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   description: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  depth: Schema.OptionFromNullOr(KnowledgeDepth),
+  partialScope: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  coveredUnits: Schema.Array(DocumentSectionAddress),
   edition: PublishedEdition,
 })
 
