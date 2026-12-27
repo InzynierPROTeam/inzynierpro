@@ -109,6 +109,9 @@ export default Effect.gen(function* () {
     qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
     version integer NOT NULL CHECK (version > 0),
     label text NOT NULL CHECK (length(label) > 0),
+    acts_label text CHECK (length(acts_label) > 0),
+    standards_label text CHECK (length(standards_label) > 0),
+    previous_version_id uuid REFERENCES path_scope_versions(id),
     UNIQUE (qualification_path_id, version),
     UNIQUE (id, qualification_path_id),
     created_at timestamptz(3) NOT NULL DEFAULT now()
@@ -116,7 +119,8 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE path_scope_version_sessions (
     scope_version_id uuid NOT NULL REFERENCES path_scope_versions(id),
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
-    PRIMARY KEY (scope_version_id, exam_session_id)
+    list_kind text NOT NULL CHECK (list_kind IN ('legal_acts','standards')),
+    PRIMARY KEY (scope_version_id, exam_session_id, list_kind)
   )`
   yield* sql`CREATE TABLE path_scope_documents (
     scope_version_id uuid NOT NULL,
@@ -142,12 +146,15 @@ export default Effect.gen(function* () {
     ORDER BY EXISTS (
       SELECT 1 FROM path_scope_version_sessions s
       WHERE s.scope_version_id = v.id AND s.exam_session_id = session
-    ) DESC, (
+    ) DESC, CASE WHEN NOT EXISTS (
+      SELECT 1 FROM path_scope_version_sessions s
+      WHERE s.scope_version_id = v.id AND s.exam_session_id = session
+    ) THEN (
       SELECT MAX(e.written_at)
       FROM path_scope_version_sessions s
       JOIN exam_sessions e ON e.id = s.exam_session_id
       WHERE s.scope_version_id = v.id
-    ) DESC NULLS LAST, v.version DESC
+    ) END DESC NULLS LAST, v.version DESC
     LIMIT 1
   $$`
   yield* sql`CREATE FUNCTION learner_exam_session(learner uuid, path uuid) RETURNS uuid LANGUAGE sql STABLE AS $$

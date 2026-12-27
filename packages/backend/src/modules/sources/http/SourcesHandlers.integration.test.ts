@@ -207,7 +207,8 @@ integration('SourcesHandlers', shared => {
           const scope = yield* visitor.client.Sources.GetPathScope({ params })
 
           return {
-            notice: scope.notice,
+            acts: scope.acts,
+            standards: scope.standards,
             listsStandards: listed.data.some(document => document.id === springOnlyDocument),
             packagesStandards: packaged.documents.some(
               document => document.id === springOnlyDocument,
@@ -217,7 +218,8 @@ integration('SourcesHandlers', shared => {
         })
 
         expect(yield* studying(springSession)).toEqual({
-          notice: null,
+          acts: { listLabel: 'Wykaz wiosna 2027', isCurrent: true },
+          standards: { listLabel: 'Wykaz norm wiosna 2027', isCurrent: true },
           listsStandards: true,
           packagesStandards: true,
           buildingLawDepth: null,
@@ -229,9 +231,14 @@ integration('SourcesHandlers', shared => {
           buildingLawDepth: 'general',
         }
 
-        expect(yield* studying(autumnSession)).toEqual({ notice: null, ...autumnList })
+        expect(yield* studying(autumnSession)).toEqual({
+          acts: { listLabel: 'Wykaz jesień 2027', isCurrent: true },
+          standards: null,
+          ...autumnList,
+        })
         expect(yield* studying(unlistedSession)).toEqual({
-          notice: { listLabel: 'Wykaz jesień 2027' },
+          acts: { listLabel: 'Wykaz jesień 2027', isCurrent: false },
+          standards: null,
           ...autumnList,
         })
       }),

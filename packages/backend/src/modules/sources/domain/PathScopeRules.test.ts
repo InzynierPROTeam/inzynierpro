@@ -2,12 +2,15 @@ import { describe, expect, it } from '@effect/vitest'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option } from 'effect'
 
-import { noticeOf, ordersEveryDocument } from './PathScopeRules.js'
+import { listStatusesOf, ordersEveryDocument } from './PathScopeRules.js'
 
-const list = {
-  label: 'Spring list',
-  namesSessions: true,
-  namesLearnerSession: false,
+const studied = {
+  actsLabel: Option.some('Acts spring'),
+  standardsLabel: Option.some('Standards spring'),
+  namesActsSessions: true,
+  namesStandardsSessions: true,
+  namesLearnerActsSession: true,
+  namesLearnerStandardsSession: false,
   learnerHasSession: true,
 }
 
@@ -24,15 +27,27 @@ describe('PathScopeRules', () => {
     expect(ordersEveryDocument([first, second], ordered)).toBe(accepted)
   })
 
-  it('says the list of the learner’s session is not out yet and names the one they study', () => {
-    expect(noticeOf(list)).toEqual(Option.some({ listLabel: 'Spring list' }))
+  it('says for each list on its own whether it covers the learner’s session', () => {
+    expect(listStatusesOf(studied)).toEqual({
+      acts: Option.some({ listLabel: 'Acts spring', isCurrent: true }),
+      standards: Option.some({ listLabel: 'Standards spring', isCurrent: false }),
+    })
   })
 
   it.each([
-    { situation: 'the list is the one of their session', change: { namesLearnerSession: true } },
-    { situation: 'the path has no list for any session', change: { namesSessions: false } },
-    { situation: 'they have not chosen a session', change: { learnerHasSession: false } },
-  ])('stays silent when $situation', ({ change }) => {
-    expect(noticeOf({ ...list, ...change })).toEqual(Option.none())
+    { situation: 'the path has no such list', change: { standardsLabel: Option.none() } },
+    {
+      situation: 'no list of that kind names a session',
+      change: { namesStandardsSessions: false },
+    },
+  ])('says nothing about standards when $situation', ({ change }) => {
+    expect(listStatusesOf({ ...studied, ...change }).standards).toEqual(Option.none())
+  })
+
+  it('says nothing to a learner who has not chosen a session', () => {
+    expect(listStatusesOf({ ...studied, learnerHasSession: false })).toEqual({
+      acts: Option.none(),
+      standards: Option.none(),
+    })
   })
 })

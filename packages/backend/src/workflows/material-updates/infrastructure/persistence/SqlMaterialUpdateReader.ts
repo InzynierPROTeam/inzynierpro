@@ -1,3 +1,4 @@
+import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
@@ -35,7 +36,16 @@ export const layer = Layer.effect(
 
         return Object.values(Arr.groupBy(rows, (row): string => row.versionId)).map(version => ({
           versionId: version[0].versionId,
-          written: version.map(({ questionId, change }) => ({ questionId, change })),
+          written: version.flatMap(row =>
+            row.examPart === writtenExamAccess
+              ? [{ questionId: row.questionId, change: row.change }]
+              : [],
+          ),
+          oral: version.flatMap(row =>
+            row.examPart === oralExamAccess
+              ? [{ questionId: row.questionId, change: row.change }]
+              : [],
+          ),
         }))
       }, InfrastructureError.wrap('MaterialUpdateReader')),
       studying: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.studying')(function* (

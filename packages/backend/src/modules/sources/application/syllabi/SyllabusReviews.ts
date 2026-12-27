@@ -1,3 +1,4 @@
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
@@ -10,7 +11,7 @@ import {
   type SyllabusEditionId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Context, type DateTime, Effect, Layer, Option } from 'effect'
+import { Array as Arr, Context, type DateTime, Effect, Layer, Option } from 'effect'
 import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -23,6 +24,7 @@ import type {
   SyllabusSeries,
 } from '../../domain/syllabi/SyllabusModel.js'
 import * as SyllabusReviewRules from '../../domain/syllabi/SyllabusReviewRules.js'
+import type { ScopeBase } from '../../domain/syllabi/SyllabusScopeRules.js'
 import * as SyllabusScopeRules from '../../domain/syllabi/SyllabusScopeRules.js'
 import { EliBuildReader } from '../ports/EliBuildReader.js'
 import { PathScopeReader } from '../ports/PathScopeReader.js'
@@ -34,8 +36,15 @@ export type EditionChange = {
   readonly toEditionId: DocumentEditionId
 }
 
+export type PlannedScopeVersion = {
+  readonly base: Option.Option<ScopeBase>
+  readonly sessionIds: ReadonlyArray<ExamSessionId>
+  readonly documents: ReadonlyArray<SyllabusScopeRules.ScopeDocument>
+}
+
 export type PlannedPathScope = {
   readonly pathId: QualificationPathId
+  readonly versions: ReadonlyArray<PlannedScopeVersion>
   readonly documents: ReadonlyArray<SyllabusScopeRules.ScopeDocument>
   readonly addedDocumentIds: ReadonlyArray<ReferenceDocumentId>
   readonly droppedDocumentIds: ReadonlyArray<ReferenceDocumentId>
@@ -98,7 +107,9 @@ export class SyllabusReviews extends Context.Service<
       const documentsOf = Effect.fnUntraced(function* (paths: ReadonlyArray<PlannedPathScope>) {
         const ids = new Set(
           paths.flatMap(path => [
-            ...path.documents.map(document => document.documentId),
+            ...path.versions.flatMap(version =>
+              version.documents.map(document => document.documentId),
+            ),
             ...path.droppedDocumentIds,
           ]),
         )
@@ -153,17 +164,37 @@ export class SyllabusReviews extends Context.Service<
         )
       })
 
-      const planPath = Effect.fnUntraced(function* (
+      const basesOf = Effect.fnUntraced(function* (
+        pathId: QualificationPathId,
+        sessionIds: ReadonlyArray<ExamSessionId>,
+      ) {
+        const sessions = sessionIds.length === 0 ? [Option.none()] : sessionIds.map(Option.some)
+
+        const applied = yield* Effect.forEach(sessions, sessionId =>
+          Effect.map(pathScopeReader.appliedVersion(pathId, sessionId), base => ({
+            sessionId,
+            base,
+          })),
+        )
+
+        return Object.values(
+          Arr.groupBy(applied, ({ base }) =>
+            Option.match(base, { onNone: () => 'none', onSome: ({ id }): string => id }),
+          ),
+        ).map(group => ({
+          base: group[0].base,
+          sessionId: group[0].sessionId,
+          sessionIds: group.flatMap(({ sessionId }) => Option.toArray(sessionId)),
+        }))
+      })
+
+      const planVersion = Effect.fnUntraced(function* (
         pathId: QualificationPathId,
         listed: ReadonlyArray<SyllabusScopeRules.ScopeDocument>,
         series: SyllabusSeries,
-        edition: SyllabusEdition,
+        sessionId: Option.Option<ExamSessionId>,
       ) {
-        const applying = yield* pathScopeReader.applying(
-          pathId,
-          Option.fromUndefinedOr(edition.sessionIds[0]),
-        )
-
+        const applying = yield* pathScopeReader.applying(pathId, sessionId)
         const listedIds = new Set(listed.map(document => document.documentId))
 
         const carried = applying.filter(
@@ -203,7 +234,6 @@ export class SyllabusReviews extends Context.Service<
         }
 
         return {
-          pathId,
           documents,
           addedDocumentIds: documents
             .map(document => document.documentId)
@@ -212,6 +242,37 @@ export class SyllabusReviews extends Context.Service<
             .map(document => document.documentId)
             .filter(id => !staying.has(id)),
           editionChanges,
+        }
+      })
+
+      const planPath = Effect.fnUntraced(function* (
+        pathId: QualificationPathId,
+        listed: ReadonlyArray<SyllabusScopeRules.ScopeDocument>,
+        series: SyllabusSeries,
+        edition: SyllabusEdition,
+      ) {
+        const versions = yield* Effect.forEach(
+          yield* basesOf(pathId, edition.sessionIds),
+          ({ base, sessionId, sessionIds }) =>
+            Effect.map(planVersion(pathId, listed, series, sessionId), planned => ({
+              ...planned,
+              base,
+              sessionIds,
+            })),
+        )
+
+        return {
+          pathId,
+          versions,
+          documents: versions[0]?.documents ?? [],
+          addedDocumentIds: Arr.dedupe(versions.flatMap(version => version.addedDocumentIds)),
+          droppedDocumentIds: Arr.dedupe(versions.flatMap(version => version.droppedDocumentIds)),
+          editionChanges: Arr.dedupeWith(
+            versions.flatMap(version => version.editionChanges),
+            (first, second) =>
+              first.fromEditionId === second.fromEditionId &&
+              first.toEditionId === second.toEditionId,
+          ),
         } satisfies PlannedPathScope
       })
 

@@ -1,7 +1,14 @@
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import type { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
-import type { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
+import {
+  type KnowledgeDepth,
+  legalActsSyllabus,
+  standardsSyllabus,
+  type SyllabusKind,
+} from '@inzpro/domain/modules/learning-content/syllabus'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option } from 'effect'
 
@@ -13,6 +20,18 @@ export type ScopeDocument = {
   readonly depth: Option.Option<KnowledgeDepth>
   readonly partialScope: Option.Option<string>
   readonly coveredUnits: ReadonlyArray<DocumentSectionAddress>
+}
+
+export type ScopeSession = {
+  readonly sessionId: ExamSessionId
+  readonly listKind: SyllabusKind
+}
+
+export type ScopeBase = {
+  readonly id: PathScopeVersionId
+  readonly actsLabel: Option.Option<string>
+  readonly standardsLabel: Option.Option<string>
+  readonly sessions: ReadonlyArray<ScopeSession>
 }
 
 export type ResolvedItem = Pick<ScopeDocument, 'documentId' | 'editionId'>
@@ -79,4 +98,39 @@ export const merge = (
   }
 
   return merged
+}
+
+export const nextVersion = ({
+  kind,
+  label,
+  sessionIds,
+  base,
+}: {
+  readonly kind: SyllabusKind
+  readonly label: string
+  readonly sessionIds: ReadonlyArray<ExamSessionId>
+  readonly base: Option.Option<ScopeBase>
+}) => {
+  const listed = new Set(sessionIds)
+
+  const carried = Option.match(base, {
+    onNone: () => [],
+    onSome: ({ sessions }) =>
+      sessions.filter(session => session.listKind !== kind && listed.has(session.sessionId)),
+  })
+
+  const inherited = (listKind: SyllabusKind) =>
+    kind === listKind
+      ? Option.some(label)
+      : Option.flatMap(base, previous =>
+          listKind === legalActsSyllabus ? previous.actsLabel : previous.standardsLabel,
+        )
+
+  return {
+    label,
+    actsLabel: inherited(legalActsSyllabus),
+    standardsLabel: inherited(standardsSyllabus),
+    previousVersionId: Option.map(base, ({ id }) => id),
+    sessions: [...sessionIds.map(sessionId => ({ sessionId, listKind: kind })), ...carried],
+  }
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@effect/vitest'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  legalActsSyllabus,
+  standardsSyllabus,
+} from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Option } from 'effect'
 
@@ -83,5 +89,52 @@ describe('SyllabusScopeRules', () => {
     const listed = { ...scoped(1), editionId: Option.some(edition) }
 
     expect(SyllabusScopeRules.merge([scoped(1)], [listed])).toEqual([listed])
+  })
+})
+
+const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
+
+const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000003')
+
+const previousBase: SyllabusScopeRules.ScopeBase = {
+  id: PathScopeVersionId.make('0198a000-0000-7000-8000-000000000071'),
+  actsLabel: Option.some('Acts 1'),
+  standardsLabel: Option.some('Standards 1'),
+  sessions: [
+    { sessionId: springSession, listKind: standardsSyllabus },
+    { sessionId: autumnSession, listKind: standardsSyllabus },
+  ],
+}
+
+describe('SyllabusScopeRules.nextVersion', () => {
+  it('names a standards list without saying the acts are out for its session', () => {
+    expect(
+      SyllabusScopeRules.nextVersion({
+        kind: standardsSyllabus,
+        label: 'Standards 2',
+        sessionIds: [springSession],
+        base: Option.some({ ...previousBase, sessions: [] }),
+      }),
+    ).toEqual({
+      label: 'Standards 2',
+      actsLabel: Option.some('Acts 1'),
+      standardsLabel: Option.some('Standards 2'),
+      previousVersionId: Option.some(previousBase.id),
+      sessions: [{ sessionId: springSession, listKind: standardsSyllabus }],
+    })
+  })
+
+  it('keeps what was confirmed of the other list for the sessions it covers', () => {
+    expect(
+      SyllabusScopeRules.nextVersion({
+        kind: legalActsSyllabus,
+        label: 'Acts 2',
+        sessionIds: [springSession],
+        base: Option.some(previousBase),
+      }).sessions,
+    ).toEqual([
+      { sessionId: springSession, listKind: legalActsSyllabus },
+      { sessionId: springSession, listKind: standardsSyllabus },
+    ])
   })
 })

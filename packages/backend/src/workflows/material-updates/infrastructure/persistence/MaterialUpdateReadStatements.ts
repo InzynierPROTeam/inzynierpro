@@ -12,8 +12,10 @@ import {
   MaterialUpdateId,
   newQuestion,
   QuestionChange,
+  updatedQuestion,
   withdrawnQuestion,
 } from '@inzpro/domain/modules/material-updates/material-update'
+import { oralExamAccess, writtenExamAccess } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -24,6 +26,7 @@ import {
   pathOralCategories,
   pathOralQuestions,
   pathQuestions,
+  questionReferences,
   questionRevisions,
   writtenQuestions,
 } from '~backend/database/tables/learning-content.js'
@@ -70,19 +73,26 @@ const categoryPlacements = pathOralCategories.as('pc')
 
 const categories = oralQuestionCategories.as('cat')
 
-const laterVersions = pathScopeVersions.as('later')
-
-const earlierVersions = pathScopeVersions.as('earlier')
+const references = questionReferences.as('ref')
 
 const addedDocuments = pathScopeDocuments.as('added')
 
 const droppedDocuments = pathScopeDocuments.as('dropped')
 
-const scopeChange = Schema.Struct({
-  versionId: PathScopeVersionId,
-  questionId: WrittenQuestionId,
-  change: QuestionChange,
-})
+const changedInScope = { versionId: PathScopeVersionId, change: QuestionChange }
+
+const scopeChange = Schema.Union([
+  Schema.Struct({
+    ...changedInScope,
+    examPart: Schema.Literal(writtenExamAccess),
+    questionId: WrittenQuestionId,
+  }),
+  Schema.Struct({
+    ...changedInScope,
+    examPart: Schema.Literal(oralExamAccess),
+    questionId: OralQuestionId,
+  }),
+])
 
 const writtenPublication = Table.select({
   ...writtenRevisions.pick('questionId'),
@@ -235,13 +245,12 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
     Result: scopeChange,
     execute: ({ pathId, from, until }) => sql`
       WITH versions AS (
-        SELECT ${laterVersions.id}, ${earlierVersions.id} AS previous_id
-        FROM ${laterVersions}
-        JOIN ${earlierVersions} ON ${earlierVersions.qualificationPathId} = ${laterVersions.qualificationPathId}
-          AND ${earlierVersions.version} = ${laterVersions.version} - 1
-        WHERE ${laterVersions.qualificationPathId} = ${pathId}
-          AND ${laterVersions.createdAt} > ${from}
-          AND ${laterVersions.createdAt} <= ${until}
+        SELECT ${pathScopeVersions.id}, ${pathScopeVersions.previousVersionId} AS previous_id
+        FROM ${pathScopeVersions}
+        WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+          AND ${pathScopeVersions.previousVersionId} IS NOT NULL
+          AND ${pathScopeVersions.createdAt} > ${from}
+          AND ${pathScopeVersions.createdAt} <= ${until}
       ),
       changed AS (
         SELECT versions.id AS version_id, ${addedDocuments.documentId}, ${newQuestion} AS change
@@ -263,8 +272,21 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
           WHERE ${addedDocuments.scopeVersionId} = versions.id
             AND ${addedDocuments.documentId} = ${droppedDocuments.documentId}
         )
+        UNION ALL
+        SELECT versions.id, ${addedDocuments.documentId}, ${updatedQuestion}
+        FROM versions
+        JOIN ${addedDocuments} ON ${addedDocuments.scopeVersionId} = versions.id
+        JOIN ${droppedDocuments} ON ${droppedDocuments.scopeVersionId} = versions.previous_id
+          AND ${droppedDocuments.documentId} = ${addedDocuments.documentId}
+        JOIN ${documents} ON ${documents.id} = ${addedDocuments.documentId}
+        WHERE COALESCE(${addedDocuments.editionId}, ${documents.currentEditionId})
+            IS DISTINCT FROM COALESCE(${droppedDocuments.editionId}, ${documents.currentEditionId})
+          OR ${addedDocuments.depth} <> ${droppedDocuments.depth}
+          OR ${addedDocuments.partialScope} IS DISTINCT FROM ${droppedDocuments.partialScope}
+          OR ${addedDocuments.coveredUnits} <> ${droppedDocuments.coveredUnits}
       )
-      SELECT changed.version_id, ${writtenPathQuestions.questionId}, changed.change
+      SELECT changed.version_id, ${writtenExamAccess} AS exam_part,
+        ${writtenPathQuestions.questionId} AS question_id, changed.change
       FROM changed
       JOIN ${writtenPathQuestions} ON ${writtenPathQuestions.documentId} = changed.document_id
         AND ${writtenPathQuestions.qualificationPathId} = ${pathId}
@@ -272,7 +294,17 @@ export const makeMaterialUpdateReadStatements = (sql: SqlClient.SqlClient) => ({
       JOIN ${writtenRevisions} ON ${writtenRevisions.id} = ${written.currentRevisionId}
       WHERE ${writtenRevisions.publishedAt} IS NOT NULL
         AND ${writtenRevisions.withdrawnAt} IS NULL
-      ORDER BY changed.version_id, ${writtenPathQuestions.questionId}
+      UNION
+      SELECT changed.version_id, ${oralExamAccess}, ${oralPathQuestions.questionId}, ${updatedQuestion}
+      FROM changed
+      JOIN ${oralPathQuestions} ON ${oralPathQuestions.qualificationPathId} = ${pathId}
+      JOIN ${oral} ON ${oral.id} = ${oralPathQuestions.questionId}
+      JOIN ${oralQuestionRevisions} ON ${oralQuestionRevisions.id} = ${oral.currentRevisionId}
+      JOIN ${references} ON ${references.oralRevisionId} = ${oralQuestionRevisions.id}
+        AND ${references.documentId} = changed.document_id
+      WHERE ${oralQuestionRevisions.publishedAt} IS NOT NULL
+        AND ${oralQuestionRevisions.withdrawnAt} IS NULL
+      ORDER BY version_id, question_id
     `,
   }),
   findStudying: SqlSchema.findAll({

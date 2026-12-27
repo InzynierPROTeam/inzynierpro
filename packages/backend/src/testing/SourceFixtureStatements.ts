@@ -5,6 +5,7 @@ import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { legalActsSyllabus } from '@inzpro/domain/modules/learning-content/syllabus'
 import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Schema } from 'effect'
@@ -198,8 +199,8 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
       WITH previous AS (
         SELECT path_scope_version(${pathId}, NULL) AS id
       ), added AS (
-        INSERT INTO path_scope_versions (qualification_path_id, version, label)
-        SELECT ${pathId}, MAX(version) + 1, 'Narrowed'
+        INSERT INTO path_scope_versions (qualification_path_id, version, label, previous_version_id)
+        SELECT ${pathId}, MAX(version) + 1, 'Narrowed', (SELECT id FROM previous)
         FROM path_scope_versions
         WHERE qualification_path_id = ${pathId}
         RETURNING id
@@ -210,6 +211,30 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
         SELECT added.id, d.qualification_path_id, d.document_id, d.edition_id, d.position
         FROM added, previous, path_scope_documents d
         WHERE d.scope_version_id = previous.id AND d.document_id <> ${documentId}
+      )
+      SELECT id FROM added
+    `,
+  }),
+  addScopeVersionLimiting: SqlSchema.findOne({
+    Request: Schema.Struct({ pathId: QualificationPathId, documentId: ReferenceDocumentId }),
+    Result: Schema.Struct({ id: PathScopeVersionId }),
+    execute: ({ pathId, documentId }) => sql`
+      WITH previous AS (
+        SELECT path_scope_version(${pathId}, NULL) AS id
+      ), added AS (
+        INSERT INTO path_scope_versions (qualification_path_id, version, label, previous_version_id)
+        SELECT ${pathId}, MAX(version) + 1, 'Limited', (SELECT id FROM previous)
+        FROM path_scope_versions
+        WHERE qualification_path_id = ${pathId}
+        RETURNING id
+      ), copied AS (
+        INSERT INTO path_scope_documents (
+          scope_version_id, qualification_path_id, document_id, edition_id, position, partial_scope
+        )
+        SELECT added.id, d.qualification_path_id, d.document_id, d.edition_id, d.position,
+          CASE WHEN d.document_id = ${documentId} THEN 'Chapter 1 only' END
+        FROM added, previous, path_scope_documents d
+        WHERE d.scope_version_id = previous.id
       )
       SELECT id FROM added
     `,
@@ -266,8 +291,11 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
           pathScopeVersions.qualificationPathId,
           pathScopeVersions.version,
           pathScopeVersions.label,
+          pathScopeVersions.actsLabel,
+          pathScopeVersions.previousVersionId,
         )})
-        SELECT ${pathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label}
+        SELECT ${pathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label}, ${label},
+          path_scope_version(${pathId}, NULL)
         FROM ${pathScopeVersions}
         WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
         RETURNING id
@@ -275,8 +303,9 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
         INSERT INTO ${pathScopeVersionSessions} (${Table.names(
           pathScopeVersionSessions.scopeVersionId,
           pathScopeVersionSessions.examSessionId,
+          pathScopeVersionSessions.listKind,
         )})
-        SELECT version.id, session.id
+        SELECT version.id, session.id, ${legalActsSyllabus}
         FROM version, unnest(${sessionIds}::uuid[]) AS session(id)
       ), registered AS (
         INSERT INTO ${pathDocuments} (${Table.names(

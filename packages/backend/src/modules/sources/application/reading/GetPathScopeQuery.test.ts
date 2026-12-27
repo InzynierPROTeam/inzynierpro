@@ -8,13 +8,16 @@ import { PathScopeReader } from '../ports/PathScopeReader.js'
 import * as GetPathScopeQuery from './GetPathScopeQuery.js'
 
 describe('GetPathScopeQuery', () => {
-  it.effect('tells a learner of the path whose list they study instead of their own', () => {
+  it.effect('tells a learner of the path whether each list covers their session', () => {
     const journal = makeJournal()
 
     return Effect.gen(function* () {
       const found = yield* GetPathScopeQuery.execute({ userId: learner, pathId })
 
-      expect(found.notice).toEqual(Option.some({ listLabel: 'Spring list' }))
+      expect(found).toEqual({
+        acts: Option.some({ listLabel: 'Spring list', isCurrent: false }),
+        standards: Option.none(),
+      })
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
@@ -22,9 +25,12 @@ describe('GetPathScopeQuery', () => {
           Layer.mock(PathScopeReader, {
             studiedBy: () =>
               Effect.succeedSome({
-                label: 'Spring list',
-                namesSessions: true,
-                namesLearnerSession: false,
+                actsLabel: Option.some('Spring list'),
+                standardsLabel: Option.none(),
+                namesActsSessions: true,
+                namesStandardsSessions: false,
+                namesLearnerActsSession: false,
+                namesLearnerStandardsSession: false,
                 learnerHasSession: true,
               }),
           }),

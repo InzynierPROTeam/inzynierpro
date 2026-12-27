@@ -54,6 +54,9 @@ export const createSyllabusInterpretation = (authorId: UserId) =>
 export const narrowPathScope = (pathId: QualificationPathId, documentId: ReferenceDocumentId) =>
   run(statements => statements.addScopeVersionWithout({ pathId, documentId }))
 
+export const limitPathScope = (pathId: QualificationPathId, documentId: ReferenceDocumentId) =>
+  run(statements => statements.addScopeVersionLimiting({ pathId, documentId }))
+
 export const findBuildFailure = (buildId: EliBuildId) =>
   run(statements => statements.findBuildFailure(buildId))
 

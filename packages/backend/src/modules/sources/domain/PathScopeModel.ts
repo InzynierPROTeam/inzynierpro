@@ -10,16 +10,25 @@ import { type Option, Schema } from 'effect'
 import type { ScopeDocument } from './syllabi/SyllabusScopeRules.js'
 
 export const StudiedPathScope = Schema.Struct({
-  label: Schema.NonEmptyString,
-  namesSessions: Schema.Boolean,
-  namesLearnerSession: Schema.Boolean,
+  actsLabel: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  standardsLabel: Schema.OptionFromNullOr(Schema.NonEmptyString),
+  namesActsSessions: Schema.Boolean,
+  namesStandardsSessions: Schema.Boolean,
+  namesLearnerActsSession: Schema.Boolean,
+  namesLearnerStandardsSession: Schema.Boolean,
   learnerHasSession: Schema.Boolean,
 })
 
 export type StudiedPathScope = typeof StudiedPathScope.Type
 
-export type PathScopeNotice = {
+export type ListStatus = {
   readonly listLabel: string
+  readonly isCurrent: boolean
+}
+
+export type PathListStatuses = {
+  readonly acts: Option.Option<ListStatus>
+  readonly standards: Option.Option<ListStatus>
 }
 
 export type PathDocumentRecord = {

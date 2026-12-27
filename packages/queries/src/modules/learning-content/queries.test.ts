@@ -129,7 +129,10 @@ test('reference documents and package candidates are cached per account and path
       HttpRouter.route(
         'GET',
         `/api/v1/sources/paths/${pathId}/scope`,
-        HttpServerResponse.jsonUnsafe({ notice: { listLabel: 'Wykaz jesień 2027' } }),
+        HttpServerResponse.jsonUnsafe({
+          acts: { listLabel: 'Wykaz jesień 2027', isCurrent: false },
+          standards: null,
+        }),
       ),
       HttpRouter.route(
         'GET',
@@ -186,7 +189,8 @@ test('reference documents and package candidates are cached per account and path
           listRequest,
         ])
         expect(await queryClient.query(scope)).toEqual({
-          notice: { listLabel: 'Wykaz jesień 2027' },
+          acts: { listLabel: 'Wykaz jesień 2027', isCurrent: false },
+          standards: null,
         })
         expect((await queryClient.infiniteQuery(list)).pages[0]?.data).toEqual([summary])
         expect(await queryClient.query(read)).toEqual({ document })

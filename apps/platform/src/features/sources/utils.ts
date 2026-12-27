@@ -1,4 +1,7 @@
-import type { QuestionReference } from '@inzpro/api-contracts/modules/learning-content/responses'
+import type {
+  PathScopeResponse,
+  QuestionReference,
+} from '@inzpro/api-contracts/modules/learning-content/responses'
 import {
   type DocumentPageCount,
   DocumentPageNumber,
@@ -35,8 +38,23 @@ const textKindLabels = {
 
 export const textKindLabel = (textKind: EditionTextKind) => textKindLabels[textKind]
 
-export const unpublishedListNotice = (listLabel: string) =>
-  `Wykaz na Twoją sesję nie został jeszcze opublikowany – materiał według wykazu „${listLabel}”.`
+type ListStatus = NonNullable<PathScopeResponse['acts']>
+
+export const actsStatusMessage = ({ listLabel, isCurrent }: ListStatus) =>
+  isCurrent
+    ? {
+        title: 'Wykaz aktów prawnych jest aktualny na Twoją sesję',
+        description: `Materiał według wykazu „${listLabel}”.`,
+      }
+    : {
+        title: 'Wykaz aktów prawnych na Twoją sesję nie został jeszcze opublikowany',
+        description: `Na razie uczysz się z wykazu „${listLabel}”.`,
+      }
+
+export const standardsStatusMessage = ({ listLabel, isCurrent }: ListStatus) =>
+  isCurrent
+    ? `Normy: aktualne na Twoją sesję („${listLabel}”).`
+    : `Normy: wykaz na Twoją sesję nie został jeszcze opublikowany – według „${listLabel}”.`
 
 const knowledgeDepthLabels = {
   detailed: 'Znajomość szczegółowa',

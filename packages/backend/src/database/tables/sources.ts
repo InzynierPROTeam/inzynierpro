@@ -160,6 +160,9 @@ class PathScopeVersionsRow extends Model.Class<PathScopeVersionsRow>(
   qualificationPathId: QualificationPathId,
   version: PathScopeVersion,
   label: Schema.NonEmptyString,
+  actsLabel: Model.FieldOption(Schema.NonEmptyString),
+  standardsLabel: Model.FieldOption(Schema.NonEmptyString),
+  previousVersionId: Model.FieldOption(PathScopeVersionId),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
@@ -168,6 +171,7 @@ class PathScopeVersionSessionsRow extends Model.Class<PathScopeVersionSessionsRo
 )({
   scopeVersionId: PathScopeVersionId,
   examSessionId: ExamSessionId,
+  listKind: SyllabusKind,
 }) {}
 
 class PathScopeDocumentsRow extends Model.Class<PathScopeDocumentsRow>(

@@ -1,17 +1,28 @@
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Option } from 'effect'
 
-import type { PathScopeNotice, StudiedPathScope } from './PathScopeModel.js'
+import type { ListStatus, PathListStatuses, StudiedPathScope } from './PathScopeModel.js'
 
-export const noticeOf = ({
-  label,
-  namesSessions,
-  namesLearnerSession,
-  learnerHasSession,
-}: StudiedPathScope): Option.Option<PathScopeNotice> =>
-  learnerHasSession && namesSessions && !namesLearnerSession
-    ? Option.some({ listLabel: label })
-    : Option.none()
+const statusOf = (
+  label: Option.Option<string>,
+  namesSessions: boolean,
+  isCurrent: boolean,
+): Option.Option<ListStatus> =>
+  namesSessions ? Option.map(label, listLabel => ({ listLabel, isCurrent })) : Option.none()
+
+export const listStatusesOf = (scope: StudiedPathScope): PathListStatuses =>
+  scope.learnerHasSession
+    ? {
+        acts: statusOf(scope.actsLabel, scope.namesActsSessions, scope.namesLearnerActsSession),
+        standards: statusOf(
+          scope.standardsLabel,
+          scope.namesStandardsSessions,
+          scope.namesLearnerStandardsSession,
+        ),
+      }
+    : noListStatuses
+
+export const noListStatuses: PathListStatuses = { acts: Option.none(), standards: Option.none() }
 
 export const ordersEveryDocument = (
   documentIds: ReadonlyArray<ReferenceDocumentId>,
