@@ -1,7 +1,10 @@
 import type { SaveEditorialGuidelinesError } from '@inzpro/api-client/modules/editorial-guidelines'
 import { GuidelinesChanged } from '@inzpro/api-contracts/modules/editorial-guidelines/errors'
 import type { GuidelinesVersion } from '@inzpro/api-contracts/modules/editorial-guidelines/responses'
-import { maximumGuidelinesChangeNoteLength } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  GuidelinesVersionNumber,
+  maximumGuidelinesChangeNoteLength,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { Button } from '@inzpro/ui/components/button'
 import {
   SectionHeader,
@@ -9,6 +12,7 @@ import {
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { toast } from '@inzpro/ui/components/toast'
+import { revalidateLogic, useForm, useSelector } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { useState } from 'react'
 import { TextInputField } from '~admin/components/TextInputField'
@@ -34,42 +38,60 @@ const changeNoteProblem = (changeNote: string) => {
 const saveFailureTitle = (error: SaveEditorialGuidelinesError) =>
   Schema.is(GuidelinesChanged)(error) ? m['guidelines.outdated']() : m['guidelines.saveFailed']()
 
-export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) => {
-  const [base, setBase] = useState({ number: current.number, content: current.content })
-  const [content, setContent] = useState(current.content)
-  const [changeNote, setChangeNote] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const saveMutation = useSaveGuidelinesMutation()
-  const problem = changeNoteProblem(changeNote)
-  const outdated = current.number > base.number
+const draftOf = ({ number, content }: GuidelinesVersion) => ({
+  baseNumber: number,
+  content,
+  changeNote: '',
+})
 
-  const startFrom = ({ number, content: newest }: GuidelinesVersion) => {
-    setBase({ number, content: newest })
-    setContent(newest)
-    setChangeNote('')
-    setSubmitted(false)
+export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) => {
+  const [defaultValues, setDefaultValues] = useState(() => draftOf(current))
+  const saveMutation = useSaveGuidelinesMutation()
+
+  const form = useForm({
+    defaultValues,
+    validationLogic: revalidateLogic(),
+    validators: {
+      onDynamic: Schema.toStandardSchemaV1(
+        Schema.Struct({
+          baseNumber: Schema.toType(GuidelinesVersionNumber),
+          content: Schema.Any,
+          changeNote: Schema.String.check(Schema.makeFilter(changeNoteProblem)),
+        }),
+      ),
+    },
+    onSubmit: ({ value }) => {
+      void toast.promise(
+        saveMutation
+          .mutateAsync({
+            payload: {
+              baseNumber: value.baseNumber,
+              content: value.content,
+              changeNote: value.changeNote.trim(),
+            },
+          })
+          .then(startFrom),
+        {
+          loading: { title: m['guidelines.saving']() },
+          success: { title: m['guidelines.saved']() },
+          error: (error: SaveEditorialGuidelinesError) => ({ title: saveFailureTitle(error) }),
+        },
+      )
+    },
+  })
+
+  const baseNumber = useSelector(form.store, state => state.values.baseNumber)
+  const outdated = current.number > baseNumber
+
+  const startFrom = (version: GuidelinesVersion) => {
+    const next = draftOf(version)
+    setDefaultValues(next)
+    form.reset(next)
   }
 
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setSubmitted(true)
-
-    if (problem !== undefined) {
-      return
-    }
-
-    void toast.promise(
-      saveMutation
-        .mutateAsync({
-          payload: { baseNumber: base.number, content, changeNote: changeNote.trim() },
-        })
-        .then(startFrom),
-      {
-        loading: { title: m['guidelines.saving']() },
-        success: { title: m['guidelines.saved']() },
-        error: (error: SaveEditorialGuidelinesError) => ({ title: saveFailureTitle(error) }),
-      },
-    )
+    void form.handleSubmit()
   }
 
   return (
@@ -99,21 +121,29 @@ export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) =
           </Button>
         </div>
       )}
-      <RichDraftEditor
-        key={base.number}
-        label={m['guidelines.content']()}
-        value={content}
-        onChange={setContent}
-        disabled={saveMutation.isPending}
-        imageButton={null}
-      />
-      <TextInputField
-        label={m['guidelines.changeNote']()}
-        value={changeNote}
-        problem={submitted ? problem : undefined}
-        onBlur={() => undefined}
-        onChange={setChangeNote}
-      />
+      <form.Field name="content">
+        {field => (
+          <RichDraftEditor
+            key={baseNumber}
+            label={m['guidelines.content']()}
+            value={field.state.value}
+            onChange={field.handleChange}
+            disabled={saveMutation.isPending}
+            imageButton={null}
+          />
+        )}
+      </form.Field>
+      <form.Field name="changeNote">
+        {field => (
+          <TextInputField
+            label={m['guidelines.changeNote']()}
+            value={field.state.value}
+            problem={field.state.meta.errors[0]?.message}
+            onBlur={field.handleBlur}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.Field>
       <Button
         type="submit"
         className="self-start"

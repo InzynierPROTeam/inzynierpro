@@ -1,11 +1,19 @@
 import { hasContentAccess } from '@inzpro/domain/common/permission'
-import { currentGuidelinesQueryOptions } from '@inzpro/queries/modules/editorial-guidelines/queries'
+import {
+  currentGuidelinesQueryOptions,
+  guidelinesVersionQueryOptions,
+  guidelinesVersionsQueryOptions,
+} from '@inzpro/queries/modules/editorial-guidelines/queries'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { constVoid } from 'effect/Function'
 import { seo } from '~admin/config/app'
 import { GuidelinesPage } from '~admin/features/guidelines/GuidelinesPage'
-import { GuidelinesSearch } from '~admin/features/guidelines/utils'
+import {
+  comparableVersionsRequest,
+  GuidelinesSearch,
+  historyRequest,
+} from '~admin/features/guidelines/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -16,10 +24,25 @@ export const Route = createFileRoute('/_authenticated/_staff/editorial-guideline
       throw redirect({ to: '/', replace: true })
     }
   },
-  loader: ({ context: { queryClient, session } }) => {
+  loaderDeps: ({ search }) => search,
+  loader: ({ context: { queryClient, session }, deps }) => {
+    const userId = session.user.id
+
+    void queryClient.query(currentGuidelinesQueryOptions(apiHttpClient, userId)).catch(constVoid)
     void queryClient
-      .query(currentGuidelinesQueryOptions(apiHttpClient, session.user.id))
+      .query(guidelinesVersionsQueryOptions(apiHttpClient, userId, historyRequest(deps)))
       .catch(constVoid)
+    void queryClient
+      .query(guidelinesVersionsQueryOptions(apiHttpClient, userId, comparableVersionsRequest()))
+      .catch(constVoid)
+
+    if (deps.left !== undefined && deps.right !== undefined) {
+      for (const number of [deps.left, deps.right]) {
+        void queryClient
+          .query(guidelinesVersionQueryOptions(apiHttpClient, userId, { params: { number } }))
+          .catch(constVoid)
+      }
+    }
   },
   head: () => ({ meta: seo({ title: m['guidelines.title']() }) }),
   staticData: { backLabel: m['guidelines.title'] },

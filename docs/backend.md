@@ -133,7 +133,7 @@ A larger module groups `application/`, `domain/` and `infrastructure/persistence
 | `sources`           | `documents/` `editions/` `eli-import/` `source-pdf/` `reading/` `syllabi/` |
 | `learning-content`  | `written/` `oral/` `knowledge-check/`                                      |
 | `content-catalogue` | `written/` `oral/` `reference/`                                            |
-| `editorial-work`    | `work-items/`                                                              |
+| `editorial-work`    | `guidelines/` `work-items/`                                                |
 | `written-study`     | `session/` `review/` `material/` `personal/`                               |
 | `oral-study`        | `session/` `review/` `quiz/` `material/` `personal/`                       |
 

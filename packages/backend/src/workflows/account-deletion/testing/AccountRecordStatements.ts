@@ -176,7 +176,7 @@ export const accountRecordStatements = Effect.gen(function* () {
           `,
           sql`
             INSERT INTO editorial_guideline_versions (number, content, change_note, author_id)
-            SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[]}}', 'Test-only', ${userId}
+            SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[{"type":"paragraph"}]}}', 'Test-only', ${userId}
             FROM editorial_guideline_versions
           `,
         ],

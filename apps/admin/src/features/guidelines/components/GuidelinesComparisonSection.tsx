@@ -1,16 +1,11 @@
 import type { GuidelinesVersionsResponse } from '@inzpro/api-contracts/modules/editorial-guidelines/responses'
-import type { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
-import {
-  guidelinesVersionQueryOptions,
-  guidelinesVersionsQueryOptions,
-} from '@inzpro/queries/modules/editorial-guidelines/queries'
+import { guidelinesVersionsQueryOptions } from '@inzpro/queries/modules/editorial-guidelines/queries'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
-import { constFalse } from 'effect/Function'
 import { SelectField } from '~admin/components/SelectField'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { SideBySide } from '~admin/features/content/components/SideBySide'
@@ -19,7 +14,7 @@ import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
 import { comparableVersionsRequest, guidelinesRouteApi } from '../utils'
-import { GuidelinesVersionView } from './GuidelinesVersionView'
+import { ComparedVersion } from './ComparedVersion'
 
 const hasNothingToCompare = ({ meta }: GuidelinesVersionsResponse) => meta.total < 2
 
@@ -98,26 +93,5 @@ const Comparison: React.FC<ComparisonProps> = ({ versions }) => {
         />
       )}
     </>
-  )
-}
-
-type ComparedVersionProps = {
-  number: GuidelinesVersionNumber
-}
-
-const ComparedVersion: React.FC<ComparedVersionProps> = ({ number }) => {
-  const { session } = staffRouteApi.useRouteContext()
-
-  return (
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
-      <SuspenseQuery
-        options={guidelinesVersionQueryOptions(apiHttpClient, session.user.id, {
-          params: { number },
-        })}
-        isDataEmpty={constFalse}
-      >
-        {version => <GuidelinesVersionView version={version} />}
-      </SuspenseQuery>
-    </SuspenseQueryWrapper>
   )
 }
