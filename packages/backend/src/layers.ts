@@ -44,6 +44,7 @@ import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
 import * as ChamberDataChecks from '~backend/workflows/chamber-data-checks/layers.js'
+import * as ContentProposals from '~backend/workflows/content-proposals/layers.js'
 import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
 import * as ExamDateChanges from '~backend/workflows/exam-date-changes/layers.js'
 import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
@@ -156,6 +157,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       ContentCatalogue.handlers,
       Submissions.handlers,
       SubmissionProcessing.handlers,
+      ContentProposals.handlers,
       Notifications.handlers,
       MaterialUpdates.handlers,
       ExamDateChanges.handlers,
@@ -182,6 +184,7 @@ const mcp = McpServer.layerHttp({
     EditorialWork.mcpTools,
     SubmissionProcessing.mcpTools,
     ContentCatalogue.mcpTools,
+    ContentProposals.mcpTools,
   ),
 }).pipe(
   Layer.provide(

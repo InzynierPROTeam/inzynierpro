@@ -1,0 +1,335 @@
+import { expect } from '@effect/vitest'
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import { staffRole } from '@inzpro/domain/common/role'
+import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
+import {
+  QuestionRevisionId,
+  WrittenQuestionId,
+} from '@inzpro/domain/modules/learning-content/written-question'
+import { Effect, Layer, Schema, Struct } from 'effect'
+import { Digest } from 'effect/crypto'
+import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
+import { citingQuestions } from '~backend/modules/learning-content/testing/PublishedQuestions.js'
+import { section } from '~backend/modules/sources/testing/SourceSamples.js'
+import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
+import { connectMcpClient, mcpSession } from '~backend/testing/McpClients.js'
+import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
+import { staffVisitor } from '~backend/testing/StaffVisitors.js'
+
+import { Proposal } from '../mcp/ContentProposalToolkit.js'
+import { refusals } from '../mcp/ContentProposalTools.js'
+
+const runtime = Layer.merge(Editors.editingRuntime, Digest.layerWebCrypto)
+
+const Answered = Schema.Struct({ structuredContent: Proposal })
+
+const guidelinesVersion = GuidelinesVersionNumber.make(1)
+
+const connected = Effect.gen(function* () {
+  const editor = yield* Editors.editor
+  const { accessToken } = yield* connectMcpClient(editor)
+  const session = yield* mcpSession(editor.baseUrl, accessToken)
+
+  return { editor, session }
+})
+
+const citedSource = Effect.gen(function* () {
+  const { pathId } = yield* Editors.pathWithDocument
+  const unit = yield* Editors.citedUnit(pathId)
+
+  return { ...unit, pathId }
+})
+
+type ReadUnit = Pick<Effect.Success<typeof citedSource>, 'documentId' | 'editionId'>
+
+const writtenArguments = ({ documentId, editionId }: ReadUnit) => ({
+  documentId,
+  body: 'Ile wynosi termin?',
+  answers: [
+    { text: '7 dni', isCorrect: true },
+    { text: '14 dni', isCorrect: false },
+    { text: '30 dni', isCorrect: false },
+  ],
+  explanation: 'Zgodnie z **art. 1**.',
+  references: [
+    { documentId, address: Editors.citedAddress, kind: 'direct_basis', isCritical: true },
+  ],
+  guidelinesVersion,
+  sources: [{ documentId, editionId, address: Editors.citedAddress }],
+})
+
+const amend = Effect.fnUntraced(function* ({ documentId }: Effect.Success<typeof citedSource>) {
+  const editionId = yield* SourceWorld.storedEdition(documentId, {
+    availability: 'full_content',
+    label: 'Nowe brzmienie',
+  })
+
+  yield* SourceWorld.storedSections(editionId, [
+    section(Editors.citedAddress, { title: 'Nowy termin' }),
+    section(Editors.citedSubunitAddress, { parent: Editors.citedAddress }),
+    section('art:2'),
+  ])
+  yield* SourceFixtures.publishEdition(editionId)
+  yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
+
+  return editionId
+})
+
+integration('content proposals of AI clients', shared => {
+  shared.layer(runtime)(it => {
+    it.effect('save a draft with its provenance in a new work item', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { editor, session } = yield* connected
+
+        const answered = yield* session.callTool(
+          'propose_written_question',
+          writtenArguments(source),
+        )
+
+        const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
+          answered.result,
+        )
+
+        const proposal = yield* editor.client.ContentProposals.GetContentProposal({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        const triager = yield* staffVisitor({
+          role: staffRole,
+          permissions: [workItemsHandlePermission],
+        })
+
+        const item = yield* triager.client.WorkItems.GetWorkItem({
+          params: { id: proposed.workItemId },
+        })
+
+        expect(proposed.needsCompatibilityCheck).toBe(false)
+        expect(proposal).toMatchObject({
+          guidelinesVersion,
+          workItemId: proposed.workItemId,
+          awaitsCompatibilityCheck: false,
+          sources: [{ address: Editors.citedAddress, changed: false, change: null }],
+          questionChange: null,
+        })
+        expect(proposal?.authorName).not.toBeNull()
+        expect(item.kind).toBe('content_proposal')
+      }),
+    )
+
+    it.effect('block verification until an editor checks a changed source', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { editor, session } = yield* connected
+
+        const currentEditionId = yield* amend(source)
+
+        const answered = yield* session.callTool(
+          'propose_written_question',
+          writtenArguments(source),
+        )
+
+        const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
+          answered.result,
+        )
+
+        const params = {
+          questionId: WrittenQuestionId.make(proposed.targetId),
+          revisionId: QuestionRevisionId.make(proposed.revisionId),
+        }
+
+        const flagged = yield* editor.client.ContentProposals.GetContentProposal({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        const draft = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+
+        const verify = editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: {
+            version: draft.version,
+            verification: {
+              kind: 'sources',
+              references: [
+                {
+                  position: QuestionReferencePosition.make(1),
+                  editionId: currentEditionId,
+                  reasoning: 'Sprawdzone.',
+                },
+              ],
+            },
+          },
+        })
+
+        const blocked = yield* Effect.flip(verify)
+
+        yield* editor.client.ContentProposals.ClearCompatibilityFlag({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        yield* verify
+        yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params,
+          payload: { version: draft.version, changeKind: null },
+        })
+
+        const triager = yield* staffVisitor({
+          role: staffRole,
+          permissions: [workItemsHandlePermission],
+        })
+
+        const item = yield* triager.client.WorkItems.GetWorkItem({
+          params: { id: proposed.workItemId },
+        })
+
+        expect(item.resolvingRevisionId).toBe(proposed.revisionId)
+
+        const cleared = yield* editor.client.ContentProposals.GetContentProposal({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        expect(proposed.needsCompatibilityCheck).toBe(true)
+        expect(flagged?.awaitsCompatibilityCheck).toBe(true)
+        expect(flagged?.sources[0]).toMatchObject({
+          changed: true,
+          currentEditionLabel: 'Nowe brzmienie',
+        })
+        expect(flagged?.sources[0]?.change?.after).toContain('Nowy termin')
+        expect(blocked._tag).toBe('CompatibilityCheckRequired')
+        expect(cleared?.awaitsCompatibilityCheck).toBe(false)
+        expect(cleared?.clearedByName).not.toBeNull()
+      }),
+    )
+
+    it.effect('join a fix to its work item and refuse a second open draft', () =>
+      Effect.gen(function* () {
+        const { written, documentId, editionId } = yield* citingQuestions
+        const { editor, session } = yield* connected
+
+        const triager = yield* staffVisitor({
+          role: staffRole,
+          permissions: [workItemsHandlePermission],
+        })
+
+        const task = yield* triager.client.WorkItems.CreateTask({
+          payload: { title: 'Popraw pytanie', description: '', priority: 'normal', targets: [] },
+        })
+
+        const fix = {
+          ...writtenArguments({ documentId, editionId }),
+          kind: 'written_question',
+          questionId: written.questionId,
+          readRevisionId: written.revisionId,
+          workItemId: task.id,
+        }
+
+        const unrelated = yield* session.callTool('propose_question_fix', fix)
+
+        const unassigned = Struct.omit(fix, ['workItemId'])
+        const answered = yield* session.callTool('propose_question_fix', unassigned)
+
+        const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
+          answered.result,
+        )
+
+        const second = yield* session.callTool('propose_question_fix', {
+          ...fix,
+          workItemId: proposed.workItemId,
+        })
+
+        const proposal = yield* editor.client.ContentProposals.GetContentProposal({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        expect(unrelated.result).toMatchObject({ isError: true })
+        expect(second.result).toMatchObject({
+          isError: true,
+          content: [{ text: refusals.draftOpen }],
+        })
+        expect(proposed.targetId).toBe(written.questionId)
+        expect(proposed.needsCompatibilityCheck).toBe(false)
+        expect(proposal?.questionChange).toBeNull()
+      }),
+    )
+
+    it.effect('save an oral question and a knowledge check of a published one', () =>
+      Effect.gen(function* () {
+        const { oral, pathId } = yield* citingQuestions
+        const { editor, session } = yield* connected
+        const categoryId = yield* Editors.oralCategoryOn(pathId)
+
+        const question = yield* session.callTool('propose_oral_question', {
+          categoryId,
+          body: 'Omów termin.',
+          answer: 'Termin wynosi **14 dni**.',
+          references: [],
+          guidelinesVersion,
+          sources: [],
+        })
+
+        const check = yield* session.callTool('propose_knowledge_check', {
+          questionId: oral.questionId,
+          readRevisionId: oral.revisionId,
+          format: 'true_false',
+          prompt: 'Termin wynosi 14 dni.',
+          correctAnswer: true,
+          explanation: 'Tak.',
+          guidelinesVersion,
+          sources: [],
+        })
+
+        const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
+          check.result,
+        )
+
+        const proposal = yield* editor.client.ContentProposals.GetContentProposal({
+          params: { revisionId: proposed.revisionId },
+        })
+
+        expect(question.result).toMatchObject({ structuredContent: {} })
+        expect(question.result).not.toMatchObject({ isError: true })
+        expect(proposed.targetId).not.toBe(oral.questionId)
+        expect(proposal?.sources).toEqual([])
+      }),
+    )
+
+    it.effect('return invalid content to the client', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { session } = yield* connected
+
+        const answered = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          answers: [{ text: '7 dni', isCorrect: true }],
+        })
+
+        expect(answered.result).toMatchObject({ isError: true })
+      }),
+    )
+
+    it.effect('refuse an account outside the team', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const outsider = yield* staffVisitor({ role: staffRole, permissions: [] })
+        const { accessToken } = yield* connectMcpClient(outsider)
+        const session = yield* mcpSession(outsider.baseUrl, accessToken)
+
+        const answered = yield* session.callTool(
+          'propose_written_question',
+          writtenArguments(source),
+        )
+
+        const read = yield* Effect.flip(
+          outsider.client.ContentProposals.GetContentProposal({
+            params: { revisionId: source.editionId },
+          }),
+        )
+
+        expect(answered.result).toMatchObject({ isError: true })
+        expect(read._tag).toBe('StaffPermissionRequired')
+      }),
+    )
+  })
+})

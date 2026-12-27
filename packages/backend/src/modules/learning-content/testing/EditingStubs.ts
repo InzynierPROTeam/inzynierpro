@@ -24,6 +24,7 @@ import { Effect, Layer, Option } from 'effect'
 import { StaffChanges, StaffPermissionMissing } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
+import { ContentProposalRepository } from '../application/ports/ContentProposalRepository.js'
 import type { KnowledgeCheck } from '../domain/knowledge-check/KnowledgeCheck.js'
 import type {
   EditableOralQuestion,
@@ -40,6 +41,16 @@ const id = (number: number) => `40000000-0000-7000-8000-${String(number).padStar
 export const actorId = UserId.make(id(1))
 export const writtenId = WrittenQuestionId.make(id(2))
 export const writtenRevisionId = QuestionRevisionId.make(id(3))
+
+const proposalsAwaitingCheck = (awaiting: boolean) =>
+  Layer.mock(ContentProposalRepository)({
+    awaitsCompatibilityCheck: () => Effect.succeed(awaiting),
+  })
+
+export const noFlaggedProposals = proposalsAwaitingCheck(false)
+
+export const flaggedProposals = proposalsAwaitingCheck(true)
+
 export const writtenDraftId = QuestionRevisionId.make(id(4))
 export const documentId = ReferenceDocumentId.make(id(5))
 export const oralId = OralQuestionId.make(id(6))

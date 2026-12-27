@@ -14,6 +14,7 @@ const world = () => {
 
   const layer = Layer.mergeAll(
     recorder.staff(),
+    fix.noFlaggedProposals,
     Layer.mock(KnowledgeCheckRepository, {
       lockCheck: recorder.answers('lockCheck', Option.some(fix.knowledgeCheck)),
       publishableContent: recorder.answers(
@@ -39,6 +40,7 @@ const incomplete = () => {
 
   const layer = Layer.mergeAll(
     recorder.staff(),
+    fix.noFlaggedProposals,
     Layer.mock(KnowledgeCheckRepository, {
       lockCheck: recorder.answers('lockCheck', Option.some(fix.knowledgeCheck)),
       publishableContent: recorder.answers('publishableContent', Option.none()),
@@ -103,5 +105,27 @@ describe('publishing a knowledge check', () => {
       expect(refused._tag).toBe('InvalidDraftContent')
       expect(recorder.entries).toContain('rollback')
     }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('waits for an editor to check what changed under a proposal', () => {
+    const { recorder, layer } = world()
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(
+        PublishKnowledgeCheckDraftCommand.execute({
+          actorId: fix.actorId,
+          target: {
+            questionId: fix.oralId,
+            checkId: fix.checkId,
+            revisionId: fix.checkDraftId,
+            version: fix.version,
+          },
+          oralRevisionId: fix.oralRevisionId,
+        }),
+      )
+
+      expect(refused._tag).toBe('CompatibilityCheckPending')
+      expect(recorder.calls.has('publishDraft')).toBe(false)
+    }).pipe(Effect.provide(Layer.merge(layer, fix.flaggedProposals)))
   })
 })

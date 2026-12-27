@@ -1,11 +1,13 @@
 import { Layer } from 'effect'
 import { McpServer } from 'effect/ai'
 
+import { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
 import { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
 import { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 import { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
+import { ProposalWork } from './application/work-items/ProposalWork.js'
 import { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
 import { SyllabusReviewWork } from './application/work-items/SyllabusReviewWork.js'
 import { WorkIntake } from './application/work-items/WorkIntake.js'
@@ -45,6 +47,8 @@ export const services = Layer.mergeAll(
   ReferenceCheckRecords.layer,
   ReferenceChecks.layer,
   WorkIntake.layer,
+  GuidelinesVersions.layer,
+  ProposalWork.layer,
   WorkItemSources.layer,
   WorkItemDescriptions.layer,
 ).pipe(Layer.provideMerge(WorkItems.layer))

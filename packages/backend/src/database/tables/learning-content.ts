@@ -1,6 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   DocumentEditionId,
@@ -49,6 +50,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
+import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
@@ -71,6 +73,36 @@ class QuestionReferencesRow extends Model.Class<QuestionReferencesRow>(
   verificationReasoning: Model.FieldOption(VerificationReasoning),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class ContentProposalsRow extends Model.Class<ContentProposalsRow>(
+  'backend/database/ContentProposalsRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  writtenRevisionId: Model.FieldOption(QuestionRevisionId),
+  oralRevisionId: Model.FieldOption(OralRevisionId),
+  checkRevisionId: Model.FieldOption(OralKnowledgeCheckRevisionId),
+  authorId: Model.FieldOption(UserId),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+  guidelinesVersion: GuidelinesVersionNumber,
+  itemId: WorkItemId,
+  basisRevisionId: Model.FieldOption(Uuid),
+  currentBasisRevisionId: Model.FieldOption(Uuid),
+  flagged: Schema.Boolean,
+  clearedAt: Model.FieldOption(DateTimeUtc),
+  clearedBy: Model.FieldOption(UserId),
+}) {}
+
+class ContentProposalSourcesRow extends Model.Class<ContentProposalSourcesRow>(
+  'backend/database/ContentProposalSourcesRow',
+)({
+  proposalId: Uuid,
+  position: Schema.Int,
+  documentId: ReferenceDocumentId,
+  editionId: DocumentEditionId,
+  currentEditionId: DocumentEditionId,
+  address: DocumentSectionAddress,
+  changed: Schema.Boolean,
 }) {}
 
 class WrittenQuestionsRow extends Model.Class<WrittenQuestionsRow>(
@@ -318,6 +350,13 @@ class AvailableKnowledgeChecksRow extends Model.Class<AvailableKnowledgeChecksRo
 }) {}
 
 export const questionReferences = Table.make('question_references', QuestionReferencesRow)
+
+export const contentProposals = Table.make('content_proposals', ContentProposalsRow)
+
+export const contentProposalSources = Table.make(
+  'content_proposal_sources',
+  ContentProposalSourcesRow,
+)
 
 export const writtenQuestions = Table.make('written_questions', WrittenQuestionsRow)
 

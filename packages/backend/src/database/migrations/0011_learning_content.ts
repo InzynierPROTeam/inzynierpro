@@ -440,4 +440,37 @@ export default Effect.gen(function* () {
       AND r.published_at IS NOT NULL AND r.withdrawn_at IS NULL
     JOIN oral_revisions basis ON basis.id=r.oral_revision_id
       AND basis.substantive_revision_id=q.substantive_revision_id`
+  yield* sql`CREATE TABLE content_proposals (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    written_revision_id uuid UNIQUE REFERENCES question_revisions(id) ON DELETE CASCADE,
+    oral_revision_id uuid UNIQUE REFERENCES oral_revisions(id) ON DELETE CASCADE,
+    check_revision_id uuid UNIQUE REFERENCES oral_knowledge_check_revisions(id) ON DELETE CASCADE,
+    author_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    created_at timestamptz(3) NOT NULL DEFAULT now(),
+    guidelines_version integer NOT NULL CHECK (guidelines_version > 0),
+    item_id uuid NOT NULL,
+    basis_revision_id uuid,
+    current_basis_revision_id uuid,
+    flagged boolean NOT NULL,
+    cleared_at timestamptz(3),
+    cleared_by uuid REFERENCES users(id) ON DELETE SET NULL,
+    CHECK (num_nonnulls(written_revision_id, oral_revision_id, check_revision_id) = 1),
+    CHECK ((basis_revision_id IS NULL) = (current_basis_revision_id IS NULL)),
+    CHECK (cleared_at IS NULL OR flagged),
+    CHECK (cleared_at IS NOT NULL OR cleared_by IS NULL)
+  )`
+  yield* sql`CREATE INDEX content_proposals_by_author ON content_proposals (author_id)`
+  yield* sql`CREATE INDEX content_proposals_by_clearer ON content_proposals (cleared_by)`
+  yield* sql`CREATE TABLE content_proposal_sources (
+    proposal_id uuid NOT NULL REFERENCES content_proposals(id) ON DELETE CASCADE,
+    position integer NOT NULL CHECK (position > 0),
+    document_id uuid NOT NULL,
+    edition_id uuid NOT NULL,
+    current_edition_id uuid NOT NULL,
+    address text NOT NULL,
+    changed boolean NOT NULL,
+    PRIMARY KEY (proposal_id, position),
+    FOREIGN KEY (edition_id, document_id) REFERENCES document_editions(id, document_id),
+    FOREIGN KEY (current_edition_id, document_id) REFERENCES document_editions(id, document_id)
+  )`
 })

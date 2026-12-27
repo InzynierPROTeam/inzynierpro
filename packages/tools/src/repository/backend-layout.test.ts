@@ -109,6 +109,7 @@ const misplacedAreas = (paths: ReadonlyArray<string>) => {
 }
 
 const workflowHelpers = {
+  'content-proposals': ['ProposalRecording', 'QuestionFix'],
   'material-updates': ['PathMaterialUpdate'],
   'source-editorial': ['ReferenceCheckOpening', 'ReferenceCheckResolution'],
 }
@@ -123,6 +124,8 @@ const helpers = {
     'ReferenceCheckRecords',
     'ReferenceChecks',
     'work-items/WorkIntake',
+    'work-items/ProposalWork',
+    'guidelines/GuidelinesVersions',
     'work-items/WorkItemDescriptions',
     'work-items/WorkItemSources',
     'WorkItems',
@@ -184,6 +187,9 @@ const helpers = {
   'learning-content': [
     'DocumentQuestionPaths',
     'DraftContent',
+    'ContentProposalLookup',
+    'ContentProposals',
+    'knowledge-check/KnowledgeCheckDrafts',
     'EditedQuestions',
     'EditorialQuestions',
     'oral/OralQuestionDrafts',

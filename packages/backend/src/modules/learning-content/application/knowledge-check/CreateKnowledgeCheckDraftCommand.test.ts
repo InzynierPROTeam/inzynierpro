@@ -8,12 +8,12 @@ import * as fix from '../../testing/EditingStubs.js'
 import { KnowledgeCheckRepository } from '../ports/KnowledgeCheckRepository.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
 import * as CreateKnowledgeCheckDraftCommand from './CreateKnowledgeCheckDraftCommand.js'
+import { KnowledgeCheckDrafts } from './KnowledgeCheckDrafts.js'
 
 const world = () => {
   const recorder = fix.makeRecorder()
 
-  const layer = Layer.mergeAll(
-    recorder.staff(),
+  const stubs = Layer.mergeAll(
     Layer.mock(KnowledgeCheckRepository, {
       createCheck: recorder.answers('createCheck', {
         questionId: fix.oralId,
@@ -27,6 +27,8 @@ const world = () => {
     }),
     Layer.mock(StoredFiles, {}),
   )
+
+  const layer = Layer.merge(recorder.staff(), KnowledgeCheckDrafts.layer.pipe(Layer.provide(stubs)))
 
   return { recorder, layer }
 }

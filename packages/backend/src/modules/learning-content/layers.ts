@@ -1,7 +1,10 @@
 import { Layer } from 'effect'
 
+import { ContentProposalLookup } from './application/ContentProposalLookup.js'
+import { ContentProposals } from './application/ContentProposals.js'
 import { DocumentQuestionPaths } from './application/DocumentQuestionPaths.js'
 import { EditorialQuestions } from './application/EditorialQuestions.js'
+import { KnowledgeCheckDrafts } from './application/knowledge-check/KnowledgeCheckDrafts.js'
 import { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
 import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 import { QuestionReferencesService } from './application/QuestionReferencesService.js'
@@ -16,6 +19,8 @@ import * as SqlOralCategoryReader from './infrastructure/persistence/oral/SqlOra
 import * as SqlOralCategoryRepository from './infrastructure/persistence/oral/SqlOralCategoryRepository.js'
 import * as SqlOralQuestionRepository from './infrastructure/persistence/oral/SqlOralQuestionRepository.js'
 import * as SqlOralQuestionStructureRepository from './infrastructure/persistence/oral/SqlOralQuestionStructureRepository.js'
+import * as SqlContentProposalReader from './infrastructure/persistence/SqlContentProposalReader.js'
+import * as SqlContentProposalRepository from './infrastructure/persistence/SqlContentProposalRepository.js'
 import * as SqlEditorialReader from './infrastructure/persistence/SqlEditorialReader.js'
 import * as SqlKnowledgeCheckRepository from './infrastructure/persistence/SqlKnowledgeCheckRepository.js'
 import * as SqlLinkedQuestionReader from './infrastructure/persistence/SqlLinkedQuestionReader.js'
@@ -24,6 +29,8 @@ import * as SqlQuestionRevisionReader from './infrastructure/persistence/SqlQues
 import * as SqlWrittenQuestionRepository from './infrastructure/persistence/SqlWrittenQuestionRepository.js'
 
 export const adapters = Layer.mergeAll(
+  SqlContentProposalReader.layer,
+  SqlContentProposalRepository.layer,
   SqlEditorialReader.layer,
   SqlKnowledgeCheckRepository.layer,
   SqlLinkedQuestionReader.layer,
@@ -37,6 +44,9 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  ContentProposalLookup.layer,
+  ContentProposals.layer,
+  KnowledgeCheckDrafts.layer,
   DocumentQuestionPaths.layer,
   EditorialQuestions.layer,
   OralQuestionDrafts.layer,

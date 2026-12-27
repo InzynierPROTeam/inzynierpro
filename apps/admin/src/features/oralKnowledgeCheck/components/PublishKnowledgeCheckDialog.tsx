@@ -59,6 +59,7 @@ export const PublishKnowledgeCheckDialog: React.FC<PublishKnowledgeCheckDialogPr
           Match.tag('KnowledgeCheckBasisUnavailable', () =>
             m['knowledgeCheckContent.basisUnavailable'](),
           ),
+          Match.tag('CompatibilityCheckRequired', () => m['contentProposals.required']()),
           Match.orElse(() => m['knowledgeCheckContent.publishFailed']()),
         ),
       }),

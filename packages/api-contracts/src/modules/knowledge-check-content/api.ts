@@ -2,6 +2,7 @@ import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
+import { CompatibilityCheckRequired } from '~api-contracts/modules/content-proposals/errors.js'
 import {
   KnowledgeCheckBasisUnavailable,
   KnowledgeCheckContentInvalid,
@@ -112,6 +113,7 @@ export const PublishKnowledgeCheckDraftEndpoint = HttpApiEndpoint.post(
     payload: PublishKnowledgeCheckDraftPayload,
     error: [
       ...staffOperationErrors,
+      CompatibilityCheckRequired,
       OralQuestionNotFound,
       KnowledgeCheckNotFound,
       KnowledgeCheckDraftConflict,

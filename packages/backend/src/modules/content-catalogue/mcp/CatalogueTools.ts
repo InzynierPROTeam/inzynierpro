@@ -231,7 +231,7 @@ const oralQuestion = Effect.fnUntraced(function* (read: QuestionRead) {
     state: head.state,
     paths: head.paths.filter(path => path.assigned).map(CatalogueToolMapper.toPathName),
     document: null,
-    category: { name: head.categoryName, position: head.position },
+    category: { id: head.categoryId, name: head.categoryName, position: head.position },
     published: yield* content(head.publishedRevisionId),
     draft: yield* content(head.draftRevisionId),
     history: CatalogueToolMapper.toHistory(history),

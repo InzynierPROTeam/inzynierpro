@@ -1,4 +1,5 @@
 import { runApi } from '@inzpro/api-client/lib/run-api'
+import * as contentProposals from '@inzpro/api-client/modules/content-proposals'
 import * as learningContent from '@inzpro/api-client/modules/learning-content'
 import * as oralContent from '@inzpro/api-client/modules/oral-content'
 import * as writtenContent from '@inzpro/api-client/modules/written-content'
@@ -15,3 +16,6 @@ export const openOralDraft = (req: oralContent.OpenOralDraftRequest) =>
 
 export const openWrittenDraft = (req: writtenContent.OpenWrittenDraftRequest) =>
   runApi(writtenContent.openWrittenDraft(req), apiHttpClient)
+
+export const clearCompatibilityFlag = (req: contentProposals.ClearCompatibilityFlagRequest) =>
+  runApi(contentProposals.clearCompatibilityFlag(req), apiHttpClient)

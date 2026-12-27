@@ -39,6 +39,8 @@ export const removedColumns = [
 
 export const anonymizedColumns = [
   'app_reports.user_id',
+  'content_proposals.author_id',
+  'content_proposals.cleared_by',
   'editorial_guideline_versions.author_id',
   'eli_builds.actor_id',
   'fragment_impact_decisions.author_id',

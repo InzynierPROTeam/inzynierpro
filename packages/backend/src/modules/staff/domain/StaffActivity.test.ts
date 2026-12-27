@@ -1,7 +1,11 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Api } from '@inzpro/api-contracts/api'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { staffOperations } from '@inzpro/domain/modules/staff/staff-activity'
+import {
+  clearCompatibilityFlagOperation,
+  contentProposalOperations,
+  staffOperations,
+} from '@inzpro/domain/modules/staff/staff-activity'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Option, String as Str } from 'effect'
 
@@ -39,7 +43,7 @@ describe('StaffActivity', () => {
     })
   })
 
-  it('has an operation for every admin endpoint that changes something', () => {
+  it('has an operation for every change made through an admin endpoint or an MCP tool', () => {
     const mutations = Object.values(Api.groups).flatMap(group =>
       Object.entries(group.endpoints)
         .filter(
@@ -48,6 +52,10 @@ describe('StaffActivity', () => {
         .map(([name]) => Str.pascalToSnake(name)),
     )
 
-    expect([...staffOperations].sort()).toEqual(mutations.sort())
+    const proposalTools = contentProposalOperations.filter(
+      operation => operation !== clearCompatibilityFlagOperation,
+    )
+
+    expect([...staffOperations].sort()).toEqual([...mutations, ...proposalTools].sort())
   })
 })

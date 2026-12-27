@@ -56,6 +56,10 @@ tester.run('conventions/transaction-boundaries', transactionBoundariesRule, {
       code: "import {transactionName} from '~backend/runtime/database/Transaction.js'",
     },
     {
+      filename: source('modules/work/mcp/WorkToolkit.ts'),
+      code: "import { Transaction } from '~backend/runtime/database/Transaction.js'",
+    },
+    {
       filename: '/repo/packages/backend/src/runtime/database/Transaction.ts',
       code: 'sql.withTransaction(effect)',
     },

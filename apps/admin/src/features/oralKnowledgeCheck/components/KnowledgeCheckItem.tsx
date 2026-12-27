@@ -6,6 +6,7 @@ import {
   withdrawnQuestionState,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { Badge } from '@inzpro/ui/components/badge'
+import { ContentProposalNotice } from '~admin/features/content/components/ContentProposalNotice'
 import {
   DraftBadge,
   QuestionStateBadges,
@@ -48,6 +49,7 @@ export const KnowledgeCheckItem: React.FC<KnowledgeCheckItemProps> = ({ check })
       {draft && (
         <div className="flex min-w-0 flex-col gap-4">
           <h3 className="font-medium">{m['content.draft']()}</h3>
+          <ContentProposalNotice revisionId={draft.revisionId} />
           {hasPermission(session, contentEditPermission) ? (
             <KnowledgeCheckDraftEditor
               key={draft.revisionId}

@@ -37,6 +37,7 @@ import type {
   bootstrapStaffOperation,
   catalogueOperations,
   chamberOperations,
+  contentProposalOperations,
   documentOperations,
   editionOperations,
   examBlueprintOperations,
@@ -113,6 +114,7 @@ export type StaffChange =
       readonly resourceId: ExamBlueprintId
     }
   | QuestionActivity
+  | { readonly operation: (typeof contentProposalOperations)[number]; readonly resourceId: Uuid }
   | {
       readonly operation: (typeof guidelinesOperations)[number]
       readonly resourceId: GuidelinesVersionId

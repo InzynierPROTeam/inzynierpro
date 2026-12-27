@@ -271,7 +271,22 @@ export const saveGuidelinesOperation = 'save_editorial_guidelines'
 
 export const guidelinesOperations = [saveGuidelinesOperation] as const
 
+export const proposeWrittenQuestionOperation = 'propose_written_question'
+export const proposeOralQuestionOperation = 'propose_oral_question'
+export const proposeKnowledgeCheckOperation = 'propose_knowledge_check'
+export const proposeQuestionFixOperation = 'propose_question_fix'
+export const clearCompatibilityFlagOperation = 'clear_compatibility_flag'
+
+export const contentProposalOperations = [
+  proposeWrittenQuestionOperation,
+  proposeOralQuestionOperation,
+  proposeKnowledgeCheckOperation,
+  proposeQuestionFixOperation,
+  clearCompatibilityFlagOperation,
+] as const
+
 export const staffOperations = [
+  ...contentProposalOperations,
   startEliBuildOperation,
   ...examBlueprintOperations,
   ...catalogueOperations,

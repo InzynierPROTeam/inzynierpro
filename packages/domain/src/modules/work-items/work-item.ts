@@ -24,6 +24,7 @@ export const workKindSyllabusReview = 'syllabus_review'
 export const workKindTask = 'task'
 export const workKindChamberDataCheck = 'chamber_data_check'
 export const workKindPersonalDataCheck = 'personal_data_check'
+export const workKindContentProposal = 'content_proposal'
 
 export const workKindValues = [
   workKindQuestionIssue,
@@ -35,6 +36,7 @@ export const workKindValues = [
   workKindReferenceCheck,
   workKindPersonalDataCheck,
   workKindChamberDataCheck,
+  workKindContentProposal,
 ] as const
 
 export const WorkKind = Schema.Literals(workKindValues)
@@ -45,6 +47,7 @@ export const questionFixWorkKindValues = [
   workKindQuestionIssue,
   workKindReferenceCheck,
   workKindTask,
+  workKindContentProposal,
 ] as const
 
 export const workStatusOpen = 'open'

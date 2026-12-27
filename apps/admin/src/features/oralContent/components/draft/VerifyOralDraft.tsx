@@ -40,6 +40,7 @@ export const VerifyOralDraft: React.FC<VerifyOralDraftProps> = ({ revision, disa
           ),
           Match.tag('QuestionReferenceUnavailable', () => m['content.referenceUnavailable']()),
           Match.tag('QuestionReferenceUnlocated', () => m['content.referenceUnlocated']()),
+          Match.tag('CompatibilityCheckRequired', () => m['contentProposals.required']()),
           Match.orElse(() => m['content.verifyFailed']()),
         ),
       }),
