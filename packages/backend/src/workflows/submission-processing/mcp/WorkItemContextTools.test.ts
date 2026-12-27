@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@effect/vitest'
-import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { WorkSourceCount } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Layer, Option } from 'effect'
@@ -15,7 +15,6 @@ import {
   recalledSet,
 } from '~backend/modules/submissions/testing/SubmissionSamples.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
-import { contentAccessRefusal } from '~backend/runtime/mcp/ToolBoundary.js'
 
 import { WorkItemContextToolkit } from './WorkItemContextToolkit.js'
 import * as WorkItemContextTools from './WorkItemContextTools.js'
@@ -91,9 +90,7 @@ const provided = (access: Effect.Effect<void, StaffPermissionMissing>) =>
   McpServer.middleware<{ provides: Provided }>()(effect =>
     effect.pipe(
       Effect.provideService(CurrentStaff, { userId: editor, role: staffRole, permissions: [] }),
-      Effect.provide(
-        Layer.merge(Layer.mock(StaffAccess)({ requireContentAccess: () => access }), reads),
-      ),
+      Effect.provide(Layer.merge(Layer.mock(StaffAccess)({ require: () => access }), reads)),
     ),
   )
 
@@ -139,14 +136,14 @@ describe('WorkItemContextTools', () => {
     }),
   )
 
-  it.effect('refuses an account without a content permission', () =>
+  it.effect('refuses an account that does not handle work items', () =>
     Effect.gen(function* () {
       const answered = yield* read(
-        Effect.fail(new StaffPermissionMissing({ permission: contentEditPermission })),
+        Effect.fail(new StaffPermissionMissing({ permission: workItemsHandlePermission })),
       )
 
       expect(answered.isError).toBe(true)
-      expect(answered.content).toMatchObject([{ text: contentAccessRefusal }])
+      expect(answered.content).toMatchObject([{ text: WorkItemContextTools.permissionRefusal }])
     }),
   )
 })

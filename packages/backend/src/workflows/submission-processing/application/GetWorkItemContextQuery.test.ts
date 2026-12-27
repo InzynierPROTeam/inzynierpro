@@ -10,7 +10,7 @@ import { SubmissionsForEditors } from '~backend/modules/submissions/public.js'
 import * as GetWorkItemContextQuery from './GetWorkItemContextQuery.js'
 
 const layer = Layer.mergeAll(
-  Layer.mock(StaffAccess)({ requireContentAccess: () => Effect.void }),
+  Layer.mock(StaffAccess)({ require: () => Effect.void }),
   Layer.mock(WorkItemDescriptions)({ describe: () => Effect.succeedNone }),
   Layer.mock(WorkItemSources)({}),
   Layer.mock(SubmissionsForEditors)({}),

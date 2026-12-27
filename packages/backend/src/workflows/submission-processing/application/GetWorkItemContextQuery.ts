@@ -1,3 +1,4 @@
+import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   questionReportSubmission,
@@ -37,7 +38,7 @@ export const execute = Effect.fn('SubmissionProcessing.GetWorkItemContextQuery.e
     const submissionsForEditors = yield* SubmissionsForEditors
     const editorialQuestions = yield* EditorialQuestions
 
-    yield* staffAccess.requireContentAccess(actorId)
+    yield* staffAccess.require(actorId, workItemsHandlePermission)
 
     const description = yield* workItemDescriptions.describe(itemId)
 
