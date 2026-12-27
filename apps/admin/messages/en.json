@@ -999,9 +999,8 @@
     "addSpecialization": "Add specialization",
     "addKind": "Add qualification kind",
     "addScope": "Add scope",
-    "codeHint": "Lowercase letters, digits and hyphens. It cannot be changed later.",
-    "codeInvalid": "Enter a code: lowercase letters, digits and hyphens.",
-    "codeExists": "An entry with this code already exists."
+    "codeExists": "An entry with this code already exists.",
+    "noCodes": "Every available code has already been added."
   },
   "oralCategories": {
     "title": "Oral categories",

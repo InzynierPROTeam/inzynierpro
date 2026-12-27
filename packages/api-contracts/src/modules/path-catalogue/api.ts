@@ -9,7 +9,8 @@ import {
   CataloguePathParams,
   CataloguePathPayload,
   KindParams,
-  NewCatalogueEntryPayload,
+  NewQualificationKindPayload,
+  NewQualificationScopePayload,
   NewSpecializationPayload,
   PathPublicationPayload,
   ScopeParams,
@@ -73,7 +74,7 @@ export const CreateQualificationKindEndpoint = HttpApiEndpoint.post(
   'CreateQualificationKind',
   '/kinds',
   {
-    payload: NewCatalogueEntryPayload,
+    payload: NewQualificationKindPayload,
     success: CreatedQualificationKind,
     error: [...staffOperationErrors, CatalogueCodeExists],
   },
@@ -83,7 +84,7 @@ export const CreateQualificationScopeEndpoint = HttpApiEndpoint.post(
   'CreateQualificationScope',
   '/scopes',
   {
-    payload: NewCatalogueEntryPayload,
+    payload: NewQualificationScopePayload,
     success: CreatedQualificationScope,
     error: [...staffOperationErrors, CatalogueCodeExists],
   },

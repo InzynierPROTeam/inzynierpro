@@ -52,36 +52,34 @@ import {
   BookOpen,
   Flower,
   Leaf,
-  Building2,
-  type LucideIcon,
 } from 'lucide-react'
 
 const lastSummerCycleMonth = 7
 
-const specialtyIcons = new Map<string, LucideIcon>([
-  [architecturalSpecializationCode, Landmark],
-  [structuralSpecializationCode, Home],
-  [roadSpecializationCode, Construction],
-  [bridgeSpecializationCode, Container],
-  [railwayStructuresSpecializationCode, Train],
-  [railwayControlSpecializationCode, Train],
-  [hydrotechnicalSpecializationCode, Waves],
-  [demolitionSpecializationCode, Hammer],
-  [electricalSpecializationCode, Zap],
-  [sanitarySpecializationCode, Droplet],
-  [telecommunicationsSpecializationCode, Wifi],
-])
+const specialtyIcons = {
+  [architecturalSpecializationCode]: Landmark,
+  [structuralSpecializationCode]: Home,
+  [roadSpecializationCode]: Construction,
+  [bridgeSpecializationCode]: Container,
+  [railwayStructuresSpecializationCode]: Train,
+  [railwayControlSpecializationCode]: Train,
+  [hydrotechnicalSpecializationCode]: Waves,
+  [demolitionSpecializationCode]: Hammer,
+  [electricalSpecializationCode]: Zap,
+  [sanitarySpecializationCode]: Droplet,
+  [telecommunicationsSpecializationCode]: Wifi,
+}
 
-const kindIcons = new Map<string, LucideIcon>([
-  [constructionQualificationKindCode, HardHat],
-  [designQualificationKindCode, PencilRuler],
-  [combinedQualificationKindCode, Layers3],
-])
+const kindIcons = {
+  [constructionQualificationKindCode]: HardHat,
+  [designQualificationKindCode]: PencilRuler,
+  [combinedQualificationKindCode]: Layers3,
+}
 
-const scopeIcons = new Map<string, LucideIcon>([
-  [unrestrictedQualificationScopeCode, ShieldCheck],
-  [restrictedQualificationScopeCode, Shield],
-])
+const scopeIcons = {
+  [unrestrictedQualificationScopeCode]: ShieldCheck,
+  [restrictedQualificationScopeCode]: Shield,
+}
 
 const examIcons = {
   [writtenExamAccess]: FileText,
@@ -89,12 +87,11 @@ const examIcons = {
   [bothExamAccess]: BookOpen,
 }
 
-export const getSpecialtyIcon = (code: SpecializationCode) => specialtyIcons.get(code) ?? Building2
+export const getSpecialtyIcon = (code: SpecializationCode) => specialtyIcons[code]
 
-export const getQualificationKindIcon = (code: QualificationKindCode) =>
-  kindIcons.get(code) ?? Layers3
+export const getQualificationKindIcon = (code: QualificationKindCode) => kindIcons[code]
 
-export const getScopeIcon = (code: QualificationScopeCode) => scopeIcons.get(code) ?? Shield
+export const getScopeIcon = (code: QualificationScopeCode) => scopeIcons[code]
 
 export const getExamTypeIcon = (scope: ExamAccessScope) => examIcons[scope]
 

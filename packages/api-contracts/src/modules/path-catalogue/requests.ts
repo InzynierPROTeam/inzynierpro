@@ -1,13 +1,21 @@
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import {
-  CatalogueCode,
   maxCatalogueDescriptionLength,
   maxCatalogueNameLength,
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
-import { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
+import {
+  QualificationKindCode,
+  QualificationKindId,
+} from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
-import { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import {
+  QualificationScopeCode,
+  QualificationScopeId,
+} from '@inzpro/domain/modules/qualification-paths/qualification-scope'
+import {
+  SpecializationCode,
+  SpecializationId,
+} from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 
 const name = Schema.NonEmptyString.check(
@@ -35,11 +43,13 @@ export const SpecializationPayload = Schema.Struct({
 
 export const CatalogueNamePayload = Schema.Struct({ name })
 
-export const NewCatalogueEntryPayload = Schema.Struct({ code: CatalogueCode, name })
+export const NewQualificationKindPayload = Schema.Struct({ code: QualificationKindCode, name })
+
+export const NewQualificationScopePayload = Schema.Struct({ code: QualificationScopeCode, name })
 
 export const NewSpecializationPayload = Schema.Struct({
   ...SpecializationPayload.fields,
-  code: CatalogueCode,
+  code: SpecializationCode,
   generalChamberId: GeneralChamberId,
 })
 

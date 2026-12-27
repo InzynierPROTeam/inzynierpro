@@ -2,10 +2,10 @@ import { CatalogueCodeExists } from '@inzpro/api-contracts/modules/path-catalogu
 import { NewSpecializationPayload } from '@inzpro/api-contracts/modules/path-catalogue/requests'
 import type { PathCatalogue } from '@inzpro/api-contracts/modules/path-catalogue/responses'
 import {
-  CatalogueCode,
   maxCatalogueDescriptionLength,
   maxCatalogueNameLength,
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
+import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
@@ -23,9 +23,12 @@ import { m } from '~admin/paraglide/messages.js'
 import { createSpecialization } from '../actions'
 import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
 
-type NewSpecializationFormProps = { chambers: PathCatalogue['chambers'] }
+type NewSpecializationFormProps = {
+  codes: readonly [SpecializationCode, ...Array<SpecializationCode>]
+  chambers: PathCatalogue['chambers']
+}
 
-export const NewSpecializationForm = ({ chambers }: NewSpecializationFormProps) => {
+export const NewSpecializationForm = ({ codes, chambers }: NewSpecializationFormProps) => {
   const invalidate = useInvalidatePathCatalogue()
   const navigate = useNavigate()
 
@@ -39,7 +42,7 @@ export const NewSpecializationForm = ({ chambers }: NewSpecializationFormProps) 
 
   const form = useForm({
     defaultValues: {
-      code: '',
+      code: codes[0],
       name: '',
       description: '',
       generalChamberId: chambers[0]?.id ?? '',
@@ -48,7 +51,7 @@ export const NewSpecializationForm = ({ chambers }: NewSpecializationFormProps) 
     validators: {
       onDynamic: Schema.toStandardSchemaV1(
         Schema.Struct({
-          code: CatalogueCode,
+          code: SpecializationCode,
           name: requiredText(maxCatalogueNameLength, m['pathCatalogue.required']()),
           description: optionalText(maxCatalogueDescriptionLength, m['pathCatalogue.tooLong']()),
           generalChamberId: Schema.String,
@@ -97,20 +100,12 @@ export const NewSpecializationForm = ({ chambers }: NewSpecializationFormProps) 
       </form.Field>
       <form.Field name="code">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.code']()}
-            <Input
-              aria-required="true"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              aria-invalid={!field.state.meta.isValid}
-              onChange={event => field.handleChange(event.target.value)}
-            />
-            <span className="text-muted-foreground text-xs">{m['pathCatalogue.codeHint']()}</span>
-            {!field.state.meta.isValid && (
-              <FieldError>{m['pathCatalogue.codeInvalid']()}</FieldError>
-            )}
-          </Label>
+          <SelectField
+            label={m['pathCatalogue.code']()}
+            value={field.state.value}
+            items={codes.map(code => ({ value: code, label: code }))}
+            onChange={field.handleChange}
+          />
         )}
       </form.Field>
       <form.Field name="name">

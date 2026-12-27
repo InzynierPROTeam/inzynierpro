@@ -1,8 +1,6 @@
 import { Schema } from 'effect'
 import { Uuid } from '~domain/common/id.js'
 
-import { CatalogueCode } from './catalogue.js'
-
 export const QualificationScopeId = Uuid.pipe(Schema.brand('QualificationScopeId'))
 
 export type QualificationScopeId = typeof QualificationScopeId.Type
@@ -15,6 +13,6 @@ export const qualificationScopeCodes = [
   restrictedQualificationScopeCode,
 ] as const
 
-export const QualificationScopeCode = CatalogueCode
+export const QualificationScopeCode = Schema.Literals(qualificationScopeCodes)
 
 export type QualificationScopeCode = typeof QualificationScopeCode.Type

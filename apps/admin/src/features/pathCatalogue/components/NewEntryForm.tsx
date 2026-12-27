@@ -1,5 +1,5 @@
 import { CatalogueCodeExists } from '@inzpro/api-contracts/modules/path-catalogue/errors'
-import { NewCatalogueEntryPayload } from '@inzpro/api-contracts/modules/path-catalogue/requests'
+import { maxCatalogueNameLength } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
@@ -8,20 +8,21 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { SelectField } from '~admin/components/SelectField'
+import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
 
+type Entry = { code: string; name: string }
+
 type NewEntryFormProps = {
-  create: (request: {
-    payload: typeof NewCatalogueEntryPayload.Type
-  }) => Promise<{ readonly id: string }>
+  codes: readonly [string, ...Array<string>]
+  create: (entry: Entry) => Promise<{ readonly id: string }>
   onCreated: () => Promise<void>
 }
 
-const blank: typeof NewCatalogueEntryPayload.Encoded = { code: '', name: '' }
-
-export const NewEntryForm = ({ create, onCreated }: NewEntryFormProps) => {
+export const NewEntryForm = ({ codes, create, onCreated }: NewEntryFormProps) => {
   const invalidate = useInvalidatePathCatalogue()
 
   const mutation = useMutation({
@@ -33,13 +34,18 @@ export const NewEntryForm = ({ create, onCreated }: NewEntryFormProps) => {
   })
 
   const form = useForm({
-    defaultValues: blank,
+    defaultValues: { code: codes[0], name: '' },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: Schema.toStandardSchemaV1(NewCatalogueEntryPayload) },
+    validators: {
+      onDynamic: Schema.toStandardSchemaV1(
+        Schema.Struct({
+          code: Schema.String,
+          name: requiredText(maxCatalogueNameLength, m['pathCatalogue.required']()),
+        }),
+      ),
+    },
     onSubmit: ({ value }) => {
-      const payload = Schema.decodeSync(NewCatalogueEntryPayload)(value)
-
-      void toast.promise(mutation.mutateAsync({ payload }), {
+      void toast.promise(mutation.mutateAsync({ code: value.code, name: value.name.trim() }), {
         loading: { title: m['pathCatalogue.saving']() },
         success: { title: m['pathCatalogue.saved']() },
         error: error => ({
@@ -64,20 +70,12 @@ export const NewEntryForm = ({ create, onCreated }: NewEntryFormProps) => {
     >
       <form.Field name="code">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.code']()}
-            <Input
-              aria-required="true"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              aria-invalid={!field.state.meta.isValid}
-              onChange={event => field.handleChange(event.target.value)}
-            />
-            <span className="text-muted-foreground text-xs">{m['pathCatalogue.codeHint']()}</span>
-            {!field.state.meta.isValid && (
-              <FieldError>{m['pathCatalogue.codeInvalid']()}</FieldError>
-            )}
-          </Label>
+          <SelectField
+            label={m['pathCatalogue.code']()}
+            value={field.state.value}
+            items={codes.map(code => ({ value: code, label: code }))}
+            onChange={field.handleChange}
+          />
         )}
       </form.Field>
       <form.Field name="name">

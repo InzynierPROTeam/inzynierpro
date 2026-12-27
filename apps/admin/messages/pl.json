@@ -1003,9 +1003,8 @@
     "addSpecialization": "Dodaj specjalność",
     "addKind": "Dodaj rodzaj uprawnień",
     "addScope": "Dodaj zakres",
-    "codeHint": "Małe litery, cyfry i myślniki. Po dodaniu nie można go zmienić.",
-    "codeInvalid": "Podaj kod: małe litery, cyfry i myślniki.",
-    "codeExists": "Pozycja z tym kodem już istnieje."
+    "codeExists": "Pozycja z tym kodem już istnieje.",
+    "noCodes": "Wszystkie dostępne kody są już dodane."
   },
   "oralCategories": {
     "title": "Kategorie ustne",

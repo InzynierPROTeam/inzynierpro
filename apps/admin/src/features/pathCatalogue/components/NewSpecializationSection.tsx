@@ -1,3 +1,4 @@
+import { specializationCodes } from '@inzpro/domain/modules/qualification-paths/specialization'
 import {
   SectionHeader,
   SectionHeaderContent,
@@ -6,6 +7,7 @@ import {
 import { BackLink } from '~admin/components/BackLink'
 import { m } from '~admin/paraglide/messages.js'
 
+import { FreeCodes } from './FreeCodes'
 import { ManagedCatalogue } from './ManagedCatalogue'
 import { NewSpecializationForm } from './NewSpecializationForm'
 
@@ -20,7 +22,19 @@ export const NewSpecializationSection = () => (
       </SectionHeaderContent>
     </SectionHeader>
     <ManagedCatalogue>
-      {catalogue => <NewSpecializationForm chambers={catalogue.chambers} />}
+      {catalogue => (
+        <FreeCodes
+          codes={specializationCodes}
+          taken={catalogue.specializations}
+        >
+          {codes => (
+            <NewSpecializationForm
+              codes={codes}
+              chambers={catalogue.chambers}
+            />
+          )}
+        </FreeCodes>
+      )}
     </ManagedCatalogue>
   </section>
 )
