@@ -79,6 +79,7 @@ import { Route as AuthenticatedStaffContentWrittenQuestionsIndexRouteImport } fr
 import { Route as AuthenticatedStaffContentWrittenQuestionsQuestionIdRouteImport } from './routes/_authenticated/_staff/content/written-questions/$questionId'
 import { Route as AuthenticatedStaffContentWrittenQuestionsAddRouteImport } from './routes/_authenticated/_staff/content/written-questions/add'
 import { Route as AuthenticatedStaffSourcesEditionsEditionIdRouteImport } from './routes/_authenticated/_staff/sources/editions.$editionId'
+import { Route as AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport } from './routes/_authenticated/_staff/chambers/contacts.$ownerKind.$ownerId'
 import { Route as AuthenticatedStaffSourcesDocumentIdEditionsAddRouteImport } from './routes/_authenticated/_staff/sources/$documentId_.editions.add'
 import { Route as AuthenticatedStaffSourcesEditionsEditionIdIndexRouteImport } from './routes/_authenticated/_staff/sources/editions.$editionId.index'
 import { Route as AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRouteImport } from './routes/_authenticated/_staff/content/oral-questions/$questionId_.knowledge-checks.add'
@@ -494,6 +495,12 @@ const AuthenticatedStaffSourcesEditionsEditionIdRoute =
     path: '/editions/$editionId',
     getParentRoute: () => AuthenticatedStaffSourcesRoute,
   } as any)
+const AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute =
+  AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport.update({
+    id: '/contacts/$ownerKind/$ownerId',
+    path: '/contacts/$ownerKind/$ownerId',
+    getParentRoute: () => AuthenticatedStaffChambersRoute,
+  } as any)
 const AuthenticatedStaffSourcesDocumentIdEditionsAddRoute =
   AuthenticatedStaffSourcesDocumentIdEditionsAddRouteImport.update({
     id: '/$documentId_/editions/add',
@@ -595,6 +602,7 @@ export interface FileRoutesByFullPath {
   '/content/knowledge-checks/': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
   '/sources/$documentId/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/sources/editions/$editionId/': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/content/oral-questions/$questionId/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
@@ -653,6 +661,7 @@ export interface FileRoutesByTo {
   '/content/knowledge-checks': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
   '/sources/$documentId/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/sources/editions/$editionId': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/content/oral-questions/$questionId/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
@@ -731,6 +740,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/knowledge-checks/': typeof AuthenticatedStaffContentKnowledgeChecksIndexRoute
   '/_authenticated/_staff/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/_authenticated/_staff/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
+  '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
   '/_authenticated/_staff/sources/$documentId_/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/_authenticated/_staff/sources/editions/$editionId/': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add': typeof AuthenticatedStaffContentOralQuestionsQuestionIdKnowledgeChecksAddRoute
@@ -807,6 +817,7 @@ export interface FileRouteTypes {
     | '/content/knowledge-checks/'
     | '/content/oral-questions/'
     | '/content/written-questions/'
+    | '/chambers/contacts/$ownerKind/$ownerId'
     | '/sources/$documentId/editions/add'
     | '/sources/editions/$editionId/'
     | '/content/oral-questions/$questionId/knowledge-checks/add'
@@ -865,6 +876,7 @@ export interface FileRouteTypes {
     | '/content/knowledge-checks'
     | '/content/oral-questions'
     | '/content/written-questions'
+    | '/chambers/contacts/$ownerKind/$ownerId'
     | '/sources/$documentId/editions/add'
     | '/sources/editions/$editionId'
     | '/content/oral-questions/$questionId/knowledge-checks/add'
@@ -942,6 +954,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/knowledge-checks/'
     | '/_authenticated/_staff/content/oral-questions/'
     | '/_authenticated/_staff/content/written-questions/'
+    | '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId'
     | '/_authenticated/_staff/sources/$documentId_/editions/add'
     | '/_authenticated/_staff/sources/editions/$editionId/'
     | '/_authenticated/_staff/content/oral-questions/$questionId_/knowledge-checks/add'
@@ -1446,6 +1459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffSourcesEditionsEditionIdRouteImport
       parentRoute: typeof AuthenticatedStaffSourcesRoute
     }
+    '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId': {
+      id: '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId'
+      path: '/contacts/$ownerKind/$ownerId'
+      fullPath: '/chambers/contacts/$ownerKind/$ownerId'
+      preLoaderRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport
+      parentRoute: typeof AuthenticatedStaffChambersRoute
+    }
     '/_authenticated/_staff/sources/$documentId_/editions/add': {
       id: '/_authenticated/_staff/sources/$documentId_/editions/add'
       path: '/$documentId/editions/add'
@@ -1488,6 +1508,7 @@ interface AuthenticatedStaffChambersRouteChildren {
   AuthenticatedStaffChambersChamberIdRoute: typeof AuthenticatedStaffChambersChamberIdRoute
   AuthenticatedStaffChambersAddRoute: typeof AuthenticatedStaffChambersAddRoute
   AuthenticatedStaffChambersIndexRoute: typeof AuthenticatedStaffChambersIndexRoute
+  AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
 }
 
 const AuthenticatedStaffChambersRouteChildren: AuthenticatedStaffChambersRouteChildren =
@@ -1496,6 +1517,8 @@ const AuthenticatedStaffChambersRouteChildren: AuthenticatedStaffChambersRouteCh
       AuthenticatedStaffChambersChamberIdRoute,
     AuthenticatedStaffChambersAddRoute: AuthenticatedStaffChambersAddRoute,
     AuthenticatedStaffChambersIndexRoute: AuthenticatedStaffChambersIndexRoute,
+    AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute:
+      AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute,
   }
 
 const AuthenticatedStaffChambersRouteWithChildren =

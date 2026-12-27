@@ -114,7 +114,26 @@ export const createDistrictChamberOperation = 'create_district_chamber'
 export const editDistrictChamberOperation = 'edit_district_chamber'
 export const deleteDistrictChamberOperation = 'delete_district_chamber'
 
+export const createChamberOfficeOperation = 'create_chamber_office'
+export const editChamberOfficeOperation = 'edit_chamber_office'
+export const deleteChamberOfficeOperation = 'delete_chamber_office'
+export const checkChamberOfficeOperation = 'check_chamber_office'
+export const createChamberWebsiteOperation = 'create_chamber_website'
+export const editChamberWebsiteOperation = 'edit_chamber_website'
+export const deleteChamberWebsiteOperation = 'delete_chamber_website'
+export const checkChamberWebsiteOperation = 'check_chamber_website'
+export const checkChamberContactsOperation = 'check_chamber_contacts'
+
 export const chamberOperations = [
+  createChamberOfficeOperation,
+  editChamberOfficeOperation,
+  deleteChamberOfficeOperation,
+  checkChamberOfficeOperation,
+  createChamberWebsiteOperation,
+  editChamberWebsiteOperation,
+  deleteChamberWebsiteOperation,
+  checkChamberWebsiteOperation,
+  checkChamberContactsOperation,
   createExamSessionOperation,
   editExamSessionOperation,
   deleteExamSessionOperation,

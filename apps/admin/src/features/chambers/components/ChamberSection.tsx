@@ -1,9 +1,12 @@
+import { districtChamberOwner } from '@inzpro/domain/modules/exam-calendar/chamber-contact'
+import { Button } from '@inzpro/ui/components/button'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { Link } from '@tanstack/react-router'
 import { BackLink } from '~admin/components/BackLink'
 import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
@@ -38,6 +41,18 @@ export const ChamberSection = () => {
                   <SectionHeaderDescription>{chamber.code}</SectionHeaderDescription>
                 </SectionHeaderContent>
               </SectionHeader>
+              <Button
+                variant="outline"
+                className="self-start"
+                render={
+                  <Link
+                    to="/chambers/contacts/$ownerKind/$ownerId"
+                    params={{ ownerKind: districtChamberOwner, ownerId: chamber.id }}
+                  />
+                }
+              >
+                {m['contacts.title']()}
+              </Button>
               <ChamberForm
                 key={chamber.id}
                 entry={{

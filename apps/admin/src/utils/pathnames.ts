@@ -61,6 +61,10 @@ export const translatedPathnames = {
   },
   '/qualification-scopes': { pl: '/zakresy-uprawnien', en: '/en/qualification-scopes' },
   '/chambers/add': { pl: '/izby/dodaj', en: '/en/chambers/add' },
+  '/chambers/contacts/$ownerKind/$ownerId': {
+    pl: '/izby/kontakty/$ownerKind/$ownerId',
+    en: '/en/chambers/contacts/$ownerKind/$ownerId',
+  },
   '/chambers/$chamberId': { pl: '/izby/$chamberId', en: '/en/chambers/$chamberId' },
   '/chambers': { pl: '/izby', en: '/en/chambers' },
   '/exam-sessions/add': { pl: '/sesje-egzaminacyjne/dodaj', en: '/en/exam-sessions/add' },

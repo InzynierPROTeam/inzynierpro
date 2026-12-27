@@ -26,3 +26,20 @@ export const chamberWebsiteKinds = [
 export const ChamberWebsiteKind = Schema.Literals(chamberWebsiteKinds)
 
 export type ChamberWebsiteKind = typeof ChamberWebsiteKind.Type
+
+export const maxContactTextLength = 200
+export const maxContactSortOrder = 1000
+export const maxOfficeContacts = 20
+export const maxContactUrlLength = 2000
+
+export const generalChamberOwner = 'general'
+export const districtChamberOwner = 'district'
+
+export const chamberOwnerKinds = [generalChamberOwner, districtChamberOwner] as const
+
+export const ChamberOwnerKind = Schema.Literals(chamberOwnerKinds)
+
+export type ChamberOwnerKind = typeof ChamberOwnerKind.Type
+
+export const officeContactRecord = 'office'
+export const websiteContactRecord = 'website'

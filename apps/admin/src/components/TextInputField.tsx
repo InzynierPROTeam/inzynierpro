@@ -7,6 +7,7 @@ type TextInputFieldProps = {
   value: string
   type?: React.HTMLInputTypeAttribute
   problem: string | undefined
+  optional?: boolean
   onBlur: VoidFunction
   onChange: (value: string) => void
 }
@@ -16,6 +17,7 @@ export const TextInputField = ({
   value,
   type,
   problem,
+  optional,
   onBlur,
   onChange,
 }: TextInputFieldProps) => {
@@ -27,7 +29,7 @@ export const TextInputField = ({
       <Input
         id={id}
         type={type}
-        aria-required="true"
+        aria-required={!optional}
         aria-invalid={problem !== undefined}
         value={value}
         onBlur={onBlur}

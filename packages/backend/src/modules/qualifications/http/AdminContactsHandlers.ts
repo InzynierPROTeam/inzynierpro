@@ -1,0 +1,165 @@
+import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { ChamberRecordNotFound } from '@inzpro/api-contracts/modules/admin-chambers/errors'
+import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { Effect } from 'effect'
+import { HttpApiBuilder } from 'effect/http-api'
+import { ServerApi } from '~backend/runtime/http/ServerApi.js'
+
+import * as CheckChamberContactsCommand from '../application/CheckChamberContactsCommand.js'
+import * as CheckContactRecordCommand from '../application/CheckContactRecordCommand.js'
+import * as CreateChamberOfficeCommand from '../application/CreateChamberOfficeCommand.js'
+import * as CreateChamberWebsiteCommand from '../application/CreateChamberWebsiteCommand.js'
+import * as DeleteContactRecordCommand from '../application/DeleteContactRecordCommand.js'
+import * as EditChamberOfficeCommand from '../application/EditChamberOfficeCommand.js'
+import * as EditChamberWebsiteCommand from '../application/EditChamberWebsiteCommand.js'
+import * as GetChamberContactsQuery from '../application/GetChamberContactsQuery.js'
+import * as AdminContactsRequestMapper from './AdminContactsRequestMapper.js'
+import * as AdminContactsResponseMapper from './AdminContactsResponseMapper.js'
+
+export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =>
+  handlers
+    .handle('GetChamberContacts', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          GetChamberContactsQuery.execute({
+            actorId: user.id,
+            owner: AdminContactsRequestMapper.chamberOwner(params),
+          }),
+        ),
+        Effect.map(AdminContactsResponseMapper.toContactsResponse),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
+    .handle('CreateOffice', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateChamberOfficeCommand.execute({
+            actorId: user.id,
+            owner: AdminContactsRequestMapper.chamberOwner(params),
+            entry: AdminContactsRequestMapper.officeEntry(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('EditOffice', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          EditChamberOfficeCommand.execute({
+            actorId: user.id,
+            officeId: params.officeId,
+            entry: AdminContactsRequestMapper.officeEntry(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('DeleteOffice', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          DeleteContactRecordCommand.execute({
+            actorId: user.id,
+            record: { type: 'office', id: params.officeId },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('CheckOffice', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CheckContactRecordCommand.execute({
+            actorId: user.id,
+            record: { type: 'office', id: params.officeId },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('CreateWebsite', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CreateChamberWebsiteCommand.execute({
+            actorId: user.id,
+            owner: AdminContactsRequestMapper.chamberOwner(params),
+            entry: AdminContactsRequestMapper.websiteEntry(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('EditWebsite', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          EditChamberWebsiteCommand.execute({
+            actorId: user.id,
+            websiteId: params.websiteId,
+            entry: AdminContactsRequestMapper.websiteEntry(payload),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('DeleteWebsite', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          DeleteContactRecordCommand.execute({
+            actorId: user.id,
+            record: { type: 'website', id: params.websiteId },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('CheckWebsite', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CheckContactRecordCommand.execute({
+            actorId: user.id,
+            record: { type: 'website', id: params.websiteId },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    )
+    .handle('CheckChamberContacts', ({ params }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          CheckChamberContactsCommand.execute({
+            actorId: user.id,
+            owner: AdminContactsRequestMapper.chamberOwner(params),
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
+        }),
+      ),
+    ),
+)

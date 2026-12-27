@@ -31,7 +31,10 @@ export default Effect.gen(function* () {
       'withdraw_knowledge_check_revision','discard_knowledge_check_draft','request_source_pdf',
       'confirm_source_pdf','request_content_upload','confirm_content_upload','create_exam_session',
       'edit_exam_session','delete_exam_session','create_district_chamber','edit_district_chamber',
-      'delete_district_chamber'
+      'delete_district_chamber','create_chamber_office','edit_chamber_office',
+      'delete_chamber_office','check_chamber_office','create_chamber_website',
+      'edit_chamber_website','delete_chamber_website','check_chamber_website',
+      'check_chamber_contacts'
     )),
     target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     resource_id uuid,

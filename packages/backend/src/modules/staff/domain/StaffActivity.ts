@@ -1,6 +1,11 @@
 import type { Uuid } from '@inzpro/domain/common/id'
+import type {
+  ChamberOfficeId,
+  ChamberWebsiteId,
+} from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
@@ -75,7 +80,12 @@ export type QuestionActivity = {
 
 export type ChamberActivity = {
   readonly operation: (typeof chamberOperations)[number]
-  readonly resourceId: ExamSessionId | DistrictChamberId
+  readonly resourceId:
+    | ExamSessionId
+    | DistrictChamberId
+    | GeneralChamberId
+    | ChamberOfficeId
+    | ChamberWebsiteId
 }
 
 type TeamActivity = {
