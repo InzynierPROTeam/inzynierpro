@@ -1,4 +1,4 @@
-import { Effect, Layer, Option } from 'effect'
+import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapCursorPage } from '~backend/runtime/database/CursorPagination.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -23,6 +23,34 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('MaterialUpdateReader'),
       ),
+      scopeChanges: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.scopeChanges')(function* (
+        pathId,
+        window,
+      ) {
+        const rows = yield* statements.findScopeChanges({
+          pathId,
+          from: window.from,
+          until: window.until,
+        })
+
+        return Object.values(Arr.groupBy(rows, (row): string => row.versionId)).map(version => ({
+          versionId: version[0].versionId,
+          written: version.map(({ questionId, change }) => ({ questionId, change })),
+        }))
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
+      studying: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.studying')(function* (
+        pathId,
+        versionId,
+        userIds,
+      ) {
+        if (!Arr.isReadonlyArrayNonEmpty(userIds)) {
+          return []
+        }
+
+        const rows = yield* statements.findStudying({ pathId, versionId, userIds })
+
+        return rows.map(row => row.userId)
+      }, InfrastructureError.wrap('MaterialUpdateReader')),
       exists: Effect.fn('MaterialUpdates.SqlMaterialUpdateReader.exists')(function* (
         materialUpdate,
       ) {

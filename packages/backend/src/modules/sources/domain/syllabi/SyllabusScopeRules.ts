@@ -1,0 +1,73 @@
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
+import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import type { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { Option } from 'effect'
+
+import type { SyllabusItem } from './SyllabusModel.js'
+
+export type ScopeDocument = {
+  readonly documentId: ReferenceDocumentId
+  readonly editionId: Option.Option<DocumentEditionId>
+  readonly depth: Option.Option<KnowledgeDepth>
+  readonly partialScope: Option.Option<string>
+  readonly coveredUnits: ReadonlyArray<DocumentSectionAddress>
+}
+
+export type ResolvedItem = Pick<ScopeDocument, 'documentId' | 'editionId'>
+
+export const listedByPath = (
+  items: ReadonlyArray<SyllabusItem>,
+  resolve: (item: SyllabusItem) => Option.Option<ResolvedItem>,
+): ReadonlyMap<QualificationPathId, ReadonlyArray<ScopeDocument>> => {
+  const paths = new Map<QualificationPathId, Array<ScopeDocument>>()
+
+  for (const item of items) {
+    const resolved = resolve(item)
+
+    if (Option.isNone(resolved)) {
+      continue
+    }
+
+    for (const { pathId, depth } of item.paths) {
+      const documents = paths.get(pathId) ?? []
+
+      if (!documents.some(document => document.documentId === resolved.value.documentId)) {
+        documents.push({
+          ...resolved.value,
+          depth,
+          partialScope: item.partialScope,
+          coveredUnits: item.coveredUnits,
+        })
+      }
+
+      paths.set(pathId, documents)
+    }
+  }
+
+  return paths
+}
+
+export const merge = (
+  previous: ReadonlyArray<ScopeDocument>,
+  listed: ReadonlyArray<ScopeDocument>,
+): ReadonlyArray<ScopeDocument> => {
+  const byId = new Map(listed.map(document => [document.documentId, document]))
+
+  const merged = previous.flatMap(document => byId.get(document.documentId) ?? [])
+  const staying = new Set(merged.map(document => document.documentId))
+
+  for (const [index, document] of listed.entries()) {
+    if (staying.has(document.documentId)) {
+      continue
+    }
+
+    const earlier = listed.slice(0, index).map(candidate => candidate.documentId)
+    const after = merged.findLastIndex(candidate => earlier.includes(candidate.documentId))
+
+    merged.splice(after + 1, 0, document)
+  }
+
+  return merged
+}

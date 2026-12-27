@@ -65,10 +65,13 @@ export const adapters = Layer.mergeAll(
   Staff.adapters,
   Submissions.adapters,
   EditorialWork.adapters,
+  SourceEditorial.adapters,
   WrittenStudy.adapters,
 )
 
-const sourceServices = Sources.services.pipe(Layer.provide(Staff.services))
+const sourceServices = Sources.services.pipe(
+  Layer.provide(Layer.mergeAll(Staff.services, Qualifications.services)),
+)
 
 const learningContentServices = LearningContent.services.pipe(
   Layer.provide(Layer.mergeAll(sourceServices, Staff.services)),
@@ -140,7 +143,7 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       PublicProfile.handlers,
       Gamification.handlers,
       PathReset.handlers,
-      Sources.handlers,
+      Sources.handlers(SourceEditorial.syllabusReviewOpening),
       SourceEditorial.handlers,
       LearningContent.handlers,
       EditorialPublishing.handlers,

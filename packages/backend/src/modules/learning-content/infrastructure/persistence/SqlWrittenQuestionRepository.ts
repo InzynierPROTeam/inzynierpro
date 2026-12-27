@@ -1,5 +1,5 @@
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
-import { Effect, Layer, Option } from 'effect'
+import { Array, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -204,6 +204,18 @@ export const layer = Layer.effect(
           yield* statements.assignPath({ qualificationPathId: pathId, documentId, questionId })
         }
       }, InfrastructureError.wrap('WrittenQuestionRepository')),
+      assignDocuments: Effect.fn('LearningContent.SqlWrittenQuestionRepository.assignDocuments')(
+        function* (pathId, documentIds) {
+          if (!Array.isReadonlyArrayNonEmpty(documentIds)) {
+            return []
+          }
+
+          const rows = yield* statements.assignDocument({ pathId, documentIds })
+
+          return rows.map(row => row.questionId)
+        },
+        InfrastructureError.wrap('WrittenQuestionRepository'),
+      ),
       unassignPaths: Effect.fn('LearningContent.SqlWrittenQuestionRepository.unassignPaths')(
         function* (questionId, pathIds) {
           for (const pathId of pathIds) {

@@ -24,141 +24,157 @@ import * as SaveSyllabusInterpretationCommand from '../application/syllabi/SaveS
 import * as SyllabusRequestMapper from './SyllabusRequestMapper.js'
 import * as SyllabusResponseMapper from './SyllabusResponseMapper.js'
 
-export const layer = HttpApiBuilder.group(ServerApi, 'AdminSyllabi', handlers =>
-  handlers
-    .handle('GetSyllabusOptions', () =>
-      CurrentUser.pipe(
-        Effect.flatMap(user => GetSyllabusOptionsQuery.execute(user.id)),
-        Effect.map(SyllabusResponseMapper.toOptionsResponse),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-        }),
-      ),
-    )
-    .handle('GetScopedPath', ({ params }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          GetScopedPathQuery.execute({ actorId: user.id, pathId: params.pathId }),
-        ),
-        Effect.map(SyllabusResponseMapper.toScopedPathResponse),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-        }),
-      ),
-    )
-    .handle('ReorderPathDocuments', ({ params, payload }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          ReorderPathDocumentsCommand.execute({
-            actorId: user.id,
-            pathId: params.pathId,
-            documentIds: payload.documentIds,
+export const layer = <R>(
+  syllabusReviewOpening: Effect.Effect<
+    SaveSyllabusInterpretationCommand.OpenSyllabusReview,
+    never,
+    R
+  >,
+) =>
+  HttpApiBuilder.group(ServerApi, 'AdminSyllabi', handlers =>
+    handlers
+      .handle('GetSyllabusOptions', () =>
+        CurrentUser.pipe(
+          Effect.flatMap(user => GetSyllabusOptionsQuery.execute(user.id)),
+          Effect.map(SyllabusResponseMapper.toOptionsResponse),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           }),
         ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
-        }),
-      ),
-    )
-    .handle('CreateSyllabusSeries', ({ payload }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          CreateSyllabusSeriesCommand.execute({ actorId: user.id, ...payload }),
-        ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          SyllabusConflict: () => Effect.fail(new SyllabusConflict()),
-        }),
-      ),
-    )
-    .handle('ListSyllabusEditions', ({ query }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          ListSyllabusEditionsQuery.execute({
-            actorId: user.id,
-            seriesId: Option.fromUndefinedOr(query.seriesId),
-            page: query,
+      )
+      .handle('GetScopedPath', ({ params }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            GetScopedPathQuery.execute({ actorId: user.id, pathId: params.pathId }),
+          ),
+          Effect.map(SyllabusResponseMapper.toScopedPathResponse),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
           }),
         ),
-        Effect.map(page => mapOffsetPage(page, SyllabusResponseMapper.toEditionResponse)),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-        }),
-      ),
-    )
-    .handle('CreateSyllabusEdition', ({ payload }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          CreateSyllabusEditionCommand.execute({
-            actorId: user.id,
-            edition: SyllabusRequestMapper.toEditionDetails(payload),
+      )
+      .handle('ReorderPathDocuments', ({ params, payload }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            ReorderPathDocumentsCommand.execute({
+              actorId: user.id,
+              pathId: params.pathId,
+              documentIds: payload.documentIds,
+            }),
+          ),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
           }),
         ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          SyllabusConflict: () => Effect.fail(new SyllabusConflict()),
-          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
-        }),
-      ),
-    )
-    .handle('GetSyllabusEdition', ({ params }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          GetSyllabusEditionQuery.execute({ actorId: user.id, editionId: params.editionId }),
-        ),
-        Effect.map(SyllabusResponseMapper.toDetailsResponse),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-        }),
-      ),
-    )
-    .handle('SaveSyllabusInterpretation', ({ params, payload }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          SaveSyllabusInterpretationCommand.execute({
-            actorId: user.id,
-            editionId: params.editionId,
-            items: SyllabusRequestMapper.toInterpretationItems(payload.items),
+      )
+      .handle('CreateSyllabusSeries', ({ payload }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            CreateSyllabusSeriesCommand.execute({ actorId: user.id, ...payload }),
+          ),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            SyllabusConflict: () => Effect.fail(new SyllabusConflict()),
           }),
         ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
-        }),
-      ),
-    )
-    .handle('ReadSyllabusEdition', ({ params }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          ReadSyllabusEditionCommand.execute({ actorId: user.id, editionId: params.editionId }),
+      )
+      .handle('ListSyllabusEditions', ({ query }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            ListSyllabusEditionsQuery.execute({
+              actorId: user.id,
+              seriesId: Option.fromUndefinedOr(query.seriesId),
+              page: query,
+            }),
+          ),
+          Effect.map(page => mapOffsetPage(page, SyllabusResponseMapper.toEditionResponse)),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          }),
         ),
-        Effect.map(SyllabusResponseMapper.toReadingResponse),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
-          EliUnavailable: () => Effect.fail(new CitationUnavailable()),
-        }),
-      ),
-    )
-    .handle('LookupCitation', ({ query }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          LookupCitationQuery.execute({ actorId: user.id, citation: query.citation }),
+      )
+      .handle('CreateSyllabusEdition', ({ payload }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            CreateSyllabusEditionCommand.execute({
+              actorId: user.id,
+              edition: SyllabusRequestMapper.toEditionDetails(payload),
+            }),
+          ),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            SyllabusConflict: () => Effect.fail(new SyllabusConflict()),
+            SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
+          }),
         ),
-        Effect.map(SyllabusResponseMapper.toCitationResponse),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
-          EliUnavailable: () => Effect.fail(new CitationUnavailable()),
-        }),
+      )
+      .handle('GetSyllabusEdition', ({ params }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            GetSyllabusEditionQuery.execute({ actorId: user.id, editionId: params.editionId }),
+          ),
+          Effect.map(SyllabusResponseMapper.toDetailsResponse),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+          }),
+        ),
+      )
+      .handle('SaveSyllabusInterpretation', ({ params, payload }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            Effect.flatMap(syllabusReviewOpening, openReview =>
+              SaveSyllabusInterpretationCommand.execute({
+                actorId: user.id,
+                editionId: params.editionId,
+                items: SyllabusRequestMapper.toInterpretationItems(payload.items),
+                openReview,
+              }),
+            ),
+          ),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
+          }),
+        ),
+      )
+      .handle('ReadSyllabusEdition', ({ params }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            Effect.flatMap(syllabusReviewOpening, openReview =>
+              ReadSyllabusEditionCommand.execute({
+                actorId: user.id,
+                editionId: params.editionId,
+                openReview,
+              }),
+            ),
+          ),
+          Effect.map(SyllabusResponseMapper.toReadingResponse),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
+            EliUnavailable: () => Effect.fail(new CitationUnavailable()),
+          }),
+        ),
+      )
+      .handle('LookupCitation', ({ query }) =>
+        CurrentUser.pipe(
+          Effect.flatMap(user =>
+            LookupCitationQuery.execute({ actorId: user.id, citation: query.citation }),
+          ),
+          Effect.map(SyllabusResponseMapper.toCitationResponse),
+          Effect.catchTags({
+            StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+            SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
+            EliUnavailable: () => Effect.fail(new CitationUnavailable()),
+          }),
+        ),
       ),
-    ),
-)
+  )

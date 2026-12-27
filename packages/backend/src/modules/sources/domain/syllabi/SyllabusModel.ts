@@ -99,5 +99,6 @@ export type SyllabusEdition = SyllabusEditionDetails & {
 export type SyllabusInterpretation = {
   readonly id: SyllabusInterpretationId
   readonly version: InterpretationVersion
+  readonly savedAt: DateTime.Utc
   readonly items: ReadonlyArray<SyllabusItem>
 }

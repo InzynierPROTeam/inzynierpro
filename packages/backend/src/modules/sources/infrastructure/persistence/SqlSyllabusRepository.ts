@@ -32,6 +32,18 @@ export const layer = Layer.effect(
 
         return created
       }, wrap),
+      recordReading: Effect.fn('Sources.SqlSyllabusRepository.recordReading')(function* (
+        editionId,
+        unreadableRows,
+      ) {
+        yield* statements.recordReading({ editionId, unreadableRows })
+      }, wrap),
+      confirm: Effect.fn('Sources.SqlSyllabusRepository.confirm')(function* (
+        interpretationId,
+        actorId,
+      ) {
+        yield* statements.confirm({ interpretationId, actorId: Option.some(actorId) })
+      }, wrap),
       lockEdition: Effect.fn('Sources.SqlSyllabusRepository.lockEdition')(function* (id) {
         return Option.isSome(yield* statements.lockEdition(id))
       }, wrap),

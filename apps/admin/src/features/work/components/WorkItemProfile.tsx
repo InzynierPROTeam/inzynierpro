@@ -2,6 +2,7 @@ import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/response
 import {
   workKindEditionReview,
   workKindPersonalDataCheck,
+  workKindSyllabusReview,
   workStatusMerged,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Button } from '@inzpro/ui/components/button'
@@ -52,7 +53,7 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
           </SectionHeaderDescription>
         </SectionHeaderContent>
         <SectionHeaderActions>
-          {item.kind === workKindEditionReview ? (
+          {item.kind === workKindEditionReview || item.kind === workKindSyllabusReview ? (
             <EditionReviewActions item={item} />
           ) : (
             <WorkActions item={item} />

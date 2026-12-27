@@ -44,7 +44,7 @@ integration('the SQL syllabus repository', shared => {
           })
 
           expect(yield* syllabusReader.latestInterpretation(edition.id)).toEqual(
-            Option.some({ id, version: 1, items: [] }),
+            Option.some({ id, version: 1, items: [], savedAt: expect.anything() }),
           )
         }),
       ),

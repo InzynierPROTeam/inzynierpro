@@ -3,7 +3,7 @@ import { designQualificationKindCode } from '@inzpro/domain/modules/qualificatio
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { unrestrictedQualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import { structuralSpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
-import { Option } from 'effect'
+import { DateTime, Option } from 'effect'
 
 import { chamberId } from '../../testing/SyllabusSamples.js'
 import type { SyllabusPathCodes } from './SyllabusMappingPolicy.js'
@@ -69,5 +69,22 @@ describe('syllabus proposal rules', () => {
       'noApplicability',
       'unknownCitation',
     ])
+  })
+
+  it('describes a listed standard as a metadata-only edition', () => {
+    const stateDate = DateTime.makeUnsafe('2026-01-01T00:00:00Z')
+
+    expect(SyllabusProposalRules.standardEdition('PN-B-01025:2004', stateDate)).toEqual({
+      label: 'PN-B-01025:2004',
+      textKind: 'original',
+      effectiveFrom: stateDate,
+      externalUrl: 'https://www.pkn.pl/',
+      pdfAssetId: Option.none(),
+      availability: 'metadata_only',
+      downloadable: false,
+      baseText: Option.none(),
+      amendingProvisions: [],
+      stateDate: Option.none(),
+    })
   })
 })

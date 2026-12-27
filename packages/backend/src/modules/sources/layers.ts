@@ -10,6 +10,9 @@ import { EliBaseTextService } from './application/eli-import/EliBaseTextService.
 import { EliImportLoading } from './application/eli-import/EliImportLoading.js'
 import { EliImportStoring } from './application/eli-import/EliImportStoring.js'
 import { ReferenceDocuments } from './application/ReferenceDocuments.js'
+import type * as SaveSyllabusInterpretationCommand from './application/syllabi/SaveSyllabusInterpretationCommand.js'
+import { SyllabusConfirmation } from './application/syllabi/SyllabusConfirmation.js'
+import { SyllabusReviews } from './application/syllabi/SyllabusReviews.js'
 import * as AdminSourcesHandlers from './http/AdminSourcesHandlers.js'
 import * as SourcePdfHandlers from './http/SourcePdfHandlers.js'
 import * as SourcesHandlers from './http/SourcesHandlers.js'
@@ -54,7 +57,8 @@ export const services = Layer.mergeAll(
   EditionDiscarding.layer,
   EditionPublication.layer,
   EditionReviews.layer,
-).pipe(Layer.provideMerge(ReferenceDocuments.layer))
+  SyllabusConfirmation.layer,
+).pipe(Layer.provideMerge(Layer.mergeAll(ReferenceDocuments.layer, SyllabusReviews.layer)))
 
 export const eliBuild = Layer.mergeAll(EliImportLoading.layer, EliImportStoring.layer)
 
@@ -64,9 +68,16 @@ export const consumeEliBuilds = <E, R>(
   handle: (build: { readonly id: EliBuildId }) => Effect.Effect<unknown, E, R>,
 ) => EliBuildQueue.EliBuildQueue.use(queue => queue.process(handle))
 
-export const handlers = Layer.mergeAll(
-  AdminSourcesHandlers.layer,
-  SourcePdfHandlers.layer,
-  SourcesHandlers.layer,
-  SyllabusHandlers.layer,
-)
+export const handlers = <R>(
+  syllabusReviewOpening: Effect.Effect<
+    SaveSyllabusInterpretationCommand.OpenSyllabusReview,
+    never,
+    R
+  >,
+) =>
+  Layer.mergeAll(
+    AdminSourcesHandlers.layer,
+    SourcePdfHandlers.layer,
+    SourcesHandlers.layer,
+    SyllabusHandlers.layer(syllabusReviewOpening),
+  )

@@ -2,6 +2,10 @@ import {
   architectsGeneralChamberCode,
   engineersGeneralChamberCode,
 } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import {
+  metadataOnlyAvailability,
+  originalText,
+} from '@inzpro/domain/modules/learning-content/document-edition'
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   legalActsSyllabus,
@@ -9,9 +13,10 @@ import {
   type SyllabusKind,
   type SyllabusReadingProblem,
 } from '@inzpro/domain/modules/learning-content/syllabus'
-import { Option } from 'effect'
+import { type DateTime, Option } from 'effect'
 import type { DirectoryPath } from '~backend/modules/qualifications/public.js'
 
+import type { EditionDetails } from '../SourceModel.js'
 import * as IarpSyllabusParsing from './IarpSyllabusParsing.js'
 import * as PiibSyllabusParsing from './PiibSyllabusParsing.js'
 import type { SyllabusItemPath } from './SyllabusModel.js'
@@ -54,3 +59,18 @@ export const itemProblems = (
 ): ReadonlyArray<SyllabusReadingProblem> => [
   ...new Set([...row.problems, ...extra, ...(paths.length === 0 ? [noApplicabilityProblem] : [])]),
 ]
+
+const standardsPublisherUrl = 'https://www.pkn.pl/'
+
+export const standardEdition = (designation: string, stateDate: DateTime.Utc): EditionDetails => ({
+  label: designation,
+  textKind: originalText,
+  effectiveFrom: stateDate,
+  externalUrl: standardsPublisherUrl,
+  pdfAssetId: Option.none(),
+  availability: metadataOnlyAvailability,
+  downloadable: false,
+  baseText: Option.none(),
+  amendingProvisions: [],
+  stateDate: Option.none(),
+})

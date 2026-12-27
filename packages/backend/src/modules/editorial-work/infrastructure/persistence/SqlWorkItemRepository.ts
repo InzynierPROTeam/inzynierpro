@@ -116,6 +116,12 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('WorkItemRepository'),
       ),
+      lockSyllabusReviews: Effect.fn('EditorialWork.SqlWorkItemRepository.lockSyllabusReviews')(
+        function* (editionId) {
+          return (yield* statements.lockSyllabusReviews(editionId)).map(row => row.id)
+        },
+        InfrastructureError.wrap('WorkItemRepository'),
+      ),
       hasBuildReview: Effect.fn('EditorialWork.SqlWorkItemRepository.hasBuildReview')(function* (
         buildId,
       ) {

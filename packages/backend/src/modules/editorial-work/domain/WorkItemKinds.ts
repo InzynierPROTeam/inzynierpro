@@ -25,6 +25,8 @@ import {
   workKindEditionReview,
   workKindPersonalDataCheck,
   workKindReferenceCheck,
+  workKindSyllabusReview,
+  workTargetSyllabusEdition,
   type WorkSourceType,
   type WorkTargetType,
 } from '@inzpro/domain/modules/work-items/work-item'
@@ -35,6 +37,8 @@ export const replyIfAttachedClosing = 'replyIfAttached'
 export const publishEditionClosing = 'publishEdition'
 
 export const resolveReferenceClosing = 'resolveReference'
+
+export const confirmSyllabusClosing = 'confirmSyllabus'
 
 export const confirmationClosing = 'confirmation'
 
@@ -50,6 +54,12 @@ export const workKinds = {
     targets: [workTargetDocumentEdition],
     sources: [workSourceEliBuild],
     closing: publishEditionClosing,
+  },
+  [workKindSyllabusReview]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: [workTargetSyllabusEdition],
+    sources: [],
+    closing: confirmSyllabusClosing,
   },
   [workKindPersonalDataCheck]: {
     priority: (): WorkPriority => workPriorityNormal,
@@ -92,6 +102,7 @@ export const isActiveWork = (status: WorkStatus) =>
 
 const hasDedicatedResolution = (kind: WorkKind) =>
   workKinds[kind].closing === publishEditionClosing ||
+  workKinds[kind].closing === confirmSyllabusClosing ||
   workKinds[kind].closing === resolveReferenceClosing
 
 const isClosedByConfirmation = (kind: WorkKind) => workKinds[kind].closing === confirmationClosing

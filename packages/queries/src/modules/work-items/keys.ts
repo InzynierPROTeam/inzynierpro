@@ -10,6 +10,7 @@ import type {
   GetReferenceCheckRequest,
   GetWorkItemRequest,
   GetEditionReviewRequest,
+  GetSyllabusReviewRequest,
   ListEditionReviewChangesRequest,
   SearchCatalogueRequest,
 } from '@inzpro/api-client/modules/work-items'
@@ -39,6 +40,8 @@ export const workKeys = {
     [...workKeys.queue(user), 'listEditionReviewChanges', req] as const,
   getEditionReview: (user: UserId, req: GetEditionReviewRequest) =>
     [...workKeys.queue(user), 'getEditionReview', req] as const,
+  getSyllabusReview: (user: UserId, req: GetSyllabusReviewRequest) =>
+    [...workKeys.queue(user), 'getSyllabusReview', req] as const,
   getReferenceCheck: (user: UserId, req: GetReferenceCheckRequest) =>
     [...workKeys.queue(user), 'getReferenceCheck', req] as const,
   getWorkItem: (user: UserId, req: GetWorkItemRequest) =>

@@ -61,7 +61,7 @@ integration('the SQL syllabus reader', shared => {
           })
 
           expect(yield* syllabusReader.latestInterpretation(edition.id)).toEqual(
-            Option.some({ id, version: 2, items }),
+            Option.some({ id, version: 2, items, savedAt: expect.anything() }),
           )
           const buildId = yield* SyllabusWorld.storedBuild(authorId)
 

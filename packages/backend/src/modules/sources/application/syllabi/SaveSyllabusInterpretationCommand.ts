@@ -11,6 +11,7 @@ import { Effect, Option } from 'effect'
 import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { SyllabusNotFound, SyllabusRefused } from '../../domain/syllabi/SyllabusErrors.js'
 import type { RequestedSyllabusItem, SyllabusItem } from '../../domain/syllabi/SyllabusModel.js'
@@ -20,10 +21,15 @@ import { SyllabusReader } from '../ports/SyllabusReader.js'
 import { SyllabusRepository } from '../ports/SyllabusRepository.js'
 import { ReferenceDocuments } from '../ReferenceDocuments.js'
 
+export type OpenSyllabusReview = (
+  editionId: SyllabusEditionId,
+) => Effect.Effect<void, InfrastructureError>
+
 type Input = {
   readonly actorId: UserId
   readonly editionId: SyllabusEditionId
   readonly items: ReadonlyArray<RequestedSyllabusItem>
+  readonly openReview: OpenSyllabusReview
 }
 
 const requireKnownReferences = Effect.fnUntraced(function* (
@@ -132,6 +138,8 @@ export const execute = Effect.fn('Sources.SaveSyllabusInterpretationCommand.exec
           version,
           items,
         })
+
+        yield* input.openReview(input.editionId)
 
         return { id, version }
       }),

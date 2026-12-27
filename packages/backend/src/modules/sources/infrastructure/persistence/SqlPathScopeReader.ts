@@ -27,6 +27,10 @@ export const layer = Layer.effect(
             .map(({ version: _version, ...document }) => document),
         }))
       }, InfrastructureError.wrap('PathScopeReader')),
+      applying: Effect.fn('Sources.SqlPathScopeReader.applying')(
+        (pathId, sessionId) => statements.findApplyingDocuments({ pathId, sessionId }),
+        InfrastructureError.wrap('PathScopeReader'),
+      ),
       studiedBy: Effect.fn('Sources.SqlPathScopeReader.studiedBy')(
         (userId, pathId) => statements.findStudiedScope({ userId, pathId }),
         InfrastructureError.wrap('PathScopeReader'),

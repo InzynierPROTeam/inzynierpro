@@ -8,6 +8,7 @@ import {
   QuestionContentRevisionKind,
   questionContentRevisionKindValues,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
@@ -21,7 +22,9 @@ import {
   WorkSource,
   workSourceEliBuild,
   workTargetDocumentEdition,
+  workTargetSyllabusEdition,
   workKindEditionReview,
+  workKindSyllabusReview,
   workKindPersonalDataCheck,
   WorkSourceCount,
   WorkStatus,
@@ -348,6 +351,19 @@ export const makeWorkItemReadStatements = (sql: SqlClient.SqlClient) => {
         SELECT type, target_id
         FROM ${questionsOf(itemId)}
         WHERE ${targetId ? sql`target_id = ${targetId}` : sql`TRUE`}
+      `,
+    }),
+    findSyllabusReview: SqlSchema.findOneOption({
+      Request: WorkItemId,
+      Result: Schema.Struct({ editionId: SyllabusEditionId }),
+      execute: id => sql`
+        SELECT ${workTargets.targetId} AS edition_id
+        FROM ${items}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${items.id}
+          AND ${workTargets.type} = ${workTargetSyllabusEdition}
+        WHERE ${items.id} = ${id}
+          AND ${items.kind} = ${workKindSyllabusReview}
+        LIMIT 1
       `,
     }),
     findEditionReview: SqlSchema.findOneOption({

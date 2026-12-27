@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { DateTime, Duration, Effect, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
@@ -47,6 +48,16 @@ integration('SqlMaterialUpdateRepository', shared => {
         expect(next.window.from).toEqual(first.window.until)
 
         yield* materialUpdateRepository.recordChanges(next.id, { written: [], oral: [] })
+
+        const versionId = PathScopeVersionId.make(yield* newRunId)
+        const at = next.window.from
+
+        expect(
+          Option.isSome(yield* materialUpdateRepository.startScopeChange(pathId, versionId, at)),
+        ).toBe(true)
+        expect(yield* materialUpdateRepository.startScopeChange(pathId, versionId, at)).toEqual(
+          Option.none(),
+        )
       }),
     )
   })

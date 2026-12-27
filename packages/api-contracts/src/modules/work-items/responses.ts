@@ -8,6 +8,16 @@ import { EliBuildId, EliUnitCount } from '@inzpro/domain/modules/learning-conten
 import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  InterpretationVersion,
+  SyllabusAdvisory,
+  SyllabusBlocker,
+  SyllabusChange,
+  SyllabusChangeAspect,
+  SyllabusEditionId,
+} from '@inzpro/domain/modules/learning-content/syllabus'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { AppReportCategory } from '@inzpro/domain/modules/submissions/app-report'
@@ -57,6 +67,52 @@ export const WorkItem = Schema.Struct({
 })
 
 export type WorkItem = typeof WorkItem.Type
+
+const SyllabusReviewDocument = Schema.Struct({
+  id: ReferenceDocumentId,
+  abbreviation: Schema.NonEmptyString,
+  title: Schema.NonEmptyString,
+})
+
+export const SyllabusReview = Schema.Struct({
+  editionId: SyllabusEditionId,
+  seriesName: Schema.NonEmptyString,
+  number: Schema.NonEmptyString,
+  interpretationVersion: Schema.NullOr(InterpretationVersion),
+  confirmedAt: Schema.NullOr(UtcIsoDateTime),
+  itemCount: Schema.Int,
+  differences: Schema.Array(
+    Schema.Struct({
+      change: SyllabusChange,
+      title: Schema.NonEmptyString,
+      aspects: Schema.Array(SyllabusChangeAspect),
+    }),
+  ),
+  blockers: Schema.Array(
+    Schema.Struct({ blocker: SyllabusBlocker, title: Schema.NullOr(Schema.NonEmptyString) }),
+  ),
+  advisories: Schema.Array(
+    Schema.Struct({
+      advisory: SyllabusAdvisory,
+      pathId: QualificationPathId,
+      document: Schema.NullOr(SyllabusReviewDocument),
+      section: Schema.NullOr(Schema.NonEmptyString),
+      questionIds: Schema.Array(WrittenQuestionId),
+    }),
+  ),
+  paths: Schema.Array(
+    Schema.Struct({
+      pathId: QualificationPathId,
+      chamberName: Schema.NonEmptyString,
+      name: Schema.NonEmptyString,
+      documentCount: Schema.Int,
+      addedDocuments: Schema.Array(SyllabusReviewDocument),
+      droppedDocuments: Schema.Array(SyllabusReviewDocument),
+    }),
+  ),
+})
+
+export type SyllabusReview = typeof SyllabusReview.Type
 
 export const EditionReview = Schema.Struct({
   editionId: DocumentEditionId,

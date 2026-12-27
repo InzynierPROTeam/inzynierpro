@@ -3,6 +3,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { PathScopeVersionId } from '@inzpro/domain/modules/learning-content/path-scope'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { KnowledgeDepth } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -181,9 +182,36 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
         INSERT INTO syllabus_editions (series_id, number, published_on, state_date, pdf_asset_id)
         SELECT series.id, uuidv7()::text, now(), now(), file.id FROM series, file
         RETURNING id
+      ), interpretation AS (
+        INSERT INTO syllabus_interpretations (edition_id, author_id, version)
+        SELECT id, ${authorId}, 1 FROM edition
+        RETURNING id
       )
-      INSERT INTO syllabus_interpretations (edition_id, author_id, version)
-      SELECT id, ${authorId}, 1 FROM edition
+      INSERT INTO syllabus_confirmations (interpretation_id, actor_id)
+      SELECT id, ${authorId} FROM interpretation
+    `,
+  }),
+  addScopeVersionWithout: SqlSchema.findOne({
+    Request: Schema.Struct({ pathId: QualificationPathId, documentId: ReferenceDocumentId }),
+    Result: Schema.Struct({ id: PathScopeVersionId }),
+    execute: ({ pathId, documentId }) => sql`
+      WITH previous AS (
+        SELECT path_scope_version(${pathId}, NULL) AS id
+      ), added AS (
+        INSERT INTO path_scope_versions (qualification_path_id, version, label)
+        SELECT ${pathId}, MAX(version) + 1, 'Narrowed'
+        FROM path_scope_versions
+        WHERE qualification_path_id = ${pathId}
+        RETURNING id
+      ), copied AS (
+        INSERT INTO path_scope_documents (
+          scope_version_id, qualification_path_id, document_id, edition_id, position
+        )
+        SELECT added.id, d.qualification_path_id, d.document_id, d.edition_id, d.position
+        FROM added, previous, path_scope_documents d
+        WHERE d.scope_version_id = previous.id AND d.document_id <> ${documentId}
+      )
+      SELECT id FROM added
     `,
   }),
   findBuildFailure: SqlSchema.findOne({

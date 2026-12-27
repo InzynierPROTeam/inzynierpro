@@ -1,9 +1,11 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
+import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
   workKindEditionReview,
+  workKindSyllabusReview,
   WorkItemId,
   workKindQuestionIssue,
   workSourceEliBuild,
@@ -14,6 +16,7 @@ import {
   workStatusOpen,
   WorkStatus,
   workTargetDocumentEdition,
+  workTargetSyllabusEdition,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
@@ -235,6 +238,21 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         WHERE ${workTargets.targetId} = ${editionId}
           AND ${workTargets.type} = ${workTargetDocumentEdition}
           AND ${workItems.kind} = ${workKindEditionReview}
+          AND ${workItems.status} IN ${sql.in(activeStatuses)}
+        ORDER BY ${workItems.id}
+        FOR NO KEY UPDATE OF ${workItems}
+      `,
+    }),
+    lockSyllabusReviews: SqlSchema.findAll({
+      Request: SyllabusEditionId,
+      Result: itemId.Result,
+      execute: editionId => sql`
+        SELECT ${workItems.id} AS id
+        FROM ${workItems}
+        JOIN ${workTargets} ON ${workTargets.itemId} = ${workItems.id}
+        WHERE ${workTargets.targetId} = ${editionId}
+          AND ${workTargets.type} = ${workTargetSyllabusEdition}
+          AND ${workItems.kind} = ${workKindSyllabusReview}
           AND ${workItems.status} IN ${sql.in(activeStatuses)}
         ORDER BY ${workItems.id}
         FOR NO KEY UPDATE OF ${workItems}

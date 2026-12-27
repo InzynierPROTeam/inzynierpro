@@ -256,4 +256,15 @@ export default Effect.gen(function* () {
     PRIMARY KEY (interpretation_id, position, qualification_path_id),
     FOREIGN KEY (interpretation_id, position) REFERENCES syllabus_items(interpretation_id, position)
   )`
+  yield* sql`CREATE TABLE syllabus_readings (
+    edition_id uuid PRIMARY KEY REFERENCES syllabus_editions(id),
+    unreadable_rows integer NOT NULL CHECK (unreadable_rows >= 0),
+    read_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE TABLE syllabus_confirmations (
+    interpretation_id uuid PRIMARY KEY REFERENCES syllabus_interpretations(id),
+    actor_id uuid REFERENCES users ON DELETE SET NULL,
+    confirmed_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX syllabus_confirmations_by_actor ON syllabus_confirmations (actor_id)`
 })

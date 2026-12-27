@@ -283,6 +283,26 @@ class SyllabusItemPathsRow extends Model.Class<SyllabusItemPathsRow>(
   depth: Model.FieldOption(KnowledgeDepth),
 }) {}
 
+class SyllabusReadingsRow extends Model.Class<SyllabusReadingsRow>(
+  'backend/database/SyllabusReadingsRow',
+)({
+  editionId: SyllabusEditionId,
+  unreadableRows: Schema.Int,
+  readAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class SyllabusConfirmationsRow extends Model.Class<SyllabusConfirmationsRow>(
+  'backend/database/SyllabusConfirmationsRow',
+)({
+  interpretationId: SyllabusInterpretationId,
+  actorId: Model.FieldOption(UserId),
+  confirmedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const syllabusReadings = Table.make('syllabus_readings', SyllabusReadingsRow)
+
+export const syllabusConfirmations = Table.make('syllabus_confirmations', SyllabusConfirmationsRow)
+
 export const syllabusSeries = Table.make('syllabus_series', SyllabusSeriesRow)
 
 export const syllabusEditions = Table.make('syllabus_editions', SyllabusEditionsRow)

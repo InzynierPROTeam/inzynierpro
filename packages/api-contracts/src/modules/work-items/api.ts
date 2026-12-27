@@ -11,6 +11,7 @@ import {
 } from '../learning-content/errors.js'
 import { SavedEdition } from '../learning-content/responses.js'
 import { StaffPermissionRequired } from '../staff/errors.js'
+import { SyllabusNotFound, SyllabusRefused } from '../syllabi/errors.js'
 import { WorkConflict } from './errors.js'
 import {
   WorkAssigneesQuery,
@@ -38,6 +39,7 @@ import {
   WorkPage,
   ReferenceCheckDetails,
   EditionReview,
+  SyllabusReview,
   EditionReviewChanges,
   WorkItem,
   WorkCounts,
@@ -136,6 +138,33 @@ export const PublishReviewedEditionEndpoint = HttpApiEndpoint.post(
       WorkConflict,
       SourceConflict,
       ReferenceDocumentNotFound,
+    ],
+  },
+).middleware(AccountWriteLimit)
+
+export const GetSyllabusReviewEndpoint = HttpApiEndpoint.get(
+  'GetSyllabusReview',
+  '/admin/work-items/:id/syllabus-review',
+  {
+    params: WorkParams,
+    success: SyllabusReview,
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict, SyllabusNotFound],
+  },
+).middleware(AccountReadLimit)
+
+export const ConfirmSyllabusReviewEndpoint = HttpApiEndpoint.post(
+  'ConfirmSyllabusReview',
+  '/admin/work-items/:id/syllabus-review/confirm',
+  {
+    params: WorkParams,
+    success: WorkParams,
+    error: [
+      InvalidRequest,
+      StaffPermissionRequired,
+      WorkConflict,
+      SyllabusNotFound,
+      SyllabusRefused,
+      SourceConflict,
     ],
   },
 ).middleware(AccountWriteLimit)
@@ -362,4 +391,6 @@ export const WorkReviewsApi = HttpApiGroup.make('WorkReviews')
   .add(GetEditionReviewEndpoint)
   .add(ListEditionReviewChangesEndpoint)
   .add(PublishReviewedEditionEndpoint)
+  .add(GetSyllabusReviewEndpoint)
+  .add(ConfirmSyllabusReviewEndpoint)
   .middleware(Authentication)

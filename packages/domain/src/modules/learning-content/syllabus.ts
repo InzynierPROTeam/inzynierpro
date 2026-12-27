@@ -68,6 +68,8 @@ export const syllabusRefusals = [
   'repeatedPath',
   'missingFile',
   'unsupportedFormat',
+  'blockedReview',
+  'alreadyConfirmed',
 ] as const
 
 export const SyllabusRefusal = Schema.Literals(syllabusRefusals)
@@ -91,3 +93,67 @@ export const syllabusReadingProblems = [
 export const SyllabusReadingProblem = Schema.Literals(syllabusReadingProblems)
 
 export type SyllabusReadingProblem = typeof SyllabusReadingProblem.Type
+
+export const addedSyllabusItem = 'added' as const
+export const removedSyllabusItem = 'removed' as const
+export const changedSyllabusItem = 'changed' as const
+
+export const syllabusChanges = [
+  addedSyllabusItem,
+  removedSyllabusItem,
+  changedSyllabusItem,
+] as const
+
+export const SyllabusChange = Schema.Literals(syllabusChanges)
+
+export type SyllabusChange = typeof SyllabusChange.Type
+
+export const amendmentsAspect = 'amendments' as const
+export const applicabilityAspect = 'applicability' as const
+export const depthAspect = 'depth' as const
+export const partialScopeAspect = 'partialScope' as const
+
+export const syllabusChangeAspects = [
+  amendmentsAspect,
+  applicabilityAspect,
+  depthAspect,
+  partialScopeAspect,
+] as const
+
+export const SyllabusChangeAspect = Schema.Literals(syllabusChangeAspects)
+
+export type SyllabusChangeAspect = typeof SyllabusChangeAspect.Type
+
+export const notInterpretedBlocker = 'notInterpreted' as const
+export const unreadRowsBlocker = 'unreadRows' as const
+export const failedBuildBlocker = 'failedBuild' as const
+export const pendingBuildBlocker = 'pendingBuild' as const
+export const unpublishedEditionBlocker = 'unpublishedEdition' as const
+export const openBuildWarningsBlocker = 'openBuildWarnings' as const
+
+export const syllabusBlockers = [
+  notInterpretedBlocker,
+  unreadRowsBlocker,
+  failedBuildBlocker,
+  pendingBuildBlocker,
+  unpublishedEditionBlocker,
+  openBuildWarningsBlocker,
+] as const
+
+export const SyllabusBlocker = Schema.Literals(syllabusBlockers)
+
+export type SyllabusBlocker = typeof SyllabusBlocker.Type
+
+export const documentWithoutQuestionsAdvisory = 'documentWithoutQuestions' as const
+export const outsidePartialScopeAdvisory = 'outsidePartialScope' as const
+export const invalidatedBlueprintAdvisory = 'invalidatedBlueprint' as const
+
+export const syllabusAdvisories = [
+  documentWithoutQuestionsAdvisory,
+  outsidePartialScopeAdvisory,
+  invalidatedBlueprintAdvisory,
+] as const
+
+export const SyllabusAdvisory = Schema.Literals(syllabusAdvisories)
+
+export type SyllabusAdvisory = typeof SyllabusAdvisory.Type

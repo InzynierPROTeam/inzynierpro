@@ -30,6 +30,14 @@ export const layer = Layer.effect(
           window: { from: row.changesFrom, until: row.changesUntil },
         }))
       }, InfrastructureError.wrap('MaterialUpdateRepository')),
+      startScopeChange: Effect.fn('MaterialUpdates.SqlMaterialUpdateRepository.startScopeChange')(
+        function* (pathId, versionId, at) {
+          const started = yield* statements.startScopeChange({ pathId, versionId, at })
+
+          return Option.map(started, row => row.id)
+        },
+        InfrastructureError.wrap('MaterialUpdateRepository'),
+      ),
       recordChanges: Effect.fn('MaterialUpdates.SqlMaterialUpdateRepository.recordChanges')(
         function* (materialUpdateId, changes) {
           const written = changes.written.map(({ questionId, change }) => ({

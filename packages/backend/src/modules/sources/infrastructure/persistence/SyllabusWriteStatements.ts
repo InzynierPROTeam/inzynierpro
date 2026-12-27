@@ -2,7 +2,9 @@ import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/sylla
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
+  syllabusConfirmations as confirmations,
   syllabusEditions as editions,
+  syllabusReadings as readings,
   syllabusEditionSessions as sessions,
   syllabusInterpretations as interpretations,
   syllabusItemPaths as paths,
@@ -65,6 +67,19 @@ export const makeSyllabusWriteStatements = (sql: SqlClient.SqlClient) => ({
       INSERT INTO ${interpretations} ${sql.insert(values)}
       RETURNING ${createdInterpretation.columns}
     `,
+  }),
+  recordReading: SqlSchema.void({
+    Request: readings.insertSchema('editionId', 'unreadableRows'),
+    execute: values => sql`
+      INSERT INTO ${readings} ${sql.insert(values)}
+      ON CONFLICT (${Table.names(readings.editionId)}) DO UPDATE
+      SET ${Table.names(readings.unreadableRows)} = EXCLUDED.unreadable_rows,
+        ${Table.names(readings.readAt)} = clock_timestamp()
+    `,
+  }),
+  confirm: SqlSchema.void({
+    Request: confirmations.insertSchema('interpretationId', 'actorId'),
+    execute: values => sql`INSERT INTO ${confirmations} ${sql.insert(values)}`,
   }),
   addItems: SqlSchema.void({
     Request: Schema.NonEmptyArray(

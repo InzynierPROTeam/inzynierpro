@@ -13,21 +13,28 @@ import { DateTime, Effect, Option } from 'effect'
 import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import type { DocumentDetails } from '../../domain/SourceModel.js'
+import type { DocumentDetails, SourceDocument } from '../../domain/SourceModel.js'
 import { SyllabusNotFound, SyllabusRefused } from '../../domain/syllabi/SyllabusErrors.js'
 import type { RequestedSyllabusTarget } from '../../domain/syllabi/SyllabusModel.js'
 import * as SyllabusProposalRules from '../../domain/syllabi/SyllabusProposalRules.js'
 import type { ReadRow } from '../../domain/syllabi/SyllabusReadingModel.js'
+import { EditionRepository } from '../ports/EditionRepository.js'
 import { EliClient } from '../ports/EliClient.js'
 import { ReferenceDocumentRepository } from '../ports/ReferenceDocumentRepository.js'
 import { SourceReader } from '../ports/SourceReader.js'
 import { SyllabusPdfReader } from '../ports/SyllabusPdfReader.js'
 import { SyllabusReader } from '../ports/SyllabusReader.js'
+import { SyllabusRepository } from '../ports/SyllabusRepository.js'
 
-type Input = { readonly actorId: UserId; readonly editionId: SyllabusEditionId }
+type Input = {
+  readonly actorId: UserId
+  readonly editionId: SyllabusEditionId
+  readonly openReview: (editionId: SyllabusEditionId) => Effect.Effect<void, InfrastructureError>
+}
 
 const citationChecks = 4
 
@@ -58,7 +65,12 @@ const listOf = Effect.fnUntraced(function* (editionId: SyllabusEditionId) {
     return yield* new SyllabusRefused({ reason: 'unsupportedFormat' })
   }
 
-  return { chamber, parse: parser.value, storageKey: asset.value.storageKey }
+  return {
+    chamber,
+    parse: parser.value,
+    stateDate: edition.value.stateDate,
+    storageKey: asset.value.storageKey,
+  }
 })
 
 const unknownCitations = Effect.fnUntraced(function* (rows: ReadonlyArray<ReadRow>) {
@@ -81,8 +93,26 @@ const unknownCitations = Effect.fnUntraced(function* (rows: ReadonlyArray<ReadRo
   return new Set<EliIdentifier>(unknown)
 })
 
+const publishStandard = Effect.fnUntraced(function* (
+  document: SourceDocument,
+  stateDate: DateTime.Utc,
+) {
+  const editionRepository = yield* EditionRepository
+
+  const { id } = yield* editionRepository.create({
+    ...SyllabusProposalRules.standardEdition(document.abbreviation, stateDate),
+    documentId: document.id,
+  })
+
+  yield* editionRepository.publish(id)
+  yield* editionRepository.makeCurrent(document.id, id)
+
+  return { ...document, currentEditionId: Option.some(id) }
+})
+
 const standardDocuments = Effect.fnUntraced(function* (
   chamberCode: string,
+  stateDate: DateTime.Utc,
   rows: ReadonlyArray<ReadRow>,
 ) {
   const sourceReader = yield* SourceReader
@@ -104,7 +134,9 @@ const standardDocuments = Effect.fnUntraced(function* (
       const existing = yield* sourceReader.byCode(code)
 
       if (Option.isSome(existing)) {
-        return existing
+        return Option.isSome(existing.value.currentEditionId)
+          ? existing
+          : Option.some(yield* publishStandard(existing.value, stateDate))
       }
 
       const details: DocumentDetails = {
@@ -118,7 +150,9 @@ const standardDocuments = Effect.fnUntraced(function* (
 
       const { id } = yield* referenceDocumentRepository.create(details)
 
-      return Option.some({ ...details, id, currentEditionId: Option.none() })
+      return Option.some(
+        yield* publishStandard({ ...details, id, currentEditionId: Option.none() }, stateDate),
+      )
     }),
   )
 })
@@ -131,6 +165,7 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
   const transaction = yield* Transaction
   const fileStorage = yield* FileStorage
   const syllabusPdfReader = yield* SyllabusPdfReader
+  const syllabusRepository = yield* SyllabusRepository
   const qualificationDirectory = yield* QualificationDirectory
 
   yield* staffAccess.require(input.actorId, sourcesManagePermission)
@@ -144,7 +179,7 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
     staffChanges.perform(
       input.actorId,
       sourcesManagePermission,
-      standardDocuments(list.chamber.code, read.rows),
+      standardDocuments(list.chamber.code, list.stateDate, read.rows),
       () => ({ operation: readSyllabusEditionOperation, resourceId: input.editionId }),
     ),
   )
@@ -185,6 +220,13 @@ export const execute = Effect.fn('Sources.ReadSyllabusEditionCommand.execute')(f
       ),
     }
   })
+
+  yield* syllabusRepository.recordReading(
+    input.editionId,
+    items.filter(item => item.problems.length > 0).length,
+  )
+
+  yield* transaction.run(input.openReview(input.editionId))
 
   return {
     stateDate: Option.flatMap(read.stateDate, DateTime.make),

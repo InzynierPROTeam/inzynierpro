@@ -1,5 +1,5 @@
 import { WorkQuery } from '@inzpro/api-contracts/modules/work-items/requests'
-import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import type { SyllabusReview, WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
 import type { Uuid } from '@inzpro/domain/common/id'
 import {
   ascendingSort,
@@ -10,14 +10,27 @@ import {
 } from '@inzpro/domain/common/pagination'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
+  addedSyllabusItem,
+  changedSyllabusItem,
+  documentWithoutQuestionsAdvisory,
+  invalidatedBlueprintAdvisory,
+  outsidePartialScopeAdvisory,
+  removedSyllabusItem,
+  type SyllabusBlocker,
+  type SyllabusChangeAspect,
+} from '@inzpro/domain/modules/learning-content/syllabus'
+import {
   type WorkStatus,
   workStatusOpen,
   workStatusInProgress,
 } from '@inzpro/domain/modules/work-items/work-item'
 import { toast } from '@inzpro/ui/components/toast'
+import { formatNumber } from '@inzpro/utils/number'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { getRouteApi } from '@tanstack/react-router'
-import { Schema } from 'effect'
+import { Match, Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
+import { getLocale } from '~admin/paraglide/runtime.js'
 
 export const workRoute = getRouteApi('/_authenticated/_staff/work/')
 export const createTaskRoute = getRouteApi('/_authenticated/_staff/work/add')
@@ -95,6 +108,7 @@ const names = {
   personal_data_check: m['work.personal_data_check'],
   reference_check: m['work.reference_check'],
   edition_review: m['work.edition_review'],
+  syllabus_review: m['work.syllabus_review'],
   eli_build: m['work.eli_build'],
   note: m['work.note'],
   comment: m['work.comment'],
@@ -166,3 +180,67 @@ export const shouldOfferClosure = (
   isActiveWorkStatus(item.status) &&
   revisionId !== undefined &&
   item.resolvingRevisionId === revisionId
+
+export const syllabusBlockerNames: Record<SyllabusBlocker, () => string> = {
+  notInterpreted: m['work.syllabusBlockerNotInterpreted'],
+  unreadRows: m['work.syllabusBlockerUnreadRows'],
+  failedBuild: m['work.syllabusBlockerFailedBuild'],
+  pendingBuild: m['work.syllabusBlockerPendingBuild'],
+  unpublishedEdition: m['work.syllabusBlockerUnpublishedEdition'],
+  openBuildWarnings: m['work.syllabusBlockerOpenBuildWarnings'],
+}
+
+const syllabusAspectNames: Record<SyllabusChangeAspect, () => string> = {
+  amendments: m['work.syllabusAspectAmendments'],
+  applicability: m['work.syllabusAspectApplicability'],
+  depth: m['work.syllabusAspectDepth'],
+  partialScope: m['work.syllabusAspectScope'],
+}
+
+export const syllabusDifferenceText = ({
+  change,
+  title,
+  aspects,
+}: SyllabusReview['differences'][number]) =>
+  Match.value(change).pipe(
+    Match.when(addedSyllabusItem, () => m['work.syllabusAdded']({ title })),
+    Match.when(removedSyllabusItem, () => m['work.syllabusRemoved']({ title })),
+    Match.when(changedSyllabusItem, () =>
+      m['work.syllabusChanged']({
+        title,
+        aspects: joinWithDivider(
+          aspects.map(aspect => syllabusAspectNames[aspect]()),
+          ', ',
+        ),
+      }),
+    ),
+    Match.exhaustive,
+  )
+
+export const documentNames = (documents: SyllabusReview['paths'][number]['addedDocuments']) =>
+  joinWithDivider(
+    documents.map(document => document.abbreviation),
+    ', ',
+  )
+
+export const syllabusAdvisoryText = ({
+  advisory,
+  document,
+  section,
+  questionIds,
+}: SyllabusReview['advisories'][number]) =>
+  Match.value(advisory).pipe(
+    Match.when(documentWithoutQuestionsAdvisory, () =>
+      m['work.syllabusNoQuestions']({ title: document?.abbreviation ?? '' }),
+    ),
+    Match.when(outsidePartialScopeAdvisory, () =>
+      m['work.syllabusOutsideScope']({
+        title: document?.abbreviation ?? '',
+        count: formatNumber(questionIds.length, getLocale()),
+      }),
+    ),
+    Match.when(invalidatedBlueprintAdvisory, () =>
+      m['work.syllabusShortSection']({ section: section ?? '' }),
+    ),
+    Match.exhaustive,
+  )

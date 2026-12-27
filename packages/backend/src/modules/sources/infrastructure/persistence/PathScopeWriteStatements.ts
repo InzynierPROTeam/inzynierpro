@@ -2,8 +2,17 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import { pathScopeDocuments, pathScopeVersions } from '~backend/database/tables/sources.js'
+import {
+  pathDocuments,
+  pathScopeDocuments,
+  pathScopeVersions,
+  pathScopeVersionSessions,
+} from '~backend/database/tables/sources.js'
 import * as Table from '~backend/runtime/database/Table.js'
+
+const registered = Table.select(pathDocuments.pick('documentId'))
+
+const createdVersion = Table.select(pathScopeVersions.pick('id'))
 
 export const makePathScopeWriteStatements = (sql: SqlClient.SqlClient) => ({
   lockVersions: SqlSchema.void({
@@ -14,6 +23,51 @@ export const makePathScopeWriteStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
       FOR UPDATE
     `,
+  }),
+  registerDocuments: SqlSchema.findAll({
+    Request: Schema.NonEmptyArray(pathDocuments.insertSchema('qualificationPathId', 'documentId')),
+    Result: registered.Result,
+    execute: rows => sql`
+      INSERT INTO ${pathDocuments} ${sql.insert(rows)}
+      ON CONFLICT DO NOTHING
+      RETURNING ${registered.columns}
+    `,
+  }),
+  createVersion: SqlSchema.findOne({
+    Request: Schema.Struct({ pathId: QualificationPathId, label: Schema.NonEmptyString }),
+    Result: createdVersion.Result,
+    execute: ({ pathId, label }) => sql`
+      INSERT INTO ${pathScopeVersions} (${Table.names(
+        pathScopeVersions.qualificationPathId,
+        pathScopeVersions.version,
+        pathScopeVersions.label,
+      )})
+      SELECT ${pathId}, COALESCE(MAX(${pathScopeVersions.version}), 0) + 1, ${label}
+      FROM ${pathScopeVersions}
+      WHERE ${pathScopeVersions.qualificationPathId} = ${pathId}
+      RETURNING ${createdVersion.columns}
+    `,
+  }),
+  addVersionSessions: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      pathScopeVersionSessions.insertSchema('scopeVersionId', 'examSessionId'),
+    ),
+    execute: rows => sql`INSERT INTO ${pathScopeVersionSessions} ${sql.insert(rows)}`,
+  }),
+  addVersionDocuments: SqlSchema.void({
+    Request: Schema.NonEmptyArray(
+      pathScopeDocuments.insertSchema(
+        'scopeVersionId',
+        'qualificationPathId',
+        'documentId',
+        'editionId',
+        'position',
+        'depth',
+        'partialScope',
+        'coveredUnits',
+      ),
+    ),
+    execute: rows => sql`INSERT INTO ${pathScopeDocuments} ${sql.insert(rows)}`,
   }),
   reorderDocuments: SqlSchema.void({
     Request: Schema.Struct({
