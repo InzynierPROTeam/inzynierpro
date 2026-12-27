@@ -16,8 +16,8 @@ import { toast } from '@inzpro/ui/components/toast'
 import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
-import { useOpenOralDraft } from '~admin/features/content/hooks/useOpenOralDraft'
-import { useOpenWrittenDraft } from '~admin/features/content/hooks/useOpenWrittenDraft'
+import { useOpenOralDraftMutation } from '~admin/features/content/hooks/useOpenOralDraftMutation'
+import { useOpenWrittenDraftMutation } from '~admin/features/content/hooks/useOpenWrittenDraftMutation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -33,8 +33,8 @@ export const FixQuestion = ({ target }: FixQuestionProps) => {
 
   const invalidateWork = useInvalidateWork()
   const navigate = useNavigate()
-  const written = useOpenWrittenDraft()
-  const oral = useOpenOralDraft()
+  const written = useOpenWrittenDraftMutation()
+  const oral = useOpenOralDraftMutation()
 
   const fix = async () => {
     const query = { workItemId: params.id }

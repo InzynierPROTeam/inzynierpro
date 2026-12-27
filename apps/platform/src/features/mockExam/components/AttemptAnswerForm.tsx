@@ -19,7 +19,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useSaveAttemptAnswer } from '../hooks/useSaveAttemptAnswer'
+import { useSaveAttemptAnswerMutation } from '../hooks/useSaveAttemptAnswerMutation'
 import { attemptQuestionRouteApi } from '../utils'
 import { FinishAttemptButton } from './FinishAttemptButton'
 
@@ -40,7 +40,7 @@ export const AttemptAnswerForm: React.FC<AttemptAnswerFormProps> = ({ question }
   const { attemptId } = attemptQuestionRouteApi.useParams()
   const navigate = useNavigate()
 
-  const submission = useSaveAttemptAnswer(user.id, {
+  const submission = useSaveAttemptAnswerMutation(user.id, {
     qualificationPathId: selectedPath.id,
     attemptId,
   })

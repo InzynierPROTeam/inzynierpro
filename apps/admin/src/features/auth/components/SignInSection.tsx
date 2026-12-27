@@ -16,7 +16,7 @@ import { getLocale } from '~admin/paraglide/runtime.js'
 import { getLocalizedAppUrl, safeRedirectPath } from '~admin/utils/url'
 
 import { useSendCodeMutation } from '../hooks/useSendCodeMutation'
-import { useSignInWithGoogle } from '../hooks/useSignInWithGoogle'
+import { useSignInWithGoogleMutation } from '../hooks/useSignInWithGoogleMutation'
 import { signInRouteApi } from '../utils'
 import { SignInForm } from './SignInForm'
 
@@ -24,7 +24,7 @@ export const SignInSection = () => {
   const { redirect, error } = signInRouteApi.useSearch()
   const navigate = useNavigate()
   const sendCodeMutation = useSendCodeMutation()
-  const googleMutation = useSignInWithGoogle()
+  const googleMutation = useSignInWithGoogleMutation()
 
   const disabled = sendCodeMutation.isPending || googleMutation.isPending
 

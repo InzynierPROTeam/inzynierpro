@@ -2,14 +2,14 @@ import { Button } from '@inzpro/ui/components/button'
 import { Dialog } from '@inzpro/ui/components/dialog'
 import { useState } from 'react'
 
-import { useFinishAttempt } from '../hooks/useFinishAttempt'
+import { useFinishAttemptMutation } from '../hooks/useFinishAttemptMutation'
 import { attemptQuestionRouteApi } from '../utils'
 import { FinishAttemptDialogContent } from './FinishAttemptDialogContent'
 
 export const FinishAttemptButton = () => {
   const { attemptId } = attemptQuestionRouteApi.useParams()
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-  const finishAttempt = useFinishAttempt(attemptId)
+  const finishAttempt = useFinishAttemptMutation(attemptId)
 
   const requestFinish = () =>
     finishAttempt.needsConfirmation ? setIsConfirmOpen(true) : void finishAttempt.finish()

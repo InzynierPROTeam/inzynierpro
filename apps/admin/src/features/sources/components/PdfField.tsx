@@ -5,15 +5,14 @@ import {
   pdfMediaType,
 } from '@inzpro/domain/modules/learning-content/content-asset'
 import { Button } from '@inzpro/ui/components/button'
+import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
+import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { uploadPdf } from '../lib/upload-pdf'
+import { useUploadPdfMutation } from '../hooks/useUploadPdfMutation'
 import { sourceCount } from '../utils'
-import { pdfUploadKey } from '../utils'
 
 const uploadError = () =>
   m['sources.uploadError']({ limit: sourceCount(maxPdfUploadSize / bytesPerMebibyte) })
@@ -25,7 +24,8 @@ type PdfFieldProps = {
 }
 
 export const PdfField = ({ value, url, onChange }: PdfFieldProps) => {
-  const upload = useMutation({ mutationKey: pdfUploadKey, mutationFn: uploadPdf })
+  const id = useId()
+  const upload = useUploadPdfMutation()
 
   const selectFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -52,15 +52,16 @@ export const PdfField = ({ value, url, onChange }: PdfFieldProps) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <Label className="flex-col items-start">
-        {m['sources.file']()}
+      <Field>
+        <FieldLabel htmlFor={id}>{m['sources.file']()}</FieldLabel>
         <Input
+          id={id}
           type="file"
           accept={pdfMediaType}
           disabled={upload.isPending}
           onChange={selectFile}
         />
-      </Label>
+      </Field>
       {value && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span>{m['sources.pages']({ count: sourceCount(value.pageCount) })}</span>

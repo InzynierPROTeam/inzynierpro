@@ -19,7 +19,7 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/Suspen
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useSetProfilePrivacy } from '../hooks/useSetProfilePrivacy'
+import { useSetProfilePrivacyMutation } from '../hooks/useSetProfilePrivacyMutation'
 
 export const ProfilePrivacyItem = () => {
   const {
@@ -111,7 +111,7 @@ const ProfileVisibilityItem: React.FC<ProfileVisibilityItemProps> = ({ privatePr
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const mutation = useSetProfilePrivacy(user.id)
+  const mutation = useSetProfilePrivacyMutation(user.id)
 
   const changeVisibility = (publicProfile: boolean) =>
     toast.promise(mutation.mutateAsync(!publicProfile), {

@@ -5,7 +5,7 @@ import type React from 'react'
 import { cx } from 'tailwind-variants'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useToggleAttemptFavorite } from '../hooks/useToggleAttemptFavorite'
+import { useToggleAttemptFavoriteMutation } from '../hooks/useToggleAttemptFavoriteMutation'
 
 type AttemptFavoriteButtonProps = { question: AttemptReviewQuestion }
 
@@ -15,7 +15,7 @@ export const AttemptFavoriteButton: React.FC<AttemptFavoriteButtonProps> = ({ qu
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useToggleAttemptFavorite(user.id, selectedPath.id)
+  const mutation = useToggleAttemptFavoriteMutation(user.id, selectedPath.id)
 
   const toggleFavorite = () =>
     mutation.mutate({ questionId: question.questionId, isFavorite: !question.isFavorite })

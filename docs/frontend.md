@@ -6,14 +6,29 @@ Rules shared by every web application under `apps/`: `platform`, `admin` and any
 
 ## Reference implementations
 
-| When building                                                  | Start with                                                                                                                                |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| A details section with static navigation and loading states    | [QuestionDetailsSection](../apps/platform/src/features/written/components/QuestionDetailsSection.tsx)                                     |
-| A list with a shared container for loading, results and errors | [FavoriteQuestionList](../apps/platform/src/features/favorites/components/FavoriteQuestionList.tsx)                                       |
-| A question row with a matching skeleton                        | [QuestionListItem](../apps/platform/src/components/QuestionListItem.tsx)                                                                  |
-| A validated form                                               | [SignInForm](../apps/platform/src/features/auth/components/SignInForm.tsx)                                                                |
-| Application defaults for loading, errors and empty results     | [SuspenseQueryBoundary](../apps/platform/src/components/SuspenseQueryBoundary.tsx)                                                        |
-| An admin selector with server-side search                      | [ChoiceCombobox](../apps/admin/src/components/ChoiceCombobox.tsx) and [useDebouncedSearch](../apps/admin/src/hooks/useDebouncedSearch.ts) |
+| When building                                                         | Start with                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A details section with static navigation and loading states           | [QuestionDetailsSection](../apps/platform/src/features/written/components/QuestionDetailsSection.tsx)                                                                                       |
+| A list with a shared container for loading, results and errors        | [FavoriteQuestionList](../apps/platform/src/features/favorites/components/FavoriteQuestionList.tsx)                                                                                         |
+| A question row with a matching skeleton                               | [QuestionListItem](../apps/platform/src/components/QuestionListItem.tsx)                                                                                                                    |
+| A validated form                                                      | [SignInForm](../apps/platform/src/features/auth/components/SignInForm.tsx)                                                                                                                  |
+| Application defaults for loading, errors and empty results            | [SuspenseQueryBoundary](../apps/platform/src/components/SuspenseQueryBoundary.tsx)                                                                                                          |
+| An admin selector with server-side search                             | [ChoiceCombobox](../apps/admin/src/components/ChoiceCombobox.tsx) and [useDebouncedSearch](../apps/admin/src/hooks/useDebouncedSearch.ts)                                                   |
+| A list page: heading, add button and table                            | [BlueprintsSection](../apps/admin/src/features/mockExamBlueprints/components/BlueprintsSection.tsx)                                                                                         |
+| A table with a details link, sticky actions column and URL pagination | [BlueprintsTable](../apps/admin/src/features/mockExamBlueprints/components/BlueprintsTable.tsx)                                                                                             |
+| A table with filters and search kept in the URL                       | [QuestionsTable](../apps/admin/src/features/writtenContent/components/QuestionsTable.tsx) and [CatalogueFilters](../apps/admin/src/features/writtenContent/components/CatalogueFilters.tsx) |
+| A row menu for several actions                                        | [TeamMemberRowMenu](../apps/admin/src/features/team/components/TeamMemberRowMenu.tsx)                                                                                                       |
+| An add page that opens the new record                                 | [NewBlueprintSection](../apps/admin/src/features/mockExamBlueprints/components/NewBlueprintSection.tsx)                                                                                     |
+| A details page with a not-found state                                 | [CategorySection](../apps/admin/src/features/oralCategories/components/CategorySection.tsx)                                                                                                 |
+| Choosing qualification paths in a tree                                | [OralPathsForm](../apps/admin/src/features/oralContent/components/paths/OralPathsForm.tsx)                                                                                                  |
+| Reordering records in a table                                         | [PathCategoryOrder](../apps/admin/src/features/oralCategories/components/PathCategoryOrder.tsx)                                                                                             |
+| A confirmed action such as delete or withdraw                         | [DeleteCategory](../apps/admin/src/features/oralCategories/components/DeleteCategory.tsx)                                                                                                   |
+| Text inputs in a form, as `Field` and `FieldLabel`                    | [CategoryForm](../apps/admin/src/features/oralCategories/components/CategoryForm.tsx)                                                                                                       |
+| Invalidating the cache after an admin mutation                        | [useInvalidateBlueprints](../apps/admin/src/features/mockExamBlueprints/hooks/useInvalidateBlueprints.ts)                                                                                   |
+
+Every mutation has its own hook file, `features/<feature>/hooks/useXMutation.ts`, which holds the `useMutation` call and its cache updates. The component calls the hook and owns the toast.
+
+An admin entity has three pages, each with its own route: the list, `add` and `$id`, as in [qualification-scopes](../apps/admin/src/routes/_authenticated/_staff/qualification-scopes).
 
 ## Routes and guards
 

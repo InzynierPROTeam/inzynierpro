@@ -10,7 +10,7 @@ import { Predicate, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { useResetPath } from '~platform/features/examPaths/hooks/useResetPath'
+import { useResetPathMutation } from '~platform/features/examPaths/hooks/useResetPathMutation'
 
 const resetPathSchema = Schema.Struct({
   confirmation: Schema.String.check(
@@ -35,7 +35,7 @@ export const ResetPathForm: React.FC<ResetPathFormProps> = ({ path, onDone }) =>
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const mutation = useResetPath(user.id)
+  const mutation = useResetPathMutation(user.id)
 
   const form = useForm({
     onSubmit: () =>

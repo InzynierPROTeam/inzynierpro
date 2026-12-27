@@ -12,10 +12,10 @@ import { constVoid } from 'effect/Function'
 import { LoaderCircle, Trash2 } from 'lucide-react'
 import { BackLink } from '~platform/components/BackLink'
 
-import { useDeleteAccount } from '../hooks/useDeleteAccount'
+import { useDeleteAccountMutation } from '../hooks/useDeleteAccountMutation'
 
 export const DeleteAccountSection = () => {
-  const mutation = useDeleteAccount()
+  const mutation = useDeleteAccountMutation()
 
   const confirmDeletion = () =>
     toast

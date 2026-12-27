@@ -1,5 +1,4 @@
 import type { LoginSession } from '@inzpro/api-contracts/modules/identity/responses'
-import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Badge } from '@inzpro/ui/components/badge'
 import { Button } from '@inzpro/ui/components/button'
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
@@ -16,11 +15,11 @@ import { TextSkeleton } from '@inzpro/ui/components/text-skeleton'
 import { toast } from '@inzpro/ui/components/toast'
 import { formatDateTime } from '@inzpro/utils/date'
 import { joinWithDivider } from '@inzpro/utils/string'
-import { useMutation } from '@tanstack/react-query'
 import { Laptop, Smartphone } from 'lucide-react'
 import { UAParser } from 'ua-parser-js'
 import { authenticatedRouteApi } from '~platform/features/auth/utils'
-import { authClient } from '~platform/lib/auth-client'
+
+import { useRevokeSessionMutation } from '../hooks/useRevokeSessionMutation'
 
 const handheldDevices: ReadonlyArray<string | undefined> = ['mobile', 'tablet']
 
@@ -75,21 +74,7 @@ type RevokeSessionButtonProps = {
 }
 
 const RevokeSessionButton = ({ token, deviceLabel }: RevokeSessionButtonProps) => {
-  const {
-    session: { user },
-  } = authenticatedRouteApi.useRouteContext()
-
-  const mutation = useMutation({
-    mutationFn: async () => {
-      const { status } = await authClient.revokeSession({ token, fetchOptions: { throw: true } })
-
-      if (!status) {
-        throw new Error('Better Auth could not revoke the login session')
-      }
-    },
-    onSuccess: (_, __, ___, context) =>
-      context.client.invalidateQueries({ queryKey: identityKeys.loginSessions(user.id) }),
-  })
+  const mutation = useRevokeSessionMutation(token)
 
   const revoke = () => {
     void toast

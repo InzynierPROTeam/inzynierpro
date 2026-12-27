@@ -11,7 +11,7 @@ import { Predicate, Schema } from 'effect'
 import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useStartSession } from '../hooks/useStartSession'
+import { useStartSessionMutation } from '../hooks/useStartSessionMutation'
 import { PreviewStartButton } from './PreviewStartButton'
 
 type StartSessionButtonProps = {
@@ -32,7 +32,7 @@ export const StartSessionButton: React.FC<StartSessionButtonProps> = ({
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartSession(user.id)
+  const mutation = useStartSessionMutation(user.id)
   const navigate = useNavigate()
 
   const startSession = () =>

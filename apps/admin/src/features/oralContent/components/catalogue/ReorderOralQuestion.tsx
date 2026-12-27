@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useReorderOralQuestion } from '../../hooks/useReorderOralQuestion'
+import { useReorderOralQuestionMutation } from '../../hooks/useReorderOralQuestionMutation'
 import { oralQuestionsRoute } from '../../utils/routes'
 
 type ReorderOralQuestionProps = { question: OralQuestionSummary }
@@ -15,7 +15,7 @@ type ReorderOralQuestionProps = { question: OralQuestionSummary }
 export const ReorderOralQuestion: React.FC<ReorderOralQuestionProps> = ({ question }) => {
   const { session } = staffRouteApi.useRouteContext()
   const { categoryId } = oralQuestionsRoute.useSearch()
-  const mutation = useReorderOralQuestion()
+  const mutation = useReorderOralQuestionMutation()
   const { questionId, previousQuestionId, nextQuestionId } = question
 
   if (!categoryId || !hasPermission(session, contentEditPermission)) {

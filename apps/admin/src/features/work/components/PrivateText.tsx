@@ -9,7 +9,7 @@ import { ActionMenu } from '~admin/components/ActionMenu'
 import { ActionModal } from '~admin/components/ActionModal'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useRedactField } from '../hooks/useRedactField'
+import { useRedactFieldMutation } from '../hooks/useRedactFieldMutation'
 import { showWorkProgress, detailRoute } from '../utils'
 
 type PrivateTextProps = {
@@ -23,7 +23,7 @@ type PrivateTextProps = {
 export const PrivateText = ({ sourceId, field, position = 0, value, locked }: PrivateTextProps) => {
   const params = detailRoute.useParams()
   const [open, setOpen] = useState(false)
-  const mutation = useRedactField()
+  const mutation = useRedactFieldMutation()
 
   const redact = (close: () => void) =>
     showWorkProgress(

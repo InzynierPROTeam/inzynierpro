@@ -30,6 +30,7 @@ import { formatWarsawIsoDate, pickedDayToUtcIsoDateTime } from '@inzpro/utils/da
 import { useForm, useSelector, revalidateLogic } from '@tanstack/react-form'
 import { useIsMutating } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useInvalidateSources } from '../hooks/useInvalidateSources'
@@ -71,6 +72,7 @@ export const EditionForm = ({
   publishing,
   children,
 }: EditionFormProps) => {
+  const id = useId()
   const invalidate = useInvalidateSources()
   const uploading = useIsMutating({ mutationKey: pdfUploadKey }) > 0
 
@@ -148,16 +150,17 @@ export const EditionForm = ({
       >
         <form.Field name="label">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.label']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-label`}>{m['sources.label']()}</FieldLabel>
               <Input
+                id={`${id}-label`}
                 type="text"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="textKind">
@@ -194,71 +197,80 @@ export const EditionForm = ({
         </form.Field>
         <form.Field name="effectiveFrom">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.effectiveFrom']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-effectiveFrom`}>
+                {m['sources.effectiveFrom']()}
+              </FieldLabel>
               <Input
+                id={`${id}-effectiveFrom`}
                 type="date"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="externalUrl">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.externalUrl']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-externalUrl`}>{m['sources.externalUrl']()}</FieldLabel>
               <Input
+                id={`${id}-externalUrl`}
                 type="url"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="baseText">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.baseText']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-baseText`}>{m['sources.baseText']()}</FieldLabel>
               <Input
+                id={`${id}-baseText`}
                 type="text"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="amendingProvisions">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.amendingProvisions']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-amendingProvisions`}>
+                {m['sources.amendingProvisions']()}
+              </FieldLabel>
               <Textarea
+                id={`${id}-amendingProvisions`}
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="stateDate">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.stateDate']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-stateDate`}>{m['sources.stateDate']()}</FieldLabel>
               <Input
+                id={`${id}-stateDate`}
                 type="date"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="pdf">

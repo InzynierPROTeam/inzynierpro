@@ -22,7 +22,7 @@ import { getAppUrl } from '~platform/utils/url'
 
 import { onboardingSignInIntent } from '../config'
 import { useSendOTPMutation } from '../hooks/useSendOTPMutation'
-import { useSignInWithGoogle } from '../hooks/useSignInWithGoogle'
+import { useSignInWithGoogleMutation } from '../hooks/useSignInWithGoogleMutation'
 import { signInPageRouteApi } from '../utils'
 import { SignInForm } from './SignInForm'
 
@@ -31,7 +31,7 @@ const subscribeToBrowser = () => () => undefined
 export const SignInSection = () => {
   const { redirect, error, intent } = signInPageRouteApi.useSearch()
   const navigate = useNavigate()
-  const signInWithGoogleMutation = useSignInWithGoogle()
+  const signInWithGoogleMutation = useSignInWithGoogleMutation()
 
   const isInAppBrowser = useSyncExternalStore(
     subscribeToBrowser,

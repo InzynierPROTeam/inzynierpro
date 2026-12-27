@@ -18,7 +18,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useChangeWorkStatus } from '../hooks/useChangeWorkStatus'
+import { useChangeWorkStatusMutation } from '../hooks/useChangeWorkStatusMutation'
 import { showWorkProgress, detailRoute, label, shortId } from '../utils'
 import { ReplyOverrides } from './ReplyOverrides'
 
@@ -45,7 +45,7 @@ export const CloseForm = ({
   reasonRequiredFor = workStatusDismissed,
 }: CloseFormProps) => {
   const params = detailRoute.useParams()
-  const mutation = useChangeWorkStatus()
+  const mutation = useChangeWorkStatusMutation()
 
   const defaults: typeof CloseDraft.Type = {
     status: 'done',

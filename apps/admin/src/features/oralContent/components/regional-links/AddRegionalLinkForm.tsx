@@ -11,7 +11,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useAddRegionalLink } from '../../hooks/useAddRegionalLink'
+import { useAddRegionalLinkMutation } from '../../hooks/useAddRegionalLinkMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 import { ChamberField } from './ChamberField'
 import { RecalledSourceField } from './RecalledSourceField'
@@ -36,7 +36,7 @@ type AddRegionalLinkFormProps = { onAdded: VoidFunction }
 
 export const AddRegionalLinkForm: React.FC<AddRegionalLinkFormProps> = ({ onAdded }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useAddRegionalLink(onAdded)
+  const mutation = useAddRegionalLinkMutation(onAdded)
 
   const form = useForm({
     defaultValues: { districtChamberId: '', sourceKind: '', source: '' },

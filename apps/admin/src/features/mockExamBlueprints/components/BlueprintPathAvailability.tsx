@@ -3,12 +3,10 @@ import type { ExamBlueprintId } from '@inzpro/domain/modules/mock-exams/exam-blu
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { cx } from 'tailwind-variants'
 import { m } from '~admin/paraglide/messages.js'
 
-import { assignExamBlueprint } from '../actions'
-import { useInvalidateBlueprints } from '../hooks/useInvalidateBlueprints'
+import { useAssignExamBlueprintMutation } from '../hooks/useAssignExamBlueprintMutation'
 import { refusalTitle, violationNames } from '../utils'
 
 type BlueprintPathAvailabilityProps = {
@@ -24,8 +22,7 @@ export const BlueprintPathAvailability = ({
   assigned,
   preview,
 }: BlueprintPathAvailabilityProps) => {
-  const invalidate = useInvalidateBlueprints()
-  const mutation = useMutation({ mutationFn: assignExamBlueprint, onSuccess: invalidate })
+  const mutation = useAssignExamBlueprintMutation()
 
   const assign = () =>
     void toast.promise(mutation.mutateAsync({ params: { blueprintId, pathId } }), {

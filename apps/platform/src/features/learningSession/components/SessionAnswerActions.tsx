@@ -19,8 +19,8 @@ import {
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useEndSession } from '../hooks/useEndSession'
-import { recordAssistanceMutationKey } from '../hooks/useRecordSessionAssistance'
+import { useEndSessionMutation } from '../hooks/useEndSessionMutation'
+import { recordAssistanceMutationKey } from '../hooks/useRecordSessionAssistanceMutation'
 
 type SessionAnswerActionsProps = {
   question: SessionQuestion
@@ -155,7 +155,7 @@ const EndSessionButton: React.FC<EndSessionButtonProps> = ({ sessionId }) => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useEndSession(user.id)
+  const mutation = useEndSessionMutation(user.id)
 
   const endSession = () =>
     mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })

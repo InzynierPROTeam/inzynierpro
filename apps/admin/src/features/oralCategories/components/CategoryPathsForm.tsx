@@ -3,13 +3,11 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
 import { PathTree } from '~admin/features/content/components/PathTree'
 import { m } from '~admin/paraglide/messages.js'
 
-import { setOralCategoryPaths } from '../actions'
-import { useInvalidateOralCategories } from '../hooks/useInvalidateOralCategories'
+import { useSetOralCategoryPathsMutation } from '../hooks/useSetOralCategoryPathsMutation'
 
 type CategoryPathsFormProps = {
   category: ManagedOralCategories['categories'][number]
@@ -17,8 +15,7 @@ type CategoryPathsFormProps = {
 }
 
 export const CategoryPathsForm = ({ category, paths }: CategoryPathsFormProps) => {
-  const invalidate = useInvalidateOralCategories()
-  const mutation = useMutation({ mutationFn: setOralCategoryPaths, onSuccess: invalidate })
+  const mutation = useSetOralCategoryPathsMutation()
 
   const form = useForm({
     defaultValues: { pathIds: category.paths.map(({ pathId }) => pathId) },

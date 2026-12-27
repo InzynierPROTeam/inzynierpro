@@ -12,7 +12,7 @@ import { pathIds } from '~admin/features/content/validation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useSetOralQuestionPaths } from '../../hooks/useSetOralQuestionPaths'
+import { useSetOralQuestionPathsMutation } from '../../hooks/useSetOralQuestionPathsMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 
 type OralPathsFormProps = { paths: ReadonlyArray<QuestionPathAssignment> }
@@ -21,7 +21,7 @@ export const OralPathsForm: React.FC<OralPathsFormProps> = ({ paths }) => {
   const { session } = staffRouteApi.useRouteContext()
   const { questionId } = oralQuestionRoute.useParams()
   const canEdit = hasPermission(session, contentEditPermission)
-  const mutation = useSetOralQuestionPaths()
+  const mutation = useSetOralQuestionPathsMutation()
 
   const form = useForm({
     defaultValues: { pathIds: paths.flatMap(path => (path.assigned ? [path.id] : [])) },

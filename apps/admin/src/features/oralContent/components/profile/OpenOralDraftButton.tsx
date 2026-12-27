@@ -1,14 +1,14 @@
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 import { LoaderCircle, Pencil } from 'lucide-react'
-import { useOpenOralDraft } from '~admin/features/content/hooks/useOpenOralDraft'
+import { useOpenOralDraftMutation } from '~admin/features/content/hooks/useOpenOralDraftMutation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { oralQuestionRoute } from '../../utils/routes'
 
 export const OpenOralDraftButton = () => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useOpenOralDraft()
+  const mutation = useOpenOralDraftMutation()
 
   const openDraft = () =>
     void toast.promise(mutation.mutateAsync({ params: { questionId }, query: {} }), {

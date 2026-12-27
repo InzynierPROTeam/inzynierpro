@@ -1,18 +1,15 @@
 import type { PathCatalogue } from '@inzpro/api-contracts/modules/path-catalogue/responses'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { ActionDialog } from '~admin/components/ActionDialog'
 import { m } from '~admin/paraglide/messages.js'
 
-import { setPathPublication } from '../actions'
-import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
+import { useSetPathPublicationMutation } from '../hooks/useSetPathPublicationMutation'
 
 type PathPublicationProps = { path: PathCatalogue['paths'][number] }
 
 export const PathPublication = ({ path }: PathPublicationProps) => {
-  const invalidate = useInvalidatePathCatalogue()
-  const mutation = useMutation({ mutationFn: setPathPublication, onSuccess: invalidate })
+  const mutation = useSetPathPublicationMutation()
   const title = path.published ? m['pathCatalogue.unpublish']() : m['pathCatalogue.publish']()
 
   const change = (close: VoidFunction) => {

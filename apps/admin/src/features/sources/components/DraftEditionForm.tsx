@@ -6,11 +6,12 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { editEdition } from '../actions'
 import { useInvalidateSourceReviews } from '../hooks/useInvalidateSources'
+import { publishManualEditionKey } from '../utils'
 import { AnalyzeEditionImpact } from './AnalyzeEditionImpact'
 import { DiscardEdition } from './DiscardEdition'
 import { EditionForm } from './EditionForm'
 import { EditionReviewLink } from './EditionReviewLink'
-import { PublishManualEdition, publishManualEditionKey } from './PublishManualEdition'
+import { PublishManualEdition } from './PublishManualEdition'
 
 type DraftEditionFormProps = { edition: typeof SourceEdition.Type }
 

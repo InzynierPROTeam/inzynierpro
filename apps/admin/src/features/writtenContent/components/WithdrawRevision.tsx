@@ -22,7 +22,7 @@ import { useState } from 'react'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useWithdrawRevision } from '../hooks/useWithdrawRevision'
+import { useWithdrawRevisionMutation } from '../hooks/useWithdrawRevisionMutation'
 import { questionRouteApi } from '../utils/routes'
 
 const withdrawalSchema = () =>
@@ -68,7 +68,7 @@ type WithdrawalFormProps = WithdrawRevisionProps & { onWithdrawn: VoidFunction }
 
 const WithdrawalForm: React.FC<WithdrawalFormProps> = ({ revisionId, onWithdrawn }) => {
   const { questionId } = questionRouteApi.useParams()
-  const mutation = useWithdrawRevision(onWithdrawn)
+  const mutation = useWithdrawRevisionMutation(onWithdrawn)
 
   const form = useForm({
     defaultValues: { reason: '' },

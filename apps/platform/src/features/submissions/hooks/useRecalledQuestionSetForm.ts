@@ -21,7 +21,7 @@ import { authenticatedRouteApi } from '~platform/features/auth/utils'
 
 import { recalledQuestionSetContextDefaults } from '../utils'
 import { useSubmissionId } from './useSubmissionId'
-import { useSubmitRecalledQuestionSet } from './useSubmitRecalledQuestionSet'
+import { useSubmitRecalledQuestionSetMutation } from './useSubmitRecalledQuestionSetMutation'
 
 const recalledQuestionSchema = Schema.Struct({
   text: Schema.String.check(
@@ -88,7 +88,7 @@ export const useRecalledQuestionSetForm = (
   onDone: () => void,
 ) => {
   const { session } = authenticatedRouteApi.useRouteContext()
-  const mutation = useSubmitRecalledQuestionSet(session.user.id)
+  const mutation = useSubmitRecalledQuestionSetMutation(session.user.id)
   const submissionIdFor = useSubmissionId()
 
   const defaultValues: typeof recalledQuestionSetSchema.Encoded = {

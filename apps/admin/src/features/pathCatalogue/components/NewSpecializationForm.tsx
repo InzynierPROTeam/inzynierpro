@@ -7,21 +7,18 @@ import {
 } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { SelectField } from '~admin/components/SelectField'
 import { optionalText, requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { createSpecialization } from '../actions'
-import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
+import { useCreateSpecializationMutation } from '../hooks/useCreateSpecializationMutation'
 
 type NewSpecializationFormProps = {
   codes: readonly [SpecializationCode, ...Array<SpecializationCode>]
@@ -29,16 +26,9 @@ type NewSpecializationFormProps = {
 }
 
 export const NewSpecializationForm = ({ codes, chambers }: NewSpecializationFormProps) => {
-  const invalidate = useInvalidatePathCatalogue()
-  const navigate = useNavigate()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: createSpecialization,
-    onSuccess: async () => {
-      await invalidate()
-      await navigate({ to: '/specializations', replace: true })
-    },
-  })
+  const mutation = useCreateSpecializationMutation()
 
   const form = useForm({
     defaultValues: {
@@ -110,9 +100,10 @@ export const NewSpecializationForm = ({ codes, chambers }: NewSpecializationForm
       </form.Field>
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.name']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-name`}>{m['pathCatalogue.name']()}</FieldLabel>
             <Input
+              id={`${id}-name`}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -120,21 +111,24 @@ export const NewSpecializationForm = ({ codes, chambers }: NewSpecializationForm
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['pathCatalogue.required']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <form.Field name="description">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.description']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-description`}>
+              {m['pathCatalogue.description']()}
+            </FieldLabel>
             <Textarea
+              id={`${id}-description`}
               value={field.state.value}
               onBlur={field.handleBlur}
               aria-invalid={!field.state.meta.isValid}
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['pathCatalogue.tooLong']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <Button

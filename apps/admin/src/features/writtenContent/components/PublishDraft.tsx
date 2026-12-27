@@ -35,7 +35,7 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-import { usePublishDraft } from '../hooks/usePublishDraft'
+import { usePublishDraftMutation } from '../hooks/usePublishDraftMutation'
 import { correctAnswerChanged, revisionDifferences } from '../utils/revisions'
 import { questionRouteApi } from '../utils/routes'
 import { RevisionContent, RevisionContentSkeleton } from './RevisionContent'
@@ -215,7 +215,7 @@ const PublicationForm: React.FC<PublicationFormProps> = ({
   children,
 }) => {
   const { questionId } = questionRouteApi.useParams()
-  const mutation = usePublishDraft(onPublished)
+  const mutation = usePublishDraftMutation(onPublished)
 
   const replacesWithdrawn = Boolean(published?.withdrawnAt)
 

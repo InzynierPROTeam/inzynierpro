@@ -3,7 +3,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 
-import { useExtendPath } from '../hooks/useExtendPath'
+import { useExtendPathMutation } from '../hooks/useExtendPathMutation'
 
 type AccessExtensionProps = {
   pathId: QualificationPathId
@@ -12,7 +12,7 @@ type AccessExtensionProps = {
 }
 
 export const AccessExtension = ({ pathId, userId, onExtended }: AccessExtensionProps) => {
-  const mutation = useExtendPath(userId)
+  const mutation = useExtendPathMutation(userId)
 
   const extendAccess = () =>
     toast.promise(

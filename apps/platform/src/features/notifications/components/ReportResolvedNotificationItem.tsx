@@ -10,7 +10,7 @@ import {
   submissionTypeLabels,
 } from '~platform/features/submissions/utils'
 
-import { useMarkNotificationRead } from '../hooks/useMarkNotificationRead'
+import { useMarkNotificationReadMutation } from '../hooks/useMarkNotificationReadMutation'
 import { NotificationItem } from './NotificationItem'
 
 type ReportResolvedNotificationItemProps = { notification: ReportResolvedNotification }
@@ -22,7 +22,7 @@ export const ReportResolvedNotificationItem: React.FC<ReportResolvedNotification
     session: { user },
   } = authenticatedRouteApi.useRouteContext()
 
-  const markRead = useMarkNotificationRead(user.id)
+  const markRead = useMarkNotificationReadMutation(user.id)
   const { submission } = notification
 
   const markReadOnOpen = () => {

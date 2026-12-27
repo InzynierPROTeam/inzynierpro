@@ -19,7 +19,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { usePublishKnowledgeCheckDraft } from '../hooks/usePublishKnowledgeCheckDraft'
+import { usePublishKnowledgeCheckDraftMutation } from '../hooks/usePublishKnowledgeCheckDraftMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 type PublishKnowledgeCheckDialogProps = {
@@ -37,7 +37,7 @@ export const PublishKnowledgeCheckDialog: React.FC<PublishKnowledgeCheckDialogPr
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
   const [open, setOpen] = useState(false)
-  const mutation = usePublishKnowledgeCheckDraft(() => setOpen(false))
+  const mutation = usePublishKnowledgeCheckDraftMutation(() => setOpen(false))
 
   const publish = () => {
     const request = {

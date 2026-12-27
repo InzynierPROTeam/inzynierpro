@@ -2,7 +2,6 @@ import type { ScopedPath } from '@inzpro/api-contracts/modules/syllabi/responses
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { toast } from '@inzpro/ui/components/toast'
-import { useMutation } from '@tanstack/react-query'
 import { Array as Arr } from 'effect'
 import { actionsColumn } from '~admin/components/DefaultDataTable'
 import { MoveButtons } from '~admin/components/MoveButtons'
@@ -10,8 +9,7 @@ import { StaticDataTable } from '~admin/components/StaticDataTable'
 import { m } from '~admin/paraglide/messages.js'
 import { movedBy } from '~admin/utils/moved-by'
 
-import { reorderPathDocuments } from '../actions'
-import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
+import { useReorderPathDocumentsMutation } from '../hooks/useReorderPathDocumentsMutation'
 
 type PathDocumentOrderProps = {
   pathId: QualificationPathId
@@ -21,8 +19,7 @@ type PathDocumentOrderProps = {
 const helper = createDataTableColumnHelper<ScopedPath['documents'][number]>()
 
 export const PathDocumentOrder = ({ pathId, documents }: PathDocumentOrderProps) => {
-  const invalidate = useInvalidateSyllabi()
-  const mutation = useMutation({ mutationFn: reorderPathDocuments, onSuccess: invalidate })
+  const mutation = useReorderPathDocumentsMutation()
 
   const move = (index: number, offset: number) => {
     const documentIds = movedBy(documents, index, offset).map(document => document.id)

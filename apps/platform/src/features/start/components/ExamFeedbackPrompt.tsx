@@ -14,7 +14,7 @@ import type React from 'react'
 import { useState } from 'react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~platform/components/SuspenseQueryBoundary'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
-import { useDismissExamFeedback } from '~platform/features/submissions/hooks/useDismissExamFeedback'
+import { useDismissExamFeedbackMutation } from '~platform/features/submissions/hooks/useDismissExamFeedbackMutation'
 import {
   examFeedbackTitles,
   firstPromptedExamFeedback,
@@ -55,7 +55,7 @@ const ExamFeedbackPromptDialog: React.FC<ExamFeedbackPromptDialogProps> = ({ fee
   } = onboardedRouteApi.useRouteContext()
 
   const [isOpen, setIsOpen] = useState(true)
-  const mutation = useDismissExamFeedback(user.id)
+  const mutation = useDismissExamFeedbackMutation(user.id)
 
   const dismiss = () => {
     setIsOpen(false)

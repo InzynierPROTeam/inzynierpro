@@ -10,7 +10,6 @@ import {
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import {
   Select,
   SelectContent,
@@ -21,12 +20,11 @@ import {
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { Option, Schema } from 'effect'
+import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { startEliBuild } from '../actions'
-import { eliBuildRouteApi } from '../utils'
+import { useStartEliBuildMutation } from '../hooks/useStartEliBuildMutation'
 
 const baseText = 'base'
 const BuildMode = Schema.Literals([baseText, listedEliAmendments, discoverEliAmendments])
@@ -98,12 +96,9 @@ const formSchema = () =>
   )
 
 export const EliBuildForm = () => {
-  const navigate = eliBuildRouteApi.useNavigate()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: startEliBuild,
-    onSuccess: ({ id }) => navigate({ search: { buildId: id }, replace: true }),
-  })
+  const mutation = useStartEliBuildMutation()
 
   const form = useForm({
     defaultValues,
@@ -138,9 +133,10 @@ export const EliBuildForm = () => {
         <form.Field name="identifier">
           {field => (
             <Field>
-              <Label className="flex-col items-start">
-                {m['sources.eliInput']()}
+              <Field data-invalid={!field.state.meta.isValid}>
+                <FieldLabel htmlFor={`${id}-eliInput`}>{m['sources.eliInput']()}</FieldLabel>
                 <Input
+                  id={`${id}-eliInput`}
                   aria-required
                   aria-invalid={!field.state.meta.isValid}
                   placeholder={m['sources.eliExample']()}
@@ -148,7 +144,7 @@ export const EliBuildForm = () => {
                   onBlur={field.handleBlur}
                   onChange={event => field.handleChange(event.target.value)}
                 />
-              </Label>
+              </Field>
               {!field.state.meta.isValid && <FieldError>{m['sources.eliInvalid']()}</FieldError>}
             </Field>
           )}
@@ -189,9 +185,12 @@ export const EliBuildForm = () => {
                 <form.Field name="stateDate">
                   {field => (
                     <Field>
-                      <Label className="flex-col items-start">
-                        {m['sources.stateDate']()}
+                      <Field data-invalid={!field.state.meta.isValid}>
+                        <FieldLabel htmlFor={`${id}-stateDate`}>
+                          {m['sources.stateDate']()}
+                        </FieldLabel>
                         <Input
+                          id={`${id}-stateDate`}
                           type="date"
                           aria-invalid={!field.state.meta.isValid}
                           aria-describedby={
@@ -202,7 +201,7 @@ export const EliBuildForm = () => {
                           value={field.state.value}
                           onChange={event => field.handleChange(event.target.value)}
                         />
-                      </Label>
+                      </Field>
                       {!field.state.meta.isValid && (
                         <FieldError id="eli-statedate-error">
                           {m['sources.eliInvalidStateDate']()}
@@ -215,9 +214,12 @@ export const EliBuildForm = () => {
                   <form.Field name="provisions">
                     {field => (
                       <Field>
-                        <Label className="flex-col items-start">
-                          {m['sources.eliProvisionInput']()}
+                        <Field data-invalid={!field.state.meta.isValid}>
+                          <FieldLabel htmlFor={`${id}-eliProvisionInput`}>
+                            {m['sources.eliProvisionInput']()}
+                          </FieldLabel>
                           <Textarea
+                            id={`${id}-eliProvisionInput`}
                             required
                             placeholder={m['sources.eliProvisionExample']()}
                             aria-invalid={!field.state.meta.isValid}
@@ -228,7 +230,7 @@ export const EliBuildForm = () => {
                             value={field.state.value}
                             onChange={event => field.handleChange(event.target.value)}
                           />
-                        </Label>
+                        </Field>
                         {!field.state.meta.isValid && (
                           <FieldError id="eli-amendments-error">
                             {m['sources.eliInvalidAmendments']()}

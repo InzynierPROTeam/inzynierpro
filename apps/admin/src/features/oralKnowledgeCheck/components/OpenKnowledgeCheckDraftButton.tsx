@@ -4,7 +4,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useOpenKnowledgeCheckDraft } from '../hooks/useOpenKnowledgeCheckDraft'
+import { useOpenKnowledgeCheckDraftMutation } from '../hooks/useOpenKnowledgeCheckDraftMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 type OpenKnowledgeCheckDraftButtonProps = { checkId: OralKnowledgeCheckId }
@@ -13,7 +13,7 @@ export const OpenKnowledgeCheckDraftButton: React.FC<OpenKnowledgeCheckDraftButt
   checkId,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useOpenKnowledgeCheckDraft()
+  const mutation = useOpenKnowledgeCheckDraftMutation()
 
   const openDraft = () =>
     void toast.promise(mutation.mutateAsync({ params: { questionId, checkId } }), {

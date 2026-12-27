@@ -4,13 +4,13 @@ import {
   maxOralCategoryNameLength,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { optionalText, requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -22,6 +22,8 @@ type CategoryFormProps = {
 }
 
 export const CategoryForm = ({ name, description, pending, save }: CategoryFormProps) => {
+  const id = useId()
+
   const form = useForm({
     defaultValues: { name, description: description ?? '' },
     validationLogic: revalidateLogic(),
@@ -63,9 +65,10 @@ export const CategoryForm = ({ name, description, pending, save }: CategoryFormP
     >
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['oralCategories.name']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-name`}>{m['oralCategories.name']()}</FieldLabel>
             <Input
+              id={`${id}-name`}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -75,14 +78,17 @@ export const CategoryForm = ({ name, description, pending, save }: CategoryFormP
             {!field.state.meta.isValid && (
               <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
             )}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <form.Field name="description">
         {field => (
-          <Label className="flex-col items-start">
-            {m['oralCategories.description']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={`${id}-description`}>
+              {m['oralCategories.description']()}
+            </FieldLabel>
             <Textarea
+              id={`${id}-description`}
               value={field.state.value}
               onBlur={field.handleBlur}
               aria-invalid={!field.state.meta.isValid}
@@ -91,7 +97,7 @@ export const CategoryForm = ({ name, description, pending, save }: CategoryFormP
             {!field.state.meta.isValid && (
               <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
             )}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <Button

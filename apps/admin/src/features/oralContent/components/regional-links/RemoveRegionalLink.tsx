@@ -15,7 +15,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useRemoveRegionalLink } from '../../hooks/useRemoveRegionalLink'
+import { useRemoveRegionalLinkMutation } from '../../hooks/useRemoveRegionalLinkMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 
 type RemoveRegionalLinkProps = { link: OralRegionalLink }
@@ -23,7 +23,7 @@ type RemoveRegionalLinkProps = { link: OralRegionalLink }
 export const RemoveRegionalLink: React.FC<RemoveRegionalLinkProps> = ({ link }) => {
   const { questionId } = oralQuestionRoute.useParams()
   const [open, setOpen] = useState(false)
-  const mutation = useRemoveRegionalLink(() => setOpen(false))
+  const mutation = useRemoveRegionalLinkMutation(() => setOpen(false))
 
   const remove = () =>
     void toast.promise(mutation.mutateAsync({ params: { questionId, linkId: link.id } }), {

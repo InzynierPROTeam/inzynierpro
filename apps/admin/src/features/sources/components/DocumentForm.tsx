@@ -9,7 +9,6 @@ import {
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Field, FieldLabel, FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import {
   Select,
   SelectTrigger,
@@ -19,11 +18,11 @@ import {
 } from '@inzpro/ui/components/select'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useInvalidateSources } from '../hooks/useInvalidateSources'
+import { useSaveDocumentMutation } from '../hooks/useSaveDocumentMutation'
 
 const names = {
   statute: m['sources.statute'],
@@ -50,17 +49,9 @@ type DocumentFormProps = {
 }
 
 export const DocumentForm = ({ document: doc, save, children }: DocumentFormProps) => {
-  const invalidate = useInvalidateSources()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: (value: typeof schema.Type) =>
-      save({
-        ...value,
-        description: value.description.trim() || null,
-        eliIdentifier: value.eliIdentifier.trim() || null,
-      }),
-    onSuccess: invalidate,
-  })
+  const mutation = useSaveDocumentMutation(save)
 
   const form = useForm({
     defaultValues: {
@@ -139,9 +130,10 @@ export const DocumentForm = ({ document: doc, save, children }: DocumentFormProp
         </form.Field>
         <form.Field name="code">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.code']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-code`}>{m['sources.code']()}</FieldLabel>
               <Input
+                id={`${id}-code`}
                 aria-required="true"
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
@@ -149,14 +141,15 @@ export const DocumentForm = ({ document: doc, save, children }: DocumentFormProp
                 onChange={event => field.handleChange(event.target.value)}
               />
               {!field.state.meta.isValid && <FieldError>{m['sources.invalid']()}</FieldError>}
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="abbreviation">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.abbreviation']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-abbreviation`}>{m['sources.abbreviation']()}</FieldLabel>
               <Input
+                id={`${id}-abbreviation`}
                 aria-required="true"
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
@@ -164,14 +157,15 @@ export const DocumentForm = ({ document: doc, save, children }: DocumentFormProp
                 onChange={event => field.handleChange(event.target.value)}
               />
               {!field.state.meta.isValid && <FieldError>{m['sources.required']()}</FieldError>}
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="title">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.name']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-name`}>{m['sources.name']()}</FieldLabel>
               <Input
+                id={`${id}-name`}
                 aria-required="true"
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
@@ -179,33 +173,37 @@ export const DocumentForm = ({ document: doc, save, children }: DocumentFormProp
                 onChange={event => field.handleChange(event.target.value)}
               />
               {!field.state.meta.isValid && <FieldError>{m['sources.required']()}</FieldError>}
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="description">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.description']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-description`}>{m['sources.description']()}</FieldLabel>
               <Input
+                id={`${id}-description`}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 value={field.state.value}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="eliIdentifier">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.eliIdentifier']()}
+            <Field data-invalid={!field.state.meta.isValid}>
+              <FieldLabel htmlFor={`${id}-eliIdentifier`}>
+                {m['sources.eliIdentifier']()}
+              </FieldLabel>
               <Input
+                id={`${id}-eliIdentifier`}
                 onBlur={field.handleBlur}
                 aria-invalid={!field.state.meta.isValid}
                 value={field.state.value}
                 onChange={event => field.handleChange(event.target.value)}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         {children}

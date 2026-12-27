@@ -11,7 +11,7 @@ import { Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateTask } from '../hooks/useCreateTask'
+import { useCreateTaskMutation } from '../hooks/useCreateTaskMutation'
 import { PrioritySelect } from './PrioritySelect'
 import { RelatedQuestions } from './RelatedQuestions'
 
@@ -25,7 +25,7 @@ const taskSchema = () =>
 type CreateTaskFormProps = { onCreated: (id: WorkItemId) => void }
 
 export const CreateTaskForm: React.FC<CreateTaskFormProps> = ({ onCreated }) => {
-  const mutation = useCreateTask(onCreated)
+  const mutation = useCreateTaskMutation(onCreated)
 
   const defaultValues: ReturnType<typeof taskSchema>['Type'] = {
     title: '',

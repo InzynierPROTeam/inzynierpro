@@ -31,7 +31,7 @@ import { EarnedBricksStatus } from '~platform/features/learningXp/components/Ear
 import { useLaunchBricks } from '~platform/features/learningXp/hooks/useLaunchBricks'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useAnswerOralQuizCheck } from '../hooks/useAnswerOralQuizCheck'
+import { useAnswerOralQuizCheckMutation } from '../hooks/useAnswerOralQuizCheckMutation'
 
 const selectionSchema = Schema.Struct({
   optionIds: Schema.Array(OralKnowledgeCheckOptionId).check(
@@ -71,7 +71,7 @@ export const OralQuizCheckForm: React.FC<OralQuizCheckFormProps> = ({ quiz, chec
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const answer = useAnswerOralQuizCheck(user.id)
+  const answer = useAnswerOralQuizCheckMutation(user.id)
   const bricks = useLaunchBricks(user.id)
 
   const params = {

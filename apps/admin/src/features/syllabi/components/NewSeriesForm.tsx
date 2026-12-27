@@ -5,7 +5,6 @@ import { legalActsSyllabus, syllabusKinds } from '@inzpro/domain/modules/learnin
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import {
   Select,
   SelectContent,
@@ -15,28 +14,19 @@ import {
 } from '@inzpro/ui/components/select'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { createSyllabusSeries } from '../actions'
-import { useInvalidateSyllabi } from '../hooks/useInvalidateSyllabi'
+import { useCreateSyllabusSeriesMutation } from '../hooks/useCreateSyllabusSeriesMutation'
 import { syllabusKindNames } from '../utils'
 
 type NewSeriesFormProps = { chambers: SyllabusOptions['chambers'] }
 
 export const NewSeriesForm = ({ chambers }: NewSeriesFormProps) => {
-  const invalidate = useInvalidateSyllabi()
-  const navigate = useNavigate()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: createSyllabusSeries,
-    onSuccess: async () => {
-      await invalidate()
-      await navigate({ to: '/syllabi/add', replace: true })
-    },
-  })
+  const mutation = useCreateSyllabusSeriesMutation()
 
   const blank: typeof SyllabusSeriesPayload.Encoded = {
     generalChamberId: chambers[0]?.id ?? '',
@@ -137,9 +127,10 @@ export const NewSeriesForm = ({ chambers }: NewSeriesFormProps) => {
       </form.Field>
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['syllabi.name']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={id}>{m['syllabi.name']()}</FieldLabel>
             <Input
+              id={id}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -147,7 +138,7 @@ export const NewSeriesForm = ({ chambers }: NewSeriesFormProps) => {
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['syllabi.required']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <Button

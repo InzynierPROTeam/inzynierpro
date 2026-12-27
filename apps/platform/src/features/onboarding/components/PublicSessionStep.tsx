@@ -5,7 +5,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { Schema } from 'effect'
 
 import { onboardingStep } from '../config'
-import { useCompleteOnboarding } from '../hooks/useCompleteOnboarding'
+import { useCompleteOnboardingMutation } from '../hooks/useCompleteOnboardingMutation'
 import { onboardingErrorMessage } from '../utils/completion-error'
 import { publicOnboardingRouteApi } from '../utils/route-api'
 import { updateOnboardingSearch } from '../utils/search'
@@ -15,7 +15,7 @@ import { SessionStep, type SessionSelection } from './SessionStep'
 export const PublicSessionStep = () => {
   const draft = publicOnboardingRouteApi.useSearch()
   const navigate = publicOnboardingRouteApi.useNavigate()
-  const mutation = useCompleteOnboarding()
+  const mutation = useCompleteOnboardingMutation()
 
   if (
     draft.specjalnosc === undefined ||

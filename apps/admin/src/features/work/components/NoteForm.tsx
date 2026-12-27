@@ -10,7 +10,7 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useNoteWork } from '../hooks/useNoteWork'
+import { useNoteWorkMutation } from '../hooks/useNoteWorkMutation'
 import { showWorkProgress, detailRoute } from '../utils'
 
 export const NoteForm = () => {
@@ -30,7 +30,7 @@ export const NoteForm = () => {
 
 const AddNoteForm = () => {
   const params = detailRoute.useParams()
-  const mutation = useNoteWork()
+  const mutation = useNoteWorkMutation()
 
   const form = useForm({
     defaultValues: { note: '' },

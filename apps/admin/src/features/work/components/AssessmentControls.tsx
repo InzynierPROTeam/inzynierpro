@@ -9,7 +9,7 @@ import { useId } from 'react'
 import { ActionDialog } from '~admin/components/ActionDialog'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useAssessRecall } from '../hooks/useAssessRecall'
+import { useAssessRecallMutation } from '../hooks/useAssessRecallMutation'
 import { showWorkProgress, detailRoute, label } from '../utils'
 import { QuestionPicker } from './QuestionPicker'
 
@@ -18,7 +18,7 @@ type AssessmentControlsProps = { recall: WorkRecall }
 export const AssessmentControls = ({ recall }: AssessmentControlsProps) => {
   const titleId = useId()
   const params = detailRoute.useParams()
-  const mutation = useAssessRecall()
+  const mutation = useAssessRecallMutation()
   const { sourceId, position } = recall
 
   const assess = (assessment: 'candidate' | 'unusable') =>

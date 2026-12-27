@@ -2,34 +2,24 @@ import { CataloguePathExists } from '@inzpro/api-contracts/modules/path-catalogu
 import { CataloguePathPayload } from '@inzpro/api-contracts/modules/path-catalogue/requests'
 import type { PathCatalogue } from '@inzpro/api-contracts/modules/path-catalogue/responses'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
+import { useId } from 'react'
 import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
-import { createPath } from '../actions'
-import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
+import { useCreatePathMutation } from '../hooks/useCreatePathMutation'
 
 type NewPathFormProps = { catalogue: PathCatalogue }
 
 export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
-  const invalidate = useInvalidatePathCatalogue()
-  const navigate = useNavigate()
+  const id = useId()
 
-  const mutation = useMutation({
-    mutationFn: createPath,
-    onSuccess: async () => {
-      await invalidate()
-      await navigate({ to: '/path-catalogue', replace: true })
-    },
-  })
+  const mutation = useCreatePathMutation()
 
   const blank: typeof CataloguePathPayload.Encoded = {
     name: '',
@@ -109,9 +99,10 @@ export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
       </form.Field>
       <form.Field name="name">
         {field => (
-          <Label className="flex-col items-start">
-            {m['pathCatalogue.pathName']()}
+          <Field data-invalid={!field.state.meta.isValid}>
+            <FieldLabel htmlFor={id}>{m['pathCatalogue.pathName']()}</FieldLabel>
             <Input
+              id={id}
               aria-required="true"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -119,7 +110,7 @@ export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
               onChange={event => field.handleChange(event.target.value)}
             />
             {!field.state.meta.isValid && <FieldError>{m['pathCatalogue.required']()}</FieldError>}
-          </Label>
+          </Field>
         )}
       </form.Field>
       <p className="text-muted-foreground text-sm">{m['pathCatalogue.newPathHint']()}</p>

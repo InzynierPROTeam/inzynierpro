@@ -25,7 +25,7 @@ import { useId } from 'react'
 import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateKnowledgeCheck } from '../hooks/useCreateKnowledgeCheck'
+import { useCreateKnowledgeCheckMutation } from '../hooks/useCreateKnowledgeCheckMutation'
 import { emptyKnowledgeCheck, toKnowledgeCheckContent } from '../utils/knowledge-check'
 import { newKnowledgeCheckRoute } from '../utils/routes'
 import { KnowledgeCheckFormatField } from './KnowledgeCheckFormatField'
@@ -110,7 +110,7 @@ export const NewKnowledgeCheckForm = () => {
     void navigate({ to: '/content/oral-questions/$questionId', params, replace: true })
   }
 
-  const mutation = useCreateKnowledgeCheck(returnToQuestion)
+  const mutation = useCreateKnowledgeCheckMutation(returnToQuestion)
 
   const form = useForm({
     defaultValues: emptyKnowledgeCheck(),

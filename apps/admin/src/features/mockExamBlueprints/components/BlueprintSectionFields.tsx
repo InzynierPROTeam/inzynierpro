@@ -4,9 +4,10 @@ import type {
 } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
+import { useId } from 'react'
 import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -34,6 +35,7 @@ export const BlueprintSectionFields = ({
   onChange,
   onRemove,
 }: BlueprintSectionFieldsProps) => {
+  const id = useId()
   const choices = selectableDocuments(documents, pathIds, section.documentIds)
 
   const toggle = (toggled: (typeof section.documentIds)[number], checked: boolean) =>
@@ -49,16 +51,17 @@ export const BlueprintSectionFields = ({
       <legend className="px-1 text-sm font-medium">
         {m['mockExamBlueprints.section']({ position })}
       </legend>
-      <Label className="flex-col items-start">
-        {m['mockExamBlueprints.sectionName']()}
+      <Field data-invalid={nameProblem !== undefined}>
+        <FieldLabel htmlFor={id}>{m['mockExamBlueprints.sectionName']()}</FieldLabel>
         <Input
+          id={id}
           aria-required="true"
           aria-invalid={nameProblem !== undefined}
           value={section.name}
           onChange={event => onChange({ ...section, name: event.target.value })}
         />
         {nameProblem !== undefined && <FieldError>{nameProblem}</FieldError>}
-      </Label>
+      </Field>
       <BlueprintNumberField
         label={m['mockExamBlueprints.questionCount']()}
         value={section.questionCount}

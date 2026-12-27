@@ -10,12 +10,11 @@ import {
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import { Badge } from '@inzpro/ui/components/badge'
 import { Button } from '@inzpro/ui/components/button'
-import { FieldError } from '@inzpro/ui/components/field'
+import { FieldError, Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { CollapsibleCard } from '~admin/components/CollapsibleCard'
 import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
@@ -45,6 +44,7 @@ export const SyllabusItemFields = ({
   onChange,
   onRemove,
 }: SyllabusItemFieldsProps) => {
+  const id = useId()
   const [open, setOpen] = useState(item.title === '')
   const change = (fields: Partial<InterpretationItem>) => onChange({ ...item, ...fields })
   const expanded = open || problem !== undefined
@@ -77,13 +77,14 @@ export const SyllabusItemFields = ({
           onVerify={verified => change({ verified })}
         />
       )}
-      <Label className="flex-col items-start">
-        {m['syllabi.itemTitle']()}
+      <Field>
+        <FieldLabel htmlFor={`${id}-itemTitle`}>{m['syllabi.itemTitle']()}</FieldLabel>
         <Input
+          id={`${id}-itemTitle`}
           value={item.title}
           onChange={event => change({ title: event.target.value })}
         />
-      </Label>
+      </Field>
       <SelectField
         label={m['syllabi.itemKind']()}
         value={item.kind}
@@ -106,14 +107,15 @@ export const SyllabusItemFields = ({
             onChange={mode => change({ mode })}
           />
           {item.mode === listedAmendmentMode && (
-            <Label className="flex-col items-start">
-              {m['syllabi.provisions']()}
+            <Field>
+              <FieldLabel htmlFor={`${id}-provisions`}>{m['syllabi.provisions']()}</FieldLabel>
               <Textarea
+                id={`${id}-provisions`}
                 value={item.provisions}
                 placeholder={m['syllabi.provisionsExample']()}
                 onChange={event => change({ provisions: event.target.value })}
               />
-            </Label>
+            </Field>
           )}
         </>
       ) : (
@@ -127,21 +129,23 @@ export const SyllabusItemFields = ({
         selected={item.paths}
         onChange={selected => change({ paths: selected })}
       />
-      <Label className="flex-col items-start">
-        {m['syllabi.partialScope']()}
+      <Field>
+        <FieldLabel htmlFor={`${id}-partialScope`}>{m['syllabi.partialScope']()}</FieldLabel>
         <Input
+          id={`${id}-partialScope`}
           value={item.partialScope}
           onChange={event => change({ partialScope: event.target.value })}
         />
-      </Label>
-      <Label className="flex-col items-start">
-        {m['syllabi.coveredUnits']()}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-coveredUnits`}>{m['syllabi.coveredUnits']()}</FieldLabel>
         <Textarea
+          id={`${id}-coveredUnits`}
           value={item.coveredUnits}
           placeholder={m['syllabi.coveredUnitsExample']()}
           onChange={event => change({ coveredUnits: event.target.value })}
         />
-      </Label>
+      </Field>
       <Button
         type="button"
         variant="outline"

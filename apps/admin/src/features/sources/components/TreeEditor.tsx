@@ -1,10 +1,10 @@
 import type { EditionTree } from '@inzpro/api-contracts/modules/learning-content/responses'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { Button } from '@inzpro/ui/components/button'
+import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
-import { Label } from '@inzpro/ui/components/label'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { CollapsibleCard } from '~admin/components/CollapsibleCard'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -23,6 +23,7 @@ import { WarningLabel } from './WarningLabel'
 type TreeEditorProps = { tree: typeof EditionTree.Type }
 
 export const TreeEditor = ({ tree }: TreeEditorProps) => {
+  const id = useId()
   const params = editionRouteApi.useParams()
   const navigate = useNavigate()
   const [address, setAddress] = useState('')
@@ -87,14 +88,15 @@ export const TreeEditor = ({ tree }: TreeEditorProps) => {
         <div className="flex flex-wrap items-end gap-3">
           {tree.sections.length > 0 && (
             <>
-              <Label className="min-w-0 flex-1 basis-52 flex-col items-start">
-                {m['sources.chooseUnit']()}
+              <Field className="min-w-0 flex-1 basis-52">
+                <FieldLabel htmlFor={id}>{m['sources.chooseUnit']()}</FieldLabel>
                 <Input
+                  id={id}
                   list="edition-units"
                   value={address}
                   onChange={event => setAddress(event.target.value)}
                 />
-              </Label>
+              </Field>
               <datalist id="edition-units">
                 {tree.sections.map(row => (
                   <option

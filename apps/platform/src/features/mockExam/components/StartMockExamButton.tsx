@@ -6,7 +6,7 @@ import { constVoid } from 'effect/Function'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
 import { startAttempt } from '../actions'
-import { useStartMockExam } from '../hooks/useStartMockExam'
+import { useStartMockExamMutation } from '../hooks/useStartMockExamMutation'
 import { unavailableMessages } from '../utils'
 
 export const StartMockExamButton = () => {
@@ -15,7 +15,7 @@ export const StartMockExamButton = () => {
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useStartMockExam(user.id, startAttempt)
+  const mutation = useStartMockExamMutation(user.id, startAttempt)
 
   const startExam = () =>
     toast

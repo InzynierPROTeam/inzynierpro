@@ -21,7 +21,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDiscardKnowledgeCheckDraft } from '../hooks/useDiscardKnowledgeCheckDraft'
+import { useDiscardKnowledgeCheckDraftMutation } from '../hooks/useDiscardKnowledgeCheckDraftMutation'
 import { oralQuestionRoute } from '../utils/routes'
 
 type DiscardKnowledgeCheckDraftProps = {
@@ -41,7 +41,7 @@ export const DiscardKnowledgeCheckDraft: React.FC<DiscardKnowledgeCheckDraftProp
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
   const [open, setOpen] = useState(false)
-  const mutation = useDiscardKnowledgeCheckDraft(() => setOpen(false))
+  const mutation = useDiscardKnowledgeCheckDraftMutation(() => setOpen(false))
 
   const discard = () => {
     const request = { params: { questionId, checkId, revisionId }, query: { version } }

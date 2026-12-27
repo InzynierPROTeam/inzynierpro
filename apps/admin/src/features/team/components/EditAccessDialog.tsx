@@ -18,7 +18,7 @@ import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useChangeMemberAccess } from '../hooks/useChangeMemberAccess'
+import { useChangeMemberAccessMutation } from '../hooks/useChangeMemberAccessMutation'
 import { memberName, toTeamAccess } from '../utils'
 import { AccessDraft } from '../validation'
 import { AccessFields } from './AccessFields'
@@ -29,7 +29,7 @@ type EditAccessFormProps = {
 }
 
 const EditAccessForm: React.FC<EditAccessFormProps> = ({ member, onChanged }) => {
-  const mutation = useChangeMemberAccess(onChanged)
+  const mutation = useChangeMemberAccessMutation(onChanged)
 
   const access: AccessDraft = {
     role: member.role === adminRole ? adminRole : staffRole,

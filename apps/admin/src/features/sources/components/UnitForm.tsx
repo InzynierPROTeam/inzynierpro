@@ -16,12 +16,14 @@ import { amendmentUnresolved } from '@inzpro/domain/modules/learning-content/eli
 import { RichContent, hasRichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
+import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
 import { useForm, useSelector, revalidateLogic } from '@tanstack/react-form'
 import { useIsMutating } from '@tanstack/react-query'
 import { Option, Schema } from 'effect'
+import { useId } from 'react'
 import { RichDraftEditor } from '~admin/features/content/components/RichDraftEditor'
 import { blankRichContent } from '~admin/features/content/utils/draft'
 import { m } from '~admin/paraglide/messages.js'
@@ -47,6 +49,8 @@ export const UnitForm = ({
   warnings: allWarnings,
   close,
 }: UnitFormProps) => {
+  const id = useId()
+
   const content = unit?.content
     ? Schema.decodeUnknownOption(RichContent)(unit.content.content)
     : Option.some(blankRichContent())
@@ -163,35 +167,39 @@ export const UnitForm = ({
             name={name}
           >
             {field => (
-              <Label className="flex-col items-start">
-                {{
-                  address: m['sources.address'],
-                  parentAddress: m['sources.unitParent'],
-                  title: m['sources.unitTitle'],
-                  marker: m['sources.unitMarker'],
-                }[name]()}
+              <Field data-invalid={!field.state.meta.isValid}>
+                <FieldLabel htmlFor={`${id}-${name}`}>
+                  {{
+                    address: m['sources.address'],
+                    parentAddress: m['sources.unitParent'],
+                    title: m['sources.unitTitle'],
+                    marker: m['sources.unitMarker'],
+                  }[name]()}
+                </FieldLabel>
                 <Input
+                  id={`${id}-${name}`}
                   disabled={name === markerField && unnumbered}
                   value={field.state.value}
                   aria-invalid={!field.state.meta.isValid}
                   onChange={event => field.handleChange(event.target.value)}
                 />
-              </Label>
+              </Field>
             )}
           </form.Field>
         ))}
         <form.Field name="position">
           {field => (
-            <Label className="flex-col items-start">
-              {m['sources.unitPosition']()}
+            <Field>
+              <FieldLabel htmlFor={`${id}-unitPosition`}>{m['sources.unitPosition']()}</FieldLabel>
               <Input
+                id={`${id}-unitPosition`}
                 type="number"
                 min={1}
                 required
                 value={String(field.state.value || '')}
                 onChange={event => field.handleChange(Number(event.target.value))}
               />
-            </Label>
+            </Field>
           )}
         </form.Field>
         <form.Field name="repealed">

@@ -11,7 +11,7 @@ import type React from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { questionNoteText } from '~platform/features/questionNotes/validation'
 
-import { useSaveOralQuestionNote } from '../hooks/useSaveOralQuestionNote'
+import { useSaveOralQuestionNoteMutation } from '../hooks/useSaveOralQuestionNoteMutation'
 
 type OralQuestionNoteFormProps = {
   question: OralSessionQuestion
@@ -24,7 +24,7 @@ export const OralQuestionNoteForm: React.FC<OralQuestionNoteFormProps> = ({ ques
     session: { user },
   } = onboardedRouteApi.useRouteContext()
 
-  const mutation = useSaveOralQuestionNote(user.id, {
+  const mutation = useSaveOralQuestionNoteMutation(user.id, {
     params: {
       qualificationPathId: selectedPath.id,
       sessionId: question.sessionId,

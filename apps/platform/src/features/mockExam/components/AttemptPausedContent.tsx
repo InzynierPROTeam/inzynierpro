@@ -11,7 +11,7 @@ import {
 import { IconWrapper } from '@inzpro/ui/components/icon-wrapper'
 import { Pause, Play } from 'lucide-react'
 
-import { useResumeAttempt } from '../hooks/useChangeAttemptPause'
+import { useResumeAttempt } from '../hooks/useChangeAttemptPauseMutation'
 import { attemptQuestionRouteApi } from '../utils'
 
 export const AttemptPausedContent = () => {

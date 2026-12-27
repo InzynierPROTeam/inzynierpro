@@ -15,14 +15,14 @@ import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useDiscardEdition } from '../hooks/useDiscardEdition'
+import { useDiscardEditionMutation } from '../hooks/useDiscardEditionMutation'
 import { discardToast } from '../utils'
 
 type DiscardEditionProps = { edition: typeof SourceEdition.Type; disabled: boolean }
 
 export const DiscardEdition = ({ edition, disabled }: DiscardEditionProps) => {
   const [open, setOpen] = useState(false)
-  const mutation = useDiscardEdition(edition.documentId, () => setOpen(false))
+  const mutation = useDiscardEditionMutation(edition.documentId, () => setOpen(false))
 
   const discard = () =>
     void toast.promise(mutation.mutateAsync({ params: { editionId: edition.id } }), discardToast())

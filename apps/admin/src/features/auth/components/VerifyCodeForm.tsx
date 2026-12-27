@@ -1,36 +1,23 @@
 import { getAuthErrorMessage } from '@inzpro/auth-client/error'
 import { signInCodeLength } from '@inzpro/domain/modules/identity/sign-in-code'
-import { identityKeys } from '@inzpro/queries/modules/identity/keys'
 import { Button } from '@inzpro/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@inzpro/ui/components/field'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@inzpro/ui/components/input-otp'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
 import { Array, Schema } from 'effect'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
-import { safeRedirectPath } from '~admin/utils/url'
 
-import { signInWithCode } from '../actions'
+import { useSignInWithCodeMutation } from '../hooks/useSignInWithCodeMutation'
 import { verifyCodeRouteApi } from '../utils'
 
 export const VerifyCodeForm = () => {
   const { email, redirect } = verifyCodeRouteApi.useSearch()
-  const router = useRouter()
 
-  const mutation = useMutation({
-    mutationFn: async (otp: string, context) => {
-      await signInWithCode({ email, otp })
-
-      context.client.removeQueries({ queryKey: identityKeys.all })
-    },
-    mutationKey: ['signInWithCode'],
-    onSuccess: () => router.navigate({ href: safeRedirectPath(redirect), replace: true }),
-  })
+  const mutation = useSignInWithCodeMutation({ email, redirect })
 
   const form = useForm({
     defaultValues: { code: '' },

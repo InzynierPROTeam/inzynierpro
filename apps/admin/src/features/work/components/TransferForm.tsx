@@ -7,15 +7,15 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useMergeWork } from '../hooks/useMergeWork'
-import { useMoveSource } from '../hooks/useMoveSource'
+import { useMergeWorkMutation } from '../hooks/useMergeWorkMutation'
+import { useMoveSourceMutation } from '../hooks/useMoveSourceMutation'
 import { showWorkProgress, detailRoute } from '../utils'
 
 type MergeFormProps = { close: () => void }
 
 export const MergeForm = ({ close }: MergeFormProps) => {
   const params = detailRoute.useParams()
-  const mutation = useMergeWork()
+  const mutation = useMergeWorkMutation()
 
   const merge = (targetId: WorkItemId) =>
     showWorkProgress(mutation.mutateAsync({ params, payload: { targetId } }, { onSuccess: close }))
@@ -32,7 +32,7 @@ type MoveFormProps = { sourceId: Uuid; close: () => void }
 
 export const MoveForm = ({ sourceId, close }: MoveFormProps) => {
   const params = detailRoute.useParams()
-  const mutation = useMoveSource()
+  const mutation = useMoveSourceMutation()
 
   const move = (targetId: WorkItemId) =>
     showWorkProgress(

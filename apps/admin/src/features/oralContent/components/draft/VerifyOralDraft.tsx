@@ -5,7 +5,7 @@ import { Match } from 'effect'
 import { VerificationDialog } from '~admin/features/content/components/VerificationDialog'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useVerifyOralDraft } from '../../hooks/useVerifyOralDraft'
+import { useVerifyOralDraftMutation } from '../../hooks/useVerifyOralDraftMutation'
 import { oralQuestionRoute } from '../../utils/routes'
 
 type VerifyOralDraftProps = {
@@ -15,7 +15,7 @@ type VerifyOralDraftProps = {
 
 export const VerifyOralDraft: React.FC<VerifyOralDraftProps> = ({ revision, disabled }) => {
   const { questionId } = oralQuestionRoute.useParams()
-  const mutation = useVerifyOralDraft()
+  const mutation = useVerifyOralDraftMutation()
 
   const verify: React.ComponentProps<typeof VerificationDialog>['onVerify'] = (
     verification,

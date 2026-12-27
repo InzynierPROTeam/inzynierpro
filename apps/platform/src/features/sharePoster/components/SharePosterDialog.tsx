@@ -13,7 +13,7 @@ import type React from 'react'
 import { useRef } from 'react'
 
 import { canSharePosterFiles } from '../actions'
-import { useSharePosterExport } from '../hooks/useSharePosterExport'
+import { useSharePosterExportMutation } from '../hooks/useSharePosterExportMutation'
 import { SharePosterFrame } from './SharePosterFrame'
 
 const posterPreviewWidth = 288
@@ -68,7 +68,7 @@ type SharePosterExportProps = Pick<SharePosterDialogProps, 'filename' | 'poster'
 
 const SharePosterExport: React.FC<SharePosterExportProps> = ({ filename, poster }) => {
   const posterRef = useRef<HTMLDivElement>(null)
-  const exportMutation = useSharePosterExport({ elementRef: posterRef, filename })
+  const exportMutation = useSharePosterExportMutation({ elementRef: posterRef, filename })
   const canShareFiles = canSharePosterFiles(new File([], filename, { type: 'image/png' }))
   const ExportIcon = canShareFiles ? Share2 : Download
 

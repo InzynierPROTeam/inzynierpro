@@ -26,7 +26,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { QuestionReportDialogContent } from '~platform/features/submissions/components/QuestionReportDialog'
 import { apiHttpClient } from '~platform/lib/api-client'
 
-import { useEndSession } from '../hooks/useEndSession'
+import { useEndSessionMutation } from '../hooks/useEndSessionMutation'
 
 export const SessionActionsMenu = () => {
   const [isReportOpen, setIsReportOpen] = useState(false)
@@ -176,7 +176,7 @@ const EndSessionMenuItem = () => {
   } = onboardedRouteApi.useRouteContext()
 
   const { sessionId } = sessionQuestionRouteApi.useParams()
-  const mutation = useEndSession(user.id)
+  const mutation = useEndSessionMutation(user.id)
 
   const endSession = () =>
     mutation.mutate({ params: { qualificationPathId: selectedPath.id, sessionId } })

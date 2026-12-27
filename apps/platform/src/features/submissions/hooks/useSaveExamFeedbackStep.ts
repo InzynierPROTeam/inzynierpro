@@ -3,11 +3,11 @@ import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/res
 import type { ExamFeedbackStep } from '@inzpro/domain/modules/submissions/exam-feedback'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useSaveExamFeedback } from './useSaveExamFeedback'
+import { useSaveExamFeedbackMutation } from './useSaveExamFeedbackMutation'
 
 export const useSaveExamFeedbackStep = (feedback: ExamFeedback) => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
-  const mutation = useSaveExamFeedback(session.user.id, feedback)
+  const mutation = useSaveExamFeedbackMutation(session.user.id, feedback)
 
   return (step: ExamFeedbackStep, answers: Partial<ExamFeedbackAnswers>) =>
     mutation.mutateAsync({

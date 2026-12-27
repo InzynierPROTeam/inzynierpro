@@ -11,7 +11,7 @@ import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useAddMember } from '../hooks/useAddMember'
+import { useAddMemberMutation } from '../hooks/useAddMemberMutation'
 import { toTeamAccess } from '../utils'
 import { AccessDraft } from '../validation'
 import { AccessFields } from './AccessFields'
@@ -21,7 +21,7 @@ type AddMemberFormProps = {
 }
 
 export const AddMemberForm: React.FC<AddMemberFormProps> = ({ onAdded }) => {
-  const mutation = useAddMember(onAdded)
+  const mutation = useAddMemberMutation(onAdded)
   const access: AccessDraft = { role: staffRole, permissions: [] }
 
   const form = useForm({

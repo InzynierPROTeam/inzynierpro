@@ -23,7 +23,7 @@ import { toDraft, toDraftContent } from '~admin/features/writtenContent/utils/dr
 import { writtenAnswers } from '~admin/features/writtenContent/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useSaveDraft } from '../hooks/useSaveDraft'
+import { useSaveDraftMutation } from '../hooks/useSaveDraftMutation'
 import { questionRouteApi } from '../utils/routes'
 import { AnswerField } from './AnswerField'
 import { AnswersFieldSet } from './AnswersFieldSet'
@@ -59,7 +59,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
   const { questionId } = questionRouteApi.useParams()
   const formId = useId()
 
-  const mutation = useSaveDraft()
+  const mutation = useSaveDraftMutation()
 
   const form = useForm({
     defaultValues: toDraft(revision),

@@ -7,7 +7,8 @@ import { formatDate } from '@inzpro/utils/date'
 import { useId } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { useChecklistItemMarks } from '../hooks/useChecklistItemMarks'
+import { useTickChecklistItemMutation } from '../hooks/useTickChecklistItemMutation'
+import { useUntickChecklistItemMutation } from '../hooks/useUntickChecklistItemMutation'
 
 type ChecklistItemRowProps = {
   checklistId: UserQualificationChecklistId
@@ -16,7 +17,8 @@ type ChecklistItemRowProps = {
 
 export const ChecklistItemRow = ({ checklistId, entry }: ChecklistItemRowProps) => {
   const { session, selectedPath } = onboardedRouteApi.useRouteContext()
-  const { tick, untick } = useChecklistItemMarks(session.user.id)
+  const tick = useTickChecklistItemMutation(session.user.id)
+  const untick = useUntickChecklistItemMutation(session.user.id)
   const labelId = useId()
   const isPending = tick.isPending || untick.isPending
 

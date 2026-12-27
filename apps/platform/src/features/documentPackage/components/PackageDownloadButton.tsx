@@ -2,15 +2,13 @@ import type { DocumentPackageCandidate } from '@inzpro/api-contracts/modules/lea
 import type { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
 import { Button } from '@inzpro/ui/components/button'
-import { toast } from '@inzpro/ui/components/toast'
 import { formatDate, getCurrentUtcIsoDateTime } from '@inzpro/utils/date'
-import { useMutation } from '@tanstack/react-query'
 import { Download, LoaderCircle } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 
-import { downloadDocumentPackage } from '../actions'
+import { useDownloadDocumentPackageMutation } from '../hooks/useDownloadDocumentPackageMutation'
 import { PackageError } from '../lib/package-error'
 import { packageFileName, packagePathName } from '../utils'
 
@@ -28,10 +26,7 @@ export const PackageDownloadButton: React.FC<PackageDownloadButtonProps> = ({
   const [cancelled, setCancelled] = useState(false)
   const [attemptDocuments, setAttemptDocuments] = useState(documents)
 
-  const mutation = useMutation({
-    mutationFn: downloadDocumentPackage,
-    onSuccess: () => toast.success('Pakiet PDF został pobrany.'),
-  })
+  const mutation = useDownloadDocumentPackageMutation()
 
   useEffect(() => () => controller.current?.abort(), [])
 
