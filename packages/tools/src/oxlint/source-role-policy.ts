@@ -125,6 +125,12 @@ export const backendFileRoles: ReadonlyArray<BackendFileRole> = [
   },
   {
     root: 'packages/backend',
+    folder: inside('database/content'),
+    files: /^FirstGuidelines\.ts$/,
+    description: 'the text a migration inserts, such as FirstGuidelines.ts',
+  },
+  {
+    root: 'packages/backend',
     folder: inside(unit),
     files: /^(?:public|layers)\.ts$/,
     description: 'public.ts and layers.ts',

@@ -29,7 +29,7 @@ export default Effect.gen(function* () {
       'create_knowledge_check','open_knowledge_check_draft','save_knowledge_check_draft',
       'publish_knowledge_check_draft','reapprove_knowledge_check',
       'withdraw_knowledge_check_revision','discard_knowledge_check_draft','request_source_pdf',
-      'confirm_source_pdf','request_content_upload','confirm_content_upload','create_exam_session',
+      'confirm_source_pdf','request_content_upload','confirm_content_upload','save_editorial_guidelines','create_exam_session',
       'edit_exam_session','delete_exam_session','create_district_chamber','edit_district_chamber',
       'delete_district_chamber','check_exam_session','check_district_chamber','create_chamber_office','edit_chamber_office',
       'delete_chamber_office','check_chamber_office','create_chamber_website',

@@ -174,6 +174,11 @@ export const accountRecordStatements = Effect.gen(function* () {
             INSERT INTO reference_check_verifications (item_id, author_id, reasoning)
             SELECT item_id, ${userId}, 'Test-only' FROM decision
           `,
+          sql`
+            INSERT INTO editorial_guideline_versions (number, content, change_note, author_id)
+            SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[]}}', 'Test-only', ${userId}
+            FROM editorial_guideline_versions
+          `,
         ],
         { discard: true },
       ),

@@ -26,6 +26,7 @@ type RichDraftEditorProps = {
   onChange: (value: RichContent) => void
   assets?: ReadonlyArray<RichTextEditorAsset> | undefined
   disabled: boolean
+  imageButton?: React.ReactNode
 }
 
 export const RichDraftEditor: React.FC<RichDraftEditorProps> = ({
@@ -34,32 +35,37 @@ export const RichDraftEditor: React.FC<RichDraftEditorProps> = ({
   onChange,
   assets,
   disabled,
-}) => {
+  imageButton = <ContentImageButton />,
+}) => (
+  <RichTextEditor
+    className="gap-2"
+    value={value}
+    onValueChange={onChange}
+    labels={{ ...editorLabels(), content: label }}
+    assets={assets ?? []}
+    disabled={disabled}
+  >
+    <RichTextEditorToolbar>
+      <RichTextEditorHistory />
+      <RichTextEditorMarks />
+      <RichTextEditorBlocks />
+      <RichTextEditorTableControls />
+      {imageButton}
+    </RichTextEditorToolbar>
+    <RichTextEditorContent />
+    <span className="text-muted-foreground text-xs font-medium">{m['content.preview']()}</span>
+    <div className="min-w-0 rounded-2xl border p-4 [overflow-wrap:anywhere]">
+      <RichTextEditorPreview />
+    </div>
+  </RichTextEditor>
+)
+
+const ContentImageButton = () => {
   const { session } = staffRouteApi.useRouteContext()
 
   return (
-    <RichTextEditor
-      className="gap-2"
-      value={value}
-      onValueChange={onChange}
-      labels={{ ...editorLabels(), content: label }}
-      assets={assets ?? []}
-      disabled={disabled}
-    >
-      <RichTextEditorToolbar>
-        <RichTextEditorHistory />
-        <RichTextEditorMarks />
-        <RichTextEditorBlocks />
-        <RichTextEditorTableControls />
-        {hasPermission(session, contentEditPermission) && (
-          <RichTextEditorImageButton onUpload={uploadContentImage} />
-        )}
-      </RichTextEditorToolbar>
-      <RichTextEditorContent />
-      <span className="text-muted-foreground text-xs font-medium">{m['content.preview']()}</span>
-      <div className="min-w-0 rounded-2xl border p-4 [overflow-wrap:anywhere]">
-        <RichTextEditorPreview />
-      </div>
-    </RichTextEditor>
+    hasPermission(session, contentEditPermission) && (
+      <RichTextEditorImageButton onUpload={uploadContentImage} />
+    )
   )
 }

@@ -1,5 +1,11 @@
-import { Effect } from 'effect'
+import { fromMarkdown } from '@inzpro/rich-content/from-markdown'
+import { RichContent } from '@inzpro/rich-content/rich-content'
+import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
+import {
+  firstGuidelines,
+  firstGuidelinesChangeNote,
+} from '~backend/database/content/FirstGuidelines.js'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
@@ -126,4 +132,21 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX fragment_impact_decisions_by_author ON fragment_impact_decisions (author_id)`
   yield* sql`CREATE INDEX reference_check_verifications_by_author ON reference_check_verifications (author_id)`
+  yield* sql`CREATE TABLE editorial_guideline_versions (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    number integer NOT NULL UNIQUE CHECK (number > 0),
+    content jsonb NOT NULL,
+    change_note text NOT NULL,
+    author_id uuid REFERENCES users ON DELETE SET NULL,
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX editorial_guideline_versions_by_author ON editorial_guideline_versions (author_id)`
+
+  const content = yield* Effect.flatMap(
+    fromMarkdown(firstGuidelines),
+    Schema.encodeEffect(Schema.fromJsonString(RichContent)),
+  )
+
+  yield* sql`INSERT INTO editorial_guideline_versions (number, content, change_note)
+    VALUES (1, ${content}::jsonb, ${firstGuidelinesChangeNote})`
 })

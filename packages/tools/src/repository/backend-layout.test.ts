@@ -72,7 +72,7 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
 
 const moduleAreas = new Map([
   ['content-catalogue', ['written', 'oral', 'reference']],
-  ['editorial-work', ['work-items']],
+  ['editorial-work', ['guidelines', 'work-items']],
   ['learning-content', ['written', 'oral', 'knowledge-check']],
   ['oral-study', ['session', 'review', 'material', 'personal', 'quiz']],
   ['sources', ['documents', 'editions', 'eli-import', 'source-pdf', 'reading', 'syllabi']],

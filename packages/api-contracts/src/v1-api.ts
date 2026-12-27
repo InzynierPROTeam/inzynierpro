@@ -2,6 +2,7 @@ import { HttpApi } from 'effect/http-api'
 import { AccountDeletionApi } from '~api-contracts/modules/account-deletion/api.js'
 import { ConnectedAppsApi } from '~api-contracts/modules/connected-apps/api.js'
 import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/api.js'
+import { EditorialGuidelinesApi } from '~api-contracts/modules/editorial-guidelines/api.js'
 import { AdminExamBlueprintsApi } from '~api-contracts/modules/exam-blueprints/api.js'
 import { ExamCalendarApi } from '~api-contracts/modules/exam-calendar/api.js'
 import { HealthCheckApi } from '~api-contracts/modules/health/api.js'
@@ -60,6 +61,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(HealthCheckApi)
   .add(IdentityApi)
   .add(ConnectedAppsApi)
+  .add(EditorialGuidelinesApi)
   .add(PreparationApi)
   .add(QualificationPathsApi)
   .add(ExamCalendarApi)
