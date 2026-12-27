@@ -319,14 +319,20 @@ const makeParser = (unsupported: Set<string>) => {
       const chunk = (to: number) => {
         const text = raw.slice(end, to).trim()
 
-        if (
-          text.startsWith('<') &&
-          htmlTag.test(text) &&
-          !htmlMarks.has(htmlTag.exec(text)?.[2] ?? '')
-        ) {
-          unsupported.add(`HTML <${htmlTag.exec(text)?.[2]?.toLowerCase()}>`)
-        } else if (text !== '') {
-          add(blocks(marked.lexer(text)))
+        if (text === '') {
+          return
+        }
+
+        const tokens = marked.lexer(text)
+        const name = htmlTag.exec(text)?.[2]?.toLowerCase()
+        const isForeignTag = text.startsWith('<') && name !== undefined && !htmlMarks.has(name)
+
+        const isOpaque = tokens.some(token => token.type === kind.html && token.raw.trim() === text)
+
+        if (isForeignTag || isOpaque) {
+          unsupported.add(`HTML <${name ?? 'comment'}>`)
+        } else {
+          add(blocks(tokens))
         }
       }
 
