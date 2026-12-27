@@ -73,6 +73,18 @@ export const translatedPathnames = {
     pl: '/izby/kontakty/$ownerKind/$ownerId',
     en: '/en/chambers/contacts/$ownerKind/$ownerId',
   },
+  '/chambers/process/$generalChamberId/add-stage': {
+    pl: '/izby/proces/$generalChamberId/dodaj-etap',
+    en: '/en/chambers/process/$generalChamberId/add-stage',
+  },
+  '/chambers/process/$generalChamberId/add-item': {
+    pl: '/izby/proces/$generalChamberId/dodaj-pozycje',
+    en: '/en/chambers/process/$generalChamberId/add-item',
+  },
+  '/chambers/process/$generalChamberId': {
+    pl: '/izby/proces/$generalChamberId',
+    en: '/en/chambers/process/$generalChamberId',
+  },
   '/chambers/$chamberId': { pl: '/izby/$chamberId', en: '/en/chambers/$chamberId' },
   '/chambers': { pl: '/izby', en: '/en/chambers' },
   '/exam-sessions/add': { pl: '/sesje-egzaminacyjne/dodaj', en: '/en/exam-sessions/add' },

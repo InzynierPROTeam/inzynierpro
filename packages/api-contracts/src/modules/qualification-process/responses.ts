@@ -31,6 +31,7 @@ export const StageDate = Schema.Struct({
   startsAt: UtcIsoDateTime,
   endsAt: Schema.NullOr(UtcIsoDateTime),
   isConfirmed: Schema.Boolean,
+  isChanged: Schema.Boolean,
   timing: StageDateTiming,
   // CONTRACT: null when `scope` is `exam-session` (the session's own written exam date) or `personal` (the learner's own oral exam date).
   source: Schema.NullOr(StageDateSource),

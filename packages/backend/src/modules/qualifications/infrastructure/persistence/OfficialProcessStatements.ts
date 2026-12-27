@@ -32,6 +32,7 @@ const publishedStageDate = Table.select(
     'isConfirmed',
     'sourceUrl',
     'checkedAt',
+    'changedAt',
   ),
 )
 

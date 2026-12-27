@@ -1,4 +1,5 @@
 import type { ManagedWebsite } from '@inzpro/api-contracts/modules/admin-contacts/responses'
+import { maxContactSortOrder } from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import {
   chamberWebsiteKinds,
   ChamberWebsiteKind,
@@ -12,10 +13,11 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
+import { recordUrl, recordOrder } from '~admin/features/chambers/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 import { websiteKindLabel } from '../lib/website-kind-label'
-import { absentWhenBlank, contactOrder, contactUrl } from '../validation'
+import { absentWhenBlank } from '../validation'
 
 type WebsiteEntry = Omit<ManagedWebsite, 'id' | 'checkedAt'>
 
@@ -39,11 +41,11 @@ export const WebsiteForm = ({ website, pending, save }: WebsiteFormProps) => {
     validators: {
       onDynamic: Schema.toStandardSchemaV1(
         Schema.Struct({
-          url: contactUrl(),
+          url: recordUrl(),
           label: Schema.String,
           kind: ChamberWebsiteKind,
-          sortOrder: contactOrder(),
-          sourceUrl: contactUrl(),
+          sortOrder: recordOrder(maxContactSortOrder),
+          sourceUrl: recordUrl(),
           published: Schema.Boolean,
         }),
       ),
@@ -59,9 +61,9 @@ export const WebsiteForm = ({ website, pending, save }: WebsiteFormProps) => {
           published: value.published,
         }),
         {
-          loading: { title: m['contacts.saving']() },
-          success: { title: m['contacts.saved']() },
-          error: { title: m['contacts.error']() },
+          loading: { title: m['records.saving']() },
+          success: { title: m['records.saved']() },
+          error: { title: m['records.error']() },
         },
       )
     },
@@ -92,8 +94,8 @@ export const WebsiteForm = ({ website, pending, save }: WebsiteFormProps) => {
         [
           ['url', m['contacts.url'](), false],
           ['label', m['contacts.label'](), true],
-          ['sortOrder', m['contacts.order'](), false],
-          ['sourceUrl', m['contacts.sourceUrl'](), false],
+          ['sortOrder', m['records.order'](), false],
+          ['sourceUrl', m['records.sourceUrl'](), false],
         ] as const
       ).map(([name, label, optional]) => (
         <form.Field
@@ -119,7 +121,7 @@ export const WebsiteForm = ({ website, pending, save }: WebsiteFormProps) => {
               checked={field.state.value}
               onCheckedChange={field.handleChange}
             />
-            {m['contacts.publish']()}
+            {m['records.publish']()}
           </Label>
         )}
       </form.Field>
@@ -128,7 +130,7 @@ export const WebsiteForm = ({ website, pending, save }: WebsiteFormProps) => {
         className="self-start"
         disabled={pending}
       >
-        {m['contacts.save']()}
+        {m['records.save']()}
       </Button>
     </form>
   )

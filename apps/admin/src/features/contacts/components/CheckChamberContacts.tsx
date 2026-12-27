@@ -11,9 +11,9 @@ export const CheckChamberContacts = () => {
 
   const check = () =>
     void toast.promise(mutation.mutateAsync({ params }), {
-      loading: { title: m['contacts.saving']() },
-      success: { title: m['contacts.checked']() },
-      error: { title: m['contacts.error']() },
+      loading: { title: m['records.saving']() },
+      success: { title: m['records.checked']() },
+      error: { title: m['records.error']() },
     })
 
   return (

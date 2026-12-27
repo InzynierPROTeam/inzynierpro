@@ -1,5 +1,6 @@
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import {
+  changedStageDateDays,
   districtStageDateScope,
   examSessionStageDateScope,
   ongoingStageDateTiming,
@@ -71,13 +72,19 @@ type UndatedStageDate = Omit<StageDate, 'timing'>
 
 const publishedStageDateOf = (
   stage: ProcessStage,
-  { schedule, districtChamberId }: ProcessGuideInput,
+  { schedule, districtChamberId, now }: ProcessGuideInput,
 ): Option.Option<UndatedStageDate> =>
   Option.map(publishedDateFor(stage, schedule.dates, districtChamberId), date => ({
     scope: Option.isSome(date.districtChamberId) ? districtStageDateScope : sharedStageDateScope,
     startsAt: date.startsAt,
     endsAt: date.endsAt,
     isConfirmed: date.isConfirmed,
+    isChanged: Option.exists(date.changedAt, changedAt =>
+      DateTime.isGreaterThanOrEqualTo(
+        changedAt,
+        DateTime.subtract(now, { days: changedStageDateDays }),
+      ),
+    ),
     source: Option.some({ url: date.sourceUrl, checkedAt: date.checkedAt }),
   }))
 
@@ -91,6 +98,7 @@ const stageDateOf = (
       startsAt: input.writtenExam.writtenAt,
       endsAt: Option.none(),
       isConfirmed: input.writtenExam.isConfirmed,
+      isChanged: false,
       source: Option.none(),
     })
   }
@@ -102,6 +110,7 @@ const stageDateOf = (
         startsAt,
         endsAt: Option.none(),
         isConfirmed: true,
+        isChanged: false,
         source: Option.none(),
       })),
       () => publishedStageDateOf(stage, input),

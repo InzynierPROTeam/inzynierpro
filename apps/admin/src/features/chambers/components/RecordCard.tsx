@@ -4,23 +4,23 @@ import { useState } from 'react'
 import { PublicationBadge } from '~admin/features/chambers/components/PublicationBadge'
 import { m } from '~admin/paraglide/messages.js'
 
-type ContactCardProps = {
+type RecordCardProps = {
   title: string
   summary: string
-  published: boolean
+  published?: boolean
   checkedAt: string
   actions: React.ReactNode
   children: React.ReactNode
 }
 
-export const ContactCard = ({
+export const RecordCard = ({
   title,
   summary,
   published,
   checkedAt,
   actions,
   children,
-}: ContactCardProps) => {
+}: RecordCardProps) => {
   const [editing, setEditing] = useState(false)
 
   return (
@@ -30,10 +30,10 @@ export const ContactCard = ({
           <h3 className="font-medium wrap-anywhere">{title}</h3>
           <p className="text-muted-foreground text-sm wrap-anywhere">{summary}</p>
           <p className="text-muted-foreground text-sm">
-            {m['contacts.checkedAt']({ date: formatDate(checkedAt) })}
+            {m['records.checkedAt']({ date: formatDate(checkedAt) })}
           </p>
         </div>
-        <PublicationBadge published={published} />
+        {published !== undefined && <PublicationBadge published={published} />}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -41,7 +41,7 @@ export const ContactCard = ({
           aria-expanded={editing}
           onClick={() => setEditing(open => !open)}
         >
-          {editing ? m['contacts.close']() : m['contacts.edit']()}
+          {editing ? m['records.close']() : m['records.edit']()}
         </Button>
         {actions}
       </div>

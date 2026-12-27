@@ -71,6 +71,7 @@ import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authent
 import { Route as AuthenticatedStaffWorkIndexRouteImport } from './routes/_authenticated/_staff/work/index'
 import { Route as AuthenticatedStaffWorkIdRouteImport } from './routes/_authenticated/_staff/work/$id'
 import { Route as AuthenticatedStaffWorkAddRouteImport } from './routes/_authenticated/_staff/work/add'
+import { Route as AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport } from './routes/_authenticated/_staff/chambers/process.$generalChamberId'
 import { Route as AuthenticatedStaffContentKnowledgeChecksIndexRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks/index'
 import { Route as AuthenticatedStaffContentOralQuestionsIndexRouteImport } from './routes/_authenticated/_staff/content/oral-questions/index'
 import { Route as AuthenticatedStaffContentOralQuestionsQuestionIdRouteImport } from './routes/_authenticated/_staff/content/oral-questions/$questionId'
@@ -80,6 +81,8 @@ import { Route as AuthenticatedStaffContentWrittenQuestionsQuestionIdRouteImport
 import { Route as AuthenticatedStaffContentWrittenQuestionsAddRouteImport } from './routes/_authenticated/_staff/content/written-questions/add'
 import { Route as AuthenticatedStaffSourcesEditionsEditionIdRouteImport } from './routes/_authenticated/_staff/sources/editions.$editionId'
 import { Route as AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport } from './routes/_authenticated/_staff/chambers/contacts.$ownerKind.$ownerId'
+import { Route as AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRouteImport } from './routes/_authenticated/_staff/chambers/process.$generalChamberId_.add-item'
+import { Route as AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRouteImport } from './routes/_authenticated/_staff/chambers/process.$generalChamberId_.add-stage'
 import { Route as AuthenticatedStaffSourcesDocumentIdEditionsAddRouteImport } from './routes/_authenticated/_staff/sources/$documentId_.editions.add'
 import { Route as AuthenticatedStaffSourcesEditionsEditionIdIndexRouteImport } from './routes/_authenticated/_staff/sources/editions.$editionId.index'
 import { Route as AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRouteImport } from './routes/_authenticated/_staff/chambers/contacts.$ownerKind.$ownerId_.add-office'
@@ -449,6 +452,12 @@ const AuthenticatedStaffWorkAddRoute =
     path: '/add',
     getParentRoute: () => AuthenticatedStaffWorkRoute,
   } as any)
+const AuthenticatedStaffChambersProcessGeneralChamberIdRoute =
+  AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport.update({
+    id: '/process/$generalChamberId',
+    path: '/process/$generalChamberId',
+    getParentRoute: () => AuthenticatedStaffChambersRoute,
+  } as any)
 const AuthenticatedStaffContentKnowledgeChecksIndexRoute =
   AuthenticatedStaffContentKnowledgeChecksIndexRouteImport.update({
     id: '/',
@@ -501,6 +510,18 @@ const AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute =
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport.update({
     id: '/contacts/$ownerKind/$ownerId',
     path: '/contacts/$ownerKind/$ownerId',
+    getParentRoute: () => AuthenticatedStaffChambersRoute,
+  } as any)
+const AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute =
+  AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRouteImport.update({
+    id: '/process/$generalChamberId_/add-item',
+    path: '/process/$generalChamberId/add-item',
+    getParentRoute: () => AuthenticatedStaffChambersRoute,
+  } as any)
+const AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute =
+  AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRouteImport.update({
+    id: '/process/$generalChamberId_/add-stage',
+    path: '/process/$generalChamberId/add-stage',
     getParentRoute: () => AuthenticatedStaffChambersRoute,
   } as any)
 const AuthenticatedStaffSourcesDocumentIdEditionsAddRoute =
@@ -612,6 +633,7 @@ export interface FileRoutesByFullPath {
   '/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/work/': typeof AuthenticatedStaffWorkIndexRoute
+  '/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -621,6 +643,8 @@ export interface FileRoutesByFullPath {
   '/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
   '/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
+  '/chambers/process/$generalChamberId/add-item': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute
+  '/chambers/process/$generalChamberId/add-stage': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute
   '/sources/$documentId/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/sources/editions/$editionId/': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/chambers/contacts/$ownerKind/$ownerId/add-office': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute
@@ -674,6 +698,7 @@ export interface FileRoutesByTo {
   '/syllabi': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team': typeof AuthenticatedStaffTeamIndexRoute
   '/work': typeof AuthenticatedStaffWorkIndexRoute
+  '/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -682,6 +707,8 @@ export interface FileRoutesByTo {
   '/content/oral-questions': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/content/written-questions': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
   '/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
+  '/chambers/process/$generalChamberId/add-item': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute
+  '/chambers/process/$generalChamberId/add-stage': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute
   '/sources/$documentId/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/sources/editions/$editionId': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/chambers/contacts/$ownerKind/$ownerId/add-office': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute
@@ -754,6 +781,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/_authenticated/_staff/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/_authenticated/_staff/work/': typeof AuthenticatedStaffWorkIndexRoute
+  '/_authenticated/_staff/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/_authenticated/_staff/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/_authenticated/_staff/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/_authenticated/_staff/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -763,6 +791,8 @@ export interface FileRoutesById {
   '/_authenticated/_staff/content/oral-questions/': typeof AuthenticatedStaffContentOralQuestionsIndexRoute
   '/_authenticated/_staff/content/written-questions/': typeof AuthenticatedStaffContentWrittenQuestionsIndexRoute
   '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
+  '/_authenticated/_staff/chambers/process/$generalChamberId_/add-item': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute
+  '/_authenticated/_staff/chambers/process/$generalChamberId_/add-stage': typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute
   '/_authenticated/_staff/sources/$documentId_/editions/add': typeof AuthenticatedStaffSourcesDocumentIdEditionsAddRoute
   '/_authenticated/_staff/sources/editions/$editionId/': typeof AuthenticatedStaffSourcesEditionsEditionIdIndexRoute
   '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId_/add-office': typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute
@@ -833,6 +863,7 @@ export interface FileRouteTypes {
     | '/syllabi/'
     | '/team/'
     | '/work/'
+    | '/chambers/process/$generalChamberId'
     | '/content/oral-questions/$questionId'
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
@@ -842,6 +873,8 @@ export interface FileRouteTypes {
     | '/content/oral-questions/'
     | '/content/written-questions/'
     | '/chambers/contacts/$ownerKind/$ownerId'
+    | '/chambers/process/$generalChamberId/add-item'
+    | '/chambers/process/$generalChamberId/add-stage'
     | '/sources/$documentId/editions/add'
     | '/sources/editions/$editionId/'
     | '/chambers/contacts/$ownerKind/$ownerId/add-office'
@@ -895,6 +928,7 @@ export interface FileRouteTypes {
     | '/syllabi'
     | '/team'
     | '/work'
+    | '/chambers/process/$generalChamberId'
     | '/content/oral-questions/$questionId'
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
@@ -903,6 +937,8 @@ export interface FileRouteTypes {
     | '/content/oral-questions'
     | '/content/written-questions'
     | '/chambers/contacts/$ownerKind/$ownerId'
+    | '/chambers/process/$generalChamberId/add-item'
+    | '/chambers/process/$generalChamberId/add-stage'
     | '/sources/$documentId/editions/add'
     | '/sources/editions/$editionId'
     | '/chambers/contacts/$ownerKind/$ownerId/add-office'
@@ -974,6 +1010,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/syllabi/'
     | '/_authenticated/_staff/team/'
     | '/_authenticated/_staff/work/'
+    | '/_authenticated/_staff/chambers/process/$generalChamberId'
     | '/_authenticated/_staff/content/oral-questions/$questionId'
     | '/_authenticated/_staff/content/oral-questions/add'
     | '/_authenticated/_staff/content/written-questions/$questionId'
@@ -983,6 +1020,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/content/oral-questions/'
     | '/_authenticated/_staff/content/written-questions/'
     | '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId'
+    | '/_authenticated/_staff/chambers/process/$generalChamberId_/add-item'
+    | '/_authenticated/_staff/chambers/process/$generalChamberId_/add-stage'
     | '/_authenticated/_staff/sources/$documentId_/editions/add'
     | '/_authenticated/_staff/sources/editions/$editionId/'
     | '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId_/add-office'
@@ -1433,6 +1472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffWorkAddRouteImport
       parentRoute: typeof AuthenticatedStaffWorkRoute
     }
+    '/_authenticated/_staff/chambers/process/$generalChamberId': {
+      id: '/_authenticated/_staff/chambers/process/$generalChamberId'
+      path: '/process/$generalChamberId'
+      fullPath: '/chambers/process/$generalChamberId'
+      preLoaderRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport
+      parentRoute: typeof AuthenticatedStaffChambersRoute
+    }
     '/_authenticated/_staff/content/knowledge-checks/': {
       id: '/_authenticated/_staff/content/knowledge-checks/'
       path: '/'
@@ -1496,6 +1542,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRouteImport
       parentRoute: typeof AuthenticatedStaffChambersRoute
     }
+    '/_authenticated/_staff/chambers/process/$generalChamberId_/add-item': {
+      id: '/_authenticated/_staff/chambers/process/$generalChamberId_/add-item'
+      path: '/process/$generalChamberId/add-item'
+      fullPath: '/chambers/process/$generalChamberId/add-item'
+      preLoaderRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRouteImport
+      parentRoute: typeof AuthenticatedStaffChambersRoute
+    }
+    '/_authenticated/_staff/chambers/process/$generalChamberId_/add-stage': {
+      id: '/_authenticated/_staff/chambers/process/$generalChamberId_/add-stage'
+      path: '/process/$generalChamberId/add-stage'
+      fullPath: '/chambers/process/$generalChamberId/add-stage'
+      preLoaderRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRouteImport
+      parentRoute: typeof AuthenticatedStaffChambersRoute
+    }
     '/_authenticated/_staff/sources/$documentId_/editions/add': {
       id: '/_authenticated/_staff/sources/$documentId_/editions/add'
       path: '/$documentId/editions/add'
@@ -1552,7 +1612,10 @@ interface AuthenticatedStaffChambersRouteChildren {
   AuthenticatedStaffChambersChamberIdRoute: typeof AuthenticatedStaffChambersChamberIdRoute
   AuthenticatedStaffChambersAddRoute: typeof AuthenticatedStaffChambersAddRoute
   AuthenticatedStaffChambersIndexRoute: typeof AuthenticatedStaffChambersIndexRoute
+  AuthenticatedStaffChambersProcessGeneralChamberIdRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
+  AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute
+  AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddWebsiteRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddWebsiteRoute
 }
@@ -1563,8 +1626,14 @@ const AuthenticatedStaffChambersRouteChildren: AuthenticatedStaffChambersRouteCh
       AuthenticatedStaffChambersChamberIdRoute,
     AuthenticatedStaffChambersAddRoute: AuthenticatedStaffChambersAddRoute,
     AuthenticatedStaffChambersIndexRoute: AuthenticatedStaffChambersIndexRoute,
+    AuthenticatedStaffChambersProcessGeneralChamberIdRoute:
+      AuthenticatedStaffChambersProcessGeneralChamberIdRoute,
     AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute:
       AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute,
+    AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute:
+      AuthenticatedStaffChambersProcessGeneralChamberIdAddItemRoute,
+    AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute:
+      AuthenticatedStaffChambersProcessGeneralChamberIdAddStageRoute,
     AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute:
       AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute,
     AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddWebsiteRoute:

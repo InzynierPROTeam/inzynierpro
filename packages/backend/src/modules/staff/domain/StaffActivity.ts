@@ -25,6 +25,11 @@ import type { QualificationKindId } from '@inzpro/domain/modules/qualification-p
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
 import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
+import type { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
+import type {
+  ProcessStageDateId,
+  ProcessStageId,
+} from '@inzpro/domain/modules/qualification-process/process-stage'
 import { accountActor, bootstrapActor } from '@inzpro/domain/modules/staff/staff-access-change'
 import type {
   assetOperations,
@@ -86,6 +91,9 @@ export type ChamberActivity = {
     | GeneralChamberId
     | ChamberOfficeId
     | ChamberWebsiteId
+    | ProcessStageId
+    | ProcessStageDateId
+    | ChecklistItemId
 }
 
 type TeamActivity = {

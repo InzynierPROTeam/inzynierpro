@@ -67,3 +67,12 @@ export const ProcessGuidePosition = Schema.Int.check(Schema.isGreaterThanOrEqual
 )
 
 export type ProcessGuidePosition = typeof ProcessGuidePosition.Type
+
+export const maxProcessStageNameLength = 200
+export const maxChecklistItemTextLength = 500
+export const maxProcessSortOrder = 1000
+export const changedStageDateDays = 7
+
+export const processStageRecord = 'process-stage'
+export const stageDateRecord = 'stage-date'
+export const checklistItemRecord = 'checklist-item'

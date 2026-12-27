@@ -53,6 +53,7 @@ import { StudyApi } from '~api-contracts/modules/written-study/api.js'
 
 import { AdminChambersApi, AdminExamDatesApi } from './modules/admin-chambers/api.js'
 import { AdminContactsApi } from './modules/admin-contacts/api.js'
+import { AdminProcessApi } from './modules/admin-process/api.js'
 
 export class V1Api extends HttpApi.make('v1')
   .add(HealthCheckApi)
@@ -81,6 +82,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(AdminChambersApi)
   .add(AdminContactsApi)
   .add(AdminExamDatesApi)
+  .add(AdminProcessApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)

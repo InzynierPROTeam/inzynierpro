@@ -22,6 +22,14 @@ export const StageDateDetails = ({ date }: StageDateDetailsProps) => {
         <p className="font-semibold">
           <time dateTime={date.startsAt}>{formatStageDate(date)}</time>
         </p>
+        {date.isChanged && (
+          <Badge
+            variant="outline-primary"
+            size="sm"
+          >
+            zmieniony
+          </Badge>
+        )}
         {!date.isConfirmed && (
           <Badge
             variant="outline"

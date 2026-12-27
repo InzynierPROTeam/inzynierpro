@@ -34,7 +34,16 @@ export default Effect.gen(function* () {
       'delete_district_chamber','create_chamber_office','edit_chamber_office',
       'delete_chamber_office','check_chamber_office','create_chamber_website',
       'edit_chamber_website','delete_chamber_website','check_chamber_website',
-      'check_chamber_contacts'
+      'check_chamber_contacts',
+      'create_process_stage',
+      'edit_process_stage',
+      'check_process_stage',
+      'save_stage_date',
+      'delete_stage_date',
+      'check_stage_date',
+      'create_checklist_item',
+      'edit_checklist_item',
+      'check_checklist_item'
     )),
     target_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     resource_id uuid,

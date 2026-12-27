@@ -10,6 +10,7 @@ import { QualificationPaths } from './application/QualificationPaths.js'
 import * as AdminChambersHandlers from './http/AdminChambersHandlers.js'
 import * as AdminContactsHandlers from './http/AdminContactsHandlers.js'
 import * as AdminPathCatalogueHandlers from './http/AdminPathCatalogueHandlers.js'
+import * as AdminProcessHandlers from './http/AdminProcessHandlers.js'
 import * as ExamCalendarHandlers from './http/ExamCalendarHandlers.js'
 import * as QualificationPathsHandlers from './http/QualificationPathsHandlers.js'
 import * as SqlChamberContactReader from './infrastructure/persistence/SqlChamberContactReader.js'
@@ -19,9 +20,11 @@ import * as SqlExamCalendarReader from './infrastructure/persistence/SqlExamCale
 import * as SqlExamCalendarRepository from './infrastructure/persistence/SqlExamCalendarRepository.js'
 import * as SqlManagedChamberReader from './infrastructure/persistence/SqlManagedChamberReader.js'
 import * as SqlManagedContactReader from './infrastructure/persistence/SqlManagedContactReader.js'
+import * as SqlManagedProcessReader from './infrastructure/persistence/SqlManagedProcessReader.js'
 import * as SqlOfficialProcessReader from './infrastructure/persistence/SqlOfficialProcessReader.js'
 import * as SqlPathCatalogueReader from './infrastructure/persistence/SqlPathCatalogueReader.js'
 import * as SqlPathCatalogueRepository from './infrastructure/persistence/SqlPathCatalogueRepository.js'
+import * as SqlProcessEditingRepository from './infrastructure/persistence/SqlProcessEditingRepository.js'
 import * as SqlQualificationCatalogueReader from './infrastructure/persistence/SqlQualificationCatalogueReader.js'
 import * as SqlQualificationDirectoryReader from './infrastructure/persistence/SqlQualificationDirectoryReader.js'
 import * as SqlQualificationPathRepository from './infrastructure/persistence/SqlQualificationPathRepository.js'
@@ -36,6 +39,8 @@ export const adapters = Layer.mergeAll(
   SqlManagedContactReader.layer,
   SqlOfficialProcessReader.layer,
   SqlPathCatalogueReader.layer,
+  SqlProcessEditingRepository.layer,
+  SqlManagedProcessReader.layer,
   SqlPathCatalogueRepository.layer,
   SqlQualificationCatalogueReader.layer,
   SqlQualificationDirectoryReader.layer,
@@ -55,6 +60,7 @@ export const services = Layer.mergeAll(
 export const handlers = Layer.mergeAll(
   AdminChambersHandlers.layer,
   AdminContactsHandlers.layer,
+  AdminProcessHandlers.layer,
   AdminPathCatalogueHandlers.layer,
   ExamCalendarHandlers.layer,
   QualificationPathsHandlers.layer,

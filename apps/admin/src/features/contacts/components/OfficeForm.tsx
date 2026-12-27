@@ -1,4 +1,5 @@
 import type { ManagedOffice } from '@inzpro/api-contracts/modules/admin-contacts/responses'
+import { maxContactSortOrder } from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { FieldError } from '@inzpro/ui/components/field'
@@ -7,9 +8,10 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
 import { TextInputField } from '~admin/components/TextInputField'
+import { recordUrl, recordOrder } from '~admin/features/chambers/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-import { absentWhenBlank, contactOrder, contactText, contactUrl, isEmail } from '../validation'
+import { absentWhenBlank, contactText, isEmail } from '../validation'
 import { OfficeContactFields } from './OfficeContactFields'
 
 type OfficeEntry = Omit<ManagedOffice, 'id' | 'checkedAt'>
@@ -49,8 +51,8 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
           name: contactText(),
           address: contactText(),
           openingHours: Schema.String,
-          sortOrder: contactOrder(),
-          sourceUrl: contactUrl(),
+          sortOrder: recordOrder(maxContactSortOrder),
+          sourceUrl: recordUrl(),
           isPrimary: Schema.Boolean,
           published: Schema.Boolean,
           phones: contacts().check(
@@ -80,9 +82,9 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
           emails: sent(value.emails),
         }),
         {
-          loading: { title: m['contacts.saving']() },
-          success: { title: m['contacts.saved']() },
-          error: { title: m['contacts.error']() },
+          loading: { title: m['records.saving']() },
+          success: { title: m['records.saved']() },
+          error: { title: m['records.error']() },
         },
       )
     },
@@ -104,8 +106,8 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
           ['name', m['contacts.officeName'](), false],
           ['address', m['contacts.address'](), false],
           ['openingHours', m['contacts.openingHours'](), true],
-          ['sortOrder', m['contacts.order'](), false],
-          ['sourceUrl', m['contacts.sourceUrl'](), false],
+          ['sortOrder', m['records.order'](), false],
+          ['sourceUrl', m['records.sourceUrl'](), false],
         ] as const
       ).map(([name, label, optional]) => (
         <form.Field
@@ -157,7 +159,7 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
       {(
         [
           ['isPrimary', m['contacts.primary']()],
-          ['published', m['contacts.publish']()],
+          ['published', m['records.publish']()],
         ] as const
       ).map(([name, label]) => (
         <form.Field
@@ -180,7 +182,7 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
         className="self-start"
         disabled={pending}
       >
-        {m['contacts.save']()}
+        {m['records.save']()}
       </Button>
     </form>
   )

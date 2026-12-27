@@ -58,6 +58,7 @@ const stages = [
     startsAt: '2026-07-12T22:00:00.000Z',
     endsAt: '2026-07-27T22:00:00.000Z',
     isConfirmed: true,
+    isChanged: false,
     timing: 'passed',
     source,
   }),
@@ -66,6 +67,7 @@ const stages = [
     startsAt: '2027-01-31T23:00:00.000Z',
     endsAt: null,
     isConfirmed: false,
+    isChanged: true,
     timing: 'upcoming',
     source,
   }),
@@ -74,6 +76,7 @@ const stages = [
     startsAt: '2027-05-20T22:00:00.000Z',
     endsAt: null,
     isConfirmed: true,
+    isChanged: false,
     timing: 'upcoming',
     source: null,
   }),
@@ -156,4 +159,16 @@ test('the exam session stage shows no date source link', async () => {
 
   expect(details?.textContent).toContain('Termin sesji egzaminacyjnej')
   expect(details?.querySelector('a[href="https://example.com/date"]')).toBeNull()
+})
+
+test('a date changed this week is marked on the timeline and in its details', async () => {
+  await render(2)
+  const [, application, , fee] = items()
+
+  expect(fee?.textContent).toContain('zmieniony')
+  expect(application?.textContent).not.toContain('zmieniony')
+
+  const details = await openStage('Opłata')
+
+  expect(details?.textContent).toContain('zmieniony')
 })

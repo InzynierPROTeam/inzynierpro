@@ -30,6 +30,7 @@ const dated = Option.some({
   startsAt: at,
   endsAt: Option.some(at),
   isConfirmed: false,
+  isChanged: false,
   timing: 'upcoming' as const,
   source: Option.some({ url: 'https://example.com/date', checkedAt: at }),
 })
