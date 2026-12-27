@@ -14,6 +14,13 @@
   },
   "dependencies": {
     "@inzpro/domain": "workspace:*",
-    "effect": "catalog:"
+    "@tiptap/core": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/static-renderer": "catalog:",
+    "effect": "catalog:",
+    "marked": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:"
   }
 }

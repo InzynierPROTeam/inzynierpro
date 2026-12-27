@@ -229,6 +229,7 @@ snapshots:
 				"@tiptap/extensions": "3.35.3",
 				"@tiptap/pm": "3.35.3",
 				"@tiptap/react": "3.35.3",
+				"@tiptap/static-renderer": "3.35.3",
 				"@total-typescript/tsconfig": "1.0.4",
 				"@types/js-cookie": "3.0.6",
 				"@types/jsdom": "30.0.0",
@@ -253,6 +254,7 @@ snapshots:
 				"jsdom": "31.3.0",
 				"lint-staged": "17.7.1",
 				"lucide-react": "1.94.0",
+				"marked": "17.0.6",
 				"motion": "15.0.3",
 				"oxc-parser": "0.163.0",
 				"oxc-transform-react": "0.163.0",
@@ -596,7 +598,14 @@ snapshots:
 			"name": "@inzpro/rich-content",
 			"dependencies": {
 				"@inzpro/domain": "workspace:*",
+				"@tiptap/core": "catalog:",
+				"@tiptap/pm": "catalog:",
+				"@tiptap/static-renderer": "catalog:",
 				"effect": "catalog:",
+				"marked": "catalog:",
+			},
+			"devDependencies": {
+				"@effect/vitest": "catalog:",
 			},
 		},
 
@@ -6177,6 +6186,33 @@ snapshots:
 			},
 		},
 
+		"@tiptap/static-renderer@3.35.3": {
+			"integrity": "sha512-G1dlm1+eFZ+aoYlaTajpNiHbs2jzYQxHddubmKrXR9xLstiHq+Fa/h/1yCWQ++kmHSqgWVM3LrZPv0juXI+mEg==",
+			"peerDependencies": {
+				"@tiptap/core": {
+					"specifier": "3.35.3",
+					"version": "3.35.3",
+				},
+				"@tiptap/pm": {
+					"specifier": "3.35.3",
+					"version": "3.35.3",
+				},
+				"@types/react": {
+					"specifier": "^17.0.0 || ^18.0.0 || ^19.0.0",
+					"version": "19.3.4",
+					"optional": true,
+				},
+				"react": {
+					"specifier": "^17.0.0 || ^18.0.0 || ^19.0.0",
+					"version": "19.3.1",
+				},
+				"react-dom": {
+					"specifier": "^17.0.0 || ^18.0.0 || ^19.0.0",
+					"version": "19.3.1",
+				},
+			},
+		},
+
 		"@total-typescript/tsconfig@1.0.4": {
 			"integrity": "sha512-fO4ctMPGz1kOFOQ4RCPBRBfMy3gDn+pegUfrGyUFRMv/Rd0ZM3/SHH3hFCYG4u6bPLG8OlmOGcBLDexvyr3A5w==",
 		},
@@ -8876,6 +8912,12 @@ snapshots:
 		"marked@15.0.12": {
 			"integrity": "sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==",
 			"engines": {"node": ">= 18"},
+			"hasBin": true,
+		},
+
+		"marked@17.0.6": {
+			"integrity": "sha512-gB0gkNafnonOw0obSTEGZTT86IuhILt2Wfx0mWH/1Au83kybTayroZ/V6nS25mN7u8ASy+5fMhgB3XPNrOZdmA==",
+			"engines": {"node": ">= 20"},
 			"hasBin": true,
 		},
 
