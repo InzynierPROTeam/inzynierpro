@@ -1,4 +1,5 @@
 import { ChamberOwnerParams } from '@inzpro/api-contracts/modules/admin-contacts/requests'
+import { getManagedChambersQueryOptions } from '@inzpro/queries/modules/admin-chambers/queries'
 import { getChamberContactsQueryOptions } from '@inzpro/queries/modules/admin-contacts/queries'
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
@@ -15,6 +16,9 @@ export const Route = createFileRoute(
   loader: ({ context: { queryClient, session }, params }) => {
     void queryClient
       .query(getChamberContactsQueryOptions(apiHttpClient, session.user.id, { params }))
+      .catch(constVoid)
+    void queryClient
+      .query(getManagedChambersQueryOptions(apiHttpClient, session.user.id))
       .catch(constVoid)
   },
   head: () => ({ meta: seo({ title: m['contacts.title']() }) }),

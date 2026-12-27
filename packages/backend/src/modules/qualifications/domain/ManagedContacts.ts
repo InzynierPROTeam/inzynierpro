@@ -1,4 +1,8 @@
 import type {
+  districtChamberOwner,
+  generalChamberOwner,
+  officeContactRecord,
+  websiteContactRecord,
   ChamberOfficeId,
   ChamberWebsiteId,
   ChamberWebsiteKind,
@@ -8,12 +12,12 @@ import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/gene
 import type { DateTime, Option } from 'effect'
 
 export type ChamberOwner =
-  | { readonly kind: 'general'; readonly id: GeneralChamberId }
-  | { readonly kind: 'district'; readonly id: DistrictChamberId }
+  | { readonly kind: typeof generalChamberOwner; readonly id: GeneralChamberId }
+  | { readonly kind: typeof districtChamberOwner; readonly id: DistrictChamberId }
 
 export type ContactRecord =
-  | { readonly type: 'office'; readonly id: ChamberOfficeId }
-  | { readonly type: 'website'; readonly id: ChamberWebsiteId }
+  | { readonly type: typeof officeContactRecord; readonly id: ChamberOfficeId }
+  | { readonly type: typeof websiteContactRecord; readonly id: ChamberWebsiteId }
 
 export type OfficeContactEntry = {
   readonly value: string

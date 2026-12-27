@@ -131,7 +131,6 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
               label={m['contacts.phone']()}
               addLabel={m['contacts.addPhone']()}
               entries={field.state.value}
-              problems={[]}
               onChange={field.handleChange}
             />
             {field.state.meta.errors[0] && (
@@ -147,7 +146,6 @@ export const OfficeForm = ({ office, pending, save }: OfficeFormProps) => {
               label={m['contacts.email']()}
               addLabel={m['contacts.addEmail']()}
               entries={field.state.value}
-              problems={[]}
               onChange={field.handleChange}
             />
             {field.state.meta.errors[0] && (

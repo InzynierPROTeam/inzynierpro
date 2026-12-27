@@ -1,12 +1,14 @@
 import { getChamberContactsQueryOptions } from '@inzpro/queries/modules/admin-contacts/queries'
+import { Button } from '@inzpro/ui/components/button'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { Link } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
 import { contactsRouteApi } from '../utils'
-import { NewOffice } from './NewOffice'
 import { OfficeCard } from './OfficeCard'
 
 export const OfficesSection = () => {
@@ -19,7 +21,7 @@ export const OfficesSection = () => {
       <SuspenseQueryWrapper fallback={<Skeleton className="h-48 w-full" />}>
         <SuspenseQuery
           options={getChamberContactsQueryOptions(apiHttpClient, session.user.id, { params })}
-          isDataEmpty={() => false}
+          isDataEmpty={data => data.offices.length === 0}
         >
           {({ offices }) => (
             <ul className="flex min-w-0 flex-col gap-3">
@@ -33,7 +35,19 @@ export const OfficesSection = () => {
           )}
         </SuspenseQuery>
       </SuspenseQueryWrapper>
-      <NewOffice params={params} />
+      <Button
+        variant="outline"
+        className="self-start"
+        render={
+          <Link
+            to="/chambers/contacts/$ownerKind/$ownerId/add-office"
+            params={params}
+          />
+        }
+      >
+        <Plus />
+        {m['contacts.addOffice']()}
+      </Button>
     </div>
   )
 }

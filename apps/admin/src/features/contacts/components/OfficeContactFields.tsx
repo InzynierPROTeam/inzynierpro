@@ -9,7 +9,6 @@ type OfficeContactFieldsProps = {
   label: string
   addLabel: string
   entries: ReadonlyArray<OfficeContactValue>
-  problems: ReadonlyArray<string | undefined>
   onChange: (entries: Array<OfficeContactValue>) => void
 }
 
@@ -17,7 +16,6 @@ export const OfficeContactFields = ({
   label,
   addLabel,
   entries,
-  problems,
   onChange,
 }: OfficeContactFieldsProps) => {
   const change = (index: number, changed: Partial<OfficeContactValue>) =>
@@ -34,7 +32,7 @@ export const OfficeContactFields = ({
           <TextInputField
             label={`${label} ${index + 1}`}
             value={entry.value}
-            problem={problems[index]}
+            problem={undefined}
             onBlur={() => undefined}
             onChange={value => change(index, { value })}
           />

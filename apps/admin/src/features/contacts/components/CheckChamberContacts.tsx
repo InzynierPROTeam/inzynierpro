@@ -1,13 +1,12 @@
-import type { ChamberOwnerParams } from '@inzpro/api-contracts/modules/admin-contacts/requests'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCheckChamberContactsMutation } from '../hooks/useCheckChamberContactsMutation'
+import { contactsRouteApi } from '../utils'
 
-type CheckChamberContactsProps = { params: typeof ChamberOwnerParams.Type }
-
-export const CheckChamberContacts = ({ params }: CheckChamberContactsProps) => {
+export const CheckChamberContacts = () => {
+  const params = contactsRouteApi.useParams()
   const mutation = useCheckChamberContactsMutation()
 
   const check = () =>

@@ -1,6 +1,10 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { ChamberRecordNotFound } from '@inzpro/api-contracts/modules/admin-chambers/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import {
+  officeContactRecord,
+  websiteContactRecord,
+} from '@inzpro/domain/modules/exam-calendar/chamber-contact'
 import { Effect } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
@@ -67,7 +71,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         Effect.flatMap(user =>
           DeleteContactRecordCommand.execute({
             actorId: user.id,
-            record: { type: 'office', id: params.officeId },
+            record: { type: officeContactRecord, id: params.officeId },
           }),
         ),
         Effect.catchTags({
@@ -81,7 +85,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         Effect.flatMap(user =>
           CheckContactRecordCommand.execute({
             actorId: user.id,
-            record: { type: 'office', id: params.officeId },
+            record: { type: officeContactRecord, id: params.officeId },
           }),
         ),
         Effect.catchTags({
@@ -125,7 +129,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         Effect.flatMap(user =>
           DeleteContactRecordCommand.execute({
             actorId: user.id,
-            record: { type: 'website', id: params.websiteId },
+            record: { type: websiteContactRecord, id: params.websiteId },
           }),
         ),
         Effect.catchTags({
@@ -139,7 +143,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminContacts', handlers =
         Effect.flatMap(user =>
           CheckContactRecordCommand.execute({
             actorId: user.id,
-            record: { type: 'website', id: params.websiteId },
+            record: { type: websiteContactRecord, id: params.websiteId },
           }),
         ),
         Effect.catchTags({
