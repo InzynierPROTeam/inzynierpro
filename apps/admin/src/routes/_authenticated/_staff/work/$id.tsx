@@ -2,6 +2,7 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
 import {
   WorkItemId,
+  workKindChamberDataCheck,
   workKindEditionReview,
   workKindReferenceCheck,
   workKindSyllabusReview,
@@ -10,6 +11,7 @@ import {
 import {
   getWorkItemQueryOptions,
   getReferenceCheckQueryOptions,
+  getChamberDataCheckQueryOptions,
   getEditionReviewQueryOptions,
   getSyllabusReviewQueryOptions,
   listEditionReviewChangesQueryOptions,
@@ -63,6 +65,12 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
         if (item.kind === workKindSyllabusReview) {
           void queryClient
             .query(getSyllabusReviewQueryOptions(apiHttpClient, session.user.id, { params }))
+            .catch(constVoid)
+        }
+
+        if (item.kind === workKindChamberDataCheck) {
+          void queryClient
+            .query(getChamberDataCheckQueryOptions(apiHttpClient, session.user.id, { params }))
             .catch(constVoid)
         }
 

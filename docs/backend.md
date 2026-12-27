@@ -87,6 +87,7 @@ A workflow owns a process that crosses modules and has no natural owner among th
 
 | Workflow                | Coordinates                                              |
 | ----------------------- | -------------------------------------------------------- |
+| `chamber-data-checks`   | Stale chamber data and the work items it opens.          |
 | `editorial-publishing`  | Drafts, revisions and publication with their work items. |
 | `source-editorial`      | Source changes with the editorial work they cause.       |
 | `submission-processing` | Receiving a submission and opening its work item.        |

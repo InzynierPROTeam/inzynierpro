@@ -78,6 +78,7 @@ A workflow in `packages/backend/src/workflows` coordinates modules and owns no b
 | Workflow                | Coordinates                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- |
 | `account-deletion`      | The deletion request and the cleanup of an account.                                    |
+| `chamber-data-checks`   | The hourly-offered daily check that opens work items for stale chamber data.           |
 | `editorial-publishing`  | Question creation, draft opening and publication with work items (ADR-0029, ADR-0030). |
 | `material-updates`      | The daily MaterialUpdate job and its notice pages (ADR-0021).                          |
 | `path-reset`            | The explicit PathReset command and the deletion of private path state.                 |

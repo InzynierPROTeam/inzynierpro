@@ -15,6 +15,7 @@ import {
   examSessions,
   generalChambers,
   processStageDates,
+  processStages,
 } from '~backend/database/tables/qualifications.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -43,13 +44,34 @@ export const makeChamberDataStatements = (sql: SqlClient.SqlClient) => {
       ${chamberOffices.districtChamberId} AS district_chamber_id,
       ${chamberOffices.checkedAt} AS checked_at
     FROM ${chamberOffices}
+    WHERE ${chamberOffices.published}
     UNION ALL
     SELECT
       ${chamberWebsites.generalChamberId},
       ${chamberWebsites.districtChamberId},
       ${chamberWebsites.checkedAt}
     FROM ${chamberWebsites}
+    WHERE ${chamberWebsites.published}
   ) AS records`
+
+  const shownStageDate = sql`
+    ${processStageDates.examSessionId} = ${examSessions.id}
+    AND EXISTS (
+      SELECT 1
+      FROM ${processStages}
+      WHERE ${processStages.id} = ${processStageDates.stageId}
+        AND ${processStages.published}
+    )
+    AND (
+      ${processStageDates.districtChamberId} IS NULL
+      OR EXISTS (
+        SELECT 1
+        FROM ${districtChambers}
+        WHERE ${districtChambers.id} = ${processStageDates.districtChamberId}
+          AND ${districtChambers.published}
+      )
+    )
+  `
 
   return {
     findContactChecks: SqlSchema.findAll({
@@ -86,7 +108,7 @@ export const makeChamberDataStatements = (sql: SqlClient.SqlClient) => {
         SELECT ${session.columns}
         FROM ${examSessions}
         JOIN ${generalChambers} ON ${generalChambers.id} = ${examSessions.generalChamberId}
-        LEFT JOIN ${processStageDates} ON ${processStageDates.examSessionId} = ${examSessions.id}
+        LEFT JOIN ${processStageDates} ON ${shownStageDate}
         WHERE ${examSessions.published}
           AND ${examSessions.writtenAt} > ${now}
         GROUP BY ${generalChambers.id}, ${examSessions.id}
