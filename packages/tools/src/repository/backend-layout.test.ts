@@ -75,7 +75,7 @@ const moduleAreas = new Map([
   ['editorial-work', ['work-items']],
   ['learning-content', ['written', 'oral', 'knowledge-check']],
   ['oral-study', ['session', 'review', 'material', 'personal', 'quiz']],
-  ['sources', ['documents', 'editions', 'eli-import', 'source-pdf', 'reading']],
+  ['sources', ['documents', 'editions', 'eli-import', 'source-pdf', 'reading', 'syllabi']],
   ['written-study', ['session', 'review', 'material', 'personal']],
 ])
 
@@ -156,6 +156,7 @@ const helpers = {
     'ExamCalendar',
     'ExamSelection',
     'OfficialProcess',
+    'QualificationDirectory',
     'QualificationPaths',
   ],
   sources: [
@@ -166,6 +167,7 @@ const helpers = {
     'editions/EditionPublication',
     'editions/EditionReviews',
     'eli-import/EliBuildProgressReading',
+    'eli-import/EliBuildStart',
     'eli-import/EliImportLoading',
     'eli-import/EliImportStoring',
     'reading/PathDocumentPdf',

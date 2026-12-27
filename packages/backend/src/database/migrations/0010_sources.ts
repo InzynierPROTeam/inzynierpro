@@ -153,4 +153,55 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX eli_builds_by_identifier ON eli_builds (identifier, id DESC)`
   yield* sql`CREATE INDEX eli_builds_by_edition ON eli_builds (edition_id, id)`
+  yield* sql`CREATE TABLE syllabus_series (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    general_chamber_id uuid NOT NULL REFERENCES general_chambers(id),
+    kind text NOT NULL CHECK (kind IN ('legal_acts','standards')),
+    name text NOT NULL CHECK (length(name) > 0),
+    UNIQUE (general_chamber_id, kind),
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE TABLE syllabus_editions (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    series_id uuid NOT NULL REFERENCES syllabus_series(id),
+    number text NOT NULL CHECK (length(number) > 0),
+    published_on timestamptz(3) NOT NULL,
+    state_date timestamptz(3) NOT NULL,
+    previous_edition_id uuid REFERENCES syllabus_editions(id),
+    pdf_asset_id uuid NOT NULL REFERENCES stored_files(id),
+    UNIQUE (series_id, number),
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX syllabus_editions_by_pdf_asset ON syllabus_editions (pdf_asset_id)`
+  yield* sql`CREATE TABLE syllabus_edition_sessions (
+    edition_id uuid NOT NULL REFERENCES syllabus_editions(id),
+    exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
+    PRIMARY KEY (edition_id, exam_session_id)
+  )`
+  yield* sql`CREATE TABLE syllabus_interpretations (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    edition_id uuid NOT NULL REFERENCES syllabus_editions(id),
+    version integer NOT NULL CHECK (version > 0),
+    author_id uuid REFERENCES users ON DELETE SET NULL,
+    UNIQUE (edition_id, version),
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX syllabus_interpretations_by_author ON syllabus_interpretations (author_id)`
+  yield* sql`CREATE TABLE syllabus_items (
+    interpretation_id uuid NOT NULL REFERENCES syllabus_interpretations(id),
+    position integer NOT NULL CHECK (position > 0),
+    title text NOT NULL CHECK (length(title) > 0),
+    target jsonb NOT NULL,
+    partial_scope text CHECK (length(partial_scope) > 0),
+    covered_units jsonb NOT NULL DEFAULT '[]',
+    PRIMARY KEY (interpretation_id, position)
+  )`
+  yield* sql`CREATE TABLE syllabus_item_paths (
+    interpretation_id uuid NOT NULL,
+    position integer NOT NULL,
+    qualification_path_id uuid NOT NULL REFERENCES qualification_paths(id),
+    depth text CHECK (depth IN ('detailed','general')),
+    PRIMARY KEY (interpretation_id, position, qualification_path_id),
+    FOREIGN KEY (interpretation_id, position) REFERENCES syllabus_items(interpretation_id, position)
+  )`
 })

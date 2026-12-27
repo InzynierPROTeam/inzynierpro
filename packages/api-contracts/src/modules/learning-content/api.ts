@@ -22,6 +22,7 @@ import {
   StartEliBuildPayload,
   EditionSharingPayload,
   SourceDocumentPayload,
+  SourceDocumentsQuery,
   SourcePdfUploadPayload,
   ContentUploadParams,
   GetReferenceDocumentParams,
@@ -195,7 +196,7 @@ export const ContentAssetsApi = HttpApiGroup.make('ContentAssets')
 export const staffOperationErrors = [InvalidRequest, StaffPermissionRequired] as const
 
 export const ListDocumentsEndpoint = HttpApiEndpoint.get('ListDocuments', '/documents', {
-  query: OffsetPagination,
+  query: SourceDocumentsQuery,
   success: Responses.SourceDocuments,
   error: staffOperationErrors,
 }).middleware(AccountReadLimit)

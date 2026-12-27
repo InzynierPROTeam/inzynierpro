@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import { sourceDocument } from '../../testing/SourceSamples.js'
@@ -24,6 +24,7 @@ describe('ListDocumentsQuery', () => {
       const listed = yield* ListDocumentsQuery.execute({
         actorId: SourceUploadStubs.manager,
         page: {},
+        search: Option.none(),
       }).pipe(
         Effect.map(found => found.data.length),
         Effect.catch(error => Effect.succeed(error._tag)),

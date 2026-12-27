@@ -1,3 +1,4 @@
+import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import {
@@ -151,6 +152,27 @@ const makeSourceFixtureStatements = (sql: SqlClient.SqlClient) => ({
   addEliBuild: SqlSchema.void({
     Request: eliBuilds.insertSchema('identifier', 'actorId'),
     execute: values => sql`INSERT INTO ${eliBuilds} ${sql.insert(values)}`,
+  }),
+  addSyllabusInterpretation: SqlSchema.void({
+    Request: UserId,
+    execute: authorId => sql`
+      WITH file AS (
+        INSERT INTO stored_files (storage_key, media_type, size_bytes, page_count)
+        VALUES ('probe/syllabi/' || uuidv7(), 'application/pdf', 10, 1)
+        RETURNING id
+      ), series AS (
+        INSERT INTO syllabus_series (general_chamber_id, kind, name)
+        SELECT id, 'legal_acts', 'Probe list' FROM general_chambers ORDER BY id LIMIT 1
+        ON CONFLICT (general_chamber_id, kind) DO UPDATE SET name = syllabus_series.name
+        RETURNING id
+      ), edition AS (
+        INSERT INTO syllabus_editions (series_id, number, published_on, state_date, pdf_asset_id)
+        SELECT series.id, uuidv7()::text, now(), now(), file.id FROM series, file
+        RETURNING id
+      )
+      INSERT INTO syllabus_interpretations (edition_id, author_id, version)
+      SELECT id, ${authorId}, 1 FROM edition
+    `,
   }),
   findBuildFailure: SqlSchema.findOne({
     Request: EliBuildId,

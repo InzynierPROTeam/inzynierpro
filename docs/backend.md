@@ -126,14 +126,14 @@ Create a folder only when it has content, such as `jobs/`, or `http/SharedRespon
 
 A larger module groups `application/`, `domain/` and `infrastructure/persistence/` by feature, one directory per area, with the same area names in all three:
 
-| Module              | Areas                                                           |
-| ------------------- | --------------------------------------------------------------- |
-| `sources`           | `documents/` `editions/` `eli-import/` `source-pdf/` `reading/` |
-| `learning-content`  | `written/` `oral/` `knowledge-check/`                           |
-| `content-catalogue` | `written/` `oral/` `reference/`                                 |
-| `editorial-work`    | `work-items/`                                                   |
-| `written-study`     | `session/` `review/` `material/` `personal/`                    |
-| `oral-study`        | `session/` `review/` `quiz/` `material/` `personal/`            |
+| Module              | Areas                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| `sources`           | `documents/` `editions/` `eli-import/` `source-pdf/` `reading/` `syllabi/` |
+| `learning-content`  | `written/` `oral/` `knowledge-check/`                                      |
+| `content-catalogue` | `written/` `oral/` `reference/`                                            |
+| `editorial-work`    | `work-items/`                                                              |
+| `written-study`     | `session/` `review/` `material/` `personal/`                               |
+| `oral-study`        | `session/` `review/` `quiz/` `material/` `personal/`                       |
 
 - A directory holds at least three production files, and a test moves with the file it tests. An area with fewer stays at the top of its layer, so a layer has directories only for some of its module's areas.
 - A file that files of several areas import, or that belongs to no area, stays at the top, as do the module-wide `*Errors` and `*AccountData`.

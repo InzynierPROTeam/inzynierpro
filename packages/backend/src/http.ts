@@ -5,6 +5,7 @@ import { layer as RedisLayer } from '@inzpro/redis'
 import { layer as RateLimiterLayer } from '@inzpro/redis/rate-limiter'
 import { Layer } from 'effect'
 import { Digest, SecureRandom } from 'effect/crypto'
+import { FetchHttpClient, type HttpClient } from 'effect/http'
 import { adminBootstrapToken, fileStorage, httpRoutes } from '~backend/layers.js'
 import type { Env } from '~backend/runtime/config/Environment.js'
 import { ServedRelease } from '~backend/runtime/http/HealthHandlers.js'
@@ -17,7 +18,10 @@ export { env, type Env } from '~backend/runtime/config/Environment.js'
 
 export { EmailLocal, EmailResend, EmailTest } from '~backend/runtime/email/EmailDelivery.js'
 
-export const httpServerLayer = (config: Env) => {
+export const httpServerLayer = (
+  config: Env,
+  eliHttp: Layer.Layer<HttpClient.HttpClient> = Layer.fresh(FetchHttpClient.layer),
+) => {
   const database = {
     url: config.DATABASE_URL,
     maxConnections: config.DATABASE_POOL_SIZE,
@@ -29,6 +33,7 @@ export const httpServerLayer = (config: Env) => {
   }
 
   return HttpApplication.serve(config, httpRoutes).pipe(
+    Layer.provide(eliHttp),
     Layer.provide(
       AuthLayer({
         secret: config.BETTER_AUTH_SECRET,

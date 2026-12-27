@@ -69,7 +69,13 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminSources', handlers =>
     )
     .handle('ListDocuments', ({ query }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => ListDocumentsQuery.execute({ actorId: user.id, page: query })),
+        Effect.flatMap(user =>
+          ListDocumentsQuery.execute({
+            actorId: user.id,
+            page: query,
+            search: Option.fromUndefinedOr(query.search?.trim() || undefined),
+          }),
+        ),
         Effect.map(page => mapOffsetPage(page, AdminSourceResponseMapper.toDocumentResponse)),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

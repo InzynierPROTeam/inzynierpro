@@ -84,6 +84,7 @@ export class SourceReader extends Context.Service<
     ) => Effect.Effect<Option.Option<SourceEdition>, InfrastructureError>
     readonly list: (
       request: OffsetPageRequest<never>,
+      search: Option.Option<string>,
     ) => Effect.Effect<OffsetPage<SourceDocument>, InfrastructureError>
     readonly find: (
       id: ReferenceDocumentId,

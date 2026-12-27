@@ -122,6 +122,7 @@ export const application = Layer.mergeAll(
   commands,
   Identity.auth,
   requestQueues,
+  Sources.eliClient,
   WorkerReleases.layer,
   Layer.mergeAll(ContentAssetService.layer, FileUploads.layer).pipe(Layer.provide(adapters)),
 )

@@ -48,6 +48,9 @@ export const createEliBuild = (build: { identifier: EliIdentifier; actorId: User
     statements.addEliBuild({ identifier: build.identifier, actorId: Option.some(build.actorId) }),
   )
 
+export const createSyllabusInterpretation = (authorId: UserId) =>
+  run(statements => statements.addSyllabusInterpretation(authorId))
+
 export const findBuildFailure = (buildId: EliBuildId) =>
   run(statements => statements.findBuildFailure(buildId))
 

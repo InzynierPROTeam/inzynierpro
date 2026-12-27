@@ -13,6 +13,7 @@ import { ReferenceDocuments } from './application/ReferenceDocuments.js'
 import * as AdminSourcesHandlers from './http/AdminSourcesHandlers.js'
 import * as SourcePdfHandlers from './http/SourcePdfHandlers.js'
 import * as SourcesHandlers from './http/SourcesHandlers.js'
+import * as SyllabusHandlers from './http/SyllabusHandlers.js'
 import * as FileEliDocumentClient from './infrastructure/integrations/FileEliDocumentClient.js'
 import * as HttpEliClient from './infrastructure/integrations/HttpEliClient.js'
 import * as EliBuildQueue from './infrastructure/jobs/EliBuildQueue.js'
@@ -22,6 +23,8 @@ import * as SqlEliBuildRepository from './infrastructure/persistence/SqlEliBuild
 import * as SqlReferenceDocumentReader from './infrastructure/persistence/SqlReferenceDocumentReader.js'
 import * as SqlReferenceDocumentRepository from './infrastructure/persistence/SqlReferenceDocumentRepository.js'
 import * as SqlSourceReader from './infrastructure/persistence/SqlSourceReader.js'
+import * as SqlSyllabusReader from './infrastructure/persistence/SqlSyllabusReader.js'
+import * as SqlSyllabusRepository from './infrastructure/persistence/SqlSyllabusRepository.js'
 
 export const adapters = Layer.mergeAll(
   SqlEditionRepository.layer,
@@ -30,6 +33,8 @@ export const adapters = Layer.mergeAll(
   SqlReferenceDocumentReader.layer,
   SqlReferenceDocumentRepository.layer,
   SqlSourceReader.layer,
+  SqlSyllabusReader.layer,
+  SqlSyllabusRepository.layer,
 )
 
 export const eliClient = HttpEliClient.layer
@@ -57,4 +62,5 @@ export const handlers = Layer.mergeAll(
   AdminSourcesHandlers.layer,
   SourcePdfHandlers.layer,
   SourcesHandlers.layer,
+  SyllabusHandlers.layer,
 )
