@@ -76,9 +76,13 @@ const directoryPath: DirectoryPath = {
   id: pathId,
   generalChamberId: chamberId,
   name: 'Path',
-  specialization: architecturalSpecializationCode,
-  kind: designQualificationKindCode,
-  scope: unrestrictedQualificationScopeCode,
+  specialization: {
+    code: architecturalSpecializationCode,
+    name: 'Specialization',
+    description: null,
+  },
+  kind: { code: designQualificationKindCode, name: 'Kind' },
+  scope: { code: unrestrictedQualificationScopeCode, name: 'Scope' },
 }
 
 type Given = {

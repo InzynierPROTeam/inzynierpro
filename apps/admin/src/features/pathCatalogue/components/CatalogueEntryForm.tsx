@@ -19,13 +19,12 @@ import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
 type Entry = { name: string; description: string | null }
 
 type CatalogueEntryFormProps = {
-  code: string
   name: string
   description?: string | null
   save: (entry: Entry) => Promise<void>
 }
 
-export const CatalogueEntryForm = ({ code, name, description, save }: CatalogueEntryFormProps) => {
+export const CatalogueEntryForm = ({ name, description, save }: CatalogueEntryFormProps) => {
   const invalidate = useInvalidatePathCatalogue()
   const mutation = useMutation({ mutationFn: save, onSuccess: invalidate })
 
@@ -65,9 +64,8 @@ export const CatalogueEntryForm = ({ code, name, description, save }: CatalogueE
       noValidate
       aria-label={name}
       onSubmit={submit}
-      className="flex min-w-0 flex-col gap-2 py-3"
+      className="flex w-full max-w-2xl min-w-0 flex-col gap-4"
     >
-      <p className="text-muted-foreground text-xs wrap-anywhere">{code}</p>
       <form.Field name="name">
         {field => (
           <Label className="flex-col items-start">
@@ -105,8 +103,6 @@ export const CatalogueEntryForm = ({ code, name, description, save }: CatalogueE
       )}
       <Button
         type="submit"
-        variant="outline"
-        size="sm"
         className="self-start"
         disabled={mutation.isPending}
       >

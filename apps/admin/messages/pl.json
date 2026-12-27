@@ -72,7 +72,11 @@
     "label": "Nawigacja",
     "start": "Start",
     "team": "Zespół",
-    "toggle": "Zwiń lub rozwiń menu"
+    "toggle": "Zwiń lub rozwiń menu",
+    "content": "Treści",
+    "sources": "Źródła",
+    "exams": "Egzaminy",
+    "support": "Obsługa"
   },
   "start": {
     "greeting": "Cześć, {name}!",
@@ -879,7 +883,7 @@
     "legalActs": "Akty prawne",
     "standards": "Normy",
     "name": "Nazwa serii",
-    "sessions": "Sesje egzaminacyjne",
+    "sessions": "Sesje",
     "sessionsRequired": "Wybierz co najmniej jedną sesję.",
     "noSeries": "Najpierw dodaj serię wykazu.",
     "required": "To pole jest wymagane.",
@@ -957,12 +961,13 @@
     "noListSessions": "Nieprzypisany do sesji",
     "listDocuments": "Dokumenty: {count}",
     "noPathList": "Ta ścieżka nie ma jeszcze wykazu dokumentów.",
-    "stateDateMismatch": "Plik podaje stan na {date}, a wydanie ma inną datę. Sprawdź ją przed zatwierdzeniem."
+    "stateDateMismatch": "Plik podaje stan na {date}, a wydanie ma inną datę. Sprawdź ją przed zatwierdzeniem.",
+    "documents": "Dokumenty",
+    "depthOfPaths": "Zakres znajomości na ścieżkach"
   },
   "pathCatalogue": {
-    "title": "Katalog ścieżek",
+    "title": "Ścieżki",
     "addPath": "Dodaj ścieżkę",
-    "paths": "Ścieżki",
     "specializations": "Specjalności",
     "kinds": "Rodzaje uprawnień",
     "scopes": "Zakresy",
@@ -986,14 +991,20 @@
     "unpublishHint": "Ścieżka zniknie z wyboru nowych przygotowań. Istniejące przypisania ({count}) działają dalej.",
     "assignments": "Przypisania: {count}",
     "pathExists": "Ścieżka z tą kombinacją już istnieje.",
-    "newPathHint": "Nowa ścieżka jest nieopublikowana, dopóki jej nie opublikujesz."
+    "newPathHint": "Nowa ścieżka jest nieopublikowana, dopóki jej nie opublikujesz.",
+    "total": "Pozycje: {count}",
+    "empty": "Nie ma jeszcze żadnych pozycji.",
+    "assignmentsColumn": "Przypisania",
+    "status": "Status",
+    "code": "Kod",
+    "chamber": "Izba",
+    "notFound": "Nie ma takiej pozycji."
   },
   "oralCategories": {
     "title": "Kategorie ustne",
     "add": "Dodaj kategorię",
     "order": "Kolejność na ścieżce",
     "empty": "Nie ma jeszcze kategorii.",
-    "counts": "Pytania: {questions} · Ścieżki: {paths}",
     "name": "Nazwa",
     "description": "Opis",
     "save": "Zapisz",
@@ -1014,7 +1025,9 @@
     "moveDown": "Przenieś niżej: {name}",
     "delete": "Usuń kategorię",
     "deleteHint": "Kategoria „{name}” zostanie usunięta.",
-    "cannotDelete": "Kategorii z pytaniami nie można usunąć."
+    "cannotDelete": "Kategorii z pytaniami nie można usunąć.",
+    "questions": "Pytania",
+    "total": "Kategorie: {count}"
   },
   "mockExamBlueprints": {
     "sections": "Sekcje",

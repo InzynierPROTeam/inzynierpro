@@ -23,7 +23,11 @@ export type DirectoryPath = {
   readonly id: QualificationPathId
   readonly generalChamberId: GeneralChamberId
   readonly name: string
-  readonly specialization: SpecializationCode
-  readonly kind: QualificationKindCode
-  readonly scope: QualificationScopeCode
+  readonly specialization: {
+    readonly code: SpecializationCode
+    readonly name: string
+    readonly description: string | null
+  }
+  readonly kind: { readonly code: QualificationKindCode; readonly name: string }
+  readonly scope: { readonly code: QualificationScopeCode; readonly name: string }
 }

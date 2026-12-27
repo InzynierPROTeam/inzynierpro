@@ -5,6 +5,7 @@ import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { CollapsibleCard } from '~admin/components/CollapsibleCard'
 import { m } from '~admin/paraglide/messages.js'
 
 import {
@@ -58,14 +59,12 @@ export const TreeEditor = ({ tree }: TreeEditorProps) => {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {tree.warnings.length > 0 && (
-        <details
+        <CollapsibleCard
           id={treeEditorAnchor}
-          className="scroll-mt-24 rounded-xl border p-4 wrap-anywhere"
+          className="scroll-mt-24"
+          title={m['sources.eliWarnings']({ count: sourceCount(tree.warnings.length) })}
         >
-          <summary className="cursor-pointer font-medium">
-            {m['sources.eliWarnings']({ count: sourceCount(tree.warnings.length) })}
-          </summary>
-          <ul className="mt-2 flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
             {tree.warnings.map(item => (
               <li key={warningKey(item)}>
                 <WarningLabel warning={item} />
@@ -82,7 +81,7 @@ export const TreeEditor = ({ tree }: TreeEditorProps) => {
               </li>
             ))}
           </ul>
-        </details>
+        </CollapsibleCard>
       )}
       {editing === null ? (
         <div className="flex flex-wrap items-end gap-3">

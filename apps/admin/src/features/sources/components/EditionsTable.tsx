@@ -9,8 +9,10 @@ import { Link } from '@tanstack/react-router'
 import { Match } from 'effect'
 import { useState } from 'react'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -57,6 +59,21 @@ export const EditionsTable = () => {
             Match.when(false, () => m['sources.draft']()),
             Match.exhaustive,
           ),
+      }),
+      helper.display({
+        ...actionsColumn,
+        cell: ({ row }) => (
+          <div className="flex justify-end">
+            <TableDetailsLink
+              link={
+                <Link
+                  to="/sources/editions/$editionId"
+                  params={{ editionId: row.original.id }}
+                />
+              }
+            />
+          </div>
+        ),
       }),
     ]),
   )

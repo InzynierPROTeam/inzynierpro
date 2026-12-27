@@ -8,8 +8,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import {
+  actionsColumn,
   DefaultDataTableContent,
   DefaultDataTablePagination,
+  TableDetailsLink,
 } from '~admin/components/DefaultDataTable'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -46,6 +48,21 @@ export const DocumentsTable = () => {
         enableSorting: false,
       }),
       helper.accessor('code', { header: m['sources.code'](), enableSorting: false }),
+      helper.display({
+        ...actionsColumn,
+        cell: ({ row }) => (
+          <div className="flex justify-end">
+            <TableDetailsLink
+              link={
+                <Link
+                  to="/sources/$documentId"
+                  params={{ documentId: row.original.id }}
+                />
+              }
+            />
+          </div>
+        ),
+      }),
     ]),
   )
 

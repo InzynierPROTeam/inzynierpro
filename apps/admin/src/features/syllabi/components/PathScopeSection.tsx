@@ -30,10 +30,10 @@ import { PathVersions } from './PathVersions'
 const PathSelectSkeleton = () => <Skeleton className="h-16 w-full max-w-2xl" />
 
 const ScopeSkeleton = () => (
-  <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
+  <>
     <Skeleton className="h-64 w-full" />
     <Skeleton className="h-64 w-full" />
-  </div>
+  </>
 )
 
 export const PathScopeSection = () => {
@@ -86,7 +86,7 @@ export const PathScopeSection = () => {
                     isDataEmpty={() => false}
                   >
                     {scoped => (
-                      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
+                      <>
                         <PathDocumentOrder
                           pathId={pathId}
                           documents={scoped.documents}
@@ -96,7 +96,7 @@ export const PathScopeSection = () => {
                           documents={scoped.documents}
                           sessions={options.sessions}
                         />
-                      </div>
+                      </>
                     )}
                   </SuspenseQuery>
                 </SuspenseQueryWrapper>

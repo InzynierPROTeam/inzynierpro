@@ -31,7 +31,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminOralCategories', hand
             ...category,
             description: Option.getOrNull(category.description),
           })),
-          paths: paths.map(({ id, name }) => ({ id, name })),
+          paths,
         })),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

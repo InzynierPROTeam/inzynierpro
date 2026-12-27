@@ -29,9 +29,13 @@ const session = Table.select(sessions.pick('id', 'generalChamberId', 'name', 'wr
 const path = Table.select({
   ...paths.pick('id', 'name'),
   generalChamberId: specialized.generalChamberId,
-  specialization: specialized.code,
-  kind: kinds.code,
-  scope: scopes.code,
+  specializationCode: specialized.code,
+  specializationName: specialized.name,
+  specializationDescription: specialized.description,
+  kindCode: kinds.code,
+  kindName: kinds.name,
+  scopeCode: scopes.code,
+  scopeName: scopes.name,
 })
 
 export const makeQualificationDirectoryStatements = (sql: SqlClient.SqlClient) => ({

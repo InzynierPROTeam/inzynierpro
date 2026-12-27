@@ -1,4 +1,4 @@
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -13,7 +13,21 @@ export const layer = Layer.effect(
 
     const findChambers = statements.findChambers()
     const findSessions = statements.findSessions()
-    const findPaths = statements.findPaths()
+
+    const findPaths = Effect.map(statements.findPaths(), rows =>
+      rows.map(row => ({
+        id: row.id,
+        name: row.name,
+        generalChamberId: row.generalChamberId,
+        specialization: {
+          code: row.specializationCode,
+          name: row.specializationName,
+          description: Option.getOrNull(row.specializationDescription),
+        },
+        kind: { code: row.kindCode, name: row.kindName },
+        scope: { code: row.scopeCode, name: row.scopeName },
+      })),
+    )
 
     return QualificationDirectoryReader.of({
       chambers: findChambers.pipe(

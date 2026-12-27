@@ -169,6 +169,7 @@ test('warning opens the matching unit alongside its previous version and removin
     },
   )
   await page.render(StructureSection, sourcesManagePermission)
+  await press(m['sources.eliWarnings']({ count: '1' }))
   await press('art. 2 ust. 1')
   expect(document.body.textContent).toContain('Poprzedni zakres')
   expect(document.body.textContent).toContain(m['sources.handleWarning']())

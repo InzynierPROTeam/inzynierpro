@@ -1,3 +1,3 @@
-import { PathCatalogueSection } from './components/PathCatalogueSection'
+import { PathsSection } from './components/PathsSection'
 
-export const PathCataloguePage = () => <PathCatalogueSection />
+export const PathCataloguePage = () => <PathsSection />

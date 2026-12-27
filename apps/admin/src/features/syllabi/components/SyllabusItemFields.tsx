@@ -16,6 +16,7 @@ import { Label } from '@inzpro/ui/components/label'
 import { Textarea } from '@inzpro/ui/components/textarea'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { CollapsibleCard } from '~admin/components/CollapsibleCard'
 import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -49,111 +50,107 @@ export const SyllabusItemFields = ({
   const expanded = open || problem !== undefined
 
   return (
-    <details
+    <CollapsibleCard
+      role="group"
+      aria-label={item.title || m['syllabi.newItem']()}
       open={expanded}
-      onToggle={event => setOpen(event.currentTarget.open)}
-      className="min-w-0 rounded-md border p-3"
-    >
-      <summary className="cursor-pointer font-medium wrap-anywhere">
-        {item.title || m['syllabi.newItem']()}
-        {item.problems.length > 0 && !item.verified && (
-          <Badge
-            variant="destructive"
-            className="ms-2"
-          >
-            {m['syllabi.toVerify']()}
-          </Badge>
-        )}
+      onOpenChange={setOpen}
+      title={
+        <>
+          {item.title || m['syllabi.newItem']()}
+          {item.problems.length > 0 && !item.verified && (
+            <Badge variant="destructive">{m['syllabi.toVerify']()}</Badge>
+          )}
+        </>
+      }
+      aside={
         <BuildStatus
           item={item}
           listed={listed}
         />
-      </summary>
-      {expanded && (
-        <div className="mt-3 flex min-w-0 flex-col gap-4">
-          {problem && <FieldError>{problem}</FieldError>}
-          {item.problems.length > 0 && (
-            <ReadingProblems
-              item={item}
-              onVerify={verified => change({ verified })}
-            />
-          )}
-          <Label className="flex-col items-start">
-            {m['syllabi.itemTitle']()}
-            <Input
-              value={item.title}
-              onChange={event => change({ title: event.target.value })}
-            />
-          </Label>
-          <SelectField
-            label={m['syllabi.itemKind']()}
-            value={item.kind}
-            items={syllabusItemKinds.map(item => ({ value: item, label: itemKindNames[item]() }))}
-            onChange={kind => change({ kind })}
-          />
-          {item.kind === actSyllabusItem ? (
-            <>
-              <CitationField
-                value={item.citation}
-                onChange={citation => change({ citation })}
-              />
-              <SelectField
-                label={m['syllabi.amendments']()}
-                value={item.mode}
-                items={amendmentModes.map(item => ({
-                  value: item,
-                  label: amendmentModeNames[item](),
-                }))}
-                onChange={mode => change({ mode })}
-              />
-              {item.mode === listedAmendmentMode && (
-                <Label className="flex-col items-start">
-                  {m['syllabi.provisions']()}
-                  <Textarea
-                    value={item.provisions}
-                    placeholder={m['syllabi.provisionsExample']()}
-                    onChange={event => change({ provisions: event.target.value })}
-                  />
-                </Label>
-              )}
-            </>
-          ) : (
-            <DocumentField
-              documentId={item.documentId}
-              onChange={documentId => change({ documentId })}
-            />
-          )}
-          <PathsField
-            paths={paths}
-            selected={item.paths}
-            onChange={selected => change({ paths: selected })}
-          />
-          <Label className="flex-col items-start">
-            {m['syllabi.partialScope']()}
-            <Input
-              value={item.partialScope}
-              onChange={event => change({ partialScope: event.target.value })}
-            />
-          </Label>
-          <Label className="flex-col items-start">
-            {m['syllabi.coveredUnits']()}
-            <Textarea
-              value={item.coveredUnits}
-              placeholder={m['syllabi.coveredUnitsExample']()}
-              onChange={event => change({ coveredUnits: event.target.value })}
-            />
-          </Label>
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start"
-            onClick={onRemove}
-          >
-            <Trash2 />
-            {m['syllabi.removeItem']()}
-          </Button>
-        </div>
+      }
+    >
+      {problem && <FieldError>{problem}</FieldError>}
+      {item.problems.length > 0 && (
+        <ReadingProblems
+          item={item}
+          onVerify={verified => change({ verified })}
+        />
       )}
-    </details>
+      <Label className="flex-col items-start">
+        {m['syllabi.itemTitle']()}
+        <Input
+          value={item.title}
+          onChange={event => change({ title: event.target.value })}
+        />
+      </Label>
+      <SelectField
+        label={m['syllabi.itemKind']()}
+        value={item.kind}
+        items={syllabusItemKinds.map(item => ({ value: item, label: itemKindNames[item]() }))}
+        onChange={kind => change({ kind })}
+      />
+      {item.kind === actSyllabusItem ? (
+        <>
+          <CitationField
+            value={item.citation}
+            onChange={citation => change({ citation })}
+          />
+          <SelectField
+            label={m['syllabi.amendments']()}
+            value={item.mode}
+            items={amendmentModes.map(item => ({
+              value: item,
+              label: amendmentModeNames[item](),
+            }))}
+            onChange={mode => change({ mode })}
+          />
+          {item.mode === listedAmendmentMode && (
+            <Label className="flex-col items-start">
+              {m['syllabi.provisions']()}
+              <Textarea
+                value={item.provisions}
+                placeholder={m['syllabi.provisionsExample']()}
+                onChange={event => change({ provisions: event.target.value })}
+              />
+            </Label>
+          )}
+        </>
+      ) : (
+        <DocumentField
+          documentId={item.documentId}
+          onChange={documentId => change({ documentId })}
+        />
+      )}
+      <PathsField
+        paths={paths}
+        selected={item.paths}
+        onChange={selected => change({ paths: selected })}
+      />
+      <Label className="flex-col items-start">
+        {m['syllabi.partialScope']()}
+        <Input
+          value={item.partialScope}
+          onChange={event => change({ partialScope: event.target.value })}
+        />
+      </Label>
+      <Label className="flex-col items-start">
+        {m['syllabi.coveredUnits']()}
+        <Textarea
+          value={item.coveredUnits}
+          placeholder={m['syllabi.coveredUnitsExample']()}
+          onChange={event => change({ coveredUnits: event.target.value })}
+        />
+      </Label>
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        onClick={onRemove}
+      >
+        <Trash2 />
+        {m['syllabi.removeItem']()}
+      </Button>
+    </CollapsibleCard>
   )
 }

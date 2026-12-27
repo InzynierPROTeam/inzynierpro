@@ -4,6 +4,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -18,7 +19,7 @@ import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 import { rootPath } from '~admin/utils/pathnames'
 
-import { visibleSections } from '../utils'
+import { visibleGroups } from '../utils'
 
 export const AdminSidebar = () => {
   const { session } = staffRouteApi.useRouteContext()
@@ -35,29 +36,32 @@ export const AdminSidebar = () => {
         </p>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <nav aria-label={m['nav.label']()}>
-            <SidebarMenu>
-              {visibleSections(session).map(({ to, label, icon: SectionIcon }) => (
-                <SidebarMenuItem key={to}>
-                  <SidebarMenuButton
-                    render={
-                      <Link
-                        to={to}
-                        onClick={closeDrawer}
-                        activeOptions={{ exact: to === rootPath }}
-                        activeProps={{ 'data-active': '' }}
-                      />
-                    }
-                  >
-                    <SectionIcon />
-                    <span>{label()}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </nav>
-        </SidebarGroup>
+        <nav aria-label={m['nav.label']()}>
+          {visibleGroups(session).map(({ label: groupLabel, sections }) => (
+            <SidebarGroup key={sections[0]?.to}>
+              {groupLabel && <SidebarGroupLabel>{groupLabel()}</SidebarGroupLabel>}
+              <SidebarMenu>
+                {sections.map(({ to, label, icon: SectionIcon }) => (
+                  <SidebarMenuItem key={to}>
+                    <SidebarMenuButton
+                      render={
+                        <Link
+                          to={to}
+                          onClick={closeDrawer}
+                          activeOptions={{ exact: to === rootPath }}
+                          activeProps={{ 'data-active': '' }}
+                        />
+                      }
+                    >
+                      <SectionIcon />
+                      <span>{label()}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
+        </nav>
       </SidebarContent>
       <SidebarFooter className="items-start gap-3 p-4">
         <p className="text-muted-foreground w-full px-3 text-xs break-all">{session.user.email}</p>

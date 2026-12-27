@@ -1,11 +1,13 @@
 import type { ManagedOralCategories } from '@inzpro/api-contracts/modules/oral-categories/responses'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Button } from '@inzpro/ui/components/button'
+import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/columns'
 import { toast } from '@inzpro/ui/components/toast'
 import { useMutation } from '@tanstack/react-query'
 import { Array as Arr } from 'effect'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { actionsColumn } from '~admin/components/DefaultDataTable'
 import { EmptyMessage } from '~admin/components/EmptyMessage'
+import { MoveButtons } from '~admin/components/MoveButtons'
+import { StaticDataTable } from '~admin/components/StaticDataTable'
 import { m } from '~admin/paraglide/messages.js'
 import { movedBy } from '~admin/utils/moved-by'
 
@@ -16,6 +18,8 @@ type PathCategoryOrderProps = {
   pathId: QualificationPathId
   categories: ManagedOralCategories['categories']
 }
+
+const helper = createDataTableColumnHelper<ManagedOralCategories['categories'][number]>()
 
 export const PathCategoryOrder = ({ pathId, categories }: PathCategoryOrderProps) => {
   const invalidate = useInvalidateOralCategories()
@@ -41,36 +45,37 @@ export const PathCategoryOrder = ({ pathId, categories }: PathCategoryOrderProps
     }
   }
 
+  const columns = helper.columns([
+    helper.accessor('name', {
+      header: m['oralCategories.name'](),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <span className="block min-w-48 wrap-anywhere whitespace-normal">{row.original.name}</span>
+      ),
+    }),
+    helper.display({
+      ...actionsColumn,
+      cell: ({ row }) => (
+        <MoveButtons
+          upLabel={m['oralCategories.moveUp']({ name: row.original.name })}
+          downLabel={m['oralCategories.moveDown']({ name: row.original.name })}
+          pending={mutation.isPending}
+          first={row.index === 0}
+          last={row.index === ordered.length - 1}
+          onMove={offset => move(row.index, offset)}
+        />
+      ),
+    }),
+  ])
+
   return ordered.length === 0 ? (
     <EmptyMessage title={m['oralCategories.noneOnPath']()} />
   ) : (
-    <ol className="flex w-full max-w-2xl flex-col gap-2">
-      {ordered.map((category, index) => (
-        <li
-          key={category.id}
-          className="flex min-w-0 items-center gap-2"
-        >
-          <span className="min-w-0 flex-1 text-sm wrap-anywhere">{category.name}</span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={m['oralCategories.moveUp']({ name: category.name })}
-            disabled={mutation.isPending || index === 0}
-            onClick={() => move(index, -1)}
-          >
-            <ArrowUp aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={m['oralCategories.moveDown']({ name: category.name })}
-            disabled={mutation.isPending || index === ordered.length - 1}
-            onClick={() => move(index, 1)}
-          >
-            <ArrowDown aria-hidden="true" />
-          </Button>
-        </li>
-      ))}
-    </ol>
+    <StaticDataTable
+      label={m['oralCategories.order']()}
+      columns={columns}
+      rows={ordered}
+      getRowId={row => row.id}
+    />
   )
 }

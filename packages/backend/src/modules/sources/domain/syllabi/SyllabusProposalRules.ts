@@ -44,9 +44,9 @@ export const itemPaths = (
 ): ReadonlyArray<SyllabusItemPath> =>
   paths.flatMap(({ codes, depth }) =>
     directory.flatMap(path =>
-      path.specialization === codes.specialization &&
-      path.kind === codes.kind &&
-      path.scope === codes.scope
+      path.specialization.code === codes.specialization &&
+      path.kind.code === codes.kind &&
+      path.scope.code === codes.scope
         ? [{ pathId: path.id, depth }]
         : [],
     ),
