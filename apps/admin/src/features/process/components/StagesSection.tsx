@@ -33,7 +33,7 @@ export const StagesSection = () => {
         className="self-start"
         render={
           <Link
-            to="/chambers/process/$generalChamberId/add-stage"
+            to="/chamber-process/$generalChamberId/add-stage"
             params={params}
           />
         }

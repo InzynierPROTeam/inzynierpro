@@ -19,7 +19,7 @@ export const ContactsSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers' }} />
+      <BackLink fallback={{ to: '/chamber-contacts' }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['contacts.title']()}</SectionHeaderTitle>

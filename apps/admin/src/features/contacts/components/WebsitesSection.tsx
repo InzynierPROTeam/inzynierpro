@@ -40,7 +40,7 @@ export const WebsitesSection = () => {
         className="self-start"
         render={
           <Link
-            to="/chambers/contacts/$ownerKind/$ownerId/add-website"
+            to="/chamber-contacts/$ownerKind/$ownerId/add-website"
             params={params}
           />
         }

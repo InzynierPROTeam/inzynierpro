@@ -2,14 +2,14 @@ import { GeneralChamberParams } from '@inzpro/api-contracts/modules/admin-proces
 import { createFileRoute } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { seo } from '~admin/config/app'
-import { NewChecklistItemPage } from '~admin/features/process/NewChecklistItemPage'
+import { NewStagePage } from '~admin/features/process/NewStagePage'
 import { m } from '~admin/paraglide/messages.js'
 
 export const Route = createFileRoute(
-  '/_authenticated/_staff/chambers/process/$generalChamberId_/add-item',
+  '/_authenticated/_staff/chamber-process/$generalChamberId_/add-stage',
 )({
   params: { parse: params => Schema.decodeSync(GeneralChamberParams)(params) },
-  head: () => ({ meta: seo({ title: m['process.addItem']() }) }),
-  staticData: { backLabel: m['process.addItem'] },
-  component: NewChecklistItemPage,
+  head: () => ({ meta: seo({ title: m['process.addStage']() }) }),
+  staticData: { backLabel: m['process.addStage'] },
+  component: NewStagePage,
 })

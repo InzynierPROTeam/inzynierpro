@@ -34,7 +34,7 @@ export const ChecklistSection = () => {
         className="self-start"
         render={
           <Link
-            to="/chambers/process/$generalChamberId/add-item"
+            to="/chamber-process/$generalChamberId/add-item"
             params={params}
           />
         }

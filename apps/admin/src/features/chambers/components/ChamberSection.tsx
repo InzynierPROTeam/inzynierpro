@@ -51,7 +51,7 @@ export const ChamberSection = () => {
                 className="self-start"
                 render={
                   <Link
-                    to="/chambers/contacts/$ownerKind/$ownerId"
+                    to="/chamber-contacts/$ownerKind/$ownerId"
                     params={{ ownerKind: districtChamberOwner, ownerId: chamber.id }}
                   />
                 }

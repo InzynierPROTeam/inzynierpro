@@ -14,7 +14,7 @@ import { nextOrder } from '../lib/next-order'
 import { ChecklistItemForm } from './ChecklistItemForm'
 import { ManagedProcessData } from './ManagedProcessData'
 
-const route = getRouteApi('/_authenticated/_staff/chambers/process/$generalChamberId_/add-item')
+const route = getRouteApi('/_authenticated/_staff/chamber-process/$generalChamberId_/add-item')
 
 export const NewChecklistItemSection = () => {
   const params = route.useParams()
@@ -23,7 +23,7 @@ export const NewChecklistItemSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers/process/$generalChamberId', params }} />
+      <BackLink fallback={{ to: '/chamber-process/$generalChamberId', params }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['process.addItem']()}</SectionHeaderTitle>
@@ -40,7 +40,7 @@ export const NewChecklistItemSection = () => {
                 params,
                 payload: Schema.decodeSync(ChecklistItemPayload)(entry),
               })
-              await navigate({ to: '/chambers/process/$generalChamberId', params })
+              await navigate({ to: '/chamber-process/$generalChamberId', params })
             }}
           />
         )}

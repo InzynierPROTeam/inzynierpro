@@ -1,16 +1,15 @@
-import { ChecklistItemPayload } from '@inzpro/api-contracts/modules/admin-process/requests'
 import type {
   ManagedChecklistItem,
   ManagedProcessStage,
 } from '@inzpro/api-contracts/modules/admin-process/responses'
-import { Schema } from 'effect'
+import { Link } from '@tanstack/react-router'
+import { EditRecordLink } from '~admin/features/chambers/components/EditRecordLink'
 import { RecordActions } from '~admin/features/chambers/components/RecordActions'
 import { RecordCard } from '~admin/features/chambers/components/RecordCard'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useCheckChecklistItemMutation } from '../hooks/useCheckChecklistItemMutation'
-import { useEditChecklistItemMutation } from '../hooks/useEditChecklistItemMutation'
-import { ChecklistItemForm } from './ChecklistItemForm'
+import { processRouteApi } from '../utils'
 
 type ChecklistItemCardProps = {
   item: ManagedChecklistItem
@@ -18,7 +17,7 @@ type ChecklistItemCardProps = {
 }
 
 export const ChecklistItemCard = ({ item, stages }: ChecklistItemCardProps) => {
-  const edit = useEditChecklistItemMutation()
+  const routeParams = processRouteApi.useParams()
   const check = useCheckChecklistItemMutation()
   const params = { itemId: item.id }
 
@@ -29,21 +28,22 @@ export const ChecklistItemCard = ({ item, stages }: ChecklistItemCardProps) => {
       published={item.published}
       checkedAt={item.checkedAt}
       actions={
-        <RecordActions
-          name={item.text}
-          pending={check.isPending}
-          check={() => check.mutateAsync({ params })}
-        />
+        <>
+          <EditRecordLink
+            link={
+              <Link
+                to="/chamber-process/$generalChamberId/items/$itemId"
+                params={{ ...routeParams, itemId: item.id }}
+              />
+            }
+          />
+          <RecordActions
+            name={item.text}
+            pending={check.isPending}
+            check={() => check.mutateAsync({ params })}
+          />
+        </>
       }
-    >
-      <ChecklistItemForm
-        item={item}
-        stages={stages}
-        pending={edit.isPending}
-        save={async entry =>
-          edit.mutateAsync({ params, payload: Schema.decodeSync(ChecklistItemPayload)(entry) })
-        }
-      />
-    </RecordCard>
+    />
   )
 }

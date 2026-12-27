@@ -12,9 +12,7 @@ import { m } from '~admin/paraglide/messages.js'
 import { useCreateOfficeMutation } from '../hooks/useCreateOfficeMutation'
 import { OfficeForm } from './OfficeForm'
 
-const route = getRouteApi(
-  '/_authenticated/_staff/chambers/contacts/$ownerKind/$ownerId_/add-office',
-)
+const route = getRouteApi('/_authenticated/_staff/chamber-contacts/$ownerKind/$ownerId_/add-office')
 
 export const NewOfficeSection = () => {
   const params = route.useParams()
@@ -23,7 +21,7 @@ export const NewOfficeSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers/contacts/$ownerKind/$ownerId', params }} />
+      <BackLink fallback={{ to: '/chamber-contacts/$ownerKind/$ownerId', params }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['contacts.addOffice']()}</SectionHeaderTitle>
@@ -33,7 +31,7 @@ export const NewOfficeSection = () => {
         pending={create.isPending}
         save={async entry => {
           await create.mutateAsync({ params, payload: Schema.decodeSync(OfficePayload)(entry) })
-          await navigate({ to: '/chambers/contacts/$ownerKind/$ownerId', params })
+          await navigate({ to: '/chamber-contacts/$ownerKind/$ownerId', params })
         }}
       />
     </section>

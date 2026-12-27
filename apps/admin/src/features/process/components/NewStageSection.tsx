@@ -14,7 +14,7 @@ import { nextOrder } from '../lib/next-order'
 import { ManagedProcessData } from './ManagedProcessData'
 import { StageForm } from './StageForm'
 
-const route = getRouteApi('/_authenticated/_staff/chambers/process/$generalChamberId_/add-stage')
+const route = getRouteApi('/_authenticated/_staff/chamber-process/$generalChamberId_/add-stage')
 
 export const NewStageSection = () => {
   const params = route.useParams()
@@ -23,7 +23,7 @@ export const NewStageSection = () => {
 
   return (
     <section className="app-layout-section max-w-3xl gap-6">
-      <BackLink fallback={{ to: '/chambers/process/$generalChamberId', params }} />
+      <BackLink fallback={{ to: '/chamber-process/$generalChamberId', params }} />
       <SectionHeader>
         <SectionHeaderContent>
           <SectionHeaderTitle render={<h1 />}>{m['process.addStage']()}</SectionHeaderTitle>
@@ -39,7 +39,7 @@ export const NewStageSection = () => {
                 params,
                 payload: Schema.decodeSync(NewProcessStagePayload)(entry),
               })
-              await navigate({ to: '/chambers/process/$generalChamberId', params })
+              await navigate({ to: '/chamber-process/$generalChamberId', params })
             }}
           />
         )}

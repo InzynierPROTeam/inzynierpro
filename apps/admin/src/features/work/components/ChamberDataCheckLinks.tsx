@@ -24,7 +24,7 @@ export const ChamberDataCheckLinks = ({
         variant="outline"
         render={
           <Link
-            to="/chambers/contacts/$ownerKind/$ownerId"
+            to="/chamber-contacts/$ownerKind/$ownerId"
             params={{
               ownerKind:
                 chamberType === workTargetGeneralChamber
@@ -42,7 +42,7 @@ export const ChamberDataCheckLinks = ({
         variant="outline"
         render={
           <Link
-            to="/chambers/process/$generalChamberId"
+            to="/chamber-process/$generalChamberId"
             params={{ generalChamberId: GeneralChamberId.make(chamberId) }}
           />
         }
