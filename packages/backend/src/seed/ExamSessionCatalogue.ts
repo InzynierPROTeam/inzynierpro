@@ -1,6 +1,6 @@
 import { catalogueId } from './CatalogueId.js'
 
-// EXTERNAL: Verified 2026-11-13 against the official national chamber publications: The addresses are below. PIIB 2029–2030 are planning estimates, not published exam dates.
+// EXTERNAL: Verified 2026-11-13 against the official national chamber publications linked below. PIIB 2029–2030 are planning estimates, not published exam dates.
 const engineersScheduleUrl =
   'https://www.piib.org.pl/organy/krajowa-komisja-kwalifikacyjna/terminarz-posiedzen-kkk'
 

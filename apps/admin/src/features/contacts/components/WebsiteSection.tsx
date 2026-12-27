@@ -1,4 +1,5 @@
 import { WebsitePayload } from '@inzpro/api-contracts/modules/admin-contacts/requests'
+import type { ManagedChamberContacts } from '@inzpro/api-contracts/modules/admin-contacts/responses'
 import { getChamberContactsQueryOptions } from '@inzpro/queries/modules/admin-contacts/queries'
 import {
   SectionHeader,
@@ -37,13 +38,16 @@ export const WebsiteSection = () => {
       </SectionHeader>
       <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
         <SuspenseQuery
-          options={getChamberContactsQueryOptions(apiHttpClient, session.user.id, { params })}
-          isDataEmpty={() => false}
+          options={{
+            ...getChamberContactsQueryOptions(apiHttpClient, session.user.id, { params }),
+            select: (data: ManagedChamberContacts) =>
+              data.websites.find(({ id }) => id === websiteId),
+          }}
+          isDataEmpty={website => !website}
+          noDataFallback={<EmptyMessage title={m['records.notFound']()} />}
         >
-          {data => {
-            const website = data.websites.find(({ id }) => id === websiteId)
-
-            return website ? (
+          {website =>
+            website && (
               <WebsiteForm
                 key={website.id}
                 website={website}
@@ -55,10 +59,8 @@ export const WebsiteSection = () => {
                   })
                 }
               />
-            ) : (
-              <EmptyMessage title={m['records.notFound']()} />
             )
-          }}
+          }
         </SuspenseQuery>
       </SuspenseQueryWrapper>
     </section>

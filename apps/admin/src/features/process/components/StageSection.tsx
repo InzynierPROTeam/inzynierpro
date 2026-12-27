@@ -1,4 +1,5 @@
 import { ProcessStagePayload } from '@inzpro/api-contracts/modules/admin-process/requests'
+import type { ManagedProcess } from '@inzpro/api-contracts/modules/admin-process/responses'
 import { getChamberProcessQueryOptions } from '@inzpro/queries/modules/admin-process/queries'
 import {
   SectionHeader,
@@ -37,13 +38,15 @@ export const StageSection = () => {
       </SectionHeader>
       <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
         <SuspenseQuery
-          options={getChamberProcessQueryOptions(apiHttpClient, session.user.id, { params })}
-          isDataEmpty={() => false}
+          options={{
+            ...getChamberProcessQueryOptions(apiHttpClient, session.user.id, { params }),
+            select: (data: ManagedProcess) => data.stages.find(({ id }) => id === stageId),
+          }}
+          isDataEmpty={stage => !stage}
+          noDataFallback={<EmptyMessage title={m['records.notFound']()} />}
         >
-          {data => {
-            const stage = data.stages.find(({ id }) => id === stageId)
-
-            return stage ? (
+          {stage =>
+            stage && (
               <StageForm
                 key={stage.id}
                 stage={stage}
@@ -55,10 +58,8 @@ export const StageSection = () => {
                   })
                 }
               />
-            ) : (
-              <EmptyMessage title={m['records.notFound']()} />
             )
-          }}
+          }
         </SuspenseQuery>
       </SuspenseQueryWrapper>
     </section>

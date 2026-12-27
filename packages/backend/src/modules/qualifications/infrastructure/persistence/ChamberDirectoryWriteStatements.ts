@@ -8,6 +8,7 @@ import {
   districtChambers,
   examSessions,
   generalChambers,
+  processStageDates,
 } from '~backend/database/tables/qualifications.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -116,6 +117,11 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
     Request: ExamSessionId,
     Result: found,
     execute: id => sql`
+      WITH purged AS (
+        DELETE FROM ${processStageDates}
+        WHERE ${processStageDates.examSessionId} = ${id}
+          AND ${processStageDates.removedAt} IS NOT NULL
+      )
       DELETE FROM ${examSessions}
       WHERE ${examSessions.id} = ${id}
       RETURNING 1
@@ -204,6 +210,11 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
     Request: DistrictChamberId,
     Result: found,
     execute: id => sql`
+      WITH purged AS (
+        DELETE FROM ${processStageDates}
+        WHERE ${processStageDates.districtChamberId} = ${id}
+          AND ${processStageDates.removedAt} IS NOT NULL
+      )
       DELETE FROM ${districtChambers}
       WHERE ${districtChambers.id} = ${id}
       RETURNING 1

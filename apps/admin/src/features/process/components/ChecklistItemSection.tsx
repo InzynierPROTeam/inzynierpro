@@ -1,4 +1,5 @@
 import { ChecklistItemPayload } from '@inzpro/api-contracts/modules/admin-process/requests'
+import type { ManagedProcess } from '@inzpro/api-contracts/modules/admin-process/responses'
 import { getChamberProcessQueryOptions } from '@inzpro/queries/modules/admin-process/queries'
 import {
   SectionHeader,
@@ -35,17 +36,22 @@ export const ChecklistItemSection = () => {
       </SectionHeader>
       <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
         <SuspenseQuery
-          options={getChamberProcessQueryOptions(apiHttpClient, session.user.id, { params })}
-          isDataEmpty={() => false}
+          options={{
+            ...getChamberProcessQueryOptions(apiHttpClient, session.user.id, { params }),
+            select: (data: ManagedProcess) => ({
+              item: data.checklistItems.find(({ id }) => id === itemId),
+              stages: data.stages,
+            }),
+          }}
+          isDataEmpty={({ item }) => !item}
+          noDataFallback={<EmptyMessage title={m['records.notFound']()} />}
         >
-          {data => {
-            const item = data.checklistItems.find(({ id }) => id === itemId)
-
-            return item ? (
+          {({ item, stages }) =>
+            item && (
               <ChecklistItemForm
                 key={item.id}
                 item={item}
-                stages={data.stages}
+                stages={stages}
                 pending={edit.isPending}
                 save={async entry =>
                   edit.mutateAsync({
@@ -54,10 +60,8 @@ export const ChecklistItemSection = () => {
                   })
                 }
               />
-            ) : (
-              <EmptyMessage title={m['records.notFound']()} />
             )
-          }}
+          }
         </SuspenseQuery>
       </SuspenseQueryWrapper>
     </section>

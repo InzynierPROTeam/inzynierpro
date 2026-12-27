@@ -6,10 +6,16 @@ import {
 } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import {
+  formalitiesProcessStagePhase,
+  ProcessStageCode,
+} from '@inzpro/domain/modules/qualification-process/process-stage'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { overlap } from '~backend/testing/Overlap.js'
+import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import {
@@ -18,7 +24,9 @@ import {
   recordInUse,
   recordMissing,
 } from '../../application/ports/ChamberDirectoryRepository.js'
+import { ProcessEditingRepository } from '../../application/ports/ProcessEditingRepository.js'
 import * as SqlChamberDirectoryRepository from './SqlChamberDirectoryRepository.js'
+import * as SqlProcessEditingRepository from './SqlProcessEditingRepository.js'
 
 const architects = GeneralChamberId.make('50000000-0000-7000-8000-000000000002')
 const seededSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
@@ -38,7 +46,13 @@ const entry = {
 
 integration('SqlChamberDirectoryRepository', shared => {
   shared.layer(
-    onTestDatabase(Layer.mergeAll(SqlChamberDirectoryRepository.layer, Transaction.layer)),
+    onTestDatabase(
+      Layer.mergeAll(
+        SqlChamberDirectoryRepository.layer,
+        SqlProcessEditingRepository.layer,
+        Transaction.layer,
+      ),
+    ),
   )(it => {
     it.effect('creates, locks, saves and deletes one exam session', () =>
       Effect.gen(function* () {
@@ -62,6 +76,48 @@ integration('SqlChamberDirectoryRepository', shared => {
         expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordMissing)
         expect(yield* chamberDirectoryRepository.deleteSession(other)).toBe(recordDeleted)
       }),
+    )
+
+    it.effect('deletes a session whose only stage date was removed', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+          const processEditingRepository = yield* ProcessEditingRepository
+
+          const examSessionId = yield* chamberDirectoryRepository.createSession(
+            architects,
+            entry,
+            checkedAt,
+          )
+
+          const stageId = yield* QualificationFixtures.addProcessStage({
+            generalChamberId: architects,
+            code: ProcessStageCode.make('removed-date'),
+            name: 'removed-date',
+            description: paragraphs('removed-date'),
+            phase: formalitiesProcessStagePhase,
+            sortOrder: 903,
+            published: true,
+            sourceUrl: entry.sourceUrl,
+            checkedAt,
+          })
+
+          const dateId = yield* QualificationFixtures.addProcessStageDate({
+            stageId,
+            examSessionId,
+            districtChamberId: Option.none(),
+            startsAt: checkedAt,
+            endsAt: Option.none(),
+            isConfirmed: true,
+            sourceUrl: entry.sourceUrl,
+            checkedAt,
+          })
+
+          yield* processEditingRepository.removeDate(dateId, checkedAt)
+
+          expect(yield* chamberDirectoryRepository.deleteSession(examSessionId)).toBe(recordDeleted)
+        }),
+      ),
     )
 
     it.effect('makes a second editor wait for each locked row', () =>

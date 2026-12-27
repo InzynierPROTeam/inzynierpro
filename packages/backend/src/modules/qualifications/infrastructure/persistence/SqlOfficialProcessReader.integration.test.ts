@@ -13,6 +13,7 @@ import * as QualificationFixtures from '~backend/testing/QualificationFixtures.j
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { OfficialProcessReader } from '../../application/ports/OfficialProcessReader.js'
+import { ProcessEditingRepository } from '../../application/ports/ProcessEditingRepository.js'
 import * as Qualifications from '../../layers.js'
 
 const engineers = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')
@@ -114,6 +115,33 @@ integration('SqlOfficialProcessReader', shared => {
           expect(own(shared)).toEqual(['shared'])
           expect(elsewhere.stages.map(stage => stage.id)).not.toContain(first)
           expect(own(elsewhere)).toEqual([])
+        }),
+      ),
+    )
+
+    it.effect('tells the district whose date was removed about it, and nobody else', () =>
+      QualificationFixtures.rolledBack(
+        Effect.gen(function* () {
+          const officialProcessReader = yield* OfficialProcessReader
+          const processEditingRepository = yield* ProcessEditingRepository
+          const stage = yield* addStage('removed', -40)
+
+          const removed = yield* addDate(stage, 'mine', {
+            districtChamberId: Option.some(myDistrict),
+          })
+
+          yield* processEditingRepository.removeDate(removed, checkedAt)
+
+          const scheduleOf = (district: DistrictChamberId) =>
+            officialProcessReader.schedule(engineers, sessionId, Option.some(district))
+
+          const mine = yield* scheduleOf(myDistrict)
+
+          expect(mine.dates.map(date => date.stageId)).not.toContain(stage)
+          expect(mine.removedDistrictDates).toContainEqual(
+            expect.objectContaining({ stageId: stage, removedAt: Option.some(checkedAt) }),
+          )
+          expect((yield* scheduleOf(otherDistrict)).removedDistrictDates).toEqual([])
         }),
       ),
     )

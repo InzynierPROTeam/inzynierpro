@@ -1,6 +1,7 @@
 import { expect, it } from '@effect/vitest'
+import { ChamberDataCheck } from '@inzpro/api-contracts/modules/work-items/responses'
 import { WorkSourceCount } from '@inzpro/domain/modules/work-items/work-item'
-import { DateTime, Option } from 'effect'
+import { DateTime, Option, Schema } from 'effect'
 
 import { idOf, itemIdOf, question } from '../testing/WorkItemSamples.js'
 import * as WorkItemResponseMapper from './WorkItemResponseMapper.js'
@@ -77,4 +78,15 @@ it('answers a target without a current version with no revision', () => {
       new Map<never, string>(),
     ),
   ).toMatchObject({ ...question, revisionId: null, questionText: null })
+})
+
+it('answers a chamber data check without a session as the contract has it', () => {
+  const response = WorkItemResponseMapper.toChamberDataCheckResponse({
+    chamberType: 'district_chamber',
+    chamberId: idOf(51),
+    reason: 'stale_contacts',
+    examSessionId: Option.none(),
+  })
+
+  expect(Schema.decodeSync(ChamberDataCheck)(response)).toEqual(response)
 })
