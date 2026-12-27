@@ -11,11 +11,11 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Schema } from 'effect'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import { createPath } from '../actions'
 import { useInvalidatePathCatalogue } from '../hooks/useInvalidatePathCatalogue'
-import { CataloguePartSelect } from './CataloguePartSelect'
 
 type NewPathFormProps = { catalogue: PathCatalogue }
 
@@ -73,7 +73,7 @@ export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
     >
       <form.Field name="specializationId">
         {field => (
-          <CataloguePartSelect
+          <SelectField
             label={m['pathCatalogue.specialization']()}
             value={field.state.value}
             items={catalogue.specializations.map(specialization => ({
@@ -89,7 +89,7 @@ export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
       </form.Field>
       <form.Field name="qualificationKindId">
         {field => (
-          <CataloguePartSelect
+          <SelectField
             label={m['pathCatalogue.kind']()}
             value={field.state.value}
             items={catalogue.kinds.map(({ id, name }) => ({ value: id, label: name }))}
@@ -99,7 +99,7 @@ export const NewPathForm = ({ catalogue }: NewPathFormProps) => {
       </form.Field>
       <form.Field name="qualificationScopeId">
         {field => (
-          <CataloguePartSelect
+          <SelectField
             label={m['pathCatalogue.scope']()}
             value={field.state.value}
             items={catalogue.scopes.map(({ id, name }) => ({ value: id, label: name }))}

@@ -5,6 +5,7 @@ import { toast } from '@inzpro/ui/components/toast'
 import { useMutation } from '@tanstack/react-query'
 import { Array as Arr } from 'effect'
 import { ArrowDown, ArrowUp } from 'lucide-react'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 import { movedBy } from '~admin/utils/moved-by'
 
@@ -41,7 +42,7 @@ export const PathCategoryOrder = ({ pathId, categories }: PathCategoryOrderProps
   }
 
   return ordered.length === 0 ? (
-    <p className="text-muted-foreground text-sm">{m['oralCategories.noneOnPath']()}</p>
+    <EmptyMessage title={m['oralCategories.noneOnPath']()} />
   ) : (
     <ol className="flex w-full max-w-2xl flex-col gap-2">
       {ordered.map((category, index) => (

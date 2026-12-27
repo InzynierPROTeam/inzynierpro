@@ -17,6 +17,13 @@ import { m } from '~admin/paraglide/messages.js'
 import { CatalogueEntries } from './CatalogueEntries'
 import { CataloguePaths } from './CataloguePaths'
 
+const CatalogueSkeleton = () => (
+  <>
+    <Skeleton className="h-48 w-full" />
+    <Skeleton className="h-64 w-full" />
+  </>
+)
+
 export const PathCatalogueSection = () => {
   const { session } = staffRouteApi.useRouteContext()
 
@@ -33,7 +40,7 @@ export const PathCatalogueSection = () => {
           </Button>
         </SectionHeaderActions>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
+      <SuspenseQueryWrapper fallback={<CatalogueSkeleton />}>
         <SuspenseQuery
           options={getPathCatalogueQueryOptions(apiHttpClient, session.user.id)}
           isDataEmpty={() => false}

@@ -1,4 +1,5 @@
 import { BackLink } from '~admin/components/BackLink'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
 import { categoryRouteApi } from '../utils'
@@ -22,7 +23,7 @@ export const CategorySection = () => {
               paths={data.paths}
             />
           ) : (
-            <p className="text-muted-foreground text-sm">{m['oralCategories.notFound']()}</p>
+            <EmptyMessage title={m['oralCategories.notFound']()} />
           )
         }}
       </ManagedCategories>

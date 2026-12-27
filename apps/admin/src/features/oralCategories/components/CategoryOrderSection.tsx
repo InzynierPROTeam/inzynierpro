@@ -5,10 +5,10 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { useNavigate } from '@tanstack/react-router'
 import { BackLink } from '~admin/components/BackLink'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import { categoryOrderRouteApi } from '../utils'
-import { CategoryPathSelect } from './CategoryPathSelect'
 import { ManagedCategories } from './ManagedCategories'
 import { PathCategoryOrder } from './PathCategoryOrder'
 
@@ -27,9 +27,12 @@ export const CategoryOrderSection = () => {
       <ManagedCategories>
         {data => (
           <>
-            <CategoryPathSelect
-              paths={data.paths}
-              pathId={pathId}
+            <SelectField
+              className="max-w-2xl"
+              label={m['oralCategories.path']()}
+              placeholder={m['oralCategories.choosePath']()}
+              value={pathId}
+              items={data.paths.map(path => ({ value: path.id, label: path.name }))}
               onChange={path => void navigate({ to: '/oral-categories/order', search: { path } })}
             />
             {pathId !== undefined && (

@@ -27,6 +27,15 @@ const NoSeries = () => (
   </Empty>
 )
 
+const NewEditionSkeleton = () => (
+  <div className="flex w-full max-w-2xl flex-col gap-4">
+    <Skeleton className="h-16 w-full" />
+    <Skeleton className="h-16 w-full" />
+    <Skeleton className="h-16 w-full" />
+    <Skeleton className="h-9 w-32" />
+  </div>
+)
+
 export const NewEditionSection = () => {
   const { session } = staffRouteApi.useRouteContext()
 
@@ -38,7 +47,7 @@ export const NewEditionSection = () => {
           <SectionHeaderTitle render={<h1 />}>{m['syllabi.addEdition']()}</SectionHeaderTitle>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full max-w-2xl" />}>
+      <SuspenseQueryWrapper fallback={<NewEditionSkeleton />}>
         <SuspenseQuery
           options={getSyllabusOptionsQueryOptions(apiHttpClient, session.user.id)}
           isDataEmpty={options => options.series.length === 0}

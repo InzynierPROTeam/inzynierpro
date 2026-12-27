@@ -1,4 +1,5 @@
 import type { SyllabusReview } from '@inzpro/api-contracts/modules/work-items/responses'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
 import { SyllabusReviewPath } from './SyllabusReviewPath'
@@ -12,7 +13,7 @@ export const SyllabusReviewPaths = ({ paths, advisories }: SyllabusReviewPathsPr
   <div className="flex flex-col gap-3 text-sm wrap-anywhere">
     <h3 className="font-medium">{m['work.syllabusPaths']()}</h3>
     {paths.length === 0 ? (
-      <p className="text-muted-foreground">{m['work.syllabusNoPaths']()}</p>
+      <EmptyMessage title={m['work.syllabusNoPaths']()} />
     ) : (
       <ul className="flex flex-col gap-3">
         {paths.map(path => (

@@ -7,11 +7,19 @@ import { apiHttpClient } from '~admin/lib/api-client'
 
 type ManagedCategoriesProps = { children: (data: ManagedOralCategories) => React.ReactElement }
 
+const CategoriesSkeleton = () => (
+  <div className="flex flex-col gap-3">
+    <Skeleton className="h-16 w-full" />
+    <Skeleton className="h-16 w-full" />
+    <Skeleton className="h-16 w-full" />
+  </div>
+)
+
 export const ManagedCategories = ({ children }: ManagedCategoriesProps) => {
   const { session } = staffRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full" />}>
+    <SuspenseQueryWrapper fallback={<CategoriesSkeleton />}>
       <SuspenseQuery
         options={getManagedOralCategoriesQueryOptions(apiHttpClient, session.user.id)}
         isDataEmpty={() => false}

@@ -1,13 +1,14 @@
 import type { ManagedOralCategories } from '@inzpro/api-contracts/modules/oral-categories/responses'
 import { Card, CardContent } from '@inzpro/ui/components/card'
 import { Link } from '@tanstack/react-router'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
 type CategoryListProps = { data: ManagedOralCategories }
 
 export const CategoryList = ({ data }: CategoryListProps) =>
   data.categories.length === 0 ? (
-    <p className="text-muted-foreground text-sm">{m['oralCategories.empty']()}</p>
+    <EmptyMessage title={m['oralCategories.empty']()} />
   ) : (
     <Card>
       <CardContent>

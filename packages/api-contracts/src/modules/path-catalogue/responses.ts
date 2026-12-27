@@ -1,4 +1,5 @@
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import { AssignmentCount } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -29,7 +30,7 @@ export const PathCatalogue = Schema.Struct({
       qualificationKindId: QualificationKindId,
       qualificationScopeId: QualificationScopeId,
       published: Schema.Boolean,
-      assignmentCount: Schema.Int,
+      assignmentCount: AssignmentCount,
     }),
   ),
 })

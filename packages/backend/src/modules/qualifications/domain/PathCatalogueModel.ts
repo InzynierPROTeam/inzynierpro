@@ -1,4 +1,5 @@
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import type { AssignmentCount } from '@inzpro/domain/modules/qualification-paths/catalogue'
 import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import type { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -22,7 +23,7 @@ export type NewCataloguePath = {
 export type CataloguePath = NewCataloguePath & {
   readonly id: QualificationPathId
   readonly published: boolean
-  readonly assignmentCount: number
+  readonly assignmentCount: AssignmentCount
 }
 
 export type PathCatalogue = {

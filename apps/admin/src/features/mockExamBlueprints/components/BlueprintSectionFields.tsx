@@ -7,6 +7,7 @@ import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { FieldError } from '@inzpro/ui/components/field'
 import { Input } from '@inzpro/ui/components/input'
 import { Label } from '@inzpro/ui/components/label'
+import { EmptyMessage } from '~admin/components/EmptyMessage'
 import { m } from '~admin/paraglide/messages.js'
 
 import { selectableDocuments, type BlueprintSectionValue } from '../lib/blueprint-form'
@@ -66,7 +67,7 @@ export const BlueprintSectionFields = ({
       />
       <span className="text-sm font-medium">{m['mockExamBlueprints.documents']()}</span>
       {choices.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{m['mockExamBlueprints.noDocuments']()}</p>
+        <EmptyMessage title={m['mockExamBlueprints.noDocuments']()} />
       ) : (
         <div className="flex max-h-64 min-w-0 flex-col gap-2 overflow-y-auto rounded-md border p-2">
           {choices.map(document => (
