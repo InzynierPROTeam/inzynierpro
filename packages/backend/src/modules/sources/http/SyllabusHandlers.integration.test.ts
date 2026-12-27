@@ -13,6 +13,7 @@ import { EliIdentifier } from '@inzpro/domain/modules/learning-content/eli-ident
 import { ReferenceDocumentCode } from '@inzpro/domain/modules/learning-content/reference-document'
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import { DateTime, Effect } from 'effect'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
@@ -23,6 +24,26 @@ import * as SourcePdfFiles from '../testing/SourcePdfFiles.js'
 const managing: UserAccess = { role: staffRole, permissions: [sourcesManagePermission] }
 
 const editing: UserAccess = { role: staffRole, permissions: [contentEditPermission] }
+
+const standardsListPdf = Effect.promise(async () => {
+  const pdf = await PDFDocument.create()
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  const page = pdf.addPage([595, 842])
+
+  const write = (x: number, y: number, text: string) => page.drawText(text, { x, y, size: 8, font })
+
+  ;['Kb', 'ID', 'IM', 'IKl', 'IKz', 'IH', 'IW', 'IT', 'IS', 'IE'].forEach((name, index) =>
+    write(346 + index * 23, 757, name),
+  )
+  ;['1', '2', '3'].forEach((number, index) => write(47 + index * 80, 742, number))
+  write(50, 702, '1')
+  write(88, 702, '990001')
+  write(126, 702, 'Probe norm.')
+  write(126, 680, 'PN-B-00001:2004')
+  write(346, 702, 'P')
+
+  return new Uint8Array(await pdf.save())
+})
 
 const on = (date: string) => dateTimeUtcToUtcIsoDateTime(DateTime.makeUnsafe(date))
 
@@ -142,6 +163,65 @@ integration('the syllabus endpoints', shared => {
         }).pipe(Effect.flip)
 
         expect(refused).toEqual(new SyllabusRefused({ reason: 'repeatedPath' }))
+      }),
+    )
+
+    it.effect('proposes the items of an uploaded list of standards', () =>
+      Effect.gen(function* () {
+        const { client } = yield* staffVisitor(managing)
+        const options = yield* client.AdminSyllabi.GetSyllabusOptions()
+        const chamber = options.chambers.find(candidate => candidate.shortName === 'PIIB')
+
+        const session = options.sessions.find(
+          candidate => candidate.generalChamberId === chamber?.id,
+        )
+
+        if (chamber === undefined || session === undefined) {
+          return yield* Effect.die('The seeded engineers chamber is missing')
+        }
+
+        const series =
+          options.series.find(
+            candidate =>
+              candidate.generalChamberId === chamber.id && candidate.kind === 'standards',
+          ) ??
+          (yield* client.AdminSyllabi.CreateSyllabusSeries({
+            payload: { generalChamberId: chamber.id, kind: 'standards', name: 'Probe norms' },
+          }))
+
+        const bytes = yield* standardsListPdf
+
+        const upload = yield* client.AdminSourcePdfs.RequestSourcePdf({
+          payload: { size: ByteSize.make(bytes.byteLength) },
+        })
+
+        expect(yield* SourcePdfFiles.putFile(upload.uploadUrl, bytes)).toBe(200)
+
+        yield* client.AdminSourcePdfs.ConfirmSourcePdf({ params: { assetId: upload.assetId } })
+
+        const { id: editionId } = yield* client.AdminSyllabi.CreateSyllabusEdition({
+          payload: {
+            seriesId: series.id,
+            number: `probe-${upload.assetId}`,
+            publishedOn: on('2026-09-01'),
+            stateDate: on('2026-08-31'),
+            sessionIds: [session.id],
+            pdfAssetId: upload.assetId,
+          },
+        })
+
+        const reading = yield* client.AdminSyllabi.ReadSyllabusEdition({ params: { editionId } })
+
+        expect(reading.stateDate).toBeNull()
+        expect(reading.items).toMatchObject([
+          {
+            title: 'Probe norm.',
+            target: { kind: 'document' },
+            document: { abbreviation: 'PN-B-00001:2004' },
+            problems: [],
+          },
+        ])
+        expect(reading.items[0]?.paths.length).toBeGreaterThan(0)
       }),
     )
 

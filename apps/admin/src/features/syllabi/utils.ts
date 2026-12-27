@@ -11,6 +11,7 @@ import {
   listedAmendmentMode,
   noAmendmentMode,
   standardsSyllabus,
+  type SyllabusReadingProblem,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { getRouteApi } from '@tanstack/react-router'
@@ -64,4 +65,12 @@ export const buildStatusNames: Record<SyllabusBuildStatus, () => string> = {
   queued: m['syllabi.buildQueued'],
   built: m['syllabi.buildBuilt'],
   failed: m['syllabi.buildFailed'],
+}
+
+export const readingProblemNames: Record<SyllabusReadingProblem, () => string> = {
+  unreadableCitation: m['syllabi.problemUnreadableCitation'],
+  unreadableAmendment: m['syllabi.problemUnreadableAmendment'],
+  unknownMarking: m['syllabi.problemUnknownMarking'],
+  noApplicability: m['syllabi.problemNoApplicability'],
+  unknownCitation: m['syllabi.problemUnknownCitation'],
 }

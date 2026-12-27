@@ -93,6 +93,8 @@ const iarpLines = {
   6: { kind: combinedQualificationKindCode, scope: restrictedQualificationScopeCode },
 } as const
 
+export const iarpLineNumbers = [1, 2, 3, 4, 5, 6] as const
+
 export type IarpLine = keyof typeof iarpLines
 
 export const iarpPaths = (line: IarpLine): SyllabusPathCodes => ({

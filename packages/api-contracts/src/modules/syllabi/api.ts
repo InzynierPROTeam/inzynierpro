@@ -75,6 +75,16 @@ export const SaveSyllabusInterpretationEndpoint = HttpApiEndpoint.post(
   },
 ).middleware(AccountWriteLimit)
 
+export const ReadSyllabusEditionEndpoint = HttpApiEndpoint.post(
+  'ReadSyllabusEdition',
+  '/editions/:editionId/reading',
+  {
+    params: SyllabusEditionParams,
+    success: Responses.SyllabusReading,
+    error: [...staffOperationErrors, SyllabusNotFound, SyllabusRefused, CitationUnavailable],
+  },
+).middleware(AccountWriteLimit)
+
 export const LookupCitationEndpoint = HttpApiEndpoint.get('LookupCitation', '/citations', {
   query: CitationQuery,
   success: Responses.LegalCitation,
@@ -88,6 +98,7 @@ export const AdminSyllabiApi = HttpApiGroup.make('AdminSyllabi')
   .add(CreateSyllabusEditionEndpoint)
   .add(GetSyllabusEditionEndpoint)
   .add(SaveSyllabusInterpretationEndpoint)
+  .add(ReadSyllabusEditionEndpoint)
   .add(LookupCitationEndpoint)
   .middleware(Authentication)
   .prefix('/admin/syllabi')

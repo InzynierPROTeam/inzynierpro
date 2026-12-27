@@ -28,7 +28,7 @@ export const readEliIdentifier = (input: string): Option.Option<EliIdentifier> =
 }
 
 const journalCitationPattern =
-  /(Dz\.\s?U\.|M\.\s?P\.)(?:\s*z)?\s*(\d{4}|\d{2})(?:\s*r\.)?(?:(?:\s*Nr\s*\d+,?)?\s*poz\.\s*|\.(?:\d+\.)?)(\d+)/u
+  /(Dz\.\s?U\.|M\.\s?P\.)(?:\s*z)?\s*(\d{4}|\d{2})(?:\s*r\.)?(?:(?:\s*[Nn]r\s*\d+,?)?\s*poz\.\s*|\.(?:\d+\.)?)(\d+)/iu
 
 const firstTwoDigitYearOfLastCentury = 50
 
@@ -48,7 +48,9 @@ const readJournalCitation = (text: string) => {
       ? year
       : `${Number(year) < firstTwoDigitYearOfLastCentury ? '20' : '19'}${year}`
 
-  return readEliIdentifier(`${journal?.startsWith('M') ? 'MP' : 'DU'}/${fullYear}/${position}`)
+  return readEliIdentifier(
+    `${journal?.toUpperCase().startsWith('M') ? 'MP' : 'DU'}/${fullYear}/${position}`,
+  )
 }
 
 export const readCitation = (text: string): Option.Option<EliIdentifier> =>

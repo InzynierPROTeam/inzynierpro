@@ -898,6 +898,18 @@
     "openEdition": "Otwórz wydanie",
     "buildQueued": "Budowanie",
     "buildBuilt": "Zbudowane",
-    "buildFailed": "Błąd budowania"
+    "buildFailed": "Błąd budowania",
+    "readFile": "Odczytaj z PDF",
+    "reading": "Odczytuję wykaz…",
+    "read": "Odczytano wykaz. Sprawdź pozycje i zapisz.",
+    "readError": "Nie udało się odczytać wykazu.",
+    "toVerify": "Do sprawdzenia",
+    "verified": "Sprawdziłem tę pozycję",
+    "unverified": "Sprawdź pozycję i potwierdź to przed zapisem.",
+    "problemUnreadableCitation": "Nie udało się odczytać publikatora.",
+    "problemUnreadableAmendment": "Nie udało się odczytać którejś zmiany.",
+    "problemUnknownMarking": "Wykaz zawiera nieznane lub brakujące oznaczenie zakresu.",
+    "problemNoApplicability": "Nie rozpoznano żadnej ścieżki.",
+    "problemUnknownCitation": "ELI nie zna tego publikatora."
   }
 }

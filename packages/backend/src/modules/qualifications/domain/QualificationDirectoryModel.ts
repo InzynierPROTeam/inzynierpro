@@ -8,6 +8,7 @@ import type { DateTime } from 'effect'
 
 export type DirectoryChamber = {
   readonly id: GeneralChamberId
+  readonly code: string
   readonly shortName: string
 }
 

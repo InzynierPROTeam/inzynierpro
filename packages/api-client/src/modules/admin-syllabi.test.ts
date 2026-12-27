@@ -5,7 +5,7 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 
-import { lookupCitation, saveSyllabusInterpretation } from './admin-syllabi.js'
+import { lookupCitation, readSyllabusEdition, saveSyllabusInterpretation } from './admin-syllabi.js'
 
 const { editionId } = Schema.decodeSync(SyllabusEditionParams)({
   editionId: '21000000-0000-7000-8000-000000000001',
@@ -61,5 +61,21 @@ test('looks a citation up', () =>
       )
 
       expect(citation.title).toBe('Building law')
+    },
+  ))
+
+test('asks for an edition to be read', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'POST',
+        '/api/v1/admin/syllabi/editions/:editionId/reading',
+        Effect.succeed(HttpServerResponse.jsonUnsafe({ stateDate: null, items: [] })),
+      ),
+    ],
+    async ({ httpClient }) => {
+      const reading = await runApi(readSyllabusEdition({ params: { editionId } }), httpClient)
+
+      expect(reading.items).toEqual([])
     },
   ))

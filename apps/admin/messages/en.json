@@ -894,6 +894,18 @@
     "openEdition": "Open edition",
     "buildQueued": "Building",
     "buildBuilt": "Built",
-    "buildFailed": "Build failed"
+    "buildFailed": "Build failed",
+    "readFile": "Read from the PDF",
+    "reading": "Reading the list…",
+    "read": "The list was read. Check the items and save.",
+    "readError": "The list could not be read.",
+    "toVerify": "To check",
+    "verified": "I have checked this item",
+    "unverified": "Check the item and confirm it before saving.",
+    "problemUnreadableCitation": "The citation could not be read.",
+    "problemUnreadableAmendment": "One of the amendments could not be read.",
+    "problemUnknownMarking": "The list has an unknown or missing scope marking.",
+    "problemNoApplicability": "No path was recognised.",
+    "problemUnknownCitation": "ELI does not know this citation."
   }
 }

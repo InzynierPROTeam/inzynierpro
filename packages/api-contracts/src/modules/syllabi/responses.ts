@@ -12,6 +12,7 @@ import {
   SyllabusEditionId,
   SyllabusInterpretationId,
   SyllabusKind,
+  SyllabusReadingProblem,
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import { QualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
@@ -21,7 +22,7 @@ import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/s
 import { Schema } from 'effect'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
-import { SyllabusItemPayload } from './requests.js'
+import { SyllabusItemPayload, SyllabusTargetPayload } from './requests.js'
 
 export const SyllabusSeries = Schema.Struct({
   id: SyllabusSeriesId,
@@ -98,6 +99,26 @@ export const SyllabusListedItem = Schema.Struct({
 })
 
 export type SyllabusListedItem = typeof SyllabusListedItem.Type
+
+export const SyllabusProposedItem = Schema.Struct({
+  title: Schema.String,
+  target: Schema.NullOr(SyllabusTargetPayload),
+  document: Schema.NullOr(SyllabusItemDocument),
+  paths: Schema.Array(
+    Schema.Struct({ pathId: QualificationPathId, depth: Schema.NullOr(KnowledgeDepth) }),
+  ),
+  partialScope: Schema.NullOr(Schema.String),
+  problems: Schema.Array(SyllabusReadingProblem),
+})
+
+export type SyllabusProposedItem = typeof SyllabusProposedItem.Type
+
+export const SyllabusReading = Schema.Struct({
+  stateDate: Schema.NullOr(UtcIsoDateTime),
+  items: Schema.Array(SyllabusProposedItem),
+})
+
+export type SyllabusReading = typeof SyllabusReading.Type
 
 export const SyllabusEditionDetails = Schema.Struct({
   edition: SyllabusEdition,

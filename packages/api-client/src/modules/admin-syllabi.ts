@@ -6,6 +6,7 @@ import type {
   GetSyllabusEditionEndpoint,
   SaveSyllabusInterpretationEndpoint,
   LookupCitationEndpoint,
+  ReadSyllabusEditionEndpoint,
 } from '@inzpro/api-contracts/modules/syllabi/api'
 import type { Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
@@ -81,3 +82,12 @@ export type LookupCitationRequest = InferEndpointRequest<typeof LookupCitationEn
 export type LookupCitationRes = Effect.Success<ReturnType<typeof lookupCitation>>
 
 export type LookupCitationError = Effect.Error<ReturnType<typeof lookupCitation>>
+
+export const readSyllabusEdition = (req: ReadSyllabusEditionRequest) =>
+  apiAction(api => api.AdminSyllabi.ReadSyllabusEdition(req))
+
+export type ReadSyllabusEditionRequest = InferEndpointRequest<typeof ReadSyllabusEditionEndpoint>
+
+export type ReadSyllabusEditionRes = Effect.Success<ReturnType<typeof readSyllabusEdition>>
+
+export type ReadSyllabusEditionError = Effect.Error<ReturnType<typeof readSyllabusEdition>>
