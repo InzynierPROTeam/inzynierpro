@@ -10,6 +10,7 @@ import { Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
 import { ChambersTable } from './ChambersTable'
+import { GeneralChamberContacts } from './GeneralChamberContacts'
 
 export const ChambersSection = () => (
   <section className="app-layout-section gap-6">
@@ -24,6 +25,7 @@ export const ChambersSection = () => (
         </Button>
       </SectionHeaderActions>
     </SectionHeader>
+    <GeneralChamberContacts />
     <ChambersTable />
   </section>
 )

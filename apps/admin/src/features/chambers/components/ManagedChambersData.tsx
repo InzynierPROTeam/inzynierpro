@@ -5,13 +5,19 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQ
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 
-type ManagedChambersDataProps = { children: (chambers: ManagedChambers) => React.ReactElement }
+type ManagedChambersDataProps = {
+  fallback?: React.ReactNode
+  children: (chambers: ManagedChambers) => React.ReactElement
+}
 
-export const ManagedChambersData = ({ children }: ManagedChambersDataProps) => {
+export const ManagedChambersData = ({
+  fallback = <Skeleton className="h-96 w-full max-w-2xl" />,
+  children,
+}: ManagedChambersDataProps) => {
   const { session } = staffRouteApi.useRouteContext()
 
   return (
-    <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full max-w-2xl" />}>
+    <SuspenseQueryWrapper fallback={fallback}>
       <SuspenseQuery
         options={getManagedChambersQueryOptions(apiHttpClient, session.user.id)}
         isDataEmpty={() => false}
