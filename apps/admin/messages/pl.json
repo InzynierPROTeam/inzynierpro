@@ -1217,6 +1217,8 @@
     "text": "Treść",
     "stage": "Etap",
     "noStage": "Bez etapu",
-    "carriesOver": "Przenosi się na kolejną sesję"
+    "carriesOver": "Przenosi się na kolejną sesję",
+    "codeTaken": "Etap o tym kodzie już istnieje",
+    "orderTaken": "Ta kolejność jest już zajęta"
   }
 }

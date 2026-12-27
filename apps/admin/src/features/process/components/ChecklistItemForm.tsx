@@ -33,16 +33,23 @@ export type ChecklistItemValues = {
 type ChecklistItemFormProps = {
   item?: ManagedChecklistItem
   stages: ReadonlyArray<ManagedProcessStage>
+  defaultOrder?: number
   pending: boolean
   save: (entry: ChecklistItemValues) => Promise<object | void>
 }
 
-export const ChecklistItemForm = ({ item, stages, pending, save }: ChecklistItemFormProps) => {
+export const ChecklistItemForm = ({
+  item,
+  stages,
+  defaultOrder = 0,
+  pending,
+  save,
+}: ChecklistItemFormProps) => {
   const form = useForm({
     defaultValues: {
       text: item?.text ?? '',
       stageId: item?.stageId ?? noStage,
-      sortOrder: String(item?.sortOrder ?? 0),
+      sortOrder: String(item?.sortOrder ?? defaultOrder),
       sourceUrl: item?.sourceUrl ?? '',
       carriesOver: item?.carriesOver ?? false,
       published: item?.published ?? false,

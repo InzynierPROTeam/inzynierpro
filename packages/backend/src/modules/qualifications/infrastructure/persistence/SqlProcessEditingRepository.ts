@@ -77,14 +77,14 @@ export const layer = Layer.effect(
           statements.updateStage({ ...entry, id, checkedAt }).pipe(Effect.asVoid),
         wrap,
       ),
-      findDate: Effect.fn('Qualifications.SqlProcessEditingRepository.findDate')(
+      lockDate: Effect.fn('Qualifications.SqlProcessEditingRepository.lockDate')(
         scope => statements.lockDate(scope),
         wrap,
       ),
       createDate: Effect.fn('Qualifications.SqlProcessEditingRepository.createDate')(
-        (scope, entry, checkedAt) =>
+        (scope, entry, changedAt, checkedAt) =>
           statements
-            .insertDate({ ...scope, ...entry, changedAt: Option.some(checkedAt), checkedAt })
+            .insertDate({ ...scope, ...entry, changedAt, checkedAt })
             .pipe(Effect.map(row => row.id)),
         wrap,
       ),

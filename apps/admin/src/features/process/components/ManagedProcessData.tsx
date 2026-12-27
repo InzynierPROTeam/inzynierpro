@@ -1,3 +1,4 @@
+import type { GeneralChamberParams } from '@inzpro/api-contracts/modules/admin-process/requests'
 import type { ManagedProcess } from '@inzpro/api-contracts/modules/admin-process/responses'
 import { getChamberProcessQueryOptions } from '@inzpro/queries/modules/admin-process/queries'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
@@ -5,19 +6,24 @@ import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQ
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 
-import { processRouteApi } from '../utils'
+type ManagedProcessDataProps = {
+  params: typeof GeneralChamberParams.Type
+  isDataEmpty?: (process: ManagedProcess) => boolean
+  children: (process: ManagedProcess) => React.ReactElement
+}
 
-type ManagedProcessDataProps = { children: (process: ManagedProcess) => React.ReactElement }
-
-export const ManagedProcessData = ({ children }: ManagedProcessDataProps) => {
+export const ManagedProcessData = ({
+  params,
+  isDataEmpty = () => false,
+  children,
+}: ManagedProcessDataProps) => {
   const { session } = staffRouteApi.useRouteContext()
-  const params = processRouteApi.useParams()
 
   return (
     <SuspenseQueryWrapper fallback={<Skeleton className="h-48 w-full" />}>
       <SuspenseQuery
         options={getChamberProcessQueryOptions(apiHttpClient, session.user.id, { params })}
-        isDataEmpty={() => false}
+        isDataEmpty={isDataEmpty}
       >
         {children}
       </SuspenseQuery>

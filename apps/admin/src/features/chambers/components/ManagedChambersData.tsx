@@ -7,11 +7,13 @@ import { apiHttpClient } from '~admin/lib/api-client'
 
 type ManagedChambersDataProps = {
   fallback?: React.ReactNode
+  isDataEmpty?: (chambers: ManagedChambers) => boolean
   children: (chambers: ManagedChambers) => React.ReactElement
 }
 
 export const ManagedChambersData = ({
   fallback = <Skeleton className="h-96 w-full max-w-2xl" />,
+  isDataEmpty = () => false,
   children,
 }: ManagedChambersDataProps) => {
   const { session } = staffRouteApi.useRouteContext()
@@ -20,7 +22,7 @@ export const ManagedChambersData = ({
     <SuspenseQueryWrapper fallback={fallback}>
       <SuspenseQuery
         options={getManagedChambersQueryOptions(apiHttpClient, session.user.id)}
-        isDataEmpty={() => false}
+        isDataEmpty={isDataEmpty}
       >
         {children}
       </SuspenseQuery>

@@ -1,51 +1,47 @@
-import { ChecklistItemPayload } from '@inzpro/api-contracts/modules/admin-process/requests'
-import { Schema } from 'effect'
+import { Button } from '@inzpro/ui/components/button'
+import { Link } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateChecklistItemMutation } from '../hooks/useCreateChecklistItemMutation'
 import { processRouteApi } from '../utils'
-import { AddRecord } from './AddRecord'
 import { ChecklistItemCard } from './ChecklistItemCard'
-import { ChecklistItemForm } from './ChecklistItemForm'
 import { ManagedProcessData } from './ManagedProcessData'
 
 export const ChecklistSection = () => {
   const params = processRouteApi.useParams()
-  const create = useCreateChecklistItemMutation()
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <h2 className="text-lg font-medium">{m['process.checklist']()}</h2>
-      <ManagedProcessData>
+      <ManagedProcessData
+        params={params}
+        isDataEmpty={({ checklistItems }) => checklistItems.length === 0}
+      >
         {({ stages, checklistItems }) => (
-          <div className="flex min-w-0 flex-col gap-4">
-            <ul className="flex min-w-0 flex-col gap-3">
-              {checklistItems.map(item => (
-                <ChecklistItemCard
-                  key={item.id}
-                  item={item}
-                  stages={stages}
-                />
-              ))}
-            </ul>
-            <AddRecord label={m['process.addItem']()}>
-              {close => (
-                <ChecklistItemForm
-                  stages={stages}
-                  pending={create.isPending}
-                  save={async entry => {
-                    await create.mutateAsync({
-                      params,
-                      payload: Schema.decodeSync(ChecklistItemPayload)(entry),
-                    })
-                    close()
-                  }}
-                />
-              )}
-            </AddRecord>
-          </div>
+          <ul className="flex min-w-0 flex-col gap-3">
+            {checklistItems.map(item => (
+              <ChecklistItemCard
+                key={item.id}
+                item={item}
+                stages={stages}
+              />
+            ))}
+          </ul>
         )}
       </ManagedProcessData>
+      <Button
+        variant="outline"
+        className="self-start"
+        render={
+          <Link
+            to="/chambers/process/$generalChamberId/add-item"
+            params={params}
+          />
+        }
+      >
+        <Plus />
+        {m['process.addItem']()}
+      </Button>
     </div>
   )
 }

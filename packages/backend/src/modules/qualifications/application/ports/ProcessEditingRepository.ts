@@ -71,12 +71,13 @@ export class ProcessEditingRepository extends Context.Service<
       entry: ProcessStageEntry,
       checkedAt: DateTime.Utc,
     ) => Effect.Effect<void, InfrastructureError>
-    readonly findDate: (
+    readonly lockDate: (
       scope: StageDateScopeKey,
     ) => Effect.Effect<Option.Option<CurrentStageDate>, InfrastructureError>
     readonly createDate: (
       scope: StageDateScopeKey,
       entry: StageDateEntry,
+      changedAt: Option.Option<DateTime.Utc>,
       checkedAt: DateTime.Utc,
     ) => Effect.Effect<ProcessStageDateId, InfrastructureError>
     readonly saveDate: (

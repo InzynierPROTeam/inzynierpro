@@ -1,3 +1,4 @@
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { ChecklistItemId } from '@inzpro/domain/modules/qualification-process/checklist'
@@ -24,6 +25,7 @@ import * as fix from './CatalogueStubs.js'
 export const chamberId = GeneralChamberId.make('50000000-0000-7000-8000-000000000001')
 export const stageId = ProcessStageId.make('60000000-0000-7000-8000-000000000001')
 export const dateId = ProcessStageDateId.make('61000000-0000-7000-8000-000000000001')
+export const districtChamberId = DistrictChamberId.make('51000000-0000-7000-8000-000000000001')
 export const itemId = ChecklistItemId.make('62000000-0000-7000-8000-000000000001')
 export const stageCode = ProcessStageCode.make('stub-stage')
 
@@ -63,6 +65,7 @@ export const processWorld = ({
   codeTaken = false,
   orderTaken = false,
   current = Option.none<CurrentStageDate>(),
+  shared = Option.none<CurrentStageDate>(),
 } = {}) => {
   const journal = fix.makeStaffJournal()
   const owner = found ? Option.some(chamberId) : Option.none()
@@ -80,8 +83,16 @@ export const processWorld = ({
       fitsScope: () => Effect.succeed(found),
       createStage: () => Effect.succeed(stageId),
       saveStage: () => journal.note('save stage'),
-      findDate: () => Effect.succeed(current),
-      createDate: () => journal.note('create date').pipe(Effect.as(dateId)),
+      lockDate: ({ districtChamberId }) =>
+        Effect.succeed(
+          Option.isNone(districtChamberId) ? Option.orElse(shared, () => current) : current,
+        ),
+      createDate: (_, __, changedAt) =>
+        journal
+          .note(
+            `create date changed ${Option.getOrNull(Option.map(changedAt, at => at.epochMilliseconds))}`,
+          )
+          .pipe(Effect.as(dateId)),
       saveDate: (_, __, changedAt) =>
         journal.note(
           `save date changed ${Option.getOrNull(Option.map(changedAt, at => at.epochMilliseconds))}`,

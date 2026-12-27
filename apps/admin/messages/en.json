@@ -1213,6 +1213,8 @@
     "text": "Text",
     "stage": "Stage",
     "noStage": "No stage",
-    "carriesOver": "Carries over to the next session"
+    "carriesOver": "Carries over to the next session",
+    "codeTaken": "A stage with this code already exists",
+    "orderTaken": "This order is already taken"
   }
 }

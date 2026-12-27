@@ -7,7 +7,7 @@ import {
   ProcessStagePhase,
   processStagePhases,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
-import { paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { Checkbox } from '@inzpro/ui/components/checkbox'
 import { Label } from '@inzpro/ui/components/label'
@@ -17,6 +17,7 @@ import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
 import { recordOrder, recordUrl } from '~admin/features/chambers/validation'
 import { RichContentField } from '~admin/features/content/components/RichContentField'
+import { blankRichContent } from '~admin/features/content/utils/draft'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
@@ -35,6 +36,7 @@ export type StageEntry = {
 
 type StageFormProps = {
   stage?: ManagedProcessStage
+  defaultOrder?: number
   pending: boolean
   save: (entry: StageEntry) => Promise<object | void>
 }
@@ -46,7 +48,7 @@ const code = () =>
     }),
   )
 
-export const StageForm = ({ stage, pending, save }: StageFormProps) => {
+export const StageForm = ({ stage, defaultOrder = 0, pending, save }: StageFormProps) => {
   const form = useForm({
     defaultValues: {
       code: stage?.code ?? '',
@@ -54,8 +56,8 @@ export const StageForm = ({ stage, pending, save }: StageFormProps) => {
       phase: stage?.phase ?? formalitiesProcessStagePhase,
       description: stage
         ? Schema.decodeUnknownSync(RichContent)(stage.description.content)
-        : paragraphs(''),
-      sortOrder: String(stage?.sortOrder ?? 0),
+        : blankRichContent(),
+      sortOrder: String(stage?.sortOrder ?? defaultOrder),
       sourceUrl: stage?.sourceUrl ?? '',
       published: stage?.published ?? false,
     },

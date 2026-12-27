@@ -46,7 +46,12 @@ integration('SqlProcessEditingRepository', shared => {
 
         const scope = { ...process.scope, stageId }
 
-        const dateId = yield* processEditingRepository.createDate(scope, process.dateEntry, created)
+        const dateId = yield* processEditingRepository.createDate(
+          scope,
+          process.dateEntry,
+          Option.some(created),
+          created,
+        )
 
         const itemId = yield* processEditingRepository.createItem(
           chamberId,
@@ -87,7 +92,7 @@ integration('SqlProcessEditingRepository', shared => {
           checked,
         )
 
-        expect(yield* processEditingRepository.findDate(scope)).toMatchObject(
+        expect(yield* processEditingRepository.lockDate(scope)).toMatchObject(
           Option.some({ id: dateId, isConfirmed: true, changedAt: Option.some(checked) }),
         )
 

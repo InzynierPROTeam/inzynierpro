@@ -4,6 +4,7 @@ import {
   SectionHeaderDescription,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
+import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { BackLink } from '~admin/components/BackLink'
 import { ManagedChambersData } from '~admin/features/chambers/components/ManagedChambersData'
 import { m } from '~admin/paraglide/messages.js'
@@ -19,18 +20,18 @@ export const ProcessSection = () => {
   return (
     <section className="app-layout-section max-w-3xl gap-6">
       <BackLink fallback={{ to: '/chambers' }} />
-      <ManagedChambersData>
-        {({ generalChambers }) => (
-          <SectionHeader>
-            <SectionHeaderContent>
-              <SectionHeaderTitle render={<h1 />}>{m['process.title']()}</SectionHeaderTitle>
+      <SectionHeader>
+        <SectionHeaderContent>
+          <SectionHeaderTitle render={<h1 />}>{m['process.title']()}</SectionHeaderTitle>
+          <ManagedChambersData fallback={<Skeleton className="h-6 w-24" />}>
+            {({ generalChambers }) => (
               <SectionHeaderDescription>
                 {generalChambers.find(({ id }) => id === generalChamberId)?.shortName}
               </SectionHeaderDescription>
-            </SectionHeaderContent>
-          </SectionHeader>
-        )}
-      </ManagedChambersData>
+            )}
+          </ManagedChambersData>
+        </SectionHeaderContent>
+      </SectionHeader>
       <StagesSection />
       <StageDatesSection />
       <ChecklistSection />

@@ -1,22 +1,22 @@
-import { NewProcessStagePayload } from '@inzpro/api-contracts/modules/admin-process/requests'
-import { Schema } from 'effect'
+import { Button } from '@inzpro/ui/components/button'
+import { Link } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { useCreateProcessStageMutation } from '../hooks/useCreateProcessStageMutation'
 import { processRouteApi } from '../utils'
-import { AddRecord } from './AddRecord'
 import { ManagedProcessData } from './ManagedProcessData'
 import { StageCard } from './StageCard'
-import { StageForm } from './StageForm'
 
 export const StagesSection = () => {
   const params = processRouteApi.useParams()
-  const create = useCreateProcessStageMutation()
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <h2 className="text-lg font-medium">{m['process.stages']()}</h2>
-      <ManagedProcessData>
+      <ManagedProcessData
+        params={params}
+        isDataEmpty={({ stages }) => stages.length === 0}
+      >
         {({ stages }) => (
           <ul className="flex min-w-0 flex-col gap-3">
             {stages.map(stage => (
@@ -28,20 +28,19 @@ export const StagesSection = () => {
           </ul>
         )}
       </ManagedProcessData>
-      <AddRecord label={m['process.addStage']()}>
-        {close => (
-          <StageForm
-            pending={create.isPending}
-            save={async entry => {
-              await create.mutateAsync({
-                params,
-                payload: Schema.decodeSync(NewProcessStagePayload)(entry),
-              })
-              close()
-            }}
+      <Button
+        variant="outline"
+        className="self-start"
+        render={
+          <Link
+            to="/chambers/process/$generalChamberId/add-stage"
+            params={params}
           />
-        )}
-      </AddRecord>
+        }
+      >
+        <Plus />
+        {m['process.addStage']()}
+      </Button>
     </div>
   )
 }

@@ -44,10 +44,25 @@ export const execute = Effect.fn('Qualifications.SaveStageDateCommand.execute')(
         }
 
         const now = yield* DateTime.now
-        const current = yield* processEditingRepository.findDate(scope)
+        const current = yield* processEditingRepository.lockDate(scope)
 
         if (Option.isNone(current)) {
-          return { id: yield* processEditingRepository.createDate(scope, entry, now) }
+          const shared = Option.isSome(scope.districtChamberId)
+            ? yield* processEditingRepository.lockDate({
+                ...scope,
+                districtChamberId: Option.none(),
+              })
+            : Option.none()
+
+          const overridesShared = Option.exists(shared, date =>
+            StageDatePolicy.changesStageDate(date, entry),
+          )
+
+          const changedAt = overridesShared ? Option.some(now) : Option.none()
+
+          return {
+            id: yield* processEditingRepository.createDate(scope, entry, changedAt, now),
+          }
         }
 
         const changedAt = StageDatePolicy.changesStageDate(current.value, entry)

@@ -54,4 +54,33 @@ describe('saving a stage date', () => {
       expect(journal.entries).toContain(`save date changed ${changedAt}`)
     }).pipe(Effect.provide(layer))
   })
+
+  it.effect.each([
+    { added: 'a first shared date', district: Option.none(), changedAt: null },
+    {
+      added: 'a district date that differs from the shared one',
+      district: Option.some(process.districtChamberId),
+      changedAt: 5000,
+    },
+  ])('marks $added only when it moves a date', ({ district, changedAt }) => {
+    const { journal, layer } = process.processWorld({
+      shared: Option.map(district, () => ({
+        ...process.dateEntry,
+        isConfirmed: true,
+        id: process.dateId,
+        changedAt: Option.none(),
+      })),
+    })
+
+    return Effect.gen(function* () {
+      yield* TestClock.setTime(5000)
+      yield* SaveStageDateCommand.execute({
+        actorId: fix.actorId,
+        scope: { ...process.scope, districtChamberId: district },
+        entry: process.dateEntry,
+      })
+
+      expect(journal.entries).toContain(`create date changed ${changedAt}`)
+    }).pipe(Effect.provide(layer))
+  })
 })
