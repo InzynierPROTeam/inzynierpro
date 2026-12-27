@@ -49,6 +49,6 @@ export {
 
 export { ExamSessionEditing } from './application/ExamSessionEditing.js'
 
-export { ChamberRecordMissing } from './domain/ChamberDirectoryErrors.js'
+export { ChamberRecordNotFound } from './application/QualificationApplicationErrors.js'
 
 export type { ExamSessionEntry } from './domain/ManagedChambers.js'

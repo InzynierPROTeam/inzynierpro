@@ -33,11 +33,11 @@ export const layer = Layer.effect(
     const statements = makeChamberDirectoryWriteStatements(sql)
 
     return ChamberDirectoryRepository.of({
-      findGeneralChamber: Effect.fn(
-        'Qualifications.SqlChamberDirectoryRepository.findGeneralChamber',
+      lockGeneralChamber: Effect.fn(
+        'Qualifications.SqlChamberDirectoryRepository.lockGeneralChamber',
       )(
         code =>
-          statements.findGeneralChamberByCode(code).pipe(Effect.map(Option.map(row => row.id))),
+          statements.lockGeneralChamberByCode(code).pipe(Effect.map(Option.map(row => row.id))),
         wrap,
       ),
       hasGeneralChamber: Effect.fn(

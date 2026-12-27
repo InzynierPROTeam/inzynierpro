@@ -41,7 +41,7 @@ describe('deleting a district chamber', () => {
   })
 
   it.effect.each<{ deletion: RecordDeletion; error: string }>([
-    { deletion: recordMissing, error: 'ChamberRecordMissing' },
+    { deletion: recordMissing, error: 'ChamberRecordNotFound' },
     { deletion: recordInUse, error: 'ChamberRecordInUse' },
   ])('refuses a $deletion record', ({ deletion, error }) => {
     const { journal, layer } = world(deletion)

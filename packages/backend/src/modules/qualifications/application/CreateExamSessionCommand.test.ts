@@ -51,7 +51,7 @@ describe('creating an exam session', () => {
     const { journal, layer } = world({ chamber: false })
 
     return Effect.gen(function* () {
-      expect((yield* Effect.flip(creating))._tag).toBe('ChamberRecordMissing')
+      expect((yield* Effect.flip(creating))._tag).toBe('ChamberRecordNotFound')
       expect(journal.entries.at(-1)).toBe('rollback')
     }).pipe(Effect.provide(layer))
   })

@@ -1,9 +1,9 @@
 import { Schema } from 'effect'
 
-export class ChamberRecordMissing extends Schema.TaggedError<
-  ChamberRecordMissing,
+export class ChamberRecordNotFound extends Schema.TaggedError<
+  ChamberRecordNotFound,
   { readonly brand: unique symbol }
->()('ChamberRecordMissing', {}) {}
+>()('ChamberRecordNotFound', {}) {}
 
 export class ChamberRecordInUse extends Schema.TaggedError<
   ChamberRecordInUse,

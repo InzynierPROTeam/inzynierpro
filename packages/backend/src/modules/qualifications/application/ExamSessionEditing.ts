@@ -2,10 +2,10 @@ import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-se
 import { Context, Effect, Layer, Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { ChamberRecordMissing } from '../domain/ChamberDirectoryErrors.js'
 import type { ExamSessionEntry } from '../domain/ManagedChambers.js'
 import * as WrittenDatePolicy from '../domain/WrittenDatePolicy.js'
 import { ChamberDirectoryRepository } from './ports/ChamberDirectoryRepository.js'
+import { ChamberRecordNotFound } from './QualificationApplicationErrors.js'
 
 export class ExamSessionEditing extends Context.Service<
   ExamSessionEditing,
@@ -15,7 +15,7 @@ export class ExamSessionEditing extends Context.Service<
       entry: ExamSessionEntry,
     ) => Effect.Effect<
       { readonly announcesWrittenDate: boolean },
-      ChamberRecordMissing | InfrastructureError
+      ChamberRecordNotFound | InfrastructureError
     >
   }
 >()('backend/qualifications/ExamSessionEditing') {
@@ -29,7 +29,7 @@ export class ExamSessionEditing extends Context.Service<
           const current = yield* chamberDirectoryRepository.lockSession(sessionId)
 
           if (Option.isNone(current)) {
-            return yield* new ChamberRecordMissing()
+            return yield* new ChamberRecordNotFound()
           }
 
           yield* chamberDirectoryRepository.saveSession(sessionId, entry)

@@ -25,7 +25,7 @@ const world = ({ chamber = true, codeTaken = false, orderTaken = false } = {}) =
   const layer = Layer.merge(
     journal.staff,
     Layer.mock(ChamberDirectoryRepository, {
-      findGeneralChamber: code =>
+      lockGeneralChamber: code =>
         Effect.succeed(chamber && code === 'piib' ? Option.some(chamberId) : Option.none()),
       hasDistrictChamberCode: () => Effect.succeed(codeTaken),
       isDistrictOrderTaken: () => Effect.succeed(orderTaken),
@@ -47,7 +47,7 @@ describe('creating a district chamber', () => {
   })
 
   it.effect.each([
-    { refusal: { chamber: false }, error: 'ChamberRecordMissing' },
+    { refusal: { chamber: false }, error: 'ChamberRecordNotFound' },
     { refusal: { codeTaken: true }, error: 'DistrictChamberCodeTaken' },
     { refusal: { orderTaken: true }, error: 'DistrictChamberOrderTaken' },
   ])('refuses with $error', ({ refusal, error }) => {

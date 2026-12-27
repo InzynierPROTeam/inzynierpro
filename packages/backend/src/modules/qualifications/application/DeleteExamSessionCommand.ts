@@ -6,12 +6,12 @@ import { Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
-import { ChamberRecordInUse, ChamberRecordMissing } from '../domain/ChamberDirectoryErrors.js'
 import {
   ChamberDirectoryRepository,
   recordInUse,
   recordMissing,
 } from './ports/ChamberDirectoryRepository.js'
+import { ChamberRecordInUse, ChamberRecordNotFound } from './QualificationApplicationErrors.js'
 
 type Input = {
   readonly actorId: UserId
@@ -33,7 +33,7 @@ export const execute = Effect.fn('Qualifications.DeleteExamSessionCommand.execut
         const deletion = yield* chamberDirectoryRepository.deleteSession(input.sessionId)
 
         if (deletion === recordMissing) {
-          return yield* new ChamberRecordMissing()
+          return yield* new ChamberRecordNotFound()
         }
 
         if (deletion === recordInUse) {

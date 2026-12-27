@@ -1,4 +1,3 @@
-import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
@@ -21,14 +20,14 @@ const createdSession = Table.select(examSessions.pick('id'))
 
 const createdDistrictChamber = Table.select(districtChambers.pick('id'))
 
-const sessionFields = {
-  name: Schema.String,
-  writtenAt: DateTimeUtc,
-  isConfirmed: Schema.Boolean,
-  oralPlanningAt: DateTimeUtc,
-  selectionClosesAt: DateTimeUtc,
-  published: Schema.Boolean,
-}
+const sessionFields = examSessions.updateSchema(
+  'name',
+  'writtenAt',
+  'isConfirmed',
+  'oralPlanningAt',
+  'selectionClosesAt',
+  'published',
+).fields
 
 export const lockedSession = Table.select(
   examSessions.pick(
@@ -53,22 +52,22 @@ const newSession = examSessions.insertSchema(
   'published',
 )
 
-const districtFields = {
-  name: Schema.String,
-  shortName: Schema.String,
-  sortOrder: Schema.Int,
-  published: Schema.Boolean,
-}
+const districtFields = districtChambers.updateSchema(
+  'name',
+  'shortName',
+  'sortOrder',
+  'published',
+).fields
 
 export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) => ({
-  findGeneralChamberByCode: SqlSchema.findOneOption({
+  lockGeneralChamberByCode: SqlSchema.findOneOption({
     Request: Schema.String,
     Result: generalChamber.Result,
     execute: code => sql`
       SELECT ${generalChamber.columns}
       FROM ${generalChambers}
       WHERE ${generalChambers.code} = ${code}
-      LIMIT 1
+      FOR NO KEY UPDATE
     `,
   }),
   findGeneralChamber: SqlSchema.findOneOption({
@@ -157,6 +156,7 @@ export const makeChamberDirectoryWriteStatements = (sql: SqlClient.SqlClient) =>
     execute: id => sql`
       SELECT ${districtOwner.columns}
       FROM ${districtChambers}
+      INNER JOIN ${generalChambers} ON ${generalChambers.id} = ${districtChambers.generalChamberId}
       WHERE ${districtChambers.id} = ${id}
       FOR NO KEY UPDATE
     `,

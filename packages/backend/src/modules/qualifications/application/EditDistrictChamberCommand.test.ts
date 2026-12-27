@@ -45,7 +45,7 @@ describe('editing a district chamber', () => {
   })
 
   it.effect.each([
-    { refusal: { found: false }, error: 'ChamberRecordMissing' },
+    { refusal: { found: false }, error: 'ChamberRecordNotFound' },
     { refusal: { orderTaken: true }, error: 'DistrictChamberOrderTaken' },
   ])('refuses with $error', ({ refusal, error }) => {
     const { journal, layer } = world(refusal)

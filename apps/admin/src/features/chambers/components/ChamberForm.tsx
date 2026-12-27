@@ -7,6 +7,7 @@ import {
   DistrictChamberOrderExists,
 } from '@inzpro/api-contracts/modules/admin-chambers/errors'
 import {
+  type DistrictChamberCode,
   maxDistrictChamberNameLength,
   maxDistrictChamberShortNameLength,
   maxDistrictChamberSortOrder,
@@ -17,14 +18,22 @@ import { Label } from '@inzpro/ui/components/label'
 import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
+import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
-type ChamberEntry = { name: string; shortName: string; sortOrder: number; published: boolean }
+type ChamberEntry = {
+  code: string
+  name: string
+  shortName: string
+  sortOrder: number
+  published: boolean
+}
 
 type ChamberFormProps = {
   entry: ChamberEntry
+  codes?: ReadonlyArray<DistrictChamberCode>
   pending: boolean
   save: (entry: ChamberEntry) => Promise<object | void>
 }
@@ -44,13 +53,14 @@ const failureTitle = (error: CreateDistrictChamberError | EditDistrictChamberErr
     : m['chambers.error']()
 }
 
-export const ChamberForm = ({ entry, pending, save }: ChamberFormProps) => {
+export const ChamberForm = ({ entry, codes, pending, save }: ChamberFormProps) => {
   const form = useForm({
     defaultValues: { ...entry, sortOrder: String(entry.sortOrder) },
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: Schema.toStandardSchemaV1(
         Schema.Struct({
+          code: Schema.String,
           name: requiredText(maxDistrictChamberNameLength, m['chambers.required']()),
           shortName: requiredText(maxDistrictChamberShortNameLength, m['chambers.required']()),
           sortOrder: Schema.String.check(
@@ -63,6 +73,7 @@ export const ChamberForm = ({ entry, pending, save }: ChamberFormProps) => {
     onSubmit: ({ value }) => {
       void toast.promise(
         save({
+          code: value.code,
           name: value.name.trim(),
           shortName: value.shortName.trim(),
           sortOrder: Number(value.sortOrder),
@@ -90,6 +101,18 @@ export const ChamberForm = ({ entry, pending, save }: ChamberFormProps) => {
       onSubmit={submit}
       className="flex w-full max-w-2xl min-w-0 flex-col gap-5"
     >
+      {codes && (
+        <form.Field name="code">
+          {field => (
+            <SelectField
+              label={m['chambers.code']()}
+              value={field.state.value}
+              items={codes.map(value => ({ value, label: value }))}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      )}
       <form.Field name="name">
         {field => (
           <TextInputField

@@ -20,7 +20,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminExamDates', handlers 
       ),
       Effect.catchTags({
         StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-        ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+        ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
       }),
     ),
   ),

@@ -27,7 +27,7 @@ export type NewDistrictChamber = DistrictChamberEntry & {
 export class ChamberDirectoryRepository extends Context.Service<
   ChamberDirectoryRepository,
   {
-    readonly findGeneralChamber: (
+    readonly lockGeneralChamber: (
       code: string,
     ) => Effect.Effect<Option.Option<GeneralChamberId>, InfrastructureError>
     readonly hasGeneralChamber: (

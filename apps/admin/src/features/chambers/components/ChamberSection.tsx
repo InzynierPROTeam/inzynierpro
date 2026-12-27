@@ -41,14 +41,18 @@ export const ChamberSection = () => {
               <ChamberForm
                 key={chamber.id}
                 entry={{
+                  code: chamber.code,
                   name: chamber.name,
                   shortName: chamber.shortName,
                   sortOrder: chamber.sortOrder,
                   published: chamber.published,
                 }}
                 pending={mutation.isPending}
-                save={payload =>
-                  mutation.mutateAsync({ params: { districtChamberId: chamber.id }, payload })
+                save={({ name, shortName, sortOrder, published }) =>
+                  mutation.mutateAsync({
+                    params: { districtChamberId: chamber.id },
+                    payload: { name, shortName, sortOrder, published },
+                  })
                 }
               />
               <DeleteChamber chamber={chamber} />

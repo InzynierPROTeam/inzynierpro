@@ -6,12 +6,12 @@ import { Effect, Option } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
-import {
-  ChamberRecordMissing,
-  DistrictChamberOrderTaken,
-} from '../domain/ChamberDirectoryErrors.js'
 import type { DistrictChamberEntry } from '../domain/ManagedChambers.js'
 import { ChamberDirectoryRepository } from './ports/ChamberDirectoryRepository.js'
+import {
+  ChamberRecordNotFound,
+  DistrictChamberOrderTaken,
+} from './QualificationApplicationErrors.js'
 
 type Input = {
   readonly actorId: UserId
@@ -36,7 +36,7 @@ export const execute = Effect.fn('Qualifications.EditDistrictChamberCommand.exec
         )
 
         if (Option.isNone(generalChamber)) {
-          return yield* new ChamberRecordMissing()
+          return yield* new ChamberRecordNotFound()
         }
 
         if (

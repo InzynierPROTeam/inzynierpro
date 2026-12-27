@@ -6,9 +6,9 @@ import { Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
-import { ChamberRecordMissing } from '../domain/ChamberDirectoryErrors.js'
 import type { ExamSessionEntry } from '../domain/ManagedChambers.js'
 import { ChamberDirectoryRepository } from './ports/ChamberDirectoryRepository.js'
+import { ChamberRecordNotFound } from './QualificationApplicationErrors.js'
 
 type Input = {
   readonly actorId: UserId
@@ -29,7 +29,7 @@ export const execute = Effect.fn('Qualifications.CreateExamSessionCommand.execut
       chambersManagePermission,
       Effect.gen(function* () {
         if (!(yield* chamberDirectoryRepository.hasGeneralChamber(input.generalChamberId))) {
-          return yield* new ChamberRecordMissing()
+          return yield* new ChamberRecordNotFound()
         }
 
         const id = yield* chamberDirectoryRepository.createSession(

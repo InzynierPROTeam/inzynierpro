@@ -60,7 +60,7 @@ describe('editing exam session dates', () => {
     const { journal, layer } = world({ found: false })
 
     return Effect.gen(function* () {
-      expect((yield* Effect.flip(editing))._tag).toBe('ChamberRecordMissing')
+      expect((yield* Effect.flip(editing))._tag).toBe('ChamberRecordNotFound')
       expect(journal.entries).toEqual(['lock'])
     }).pipe(Effect.provide(layer))
   })

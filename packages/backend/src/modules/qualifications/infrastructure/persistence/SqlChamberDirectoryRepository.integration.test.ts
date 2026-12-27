@@ -9,6 +9,7 @@ import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-c
 import { DateTime, Effect, Layer, Option } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
+import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import {
@@ -55,6 +56,24 @@ integration('SqlChamberDirectoryRepository', shared => {
         expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordDeleted)
         expect(yield* chamberDirectoryRepository.deleteSession(id)).toBe(recordMissing)
         expect(yield* chamberDirectoryRepository.deleteSession(other)).toBe(recordDeleted)
+      }),
+    )
+
+    it.effect('makes a second editor wait for each locked row', () =>
+      Effect.gen(function* () {
+        const chamberDirectoryRepository = yield* ChamberDirectoryRepository
+        const transaction = yield* Transaction
+        const session = chamberDirectoryRepository.lockSession(seededSession)
+        const owner = chamberDirectoryRepository.lockDistrictChamberOwner(lastDistrictChamber)
+        const chamber = chamberDirectoryRepository.lockGeneralChamber('iarp')
+
+        const [heldSession, waitingSession] = yield* overlap(session, transaction.run(session))
+        const [heldOwner, waitingOwner] = yield* overlap(owner, transaction.run(chamber))
+        const [heldChamber, waitingChamber] = yield* overlap(chamber, transaction.run(owner))
+
+        expect(waitingSession).toEqual(heldSession)
+        expect(waitingChamber).toEqual(heldOwner)
+        expect(waitingOwner).toEqual(heldChamber)
       }),
     )
 
@@ -137,10 +156,10 @@ integration('SqlChamberDirectoryRepository', shared => {
       Effect.gen(function* () {
         const chamberDirectoryRepository = yield* ChamberDirectoryRepository
 
-        expect(yield* chamberDirectoryRepository.findGeneralChamber('iarp')).toEqual(
+        expect(yield* chamberDirectoryRepository.lockGeneralChamber('iarp')).toEqual(
           Option.some(architects),
         )
-        expect(yield* chamberDirectoryRepository.findGeneralChamber('brak')).toEqual(Option.none())
+        expect(yield* chamberDirectoryRepository.lockGeneralChamber('brak')).toEqual(Option.none())
         expect(yield* chamberDirectoryRepository.hasGeneralChamber(architects)).toBe(true)
       }),
     )

@@ -1,3 +1,4 @@
+import { warsawStartOfDay } from '@inzpro/utils/date'
 import { DateTime } from 'effect'
 
 type WrittenDate = {
@@ -6,5 +7,5 @@ type WrittenDate = {
 }
 
 export const announcesWrittenDate = (before: WrittenDate, after: WrittenDate) =>
-  !DateTime.Equivalence(before.writtenAt, after.writtenAt) ||
+  !DateTime.Equivalence(warsawStartOfDay(before.writtenAt), warsawStartOfDay(after.writtenAt)) ||
   (!before.isConfirmed && after.isConfirmed)

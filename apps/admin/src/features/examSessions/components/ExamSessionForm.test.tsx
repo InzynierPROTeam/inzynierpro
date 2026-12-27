@@ -9,6 +9,7 @@ import { ExamSessionForm } from './ExamSessionForm'
 const page = staffPage('exam-sessions', '/exam-sessions')
 
 const entry = {
+  generalChamberId: '50000000-0000-7000-8000-000000000001',
   name: 'Sesja Wiosenna',
   writtenAt: '2030-05-24T08:00:00.000Z',
   isConfirmed: false,

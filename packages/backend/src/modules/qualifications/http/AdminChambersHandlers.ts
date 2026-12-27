@@ -41,7 +41,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminChambers', handlers =
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
         }),
       ),
     )
@@ -52,7 +52,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminChambers', handlers =
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
           ChamberRecordInUse: () => Effect.fail(new ChamberRecordUsed()),
         }),
       ),
@@ -67,7 +67,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminChambers', handlers =
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
           DistrictChamberCodeTaken: () => Effect.fail(new DistrictChamberCodeExists()),
           DistrictChamberOrderTaken: () => Effect.fail(new DistrictChamberOrderExists()),
         }),
@@ -84,7 +84,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminChambers', handlers =
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
           DistrictChamberOrderTaken: () => Effect.fail(new DistrictChamberOrderExists()),
         }),
       ),
@@ -99,7 +99,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminChambers', handlers =
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          ChamberRecordMissing: () => Effect.fail(new ChamberRecordNotFound()),
+          ChamberRecordNotFound: () => Effect.fail(new ChamberRecordNotFound()),
           ChamberRecordInUse: () => Effect.fail(new ChamberRecordUsed()),
         }),
       ),

@@ -1,3 +1,4 @@
+import type { ManagedChambers } from '@inzpro/api-contracts/modules/admin-chambers/responses'
 import {
   closesSelectionAfterExams,
   maxExamSessionNameLength,
@@ -9,11 +10,13 @@ import { toast } from '@inzpro/ui/components/toast'
 import { dateTimeInputToUtc, formatDateTimeInput, isDateTimeInput } from '@inzpro/utils/date'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Schema } from 'effect'
+import { SelectField } from '~admin/components/SelectField'
 import { TextInputField } from '~admin/components/TextInputField'
 import { requiredText } from '~admin/features/content/validation'
 import { m } from '~admin/paraglide/messages.js'
 
 type ExamSessionValues = {
+  generalChamberId: string
   name: string
   writtenAt: string
   isConfirmed: boolean
@@ -24,6 +27,7 @@ type ExamSessionValues = {
 
 type ExamSessionFormProps = {
   entry: ExamSessionValues
+  generalChambers?: ManagedChambers['generalChambers']
   pending: boolean
   save: (entry: ExamSessionValues) => Promise<object | void>
 }
@@ -37,7 +41,12 @@ const dateTime = () =>
 
 const toUtc = (value: string) => dateTimeInputToUtc(value) ?? ''
 
-export const ExamSessionForm = ({ entry, pending, save }: ExamSessionFormProps) => {
+export const ExamSessionForm = ({
+  entry,
+  generalChambers,
+  pending,
+  save,
+}: ExamSessionFormProps) => {
   const form = useForm({
     defaultValues: {
       ...entry,
@@ -49,6 +58,7 @@ export const ExamSessionForm = ({ entry, pending, save }: ExamSessionFormProps) 
     validators: {
       onDynamic: Schema.toStandardSchemaV1(
         Schema.Struct({
+          generalChamberId: Schema.String,
           name: requiredText(maxExamSessionNameLength, m['examSessions.required']()),
           writtenAt: dateTime(),
           isConfirmed: Schema.Boolean,
@@ -97,6 +107,18 @@ export const ExamSessionForm = ({ entry, pending, save }: ExamSessionFormProps) 
       onSubmit={submit}
       className="flex w-full max-w-2xl min-w-0 flex-col gap-5"
     >
+      {generalChambers && (
+        <form.Field name="generalChamberId">
+          {field => (
+            <SelectField
+              label={m['examSessions.generalChamber']()}
+              value={field.state.value}
+              items={generalChambers.map(({ id, shortName }) => ({ value: id, label: shortName }))}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      )}
       <form.Field name="name">
         {field => (
           <TextInputField
