@@ -17,7 +17,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handler
           GetContentProposalQuery.execute({ actorId: user.id, revisionId: params.revisionId }),
         ),
         Effect.map(found =>
-          Option.getOrNull(Option.map(found, ContentProposalResponseMapper.toContentProposal)),
+          Option.getOrNull(Option.map(found, ContentProposalResponseMapper.toResponse)),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

@@ -27,7 +27,7 @@ import {
   WrittenQuestionDrafts,
 } from '~backend/modules/learning-content/public.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
-import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
@@ -69,6 +69,7 @@ const provenanceDescription =
 
 const dependencies = [
   CurrentStaff,
+  StaffAccess,
   StaffChanges,
   Transaction,
   WrittenQuestionDrafts,

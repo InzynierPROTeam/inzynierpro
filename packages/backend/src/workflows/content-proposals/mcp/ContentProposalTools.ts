@@ -1,4 +1,4 @@
-import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { contentEditPermission, type Permission } from '@inzpro/domain/common/permission'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -21,8 +21,11 @@ import { QuestionFix } from '../application/QuestionFix.js'
 import * as ContentProposalMapper from './ContentProposalMapper.js'
 import { ContentProposalToolkit } from './ContentProposalToolkit.js'
 
+const missingPermission = (permission: Permission) =>
+  `This account does not have the ${permission} permission.`
+
 export const refusals = {
-  permission: `This account does not have the ${contentEditPermission} permission.`,
+  permission: missingPermission(contentEditPermission),
   guidelines: 'There is no guidelines version with this number. Call read_guidelines.',
   source: 'A source does not name a unit of a published edition of its document.',
   workItem: 'There is no work item with this id.',
@@ -62,7 +65,7 @@ const answered = ({ targetId, revisionId, workItemId, flagged }: ProposalRecordi
 const refusable = <A, R>(effect: Effect.Effect<A, ProposalFailure, R>) =>
   effect.pipe(
     Effect.catchTags({
-      StaffPermissionMissing: () => refuse(refusals.permission),
+      StaffPermissionMissing: ({ permission }) => refuse(missingPermission(permission)),
       GuidelinesVersionUnknown: () => refuse(refusals.guidelines),
       ProposalSourceUnknown: () => refuse(refusals.source),
       WorkItemNotFound: () => refuse(refusals.workItem),

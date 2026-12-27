@@ -17,7 +17,7 @@ export const ProposalSources: React.FC<ProposalSourcesProps> = ({ sources }) => 
       <ul className="flex min-w-0 flex-col gap-4">
         {sources.map(source => (
           <ProposalSourceItem
-            key={`${source.documentId}:${source.address}`}
+            key={`${source.documentId}:${source.editionLabel}:${source.address}`}
             source={source}
           />
         ))}

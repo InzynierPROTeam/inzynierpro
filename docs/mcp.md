@@ -56,7 +56,7 @@ No tool returns private notes, learning history, authors of questions or submiss
 
 A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fields take Markdown limited to what the editor supports, and are validated like the editor forms. The client passes the guidelines version it wrote from and the units it read with their editions. The draft keeps them with the author and time.
 
-A proposal joins the work item it names, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
+A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
 
 A draft is flagged when a source changed between what the client read and the save: the question has a newer revision than the one read, or a cited unit differs in the current edition. A flagged draft cannot be verified (a knowledge check cannot be published) until an editor with `content:edit` marks the changes as checked in the panel. A question with an open draft takes no fix until that draft is published or discarded.
 

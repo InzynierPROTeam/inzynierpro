@@ -1,4 +1,4 @@
-import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { contentEditPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   oralQuestionRevision,
@@ -12,7 +12,7 @@ import {
   OralQuestionDrafts,
   WrittenQuestionDrafts,
 } from '~backend/modules/learning-content/public.js'
-import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as ProposalRecording from './ProposalRecording.js'
@@ -37,6 +37,7 @@ export const execute = Effect.fn('ContentProposals.ProposeQuestionFixCommand.exe
 }: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
+  const staffAccess = yield* StaffAccess
   const writtenQuestionDrafts = yield* WrittenQuestionDrafts
   const oralQuestionDrafts = yield* OralQuestionDrafts
 
@@ -56,6 +57,10 @@ export const execute = Effect.fn('ContentProposals.ProposeQuestionFixCommand.exe
       actorId,
       contentEditPermission,
       Effect.gen(function* () {
+        if (Option.isSome(itemId)) {
+          yield* staffAccess.require(actorId, workItemsHandlePermission)
+        }
+
         const draft = yield* revise
 
         return yield* ProposalRecording.record({

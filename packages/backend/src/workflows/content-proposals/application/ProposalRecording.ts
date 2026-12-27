@@ -6,7 +6,7 @@ import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-con
 import type { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Option } from 'effect'
+import { Array as Arr, Effect, Option } from 'effect'
 import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
 import { ContentProposals, type ProposalBasis } from '~backend/modules/learning-content/public.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
@@ -96,7 +96,7 @@ export const record = Effect.fn('ContentProposals.ProposalRecording.record')(fun
     return yield* new GuidelinesVersionUnknown()
   }
 
-  const sources = yield* Effect.forEach(draft.sources, checkSource)
+  const sources = yield* Effect.forEach(Arr.dedupe(draft.sources), checkSource)
 
   const workItemId = yield* proposalWork.attach(actorId, {
     itemId: draft.itemId,

@@ -1,24 +1,17 @@
 import type { ContentProposal } from '@inzpro/api-contracts/modules/content-proposals/responses'
 import type { Uuid } from '@inzpro/domain/common/id'
-import {
-  contentEditPermission,
-  hasPermission,
-  workItemsHandlePermission,
-} from '@inzpro/domain/common/permission'
+import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { contentProposalQueryOptions } from '@inzpro/queries/modules/content-proposals/queries'
-import { Alert, AlertDescription, AlertTitle } from '@inzpro/ui/components/alert'
-import { Button } from '@inzpro/ui/components/button'
-import { toast } from '@inzpro/ui/components/toast'
 import { formatDateTime } from '@inzpro/utils/date'
 import { Link } from '@tanstack/react-router'
 import { Predicate } from 'effect'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
-import { useClearCompatibilityFlagMutation } from '~admin/features/content/hooks/useClearCompatibilityFlagMutation'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
 
+import { CompatibilityCheck } from './CompatibilityCheck'
 import { ProposalChange } from './ProposalChange'
 import { ProposalSources } from './ProposalSources'
 
@@ -94,38 +87,5 @@ const Proposal: React.FC<ProposalProps> = ({ proposal }) => {
       )}
       <ProposalSources sources={proposal.sources} />
     </section>
-  )
-}
-
-const CompatibilityCheck: React.FC<ProposalProps> = ({ proposal }) => {
-  const { session } = staffRouteApi.useRouteContext()
-  const mutation = useClearCompatibilityFlagMutation()
-
-  const markChecked = () => {
-    void toast.promise(mutation.mutateAsync({ params: { revisionId: proposal.revisionId } }), {
-      loading: { title: m['contentProposals.marking']() },
-      success: { title: m['contentProposals.marked']() },
-      error: { title: m['contentProposals.markFailed']() },
-    })
-  }
-
-  return (
-    <Alert variant="destructive">
-      <AlertTitle>{m['contentProposals.awaiting']()}</AlertTitle>
-      <AlertDescription>
-        <p>{m['contentProposals.awaitingDescription']()}</p>
-        {hasPermission(session, contentEditPermission) && (
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-2"
-            disabled={mutation.isPending}
-            onClick={markChecked}
-          >
-            {m['contentProposals.markChecked']()}
-          </Button>
-        )}
-      </AlertDescription>
-    </Alert>
   )
 }

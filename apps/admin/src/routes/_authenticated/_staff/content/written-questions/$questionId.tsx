@@ -1,3 +1,4 @@
+import type { Uuid } from '@inzpro/domain/common/id'
 import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import {
   type QuestionRevisionId,
@@ -7,6 +8,7 @@ import {
   getCatalogueDocumentFragmentQueryOptions,
   listContentDocumentsQueryOptions,
 } from '@inzpro/queries/modules/content-catalogue/queries'
+import { contentProposalQueryOptions } from '@inzpro/queries/modules/content-proposals/queries'
 import {
   getWrittenQuestionQueryOptions,
   getWrittenRevisionQueryOptions,
@@ -51,6 +53,11 @@ export const Route = createFileRoute(
       }
     }
 
+    const prefetchProposal = (revisionId: Uuid) =>
+      void queryClient
+        .query(contentProposalQueryOptions(apiHttpClient, userId, { params: { revisionId } }))
+        .catch(constVoid)
+
     const prefetchDraftEditor = (revisionId: QuestionRevisionId) =>
       void queryClient
         .query(revisionOptions(revisionId))
@@ -89,6 +96,7 @@ export const Route = createFileRoute(
       .then(question => {
         if (question.draft) {
           prefetchDraftEditor(question.draft.revisionId)
+          prefetchProposal(question.draft.revisionId)
         }
 
         prefetchRevision(question.publishedRevisionId)

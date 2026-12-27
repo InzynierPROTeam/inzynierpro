@@ -27,12 +27,18 @@ const Answered = Schema.Struct({ structuredContent: Proposal })
 
 const guidelinesVersion = GuidelinesVersionNumber.make(1)
 
-const connected = Effect.gen(function* () {
-  const editor = yield* Editors.editor
+const connect = Effect.fnUntraced(function* (editor: Effect.Success<typeof Editors.editor>) {
   const { accessToken } = yield* connectMcpClient(editor)
   const session = yield* mcpSession(editor.baseUrl, accessToken)
 
   return { editor, session }
+})
+
+const connected = Effect.flatMap(Editors.editor, connect)
+
+const triagingEditor = staffVisitor({
+  ...Editors.editorialAccess,
+  permissions: [...Editors.editorialAccess.permissions, workItemsHandlePermission],
 })
 
 const citedSource = Effect.gen(function* () {
@@ -206,7 +212,8 @@ integration('content proposals of AI clients', shared => {
     it.effect('join a fix to its work item and refuse a second open draft', () =>
       Effect.gen(function* () {
         const { written, documentId, editionId } = yield* citingQuestions
-        const { editor, session } = yield* connected
+        const { editor, session } = yield* Effect.flatMap(triagingEditor, connect)
+        const { session: withoutTriage } = yield* connected
 
         const triager = yield* staffVisitor({
           role: staffRole,
@@ -225,6 +232,7 @@ integration('content proposals of AI clients', shared => {
           workItemId: task.id,
         }
 
+        const forbidden = yield* withoutTriage.callTool('propose_question_fix', fix)
         const unrelated = yield* session.callTool('propose_question_fix', fix)
 
         const unassigned = Struct.omit(fix, ['workItemId'])
@@ -243,7 +251,14 @@ integration('content proposals of AI clients', shared => {
           params: { revisionId: proposed.revisionId },
         })
 
-        expect(unrelated.result).toMatchObject({ isError: true })
+        expect(forbidden.result).toMatchObject({
+          isError: true,
+          content: [{ text: expect.stringContaining(workItemsHandlePermission) }],
+        })
+        expect(unrelated.result).toMatchObject({
+          isError: true,
+          content: [{ text: refusals.workItemFit }],
+        })
         expect(second.result).toMatchObject({
           isError: true,
           content: [{ text: refusals.draftOpen }],

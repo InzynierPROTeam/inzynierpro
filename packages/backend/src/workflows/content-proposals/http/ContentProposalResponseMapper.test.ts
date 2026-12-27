@@ -29,12 +29,12 @@ const proposal = {
 
 describe('ContentProposalResponseMapper', () => {
   it('says a flagged draft awaits a check until someone clears it', () => {
-    const cleared = ContentProposalResponseMapper.toContentProposal({
+    const cleared = ContentProposalResponseMapper.toResponse({
       ...proposal,
       clearedAt: Option.some(DateTime.makeUnsafe('2026-10-02T10:00:00Z')),
     })
 
-    expect(ContentProposalResponseMapper.toContentProposal(proposal)).toMatchObject({
+    expect(ContentProposalResponseMapper.toResponse(proposal)).toMatchObject({
       awaitsCompatibilityCheck: true,
       workItemId: world.workItemId,
       clearedAt: null,

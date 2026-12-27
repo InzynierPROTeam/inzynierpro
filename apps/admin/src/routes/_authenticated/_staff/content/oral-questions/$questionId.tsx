@@ -1,3 +1,4 @@
+import type { Uuid } from '@inzpro/domain/common/id'
 import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import {
   OralQuestionId,
@@ -7,6 +8,7 @@ import {
   getCatalogueDocumentFragmentQueryOptions,
   listContentDocumentsQueryOptions,
 } from '@inzpro/queries/modules/content-catalogue/queries'
+import { contentProposalQueryOptions } from '@inzpro/queries/modules/content-proposals/queries'
 import { listOralKnowledgeChecksQueryOptions } from '@inzpro/queries/modules/knowledge-check-content/queries'
 import {
   getOralQuestionQueryOptions,
@@ -53,6 +55,11 @@ export const Route = createFileRoute('/_authenticated/_staff/content/oral-questi
       }
     }
 
+    const prefetchProposal = (revisionId: Uuid) =>
+      void queryClient
+        .query(contentProposalQueryOptions(apiHttpClient, userId, { params: { revisionId } }))
+        .catch(constVoid)
+
     const prefetchDraftEditor = (revisionId: OralRevisionId) =>
       void queryClient
         .query(revisionOptions(revisionId))
@@ -91,6 +98,7 @@ export const Route = createFileRoute('/_authenticated/_staff/content/oral-questi
       .then(question => {
         if (question.draft) {
           prefetchDraftEditor(question.draft.revisionId)
+          prefetchProposal(question.draft.revisionId)
         }
 
         prefetchRevision(question.publishedRevisionId)
@@ -108,6 +116,13 @@ export const Route = createFileRoute('/_authenticated/_staff/content/oral-questi
 
     void queryClient
       .query(listOralKnowledgeChecksQueryOptions(apiHttpClient, userId, knowledgeChecks))
+      .then(checks => {
+        for (const { draft } of checks.data) {
+          if (draft) {
+            prefetchProposal(draft.revisionId)
+          }
+        }
+      })
       .catch(constVoid)
     void queryClient
       .query(listOralRevisionsQueryOptions(apiHttpClient, userId, revisions))

@@ -12,7 +12,7 @@ import {
 } from '~backend/modules/learning-content/public.js'
 import * as fix from '~backend/modules/learning-content/testing/EditingStubs.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
-import { StaffChanges } from '~backend/modules/staff/public.js'
+import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 
@@ -22,6 +22,7 @@ import * as ContentProposalTools from './ContentProposalTools.js'
 
 type Provided =
   | CurrentStaff
+  | StaffAccess
   | StaffChanges
   | Transaction
   | WrittenQuestionDrafts
@@ -38,6 +39,7 @@ const propose = (refused: boolean, explanation: string) => {
 
   const services = Layer.mergeAll(
     recorder.staff({ refused }),
+    Layer.mock(StaffAccess)({}),
     world.recording(recorder),
     Layer.mock(WrittenQuestionDrafts)({}),
     Layer.mock(OralQuestionDrafts)({}),

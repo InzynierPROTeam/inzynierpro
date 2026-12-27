@@ -10,7 +10,7 @@ type Described = Option.Option.Value<
 const isoOrNull = (value: Option.Option<DateTime.Utc>) =>
   Option.getOrNull(Option.map(value, DateTime.formatIso))
 
-export const toContentProposal = (proposal: Described) =>
+export const toResponse = (proposal: Described) =>
   Schema.decodeSync(ContentProposal)({
     revisionId: proposal.revisionId,
     authorName: Option.getOrNull(proposal.authorName),
