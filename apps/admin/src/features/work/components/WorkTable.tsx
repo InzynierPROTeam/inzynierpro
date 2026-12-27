@@ -24,7 +24,7 @@ import { formatTime } from '~admin/utils/format-time'
 import { formatHiddenColumns, parseHiddenColumns } from '~admin/utils/hidden-columns'
 import { pageSearch } from '~admin/utils/table-search'
 
-import { workRoute, workRequest, label, QueueSearch, shortId } from '../utils'
+import { workRoute, workRequest, label, QueueSearch, shortId, workItemTitle } from '../utils'
 import { QueueFilters } from './QueueFilters'
 
 const hideableColumns = [
@@ -50,7 +50,7 @@ const workColumns = () =>
           to="/work/$id"
           params={{ id: row.original.id }}
         >
-          {row.original.title ?? label(row.original.kind)}
+          {workItemTitle(row.original) ?? label(row.original.kind)}
           <span className="text-muted-foreground block text-xs">{shortId(row.original.id)}</span>
         </Link>
       ),

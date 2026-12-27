@@ -31,7 +31,7 @@ describe('ChamberDataAudit', () => {
 
       expect(before).toEqual([])
       expect(yield* chamberDataAudit.problems).toMatchObject([
-        { title: 'PIIB: kontakty niesprawdzone od 180 dni' },
+        { chamberName: 'PIIB', reason: 'stale_contacts' },
       ])
     }).pipe(Effect.provide(layer)),
   )

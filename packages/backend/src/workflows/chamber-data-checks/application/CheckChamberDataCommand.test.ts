@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Uuid } from '@inzpro/domain/common/id'
-import { Effect, Layer, Ref } from 'effect'
+import { Effect, Layer, Option, Ref } from 'effect'
 import { ChamberDataWork, type ChamberDataFinding } from '~backend/modules/editorial-work/public.js'
 import { ChamberDataAudit } from '~backend/modules/qualifications/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
@@ -11,7 +11,8 @@ const problem = {
   chamberType: 'general_chamber' as const,
   chamberId: Uuid.make('50000000-0000-7000-8000-000000000001'),
   reason: 'missing_stage_dates' as const,
-  title: 'PIIB: nadchodząca sesja bez terminów etapów',
+  chamberName: 'PIIB',
+  examSessionId: Option.none(),
 }
 
 describe('CheckChamberDataCommand', () => {

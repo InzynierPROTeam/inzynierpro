@@ -1,5 +1,6 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import {
   ChamberWorkTargetType,
@@ -27,6 +28,7 @@ const contact = Table.select({
 })
 
 const session = Table.select({
+  examSessionId: Table.expression(ExamSessionId)`${examSessions.id}`,
   generalChamberId: Table.expression(GeneralChamberId)`${generalChambers.id}`,
   shortName: generalChambers.shortName,
   writtenAt: examSessions.writtenAt,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Uuid } from '@inzpro/domain/common/id'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { DateTime } from 'effect'
 
@@ -18,6 +19,7 @@ const contacts = (oldestCheckedAt: string) => ({
 })
 
 const session = (values: Partial<UpcomingSession> = {}): UpcomingSession => ({
+  examSessionId: ExamSessionId.make('60000000-0000-7000-8000-000000000001'),
   generalChamberId: chamberId,
   shortName: 'PIIB',
   writtenAt: at('2027-03-31T00:00:00.000Z'),

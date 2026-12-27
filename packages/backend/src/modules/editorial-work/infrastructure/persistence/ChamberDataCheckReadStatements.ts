@@ -7,6 +7,7 @@ export const chamberDataSubject = {
   chamberType: Table.expression(ChamberWorkTargetType)`${workTargets.type}`,
   chamberId: workTargets.targetId,
   reason: workChamberDataChecks.reason,
+  examSessionId: workChamberDataChecks.examSessionId,
 }
 
 const found = Table.select(chamberDataSubject)

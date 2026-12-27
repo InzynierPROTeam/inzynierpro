@@ -1,3 +1,4 @@
+import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   type ChamberDataReason,
   missingStageDatesReason,
@@ -7,26 +8,20 @@ import {
   unconfirmedDatesReason,
 } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import { workTargetGeneralChamber } from '@inzpro/domain/modules/work-items/work-item'
-import { Array as Arr, DateTime, Order } from 'effect'
+import { Array as Arr, DateTime, Option, Order } from 'effect'
 
 import type { ChamberDataFacts, ChamberDataProblem, UpcomingSession } from './ChamberData.js'
-
-const titles: Record<ChamberDataReason, string> = {
-  stale_contacts: `kontakty niesprawdzone od ${staleContactsDays} dni`,
-  unconfirmed_dates: 'niepotwierdzone terminy najbliższej sesji',
-  missing_stage_dates: 'nadchodząca sesja bez terminów etapów',
-}
-
-const titleOf = (shortName: string, reason: ChamberDataReason) => `${shortName}: ${titles[reason]}`
 
 const sessionProblem = (
   { generalChamberId, shortName }: UpcomingSession,
   reason: ChamberDataReason,
+  examSessionId: Option.Option<ExamSessionId>,
 ): ChamberDataProblem => ({
   chamberType: workTargetGeneralChamber,
   chamberId: generalChamberId,
+  chamberName: shortName,
   reason,
-  title: titleOf(shortName, reason),
+  examSessionId,
 })
 
 const byWrittenDate = Order.mapInput(
@@ -46,8 +41,9 @@ export const chamberDataProblems = (
     .map(({ chamberType, chamberId, shortName }): ChamberDataProblem => ({
       chamberType,
       chamberId,
+      chamberName: shortName,
       reason: staleContactsReason,
-      title: titleOf(shortName, staleContactsReason),
+      examSessionId: Option.none(),
     }))
 
   const perChamber = Object.values(
@@ -66,8 +62,10 @@ export const chamberDataProblems = (
       (!next.isConfirmed || next.unconfirmedStageDates > 0)
 
     return [
-      ...(unconfirmed ? [sessionProblem(next, unconfirmedDatesReason)] : []),
-      ...(undated ? [sessionProblem(undated, missingStageDatesReason)] : []),
+      ...(unconfirmed
+        ? [sessionProblem(next, unconfirmedDatesReason, Option.some(next.examSessionId))]
+        : []),
+      ...(undated ? [sessionProblem(undated, missingStageDatesReason, Option.none())] : []),
     ]
   })
 

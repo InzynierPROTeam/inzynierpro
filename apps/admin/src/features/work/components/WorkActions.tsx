@@ -17,7 +17,7 @@ import { ActionMenu } from '~admin/components/ActionMenu'
 import { ActionModal } from '~admin/components/ActionModal'
 import { m } from '~admin/paraglide/messages.js'
 
-import { detailRoute, label, shouldOfferClosure } from '../utils'
+import { detailRoute, label, shouldOfferClosure, workItemTitle } from '../utils'
 import { CloseForm } from './CloseForm'
 import { ConfirmPersonalDataCheck } from './ConfirmPersonalDataCheck'
 import { ReopenWorkItem, StartWorkItem } from './StartWorkItem'
@@ -126,7 +126,7 @@ export const WorkActions: React.FC<WorkActionsProps> = ({ item }) => {
         open={dialog === mergeDialog}
         onClose={dismiss}
         title={m['work.merge']()}
-        description={item.title ?? label(item.kind)}
+        description={workItemTitle(item) ?? label(item.kind)}
       >
         {close => <MergeForm close={close} />}
       </ActionModal>

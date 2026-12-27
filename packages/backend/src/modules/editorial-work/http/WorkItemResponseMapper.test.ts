@@ -12,6 +12,7 @@ it('answers an item with nulls for what it does not have', () => {
   const item = {
     id: itemIdOf(1),
     title: Option.none(),
+    chamberDataReason: Option.none(),
     description: '',
     kind: 'question_issue' as const,
     status: 'open' as const,
@@ -30,6 +31,7 @@ it('answers an item with nulls for what it does not have', () => {
   expect(WorkItemResponseMapper.toResponse(item)).toEqual({
     ...item,
     title: null,
+    chamberDataReason: null,
     assigneeId: null,
     assigneeName: null,
     createdAt: iso,

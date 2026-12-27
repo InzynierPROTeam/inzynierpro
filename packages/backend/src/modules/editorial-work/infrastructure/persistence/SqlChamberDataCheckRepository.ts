@@ -19,8 +19,8 @@ export const layer = Layer.effect(
 
     return ChamberDataCheckRepository.of({
       lockOpen,
-      add: Effect.fn('EditorialWork.SqlChamberDataCheckRepository.add')(function* (itemId, reason) {
-        yield* statements.addCheck({ itemId, reason })
+      add: Effect.fn('EditorialWork.SqlChamberDataCheckRepository.add')(function* (check) {
+        yield* statements.addCheck(check)
       }, InfrastructureError.wrap('ChamberDataCheckRepository')),
     })
   }),

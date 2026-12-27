@@ -404,7 +404,12 @@
     "recordsToCheck": "Records to check",
     "checkContacts": "Chamber contacts",
     "checkStageDates": "Stages and dates",
-    "checkSessions": "Exam sessions"
+    "checkSession": "Check the session",
+    "chamberData": {
+      "staleContacts": "{chamber}: contacts not checked for {days} days",
+      "unconfirmedDates": "{chamber}: unconfirmed dates of the next session",
+      "missingStageDates": "{chamber}: upcoming session without stage dates"
+    }
   },
   "content": {
     "add": "Add question",

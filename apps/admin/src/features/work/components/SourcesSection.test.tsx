@@ -26,6 +26,7 @@ const params = { id }
 const item: WorkItem = {
   id,
   title: null,
+  chamberDataReason: null,
   description: '',
   kind: workKindTask,
   status: workStatusOpen,

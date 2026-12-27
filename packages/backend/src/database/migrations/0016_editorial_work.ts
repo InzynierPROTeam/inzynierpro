@@ -36,7 +36,8 @@ export default Effect.gen(function* () {
     ON work_targets (item_id) WHERE type = 'syllabus_edition'`
   yield* sql`CREATE TABLE work_chamber_data_checks (
     item_id uuid PRIMARY KEY REFERENCES work_items,
-    reason text NOT NULL CHECK (reason IN ('stale_contacts','unconfirmed_dates','missing_stage_dates'))
+    reason text NOT NULL CHECK (reason IN ('stale_contacts','unconfirmed_dates','missing_stage_dates')),
+    exam_session_id uuid REFERENCES exam_sessions(id)
   )`
   yield* sql`CREATE TABLE work_sources (
     item_id uuid NOT NULL REFERENCES work_items,

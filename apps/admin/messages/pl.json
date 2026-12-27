@@ -408,7 +408,12 @@
     "recordsToCheck": "Rekordy do sprawdzenia",
     "checkContacts": "Kontakty izby",
     "checkStageDates": "Etapy i terminy",
-    "checkSessions": "Sesje egzaminacyjne"
+    "checkSession": "Sprawdź sesję",
+    "chamberData": {
+      "staleContacts": "{chamber}: kontakty niesprawdzone od {days} dni",
+      "unconfirmedDates": "{chamber}: niepotwierdzone terminy najbliższej sesji",
+      "missingStageDates": "{chamber}: nadchodząca sesja bez terminów etapów"
+    }
   },
   "content": {
     "add": "Dodaj pytanie",

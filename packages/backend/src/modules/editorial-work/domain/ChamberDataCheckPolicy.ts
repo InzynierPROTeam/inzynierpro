@@ -1,3 +1,5 @@
+import { Option } from 'effect'
+
 import type {
   ChamberDataCheck,
   ChamberDataFinding,
@@ -5,7 +7,9 @@ import type {
 } from './ChamberDataCheck.js'
 
 const isAbout = (subject: ChamberDataSubject) => (other: ChamberDataSubject) =>
-  other.chamberId === subject.chamberId && other.reason === subject.reason
+  other.chamberId === subject.chamberId &&
+  other.reason === subject.reason &&
+  Option.getOrNull(other.examSessionId) === Option.getOrNull(subject.examSessionId)
 
 export const reconcileChamberData = (
   open: ReadonlyArray<ChamberDataCheck>,
