@@ -83,7 +83,7 @@ export const ReadSyllabusEditionEndpoint = HttpApiEndpoint.post(
   {
     params: SyllabusEditionParams,
     success: Responses.SyllabusReading,
-    error: [...staffOperationErrors, SyllabusNotFound, SyllabusRefused, CitationUnavailable],
+    error: [...staffOperationErrors, SyllabusNotFound, SyllabusRefused],
   },
 ).middleware(AccountWriteLimit)
 

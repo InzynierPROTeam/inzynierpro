@@ -160,7 +160,6 @@ export const layer = <R>(
             StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
             SyllabusNotFound: () => Effect.fail(new SyllabusNotFound()),
             SyllabusRefused: ({ reason }) => Effect.fail(new SyllabusRefused({ reason })),
-            EliUnavailable: () => Effect.fail(new CitationUnavailable()),
           }),
         ),
       )
