@@ -15,6 +15,8 @@ import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
+import { refuse, tooManyProposals } from '~backend/runtime/mcp/ToolBoundary.js'
 
 import * as world from '../testing/ProposalWorld.js'
 import { ContentProposalToolkit } from './ContentProposalToolkit.js'
@@ -22,6 +24,7 @@ import * as ContentProposalTools from './ContentProposalTools.js'
 
 type Provided =
   | CurrentStaff
+  | ProposalLimits
   | StaffAccess
   | StaffChanges
   | Transaction
@@ -34,7 +37,7 @@ type Provided =
   | ReferenceDocuments
   | EditionComparisons
 
-const propose = (refused: boolean, explanation: string) => {
+const propose = (refused: boolean, explanation: string, limited = false) => {
   const recorder = fix.makeRecorder()
 
   const services = Layer.mergeAll(
@@ -44,6 +47,9 @@ const propose = (refused: boolean, explanation: string) => {
     Layer.mock(WrittenQuestionDrafts)({}),
     Layer.mock(OralQuestionDrafts)({}),
     Layer.mock(KnowledgeCheckDrafts)({}),
+    Layer.mock(ProposalLimits)({
+      take: () => (limited ? refuse(tooManyProposals) : Effect.void),
+    }),
   )
 
   const provided = McpServer.middleware<{ provides: Provided }>()(effect =>
@@ -85,6 +91,14 @@ describe('ContentProposalTools', () => {
       const answered = yield* propose(true, 'Odpowiedź.')
 
       expect(answered.content).toMatchObject([{ text: ContentProposalTools.refusals.permission }])
+    }),
+  )
+
+  it.effect('refuses a proposal beyond the limit', () =>
+    Effect.gen(function* () {
+      const answered = yield* propose(false, 'Odpowiedź.', true)
+
+      expect(answered.content).toMatchObject([{ text: tooManyProposals }])
     }),
   )
 

@@ -10,6 +10,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Option } from 'effect'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBoundary.js'
 
 import type * as ProposalRecording from '../application/ProposalRecording.js'
@@ -41,6 +42,7 @@ export const refusals = {
 }
 
 type ProposalFailure = Effect.Error<
+  | ReturnType<typeof ProposalLimits.Service.take>
   | ReturnType<typeof ProposeWrittenQuestionCommand.execute>
   | ReturnType<typeof ProposeOralQuestionCommand.execute>
   | ReturnType<typeof ProposeKnowledgeCheckCommand.execute>
@@ -68,6 +70,10 @@ const refusable = <A, R>(effect: Effect.Effect<A, ProposalFailure, R>) =>
       StaffPermissionMissing: ({ permission }) => refuse(missingPermission(permission)),
       GuidelinesVersionUnknown: () => refuse(refusals.guidelines),
       ProposalSourceUnknown: () => refuse(refusals.source),
+      ProposalSourceMissing: ({ addresses }) =>
+        refuse(
+          `Add to sources every unit the question references, as you read it: ${addresses.join(', ')}.`,
+        ),
       WorkItemNotFound: () => refuse(refusals.workItem),
       WorkChangeRefused: () => refuse(refusals.workItemFit),
       DraftAlreadyOpen: () => refuse(refusals.draftOpen),
@@ -91,6 +97,8 @@ export const layer = ContentProposalToolkit.toLayer({
     refusable(
       Effect.gen(function* () {
         const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
         const content = yield* ContentProposalMapper.toWrittenContent(input)
 
         const recorded = yield* ProposeWrittenQuestionCommand.execute({
@@ -106,6 +114,8 @@ export const layer = ContentProposalToolkit.toLayer({
     refusable(
       Effect.gen(function* () {
         const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
         const content = yield* ContentProposalMapper.toOralContent(input)
 
         const recorded = yield* ProposeOralQuestionCommand.execute({
@@ -121,6 +131,8 @@ export const layer = ContentProposalToolkit.toLayer({
     refusable(
       Effect.gen(function* () {
         const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
         const content = yield* ContentProposalMapper.toCheckContent(input)
 
         const recorded = yield* ProposeKnowledgeCheckCommand.execute({
@@ -138,6 +150,8 @@ export const layer = ContentProposalToolkit.toLayer({
     refusable(
       Effect.gen(function* () {
         const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
 
         const fix =
           input.kind === writtenQuestionRevision

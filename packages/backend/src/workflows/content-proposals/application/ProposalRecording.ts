@@ -11,7 +11,11 @@ import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-wor
 import { ContentProposals, type ProposalBasis } from '~backend/modules/learning-content/public.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
 
-import { GuidelinesVersionUnknown, ProposalSourceUnknown } from '../domain/ContentProposalErrors.js'
+import {
+  GuidelinesVersionUnknown,
+  ProposalSourceMissing,
+  ProposalSourceUnknown,
+} from '../domain/ContentProposalErrors.js'
 import * as ProposalSourcePolicy from '../domain/ProposalSourcePolicy.js'
 
 export type ReadSource = {
@@ -32,6 +36,10 @@ type ProposedDraft = Provenance & {
   readonly revisionId: Uuid
   readonly basis: Option.Option<ProposalBasis>
   readonly itemId: Option.Option<WorkItemId>
+  readonly references: ReadonlyArray<{
+    readonly documentId: ReferenceDocumentId
+    readonly address: Option.Option<DocumentSectionAddress>
+  }>
 }
 
 export type Recorded = {
@@ -94,6 +102,12 @@ export const record = Effect.fn('ContentProposals.ProposalRecording.record')(fun
 
   if (!(yield* guidelinesVersions.exists(guidelinesVersion))) {
     return yield* new GuidelinesVersionUnknown()
+  }
+
+  const addresses = ProposalSourcePolicy.unreadReferences(draft.references, draft.sources)
+
+  if (addresses.length > 0) {
+    return yield* new ProposalSourceMissing({ addresses })
   }
 
   const sources = yield* Effect.forEach(Arr.dedupe(draft.sources), checkSource)

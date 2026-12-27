@@ -74,6 +74,7 @@ export const execute = Effect.fn('ContentProposals.ProposeQuestionFixCommand.exe
             currentRevisionId: draft.replacedRevisionId,
           }),
           itemId,
+          references: fix.content.references,
         })
       }),
       result => ({ operation: proposeQuestionFixOperation, resourceId: result.targetId }),

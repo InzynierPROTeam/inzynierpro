@@ -41,6 +41,7 @@ export const execute = Effect.fn('ContentProposals.ProposeWrittenQuestionCommand
             revisionId: draft.revisionId,
             basis: Option.none(),
             itemId: Option.none(),
+            references: question.references,
           })
         }),
         result => ({ operation: proposeWrittenQuestionOperation, resourceId: result.targetId }),

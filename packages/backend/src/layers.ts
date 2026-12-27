@@ -31,6 +31,7 @@ import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
 import { McpAuthentication } from '~backend/runtime/mcp/McpAuthentication.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -192,7 +193,7 @@ const mcp = McpServer.layerHttp({
       Layer.provide(Identity.mcpCallers.pipe(Layer.provide(Staff.services))),
     ),
   ),
-  HttpRouter.provideRequest(application),
+  HttpRouter.provideRequest(ProposalLimits.layer.pipe(Layer.provideMerge(application))),
   Layer.provide(application),
 )
 

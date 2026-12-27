@@ -30,6 +30,7 @@ import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
 
 const AnswerInput = Schema.Struct({ text: Schema.String, isCorrect: Schema.Boolean })
@@ -65,10 +66,11 @@ export const Proposal = Schema.Struct({
 })
 
 const provenanceDescription =
-  'Pass guidelinesVersion from read_guidelines and, in sources, every unit you read with its edition. Markdown fields accept only what the editor supports.'
+  'Pass guidelinesVersion from read_guidelines and, in sources, every unit you read with its edition, including each unit a reference names. Markdown fields accept only what the editor supports.'
 
 const dependencies = [
   CurrentStaff,
+  ProposalLimits,
   StaffAccess,
   StaffChanges,
   Transaction,

@@ -53,6 +53,7 @@ export const execute = Effect.fn('ContentProposals.ProposeKnowledgeCheckCommand.
             revisionId: draft.revisionId,
             basis: Option.some({ readRevisionId, currentRevisionId: draft.oralRevisionId }),
             itemId: Option.none(),
+            references: [],
           })
         }),
         result => ({ operation: proposeKnowledgeCheckOperation, resourceId: result.targetId }),

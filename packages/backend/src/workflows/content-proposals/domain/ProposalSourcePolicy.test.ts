@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { DocumentSection } from '~backend/modules/sources/public.js'
@@ -28,6 +29,34 @@ describe('ProposalSourcePolicy', () => {
     expect(ProposalSourcePolicy.touchesUnit([changed('art:5')], address('art:5'))).toBe(true)
     expect(ProposalSourcePolicy.touchesUnit([changed('art:5/ust:1')], address('art:5'))).toBe(true)
     expect(ProposalSourcePolicy.touchesUnit([changed('art:50')], address('art:5'))).toBe(false)
+  })
+
+  it('names the cited units that no source covers', () => {
+    const documentId = ReferenceDocumentId.make('40000000-0000-7000-8000-000000000001')
+    const otherId = ReferenceDocumentId.make('40000000-0000-7000-8000-000000000002')
+
+    const cite = (at: string | null, document = documentId) => ({
+      documentId: document,
+      address: Option.map(Option.fromNullOr(at), address),
+    })
+
+    expect(
+      ProposalSourcePolicy.unreadReferences(
+        [cite('art:5'), cite('art:5/ust:1'), cite('art:50'), cite('art:5', otherId), cite(null)],
+        [{ documentId, address: address('art:5') }],
+      ),
+    ).toEqual(['art:50', 'art:5'])
+  })
+
+  it('does not take a part of a unit for the whole of it', () => {
+    const documentId = ReferenceDocumentId.make('40000000-0000-7000-8000-000000000001')
+
+    expect(
+      ProposalSourcePolicy.unreadReferences(
+        [{ documentId, address: Option.some(address('art:5')) }],
+        [{ documentId, address: address('art:5/ust:1') }],
+      ),
+    ).toEqual(['art:5'])
   })
 
   it('writes out a unit with what is nested in it', () => {
