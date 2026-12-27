@@ -13,7 +13,7 @@ const query = GetProcessGuideQuery.execute({
 })
 
 const official = Layer.mock(OfficialProcess)({
-  scheduleFor: () => Effect.succeed({ stages: [], dates: [] }),
+  scheduleFor: () => Effect.succeed({ stages: [], dates: [], removedDistrictDates: [] }),
 })
 
 describe('GetProcessGuideQuery', () => {

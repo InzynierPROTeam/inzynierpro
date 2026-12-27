@@ -119,8 +119,17 @@ integration('SqlProcessEditingRepository', shared => {
         expect(stored.checklistItems).toContainEqual(
           expect.objectContaining({ id: itemId, text: 'Po', checkedAt: checked }),
         )
-        expect(yield* processEditingRepository.deleteDate(dateId)).toBe(true)
-        expect(yield* processEditingRepository.deleteDate(dateId)).toBe(false)
+        expect(yield* processEditingRepository.removeDate(dateId, checked)).toBe(true)
+        expect(yield* processEditingRepository.removeDate(dateId, checked)).toBe(false)
+        expect(yield* processEditingRepository.lockDate(scope)).toStrictEqual(Option.none())
+        expect(
+          yield* processEditingRepository.createDate(
+            scope,
+            process.dateEntry,
+            Option.none(),
+            checked,
+          ),
+        ).not.toBe(dateId)
       }),
     )
 

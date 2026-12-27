@@ -223,6 +223,7 @@ class ProcessStageDateRow extends Model.Class<ProcessStageDateRow>(
   endsAt: Model.FieldOption(DateTimeUtc),
   isConfirmed: Schema.Boolean,
   changedAt: Model.FieldOption(DateTimeUtc),
+  removedAt: Model.FieldOption(DateTimeUtc),
   sourceUrl: Schema.NonEmptyString,
   checkedAt: DateTimeUtc,
   createdAt: Model.GeneratedByDb(DateTimeUtc),

@@ -56,6 +56,7 @@ export const makeChamberDataStatements = (sql: SqlClient.SqlClient) => {
 
   const shownStageDate = sql`
     ${processStageDates.examSessionId} = ${examSessions.id}
+    AND ${processStageDates.removedAt} IS NULL
     AND EXISTS (
       SELECT 1
       FROM ${processStages}

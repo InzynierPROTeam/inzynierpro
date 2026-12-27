@@ -36,6 +36,10 @@ const publishedStageDate = Table.select(
   ),
 )
 
+const removedStageDate = Table.select(
+  stageDates.pick('stageId', 'districtChamberId', 'startsAt', 'endsAt', 'isConfirmed', 'removedAt'),
+)
+
 export const makeOfficialProcessStatements = (sql: SqlClient.SqlClient) => ({
   findStages: SqlSchema.findAll({
     Request: GeneralChamberId,
@@ -62,11 +66,30 @@ export const makeOfficialProcessStatements = (sql: SqlClient.SqlClient) => ({
       WHERE ${stages.generalChamberId} = ${generalChamberId}
         AND ${stages.published}
         AND ${stageDates.examSessionId} = ${examSessionId}
+        AND ${stageDates.removedAt} IS NULL
         AND (
           ${stageDates.districtChamberId} IS NULL
           OR ${stageDates.districtChamberId} = ${districtChamberId}
         )
       ORDER BY ${stages.sortOrder}, ${stageDates.id}
+    `,
+  }),
+  findRemovedDistrictDates: SqlSchema.findAll({
+    Request: Schema.Struct({
+      generalChamberId: GeneralChamberId,
+      examSessionId: ExamSessionId,
+      districtChamberId: Schema.OptionFromNullOr(DistrictChamberId),
+    }),
+    Result: removedStageDate.Result,
+    execute: ({ generalChamberId, examSessionId, districtChamberId }) => sql`
+      SELECT ${removedStageDate.columns}
+      FROM ${stageDates}
+      JOIN ${stages} ON ${stages.id} = ${stageDates.stageId}
+      WHERE ${stages.generalChamberId} = ${generalChamberId}
+        AND ${stages.published}
+        AND ${stageDates.examSessionId} = ${examSessionId}
+        AND ${stageDates.districtChamberId} = ${districtChamberId}
+        AND ${stageDates.removedAt} IS NOT NULL
     `,
   }),
   findChecklistItems: SqlSchema.findAll({
