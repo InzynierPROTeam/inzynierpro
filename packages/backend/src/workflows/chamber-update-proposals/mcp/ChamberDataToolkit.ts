@@ -16,6 +16,7 @@ import { ChamberRecords, ChamberUpdateProposals } from '~backend/modules/qualifi
 import { StaffAccess, StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
 
 const Chamber = Schema.Struct({
@@ -52,6 +53,7 @@ const ProposeChamberUpdate = Tool.make('propose_chamber_update', {
   failure: ToolRefused,
   dependencies: [
     CurrentStaff,
+    ProposalLimits,
     StaffChanges,
     Transaction,
     ChamberRecords,

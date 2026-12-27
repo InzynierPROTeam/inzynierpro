@@ -8,6 +8,7 @@ import {
 import { Effect, Option } from 'effect'
 import type { ChamberList } from '~backend/modules/qualifications/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBoundary.js'
 
 import * as ProposeChamberUpdateCommand from '../application/ProposeChamberUpdateCommand.js'
@@ -67,6 +68,8 @@ export const layer = ChamberDataToolkit.toLayer({
   propose_chamber_update: ({ change }) =>
     Effect.gen(function* () {
       const { userId } = yield* CurrentStaff
+      const proposalLimits = yield* ProposalLimits
+      yield* proposalLimits.take(userId)
 
       const { itemId } = yield* ProposeChamberUpdateCommand.execute({
         actorId: userId,
