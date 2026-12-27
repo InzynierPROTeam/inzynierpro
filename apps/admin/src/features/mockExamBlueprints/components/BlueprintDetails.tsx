@@ -1,5 +1,8 @@
 import type { PublishExamBlueprintRequest } from '@inzpro/api-client/modules/admin-exam-blueprints'
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import {
   SectionHeader,
   SectionHeaderContent,
@@ -14,11 +17,11 @@ import { BlueprintAssignment } from './BlueprintAssignment'
 import { BlueprintForm } from './BlueprintForm'
 
 type BlueprintDetailsProps = {
-  blueprint: ManagedExamBlueprints['blueprints'][number]
-  data: ManagedExamBlueprints
+  blueprint: ManagedExamBlueprint
+  options: ExamBlueprintOptions
 }
 
-export const BlueprintDetails = ({ blueprint, data }: BlueprintDetailsProps) => {
+export const BlueprintDetails = ({ blueprint, options }: BlueprintDetailsProps) => {
   const invalidate = useInvalidateBlueprints()
 
   const mutation = useMutation({
@@ -41,13 +44,13 @@ export const BlueprintDetails = ({ blueprint, data }: BlueprintDetailsProps) => 
       </SectionHeader>
       <BlueprintAssignment
         blueprint={blueprint}
-        paths={data.paths}
+        paths={options.paths}
       />
       <h2 className="text-lg font-medium">{m['mockExamBlueprints.newVersion']()}</h2>
       <BlueprintForm
         key={blueprint.version}
         blueprint={blueprint}
-        documents={data.documents}
+        documents={options.documents}
         pending={mutation.isPending}
         publish={publish}
       />

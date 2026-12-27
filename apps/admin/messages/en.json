@@ -1013,10 +1013,15 @@
     "cannotDelete": "A category with questions cannot be deleted."
   },
   "mockExamBlueprints": {
+    "sections": "Sections",
+    "versionColumn": "Version",
+    "durationColumn": "Duration (min)",
+    "thresholdColumn": "Threshold",
+    "pathsColumn": "Paths",
+    "total": "Blueprints: {count}",
     "title": "Exam blueprints",
     "add": "New blueprint",
     "empty": "There are no blueprints yet.",
-    "summary": "Version {version} · {minutes} min · pass at {threshold} of {questions}",
     "unassigned": "Not assigned to any path",
     "version": "Blueprint, version {version}",
     "newVersion": "New version",

@@ -12,7 +12,7 @@ import { m } from '~admin/paraglide/messages.js'
 import { publishExamBlueprint } from '../actions'
 import { useInvalidateBlueprints } from '../hooks/useInvalidateBlueprints'
 import { BlueprintForm } from './BlueprintForm'
-import { ManagedBlueprints } from './ManagedBlueprints'
+import { BlueprintOptions } from './BlueprintOptions'
 
 export const NewBlueprintSection = () => {
   const invalidate = useInvalidateBlueprints()
@@ -42,15 +42,15 @@ export const NewBlueprintSection = () => {
           <SectionHeaderTitle render={<h1 />}>{m['mockExamBlueprints.add']()}</SectionHeaderTitle>
         </SectionHeaderContent>
       </SectionHeader>
-      <ManagedBlueprints>
-        {data => (
+      <BlueprintOptions>
+        {options => (
           <BlueprintForm
-            documents={data.documents}
+            documents={options.documents}
             pending={mutation.isPending}
             publish={publish}
           />
         )}
-      </ManagedBlueprints>
+      </BlueprintOptions>
     </section>
   )
 }

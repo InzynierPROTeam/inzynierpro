@@ -9,8 +9,7 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
 
-import { BlueprintList } from './BlueprintList'
-import { ManagedBlueprints } from './ManagedBlueprints'
+import { BlueprintsTable } from './BlueprintsTable'
 
 export const BlueprintsSection = () => (
   <section className="app-layout-section gap-6">
@@ -25,6 +24,6 @@ export const BlueprintsSection = () => (
         </Button>
       </SectionHeaderActions>
     </SectionHeader>
-    <ManagedBlueprints>{data => <BlueprintList data={data} />}</ManagedBlueprints>
+    <BlueprintsTable />
   </section>
 )

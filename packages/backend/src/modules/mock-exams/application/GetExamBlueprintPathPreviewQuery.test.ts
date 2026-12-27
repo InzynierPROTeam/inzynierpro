@@ -22,7 +22,8 @@ const world = ({ onPath = true } = {}) =>
   Layer.merge(
     fix.makeStaffJournal().staff,
     Layer.mock(ExamBlueprintReader, {
-      managed: Effect.succeed([fix.blueprint]),
+      managed: id =>
+        Effect.succeed(id === fix.blueprintId ? Option.some(fix.blueprint) : Option.none()),
       scopeDocuments: () =>
         Effect.succeed(onPath ? [{ pathId: fix.pathId, documentId: fix.lawId, title: 'Law' }] : []),
       pathAvailability: () =>

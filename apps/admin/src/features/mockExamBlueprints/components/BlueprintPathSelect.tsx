@@ -1,4 +1,4 @@
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type { ExamBlueprintOptions } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Field, FieldLabel } from '@inzpro/ui/components/field'
 import {
@@ -12,7 +12,7 @@ import { useId } from 'react'
 import { m } from '~admin/paraglide/messages.js'
 
 type BlueprintPathSelectProps = {
-  paths: ManagedExamBlueprints['paths']
+  paths: ExamBlueprintOptions['paths']
   pathId: QualificationPathId | undefined
   onChange: (pathId: QualificationPathId) => void
 }

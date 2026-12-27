@@ -8,11 +8,33 @@ import { adminExamBlueprintsKeys } from './keys.js'
 export const getManagedExamBlueprintsQueryOptions = (
   client: HttpClient.HttpClient,
   userId: UserId,
-  req: examBlueprints.GetManagedExamBlueprintsRequest = {},
+  req: examBlueprints.GetManagedExamBlueprintsRequest,
 ) =>
   effectQueryOptions(
     adminExamBlueprintsKeys.getManagedExamBlueprints(userId, req),
     examBlueprints.getManagedExamBlueprints(req),
+    client,
+  )
+
+export const getExamBlueprintOptionsQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: examBlueprints.GetExamBlueprintOptionsRequest = {},
+) =>
+  effectQueryOptions(
+    adminExamBlueprintsKeys.getExamBlueprintOptions(userId, req),
+    examBlueprints.getExamBlueprintOptions(req),
+    client,
+  )
+
+export const getManagedExamBlueprintQueryOptions = (
+  client: HttpClient.HttpClient,
+  userId: UserId,
+  req: examBlueprints.GetManagedExamBlueprintRequest,
+) =>
+  effectQueryOptions(
+    adminExamBlueprintsKeys.getManagedExamBlueprint(userId, req),
+    examBlueprints.getManagedExamBlueprint(req),
     client,
   )
 

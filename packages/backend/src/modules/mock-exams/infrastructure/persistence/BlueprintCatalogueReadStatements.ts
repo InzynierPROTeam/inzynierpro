@@ -14,6 +14,7 @@ import {
   examBlueprints,
 } from '~backend/database/tables/mock-exams.js'
 import { pathScopeDocuments, referenceDocuments } from '~backend/database/tables/sources.js'
+import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 const blueprints = examBlueprints.as('b')
@@ -46,21 +47,36 @@ const sectionAvailability = Table.select({
 })
 
 export const makeBlueprintCatalogueReadStatements = (sql: SqlClient.SqlClient) => ({
-  findBlueprints: SqlSchema.findAll({
+  paginateBlueprints: offsetQuery(sql, {
     Request: Schema.Void,
     Result: blueprint.Result,
-    execute: () => sql`
+    sort: {
+      columns: { createdAt: blueprints.createdAt },
+      defaultColumn: 'createdAt',
+      uniqueColumn: blueprints.id,
+    },
+    rows: () => sql`
       SELECT ${blueprint.columns}
       FROM ${blueprints}
-      ORDER BY ${blueprints.createdAt}, ${blueprints.id}
+    `,
+  }),
+  findBlueprint: SqlSchema.findOneOption({
+    Request: ExamBlueprintId,
+    Result: blueprint.Result,
+    execute: id => sql`
+      SELECT ${blueprint.columns}
+      FROM ${blueprints}
+      WHERE ${blueprints.id} = ${id}
+      LIMIT 1
     `,
   }),
   findAssignments: SqlSchema.findAll({
-    Request: Schema.Void,
+    Request: Schema.NonEmptyArray(ExamBlueprintId),
     Result: assignment.Result,
-    execute: () => sql`
+    execute: blueprintIds => sql`
       SELECT ${assignment.columns}
       FROM ${examBlueprintPaths}
+      WHERE ${examBlueprintPaths.blueprintId} IN ${sql.in(blueprintIds)}
       ORDER BY ${examBlueprintPaths.qualificationPathId}
     `,
   }),

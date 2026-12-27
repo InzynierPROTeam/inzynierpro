@@ -1,3 +1,4 @@
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QuestionAnswerId } from '@inzpro/domain/modules/learning-content/question-answer'
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
@@ -7,6 +8,7 @@ import type {
 } from '@inzpro/domain/modules/mock-exams/exam-blueprint'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { ExamBlueprint, SectionAvailability } from '../../domain/ExamBlueprint.js'
@@ -26,7 +28,12 @@ export class ExamBlueprintReader extends Context.Service<
     readonly assignedTo: (
       pathId: QualificationPathId,
     ) => Effect.Effect<Option.Option<ExamBlueprint>, InfrastructureError>
-    readonly managed: Effect.Effect<ReadonlyArray<ManagedExamBlueprint>, InfrastructureError>
+    readonly managedPage: (
+      request: OffsetPageRequest<never>,
+    ) => Effect.Effect<OffsetPage<ManagedExamBlueprint>, InfrastructureError>
+    readonly managed: (
+      blueprintId: ExamBlueprintId,
+    ) => Effect.Effect<Option.Option<ManagedExamBlueprint>, InfrastructureError>
     readonly scopeDocuments: (
       pathIds: ReadonlyArray<QualificationPathId>,
     ) => Effect.Effect<ReadonlyArray<PathScopeDocument>, InfrastructureError>

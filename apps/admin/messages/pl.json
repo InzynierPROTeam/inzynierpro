@@ -1017,10 +1017,15 @@
     "cannotDelete": "Kategorii z pytaniami nie można usunąć."
   },
   "mockExamBlueprints": {
+    "sections": "Sekcje",
+    "versionColumn": "Wersja",
+    "durationColumn": "Czas (min)",
+    "thresholdColumn": "Próg",
+    "pathsColumn": "Ścieżki",
+    "total": "Szablony: {count}",
     "title": "Szablony egzaminów",
     "add": "Nowy szablon",
     "empty": "Nie ma jeszcze szablonów.",
-    "summary": "Wersja {version} · {minutes} min · próg {threshold} z {questions}",
     "unassigned": "Nieprzypisany do żadnej ścieżki",
     "version": "Szablon, wersja {version}",
     "newVersion": "Nowa wersja",

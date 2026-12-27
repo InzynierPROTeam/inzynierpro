@@ -7,6 +7,10 @@ export const adminExamBlueprintsKeys = {
 
   getManagedExamBlueprints: (userId: UserId, req: Actions.GetManagedExamBlueprintsRequest) =>
     [...adminExamBlueprintsKeys.account(userId), 'getManagedExamBlueprints', req] as const,
+  getExamBlueprintOptions: (userId: UserId, req: Actions.GetExamBlueprintOptionsRequest) =>
+    [...adminExamBlueprintsKeys.account(userId), 'getExamBlueprintOptions', req] as const,
+  getManagedExamBlueprint: (userId: UserId, req: Actions.GetManagedExamBlueprintRequest) =>
+    [...adminExamBlueprintsKeys.account(userId), 'getManagedExamBlueprint', req] as const,
   getExamBlueprintPathPreview: (userId: UserId, req: Actions.GetExamBlueprintPathPreviewRequest) =>
     [...adminExamBlueprintsKeys.account(userId), 'getExamBlueprintPathPreview', req] as const,
 }

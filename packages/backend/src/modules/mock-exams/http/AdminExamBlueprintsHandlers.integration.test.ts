@@ -4,6 +4,7 @@ import {
   ManagedExamBlueprintNotFound,
 } from '@inzpro/api-contracts/modules/exam-blueprints/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { PageLimit } from '@inzpro/domain/common/pagination'
 import {
   contentEditPermission,
   sourcesManagePermission,
@@ -42,7 +43,9 @@ integration('the exam blueprints', shared => {
       Effect.gen(function* () {
         const { client } = yield* staffVisitor(editing)
 
-        const refused = yield* Effect.flip(client.AdminExamBlueprints.GetManagedExamBlueprints())
+        const refused = yield* Effect.flip(
+          client.AdminExamBlueprints.GetManagedExamBlueprints({ query: {} }),
+        )
 
         expect(refused).toEqual(new StaffPermissionRequired())
       }),
@@ -92,12 +95,17 @@ integration('the exam blueprints', shared => {
         )
 
         const preview = yield* api.GetExamBlueprintPathPreview({ params: { ...params, pathId } })
-        const listed = yield* api.GetManagedExamBlueprints()
+        const current = yield* api.GetManagedExamBlueprint({ params })
+
+        const listed = yield* api.GetManagedExamBlueprints({
+          query: { limit: PageLimit.make(100) },
+        })
 
         expect(next.version).toBe(version + 1)
         expect(preview.sections).toMatchObject([{ questionCount: 2, availableQuestionCount: 1 }])
         expect(preview.violation).toBeNull()
-        expect(listed.blueprints.find(blueprint => blueprint.id === id)).toMatchObject({
+        expect(listed.meta.total).toBeGreaterThanOrEqual(1)
+        expect(current).toMatchObject({
           version: next.version,
           passThreshold: 2,
           pathIds: [pathId],

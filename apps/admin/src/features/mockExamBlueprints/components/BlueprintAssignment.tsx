@@ -1,4 +1,7 @@
-import type { ManagedExamBlueprints } from '@inzpro/api-contracts/modules/exam-blueprints/responses'
+import type {
+  ExamBlueprintOptions,
+  ManagedExamBlueprint,
+} from '@inzpro/api-contracts/modules/exam-blueprints/responses'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { useState } from 'react'
@@ -8,8 +11,8 @@ import { BlueprintPathPreview } from './BlueprintPathPreview'
 import { BlueprintPathSelect } from './BlueprintPathSelect'
 
 type BlueprintAssignmentProps = {
-  blueprint: ManagedExamBlueprints['blueprints'][number]
-  paths: ManagedExamBlueprints['paths']
+  blueprint: ManagedExamBlueprint
+  paths: ExamBlueprintOptions['paths']
 }
 
 export const BlueprintAssignment = ({ blueprint, paths }: BlueprintAssignmentProps) => {

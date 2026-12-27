@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { PageLimit } from '@inzpro/domain/common/pagination'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   ExamDurationMinutes,
@@ -157,13 +158,15 @@ integration('SqlExamBlueprintReader', shared => {
         })
 
         const { documentId } = exam.sections[0]!
-        const managed = yield* examBlueprintReader.managed
+        const managed = yield* examBlueprintReader.managed(exam.blueprintId)
+        const firstPage = yield* examBlueprintReader.managedPage({ limit: PageLimit.make(1) })
         const onPath = yield* examBlueprintReader.scopeDocuments([exam.pathId])
 
-        expect(managed.find(blueprint => blueprint.id === exam.blueprintId)).toMatchObject({
-          version: exam.version,
-          pathIds: [exam.pathId],
-        })
+        expect(managed).toMatchObject(
+          Option.some({ version: exam.version, pathIds: [exam.pathId] }),
+        )
+        expect(firstPage.data).toHaveLength(1)
+        expect(firstPage.meta.total).toBeGreaterThanOrEqual(1)
         expect(onPath.map(document => document.documentId)).toContain(documentId)
         expect(
           yield* examBlueprintReader.pathAvailability({
