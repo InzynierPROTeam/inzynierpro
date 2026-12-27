@@ -11,6 +11,7 @@ import type {
   ListWorkRedactionsEndpoint,
   ListWorkHistoryEndpoint,
   GetWorkItemEndpoint,
+  GetChamberDataCheckEndpoint,
   GetEditionReviewEndpoint,
   PublishReviewedEditionEndpoint,
   GetSyllabusReviewEndpoint,
@@ -149,6 +150,15 @@ export type GetWorkItemRequest = InferEndpointRequest<typeof GetWorkItemEndpoint
 export type GetWorkItemRes = Effect.Success<ReturnType<typeof getWorkItem>>
 
 export type GetWorkItemError = Effect.Error<ReturnType<typeof getWorkItem>>
+
+export const getChamberDataCheck = (req: GetChamberDataCheckRequest) =>
+  apiAction(api => api.WorkItems.GetChamberDataCheck(req))
+
+export type GetChamberDataCheckRequest = InferEndpointRequest<typeof GetChamberDataCheckEndpoint>
+
+export type GetChamberDataCheckRes = Effect.Success<ReturnType<typeof getChamberDataCheck>>
+
+export type GetChamberDataCheckError = Effect.Error<ReturnType<typeof getChamberDataCheck>>
 
 export const searchCatalogue = (req: SearchCatalogueRequest) =>
   apiAction(api => api.WorkItems.SearchCatalogue(req))

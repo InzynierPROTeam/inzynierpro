@@ -18,6 +18,8 @@ import {
   getReferenceCheck,
   type GetReferenceCheckRequest,
   getWorkItem,
+  getChamberDataCheck,
+  type GetChamberDataCheckRequest,
   getEditionReview,
   getSyllabusReview,
   type GetSyllabusReviewRequest,
@@ -104,6 +106,13 @@ export const getWorkItemQueryOptions = (
   user: UserId,
   req: GetWorkItemRequest,
 ) => effectQueryOptions(workKeys.getWorkItem(user, req), getWorkItem(req), httpClient)
+
+export const getChamberDataCheckQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  user: UserId,
+  req: GetChamberDataCheckRequest,
+) =>
+  effectQueryOptions(workKeys.getChamberDataCheck(user, req), getChamberDataCheck(req), httpClient)
 
 export const searchCatalogueQueryOptions = (
   httpClient: HttpClient.HttpClient,

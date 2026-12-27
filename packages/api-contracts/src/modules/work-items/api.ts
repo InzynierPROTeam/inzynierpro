@@ -51,7 +51,18 @@ import {
   WorkHistoryResponse,
   Catalogue,
   Original,
+  ChamberDataCheck,
 } from './responses.js'
+
+export const GetChamberDataCheckEndpoint = HttpApiEndpoint.get(
+  'GetChamberDataCheck',
+  '/admin/work-items/:id/chamber-data-check',
+  {
+    params: WorkParams,
+    success: ChamberDataCheck,
+    error: [InvalidRequest, StaffPermissionRequired, WorkConflict],
+  },
+).middleware(AccountReadLimit)
 
 export const ListWorkItemsEndpoint = HttpApiEndpoint.get('ListWorkItems', '/admin/work-items', {
   query: WorkQuery,
@@ -358,6 +369,7 @@ export const ConfirmReferenceCheckEndpoint = HttpApiEndpoint.post(
 
 export const WorkItemsApi = HttpApiGroup.make('WorkItems')
   .add(GetWorkItemEndpoint)
+  .add(GetChamberDataCheckEndpoint)
   .add(SearchCatalogueEndpoint)
   .add(GetWorkCountsEndpoint)
   .add(ListWorkAssigneesEndpoint)

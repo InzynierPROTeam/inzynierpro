@@ -40,6 +40,7 @@ import { UploadPurgeQueue } from '~backend/runtime/storage/UploadPurgeQueue.js'
 import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
+import * as ChamberDataChecks from '~backend/workflows/chamber-data-checks/layers.js'
 import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
 import * as ExamDateChanges from '~backend/workflows/exam-date-changes/layers.js'
 import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
@@ -119,6 +120,7 @@ export const workerApplication = Layer.mergeAll(
   requestQueues,
   UploadPurgeQueue.layer,
   MaterialUpdates.queues,
+  ChamberDataChecks.queues,
   AccountDeletion.recoveryQueues,
 )
 
@@ -192,6 +194,8 @@ export const startJobConsumers = (supervise: Supervise) =>
     supervise('processRedactionPurges', Submissions.consumeRedactionPurges),
     supervise('scheduleUploadPurges', scheduleUploadPurges),
     supervise('processUploadPurges', processUploadPurges),
+    supervise('scheduleChamberDataChecks', ChamberDataChecks.scheduleChamberDataChecks),
+    supervise('processChamberDataChecks', ChamberDataChecks.consumeChamberDataChecks),
     supervise('processEliBuilds', processEliBuilds),
   ])
 

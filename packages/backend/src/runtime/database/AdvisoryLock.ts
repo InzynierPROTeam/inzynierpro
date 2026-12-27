@@ -1,4 +1,5 @@
 export type AdvisoryLockScope =
+  | 'chamber-data-checks'
   | 'eli-identifier'
   | 'material-update'
   | 'staff-management'

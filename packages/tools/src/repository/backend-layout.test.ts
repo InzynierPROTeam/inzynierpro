@@ -115,6 +115,7 @@ const workflowHelpers = {
 
 const helpers = {
   'editorial-work': [
+    'work-items/ChamberDataWork',
     'work-items/EditionReviewItems',
     'work-items/EditionReviewWork',
     'work-items/SyllabusReviewItems',
@@ -154,6 +155,7 @@ const helpers = {
   ],
   preparation: ['CurrentChecklist', 'LearnerPaths', 'PathAssignments', 'PreparationAccess'],
   qualifications: [
+    'ChamberDataAudit',
     'ChamberContacts',
     'ExamCalendar',
     'ExamSessionEditing',

@@ -122,6 +122,7 @@ export const workflowDependencies = {
     'editorial-work',
   ],
   'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
+  'chamber-data-checks': ['qualifications', 'editorial-work'],
   'exam-date-changes': ['staff', 'qualifications', 'preparation', 'notifications'],
   'path-reset': ['identity', 'preparation', 'written-study', 'oral-study', 'mock-exams'],
   'account-deletion': [
