@@ -44,6 +44,7 @@ const response = {
         startsAt: '2026-12-31T23:00:00.000Z',
         endsAt: '2027-01-30T23:00:00.000Z',
         isConfirmed: false,
+        isChanged: false,
         timing: 'upcoming',
         source: {
           url: 'https://lub.piib.org.pl/uprawnienia/sesja-egzaminacyjna/',

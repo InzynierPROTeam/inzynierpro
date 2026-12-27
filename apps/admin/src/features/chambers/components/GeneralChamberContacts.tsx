@@ -10,7 +10,21 @@ export const GeneralChamberContacts = () => (
     {({ generalChambers }) => (
       <ul className="flex flex-wrap gap-2">
         {generalChambers.map(chamber => (
-          <li key={chamber.id}>
+          <li
+            key={chamber.id}
+            className="flex flex-wrap gap-2"
+          >
+            <Button
+              variant="outline"
+              render={
+                <Link
+                  to="/chambers/process/$generalChamberId"
+                  params={{ generalChamberId: chamber.id }}
+                />
+              }
+            >
+              {m['process.ofChamber']({ name: chamber.shortName })}
+            </Button>
             <Button
               variant="outline"
               render={

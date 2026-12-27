@@ -1,13 +1,13 @@
 import { WebsitePayload } from '@inzpro/api-contracts/modules/admin-contacts/requests'
 import type { ManagedWebsite } from '@inzpro/api-contracts/modules/admin-contacts/responses'
 import { Schema } from 'effect'
+import { RecordActions } from '~admin/features/chambers/components/RecordActions'
+import { RecordCard } from '~admin/features/chambers/components/RecordCard'
 
 import { useCheckWebsiteMutation } from '../hooks/useCheckWebsiteMutation'
 import { useDeleteWebsiteMutation } from '../hooks/useDeleteWebsiteMutation'
 import { useEditWebsiteMutation } from '../hooks/useEditWebsiteMutation'
 import { websiteKindLabel } from '../lib/website-kind-label'
-import { ContactCard } from './ContactCard'
-import { ContactRecordActions } from './ContactRecordActions'
 import { WebsiteForm } from './WebsiteForm'
 
 type WebsiteCardProps = { website: ManagedWebsite }
@@ -20,13 +20,13 @@ export const WebsiteCard = ({ website }: WebsiteCardProps) => {
   const title = website.label ?? websiteKindLabel(website.kind)
 
   return (
-    <ContactCard
+    <RecordCard
       title={title}
       summary={website.url}
       published={website.published}
       checkedAt={website.checkedAt}
       actions={
-        <ContactRecordActions
+        <RecordActions
           name={title}
           pending={check.isPending || remove.isPending}
           check={() => check.mutateAsync({ params })}
@@ -41,6 +41,6 @@ export const WebsiteCard = ({ website }: WebsiteCardProps) => {
           edit.mutateAsync({ params, payload: Schema.decodeSync(WebsitePayload)(entry) })
         }
       />
-    </ContactCard>
+    </RecordCard>
   )
 }

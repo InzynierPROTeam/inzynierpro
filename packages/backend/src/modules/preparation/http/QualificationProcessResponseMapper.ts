@@ -29,6 +29,7 @@ const toStageResponse = (
       startsAt: dateTimeUtcToUtcIsoDateTime(date.startsAt),
       endsAt: Option.getOrNull(Option.map(date.endsAt, dateTimeUtcToUtcIsoDateTime)),
       isConfirmed: date.isConfirmed,
+      isChanged: date.isChanged,
       timing: date.timing,
       source: Option.getOrNull(
         Option.map(date.source, source => ({

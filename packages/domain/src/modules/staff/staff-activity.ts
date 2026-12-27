@@ -124,7 +124,27 @@ export const deleteChamberWebsiteOperation = 'delete_chamber_website'
 export const checkChamberWebsiteOperation = 'check_chamber_website'
 export const checkChamberContactsOperation = 'check_chamber_contacts'
 
+export const createProcessStageOperation = 'create_process_stage'
+export const editProcessStageOperation = 'edit_process_stage'
+export const checkProcessStageOperation = 'check_process_stage'
+export const saveStageDateOperation = 'save_stage_date'
+export const deleteStageDateOperation = 'delete_stage_date'
+export const checkStageDateOperation = 'check_stage_date'
+export const createChecklistItemOperation = 'create_checklist_item'
+export const editChecklistItemOperation = 'edit_checklist_item'
+export const checkChecklistItemOperation = 'check_checklist_item'
+
 export const chamberOperations = [
+  createProcessStageOperation,
+  editProcessStageOperation,
+  checkProcessStageOperation,
+  saveStageDateOperation,
+  deleteStageDateOperation,
+  checkStageDateOperation,
+  createChecklistItemOperation,
+  editChecklistItemOperation,
+  checkChecklistItemOperation,
+
   createChamberOfficeOperation,
   editChamberOfficeOperation,
   deleteChamberOfficeOperation,

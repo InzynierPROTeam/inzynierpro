@@ -40,6 +40,7 @@ const published = (
   isConfirmed: false,
   sourceUrl: 'https://example.com/date',
   checkedAt: at('2026-01-02T00:00:00.000Z'),
+  changedAt: Option.none(),
 })
 
 const guide = ({
@@ -134,5 +135,34 @@ describe('ProcessGuidePolicy', () => {
 
   it.prop('never moves the learner back as time passes', [dayOfYear, dayOfYear], ([a, b]) => {
     expect(positionAfter(Math.min(a, b))).toBeLessThanOrEqual(positionAfter(Math.max(a, b)))
+  })
+})
+
+describe('a changed stage date', () => {
+  const isChangedOn = (now: string) => {
+    const { stages: listed } = ProcessGuidePolicy.buildProcessGuide({
+      schedule: {
+        stages,
+        dates: [
+          {
+            ...published(1, '2027-03-01T10:00:00.000Z'),
+            changedAt: Option.some(at('2027-01-10T12:00:00.000Z')),
+          },
+        ],
+      },
+      writtenExam: { writtenAt: at('2027-05-21T08:00:00.000Z'), isConfirmed: true },
+      oralExamDate: Option.none(),
+      districtChamberId: Option.none(),
+      now: at(now),
+    })
+
+    return listed.map(listedStage =>
+      Option.getOrNull(Option.map(listedStage.date, date => date.isChanged)),
+    )
+  }
+
+  it('is marked for seven days', () => {
+    expect(isChangedOn('2027-01-17T12:00:00.000Z')).toEqual([true, false, null, null])
+    expect(isChangedOn('2027-01-17T12:00:00.001Z')).toEqual([false, false, null, null])
   })
 })

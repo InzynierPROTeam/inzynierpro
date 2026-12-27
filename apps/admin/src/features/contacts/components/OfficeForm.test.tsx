@@ -42,7 +42,7 @@ const submit = async (values: ManagedOffice) => {
     ),
     chambersManagePermission,
   )
-  await press(m['contacts.save']())
+  await press(m['records.save']())
 }
 
 test('saves an office with its source', async () => {
@@ -55,6 +55,6 @@ test('saves nothing without a source or with a broken e-mail', async () => {
   await submit({ ...office, sourceUrl: '', emails: [{ value: 'biuro', label: null }] })
 
   expect(save).not.toHaveBeenCalled()
-  expect(document.body.textContent).toContain(m['contacts.urlInvalid']())
+  expect(document.body.textContent).toContain(m['records.urlInvalid']())
   expect(document.body.textContent).toContain(m['contacts.emailInvalid']())
 })

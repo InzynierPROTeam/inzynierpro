@@ -30,6 +30,7 @@ const dated = (
   startsAt,
   endsAt,
   isConfirmed: true,
+  isChanged: false,
   timing,
   source: null,
 })

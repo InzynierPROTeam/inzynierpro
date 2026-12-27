@@ -6,6 +6,7 @@ import {
   ongoingStageDateTiming,
   passedStageDateTiming,
 } from '@inzpro/domain/modules/qualification-process/process-stage'
+import { Badge } from '@inzpro/ui/components/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@inzpro/ui/components/popover'
 import { ProgressiveBlur } from '@inzpro/ui/components/progressive-blur'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
@@ -187,6 +188,14 @@ const StageItem = ({ stage, number, x, width, span }: StageItemProps) => {
             >
               {formatStageDate(date)}
             </TimelineTime>
+          )}
+          {date?.isChanged && (
+            <Badge
+              variant="outline-primary"
+              size="sm"
+            >
+              zmieniony
+            </Badge>
           )}
         </PopoverTrigger>
         <PopoverContent className="max-h-96 w-96 overflow-y-auto">

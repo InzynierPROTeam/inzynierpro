@@ -71,6 +71,7 @@ import { Route as AuthenticatedStaffTeamAddRouteImport } from './routes/_authent
 import { Route as AuthenticatedStaffWorkIndexRouteImport } from './routes/_authenticated/_staff/work/index'
 import { Route as AuthenticatedStaffWorkIdRouteImport } from './routes/_authenticated/_staff/work/$id'
 import { Route as AuthenticatedStaffWorkAddRouteImport } from './routes/_authenticated/_staff/work/add'
+import { Route as AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport } from './routes/_authenticated/_staff/chambers/process.$generalChamberId'
 import { Route as AuthenticatedStaffContentKnowledgeChecksIndexRouteImport } from './routes/_authenticated/_staff/content/knowledge-checks/index'
 import { Route as AuthenticatedStaffContentOralQuestionsIndexRouteImport } from './routes/_authenticated/_staff/content/oral-questions/index'
 import { Route as AuthenticatedStaffContentOralQuestionsQuestionIdRouteImport } from './routes/_authenticated/_staff/content/oral-questions/$questionId'
@@ -449,6 +450,12 @@ const AuthenticatedStaffWorkAddRoute =
     path: '/add',
     getParentRoute: () => AuthenticatedStaffWorkRoute,
   } as any)
+const AuthenticatedStaffChambersProcessGeneralChamberIdRoute =
+  AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport.update({
+    id: '/process/$generalChamberId',
+    path: '/process/$generalChamberId',
+    getParentRoute: () => AuthenticatedStaffChambersRoute,
+  } as any)
 const AuthenticatedStaffContentKnowledgeChecksIndexRoute =
   AuthenticatedStaffContentKnowledgeChecksIndexRouteImport.update({
     id: '/',
@@ -612,6 +619,7 @@ export interface FileRoutesByFullPath {
   '/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/work/': typeof AuthenticatedStaffWorkIndexRoute
+  '/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -674,6 +682,7 @@ export interface FileRoutesByTo {
   '/syllabi': typeof AuthenticatedStaffSyllabiIndexRoute
   '/team': typeof AuthenticatedStaffTeamIndexRoute
   '/work': typeof AuthenticatedStaffWorkIndexRoute
+  '/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -754,6 +763,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/syllabi/': typeof AuthenticatedStaffSyllabiIndexRoute
   '/_authenticated/_staff/team/': typeof AuthenticatedStaffTeamIndexRoute
   '/_authenticated/_staff/work/': typeof AuthenticatedStaffWorkIndexRoute
+  '/_authenticated/_staff/chambers/process/$generalChamberId': typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   '/_authenticated/_staff/content/oral-questions/$questionId': typeof AuthenticatedStaffContentOralQuestionsQuestionIdRoute
   '/_authenticated/_staff/content/oral-questions/add': typeof AuthenticatedStaffContentOralQuestionsAddRoute
   '/_authenticated/_staff/content/written-questions/$questionId': typeof AuthenticatedStaffContentWrittenQuestionsQuestionIdRoute
@@ -833,6 +843,7 @@ export interface FileRouteTypes {
     | '/syllabi/'
     | '/team/'
     | '/work/'
+    | '/chambers/process/$generalChamberId'
     | '/content/oral-questions/$questionId'
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
@@ -895,6 +906,7 @@ export interface FileRouteTypes {
     | '/syllabi'
     | '/team'
     | '/work'
+    | '/chambers/process/$generalChamberId'
     | '/content/oral-questions/$questionId'
     | '/content/oral-questions/add'
     | '/content/written-questions/$questionId'
@@ -974,6 +986,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/syllabi/'
     | '/_authenticated/_staff/team/'
     | '/_authenticated/_staff/work/'
+    | '/_authenticated/_staff/chambers/process/$generalChamberId'
     | '/_authenticated/_staff/content/oral-questions/$questionId'
     | '/_authenticated/_staff/content/oral-questions/add'
     | '/_authenticated/_staff/content/written-questions/$questionId'
@@ -1433,6 +1446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffWorkAddRouteImport
       parentRoute: typeof AuthenticatedStaffWorkRoute
     }
+    '/_authenticated/_staff/chambers/process/$generalChamberId': {
+      id: '/_authenticated/_staff/chambers/process/$generalChamberId'
+      path: '/process/$generalChamberId'
+      fullPath: '/chambers/process/$generalChamberId'
+      preLoaderRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdRouteImport
+      parentRoute: typeof AuthenticatedStaffChambersRoute
+    }
     '/_authenticated/_staff/content/knowledge-checks/': {
       id: '/_authenticated/_staff/content/knowledge-checks/'
       path: '/'
@@ -1552,6 +1572,7 @@ interface AuthenticatedStaffChambersRouteChildren {
   AuthenticatedStaffChambersChamberIdRoute: typeof AuthenticatedStaffChambersChamberIdRoute
   AuthenticatedStaffChambersAddRoute: typeof AuthenticatedStaffChambersAddRoute
   AuthenticatedStaffChambersIndexRoute: typeof AuthenticatedStaffChambersIndexRoute
+  AuthenticatedStaffChambersProcessGeneralChamberIdRoute: typeof AuthenticatedStaffChambersProcessGeneralChamberIdRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute
   AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddWebsiteRoute: typeof AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddWebsiteRoute
@@ -1563,6 +1584,8 @@ const AuthenticatedStaffChambersRouteChildren: AuthenticatedStaffChambersRouteCh
       AuthenticatedStaffChambersChamberIdRoute,
     AuthenticatedStaffChambersAddRoute: AuthenticatedStaffChambersAddRoute,
     AuthenticatedStaffChambersIndexRoute: AuthenticatedStaffChambersIndexRoute,
+    AuthenticatedStaffChambersProcessGeneralChamberIdRoute:
+      AuthenticatedStaffChambersProcessGeneralChamberIdRoute,
     AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute:
       AuthenticatedStaffChambersContactsOwnerKindOwnerIdRoute,
     AuthenticatedStaffChambersContactsOwnerKindOwnerIdAddOfficeRoute:

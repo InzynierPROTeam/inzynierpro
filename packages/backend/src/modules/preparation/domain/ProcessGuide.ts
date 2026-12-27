@@ -20,6 +20,7 @@ export type StageDate = {
   readonly startsAt: DateTime.Utc
   readonly endsAt: Option.Option<DateTime.Utc>
   readonly isConfirmed: boolean
+  readonly isChanged: boolean
   readonly timing: StageDateTiming
   readonly source: Option.Option<StageDateSource>
 }

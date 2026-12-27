@@ -107,6 +107,7 @@ export default Effect.gen(function* () {
     exam_session_id uuid NOT NULL REFERENCES exam_sessions(id),
     district_chamber_id uuid REFERENCES district_chambers(id),
     starts_at timestamptz(3) NOT NULL, ends_at timestamptz(3), is_confirmed boolean NOT NULL,
+    changed_at timestamptz(3),
     source_url text NOT NULL, checked_at timestamptz(3) NOT NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(), updated_at timestamptz(3) NOT NULL DEFAULT now(),
     CHECK (ends_at IS NULL OR ends_at > starts_at)

@@ -28,6 +28,7 @@ export const PublishedStageDate = Schema.Struct({
   isConfirmed: Schema.Boolean,
   sourceUrl: Schema.NonEmptyString,
   checkedAt: DateTimeUtc,
+  changedAt: Schema.OptionFromNullOr(DateTimeUtc),
 })
 
 export type PublishedStageDate = typeof PublishedStageDate.Type
