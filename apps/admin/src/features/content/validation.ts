@@ -31,6 +31,9 @@ export const requiredText = (maximumLength: number, message: string) =>
     }),
   )
 
+export const optionalText = (maximumLength: number, message: string) =>
+  Schema.String.check(Schema.makeFilter(text => text.trim().length <= maximumLength, { message }))
+
 export const pathIds = () => Schema.mutable(Schema.Array(QualificationPathId))
 
 export const documentId = () =>

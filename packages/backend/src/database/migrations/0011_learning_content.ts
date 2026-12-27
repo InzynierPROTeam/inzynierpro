@@ -129,6 +129,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TABLE oral_question_categories (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     name text NOT NULL CHECK (length(name) > 0),
+    description text CHECK (length(description) > 0),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`

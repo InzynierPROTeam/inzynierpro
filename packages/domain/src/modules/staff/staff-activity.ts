@@ -169,8 +169,33 @@ export const editionOperations = [
   changeEditionSharingOperation,
 ] as const
 
+export const createOralCategoryOperation = 'create_oral_category'
+export const editOralCategoryOperation = 'edit_oral_category'
+export const deleteOralCategoryOperation = 'delete_oral_category'
+export const setOralCategoryPathsOperation = 'set_oral_category_paths'
+export const reorderPathOralCategoriesOperation = 'reorder_path_oral_categories'
+export const editSpecializationOperation = 'edit_specialization'
+export const editQualificationKindOperation = 'edit_qualification_kind'
+export const editQualificationScopeOperation = 'edit_qualification_scope'
+export const createPathOperation = 'create_path'
+export const setPathPublicationOperation = 'set_path_publication'
+
+export const catalogueOperations = [
+  createOralCategoryOperation,
+  editOralCategoryOperation,
+  deleteOralCategoryOperation,
+  setOralCategoryPathsOperation,
+  reorderPathOralCategoriesOperation,
+  editSpecializationOperation,
+  editQualificationKindOperation,
+  editQualificationScopeOperation,
+  createPathOperation,
+  setPathPublicationOperation,
+] as const
+
 export const staffOperations = [
   startEliBuildOperation,
+  ...catalogueOperations,
   ...syllabusOperations,
   ...editionOperations,
   ...documentOperations,

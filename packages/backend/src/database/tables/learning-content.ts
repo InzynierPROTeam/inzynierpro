@@ -140,6 +140,7 @@ class OralQuestionCategoriesRow extends Model.Class<OralQuestionCategoriesRow>(
 )({
   id: OralQuestionCategoryId,
   name: Schema.String,
+  description: Model.FieldOption(Schema.String),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}

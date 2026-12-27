@@ -16,7 +16,9 @@ import {
   ListChecks,
   type LucideIcon,
   MessageSquareText,
+  Route,
   ScrollText,
+  Tags,
   Users,
 } from 'lucide-react'
 import { m } from '~admin/paraglide/messages.js'
@@ -58,6 +60,18 @@ export const navigationSections: ReadonlyArray<NavigationSection> = [
     to: '/syllabi',
     label: m['syllabi.title'],
     icon: ScrollText,
+    permissions: [sourcesManagePermission],
+  },
+  {
+    to: '/oral-categories',
+    label: m['oralCategories.title'],
+    icon: Tags,
+    permissions: [sourcesManagePermission],
+  },
+  {
+    to: '/path-catalogue',
+    label: m['pathCatalogue.title'],
+    icon: Route,
     permissions: [sourcesManagePermission],
   },
   { to: '/work', label: m['work.title'], icon: Inbox, permissions: [workItemsHandlePermission] },

@@ -5,6 +5,7 @@ import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/
 import type { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type {
   SyllabusEditionId,
@@ -12,11 +13,15 @@ import type {
   SyllabusSeriesId,
 } from '@inzpro/domain/modules/learning-content/syllabus'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type { QualificationKindId } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import type { QualificationScopeId } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
+import type { SpecializationId } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { accountActor, bootstrapActor } from '@inzpro/domain/modules/staff/staff-access-change'
 import type {
   assetOperations,
   bootstrapStaffOperation,
+  catalogueOperations,
   documentOperations,
   editionOperations,
   questionOperations,
@@ -48,6 +53,16 @@ export type SourceActivity =
       readonly resourceId: DocumentEditionId
     }
 
+export type CatalogueActivity = {
+  readonly operation: (typeof catalogueOperations)[number]
+  readonly resourceId:
+    | OralQuestionCategoryId
+    | QualificationPathId
+    | SpecializationId
+    | QualificationKindId
+    | QualificationScopeId
+}
+
 export type QuestionActivity = {
   readonly operation: (typeof questionOperations)[number]
   readonly resourceId: WrittenQuestionId | OralQuestionId | OralKnowledgeCheckId
@@ -61,6 +76,7 @@ type TeamActivity = {
 export type StaffChange =
   | TeamActivity
   | SourceActivity
+  | CatalogueActivity
   | QuestionActivity
   | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
   | { readonly operation: (typeof assetOperations)[number]; readonly resourceId: ContentAssetId }

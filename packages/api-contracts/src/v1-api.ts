@@ -20,12 +20,14 @@ import { LearningXpApi } from '~api-contracts/modules/learning-xp/api.js'
 import { MaterialUpdatesApi } from '~api-contracts/modules/material-updates/api.js'
 import { MockExamsApi } from '~api-contracts/modules/mock-exams/api.js'
 import { NotificationsApi } from '~api-contracts/modules/notifications/api.js'
+import { AdminOralCategoriesApi } from '~api-contracts/modules/oral-categories/api.js'
 import {
   OralCatalogueApi,
   OralDraftsApi,
   OralQuestionEditingApi,
 } from '~api-contracts/modules/oral-content/api.js'
 import { OralStudyApi } from '~api-contracts/modules/oral-study/api.js'
+import { AdminPathCatalogueApi } from '~api-contracts/modules/path-catalogue/api.js'
 import { PathResetApi } from '~api-contracts/modules/path-reset/api.js'
 import { PreparationApi } from '~api-contracts/modules/preparation/api.js'
 import { ProfileSettingsApi, ProfilesApi } from '~api-contracts/modules/profiles/api.js'
@@ -69,6 +71,8 @@ export class V1Api extends HttpApi.make('v1')
   .add(AdminSourcePdfsApi)
   .add(SourceEditorialApi)
   .add(AdminSyllabiApi)
+  .add(AdminOralCategoriesApi)
+  .add(AdminPathCatalogueApi)
   .add(ContentAssetsApi)
   .add(ContentCatalogueApi)
   .add(WrittenCatalogueApi)
