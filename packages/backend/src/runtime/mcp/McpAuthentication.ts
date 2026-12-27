@@ -1,10 +1,11 @@
 import { isTeamRole } from '@inzpro/domain/common/role'
 import { mcpPath } from '@inzpro/domain/modules/identity/oauth'
 import { RateLimiter } from '@inzpro/redis/rate-limiter'
-import { Effect, Option, Redacted } from 'effect'
+import { Cause, Effect, Option, Redacted } from 'effect'
 import { Digest } from 'effect/crypto'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { consumeRateLimit, mcpReadPolicy } from '~backend/runtime/http/RateLimit.js'
+import { redactFailure } from '~backend/runtime/observability/RedactedFailure.js'
 
 import { CurrentStaff } from './CurrentStaff.js'
 import { McpCallers } from './McpCallers.js'
@@ -70,7 +71,7 @@ export const McpAuthentication = HttpRouter.middleware<{ provides: CurrentStaff 
           }),
         ),
         Effect.catchTag('InfrastructureError', error =>
-          Effect.logError('MCP authentication failed', error).pipe(
+          Effect.logError('MCP authentication failed', Cause.fail(redactFailure(error.cause))).pipe(
             Effect.as(HttpServerResponse.empty({ status: serverErrorStatus })),
           ),
         ),
