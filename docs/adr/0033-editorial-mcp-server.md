@@ -18,7 +18,7 @@ MCP never returns private notes, learning history, submission authors or e-mail 
 
 ## Markdown for agents
 
-Rich content stays the stored format everywhere. MCP returns questions, answers, fragments and guidelines as Markdown rendered from it with Tiptap's static renderer, and converts proposals from Markdown back with Tiptap's Markdown support, limited to the rich content schema: an unsupported element is a validation error returned to the agent, never silently dropped. The conversion lives in `@inzpro/rich-content`.
+Rich content stays the stored format everywhere. MCP returns questions, answers, fragments and guidelines as Markdown rendered from it with Tiptap's static renderer, and converts proposals from Markdown back with its own mapping of `marked` tokens to the rich content schema, because Tiptap's Markdown support drops what the schema does not allow: an unsupported element is a validation error returned to the agent, never silently dropped. The conversion lives in `@inzpro/rich-content`.
 
 ## Editorial guidelines
 

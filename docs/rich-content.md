@@ -40,6 +40,23 @@ Editors upload images straight from the browser to the bucket, under the `conten
 
 The browser uploads to `content-uploads/{assetId}`; confirmation copies the verified bytes to a new key under `content-assets/{assetId}/`, so a later `PUT` to the same signed address cannot change a recorded image. Every object is recorded in `pending_files` before it is written, and recording the asset removes that entry in the same transaction. The worker's hourly purge removes entries older than 24 hours with their objects ([background-jobs.md](background-jobs.md#queues)). A recorded asset stays.
 
+## Markdown
+
+Agents read and write content as Markdown (ADR-0033); it is never stored. `toMarkdown` and `fromMarkdown` in `@inzpro/rich-content` convert it, and supported content survives the round trip.
+
+| Content                                   | Markdown                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Heading, levels 2 to 4                    | `##` to `####`                                                                                                  |
+| Bold, italic                              | `**x**`, `*x*`, or `<strong>` and `<em>` where delimiters would not be read as emphasis                         |
+| Superscript, subscript                    | `<sup>x</sup>`, `<sub>x</sub>`                                                                                  |
+| Lists, quotes                             | `-`, `1.`, `>`                                                                                                  |
+| Table with one header row and plain cells | A pipe table                                                                                                    |
+| Any other table                           | `<table>`, `<tr>`, `<th>` and `<td>` with `colspan` and `rowspan`, cell content in Markdown between blank lines |
+| Image                                     | A Markdown image on its own line, its source `asset:` with the asset ID and its title the caption               |
+| Empty paragraph                           | `<p></p>`                                                                                                       |
+
+Code, links, strikethrough, horizontal rules, line breaks, task lists, headings of other levels, other HTML and images without an asset reference are refused. The parser walks the tokens of `marked`, the parser under Tiptap's Markdown support, because that support drops what it cannot map.
+
 ## Web editor
 
 `RichTextEditor` in `@inzpro/ui/components/rich-text-editor` edits the format above on Tiptap; see the [UI package](../packages/ui/README.md#rich-text-editor).
