@@ -13,6 +13,7 @@ Application behaviour has its own documents:
 - [mock-exams.md](mock-exams.md): exam blueprints, the mock exam preview, starting an attempt and reading it.
 - [rich-content.md](rich-content.md): the versioned rich content format, its validation and the web renderer.
 - [background-jobs.md](background-jobs.md): durable background jobs, the worker process and its diagnosis.
+- [mcp.md](mcp.md): the editorial MCP server, connecting AI clients and its operation.
 - [deployment.md](deployment.md): images, CI/CD to staging and production through Dokploy, operator setup and backups.
 
 ## Packages

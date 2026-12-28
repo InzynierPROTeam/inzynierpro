@@ -203,7 +203,8 @@ export const checkUnitLayerGraph = (files: readonly string[], read: Read) => {
 
     const registered =
       (layer === 'application' && facts.localLayers.size > 0) ||
-      ((layer === 'infrastructure' || layer === 'http') && facts.groups.has('layer'))
+      ((layer === 'infrastructure' || layer === 'http') && facts.groups.has('layer')) ||
+      (layer === 'mcp' && name.endsWith('Tools'))
 
     if (registered) {
       registrations.push({ file, unit, member: 'layer' })

@@ -1,4 +1,5 @@
 import { defineRequestState } from '@better-auth/core/context'
+import { mcp } from '@better-auth/mcp'
 import { appName } from '@inzpro/config/app'
 import { PgPool } from '@inzpro/db/pool'
 import { Email } from '@inzpro/domain/common/email'
@@ -18,6 +19,7 @@ import { Base64 } from 'effect/encoding'
 // EXTERNAL: Better Auth endpoint declarations reference zod internals; this import makes them nameable in emitted declarations.
 import type {} from 'zod/v4/core'
 
+import { mcpOptions } from './mcp.js'
 import { generateUserName } from './user-name.js'
 
 const signInOtpType = 'sign-in'
@@ -34,6 +36,7 @@ export const authBasePath = '/api/v1/auth'
 export type AuthConfig = {
   readonly secret: Redacted.Redacted
   readonly baseUrl: URL
+  readonly adminUrl: URL
   readonly trustedOrigins: ReadonlyArray<string>
   readonly cookiesDomain: Option.Option<string>
   readonly trustedClientIpHeader: Option.Option<string>
@@ -235,6 +238,7 @@ const makeAuth = (
       storage: 'secondary-storage',
     },
     plugins: [
+      mcp(mcpOptions(config)),
       emailOTP({
         otpLength: signInCodeLength,
         expiresIn: Duration.toSeconds(signInCodeLifetime),

@@ -1,7 +1,9 @@
 import { sessionRevocationLayer } from '@inzpro/auth'
 import { pgPoolLayer } from '@inzpro/db/pool'
+import { mcpPath } from '@inzpro/domain/modules/identity/oauth'
 import { layerConnectingInBackground as RedisLayer } from '@inzpro/redis'
 import { Effect, Layer } from 'effect'
+import { McpProtocol, McpServer } from 'effect/ai'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
@@ -28,6 +30,7 @@ import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBou
 import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
+import { McpAuthentication } from '~backend/runtime/mcp/McpAuthentication.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -164,7 +167,28 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
   HttpRouter.provideRequest(application),
 )
 
-export const httpRoutes = Layer.mergeAll(api, Identity.routes)
+const mcp = McpServer.layerHttp({
+  name: 'InżynierPRO',
+  version: '1.0.0',
+  path: mcpPath,
+  protocols: [
+    McpProtocol.v2025_11_25,
+    McpProtocol.v2025_06_18,
+    McpProtocol.v2025_03_26,
+    McpProtocol.v2026_07_28,
+  ],
+  registrations: Layer.mergeAll(Identity.mcpTools),
+}).pipe(
+  Layer.provide(
+    McpAuthentication.layer.pipe(
+      Layer.provide(Identity.mcpCallers.pipe(Layer.provide(Staff.services))),
+    ),
+  ),
+  HttpRouter.provideRequest(application),
+  Layer.provide(application),
+)
+
+export const httpRoutes = Layer.mergeAll(api, mcp, Identity.routes)
 
 export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE_STORAGE)
 
