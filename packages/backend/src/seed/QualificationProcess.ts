@@ -17,7 +17,8 @@ import { SqlClient } from 'effect/sql'
 import { catalogueId } from './CatalogueId.js'
 import { paragraph, plain } from './RichText.js'
 
-const checkedAt = '2026-11-26T12:00:00.000Z'
+const checkedAt = '2026-12-28T12:00:00.000Z'
+const mazowieckaApplicationsCheckedAt = '2026-11-26T12:00:00.000Z'
 const oralWindowsCheckedAt = '2026-12-02T12:00:00.000Z'
 
 const piib = catalogueId('50', 1)
@@ -47,7 +48,7 @@ const sources = {
   iarpExam:
     'https://www.izbaarchitektow.pl/kategoria/uprawnienia_egzamin-na-uprawnienia-budowlane-w-specjalnosci-architektonicznej,287',
   mpoiaLicences: 'https://www.mpoia.pl/index.php/ksztalcenie/uprawnienia',
-  poiaLicences: 'https://pomorska.iarp.pl/architekci,3/uprawnienia,18',
+  poiaMembership: 'https://pomorska.iarp.pl/architekci,3/czlonkowstwo_w_izbie,19',
 }
 
 type StageSeed = {
@@ -85,7 +86,7 @@ const piibStages: ReadonlyArray<StageSeed> = [
     phase: formalitiesProcessStagePhase,
     sourceUrl: sources.loiibSession,
     description: [
-      'Okręgowa komisja kwalifikacyjna sprawdza złożone dokumenty i kwalifikuje wnioskodawcę do egzaminu. W Lubelskiej OIIB kwalifikacja dokumentów na sesję jesienną 2026 odbyła się w drugiej połowie sierpnia.',
+      'Okręgowa komisja kwalifikacyjna sprawdza złożone dokumenty i kwalifikuje wnioskodawcę do egzaminu.',
     ],
   },
   {
@@ -114,7 +115,7 @@ const piibStages: ReadonlyArray<StageSeed> = [
     phase: examProcessStagePhase,
     sourceUrl: sources.doiibExam,
     description: [
-      'Część ustna odbywa się po części pisemnej, w terminie wyznaczonym każdemu kandydatowi indywidualnie. W Dolnośląskiej OIIB egzamin ustny odbywa się w siedzibie izby, a o terminie egzaminu kandydat jest zawiadamiany listem poleconym.',
+      'Część ustna odbywa się po części pisemnej. W Dolnośląskiej OIIB egzamin ustny odbywa się w siedzibie izby, a o terminie egzaminu kandydat jest zawiadamiany listem poleconym.',
     ],
   },
   {
@@ -209,9 +210,9 @@ const iarpStages: ReadonlyArray<StageSeed> = [
     code: 'membership',
     name: 'Wpis na listę członków izby',
     phase: afterExamProcessStagePhase,
-    sourceUrl: sources.poiaLicences,
+    sourceUrl: sources.poiaMembership,
     description: [
-      'Ostatnim etapem jest wpis na listę członków okręgowej izby architektów. W Pomorskiej OIA RP opłata za wpis w 2026 roku wynosi 820 zł.',
+      'Ostatnim etapem jest wpis na listę członków okręgowej izby architektów. W Pomorskiej OIA RP opłata za wpis od 1 stycznia 2027 r. wynosi 890 zł.',
     ],
   },
 ]
@@ -331,16 +332,16 @@ const stageDates = [
     startsOn: '2026-08-24',
     endsOn: '2026-09-04',
     isConfirmed: true,
-    checkedAt,
+    checkedAt: mazowieckaApplicationsCheckedAt,
     sourceUrl: sources.moiibApplications,
   },
   {
     stageId: piibApplication,
     examSessionId: piibSpring2027,
     districtChamberId: piibLubelska,
-    startsOn: '2027-01-01',
-    endsOn: '2027-01-31',
-    isConfirmed: false,
+    startsOn: '2027-01-11',
+    endsOn: '2027-02-05',
+    isConfirmed: true,
     checkedAt,
     sourceUrl: sources.loiibSession,
   },

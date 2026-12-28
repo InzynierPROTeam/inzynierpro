@@ -7,7 +7,7 @@ const openStage = async (page: Page, name: RegExp) => {
   return page.getByRole('dialog').filter({ has: page.getByRole('heading', { name }) })
 }
 
-test('a learner opens the guide from My chamber, chooses a chamber from the banner and sees its unconfirmed date', async ({
+test('a learner opens the guide from My chamber, chooses a chamber from the banner and sees its local date', async ({
   onboarded: { page },
 }) => {
   await page.goto('/moja-izba')
@@ -38,8 +38,8 @@ test('a learner opens the guide from My chamber, chooses a chamber from the bann
 
   const updatedApplication = await openStage(page, applicationName)
 
-  await expect(updatedApplication.getByText('~ 1 stycznia 2027 – 31 stycznia 2027')).toBeVisible()
-  await expect(updatedApplication.getByText('niepotwierdzony', { exact: true })).toBeVisible()
+  await expect(updatedApplication.getByText('11 stycznia 2027 – 5 lutego 2027')).toBeVisible()
+  await expect(updatedApplication.getByText('niepotwierdzony', { exact: true })).toHaveCount(0)
   await expect(
     updatedApplication.getByRole('link', { name: 'Źródło', exact: true }),
   ).toHaveAttribute('href', 'https://lub.piib.org.pl/uprawnienia/sesja-egzaminacyjna/')
