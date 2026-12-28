@@ -40,10 +40,11 @@ export const layer = Layer.effect(
         )
       }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       fragmentSource: Effect.fn('ContentCatalogue.SqlReferenceCatalogueReader.fragmentSource')(
-        function* (documentId, address) {
+        function* (documentId, address, editionId) {
           const rows = yield* statements.findDocumentFragment({
             documentId,
             address,
+            editionId,
           })
 
           return Option.map(
@@ -57,6 +58,11 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('ReferenceCatalogueReader'),
       ),
+      fragments: Effect.fn('ContentCatalogue.SqlReferenceCatalogueReader.fragments')(function* (
+        filter,
+      ) {
+        return yield* statements.paginateFragments(filter, filter)
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       siblingOrderedSections: Effect.fn(
         'ContentCatalogue.SqlReferenceCatalogueReader.siblingOrderedSections',
       )(function* (documentId) {

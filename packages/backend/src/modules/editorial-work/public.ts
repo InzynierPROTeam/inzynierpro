@@ -1,5 +1,7 @@
 export { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
 
+export { ChamberProposalWork } from './application/work-items/ChamberProposalWork.js'
+
 export type { ChamberDataFinding } from './domain/ChamberDataCheck.js'
 
 export { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
@@ -16,11 +18,19 @@ export { WorkItemNotFound } from './application/EditorialWorkApplicationErrors.j
 
 export { ReferenceChecks } from './application/ReferenceChecks.js'
 
+export { ProposalWork } from './application/work-items/ProposalWork.js'
+
+export { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
+
 export { WorkIntake } from './application/work-items/WorkIntake.js'
 
 export { WorkItems } from './application/WorkItems.js'
 
 export { WorkItemSources } from './application/work-items/WorkItemSources.js'
+
+export { WorkItemDescriptions } from './application/work-items/WorkItemDescriptions.js'
+
+export type { WorkItemDescription } from './domain/WorkItem.js'
 
 export type {
   CheckedEditions,

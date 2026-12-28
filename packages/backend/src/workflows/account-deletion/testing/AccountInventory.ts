@@ -8,6 +8,10 @@ export const removedColumns = [
   'learning_streaks.user_id',
   'mock_exam_attempts.user_id',
   'notifications.user_id',
+  'oauth_access_tokens.user_id',
+  'oauth_clients.user_id',
+  'oauth_consents.user_id',
+  'oauth_refresh_tokens.user_id',
   'oral_favorite_questions.user_id',
   'oral_learning_events.user_id',
   'oral_learning_rounds.user_id',
@@ -35,6 +39,10 @@ export const removedColumns = [
 
 export const anonymizedColumns = [
   'app_reports.user_id',
+  'chamber_update_proposals.author_id',
+  'content_proposals.author_id',
+  'content_proposals.cleared_by',
+  'editorial_guideline_versions.author_id',
   'eli_builds.actor_id',
   'fragment_impact_decisions.author_id',
   'oral_knowledge_check_revisions.author_id',

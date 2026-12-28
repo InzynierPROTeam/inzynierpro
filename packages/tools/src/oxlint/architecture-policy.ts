@@ -109,6 +109,7 @@ export const backendModuleDependencies = {
 
 export const workflowDependencies = {
   'editorial-publishing': ['staff', 'sources', 'learning-content', 'editorial-work', 'submissions'],
+  'content-proposals': ['staff', 'sources', 'learning-content', 'editorial-work'],
   'source-editorial': ['staff', 'sources', 'learning-content', 'editorial-work'],
   'submission-processing': [
     'identity',
@@ -123,6 +124,13 @@ export const workflowDependencies = {
   ],
   'material-updates': ['qualifications', 'preparation', 'learning-content', 'notifications'],
   'chamber-data-checks': ['qualifications', 'editorial-work'],
+  'chamber-update-proposals': [
+    'staff',
+    'qualifications',
+    'preparation',
+    'notifications',
+    'editorial-work',
+  ],
   'exam-date-changes': ['staff', 'qualifications', 'preparation', 'notifications'],
   'path-reset': ['identity', 'preparation', 'written-study', 'oral-study', 'mock-exams'],
   'account-deletion': [
@@ -206,6 +214,22 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['identity', 'staff', 'qualifications'],
     reason:
       'The work queue names its assignees, those who may take work and the path of each source.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/ContentProposalReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A content proposal names who proposed it and who checked it.',
+  },
+  {
+    reader:
+      'modules/qualifications/infrastructure/persistence/ChamberUpdateProposalReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A proposed chamber update names who proposed it.',
+  },
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/GuidelinesReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A version of the editorial guidelines names its author.',
   },
   {
     reader: 'modules/editorial-work/infrastructure/persistence/ReferenceCheckReadStatements.ts',

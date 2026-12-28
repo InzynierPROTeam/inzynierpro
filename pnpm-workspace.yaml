@@ -25,6 +25,7 @@ catalog:
   husky: 9.1.7
   lint-staged: 17.7.1
   jsdom: 31.3.0
+  marked: 18.4.4
   oxfmt: 0.84.0
   oxc-parser: 0.164.0
   oxlint: 1.98.0
@@ -60,6 +61,8 @@ catalog:
   '@zumer/snapdom': 3.11.0
   'react-cookie-manager': 5.4.1
   'js-cookie': 3.0.8
+  '@better-auth/mcp': 1.7.31
+  '@better-auth/oauth-provider': 1.7.31
   better-auth: 1.7.31
   pg: 8.23.1
   redis: 6.4.0
@@ -101,6 +104,7 @@ catalog:
   '@tiptap/extensions': 3.35.3
   '@tiptap/pm': 3.35.3
   '@tiptap/react': 3.35.3
+  '@tiptap/static-renderer': 3.35.3
 catalogMode: prefer
 lockfile:
   format: v13

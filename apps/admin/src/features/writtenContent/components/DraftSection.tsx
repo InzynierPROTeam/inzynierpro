@@ -14,6 +14,7 @@ import {
 } from '@inzpro/ui/components/section-header'
 import { Predicate } from 'effect'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { ContentProposalNotice } from '~admin/features/content/components/ContentProposalNotice'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -115,22 +116,25 @@ const DraftRevision: React.FC<DraftRevisionProps> = ({
       })}
       isDataEmpty={() => false}
     >
-      {revision =>
-        hasPermission(session, contentEditPermission) ? (
-          <DraftEditor
-            key={revision.revisionId}
-            revision={revision}
-            documentId={documentId}
-            publishedRevisionId={publishedRevisionId}
-            discardWarning={discardWarning}
-          />
-        ) : (
-          <DraftReview
-            revision={revision}
-            publishedRevisionId={publishedRevisionId}
-          />
-        )
-      }
+      {revision => (
+        <>
+          <ContentProposalNotice revisionId={revision.revisionId} />
+          {hasPermission(session, contentEditPermission) ? (
+            <DraftEditor
+              key={revision.revisionId}
+              revision={revision}
+              documentId={documentId}
+              publishedRevisionId={publishedRevisionId}
+              discardWarning={discardWarning}
+            />
+          ) : (
+            <DraftReview
+              revision={revision}
+              publishedRevisionId={publishedRevisionId}
+            />
+          )}
+        </>
+      )}
     </SuspenseQuery>
   )
 }

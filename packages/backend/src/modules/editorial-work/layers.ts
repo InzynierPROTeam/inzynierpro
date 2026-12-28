@@ -1,26 +1,38 @@
 import { Layer } from 'effect'
+import { McpServer } from 'effect/ai'
 
+import { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
 import { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
+import { ChamberProposalWork } from './application/work-items/ChamberProposalWork.js'
 import { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 import { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
+import { ProposalWork } from './application/work-items/ProposalWork.js'
 import { SyllabusReviewItems } from './application/work-items/SyllabusReviewItems.js'
 import { SyllabusReviewWork } from './application/work-items/SyllabusReviewWork.js'
 import { WorkIntake } from './application/work-items/WorkIntake.js'
+import { WorkItemDescriptions } from './application/work-items/WorkItemDescriptions.js'
 import { WorkItemSources } from './application/work-items/WorkItemSources.js'
 import { WorkItems } from './application/WorkItems.js'
+import * as GuidelinesHandlers from './http/GuidelinesHandlers.js'
 import * as WorkItemHandlers from './http/WorkItemHandlers.js'
 import * as SqlChamberDataCheckReader from './infrastructure/persistence/SqlChamberDataCheckReader.js'
 import * as SqlChamberDataCheckRepository from './infrastructure/persistence/SqlChamberDataCheckRepository.js'
+import * as SqlGuidelinesReader from './infrastructure/persistence/SqlGuidelinesReader.js'
+import * as SqlGuidelinesRepository from './infrastructure/persistence/SqlGuidelinesRepository.js'
 import * as SqlReferenceCheckReader from './infrastructure/persistence/SqlReferenceCheckReader.js'
 import * as SqlReferenceCheckRepository from './infrastructure/persistence/SqlReferenceCheckRepository.js'
 import * as SqlWorkItemReader from './infrastructure/persistence/SqlWorkItemReader.js'
 import * as SqlWorkItemRepository from './infrastructure/persistence/SqlWorkItemRepository.js'
+import { GuidelinesToolkit } from './mcp/GuidelinesToolkit.js'
+import * as GuidelinesTools from './mcp/GuidelinesTools.js'
 
 export const adapters = Layer.mergeAll(
   SqlChamberDataCheckReader.layer,
   SqlChamberDataCheckRepository.layer,
+  SqlGuidelinesReader.layer,
+  SqlGuidelinesRepository.layer,
   SqlReferenceCheckReader.layer,
   SqlReferenceCheckRepository.layer,
   SqlWorkItemReader.layer,
@@ -29,6 +41,7 @@ export const adapters = Layer.mergeAll(
 
 export const services = Layer.mergeAll(
   ChamberDataWork.layer,
+  ChamberProposalWork.layer,
   EditionReviewItems.layer,
   EditionReviewWork.layer,
   SyllabusReviewItems.layer,
@@ -36,7 +49,14 @@ export const services = Layer.mergeAll(
   ReferenceCheckRecords.layer,
   ReferenceChecks.layer,
   WorkIntake.layer,
+  GuidelinesVersions.layer,
+  ProposalWork.layer,
   WorkItemSources.layer,
+  WorkItemDescriptions.layer,
 ).pipe(Layer.provideMerge(WorkItems.layer))
 
-export const handlers = WorkItemHandlers.layer
+export const handlers = Layer.mergeAll(WorkItemHandlers.layer, GuidelinesHandlers.layer)
+
+export const mcpTools = McpServer.toolkit(GuidelinesToolkit).pipe(
+  Layer.provide(GuidelinesTools.layer),
+)

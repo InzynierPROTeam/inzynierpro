@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CompatibilityCheckRequired } from '@inzpro/api-contracts/modules/content-proposals/errors'
 import {
   QuestionImageUnknown,
   QuestionPathUnavailable,
@@ -62,6 +63,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
           }),
         ),
         Effect.catchTags({
+          CompatibilityCheckPending: () => Effect.fail(new CompatibilityCheckRequired()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
           StaleDraft: () => Effect.fail(new OralDraftConflict()),

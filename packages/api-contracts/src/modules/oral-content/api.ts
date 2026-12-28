@@ -4,6 +4,7 @@ import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/r
 import { catalogueReadErrors } from '~api-contracts/modules/content-catalogue/api.js'
 import { CatalogueQuestionNotFound } from '~api-contracts/modules/content-catalogue/errors.js'
 import { QuestionWorkItemsResponse } from '~api-contracts/modules/content-catalogue/responses.js'
+import { CompatibilityCheckRequired } from '~api-contracts/modules/content-proposals/errors.js'
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import {
   ChangeKindMismatch,
@@ -219,6 +220,7 @@ export const VerifyOralDraftEndpoint = HttpApiEndpoint.put(
     payload: VerifyDraftPayload,
     error: [
       ...staffOperationErrors,
+      CompatibilityCheckRequired,
       OralQuestionNotFound,
       OralDraftConflict,
       OralDraftVerificationMismatch,

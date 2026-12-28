@@ -5,8 +5,8 @@ export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE work_items (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','syllabus_review','reference_check','personal_data_check','chamber_data_check')),
-    title text CHECK ((kind IN ('task','chamber_data_check')) = (title IS NOT NULL)),
+    kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','syllabus_review','reference_check','personal_data_check','chamber_data_check','content_proposal','chamber_update_proposal')),
+    title text CHECK ((kind IN ('task','chamber_data_check','chamber_update_proposal')) = (title IS NOT NULL)),
     description text NOT NULL DEFAULT '',
     status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','done','dismissed','merged')),
     priority text NOT NULL CHECK (priority IN ('urgent','high','normal','low')),
@@ -126,4 +126,13 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX fragment_impact_decisions_by_author ON fragment_impact_decisions (author_id)`
   yield* sql`CREATE INDEX reference_check_verifications_by_author ON reference_check_verifications (author_id)`
+  yield* sql`CREATE TABLE editorial_guideline_versions (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    number integer NOT NULL UNIQUE CHECK (number > 0),
+    content jsonb NOT NULL,
+    change_note text NOT NULL,
+    author_id uuid REFERENCES users ON DELETE SET NULL,
+    created_at timestamptz(3) NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE INDEX editorial_guideline_versions_by_author ON editorial_guideline_versions (author_id)`
 })

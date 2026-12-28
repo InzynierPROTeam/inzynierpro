@@ -21,6 +21,7 @@ export const authOnTestServicesUsing = (
         return authLayer({
           secret: config.BETTER_AUTH_SECRET,
           baseUrl: config.BETTER_AUTH_URL,
+          adminUrl: config.ADMIN_URL,
           trustedOrigins: config.TRUSTED_ORIGINS,
           cookiesDomain: config.COOKIES_DOMAIN,
           trustedClientIpHeader: config.TRUSTED_CLIENT_IP_HEADER,

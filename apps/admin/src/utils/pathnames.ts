@@ -8,6 +8,10 @@ type LocalizedPathname = {
 export const rootPath = '/'
 
 export const translatedPathnames = {
+  '/oauth/authorize': { pl: '/oauth/authorize', en: '/en/oauth/authorize' },
+  '/oauth/consent': { pl: '/oauth/consent', en: '/en/oauth/consent' },
+  '/editorial-guidelines': { pl: '/wytyczne-redakcyjne', en: '/en/editorial-guidelines' },
+  '/connected-apps': { pl: '/polaczone-aplikacje', en: '/en/connected-apps' },
   '/sources/editions/$editionId/units/add': {
     pl: '/zrodla/wydania/$editionId/jednostki/dodaj',
     en: '/en/sources/editions/$editionId/units/add',

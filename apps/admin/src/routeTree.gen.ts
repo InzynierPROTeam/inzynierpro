@@ -19,6 +19,8 @@ import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedStaffChamberContactsRouteImport } from './routes/_authenticated/_staff/chamber-contacts'
 import { Route as AuthenticatedStaffChamberProcessRouteImport } from './routes/_authenticated/_staff/chamber-process'
 import { Route as AuthenticatedStaffChambersRouteImport } from './routes/_authenticated/_staff/chambers'
+import { Route as AuthenticatedStaffConnectedAppsRouteImport } from './routes/_authenticated/_staff/connected-apps'
+import { Route as AuthenticatedStaffEditorialGuidelinesRouteImport } from './routes/_authenticated/_staff/editorial-guidelines'
 import { Route as AuthenticatedStaffExamSessionsRouteImport } from './routes/_authenticated/_staff/exam-sessions'
 import { Route as AuthenticatedStaffMockExamBlueprintsRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints'
 import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
@@ -30,6 +32,8 @@ import { Route as AuthenticatedStaffSpecializationsRouteImport } from './routes/
 import { Route as AuthenticatedStaffSyllabiRouteImport } from './routes/_authenticated/_staff/syllabi'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/_staff/team'
 import { Route as AuthenticatedStaffWorkRouteImport } from './routes/_authenticated/_staff/work'
+import { Route as AuthenticatedOauthAuthorizeRouteImport } from './routes/_authenticated/oauth/authorize'
+import { Route as AuthenticatedOauthConsentRouteImport } from './routes/_authenticated/oauth/consent'
 import { Route as AuthenticatedStaffChamberContactsIndexRouteImport } from './routes/_authenticated/_staff/chamber-contacts/index'
 import { Route as AuthenticatedStaffChamberProcessIndexRouteImport } from './routes/_authenticated/_staff/chamber-process/index'
 import { Route as AuthenticatedStaffChamberProcessGeneralChamberIdRouteImport } from './routes/_authenticated/_staff/chamber-process/$generalChamberId'
@@ -150,6 +154,18 @@ const AuthenticatedStaffChambersRoute =
     path: '/chambers',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
+const AuthenticatedStaffConnectedAppsRoute =
+  AuthenticatedStaffConnectedAppsRouteImport.update({
+    id: '/connected-apps',
+    path: '/connected-apps',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffEditorialGuidelinesRoute =
+  AuthenticatedStaffEditorialGuidelinesRouteImport.update({
+    id: '/editorial-guidelines',
+    path: '/editorial-guidelines',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffExamSessionsRoute =
   AuthenticatedStaffExamSessionsRouteImport.update({
     id: '/exam-sessions',
@@ -214,6 +230,18 @@ const AuthenticatedStaffWorkRoute = AuthenticatedStaffWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => AuthenticatedStaffRoute,
 } as any)
+const AuthenticatedOauthAuthorizeRoute =
+  AuthenticatedOauthAuthorizeRouteImport.update({
+    id: '/oauth/authorize',
+    path: '/oauth/authorize',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOauthConsentRoute =
+  AuthenticatedOauthConsentRouteImport.update({
+    id: '/oauth/consent',
+    path: '/oauth/consent',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedStaffChamberContactsIndexRoute =
   AuthenticatedStaffChamberContactsIndexRouteImport.update({
     id: '/',
@@ -643,6 +671,8 @@ export interface FileRoutesByFullPath {
   '/chamber-contacts': typeof AuthenticatedStaffChamberContactsRouteWithChildren
   '/chamber-process': typeof AuthenticatedStaffChamberProcessRouteWithChildren
   '/chambers': typeof AuthenticatedStaffChambersRouteWithChildren
+  '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
+  '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
   '/exam-sessions': typeof AuthenticatedStaffExamSessionsRouteWithChildren
   '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
@@ -654,6 +684,8 @@ export interface FileRoutesByFullPath {
   '/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/work': typeof AuthenticatedStaffWorkRouteWithChildren
+  '/oauth/authorize': typeof AuthenticatedOauthAuthorizeRoute
+  '/oauth/consent': typeof AuthenticatedOauthConsentRoute
   '/chamber-process/$generalChamberId': typeof AuthenticatedStaffChamberProcessGeneralChamberIdRoute
   '/chambers/$chamberId': typeof AuthenticatedStaffChambersChamberIdRoute
   '/chambers/add': typeof AuthenticatedStaffChambersAddRoute
@@ -728,6 +760,10 @@ export interface FileRoutesByTo {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
+  '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
+  '/oauth/authorize': typeof AuthenticatedOauthAuthorizeRoute
+  '/oauth/consent': typeof AuthenticatedOauthConsentRoute
   '/chamber-process/$generalChamberId': typeof AuthenticatedStaffChamberProcessGeneralChamberIdRoute
   '/chambers/$chamberId': typeof AuthenticatedStaffChambersChamberIdRoute
   '/chambers/add': typeof AuthenticatedStaffChambersAddRoute
@@ -804,6 +840,8 @@ export interface FileRoutesById {
   '/_authenticated/_staff/chamber-contacts': typeof AuthenticatedStaffChamberContactsRouteWithChildren
   '/_authenticated/_staff/chamber-process': typeof AuthenticatedStaffChamberProcessRouteWithChildren
   '/_authenticated/_staff/chambers': typeof AuthenticatedStaffChambersRouteWithChildren
+  '/_authenticated/_staff/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
+  '/_authenticated/_staff/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
   '/_authenticated/_staff/exam-sessions': typeof AuthenticatedStaffExamSessionsRouteWithChildren
   '/_authenticated/_staff/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
@@ -815,6 +853,8 @@ export interface FileRoutesById {
   '/_authenticated/_staff/syllabi': typeof AuthenticatedStaffSyllabiRouteWithChildren
   '/_authenticated/_staff/team': typeof AuthenticatedStaffTeamRouteWithChildren
   '/_authenticated/_staff/work': typeof AuthenticatedStaffWorkRouteWithChildren
+  '/_authenticated/oauth/authorize': typeof AuthenticatedOauthAuthorizeRoute
+  '/_authenticated/oauth/consent': typeof AuthenticatedOauthConsentRoute
   '/_authenticated/_staff/': typeof AuthenticatedStaffIndexRoute
   '/_authenticated/_staff/chamber-process/$generalChamberId': typeof AuthenticatedStaffChamberProcessGeneralChamberIdRoute
   '/_authenticated/_staff/chambers/$chamberId': typeof AuthenticatedStaffChambersChamberIdRoute
@@ -895,6 +935,8 @@ export interface FileRouteTypes {
     | '/chamber-contacts'
     | '/chamber-process'
     | '/chambers'
+    | '/connected-apps'
+    | '/editorial-guidelines'
     | '/exam-sessions'
     | '/mock-exam-blueprints'
     | '/oral-categories'
@@ -906,6 +948,8 @@ export interface FileRouteTypes {
     | '/syllabi'
     | '/team'
     | '/work'
+    | '/oauth/authorize'
+    | '/oauth/consent'
     | '/chamber-process/$generalChamberId'
     | '/chambers/$chamberId'
     | '/chambers/add'
@@ -980,6 +1024,10 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/connected-apps'
+    | '/editorial-guidelines'
+    | '/oauth/authorize'
+    | '/oauth/consent'
     | '/chamber-process/$generalChamberId'
     | '/chambers/$chamberId'
     | '/chambers/add'
@@ -1055,6 +1103,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/chamber-contacts'
     | '/_authenticated/_staff/chamber-process'
     | '/_authenticated/_staff/chambers'
+    | '/_authenticated/_staff/connected-apps'
+    | '/_authenticated/_staff/editorial-guidelines'
     | '/_authenticated/_staff/exam-sessions'
     | '/_authenticated/_staff/mock-exam-blueprints'
     | '/_authenticated/_staff/oral-categories'
@@ -1066,6 +1116,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/syllabi'
     | '/_authenticated/_staff/team'
     | '/_authenticated/_staff/work'
+    | '/_authenticated/oauth/authorize'
+    | '/_authenticated/oauth/consent'
     | '/_authenticated/_staff/'
     | '/_authenticated/_staff/chamber-process/$generalChamberId'
     | '/_authenticated/_staff/chambers/$chamberId'
@@ -1214,6 +1266,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffChambersRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/_staff/connected-apps': {
+      id: '/_authenticated/_staff/connected-apps'
+      path: '/connected-apps'
+      fullPath: '/connected-apps'
+      preLoaderRoute: typeof AuthenticatedStaffConnectedAppsRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/editorial-guidelines': {
+      id: '/_authenticated/_staff/editorial-guidelines'
+      path: '/editorial-guidelines'
+      fullPath: '/editorial-guidelines'
+      preLoaderRoute: typeof AuthenticatedStaffEditorialGuidelinesRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/_staff/exam-sessions': {
       id: '/_authenticated/_staff/exam-sessions'
       path: '/exam-sessions'
@@ -1290,6 +1356,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/work'
       preLoaderRoute: typeof AuthenticatedStaffWorkRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/oauth/authorize': {
+      id: '/_authenticated/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof AuthenticatedOauthAuthorizeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/oauth/consent': {
+      id: '/_authenticated/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof AuthenticatedOauthConsentRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/_staff/chamber-contacts/': {
       id: '/_authenticated/_staff/chamber-contacts/'
@@ -2171,6 +2251,8 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffChamberContactsRoute: typeof AuthenticatedStaffChamberContactsRouteWithChildren
   AuthenticatedStaffChamberProcessRoute: typeof AuthenticatedStaffChamberProcessRouteWithChildren
   AuthenticatedStaffChambersRoute: typeof AuthenticatedStaffChambersRouteWithChildren
+  AuthenticatedStaffConnectedAppsRoute: typeof AuthenticatedStaffConnectedAppsRoute
+  AuthenticatedStaffEditorialGuidelinesRoute: typeof AuthenticatedStaffEditorialGuidelinesRoute
   AuthenticatedStaffExamSessionsRoute: typeof AuthenticatedStaffExamSessionsRouteWithChildren
   AuthenticatedStaffMockExamBlueprintsRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
@@ -2194,6 +2276,9 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
   AuthenticatedStaffChamberProcessRoute:
     AuthenticatedStaffChamberProcessRouteWithChildren,
   AuthenticatedStaffChambersRoute: AuthenticatedStaffChambersRouteWithChildren,
+  AuthenticatedStaffConnectedAppsRoute: AuthenticatedStaffConnectedAppsRoute,
+  AuthenticatedStaffEditorialGuidelinesRoute:
+    AuthenticatedStaffEditorialGuidelinesRoute,
   AuthenticatedStaffExamSessionsRoute:
     AuthenticatedStaffExamSessionsRouteWithChildren,
   AuthenticatedStaffMockExamBlueprintsRoute:
@@ -2227,11 +2312,15 @@ const AuthenticatedStaffRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRouteWithChildren
   AuthenticatedNoAccessRoute: typeof AuthenticatedNoAccessRoute
+  AuthenticatedOauthAuthorizeRoute: typeof AuthenticatedOauthAuthorizeRoute
+  AuthenticatedOauthConsentRoute: typeof AuthenticatedOauthConsentRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRouteWithChildren,
   AuthenticatedNoAccessRoute: AuthenticatedNoAccessRoute,
+  AuthenticatedOauthAuthorizeRoute: AuthenticatedOauthAuthorizeRoute,
+  AuthenticatedOauthConsentRoute: AuthenticatedOauthConsentRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -2,12 +2,17 @@ import { Layer } from 'effect'
 
 import { ChamberContacts } from './application/ChamberContacts.js'
 import { ChamberDataAudit } from './application/ChamberDataAudit.js'
+import { ChamberRecords } from './application/ChamberRecords.js'
+import { ChamberUpdateProposalLookup } from './application/ChamberUpdateProposalLookup.js'
+import { ChamberUpdateProposals } from './application/ChamberUpdateProposals.js'
+import { ChamberUpdates } from './application/ChamberUpdates.js'
 import { ExamCalendar } from './application/ExamCalendar.js'
 import { ExamSelection } from './application/ExamSelection.js'
 import { ExamSessionEditing } from './application/ExamSessionEditing.js'
 import { OfficialProcess } from './application/OfficialProcess.js'
 import { QualificationDirectory } from './application/QualificationDirectory.js'
 import { QualificationPaths } from './application/QualificationPaths.js'
+import { StageDateEditing } from './application/StageDateEditing.js'
 import * as AdminChambersHandlers from './http/AdminChambersHandlers.js'
 import * as AdminContactsHandlers from './http/AdminContactsHandlers.js'
 import * as AdminPathCatalogueHandlers from './http/AdminPathCatalogueHandlers.js'
@@ -18,6 +23,8 @@ import * as SqlChamberContactReader from './infrastructure/persistence/SqlChambe
 import * as SqlChamberContactRepository from './infrastructure/persistence/SqlChamberContactRepository.js'
 import * as SqlChamberDataReader from './infrastructure/persistence/SqlChamberDataReader.js'
 import * as SqlChamberDirectoryRepository from './infrastructure/persistence/SqlChamberDirectoryRepository.js'
+import * as SqlChamberUpdateProposalReader from './infrastructure/persistence/SqlChamberUpdateProposalReader.js'
+import * as SqlChamberUpdateProposalRepository from './infrastructure/persistence/SqlChamberUpdateProposalRepository.js'
 import * as SqlExamCalendarReader from './infrastructure/persistence/SqlExamCalendarReader.js'
 import * as SqlExamCalendarRepository from './infrastructure/persistence/SqlExamCalendarRepository.js'
 import * as SqlManagedChamberReader from './infrastructure/persistence/SqlManagedChamberReader.js'
@@ -36,6 +43,8 @@ export const adapters = Layer.mergeAll(
   SqlChamberDataReader.layer,
   SqlChamberContactRepository.layer,
   SqlChamberDirectoryRepository.layer,
+  SqlChamberUpdateProposalReader.layer,
+  SqlChamberUpdateProposalRepository.layer,
   SqlExamCalendarReader.layer,
   SqlExamCalendarRepository.layer,
   SqlManagedChamberReader.layer,
@@ -51,14 +60,19 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  ChamberUpdates.layer,
+  ChamberUpdateProposals.layer,
+  ChamberUpdateProposalLookup.layer,
   ChamberContacts.layer,
   ChamberDataAudit.layer,
   ExamCalendar.layer,
   ExamSelection.layer,
-  ExamSessionEditing.layer,
   OfficialProcess.layer,
   QualificationDirectory.layer,
   QualificationPaths.layer,
+).pipe(
+  Layer.provideMerge(ChamberRecords.layer),
+  Layer.provideMerge(Layer.mergeAll(ExamSessionEditing.layer, StageDateEditing.layer)),
 )
 
 export const handlers = Layer.mergeAll(

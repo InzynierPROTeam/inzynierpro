@@ -6,6 +6,7 @@ import type {
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import type { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
+import type { GuidelinesVersionId } from '@inzpro/domain/modules/guidelines/guidelines'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ContentAssetId } from '@inzpro/domain/modules/learning-content/content-asset'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
@@ -36,9 +37,12 @@ import type {
   bootstrapStaffOperation,
   catalogueOperations,
   chamberOperations,
+  chamberProposalOperations,
+  contentProposalOperations,
   documentOperations,
   editionOperations,
   examBlueprintOperations,
+  guidelinesOperations,
   questionOperations,
   StaffOperation,
   startEliBuildOperation,
@@ -111,6 +115,15 @@ export type StaffChange =
       readonly resourceId: ExamBlueprintId
     }
   | QuestionActivity
+  | { readonly operation: (typeof contentProposalOperations)[number]; readonly resourceId: Uuid }
+  | {
+      readonly operation: (typeof chamberProposalOperations)[number]
+      readonly resourceId: WorkItemId
+    }
+  | {
+      readonly operation: (typeof guidelinesOperations)[number]
+      readonly resourceId: GuidelinesVersionId
+    }
   | { readonly operation: (typeof workOperations)[number]; readonly resourceId: WorkItemId }
   | { readonly operation: (typeof assetOperations)[number]; readonly resourceId: ContentAssetId }
 

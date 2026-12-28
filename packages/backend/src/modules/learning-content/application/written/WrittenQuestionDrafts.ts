@@ -2,13 +2,17 @@ import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { addedPathChange } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   manualQuestionOrigin,
-  type recalledQuestionOrigin,
+  mcpQuestionOrigin,
+  type QuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   initialRevision,
   type RevisionChangeKind,
 } from '@inzpro/domain/modules/learning-content/question-revision'
-import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type {
+  QuestionRevisionId,
+  WrittenQuestionId,
+} from '@inzpro/domain/modules/learning-content/written-question'
 import { Context, DateTime, Effect, Layer, Option, Predicate } from 'effect'
 import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -16,6 +20,7 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import {
+  DraftAlreadyOpen,
   InvalidDraftContent,
   type MismatchedChangeKind,
   type OutdatedVerification,
@@ -24,7 +29,11 @@ import {
   type UnverifiedDraft,
 } from '../../domain/LearningContentErrors.js'
 import * as PathAssignmentPolicy from '../../domain/PathAssignmentPolicy.js'
-import type { NewWrittenQuestionDraft, WrittenDraftRef } from '../../domain/QuestionDraft.js'
+import type {
+  NewWrittenQuestionDraft,
+  WrittenDraftContent,
+  WrittenDraftRef,
+} from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
 import { requireReferencedDocuments, requireStoredImages } from '../DraftContent.js'
@@ -42,7 +51,7 @@ export class WrittenQuestionDrafts extends Context.Service<
     readonly create: (
       actorId: UserId,
       question: NewWrittenQuestionDraft,
-      origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin,
+      origin: QuestionOrigin,
     ) => Effect.Effect<
       WrittenDraftRef,
       | InfrastructureError
@@ -50,6 +59,18 @@ export class WrittenQuestionDrafts extends Context.Service<
       | ReferencedDocumentNotFound
       | UnavailableQuestionPath
       | QuestionDocumentNotFound
+    >
+    readonly revise: (
+      actorId: UserId,
+      questionId: WrittenQuestionId,
+      content: WrittenDraftContent,
+    ) => Effect.Effect<
+      WrittenDraftRef & { readonly replacedRevisionId: QuestionRevisionId },
+      | InfrastructureError
+      | WrittenQuestionNotFound
+      | DraftAlreadyOpen
+      | ContentImageNotFound
+      | ReferencedDocumentNotFound
     >
     readonly open: (
       actorId: UserId,
@@ -118,6 +139,38 @@ export class WrittenQuestionDrafts extends Context.Service<
 
           return draft
         }),
+
+        revise: Effect.fn('LearningContent.WrittenQuestionDrafts.revise')(
+          function* (actorId, questionId, content) {
+            const found = yield* writtenQuestionRepository.lockQuestion(questionId)
+
+            if (Option.isNone(found)) {
+              return yield* new WrittenQuestionNotFound()
+            }
+
+            const { currentRevisionId, draft } = found.value
+
+            if (Option.isSome(draft)) {
+              return yield* new DraftAlreadyOpen()
+            }
+
+            yield* requireStoredImages(storedFiles, [content.explanation])
+            yield* requireReferencedDocuments(referenceDocuments, content.references)
+
+            const copy = yield* writtenQuestionRepository.copyRevisionToDraft({
+              questionId,
+              sourceRevisionId: currentRevisionId,
+              authorId: actorId,
+              origin: mcpQuestionOrigin,
+            })
+
+            return {
+              ...copy,
+              version: yield* writtenQuestionRepository.saveDraft(copy.revisionId, content),
+              replacedRevisionId: currentRevisionId,
+            }
+          },
+        ),
 
         open: Effect.fn('LearningContent.WrittenQuestionDrafts.open')(
           function* (actorId, questionId) {

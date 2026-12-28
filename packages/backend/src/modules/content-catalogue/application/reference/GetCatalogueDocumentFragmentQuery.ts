@@ -1,4 +1,5 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Option } from 'effect'
@@ -12,16 +13,17 @@ type Input = {
   readonly actorId: UserId
   readonly documentId: ReferenceDocumentId
   readonly address: DocumentSectionAddress
+  readonly editionId: Option.Option<DocumentEditionId>
 }
 
 export const execute = Effect.fn('ContentCatalogue.GetCatalogueDocumentFragmentQuery.execute')(
-  function* ({ actorId, documentId, address }: Input) {
+  function* ({ actorId, documentId, address, editionId }: Input) {
     const staffAccess = yield* StaffAccess
     const referenceCatalogueReader = yield* ReferenceCatalogueReader
 
     yield* staffAccess.requireContentAccess(actorId)
 
-    const found = yield* referenceCatalogueReader.fragmentSource(documentId, address)
+    const found = yield* referenceCatalogueReader.fragmentSource(documentId, address, editionId)
 
     if (Option.isNone(found)) {
       return yield* new CatalogueDocumentMaterialNotFound()

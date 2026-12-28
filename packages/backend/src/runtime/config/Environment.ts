@@ -1,6 +1,7 @@
 import { Config, type Effect, Schema } from 'effect'
 
 const defaultPort = 4000
+const defaultAdminUrl = 'http://localhost:8002'
 const defaultDatabasePoolSize = 20
 const defaultAuthDatabasePoolSize = 10
 export const developmentRelease = 'development'
@@ -62,6 +63,7 @@ export const env = Config.all({
   ...redisVariables,
   BETTER_AUTH_URL: Config.URL('BETTER_AUTH_URL'),
   BETTER_AUTH_SECRET: Config.Redacted('BETTER_AUTH_SECRET'),
+  ADMIN_URL: Config.URL('ADMIN_URL').pipe(Config.withDefault(new URL(defaultAdminUrl))),
   GOOGLE: Config.all({
     clientId: Config.NonEmptyString('GOOGLE_CLIENT_ID'),
     clientSecret: Config.Redacted('GOOGLE_CLIENT_SECRET'),

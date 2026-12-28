@@ -53,6 +53,20 @@ export const accountWritePolicy: RateLimitPolicy = {
   whenStoreUnavailable: 'reject',
 }
 
+export const mcpReadPolicy: RateLimitPolicy = {
+  name: 'mcp-read',
+  limit: 600,
+  window: '1 minute',
+  whenStoreUnavailable: 'allow',
+}
+
+export const mcpWritePolicy: RateLimitPolicy = {
+  name: 'mcp-write',
+  limit: 30,
+  window: '1 minute',
+  whenStoreUnavailable: 'reject',
+}
+
 export const TrustedClientIpHeader = Context.Reference<Option.Option<string>>(
   'backend/runtime/http/TrustedClientIpHeader',
   { defaultValue: Option.none },
@@ -74,7 +88,7 @@ const hashed = (value: string) =>
     digest.digestHex(Digest.sha256, new TextEncoder().encode(value)),
   ).pipe(Effect.map(hex => hex.slice(0, keyHashLength)))
 
-export const consumeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
+export const takeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
   policy: RateLimitPolicy,
   dimension: 'ip' | 'user',
   subject: string,
@@ -88,7 +102,7 @@ export const consumeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
 
   const subjectHash = yield* hashed(subject).pipe(Effect.orDie)
 
-  const result = yield* rateLimiter
+  return yield* rateLimiter
     .consume({
       key: `rate-limit:${policy.name}:${dimension}:${subjectHash}`,
       limit: policy.limit,
@@ -109,7 +123,7 @@ export const consumeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
                 ),
                 Effect.as(Option.none<RateLimitResult>()),
               )
-            : Effect.die(new InfrastructureError({ service: 'RateLimiter', cause: error })),
+            : Effect.fail(new InfrastructureError({ service: 'RateLimiter', cause: error })),
         RateLimitExceeded: exceeded =>
           Effect.logInfo('Rate limit exceeded').pipe(
             Effect.annotateLogs({
@@ -117,25 +131,37 @@ export const consumeRateLimit = Effect.fn('Http.RateLimit.consume')(function* (
               'app.rate_limit.dimension': dimension,
             }),
             Effect.andThen(Effect.annotateCurrentSpan('app.rate_limit.exceeded', true)),
-            Effect.andThen(
-              respondWithHeaders({
-                ...limitHeaders({
-                  limit: exceeded.limit,
-                  remaining: 0,
-                  resetAtUnixSeconds: exceeded.resetAtUnixSeconds,
-                }),
-                'retry-after': String(exceeded.retryAfterSeconds),
-              }),
-            ),
-            Effect.andThen(Effect.fail(new RateLimitExceeded())),
+            Effect.andThen(Effect.fail(exceeded)),
           ),
       }),
     )
-
-  if (Option.isSome(result)) {
-    yield* respondWithHeaders(limitHeaders(result.value))
-  }
 })
+
+export const consumeRateLimit = (
+  policy: RateLimitPolicy,
+  dimension: 'ip' | 'user',
+  subject: string,
+) =>
+  takeRateLimit(policy, dimension, subject).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => Effect.void,
+        onSome: result => respondWithHeaders(limitHeaders(result)),
+      }),
+    ),
+    Effect.catchTags({
+      InfrastructureError: error => Effect.die(error),
+      RateLimitExceeded: exceeded =>
+        respondWithHeaders({
+          ...limitHeaders({
+            limit: exceeded.limit,
+            remaining: 0,
+            resetAtUnixSeconds: exceeded.resetAtUnixSeconds,
+          }),
+          'retry-after': String(exceeded.retryAfterSeconds),
+        }).pipe(Effect.andThen(Effect.fail(new RateLimitExceeded()))),
+    }),
+  )
 
 const clientAddress = (trustedHeader: Option.Option<string>) =>
   Effect.map(HttpServerRequest.HttpServerRequest, httpServerRequest =>

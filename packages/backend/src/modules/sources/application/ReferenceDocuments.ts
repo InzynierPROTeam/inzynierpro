@@ -20,7 +20,7 @@ import {
   ReferenceDocumentNotFound,
   ReferenceDocumentTextUnavailable,
 } from '../domain/SourceErrors.js'
-import type { SourceEdition } from '../domain/SourceModel.js'
+import type { SourceDocument, SourceEdition } from '../domain/SourceModel.js'
 import { ReferenceDocumentReader } from './ports/ReferenceDocumentReader.js'
 import { SourceReader } from './ports/SourceReader.js'
 
@@ -39,6 +39,9 @@ export class ReferenceDocuments extends Context.Service<
       PublishedReferenceDocument,
       InfrastructureError | ReferenceDocumentNotFound | ReferenceDocumentTextUnavailable
     >
+    readonly find: (
+      documentId: ReferenceDocumentId,
+    ) => Effect.Effect<Option.Option<SourceDocument>, InfrastructureError>
     readonly requireEdition: (
       editionId: DocumentEditionId,
     ) => Effect.Effect<SourceEdition, InfrastructureError | ReferenceDocumentNotFound>
@@ -81,6 +84,9 @@ export class ReferenceDocuments extends Context.Service<
             return document.value
           },
         ),
+        find: Effect.fn('Sources.ReferenceDocuments.find')(function* (documentId) {
+          return yield* sourceReader.find(documentId)
+        }),
         requireEdition: Effect.fn('Sources.ReferenceDocuments.requireEdition')(
           function* (editionId) {
             const edition = yield* sourceReader.edition(editionId)

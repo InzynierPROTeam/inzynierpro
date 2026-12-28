@@ -1,4 +1,5 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
+import { CompatibilityCheckRequired } from '@inzpro/api-contracts/modules/content-proposals/errors'
 import {
   KnowledgeCheckBasisUnavailable,
   KnowledgeCheckContentInvalid,
@@ -100,6 +101,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'KnowledgeCheckDrafts', han
           }),
         ),
         Effect.catchTags({
+          CompatibilityCheckPending: () => Effect.fail(new CompatibilityCheckRequired()),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
           KnowledgeCheckNotFound: () => Effect.fail(new KnowledgeCheckNotFound()),

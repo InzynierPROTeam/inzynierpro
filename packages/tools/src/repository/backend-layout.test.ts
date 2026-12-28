@@ -72,7 +72,7 @@ const misnamedAccountData = (paths: ReadonlyArray<string>) =>
 
 const moduleAreas = new Map([
   ['content-catalogue', ['written', 'oral', 'reference']],
-  ['editorial-work', ['work-items']],
+  ['editorial-work', ['guidelines', 'work-items']],
   ['learning-content', ['written', 'oral', 'knowledge-check']],
   ['oral-study', ['session', 'review', 'material', 'personal', 'quiz']],
   ['sources', ['documents', 'editions', 'eli-import', 'source-pdf', 'reading', 'syllabi']],
@@ -109,6 +109,7 @@ const misplacedAreas = (paths: ReadonlyArray<string>) => {
 }
 
 const workflowHelpers = {
+  'content-proposals': ['ProposalRecording', 'QuestionFix'],
   'material-updates': ['PathMaterialUpdate'],
   'source-editorial': ['ReferenceCheckOpening', 'ReferenceCheckResolution'],
 }
@@ -116,6 +117,7 @@ const workflowHelpers = {
 const helpers = {
   'editorial-work': [
     'work-items/ChamberDataWork',
+    'work-items/ChamberProposalWork',
     'work-items/EditionReviewItems',
     'work-items/EditionReviewWork',
     'work-items/SyllabusReviewItems',
@@ -123,6 +125,9 @@ const helpers = {
     'ReferenceCheckRecords',
     'ReferenceChecks',
     'work-items/WorkIntake',
+    'work-items/ProposalWork',
+    'guidelines/GuidelinesVersions',
+    'work-items/WorkItemDescriptions',
     'work-items/WorkItemSources',
     'WorkItems',
   ],
@@ -146,7 +151,7 @@ const helpers = {
     'LockedExamAccess',
   ],
   identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
-  notifications: ['NotificationDelivery'],
+  notifications: ['ExamDateAnnouncements', 'NotificationDelivery'],
   'oral-study': [
     'OralEvidence',
     'session/SessionPreviewReading',
@@ -155,6 +160,11 @@ const helpers = {
   ],
   preparation: ['CurrentChecklist', 'LearnerPaths', 'PathAssignments', 'PreparationAccess'],
   qualifications: [
+    'ChamberRecords',
+    'ChamberUpdateProposalLookup',
+    'ChamberUpdateProposals',
+    'ChamberUpdates',
+    'StageDateEditing',
     'ChamberDataAudit',
     'ChamberContacts',
     'ExamCalendar',
@@ -183,6 +193,9 @@ const helpers = {
   'learning-content': [
     'DocumentQuestionPaths',
     'DraftContent',
+    'ContentProposalLookup',
+    'ContentProposals',
+    'knowledge-check/KnowledgeCheckDrafts',
     'EditedQuestions',
     'EditorialQuestions',
     'oral/OralQuestionDrafts',

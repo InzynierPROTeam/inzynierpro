@@ -23,6 +23,7 @@ import {
   oralRevisions,
   pathOralCategories,
   pathOralQuestions,
+  questionReferences,
 } from '~backend/database/tables/learning-content.js'
 import { oralSelfAssessmentStatistics } from '~backend/database/tables/oral-study.js'
 import { districtChambers } from '~backend/database/tables/qualifications.js'
@@ -40,11 +41,14 @@ import {
 import {
   AssignmentRow,
   catalogueFragments,
+  CitationFilter,
   contentPaths,
   pathRowFields,
   reapprovalChecks,
   revisionAuthors,
 } from './CatalogueReadStatements.js'
+
+const references = questionReferences.as('f')
 
 const questions = oralQuestions.as('q')
 
@@ -88,6 +92,7 @@ const QuestionFilter = Schema.Struct({
   pathId: Schema.optional(QualificationPathId),
   state: Schema.optional(QuestionStateFilter),
   openWorkItems: Schema.optional(OpenWorkItemFilter),
+  citation: Schema.optional(CitationFilter),
 })
 
 const ChamberFilter = Schema.Struct({
@@ -103,6 +108,7 @@ const CategoryFilter = Schema.Struct({
 export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
   const {
     linkedWork,
+    cites,
     state,
     draftState,
     questionStateConditions,
@@ -159,6 +165,17 @@ export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
       AND ${draftRevisions.publishedAt} IS NULL
   ) AS catalogue`
 
+  const searchedRevisionIds = sql`
+    SELECT ${revisions.id}
+    FROM ${revisions}
+    JOIN ${questions} ON ${questions.id} = ${revisions.questionId}
+    WHERE ${revisions.questionId} = catalogue.question_id
+      AND (
+        ${revisions.publishedAt} IS NULL
+        OR ${revisions.id} = ${questions.currentRevisionId}
+      )
+  `
+
   const catalogueConditions = (filter: typeof QuestionFilter.Encoded) => {
     const search = filter.search?.trim()
 
@@ -167,6 +184,9 @@ export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
       ...questionStateConditions(filter),
       ...(filter.categoryId ? [sql`category_id = ${filter.categoryId}`] : []),
       ...onOralPathConditions(filter.pathId),
+      ...(filter.citation
+        ? [cites(filter.citation, references.oralRevisionId, searchedRevisionIds)]
+        : []),
       ...(search
         ? [
             sql`(

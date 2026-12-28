@@ -9,6 +9,7 @@ import { importedNames, isCommand, reachedSources } from './write-dependencies.t
 
 const transactionModule = /\/Transaction(?:\.[cm]?[jt]s)?$/
 const transactionFile = /\/packages\/backend\/src\/runtime\/database\/Transaction\.ts$/
+const toolkitFile = /\/mcp\/[A-Za-z0-9]+Toolkit\.ts$/
 const coreLayers = new Set(['domain', 'ports', 'application'])
 
 export const transactionBoundariesRule = defineRule({
@@ -91,6 +92,7 @@ export const transactionBoundariesRule = defineRule({
         if (
           inModule &&
           !command &&
+          !toolkitFile.test(file) &&
           transactionModule.test(source) &&
           node.importKind !== 'type' &&
           node.specifiers.some(

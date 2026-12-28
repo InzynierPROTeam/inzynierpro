@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Option } from 'effect'
@@ -112,6 +113,36 @@ integration('SqlWrittenCatalogueReader', shared => {
 
         expect(yield* found({ pathId })).toEqual(sorted(published.id, withdrawn.id))
         expect(yield* found({ pathId: otherPathId })).toEqual([elsewhere.id])
+      }),
+    )
+
+    it.effect('finds the questions citing a unit or anything inside it', () =>
+      Effect.gen(function* () {
+        const writtenCatalogueReader = yield* WrittenCatalogueReader
+        const pathId = yield* pathOf(examConfiguration)
+        const documentId = yield* addExamDocument(pathId)
+
+        const citing = (address: string) =>
+          World.writtenQuestion({
+            pathId,
+            documentId,
+            body: `Pytanie o ${address}`,
+            references: [
+              { documentId, address, page: null, kind: 'direct_basis', isCritical: false },
+            ],
+          })
+
+        const unit = yield* citing('art:5')
+        const nested = yield* citing('art:5/ust:1')
+
+        yield* citing('art:50')
+
+        const page = yield* writtenCatalogueReader.questions({
+          citation: { documentId, address: DocumentSectionAddress.make('art:5') },
+          limit,
+        })
+
+        expect(idsOf(page).sort()).toEqual([unit.id, nested.id].sort())
       }),
     )
 

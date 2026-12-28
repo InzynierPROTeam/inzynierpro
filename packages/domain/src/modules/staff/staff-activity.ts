@@ -267,11 +267,41 @@ export const examBlueprintOperations = [
   assignExamBlueprintOperation,
 ] as const
 
+export const saveGuidelinesOperation = 'save_editorial_guidelines'
+
+export const guidelinesOperations = [saveGuidelinesOperation] as const
+
+export const proposeWrittenQuestionOperation = 'propose_written_question'
+export const proposeOralQuestionOperation = 'propose_oral_question'
+export const proposeKnowledgeCheckOperation = 'propose_knowledge_check'
+export const proposeQuestionFixOperation = 'propose_question_fix'
+export const clearCompatibilityFlagOperation = 'clear_compatibility_flag'
+
+export const proposeChamberUpdateOperation = 'propose_chamber_update'
+export const applyChamberUpdateOperation = 'apply_chamber_update'
+export const rejectChamberUpdateOperation = 'reject_chamber_update'
+
+export const chamberProposalOperations = [
+  proposeChamberUpdateOperation,
+  applyChamberUpdateOperation,
+  rejectChamberUpdateOperation,
+] as const
+
+export const contentProposalOperations = [
+  proposeWrittenQuestionOperation,
+  proposeOralQuestionOperation,
+  proposeKnowledgeCheckOperation,
+  proposeQuestionFixOperation,
+  clearCompatibilityFlagOperation,
+] as const
+
 export const staffOperations = [
+  ...contentProposalOperations,
   startEliBuildOperation,
   ...examBlueprintOperations,
   ...catalogueOperations,
   ...chamberOperations,
+  ...chamberProposalOperations,
   ...syllabusOperations,
   ...editionOperations,
   ...documentOperations,
@@ -279,6 +309,7 @@ export const staffOperations = [
   ...workOperations,
   ...questionOperations,
   ...assetOperations,
+  ...guidelinesOperations,
 ] as const
 
 export const StaffOperation = Schema.Literals(staffOperations)

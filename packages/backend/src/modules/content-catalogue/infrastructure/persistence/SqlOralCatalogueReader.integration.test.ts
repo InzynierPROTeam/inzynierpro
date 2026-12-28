@@ -1,5 +1,6 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -12,6 +13,7 @@ import { oralCategoryOn } from '~backend/modules/learning-content/testing/Editor
 import { LearningContentRepository } from '~backend/modules/learning-content/testing/LearningContentFixtureWrites.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import {
+  addExamDocument,
   examConfiguration,
   examRuntime,
   otherExamConfiguration,
@@ -70,6 +72,46 @@ const publishSubstantive = Effect.fnUntraced(function* (
 
 integration('SqlOralCatalogueReader', shared => {
   shared.layer(examRuntime)(it => {
+    it.effect('finds the questions citing a document or one of its units', () =>
+      Effect.gen(function* () {
+        const oralCatalogueReader = yield* OralCatalogueReader
+        const pathId = yield* pathOf(examConfiguration)
+        const categoryId = yield* oralCategoryOn(pathId)
+        const documentId = yield* addExamDocument(pathId)
+
+        const citing = yield* World.oralQuestion({
+          pathId,
+          categoryId,
+          position: 1,
+          body: 'Czym jest wykop?',
+          references: [
+            {
+              documentId,
+              address: 'art:5/ust:1',
+              page: null,
+              kind: 'direct_basis',
+              isCritical: false,
+            },
+          ],
+        })
+
+        const found = (address?: string) =>
+          oralCatalogueReader
+            .questions({
+              citation: {
+                documentId,
+                address: address ? DocumentSectionAddress.make(address) : undefined,
+              },
+              limit,
+            })
+            .pipe(Effect.map(idsOf))
+
+        expect(yield* found()).toEqual([citing.id])
+        expect(yield* found('art:5')).toEqual([citing.id])
+        expect(yield* found('art:6')).toEqual([])
+      }),
+    )
+
     it.effect('lists a category in its order, with neighbours taken from the whole category', () =>
       Effect.gen(function* () {
         const oralCatalogueReader = yield* OralCatalogueReader

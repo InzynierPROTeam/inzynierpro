@@ -2,8 +2,8 @@ import { describe, expect, it } from '@effect/vitest'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { DateTime, Effect, Layer } from 'effect'
-import { NotificationDelivery } from '~backend/modules/notifications/public.js'
+import { DateTime, Effect, Layer, Option } from 'effect'
+import { ExamDateAnnouncements } from '~backend/modules/notifications/public.js'
 import { LearnerPaths } from '~backend/modules/preparation/public.js'
 import { ExamSessionEditing } from '~backend/modules/qualifications/public.js'
 import { StaffChanges, StaffPermissionMissing } from '~backend/modules/staff/public.js'
@@ -48,9 +48,15 @@ const world = ({ announces = true, refused = false } = {}) => {
     Layer.mock(LearnerPaths, {
       sessionLearners: () => Effect.succeed([{ userId: learnerId, qualificationPathId: pathId }]),
     }),
-    Layer.mock(NotificationDelivery, {
-      deliver: (recipientIds, content) =>
-        journal.note(`notify ${recipientIds.join()} ${content.kind}`),
+    Layer.mock(ExamDateAnnouncements, {
+      announce: (session, learnersAfter) =>
+        learnersAfter(Option.none(), 500).pipe(
+          Effect.flatMap(learners =>
+            journal.note(
+              `announce ${session.name} to ${learners.map(learner => learner.userId).join()}`,
+            ),
+          ),
+        ),
     }),
   )
 
@@ -69,7 +75,7 @@ describe('editing an exam session', () => {
       expect(journal.entries).toEqual([
         'begin',
         'require chambers:manage',
-        `notify ${learnerId} exam_date_change`,
+        `announce ${entry.name} to ${learnerId}`,
         'commit',
       ])
     }).pipe(Effect.provide(layer))

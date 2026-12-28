@@ -1,0 +1,27 @@
+import type {
+  ClearCompatibilityFlagEndpoint,
+  GetContentProposalEndpoint,
+} from '@inzpro/api-contracts/modules/content-proposals/api'
+import type { Effect } from 'effect'
+import { apiAction } from '~api-client/lib/api-action.js'
+import type { InferEndpointRequest } from '~api-client/lib/types.js'
+
+export const getContentProposal = (req: GetContentProposalRequest) =>
+  apiAction(api => api.ContentProposals.GetContentProposal(req))
+
+export type GetContentProposalRequest = InferEndpointRequest<typeof GetContentProposalEndpoint>
+
+export type GetContentProposalRes = Effect.Success<ReturnType<typeof getContentProposal>>
+
+export type GetContentProposalError = Effect.Error<ReturnType<typeof getContentProposal>>
+
+export const clearCompatibilityFlag = (req: ClearCompatibilityFlagRequest) =>
+  apiAction(api => api.ContentProposals.ClearCompatibilityFlag(req))
+
+export type ClearCompatibilityFlagRequest = InferEndpointRequest<
+  typeof ClearCompatibilityFlagEndpoint
+>
+
+export type ClearCompatibilityFlagRes = Effect.Success<ReturnType<typeof clearCompatibilityFlag>>
+
+export type ClearCompatibilityFlagError = Effect.Error<ReturnType<typeof clearCompatibilityFlag>>

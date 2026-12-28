@@ -86,6 +86,23 @@ export const accountRecordStatements = Effect.gen(function* () {
             VALUES (${userId}, ${userId}, 'google')
           `,
           sql`
+            WITH client AS (
+              INSERT INTO oauth_clients (client_id, user_id, redirect_uris)
+              VALUES (${userId}, ${userId}, '[]')
+              RETURNING client_id
+            ), consent AS (
+              INSERT INTO oauth_consents (client_id, user_id, scopes)
+              SELECT client_id, ${userId}, '[]' FROM client
+            ), refresh AS (
+              INSERT INTO oauth_refresh_tokens (token, client_id, user_id, expires_at, scopes)
+              SELECT client_id, client_id, ${userId}, now(), '[]' FROM client
+              RETURNING id, client_id
+            )
+            INSERT INTO oauth_access_tokens
+              (token, client_id, user_id, refresh_id, expires_at, scopes)
+            SELECT client_id, client_id, ${userId}, id, now(), '[]' FROM refresh
+          `,
+          sql`
             INSERT INTO streak_bridge_events (user_id, event_key, reason, study_day, bridge_change)
             VALUES (${userId}, 'test-milestone', 'streak_milestone', now(), 1)
           `,
@@ -156,6 +173,25 @@ export const accountRecordStatements = Effect.gen(function* () {
             )
             INSERT INTO reference_check_verifications (item_id, author_id, reasoning)
             SELECT item_id, ${userId}, 'Test-only' FROM decision
+          `,
+          sql`
+            INSERT INTO editorial_guideline_versions (number, content, change_note, author_id)
+            SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[{"type":"paragraph"}]}}', 'Test-only', ${userId}
+            FROM editorial_guideline_versions
+          `,
+          sql`
+            INSERT INTO chamber_update_proposals (item_id, author_id, change)
+            VALUES (uuidv7(), ${userId}, '{}')
+          `,
+          sql`
+            INSERT INTO content_proposals
+              (written_revision_id, author_id, guidelines_version, item_id, flagged, cleared_at, cleared_by)
+            SELECT id, ${userId}, 1, uuidv7(), true, now(), ${userId}
+            FROM question_revisions
+            WHERE NOT EXISTS (
+              SELECT 1 FROM content_proposals WHERE written_revision_id = question_revisions.id
+            )
+            LIMIT 1
           `,
         ],
         { discard: true },

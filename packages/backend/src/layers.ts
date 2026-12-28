@@ -1,7 +1,9 @@
 import { sessionRevocationLayer } from '@inzpro/auth'
 import { pgPoolLayer } from '@inzpro/db/pool'
+import { mcpPath } from '@inzpro/domain/modules/identity/oauth'
 import { layerConnectingInBackground as RedisLayer } from '@inzpro/redis'
 import { Effect, Layer } from 'effect'
+import { McpProtocol, McpServer } from 'effect/ai'
 import { FetchHttpClient, HttpRouter } from 'effect/http'
 import { HttpApiBuilder } from 'effect/http-api'
 import * as ContentCatalogue from '~backend/modules/content-catalogue/layers.js'
@@ -28,6 +30,8 @@ import * as InfrastructureBoundary from '~backend/runtime/http/InfrastructureBou
 import * as RateLimit from '~backend/runtime/http/RateLimit.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import { JobBacklogReader } from '~backend/runtime/jobs/JobBacklogReader.js'
+import { McpAuthentication } from '~backend/runtime/mcp/McpAuthentication.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
@@ -41,6 +45,8 @@ import type { Supervise } from '~backend/runtime/worker/Supervision.js'
 import { WorkerReleases } from '~backend/runtime/worker/WorkerReleases.js'
 import * as AccountDeletion from '~backend/workflows/account-deletion/layers.js'
 import * as ChamberDataChecks from '~backend/workflows/chamber-data-checks/layers.js'
+import * as ChamberUpdateProposals from '~backend/workflows/chamber-update-proposals/layers.js'
+import * as ContentProposals from '~backend/workflows/content-proposals/layers.js'
 import * as EditorialPublishing from '~backend/workflows/editorial-publishing/layers.js'
 import * as ExamDateChanges from '~backend/workflows/exam-date-changes/layers.js'
 import * as MaterialUpdates from '~backend/workflows/material-updates/layers.js'
@@ -153,6 +159,8 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
       ContentCatalogue.handlers,
       Submissions.handlers,
       SubmissionProcessing.handlers,
+      ContentProposals.handlers,
+      ChamberUpdateProposals.handlers,
       Notifications.handlers,
       MaterialUpdates.handlers,
       ExamDateChanges.handlers,
@@ -164,7 +172,35 @@ const api = HttpApiBuilder.layer(ServerApi).pipe(
   HttpRouter.provideRequest(application),
 )
 
-export const httpRoutes = Layer.mergeAll(api, Identity.routes)
+const mcp = McpServer.layerHttp({
+  name: 'InżynierPRO',
+  version: '1.0.0',
+  path: mcpPath,
+  protocols: [
+    McpProtocol.v2025_11_25,
+    McpProtocol.v2025_06_18,
+    McpProtocol.v2025_03_26,
+    McpProtocol.v2026_07_28,
+  ],
+  registrations: Layer.mergeAll(
+    Identity.mcpTools,
+    EditorialWork.mcpTools,
+    SubmissionProcessing.mcpTools,
+    ContentCatalogue.mcpTools,
+    ContentProposals.mcpTools,
+    ChamberUpdateProposals.mcpTools,
+  ),
+}).pipe(
+  Layer.provide(
+    McpAuthentication.layer.pipe(
+      Layer.provide(Identity.mcpCallers.pipe(Layer.provide(Staff.services))),
+    ),
+  ),
+  HttpRouter.provideRequest(ProposalLimits.layer.pipe(Layer.provideMerge(application))),
+  Layer.provide(application),
+)
+
+export const httpRoutes = Layer.mergeAll(api, mcp, Identity.routes)
 
 export const fileStorage = (config: Env) => S3FileStorage.configured(config.FILE_STORAGE)
 

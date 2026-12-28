@@ -3,11 +3,13 @@ import { PageNumber } from '@inzpro/domain/common/pagination'
 import {
   WorkItemId,
   workKindChamberDataCheck,
+  workKindChamberUpdateProposal,
   workKindEditionReview,
   workKindReferenceCheck,
   workKindSyllabusReview,
   workStatusDismissed,
 } from '@inzpro/domain/modules/work-items/work-item'
+import { chamberUpdateProposalQueryOptions } from '@inzpro/queries/modules/chamber-updates/queries'
 import {
   getWorkItemQueryOptions,
   getReferenceCheckQueryOptions,
@@ -71,6 +73,16 @@ export const Route = createFileRoute('/_authenticated/_staff/work/$id')({
         if (item.kind === workKindChamberDataCheck) {
           void queryClient
             .query(getChamberDataCheckQueryOptions(apiHttpClient, session.user.id, { params }))
+            .catch(constVoid)
+        }
+
+        if (item.kind === workKindChamberUpdateProposal) {
+          void queryClient
+            .query(
+              chamberUpdateProposalQueryOptions(apiHttpClient, session.user.id, {
+                params: { itemId: params.id },
+              }),
+            )
             .catch(constVoid)
         }
 
