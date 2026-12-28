@@ -1,13 +1,14 @@
-import { Effect, Layer } from 'effect'
+import { Duration, Effect, Layer } from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 
 import { BacklogWatch } from './BacklogWatch.js'
 import { writeHeartbeats } from './Heartbeat.js'
 import { type Supervise, Supervision } from './Supervision.js'
 
-// EXTERNAL: Effect cleanup retains completed jobs for 30 days by default; their IDs remain deduplicated during that period. Failed jobs remain stored.
-// TODO: Decide how long failed jobs are kept; their stored failures can hold more than IDs.
-const cleanup = PersistedQueue.layerCleanup()
+const failedJobRetention = Duration.days(365)
+
+// EXTERNAL: Effect cleanup retains completed jobs for 30 days by default and failed ones forever unless told otherwise; their IDs remain deduplicated while they are stored.
+const cleanup = PersistedQueue.layerCleanup({ failedTimeToLive: failedJobRetention })
 
 export type WorkerOptions = {
   readonly heartbeatFile: string
