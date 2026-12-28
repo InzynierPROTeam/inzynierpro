@@ -1,4 +1,5 @@
 import type { OffsetPage } from '@inzpro/domain/common/pagination'
+import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -10,10 +11,20 @@ import type {
   ContentDocument,
   DocumentFragment,
   DocumentFragmentSource,
+  FoundFragment,
 } from '../../domain/ReferenceCatalogueModel.js'
-import type { NamedChoiceFilter } from './CatalogueReader.js'
+import type { CataloguePageRequest, NamedChoiceFilter } from './CatalogueReader.js'
 
-export type DocumentFilter = NamedChoiceFilter<ReferenceDocumentId>
+export type DocumentFilter = NamedChoiceFilter<ReferenceDocumentId> & {
+  readonly pathId?: QualificationPathId | undefined
+}
+
+export type FragmentFilter = CataloguePageRequest & {
+  readonly search?: string | undefined
+  readonly documentId?: ReferenceDocumentId | undefined
+  readonly address?: DocumentSectionAddress | undefined
+  readonly pathId?: QualificationPathId | undefined
+}
 
 export type PathFilter = NamedChoiceFilter<QualificationPathId>
 
@@ -26,7 +37,11 @@ export class ReferenceCatalogueReader extends Context.Service<
     readonly fragmentSource: (
       documentId: ReferenceDocumentId,
       address: DocumentSectionAddress,
+      editionId: Option.Option<DocumentEditionId>,
     ) => Effect.Effect<Option.Option<DocumentFragmentSource>, InfrastructureError>
+    readonly fragments: (
+      filter: FragmentFilter,
+    ) => Effect.Effect<OffsetPage<FoundFragment>, InfrastructureError>
     readonly siblingOrderedSections: (
       documentId: ReferenceDocumentId,
     ) => Effect.Effect<Option.Option<DocumentFragment>, InfrastructureError>

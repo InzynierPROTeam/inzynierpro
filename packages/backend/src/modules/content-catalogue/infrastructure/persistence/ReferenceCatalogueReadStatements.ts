@@ -17,7 +17,7 @@ import {
 import { storedFiles } from '~backend/database/tables/storage.js'
 import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 
-import { fragmentSectionFields } from '../../domain/ReferenceCatalogueModel.js'
+import { FoundFragment, fragmentSectionFields } from '../../domain/ReferenceCatalogueModel.js'
 import {
   catalogueFragments,
   contentPaths,
@@ -61,6 +61,14 @@ const DocumentPathRow = Schema.Struct({
 const DocumentFilter = Schema.Struct({
   search: Schema.optional(Schema.String),
   id: Schema.optional(ReferenceDocumentId),
+  pathId: Schema.optional(QualificationPathId),
+})
+
+const FragmentFilter = Schema.Struct({
+  search: Schema.optional(Schema.String),
+  documentId: Schema.optional(ReferenceDocumentId),
+  address: Schema.optional(DocumentSectionAddress),
+  pathId: Schema.optional(QualificationPathId),
 })
 
 const PathFilter = Schema.Struct({
@@ -77,6 +85,44 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
       AND ${editions.publishedAt} IS NOT NULL
   `
 
+  const onPath = (pathId: typeof QualificationPathId.Encoded | undefined) =>
+    pathId
+      ? sql`EXISTS (
+          SELECT 1
+          FROM ${onPathDocuments}
+          WHERE ${onPathDocuments.documentId} = ${documents.id}
+            AND ${onPathDocuments.qualificationPathId} = ${pathId}
+        )`
+      : sql`true`
+
+  const matchingFragments = (filter: typeof FragmentFilter.Encoded) => {
+    const search = filter.search?.trim()
+
+    return sql.and([
+      onPath(filter.pathId),
+      filter.documentId ? sql`${documents.id} = ${filter.documentId}` : sql`true`,
+      filter.address
+        ? sql`(
+            ${sections.address} = ${filter.address}
+            OR starts_with(${sections.address}, ${`${filter.address}/`})
+          )`
+        : sql`true`,
+      search
+        ? sql`strpos(
+            lower(concat_ws(
+              ' ',
+              ${sections.title},
+              (
+                SELECT string_agg(part #>> '{}', '')
+                FROM jsonb_path_query(${sections.content}, '$.**.text') AS part
+              )
+            )),
+            lower(${search})
+          ) > 0`
+        : sql`true`,
+    ])
+  }
+
   const matchingDocuments = (filter: typeof DocumentFilter.Encoded) => {
     const search = filter.search?.trim()
 
@@ -85,10 +131,35 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
         ? sql`strpos(lower(${documents.abbreviation} || ' ' || ${documents.title}), lower(${search})) > 0`
         : sql`true`,
       filter.id ? sql`${documents.id} = ${filter.id}` : sql`true`,
+      onPath(filter.pathId),
     ])
   }
 
   return {
+    paginateFragments: offsetQuery(sql, {
+      Request: FragmentFilter,
+      Result: FoundFragment,
+      sort: {
+        columns: { place: sql`place` },
+        defaultColumn: 'place',
+        uniqueColumn: sql`place`,
+      },
+      rows: filter => sql`
+        SELECT
+          ${documents.id} AS document_id,
+          ${documents.abbreviation} AS document_abbreviation,
+          ${editions.id} AS edition_id,
+          ${sections.address},
+          ${sections.title},
+          ${sections.content},
+          row_number() OVER (
+            ORDER BY ${documents.abbreviation}, ${documents.id}, ${sections.position}
+          ) AS place
+        FROM ${currentEditions}
+        JOIN ${sections} ON ${sections.editionId} = ${editions.id}
+        WHERE ${matchingFragments(filter)}
+      `,
+    }),
     paginateDocuments: offsetQuery(sql, {
       Request: DocumentFilter,
       Result: DocumentRow,
@@ -147,9 +218,10 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
       Request: Schema.Struct({
         documentId: ReferenceDocumentId,
         address: DocumentSectionAddress,
+        editionId: Schema.OptionFromNullOr(DocumentEditionId),
       }),
       Result: FragmentRow,
-      execute: ({ documentId, address }) => sql`
+      execute: ({ documentId, address, editionId }) => sql`
         WITH RECURSIVE unit AS (
           SELECT
             ${sections.editionId},
@@ -161,7 +233,10 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
             ${sections.marker},
             ${sections.status},
             ${sections.content}
-          FROM ${currentEditions}
+          FROM ${documents}
+          JOIN ${editions} ON ${editions.documentId} = ${documents.id}
+            AND ${editions.id} = coalesce(${editionId}, ${documents.currentEditionId})
+            AND ${editions.publishedAt} IS NOT NULL
           JOIN ${sections} ON ${sections.editionId} = ${editions.id}
             AND ${sections.address} = ${address}
           WHERE ${documents.id} = ${documentId}

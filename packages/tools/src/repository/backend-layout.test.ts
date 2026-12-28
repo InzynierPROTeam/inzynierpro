@@ -123,6 +123,7 @@ const helpers = {
     'ReferenceCheckRecords',
     'ReferenceChecks',
     'work-items/WorkIntake',
+    'work-items/WorkItemDescriptions',
     'work-items/WorkItemSources',
     'WorkItems',
   ],

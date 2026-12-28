@@ -22,6 +22,10 @@ export { WorkItems } from './application/WorkItems.js'
 
 export { WorkItemSources } from './application/work-items/WorkItemSources.js'
 
+export { WorkItemDescriptions } from './application/work-items/WorkItemDescriptions.js'
+
+export type { WorkItemDescription } from './domain/WorkItem.js'
+
 export type {
   CheckedEditions,
   CheckedFragment,

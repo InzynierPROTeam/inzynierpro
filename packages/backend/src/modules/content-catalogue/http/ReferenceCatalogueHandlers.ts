@@ -39,6 +39,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handler
             actorId: user.id,
             documentId: params.documentId,
             address: query.address,
+            editionId: Option.none(),
           }),
         ),
         Effect.flatMap(

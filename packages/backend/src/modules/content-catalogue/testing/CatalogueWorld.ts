@@ -84,6 +84,7 @@ export const oralQuestion = Effect.fnUntraced(function* (question: {
   readonly categoryId: OralQuestionCategoryId
   readonly position: number
   readonly body: string
+  readonly references?: ReadonlyArray<typeof NewQuestionReference.Encoded>
 }) {
   const created = yield* Schema.decodeEffect(NewOralQuestion)({
     id: yield* newUuid,
@@ -93,7 +94,7 @@ export const oralQuestion = Effect.fnUntraced(function* (question: {
     qualificationPathId: question.pathId,
     body: paragraphs(question.body),
     answer: paragraphs('Odpowiedź.'),
-    references: [],
+    references: question.references ?? [],
     published: true,
   })
 

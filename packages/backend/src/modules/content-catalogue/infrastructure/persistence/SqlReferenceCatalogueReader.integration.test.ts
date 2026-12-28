@@ -48,7 +48,7 @@ const statute = Effect.gen(function* () {
   yield* SourceFixtures.publishEdition(editionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
 
-  return { code, documentId, editionId }
+  return { code, documentId, editionId, replacedId: replaced }
 })
 
 integration('SqlReferenceCatalogueReader', shared => {
@@ -109,7 +109,11 @@ integration('SqlReferenceCatalogueReader', shared => {
         yield* statute
 
         const fragment = Option.getOrThrow(
-          yield* referenceCatalogueReader.fragmentSource(documentId, address('art:5')),
+          yield* referenceCatalogueReader.fragmentSource(
+            documentId,
+            address('art:5'),
+            Option.none(),
+          ),
         )
 
         expect(fragment.edition).toEqual({ id: editionId, label: 'Current' })
@@ -120,7 +124,11 @@ integration('SqlReferenceCatalogueReader', shared => {
           'art:5/ust:1/txt:1',
         ])
         expect(
-          yield* referenceCatalogueReader.fragmentSource(documentId, address('art:9')),
+          yield* referenceCatalogueReader.fragmentSource(
+            documentId,
+            address('art:9'),
+            Option.none(),
+          ),
         ).toEqual(Option.none())
 
         const whole = Option.getOrThrow(
@@ -156,7 +164,11 @@ integration('SqlReferenceCatalogueReader', shared => {
           Option.none(),
         )
         expect(
-          yield* referenceCatalogueReader.fragmentSource(documentId, address('art:1')),
+          yield* referenceCatalogueReader.fragmentSource(
+            documentId,
+            address('art:1'),
+            Option.none(),
+          ),
         ).toEqual(Option.none())
         expect(yield* referenceCatalogueReader.documentPdfStorageKey(documentId)).toEqual(
           Option.none(),
@@ -223,6 +235,85 @@ integration('SqlReferenceCatalogueReader', shared => {
         expect(
           (yield* referenceCatalogueReader.paths({ search: 'nie ma takiej', limit })).meta.total,
         ).toBe(0)
+      }),
+    )
+
+    it.effect('reads a unit of the edition asked for', () =>
+      Effect.gen(function* () {
+        const referenceCatalogueReader = yield* ReferenceCatalogueReader
+        const { documentId, editionId, replacedId } = yield* statute
+
+        const older = yield* referenceCatalogueReader.fragmentSource(
+          documentId,
+          address('art:9'),
+          Option.some(replacedId),
+        )
+
+        const other = yield* statute
+
+        const foreign = yield* referenceCatalogueReader.fragmentSource(
+          documentId,
+          address('art:5'),
+          Option.some(other.editionId),
+        )
+
+        expect(Option.map(older, found => found.edition.id)).toEqual(Option.some(replacedId))
+        expect(editionId).not.toBe(replacedId)
+        expect(foreign).toEqual(Option.none())
+      }),
+    )
+
+    it.effect('lists documents of a path', () =>
+      Effect.gen(function* () {
+        const referenceCatalogueReader = yield* ReferenceCatalogueReader
+        const { documentId } = yield* statute
+        const pathId = yield* pathOf(examConfiguration)
+        const otherPathId = yield* pathOf(otherExamConfiguration)
+
+        yield* SourceFixtures.attachPathDocument(pathId, documentId)
+
+        const listed = yield* referenceCatalogueReader.documents({ id: documentId, pathId, limit })
+
+        const elsewhere = yield* referenceCatalogueReader.documents({
+          id: documentId,
+          pathId: otherPathId,
+          limit,
+        })
+
+        expect(listed.meta.total).toBe(1)
+        expect(elsewhere.meta.total).toBe(0)
+      }),
+    )
+
+    it.effect('finds units of current editions by their text, address and path', () =>
+      Effect.gen(function* () {
+        const referenceCatalogueReader = yield* ReferenceCatalogueReader
+        const { documentId, editionId } = yield* statute
+        const pathId = yield* pathOf(examConfiguration)
+
+        const found = (filter: Parameters<typeof referenceCatalogueReader.fragments>[0]) =>
+          referenceCatalogueReader
+            .fragments({ documentId, limit, ...filter })
+            .pipe(Effect.map(page => page.data.map(unit => unit.address)))
+
+        expect(yield* found({ address: address('art:5') })).toEqual([
+          'art:5',
+          'art:5/ust:1',
+          'art:5/ust:1/txt:1',
+        ])
+        expect(yield* found({ search: 'nie ma takiego' })).toEqual([])
+        expect(yield* found({ pathId })).toEqual([])
+
+        yield* SourceFixtures.attachPathDocument(pathId, documentId)
+
+        const page = yield* referenceCatalogueReader.fragments({
+          documentId,
+          pathId,
+          limit: PageLimit.make(1),
+        })
+
+        expect(page.meta.total).toBe(4)
+        expect(page.data).toMatchObject([{ documentId, editionId, address: 'art:5' }])
       }),
     )
   })

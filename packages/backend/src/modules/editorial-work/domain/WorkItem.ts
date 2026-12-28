@@ -73,6 +73,11 @@ export type WorkItemView = {
   readonly mergedInto: Option.Option<WorkItemId>
 }
 
+export type WorkItemDescription = {
+  readonly item: WorkItemView
+  readonly questions: ReadonlyArray<QuestionTarget>
+}
+
 export type WorkCounts = {
   readonly mine: WorkItemCount
   readonly unassigned: WorkItemCount
