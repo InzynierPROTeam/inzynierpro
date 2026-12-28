@@ -50,6 +50,17 @@ export const KnowledgeCheckRevision = Schema.Struct({
 
 export type KnowledgeCheckRevision = typeof KnowledgeCheckRevision.Type
 
+export const PublishedKnowledgeCheckRevision = Schema.Struct({
+  ...KnowledgeCheckRevision.fields,
+  publishedAt: UtcIsoDateTime,
+})
+
+export type PublishedKnowledgeCheckRevision = typeof PublishedKnowledgeCheckRevision.Type
+
+export const KnowledgeCheckRevisionsResponse = OffsetPaginatedResponse(
+  PublishedKnowledgeCheckRevision,
+)
+
 export const KnowledgeCheckDraftRevision = Schema.Struct({
   ...KnowledgeCheckRevision.fields,
   version: QuestionDraftVersion,

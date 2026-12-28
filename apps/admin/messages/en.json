@@ -723,13 +723,14 @@
     "reapproveFailed": "Could not re-approve the knowledge check.",
     "withdrawTitle": "Withdraw the knowledge check?",
     "withdrawDescription": "It will no longer be offered in the mini-quiz.",
-    "withdrawn": "Knowledge check withdrawn.",
-    "withdrawFailed": "Could not withdraw the knowledge check.",
     "discardDescription": "The published revision stays unchanged.",
     "discardNewDescription": "The unpublished knowledge check will be removed.",
     "reapprovalFilter": "Re-approval",
     "search": "Search the prompts",
-    "total": "Knowledge checks: {count}"
+    "total": "Knowledge checks: {count}",
+    "currentRevision": "Current",
+    "withdrawEarlierTitle": "Withdraw this earlier version?",
+    "withdrawEarlierDescription": "This version stops being used, also in mini-quizzes already started. The current version stays as it is."
   },
   "sources": {
     "analyzeImpact": "Analyze impact on questions",

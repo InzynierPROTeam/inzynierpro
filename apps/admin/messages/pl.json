@@ -727,13 +727,14 @@
     "reapproveFailed": "Nie udało się ponownie zatwierdzić pytania sprawdzającego.",
     "withdrawTitle": "Wycofać pytanie sprawdzające?",
     "withdrawDescription": "Przestanie być proponowane w mini-quizie.",
-    "withdrawn": "Wycofano pytanie sprawdzające.",
-    "withdrawFailed": "Nie udało się wycofać pytania sprawdzającego.",
     "discardDescription": "Opublikowana wersja pozostanie bez zmian.",
     "discardNewDescription": "Niepublikowane pytanie sprawdzające zostanie usunięte.",
     "reapprovalFilter": "Ponowne zatwierdzenie",
     "search": "Szukaj w poleceniach",
-    "total": "Pytania sprawdzające: {count}"
+    "total": "Pytania sprawdzające: {count}",
+    "currentRevision": "Obowiązująca",
+    "withdrawEarlierTitle": "Wycofać starszą wersję?",
+    "withdrawEarlierDescription": "Ta wersja przestanie być używana, także w rozpoczętych mini-quizach. Obowiązująca wersja zostaje bez zmian."
   },
   "sources": {
     "analyzeImpact": "Sprawdź wpływ na pytania",

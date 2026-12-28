@@ -53,9 +53,24 @@ export const KnowledgeCheckRevisionHead = Schema.Struct({
   withdrawalReason: Schema.OptionFromNullOr(Schema.String),
 })
 
-export type KnowledgeCheckRevision = typeof KnowledgeCheckRevisionHead.Type & {
+type KnowledgeCheckOptions = {
   readonly options: ReadonlyArray<Omit<typeof KnowledgeCheckOptionRow.Type, 'revisionId'>>
 }
+
+export type KnowledgeCheckRevision = typeof KnowledgeCheckRevisionHead.Type & KnowledgeCheckOptions
+
+export const PublishedKnowledgeCheckRevisionHead = Schema.Struct({
+  revisionId: OralKnowledgeCheckRevisionId,
+  format: KnowledgeCheckFormat,
+  prompt: Schema.NonEmptyString,
+  explanation: AnyRichContent,
+  publishedAt: DateTimeUtc,
+  withdrawnAt: Schema.OptionFromNullOr(DateTimeUtc),
+  withdrawalReason: Schema.OptionFromNullOr(Schema.String),
+})
+
+export type PublishedKnowledgeCheckRevision = typeof PublishedKnowledgeCheckRevisionHead.Type &
+  KnowledgeCheckOptions
 
 export type KnowledgeCheck = typeof KnowledgeCheckHead.Type & {
   readonly published: Option.Option<KnowledgeCheckRevision>

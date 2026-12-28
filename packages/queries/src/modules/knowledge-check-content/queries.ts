@@ -1,6 +1,8 @@
 import {
   type ListKnowledgeChecksRequest,
   type ListOralKnowledgeChecksRequest,
+  type ListKnowledgeCheckRevisionsRequest,
+  listKnowledgeCheckRevisions,
   listKnowledgeChecks,
   listOralKnowledgeChecks,
 } from '@inzpro/api-client/modules/knowledge-check-content'
@@ -29,5 +31,16 @@ export const listOralKnowledgeChecksQueryOptions = (
   effectQueryOptions(
     knowledgeCheckContentKeys.listOralKnowledgeChecks(userId, req),
     listOralKnowledgeChecks(req),
+    httpClient,
+  )
+
+export const listKnowledgeCheckRevisionsQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: ListKnowledgeCheckRevisionsRequest,
+) =>
+  effectQueryOptions(
+    knowledgeCheckContentKeys.listKnowledgeCheckRevisions(userId, req),
+    listKnowledgeCheckRevisions(req),
     httpClient,
   )

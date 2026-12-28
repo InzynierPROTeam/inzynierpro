@@ -2,6 +2,7 @@ import type {
   KnowledgeCheck as KnowledgeCheckDto,
   KnowledgeCheckRevision as KnowledgeCheckRevisionDto,
   KnowledgeCheckSummary as KnowledgeCheckSummaryDto,
+  PublishedKnowledgeCheckRevision as PublishedKnowledgeCheckRevisionDto,
 } from '@inzpro/api-contracts/modules/knowledge-check-content/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option } from 'effect'
@@ -12,10 +13,11 @@ import type {
   KnowledgeCheck,
   KnowledgeCheckRevision,
   KnowledgeCheckSummary,
+  PublishedKnowledgeCheckRevision,
 } from '../domain/KnowledgeCheckCatalogueModel.js'
 
 const toRevisionResponse = (
-  revision: KnowledgeCheckRevision,
+  revision: Omit<KnowledgeCheckRevision, 'checkId' | 'published' | 'version'>,
   addresses: ContentAssetAddresses,
 ): KnowledgeCheckRevisionDto => ({
   revisionId: revision.revisionId,
@@ -25,6 +27,18 @@ const toRevisionResponse = (
   explanation: toResolvedRichContentResponse(revision.explanation, addresses),
   withdrawnAt: Option.getOrNull(Option.map(revision.withdrawnAt, dateTimeUtcToUtcIsoDateTime)),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
+})
+
+export const publishedRevisionContents = (revision: PublishedKnowledgeCheckRevision) => [
+  revision.explanation,
+]
+
+export const toPublishedRevisionResponse = (
+  revision: PublishedKnowledgeCheckRevision,
+  addresses: ContentAssetAddresses,
+): PublishedKnowledgeCheckRevisionDto => ({
+  ...toRevisionResponse(revision, addresses),
+  publishedAt: dateTimeUtcToUtcIsoDateTime(revision.publishedAt),
 })
 
 export const knowledgeCheckContents = (check: KnowledgeCheck) =>

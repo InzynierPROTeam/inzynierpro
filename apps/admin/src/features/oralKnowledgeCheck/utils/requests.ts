@@ -1,4 +1,5 @@
 import { defaultPageLimit, PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
+import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 
 import type { KnowledgeChecksSearch } from '../validation'
@@ -19,4 +20,13 @@ export const knowledgeChecksRequest = (
 ) => ({
   params: { questionId },
   query: { page: checksPage, limit: checksPageSize },
+})
+
+export const knowledgeCheckRevisionsRequest = (
+  questionId: OralQuestionId,
+  checkId: OralKnowledgeCheckId,
+  page: PageNumber,
+) => ({
+  params: { questionId, checkId },
+  query: { page, limit: checksPageSize },
 })

@@ -7,6 +7,7 @@ import {
   type WithdrawKnowledgeCheckRevisionEndpoint,
   type DiscardKnowledgeCheckDraftEndpoint,
   type ListOralKnowledgeChecksEndpoint,
+  type ListKnowledgeCheckRevisionsEndpoint,
   type PublishKnowledgeCheckDraftEndpoint,
 } from '@inzpro/api-contracts/modules/knowledge-check-content/api'
 import { type Effect } from 'effect'
@@ -23,6 +24,21 @@ export type ListOralKnowledgeChecksRequest = InferEndpointRequest<
 export type ListOralKnowledgeChecksRes = Effect.Success<ReturnType<typeof listOralKnowledgeChecks>>
 
 export type ListOralKnowledgeChecksError = Effect.Error<ReturnType<typeof listOralKnowledgeChecks>>
+
+export const listKnowledgeCheckRevisions = (req: ListKnowledgeCheckRevisionsRequest) =>
+  apiAction(api => api.KnowledgeCheckCatalogue.ListKnowledgeCheckRevisions(req))
+
+export type ListKnowledgeCheckRevisionsRequest = InferEndpointRequest<
+  typeof ListKnowledgeCheckRevisionsEndpoint
+>
+
+export type ListKnowledgeCheckRevisionsRes = Effect.Success<
+  ReturnType<typeof listKnowledgeCheckRevisions>
+>
+
+export type ListKnowledgeCheckRevisionsError = Effect.Error<
+  ReturnType<typeof listKnowledgeCheckRevisions>
+>
 
 export const createKnowledgeCheck = (req: CreateKnowledgeCheckRequest) =>
   apiAction(api => api.KnowledgeCheckDrafts.CreateKnowledgeCheck(req))
