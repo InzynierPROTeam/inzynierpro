@@ -22,4 +22,4 @@ Rich content stays the stored format everywhere. MCP returns questions, answers,
 
 ## Editorial guidelines
 
-The guidelines are one rich content document in the database with immutable versions: number, author, time and a short change note. Saving creates a new version; nothing is overwritten. Admin has a page with the editor, preview, history and a comparison of two versions; people with `content.publish` save, anyone with a content grant reads. The first version is seeded from a file written from the current ADRs and then lives only in the database.
+The guidelines are one rich content document in the database with immutable versions: number, author, time and a short change note. Saving creates a new version; nothing is overwritten. Admin has a page with the editor, preview, history and a comparison of two versions; people with `content.publish` save, anyone with a content grant reads. The application ships none: the first version is saved in the panel. The development seed inserts a sample written from the current ADRs.

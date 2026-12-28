@@ -208,6 +208,11 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'The work queue names its assignees, those who may take work and the path of each source.',
   },
   {
+    reader: 'modules/editorial-work/infrastructure/persistence/GuidelinesReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A version of the editorial guidelines names its author.',
+  },
+  {
     reader: 'modules/editorial-work/infrastructure/persistence/ReferenceCheckReadStatements.ts',
     owners: ['learning-content'],
     reason:

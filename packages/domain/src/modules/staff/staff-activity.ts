@@ -267,6 +267,10 @@ export const examBlueprintOperations = [
   assignExamBlueprintOperation,
 ] as const
 
+export const saveGuidelinesOperation = 'save_editorial_guidelines'
+
+export const guidelinesOperations = [saveGuidelinesOperation] as const
+
 export const staffOperations = [
   startEliBuildOperation,
   ...examBlueprintOperations,
@@ -279,6 +283,7 @@ export const staffOperations = [
   ...workOperations,
   ...questionOperations,
   ...assetOperations,
+  ...guidelinesOperations,
 ] as const
 
 export const StaffOperation = Schema.Literals(staffOperations)

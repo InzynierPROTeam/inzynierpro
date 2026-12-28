@@ -2,6 +2,7 @@ import { Effect } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { seedChamberContacts } from './ChamberContacts.js'
+import { seedGuidelines } from './Guidelines.js'
 import { seedMockExamCatalogue } from './MockExamCatalogue.js'
 import { seedOralCatalogue } from './OralCatalogue.js'
 import { seedQualificationCatalogue } from './QualificationCatalogueSeed.js'
@@ -20,6 +21,7 @@ export const seedTechnicalCatalogue = Effect.gen(function* () {
       yield* seedSyllabusCatalogue
       yield* seedOralCatalogue(pathIds)
       yield* seedMockExamCatalogue
+      yield* seedGuidelines
     }),
   )
 })

@@ -1,6 +1,11 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
+import {
+  GuidelinesChangeNote,
+  GuidelinesVersionId,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
@@ -19,6 +24,7 @@ import {
   WorkStatus,
   WorkTargetType,
 } from '@inzpro/domain/modules/work-items/work-item'
+import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
@@ -172,4 +178,20 @@ export const fragmentImpactDecisions = Table.make(
 export const referenceCheckVerifications = Table.make(
   'reference_check_verifications',
   ReferenceCheckVerificationsRow,
+)
+
+class EditorialGuidelineVersionsRow extends Model.Class<EditorialGuidelineVersionsRow>(
+  'backend/database/EditorialGuidelineVersionsRow',
+)({
+  id: Model.GeneratedByDb(GuidelinesVersionId),
+  number: GuidelinesVersionNumber,
+  content: jsonColumn(RichContent),
+  changeNote: GuidelinesChangeNote,
+  authorId: Model.FieldOption(UserId),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const editorialGuidelineVersions = Table.make(
+  'editorial_guideline_versions',
+  EditorialGuidelineVersionsRow,
 )

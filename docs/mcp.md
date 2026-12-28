@@ -37,9 +37,14 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 
 ## Tools
 
-| Tool     | Who             | Returns                                       |
-| -------- | --------------- | --------------------------------------------- |
-| `whoami` | any team member | the account, role and permissions of the call |
+| Tool              | Who               | Returns                                                      |
+| ----------------- | ----------------- | ------------------------------------------------------------ |
+| `whoami`          | any team member   | the account, role and permissions of the call                |
+| `read_guidelines` | any content grant | the current editorial guidelines as Markdown, with a version |
+
+## Editorial guidelines
+
+The guidelines are one document with immutable versions, edited on the admin page "Editorial guidelines". `content:publish` saves a version, any content grant reads. A save names the version it was written from and is refused when a newer one exists. The guidelines hold no images. A new database has no guidelines until someone saves the first version in the panel; until then `read_guidelines` refuses, so no proposal can be made. The development seed inserts a sample version 1 from [Guidelines.ts](../packages/backend/src/seed/Guidelines.ts).
 
 ## Operation
 
