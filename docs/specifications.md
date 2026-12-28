@@ -30,6 +30,11 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [5.2 Polish full-text search](https://github.com/InzynierPROTeam/inzynierpro/issues/374)
 - [5.3 Agent-led editing, verification and batch publication](https://github.com/InzynierPROTeam/inzynierpro/issues/378)
 - [5.4 Image requests, illustrations and act figures](https://github.com/InzynierPROTeam/inzynierpro/issues/385)
+- [5.5 Session and syllabus proposals and catalogue readiness](https://github.com/InzynierPROTeam/inzynierpro/issues/389)
+- [5.6 Public website, site content and contact](https://github.com/InzynierPROTeam/inzynierpro/issues/393)
+- [5.7 Backups and restore tests](https://github.com/InzynierPROTeam/inzynierpro/issues/399)
+- [5.8 Pilot and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/403)
+- [5.9 Learner search](https://github.com/InzynierPROTeam/inzynierpro/issues/409)
 
 Before implementation read the applicable issue, glossary and ADRs. [frontend.md](frontend.md) describes how frontend applications guard routes and load data, [platform.md](platform.md) what the web platform adds, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Commit, push and PR rules are in [AGENTS.md](../AGENTS.md).
 
@@ -76,6 +81,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0037-target-backend-architecture](adr/0037-target-backend-architecture.md)                                             | D15, D16                         |
 | [0038-review-cards-use-the-current-rules](adr/0038-review-cards-use-the-current-rules.md)                               | D5                               |
 | [0039-agent-led-editing-and-verification](adr/0039-agent-led-editing-and-verification.md)                               | D7, D11, D12                     |
+| [0040-public-website](adr/0040-public-website.md)                                                                       | D11, D17; stories 1              |
 
 ## Stage order
 

@@ -16,13 +16,13 @@ Oral categories have a kind (ADR-0008). A `document` category belongs to a refer
 
 ## Verification
 
-`verify_draft` needs `content.verify`. For each essential reference the agent names a unit of an edition and quotes the words that support the content. The server accepts it only if the quote occurs in that unit's text, ignoring differences in whitespace and quotation marks, and the edition is the one in force for the scope of every path the question is on (ADR-0032). A question in a `topic` category, or a practical question without a legal basis, is verified by expert judgement with reasoning alone (ADR-0030). A verification records its origin, so admin shows whether a person or an AI client verified it; learners see one verified state, because both rest on the same evidence. A verifier that finds a problem records a failed verification with its reasons, and the draft returns to editing.
+`verify_draft` needs `content:verify`. For each essential reference the agent names a unit of an edition and quotes the words that support the content. The server accepts it only if the quote occurs in that unit's text, ignoring differences in whitespace and quotation marks, and the edition is the one in force for the scope of every path the question is on (ADR-0032). A question in a `topic` category, or a practical question without a legal basis, is verified by expert judgement with reasoning alone (ADR-0030). A verification records its origin, so admin shows whether a person or an AI client verified it; learners see one verified state, because both rest on the same evidence. A verifier that finds a problem records a failed verification with its reasons, and the draft returns to editing.
 
 Author and verifier are separated by convention, not by the server: verification runs in a new conversation started from the verification runbook, never in the editing conversation. We rejected enforcing it through MCP sessions or separate OAuth clients, because the current MCP protocol has no sessions and separate clients add friction for little gain.
 
 ## Publication
 
-Publication stays with a person holding `content.publish`. Admin groups verified drafts into batches by document or oral category with a summary: new questions, fixes, rejected and duplicate candidates, verification origin and a random sample to read. The person publishes a batch at once, with the suggested change kind per draft (ADR-0030), and may leave out single drafts first.
+Publication stays with a person holding `content:publish`. Admin groups verified drafts into batches by document or oral category with a summary: new questions, fixes, rejected and duplicate candidates, verification origin and a random sample to read. The person publishes a batch at once, with the suggested change kind per draft (ADR-0030), and may leave out single drafts first.
 
 ## Images
 
