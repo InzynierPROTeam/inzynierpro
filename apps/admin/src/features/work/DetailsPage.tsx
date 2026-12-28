@@ -1,4 +1,5 @@
 import { ChamberDataCheckSection } from './components/ChamberDataCheckSection'
+import { ChamberUpdateSection } from './components/ChamberUpdateSection'
 import { DetailsSection } from './components/DetailsSection'
 import { HistorySection } from './components/HistorySection'
 import { RedactionsSection } from './components/RedactionsSection'
@@ -14,6 +15,7 @@ export const DetailsPage = () => (
     <WorkEditionReviewSection />
     <WorkSyllabusReviewSection />
     <ChamberDataCheckSection />
+    <ChamberUpdateSection />
     <ReferenceCheckSection />
     <TargetsSection />
     <SourcesSection />

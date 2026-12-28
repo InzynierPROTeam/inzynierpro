@@ -5,6 +5,7 @@ import { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
 import { ChamberDataWork } from './application/work-items/ChamberDataWork.js'
+import { ChamberProposalWork } from './application/work-items/ChamberProposalWork.js'
 import { EditionReviewItems } from './application/work-items/EditionReviewItems.js'
 import { EditionReviewWork } from './application/work-items/EditionReviewWork.js'
 import { ProposalWork } from './application/work-items/ProposalWork.js'
@@ -40,6 +41,7 @@ export const adapters = Layer.mergeAll(
 
 export const services = Layer.mergeAll(
   ChamberDataWork.layer,
+  ChamberProposalWork.layer,
   EditionReviewItems.layer,
   EditionReviewWork.layer,
   SyllabusReviewItems.layer,

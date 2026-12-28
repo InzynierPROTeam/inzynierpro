@@ -180,6 +180,10 @@ export const accountRecordStatements = Effect.gen(function* () {
             FROM editorial_guideline_versions
           `,
           sql`
+            INSERT INTO chamber_update_proposals (item_id, author_id, change)
+            VALUES (uuidv7(), ${userId}, '{}')
+          `,
+          sql`
             INSERT INTO content_proposals
               (written_revision_id, author_id, guidelines_version, item_id, flagged, cleared_at, cleared_by)
             SELECT id, ${userId}, 1, uuidv7(), true, now(), ${userId}

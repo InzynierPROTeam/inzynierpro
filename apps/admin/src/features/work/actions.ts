@@ -1,4 +1,5 @@
 import { runApi } from '@inzpro/api-client/lib/run-api'
+import * as chamberUpdates from '@inzpro/api-client/modules/chamber-updates'
 import * as workItems from '@inzpro/api-client/modules/work-items'
 import { apiHttpClient } from '~admin/lib/api-client'
 
@@ -43,3 +44,9 @@ export const decideNoReferenceImpact = (req: workItems.DecideNoReferenceImpactRe
 
 export const confirmReferenceCheck = (req: workItems.ConfirmReferenceCheckRequest) =>
   runApi(workItems.confirmReferenceCheck(req), apiHttpClient)
+
+export const applyChamberUpdate = (req: chamberUpdates.ApplyChamberUpdateRequest) =>
+  runApi(chamberUpdates.applyChamberUpdate(req), apiHttpClient)
+
+export const rejectChamberUpdate = (req: chamberUpdates.RejectChamberUpdateRequest) =>
+  runApi(chamberUpdates.rejectChamberUpdate(req), apiHttpClient)

@@ -49,6 +49,8 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | `propose_oral_question`    | `content:edit`      | a new oral question, saved as a draft                         |
 | `propose_knowledge_check`  | `content:edit`      | a knowledge check of a published oral question, as a draft    |
 | `propose_question_fix`     | `content:edit`      | a new draft of an existing question, for a work item if named |
+| `read_chamber_data`        | `chambers:manage`   | chambers, and one chamber's contacts, stage dates, sessions   |
+| `propose_chamber_update`   | `chambers:manage`   | a contact or date change, waiting in the queue                |
 
 No tool returns private notes, learning history, authors of questions or submissions, assignees or e-mail addresses. Statistics are totals over all learners.
 
@@ -59,6 +61,10 @@ A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fi
 An account may make 30 proposals a minute, and none while the limit store is down. Every unit a reference names must be among the sources, so that a change of it flags the draft. A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
 
 A draft is flagged when a source changed between what the client read and the save: the question has a newer revision than the one read, or a cited unit differs in the current edition. A flagged draft cannot be verified (a knowledge check cannot be published) until an editor with `content:edit` marks the changes as checked in the panel. A question with an open draft takes no fix until that draft is published or discarded.
+
+## Chamber update proposals
+
+`propose_chamber_update` takes an office, website, stage date or exam session in the form of the admin forms, with the official page as `sourceUrl`. It changes nothing: it opens a `chamber_update_proposal` work item that keeps the proposed values and the ones they replace. In the panel an editor with `chambers:manage` applies it, which writes the record with its source and checked date and notifies learners of a new written date, or rejects it. It cannot be applied once the record has changed since the proposal.
 
 ## Editorial guidelines
 

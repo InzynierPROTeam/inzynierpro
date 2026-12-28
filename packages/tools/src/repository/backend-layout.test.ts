@@ -117,6 +117,7 @@ const workflowHelpers = {
 const helpers = {
   'editorial-work': [
     'work-items/ChamberDataWork',
+    'work-items/ChamberProposalWork',
     'work-items/EditionReviewItems',
     'work-items/EditionReviewWork',
     'work-items/SyllabusReviewItems',
@@ -150,7 +151,7 @@ const helpers = {
     'LockedExamAccess',
   ],
   identity: ['AccountDeletion', 'AccountSessions', 'UserLocks', 'UserProfiles'],
-  notifications: ['NotificationDelivery'],
+  notifications: ['ExamDateAnnouncements', 'NotificationDelivery'],
   'oral-study': [
     'OralEvidence',
     'session/SessionPreviewReading',
@@ -159,6 +160,11 @@ const helpers = {
   ],
   preparation: ['CurrentChecklist', 'LearnerPaths', 'PathAssignments', 'PreparationAccess'],
   qualifications: [
+    'ChamberRecords',
+    'ChamberUpdateProposalLookup',
+    'ChamberUpdateProposals',
+    'ChamberUpdates',
+    'StageDateEditing',
     'ChamberDataAudit',
     'ChamberContacts',
     'ExamCalendar',
