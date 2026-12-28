@@ -28,6 +28,8 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [Stage 5: candidates, agent-led editing and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/366)
 - [5.1 Question candidates and intake](https://github.com/InzynierPROTeam/inzynierpro/issues/367)
 - [5.2 Polish full-text search](https://github.com/InzynierPROTeam/inzynierpro/issues/374)
+- [5.3 Agent-led editing, verification and batch publication](https://github.com/InzynierPROTeam/inzynierpro/issues/378)
+- [5.4 Image requests, illustrations and act figures](https://github.com/InzynierPROTeam/inzynierpro/issues/385)
 
 Before implementation read the applicable issue, glossary and ADRs. [frontend.md](frontend.md) describes how frontend applications guard routes and load data, [platform.md](platform.md) what the web platform adds, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Commit, push and PR rules are in [AGENTS.md](../AGENTS.md).
 
@@ -73,6 +75,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0036-effect-service-composition](adr/0036-effect-service-composition.md)                                               | D15, D16                         |
 | [0037-target-backend-architecture](adr/0037-target-backend-architecture.md)                                             | D15, D16                         |
 | [0038-review-cards-use-the-current-rules](adr/0038-review-cards-use-the-current-rules.md)                               | D5                               |
+| [0039-agent-led-editing-and-verification](adr/0039-agent-led-editing-and-verification.md)                               | D7, D11, D12                     |
 
 ## Stage order
 
