@@ -27,6 +27,7 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [4.7 Editorial MCP](https://github.com/InzynierPROTeam/inzynierpro/issues/235)
 - [Stage 5: candidates, agent-led editing and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/366)
 - [5.1 Question candidates and intake](https://github.com/InzynierPROTeam/inzynierpro/issues/367)
+- [5.2 Polish full-text search](https://github.com/InzynierPROTeam/inzynierpro/issues/374)
 
 Before implementation read the applicable issue, glossary and ADRs. [frontend.md](frontend.md) describes how frontend applications guard routes and load data, [platform.md](platform.md) what the web platform adds, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Commit, push and PR rules are in [AGENTS.md](../AGENTS.md).
 
