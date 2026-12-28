@@ -24,6 +24,7 @@ import {
   DiscardedKnowledgeCheckDraft,
   KnowledgeCheckCatalogueResponse,
   KnowledgeCheckDraftRef,
+  KnowledgeCheckRevisionsResponse,
   KnowledgeChecksResponse,
 } from '~api-contracts/modules/knowledge-check-content/responses.js'
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
@@ -57,8 +58,20 @@ export const ListOralKnowledgeChecksEndpoint = HttpApiEndpoint.get(
   },
 ).middleware(AccountReadLimit)
 
+export const ListKnowledgeCheckRevisionsEndpoint = HttpApiEndpoint.get(
+  'ListKnowledgeCheckRevisions',
+  '/admin/oral-questions/:questionId/knowledge-checks/:checkId/revisions',
+  {
+    params: KnowledgeCheckParams,
+    query: OffsetPagination,
+    success: KnowledgeCheckRevisionsResponse,
+    error: catalogueReadErrors,
+  },
+).middleware(AccountReadLimit)
+
 export const KnowledgeCheckCatalogueApi = HttpApiGroup.make('KnowledgeCheckCatalogue')
   .add(ListOralKnowledgeChecksEndpoint)
+  .add(ListKnowledgeCheckRevisionsEndpoint)
   .add(ListKnowledgeChecksEndpoint)
   .middleware(Authentication)
 

@@ -7,6 +7,7 @@ import {
   KnowledgeCheckOptionRow,
   KnowledgeCheckRevisionHead,
   KnowledgeCheckSummary,
+  PublishedKnowledgeCheckRevisionHead,
 } from '../domain/KnowledgeCheckCatalogueModel.js'
 import * as KnowledgeCheckCatalogueResponseMapper from './KnowledgeCheckCatalogueResponseMapper.js'
 
@@ -28,6 +29,7 @@ const summary = Schema.decodeUnknownSync(KnowledgeCheckSummary)
 const checkHead = Schema.decodeUnknownSync(KnowledgeCheckHead)
 const revisionHead = Schema.decodeUnknownSync(KnowledgeCheckRevisionHead)
 const optionRow = Schema.decodeUnknownSync(KnowledgeCheckOptionRow)
+const publishedRevisionHead = Schema.decodeUnknownSync(PublishedKnowledgeCheckRevisionHead)
 
 const option = optionRow({ revisionId: id(2), id: id(3), text: 'Prawda', isCorrect: true })
 
@@ -110,6 +112,36 @@ describe('KnowledgeCheckCatalogueResponseMapper', () => {
       toReapprove: true,
       published: publishedResponse,
       draft: { ...publishedResponse, version: 3 },
+    })
+  })
+
+  it('shows a revision of the history with its publication time', () => {
+    const revision = {
+      ...publishedRevisionHead({
+        revisionId: id(2),
+        format: 'true_false',
+        prompt: 'Wykop to nasyp.',
+        explanation,
+        publishedAt: at,
+        withdrawnAt: null,
+        withdrawalReason: null,
+      }),
+      options: published.options,
+    }
+
+    expect(KnowledgeCheckCatalogueResponseMapper.publishedRevisionContents(revision)).toEqual([
+      revision.explanation,
+    ])
+    expect(
+      KnowledgeCheckCatalogueResponseMapper.toPublishedRevisionResponse(
+        revision,
+        new Map([[assetId, 'https://files.example/asset']]),
+      ),
+    ).toEqual({
+      ...publishedResponse,
+      publishedAt: at,
+      withdrawnAt: null,
+      withdrawalReason: null,
     })
   })
 })

@@ -1,6 +1,7 @@
 import {
   type ListKnowledgeChecksRequest,
   type ListOralKnowledgeChecksRequest,
+  type ListKnowledgeCheckRevisionsRequest,
 } from '@inzpro/api-client/modules/knowledge-check-content'
 import { type UserId } from '@inzpro/domain/modules/identity/user'
 import { type OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
@@ -17,6 +18,12 @@ export const knowledgeCheckContentKeys = {
     [
       ...knowledgeCheckContentKeys.question(userId, req.params.questionId),
       'listOralKnowledgeChecks',
+      req,
+    ] as const,
+  listKnowledgeCheckRevisions: (userId: UserId, req: ListKnowledgeCheckRevisionsRequest) =>
+    [
+      ...knowledgeCheckContentKeys.question(userId, req.params.questionId),
+      'listKnowledgeCheckRevisions',
       req,
     ] as const,
 }

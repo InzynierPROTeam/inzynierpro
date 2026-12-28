@@ -49,13 +49,13 @@ export const WithdrawKnowledgeCheckForm: React.FC<WithdrawKnowledgeCheckFormProp
 
       void toast.promise(mutation.mutateAsync(request), {
         loading: { title: m['content.withdrawing']() },
-        success: { title: m['knowledgeCheckContent.withdrawn']() },
+        success: { title: m['content.withdrawalDone']() },
         error: (error: WithdrawKnowledgeCheckRevisionError) => ({
           title: Match.value(error).pipe(
             Match.tag('KnowledgeCheckNotWithdrawable', 'KnowledgeCheckNotFound', () =>
               m['content.conflict'](),
             ),
-            Match.orElse(() => m['knowledgeCheckContent.withdrawFailed']()),
+            Match.orElse(() => m['content.withdrawFailed']()),
           ),
         }),
       })

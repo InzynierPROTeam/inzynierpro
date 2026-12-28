@@ -5,6 +5,7 @@ import {
   hasPermission,
 } from '@inzpro/domain/common/permission'
 import { staffRouteApi } from '~admin/features/staff/utils'
+import { m } from '~admin/paraglide/messages.js'
 
 import { OpenKnowledgeCheckDraftButton } from './OpenKnowledgeCheckDraftButton'
 import { ReapproveKnowledgeCheck } from './ReapproveKnowledgeCheck'
@@ -32,6 +33,8 @@ export const KnowledgeCheckActions: React.FC<KnowledgeCheckActionsProps> = ({ ch
         <WithdrawKnowledgeCheck
           checkId={checkId}
           revisionId={published.revisionId}
+          title={m['knowledgeCheckContent.withdrawTitle']()}
+          description={m['knowledgeCheckContent.withdrawDescription']()}
         />
       )}
     </div>

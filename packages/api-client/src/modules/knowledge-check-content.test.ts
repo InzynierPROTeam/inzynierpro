@@ -4,12 +4,14 @@ import {
   KnowledgeCheckRevisionParams,
   ReapproveKnowledgeCheckPayload,
 } from '@inzpro/api-contracts/modules/knowledge-check-content/requests'
+import { OffsetPagination } from '@inzpro/api-contracts/utils/pagination'
 import { withHttpServer } from '@inzpro/testing/http'
 import { Effect, Schema } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { runApi } from '~api-client/lib/run-api.js'
 import {
+  listKnowledgeCheckRevisions,
   listKnowledgeChecks,
   reapproveKnowledgeCheck,
 } from '~api-client/modules/knowledge-check-content.js'
@@ -51,6 +53,41 @@ test('the knowledge check catalogue sends its filters', () =>
       })
 
       const result = await runApi(listKnowledgeChecks({ query }), httpClient)
+
+      expect(result.meta.page).toBe(2)
+    },
+  ))
+
+test('the history of a check asks for one page of it', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        '/api/v1/admin/oral-questions/:questionId/knowledge-checks/:checkId/revisions',
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest
+          const url = new URL(request.url, 'http://localhost')
+
+          expect(url.pathname).toContain(`${params.questionId}/knowledge-checks/${params.checkId}`)
+          expect(Object.fromEntries(url.searchParams)).toEqual({ page: '2' })
+
+          return HttpServerResponse.jsonUnsafe({
+            data: [],
+            meta: { total: 0, page: 2, limit: 20, offset: 20 },
+          })
+        }),
+      ),
+    ],
+    async ({ httpClient }) => {
+      const query = Schema.decodeSync(OffsetPagination)({ page: '2' })
+
+      const result = await runApi(
+        listKnowledgeCheckRevisions({
+          params: { questionId: params.questionId, checkId: params.checkId },
+          query,
+        }),
+        httpClient,
+      )
 
       expect(result.meta.page).toBe(2)
     },

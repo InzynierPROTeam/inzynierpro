@@ -17,6 +17,7 @@ import { m } from '~admin/paraglide/messages.js'
 import { KnowledgeCheckActions } from './KnowledgeCheckActions'
 import { KnowledgeCheckDraftEditor } from './KnowledgeCheckDraftEditor'
 import { KnowledgeCheckDraftReview } from './KnowledgeCheckDraftReview'
+import { KnowledgeCheckHistory } from './KnowledgeCheckHistory'
 import { KnowledgeCheckRevisionContent } from './KnowledgeCheckRevisionContent'
 
 const stateOf = ({ published }: KnowledgeCheck) => {
@@ -46,6 +47,12 @@ export const KnowledgeCheckItem: React.FC<KnowledgeCheckItemProps> = ({ check })
       </QuestionStateBadges>
       {published && <KnowledgeCheckRevisionContent revision={published} />}
       <KnowledgeCheckActions check={check} />
+      {published && (
+        <KnowledgeCheckHistory
+          checkId={checkId}
+          currentRevisionId={published.revisionId}
+        />
+      )}
       {draft && (
         <div className="flex min-w-0 flex-col gap-4">
           <h3 className="font-medium">{m['content.draft']()}</h3>

@@ -1,6 +1,7 @@
 import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type {
   KnowledgeCheckStateFilter,
+  OralKnowledgeCheckId,
   ReapprovalFilter,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
@@ -13,6 +14,7 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 import type {
   KnowledgeCheck,
   KnowledgeCheckSummary,
+  PublishedKnowledgeCheckRevision,
 } from '../../domain/KnowledgeCheckCatalogueModel.js'
 import type { CataloguePageRequest } from './CatalogueReader.js'
 
@@ -25,6 +27,11 @@ export type KnowledgeCheckCatalogueFilter = CataloguePageRequest & {
   readonly openWorkItems?: OpenWorkItemFilter | undefined
 }
 
+export type KnowledgeCheckKey = {
+  readonly questionId: OralQuestionId
+  readonly checkId: OralKnowledgeCheckId
+}
+
 export class KnowledgeCheckCatalogueReader extends Context.Service<
   KnowledgeCheckCatalogueReader,
   {
@@ -35,5 +42,9 @@ export class KnowledgeCheckCatalogueReader extends Context.Service<
       questionId: OralQuestionId,
       page: CataloguePageRequest,
     ) => Effect.Effect<OffsetPage<KnowledgeCheck>, InfrastructureError>
+    readonly publishedRevisions: (
+      check: KnowledgeCheckKey,
+      page: CataloguePageRequest,
+    ) => Effect.Effect<OffsetPage<PublishedKnowledgeCheckRevision>, InfrastructureError>
   }
 >()('backend/content-catalogue/KnowledgeCheckCatalogueReader') {}

@@ -1,5 +1,5 @@
 import { expect } from '@effect/vitest'
-import { PageLimit } from '@inzpro/domain/common/pagination'
+import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Option } from 'effect'
@@ -186,6 +186,45 @@ integration('SqlKnowledgeCheckCatalogueReader', shared => {
         yield* Statements.withdrawCheckRevision(published.revisionId)
 
         expect(yield* toReapprove).toEqual([])
+      }),
+    )
+
+    it.effect('lists the published revisions of one check, newest first', () =>
+      Effect.gen(function* () {
+        const knowledgeCheckCatalogueReader = yield* KnowledgeCheckCatalogueReader
+        const { first, second, published } = yield* twoQuestions
+        const newerId = yield* World.newUuid
+        const draftId = yield* World.newUuid
+
+        yield* Statements.publishCheckRevision(published.revisionId, newerId, 'Nowe brzmienie')
+        yield* Statements.insertCheckDraft(newerId, draftId, 'Szkic')
+        yield* Statements.withdrawCheckRevision(published.revisionId)
+
+        const revisionsOn = (questionId: typeof first.id, page = 1, size = limit) =>
+          knowledgeCheckCatalogueReader.publishedRevisions(
+            { questionId, checkId: published.id },
+            { page: PageNumber.make(page), limit: size },
+          )
+
+        const all = yield* revisionsOn(first.id)
+
+        expect(all.meta.total).toBe(2)
+        expect(all.data).toMatchObject([
+          {
+            revisionId: newerId,
+            prompt: 'Nowe brzmienie',
+            withdrawalReason: Option.none(),
+            options: [
+              { text: 'Prawda', isCorrect: true },
+              { text: 'Fałsz', isCorrect: false },
+            ],
+          },
+          { revisionId: published.revisionId, withdrawalReason: Option.some('test') },
+        ])
+        expect((yield* revisionsOn(first.id, 2, PageLimit.make(1))).data).toMatchObject([
+          { revisionId: published.revisionId },
+        ])
+        expect((yield* revisionsOn(second.id)).meta.total).toBe(0)
       }),
     )
 

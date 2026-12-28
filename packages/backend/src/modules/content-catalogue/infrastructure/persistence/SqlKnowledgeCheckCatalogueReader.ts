@@ -1,4 +1,7 @@
-import type { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
+import type {
+  OralKnowledgeCheckId,
+  OralKnowledgeCheckRevisionId,
+} from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
@@ -14,6 +17,19 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeKnowledgeCheckCatalogueStatements(sql)
 
+    const optionsOf = Effect.fnUntraced(function* (
+      revisionIds: ReadonlyArray<OralKnowledgeCheckRevisionId>,
+    ) {
+      const options = Arr.isReadonlyArrayNonEmpty(revisionIds)
+        ? yield* statements.findRevisionOptions(revisionIds)
+        : []
+
+      return (revisionId: OralKnowledgeCheckRevisionId) =>
+        options
+          .filter(option => option.revisionId === revisionId)
+          .map(({ id, text, isCorrect }) => ({ id, text, isCorrect }))
+    })
+
     const revisionsOf = Effect.fnUntraced(function* (
       checkIds: ReadonlyArray<OralKnowledgeCheckId>,
     ) {
@@ -22,17 +38,11 @@ export const layer = Layer.effect(
       }
 
       const heads = yield* statements.findCurrentAndDraftRevisions(checkIds)
-      const revisionIds = heads.map(head => head.revisionId)
-
-      const options = Arr.isReadonlyArrayNonEmpty(revisionIds)
-        ? yield* statements.findRevisionOptions(revisionIds)
-        : []
+      const options = yield* optionsOf(heads.map(head => head.revisionId))
 
       return heads.map((head): KnowledgeCheckRevision => ({
         ...head,
-        options: options
-          .filter(option => option.revisionId === head.revisionId)
-          .map(({ id, text, isCorrect }) => ({ id, text, isCorrect })),
+        options: options(head.revisionId),
       }))
     })
 
@@ -60,6 +70,14 @@ export const layer = Layer.effect(
         },
         InfrastructureError.wrap('KnowledgeCheckCatalogueReader'),
       ),
+      publishedRevisions: Effect.fn(
+        'ContentCatalogue.SqlKnowledgeCheckCatalogueReader.publishedRevisions',
+      )(function* (check, page) {
+        const heads = yield* statements.paginatePublishedRevisions(check, page)
+        const options = yield* optionsOf(heads.data.map(head => head.revisionId))
+
+        return mapOffsetPage(heads, head => ({ ...head, options: options(head.revisionId) }))
+      }, InfrastructureError.wrap('KnowledgeCheckCatalogueReader')),
     })
   }),
 )

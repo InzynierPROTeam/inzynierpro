@@ -1,6 +1,7 @@
 import { expect } from '@effect/vitest'
 import { Unauthenticated } from '@inzpro/api-contracts/middleware/authentication/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { OralKnowledgeCheckId } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { Effect } from 'effect'
 import { FetchHttpClient } from 'effect/http'
@@ -29,6 +30,8 @@ const checkedQuestion = Effect.fnUntraced(function* (prompt: string) {
 
 const questionId = OralQuestionId.make('0198a000-0000-7000-8000-000000000001')
 
+const checkId = OralKnowledgeCheckId.make('0198a000-0000-7000-8000-000000000002')
+
 integration('KnowledgeCheckCatalogueHandlers', shared => {
   shared.layer(FetchHttpClient.layer)(it => {
     it.effect('refuses a visitor who is not signed in', () =>
@@ -52,6 +55,12 @@ integration('KnowledgeCheckCatalogueHandlers', shared => {
           Effect.flip(
             client.KnowledgeCheckCatalogue.ListOralKnowledgeChecks({
               params: { questionId },
+              query: {},
+            }),
+          ),
+          Effect.flip(
+            client.KnowledgeCheckCatalogue.ListKnowledgeCheckRevisions({
+              params: { questionId, checkId },
               query: {},
             }),
           ),
@@ -83,6 +92,20 @@ integration('KnowledgeCheckCatalogueHandlers', shared => {
             checkId: check.id,
             published: { prompt: 'Wykop to nasyp.', explanation: { assets: [] } },
             draft: null,
+          },
+        ])
+
+        const revisions = yield* client.KnowledgeCheckCatalogue.ListKnowledgeCheckRevisions({
+          params: { questionId: question.id, checkId: check.id },
+          query: {},
+        })
+
+        expect(revisions.data).toMatchObject([
+          {
+            revisionId: check.revisionId,
+            prompt: 'Wykop to nasyp.',
+            explanation: { assets: [] },
+            withdrawnAt: null,
           },
         ])
       }),

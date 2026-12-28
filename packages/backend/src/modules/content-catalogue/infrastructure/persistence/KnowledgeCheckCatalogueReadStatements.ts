@@ -29,6 +29,7 @@ import {
   KnowledgeCheckOptionRow,
   KnowledgeCheckRevisionHead,
   KnowledgeCheckSummary,
+  PublishedKnowledgeCheckRevisionHead,
 } from '../../domain/KnowledgeCheckCatalogueModel.js'
 import {
   catalogueFragments,
@@ -44,6 +45,11 @@ const revisions = oralKnowledgeCheckRevisions.as('r')
 const headChecks = oralKnowledgeChecks.as('k')
 
 const items = workItems.as('w')
+
+const CheckKey = Schema.Struct({
+  questionId: OralQuestionId,
+  checkId: OralKnowledgeCheckId,
+})
 
 const CheckFilter = Schema.Struct({
   search: Schema.optional(Schema.String),
@@ -151,6 +157,31 @@ export const makeKnowledgeCheckCatalogueStatements = (sql: SqlClient.SqlClient) 
         SELECT ${reapprovalChecks.id} AS check_id, ${knowledgeCheckNeedsReapproval} AS to_reapprove
         FROM ${knowledgeCheckReapprovalSource}
         WHERE ${reapprovalChecks.questionId} = ${questionId}
+      `,
+    }),
+    paginatePublishedRevisions: offsetQuery(sql, {
+      Request: CheckKey,
+      Result: PublishedKnowledgeCheckRevisionHead,
+      sort: {
+        columns: { publishedAt: revisions.publishedAt },
+        defaultColumn: 'publishedAt',
+        defaultDirection: descendingSort,
+        uniqueColumn: revisions.id,
+      },
+      rows: ({ questionId, checkId }) => sql`
+        SELECT
+          ${revisions.id} AS revision_id,
+          ${revisions.format},
+          ${revisions.prompt},
+          ${revisions.explanation},
+          ${revisions.publishedAt},
+          ${revisions.withdrawnAt},
+          ${revisions.withdrawalReason}
+        FROM ${revisions}
+        JOIN ${headChecks} ON ${headChecks.id} = ${revisions.knowledgeCheckId}
+        WHERE ${headChecks.id} = ${checkId}
+          AND ${headChecks.questionId} = ${questionId}
+          AND ${revisions.publishedAt} IS NOT NULL
       `,
     }),
     findCurrentAndDraftRevisions: SqlSchema.findAll({

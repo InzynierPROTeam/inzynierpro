@@ -199,3 +199,21 @@ export const insertCheckDraft = Effect.fnUntraced(function* (
     FROM oral_knowledge_check_revisions
     WHERE id = ${publishedRevisionId}`
 })
+
+export const publishCheckRevision = Effect.fnUntraced(function* (
+  publishedRevisionId: Uuid,
+  revisionId: Uuid,
+  prompt: string,
+) {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* insertCheckDraft(publishedRevisionId, revisionId, prompt)
+  yield* sql`INSERT INTO oral_knowledge_check_options
+      (knowledge_check_revision_id, option_position, text, is_correct)
+    SELECT ${revisionId}, option_position, text, is_correct
+    FROM oral_knowledge_check_options
+    WHERE knowledge_check_revision_id = ${publishedRevisionId}`
+  yield* sql`UPDATE oral_knowledge_check_revisions
+    SET published_at = clock_timestamp()
+    WHERE id = ${revisionId}`
+})

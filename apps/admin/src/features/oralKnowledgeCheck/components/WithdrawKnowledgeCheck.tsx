@@ -19,11 +19,15 @@ import { WithdrawKnowledgeCheckForm } from './WithdrawKnowledgeCheckForm'
 type WithdrawKnowledgeCheckProps = {
   checkId: OralKnowledgeCheckId
   revisionId: OralKnowledgeCheckRevisionId
+  title: string
+  description: string
 }
 
 export const WithdrawKnowledgeCheck: React.FC<WithdrawKnowledgeCheckProps> = ({
   checkId,
   revisionId,
+  title,
+  description,
 }) => {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
@@ -45,8 +49,8 @@ export const WithdrawKnowledgeCheck: React.FC<WithdrawKnowledgeCheckProps> = ({
       </DialogTrigger>
       <DialogContent closeLabel={m['common.close']()}>
         <DialogHeader>
-          <DialogTitle>{m['knowledgeCheckContent.withdrawTitle']()}</DialogTitle>
-          <DialogDescription>{m['knowledgeCheckContent.withdrawDescription']()}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <WithdrawKnowledgeCheckForm
           checkId={checkId}
