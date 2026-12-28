@@ -2,7 +2,7 @@ import { expect } from '@effect/vitest'
 import { contentEditPermission, contentPublishPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
@@ -11,6 +11,10 @@ import { guidelinesContent } from '../testing/GuidelinesSamples.js'
 
 const editor = staffVisitor({ role: staffRole, permissions: [contentEditPermission] })
 const publisher = staffVisitor({ role: staffRole, permissions: [contentPublishPermission] })
+
+const present = <Version, Failure, Requirements>(
+  current: Effect.Effect<Version | null, Failure, Requirements>,
+) => Effect.map(current, version => Option.getOrThrow(Option.fromNullOr(version)))
 
 integration('editorial guideline endpoints', shared => {
   shared.layer(examRuntime)(it => {
@@ -30,7 +34,7 @@ integration('editorial guideline endpoints', shared => {
     it.effect('add a version that leaves the earlier one as it was', () =>
       Effect.gen(function* () {
         const { client } = yield* publisher
-        const before = yield* client.EditorialGuidelines.GetCurrentGuidelines()
+        const before = yield* present(client.EditorialGuidelines.GetCurrentGuidelines())
 
         const saved = yield* client.EditorialGuidelines.SaveEditorialGuidelines({
           payload: {
@@ -62,7 +66,7 @@ integration('editorial guideline endpoints', shared => {
     it.effect('refuse a save based on a replaced version', () =>
       Effect.gen(function* () {
         const { client } = yield* publisher
-        const before = yield* client.EditorialGuidelines.GetCurrentGuidelines()
+        const before = yield* present(client.EditorialGuidelines.GetCurrentGuidelines())
 
         const payload = {
           baseNumber: before.number,
@@ -84,7 +88,7 @@ integration('editorial guideline endpoints', shared => {
       Effect.gen(function* () {
         const reader = yield* editor
         const outsider = yield* staffVisitor({ role: staffRole, permissions: [] })
-        const current = yield* reader.client.EditorialGuidelines.GetCurrentGuidelines()
+        const current = yield* present(reader.client.EditorialGuidelines.GetCurrentGuidelines())
 
         const save = yield* Effect.flip(
           reader.client.EditorialGuidelines.SaveEditorialGuidelines({

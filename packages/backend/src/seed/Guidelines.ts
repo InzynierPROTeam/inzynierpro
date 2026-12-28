@@ -1,6 +1,11 @@
-export const firstGuidelinesChangeNote = 'Pierwsza wersja na podstawie ustaleń projektu.'
+import { fromMarkdown } from '@inzpro/rich-content/from-markdown'
+import { RichContent } from '@inzpro/rich-content/rich-content'
+import { Effect, Schema } from 'effect'
+import { SqlClient } from 'effect/sql'
 
-export const firstGuidelines = `## Zasady ogólne
+const changeNote = 'Pierwsza wersja na podstawie ustaleń projektu.'
+
+const markdown = `## Zasady ogólne
 
 Treść, którą przygotowujesz, jest propozycją. Staje się materiałem dopiero po weryfikacji i publikacji przez redaktora.
 
@@ -48,3 +53,16 @@ Mini-quiz sprawdza jedną odpowiedź ustną i tylko to, co z niej wynika.
 
 Każde zadanie ma poprawne rozwiązanie i krótkie wyjaśnienie.
 `
+
+export const seedGuidelines = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient
+
+  const content = yield* Effect.flatMap(
+    fromMarkdown(markdown),
+    Schema.encodeEffect(Schema.fromJsonString(RichContent)),
+  )
+
+  yield* sql`INSERT INTO editorial_guideline_versions (number, content, change_note)
+    VALUES (1, ${content}::jsonb, ${changeNote})
+    ON CONFLICT (number) DO NOTHING`
+})

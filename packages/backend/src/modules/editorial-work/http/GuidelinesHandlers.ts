@@ -35,7 +35,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'EditorialGuidelines', hand
         Effect.map(GuidelinesResponseMapper.toResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          GuidelinesVersionNotFound: () => Effect.fail(new GuidelinesVersionNotFound()),
+          GuidelinesVersionNotFound: () => Effect.succeed(null),
         }),
       ),
     )

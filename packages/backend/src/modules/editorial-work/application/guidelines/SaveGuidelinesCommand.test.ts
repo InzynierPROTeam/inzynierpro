@@ -5,7 +5,7 @@ import {
   GuidelinesVersionNumber,
 } from '@inzpro/domain/modules/guidelines/guidelines'
 import { UserId } from '@inzpro/domain/modules/identity/user'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { type Journal, makeJournal } from '~backend/testing/Journal.js'
 
@@ -27,12 +27,14 @@ const changes = (journal: Journal) =>
       ),
   })
 
-const storing = (journal: Journal, latest: number) =>
+const storing = (journal: Journal, latest: number | null) =>
   Layer.mergeAll(
     journal.transaction,
     changes(journal),
     Layer.mock(GuidelinesRepository)({
-      latestNumber: Effect.succeedSome(GuidelinesVersionNumber.make(latest)),
+      latestNumber: Effect.succeed(
+        Option.map(Option.fromNullOr(latest), number => GuidelinesVersionNumber.make(number)),
+      ),
       add: version => journal.note(`add ${version.number}`).pipe(Effect.as(versionId)),
     }),
     Layer.mock(GuidelinesReader)({
@@ -63,6 +65,16 @@ describe('SaveGuidelinesCommand', () => {
         'commit',
       ])
     }).pipe(Effect.provide(storing(journal, 2)))
+  })
+
+  it.effect('saves the first version when there is none', () => {
+    const journal = makeJournal()
+
+    return Effect.gen(function* () {
+      const saved = yield* SaveGuidelinesCommand.execute({ ...request, baseNumber: null })
+
+      expect(saved.number).toBe(1)
+    }).pipe(Effect.provide(storing(journal, null)))
   })
 
   it.effect('refuses to replace a version the editor has not seen', () => {

@@ -1243,6 +1243,7 @@
     "version": "Wersja {number}",
     "versionMeta": "{author} · {date}",
     "system": "Wersja początkowa",
+    "none": "Nie ma jeszcze wytycznych.",
     "edit": "Nowa wersja",
     "content": "Treść wytycznych",
     "changeNote": "Opis zmiany",

@@ -44,7 +44,7 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 
 ## Editorial guidelines
 
-The guidelines are one document with immutable versions, edited on the admin page "Editorial guidelines". `content:publish` saves a version, any content grant reads. A save names the version it was written from and is refused when a newer one exists. The guidelines hold no images. Version 1 is inserted by the `editorial_work` migration from [FirstGuidelines.ts](../packages/backend/src/database/content/FirstGuidelines.ts); later changes are made in the panel only.
+The guidelines are one document with immutable versions, edited on the admin page "Editorial guidelines". `content:publish` saves a version, any content grant reads. A save names the version it was written from and is refused when a newer one exists. The guidelines hold no images. A new database has no guidelines until someone saves the first version in the panel; until then `read_guidelines` refuses, so no proposal can be made. The development seed inserts a sample version 1 from [Guidelines.ts](../packages/backend/src/seed/Guidelines.ts).
 
 ## Operation
 

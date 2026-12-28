@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
@@ -18,8 +19,8 @@ export const GetCurrentGuidelinesEndpoint = HttpApiEndpoint.get(
   'GetCurrentGuidelines',
   '/current',
   {
-    success: GuidelinesVersion,
-    error: [...staffOperationErrors, GuidelinesVersionNotFound],
+    success: Schema.NullOr(GuidelinesVersion),
+    error: staffOperationErrors,
   },
 ).middleware(AccountReadLimit)
 

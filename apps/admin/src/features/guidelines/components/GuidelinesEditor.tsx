@@ -17,12 +17,13 @@ import { Schema } from 'effect'
 import { useState } from 'react'
 import { TextInputField } from '~admin/components/TextInputField'
 import { RichDraftEditor } from '~admin/features/content/components/RichDraftEditor'
+import { blankRichContent } from '~admin/features/content/utils/draft'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useSaveGuidelinesMutation } from '../hooks/useSaveGuidelinesMutation'
 
 type GuidelinesEditorProps = {
-  current: GuidelinesVersion
+  current: GuidelinesVersion | null
 }
 
 const changeNoteProblem = (changeNote: string) => {
@@ -38,9 +39,9 @@ const changeNoteProblem = (changeNote: string) => {
 const saveFailureTitle = (error: SaveEditorialGuidelinesError) =>
   Schema.is(GuidelinesChanged)(error) ? m['guidelines.outdated']() : m['guidelines.saveFailed']()
 
-const draftOf = ({ number, content }: GuidelinesVersion) => ({
-  baseNumber: number,
-  content,
+const draftOf = (version: GuidelinesVersion | null) => ({
+  baseNumber: version?.number ?? null,
+  content: version?.content ?? blankRichContent(),
   changeNote: '',
 })
 
@@ -54,7 +55,7 @@ export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) =
     validators: {
       onDynamic: Schema.toStandardSchemaV1(
         Schema.Struct({
-          baseNumber: Schema.toType(GuidelinesVersionNumber),
+          baseNumber: Schema.NullOr(Schema.toType(GuidelinesVersionNumber)),
           content: Schema.Any,
           changeNote: Schema.String.check(Schema.makeFilter(changeNoteProblem)),
         }),
@@ -81,7 +82,7 @@ export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) =
   })
 
   const baseNumber = useSelector(form.store, state => state.values.baseNumber)
-  const outdated = current.number > baseNumber
+  const outdated = current !== null && current.number > (baseNumber ?? 0)
 
   const startFrom = (version: GuidelinesVersion) => {
     const next = draftOf(version)
@@ -124,7 +125,7 @@ export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) =
       <form.Field name="content">
         {field => (
           <RichDraftEditor
-            key={baseNumber}
+            key={baseNumber ?? 0}
             label={m['guidelines.content']()}
             value={field.state.value}
             onChange={field.handleChange}

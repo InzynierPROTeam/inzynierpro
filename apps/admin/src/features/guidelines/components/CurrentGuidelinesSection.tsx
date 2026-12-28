@@ -35,7 +35,11 @@ export const CurrentGuidelinesSection = () => {
           {current => (
             <>
               <div className="rounded-2xl border p-4">
-                <GuidelinesVersionView version={current} />
+                {current === null ? (
+                  <p className="text-muted-foreground text-sm">{m['guidelines.none']()}</p>
+                ) : (
+                  <GuidelinesVersionView version={current} />
+                )}
               </div>
               {hasPermission(session, contentPublishPermission) && (
                 <GuidelinesEditor current={current} />

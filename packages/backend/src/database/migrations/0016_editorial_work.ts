@@ -1,11 +1,5 @@
-import { fromMarkdown } from '@inzpro/rich-content/from-markdown'
-import { RichContent } from '@inzpro/rich-content/rich-content'
-import { Effect, Schema } from 'effect'
+import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
-import {
-  firstGuidelines,
-  firstGuidelinesChangeNote,
-} from '~backend/database/content/FirstGuidelines.js'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
@@ -141,12 +135,4 @@ export default Effect.gen(function* () {
     created_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE INDEX editorial_guideline_versions_by_author ON editorial_guideline_versions (author_id)`
-
-  const content = yield* Effect.flatMap(
-    fromMarkdown(firstGuidelines),
-    Schema.encodeEffect(Schema.fromJsonString(RichContent)),
-  )
-
-  yield* sql`INSERT INTO editorial_guideline_versions (number, content, change_note)
-    VALUES (1, ${content}::jsonb, ${firstGuidelinesChangeNote})`
 })

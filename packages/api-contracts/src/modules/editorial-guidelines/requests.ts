@@ -17,7 +17,7 @@ const hasNoImage = Schema.makeFilter(
 )
 
 export const NewGuidelinesVersionPayload = Schema.Struct({
-  baseNumber: GuidelinesVersionNumber,
+  baseNumber: Schema.NullOr(GuidelinesVersionNumber),
   content: RichContent.check(hasNoImage),
   changeNote: GuidelinesChangeNote,
 })

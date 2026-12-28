@@ -1239,6 +1239,7 @@
     "version": "Version {number}",
     "versionMeta": "{author} · {date}",
     "system": "Initial version",
+    "none": "There are no guidelines yet.",
     "edit": "New version",
     "content": "Guidelines text",
     "changeNote": "What changed",

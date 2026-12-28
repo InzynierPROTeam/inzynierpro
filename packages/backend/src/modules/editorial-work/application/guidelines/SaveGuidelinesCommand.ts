@@ -14,7 +14,7 @@ import { GuidelinesRepository } from '../ports/GuidelinesRepository.js'
 
 type Input = {
   readonly actorId: UserId
-  readonly baseNumber: GuidelinesVersionNumber
+  readonly baseNumber: GuidelinesVersionNumber | null
   readonly content: RichContent
   readonly changeNote: string
 }
@@ -33,11 +33,11 @@ export const execute = Effect.fn('EditorialWork.SaveGuidelinesCommand.execute')(
   const save = Effect.gen(function* () {
     const latest = yield* guidelinesRepository.latestNumber
 
-    if (!Option.contains(latest, baseNumber)) {
+    if (Option.getOrNull(latest) !== baseNumber) {
       return yield* new GuidelinesChanged()
     }
 
-    const number = GuidelinesVersionNumber.make(baseNumber + 1)
+    const number = GuidelinesVersionNumber.make((baseNumber ?? 0) + 1)
 
     const id = yield* guidelinesRepository.add({
       number,
