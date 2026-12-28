@@ -10,7 +10,7 @@ catalog:
   '@effect/platform-node': 4.2.1
   '@effect/sql-pg': 4.2.1
   '@effect/vitest': 4.2.1
-  '@vitejs/plugin-react': 6.3.1
+  '@vitejs/plugin-react': 6.4.0
   '@effect/tsgo': 0.79.0
   '@tailwindcss/vite': 4.3.5
   '@tanstack/react-router-devtools': 1.167.5
@@ -26,12 +26,12 @@ catalog:
   lint-staged: 17.7.1
   jsdom: 31.3.0
   marked: 18.4.4
-  oxfmt: 0.83.0
-  oxc-parser: 0.163.0
+  oxfmt: 0.84.0
+  oxc-parser: 0.164.0
   oxlint: 1.98.0
   oxlint-tsgolint: 7.1.2000
   effect: 4.2.1
-  oxc-transform-react: 0.163.0
+  oxc-transform-react: 0.164.0
   tailwindcss: 4.3.5
   tsc-alias: 1.9.12
   tsx: 4.23.16
@@ -43,8 +43,8 @@ catalog:
   vitest: 5.1.2
   '@playwright/test': 1.66.1
   '@vitest/coverage-v8': 5.1.2
-  wrangler: 4.176.2
-  '@oxlint/plugins': 1.98.0
+  wrangler: 4.177.0
+  '@oxlint/plugins': 1.99.0
   '@fontsource-variable/nunito-sans': 5.3.1
   '@tanstack/react-router': 1.171.0
   '@tanstack/react-router-ssr-query': 1.167.3
@@ -57,7 +57,7 @@ catalog:
   'tw-animate-css': 1.5.0
   '@ui-sdk/core': 0.1.0-beta.26
   '@ui-sdk/react': 0.1.0-beta.26
-  'lucide-react': 1.94.0
+  'lucide-react': 1.96.0
   '@zumer/snapdom': 3.11.0
   'react-cookie-manager': 5.4.1
   'js-cookie': 3.0.8
@@ -84,7 +84,7 @@ catalog:
   '@pdf-lib/fontkit': 1.1.1
   '@shadcn/lint': 0.2.5
   motion: 15.0.3
-  '@tanstack/react-table': 9.3.4
+  '@tanstack/react-table': 9.3.7
   '@inlang/paraglide-js': 3.5.1
   '@inlang/plugin-m-function-matcher': 2.4.6
   '@inlang/plugin-message-format': 4.6.4
