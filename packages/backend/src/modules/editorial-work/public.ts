@@ -16,6 +16,10 @@ export { WorkItemNotFound } from './application/EditorialWorkApplicationErrors.j
 
 export { ReferenceChecks } from './application/ReferenceChecks.js'
 
+export { ProposalWork } from './application/work-items/ProposalWork.js'
+
+export { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
+
 export { WorkIntake } from './application/work-items/WorkIntake.js'
 
 export { WorkItems } from './application/WorkItems.js'

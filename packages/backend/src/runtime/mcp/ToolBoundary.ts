@@ -13,6 +13,8 @@ export const failedCall = 'The server could not complete the call. Try again lat
 
 export const refuse = (message: string) => Effect.fail(new ToolRefused({ message }))
 
+export const tooManyProposals = 'Too many proposals in a short time. Wait a minute and try again.'
+
 export const reportInfrastructureFailure = (error: InfrastructureError) =>
   Effect.logError('Infrastructure failure', Cause.fail(redactFailure(error.cause))).pipe(
     Effect.annotateLogs({ 'error.type': error.service }),

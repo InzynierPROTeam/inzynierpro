@@ -37,16 +37,28 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 
 ## Tools
 
-| Tool              | Who                 | Returns                                                      |
-| ----------------- | ------------------- | ------------------------------------------------------------ |
-| `whoami`          | any team member     | the account, role and permissions of the call                |
-| `read_guidelines` | any content grant   | the current editorial guidelines as Markdown, with a version |
-| `search_material` | any content grant   | questions, documents or units by text, address, path, state  |
-| `read_question`   | any content grant   | published and draft revision, references, statistics         |
-| `read_fragment`   | any content grant   | a unit of an edition with what is nested in it, as Markdown  |
-| `read_work_item`  | `work_items:handle` | the item and what learners reported                          |
+| Tool                       | Who                 | Returns                                                       |
+| -------------------------- | ------------------- | ------------------------------------------------------------- |
+| `whoami`                   | any team member     | the account, role and permissions of the call                 |
+| `read_guidelines`          | any content grant   | the current editorial guidelines as Markdown, with a version  |
+| `search_material`          | any content grant   | questions, documents or units by text, address, path, state   |
+| `read_question`            | any content grant   | published and draft revision, references, statistics          |
+| `read_fragment`            | any content grant   | a unit of an edition with what is nested in it, as Markdown   |
+| `read_work_item`           | `work_items:handle` | the item and what learners reported                           |
+| `propose_written_question` | `content:edit`      | a new written question, saved as a draft                      |
+| `propose_oral_question`    | `content:edit`      | a new oral question, saved as a draft                         |
+| `propose_knowledge_check`  | `content:edit`      | a knowledge check of a published oral question, as a draft    |
+| `propose_question_fix`     | `content:edit`      | a new draft of an existing question, for a work item if named |
 
 No tool returns private notes, learning history, authors of questions or submissions, assignees or e-mail addresses. Statistics are totals over all learners.
+
+## Proposals
+
+A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fields take Markdown limited to what the editor supports, and are validated like the editor forms. The client passes the guidelines version it wrote from and the units it read with their editions. The draft keeps them with the author and time.
+
+An account may make 30 proposals a minute, and none while the limit store is down. Every unit a reference names must be among the sources, so that a change of it flags the draft. A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
+
+A draft is flagged when a source changed between what the client read and the save: the question has a newer revision than the one read, or a cited unit differs in the current edition. A flagged draft cannot be verified (a knowledge check cannot be published) until an editor with `content:edit` marks the changes as checked in the panel. A question with an open draft takes no fix until that draft is published or discarded.
 
 ## Editorial guidelines
 
@@ -55,5 +67,5 @@ The guidelines are one document with immutable versions, edited on the admin pag
 ## Operation
 
 - Tool calls read the account's grants every time, so removing a permission applies to the next call.
-- MCP calls have their own per-account limit (`mcpReadPolicy`).
+- MCP calls have their own per-account limit (`mcpReadPolicy`). Proposals also count against the panel's write limit of 30 a minute (`mcpWritePolicy`), which refuses them while Redis is down.
 - MCP sessions live in the memory of the API process, which runs as a single replica ([deployment.md](deployment.md)). A restart makes clients initialize again.

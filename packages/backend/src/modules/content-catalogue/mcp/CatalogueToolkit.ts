@@ -2,6 +2,7 @@ import { Uuid } from '@inzpro/domain/common/id'
 import { PageNumber } from '@inzpro/domain/common/pagination'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   oralQuestionRevision,
   QuestionContentRevisionKind,
@@ -131,7 +132,9 @@ export const QuestionContent = Schema.Struct({
   document: Schema.NullOr(
     Schema.Struct({ id: ReferenceDocumentId, abbreviation: Schema.String, title: Schema.String }),
   ),
-  category: Schema.NullOr(Schema.Struct({ name: Schema.String, position: Schema.Int })),
+  category: Schema.NullOr(
+    Schema.Struct({ id: OralQuestionCategoryId, name: Schema.String, position: Schema.Int }),
+  ),
   published: Schema.NullOr(RevisionContent),
   draft: Schema.NullOr(RevisionContent),
   history: Schema.Struct({

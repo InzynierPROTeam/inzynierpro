@@ -128,6 +128,7 @@ const names = {
   task: m['work.task'],
   personal_data_check: m['work.personal_data_check'],
   chamber_data_check: m['work.chamber_data_check'],
+  content_proposal: m['work.content_proposal'],
   general_chamber: m['work.general_chamber'],
   district_chamber: m['work.district_chamber'],
   reference_check: m['work.reference_check'],

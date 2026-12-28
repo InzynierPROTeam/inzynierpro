@@ -5,10 +5,12 @@ import { DateTime, Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
+import { CompatibilityCheckPending } from '../../domain/LearningContentErrors.js'
 import type { DraftVerification, WrittenDraftRef } from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
 import { lockWrittenQuestion } from '../EditedQuestions.js'
+import { ContentProposalRepository } from '../ports/ContentProposalRepository.js'
 import { WrittenQuestionRepository } from '../ports/WrittenQuestionRepository.js'
 
 type Input = {
@@ -21,6 +23,7 @@ export const execute = Effect.fn('LearningContent.VerifyWrittenDraftCommand.exec
   input: Input,
 ) {
   const transaction = yield* Transaction
+  const contentProposalRepository = yield* ContentProposalRepository
   const staffChanges = yield* StaffChanges
   const writtenQuestionRepository = yield* WrittenQuestionRepository
 
@@ -42,6 +45,10 @@ export const execute = Effect.fn('LearningContent.VerifyWrittenDraftCommand.exec
             at: yield* DateTime.now,
           }),
         )
+
+        if (yield* contentProposalRepository.awaitsCompatibilityCheck(revisionId)) {
+          return yield* new CompatibilityCheckPending()
+        }
 
         for (const reference of verified.references) {
           yield* writtenQuestionRepository.recordReferenceVerification(revisionId, reference)

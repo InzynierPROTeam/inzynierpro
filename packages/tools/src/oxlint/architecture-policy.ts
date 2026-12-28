@@ -109,6 +109,7 @@ export const backendModuleDependencies = {
 
 export const workflowDependencies = {
   'editorial-publishing': ['staff', 'sources', 'learning-content', 'editorial-work', 'submissions'],
+  'content-proposals': ['staff', 'sources', 'learning-content', 'editorial-work'],
   'source-editorial': ['staff', 'sources', 'learning-content', 'editorial-work'],
   'submission-processing': [
     'identity',
@@ -206,6 +207,11 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['identity', 'staff', 'qualifications'],
     reason:
       'The work queue names its assignees, those who may take work and the path of each source.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/ContentProposalReadStatements.ts',
+    owners: ['identity'],
+    reason: 'A content proposal names who proposed it and who checked it.',
   },
   {
     reader: 'modules/editorial-work/infrastructure/persistence/GuidelinesReadStatements.ts',

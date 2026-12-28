@@ -179,6 +179,16 @@ export const accountRecordStatements = Effect.gen(function* () {
             SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[{"type":"paragraph"}]}}', 'Test-only', ${userId}
             FROM editorial_guideline_versions
           `,
+          sql`
+            INSERT INTO content_proposals
+              (written_revision_id, author_id, guidelines_version, item_id, flagged, cleared_at, cleared_by)
+            SELECT id, ${userId}, 1, uuidv7(), true, now(), ${userId}
+            FROM question_revisions
+            WHERE NOT EXISTS (
+              SELECT 1 FROM content_proposals WHERE written_revision_id = question_revisions.id
+            )
+            LIMIT 1
+          `,
         ],
         { discard: true },
       ),

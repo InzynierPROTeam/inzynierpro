@@ -10,8 +10,12 @@ import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import type { KnowledgeCheckDraftRef } from '../../domain/knowledge-check/KnowledgeCheck.js'
 import * as KnowledgeCheckDecider from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
 import { KnowledgeCheckCommand } from '../../domain/knowledge-check/KnowledgeCheckDecider.js'
-import { InvalidDraftContent } from '../../domain/LearningContentErrors.js'
+import {
+  CompatibilityCheckPending,
+  InvalidDraftContent,
+} from '../../domain/LearningContentErrors.js'
 import { lockKnowledgeCheck } from '../EditedQuestions.js'
+import { ContentProposalRepository } from '../ports/ContentProposalRepository.js'
 import { KnowledgeCheckRepository } from '../ports/KnowledgeCheckRepository.js'
 
 type Input = {
@@ -23,6 +27,7 @@ type Input = {
 export const execute = Effect.fn('LearningContent.PublishKnowledgeCheckDraftCommand.execute')(
   function* (input: Input) {
     const transaction = yield* Transaction
+    const contentProposalRepository = yield* ContentProposalRepository
     const staffChanges = yield* StaffChanges
     const knowledgeCheckRepository = yield* KnowledgeCheckRepository
 
@@ -42,6 +47,10 @@ export const execute = Effect.fn('LearningContent.PublishKnowledgeCheckDraftComm
               oralRevisionId: input.oralRevisionId,
             }),
           )
+
+          if (yield* contentProposalRepository.awaitsCompatibilityCheck(revisionId)) {
+            return yield* new CompatibilityCheckPending()
+          }
 
           const content = yield* knowledgeCheckRepository.publishableContent(revisionId)
 

@@ -1,3 +1,37 @@
+export { ContentProposals } from './application/ContentProposals.js'
+
+export { ContentProposalLookup } from './application/ContentProposalLookup.js'
+
+export { KnowledgeCheckDrafts } from './application/knowledge-check/KnowledgeCheckDrafts.js'
+
+export type {
+  ContentProposal,
+  NewContentProposal,
+  ProposalBasis,
+  ProposalSource,
+} from './domain/ContentProposal.js'
+
+export type { KnowledgeCheckDraftContent } from './domain/knowledge-check/KnowledgeCheck.js'
+
+export type { OralDraftContent, WrittenDraftContent } from './domain/QuestionDraft.js'
+
+export {
+  CompatibilityCheckPending,
+  DraftAlreadyOpen,
+  UnavailableKnowledgeCheckBasis,
+} from './domain/LearningContentErrors.js'
+
+export {
+  ContentImageNotFound,
+  OralCategoryNotFound,
+  OralQuestionNotFound,
+  QuestionDocumentNotFound,
+  ReferencedDocumentNotFound,
+  WrittenQuestionNotFound,
+} from './application/LearningContentApplicationErrors.js'
+
+export { UnavailableQuestionPath } from './domain/LearningContentErrors.js'
+
 export { DocumentQuestionPaths } from './application/DocumentQuestionPaths.js'
 
 export { EditorialQuestions } from './application/EditorialQuestions.js'

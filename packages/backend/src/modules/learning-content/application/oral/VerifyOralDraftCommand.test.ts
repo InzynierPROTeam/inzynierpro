@@ -13,6 +13,7 @@ const world = () => {
 
   const layer = Layer.mergeAll(
     recorder.staff(),
+    fix.noFlaggedProposals,
     Layer.mock(OralQuestionRepository, {
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
       essentialReferences: recorder.answers('essentialReferences', []),
@@ -70,5 +71,22 @@ describe('verifying a oral draft', () => {
       expect(recorder.entries).toContain('rollback')
       expect(recorder.calls.has('recordVerification')).toBe(false)
     }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('waits for an editor to check what changed under a proposal', () => {
+    const { recorder, layer } = world()
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(
+        VerifyOralDraftCommand.execute({
+          actorId: fix.actorId,
+          target: { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fix.version },
+          verification: { kind: 'expert', reasoning: 'Praktyka.' },
+        }),
+      )
+
+      expect(refused._tag).toBe('CompatibilityCheckPending')
+      expect(recorder.calls.has('recordVerification')).toBe(false)
+    }).pipe(Effect.provide(Layer.merge(layer, fix.flaggedProposals)))
   })
 })

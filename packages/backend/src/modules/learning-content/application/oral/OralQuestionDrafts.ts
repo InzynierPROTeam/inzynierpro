@@ -1,9 +1,13 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { pathAddedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
-import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import type {
+  OralQuestionId,
+  OralRevisionId,
+} from '@inzpro/domain/modules/learning-content/oral-question'
 import {
   manualQuestionOrigin,
-  type recalledQuestionOrigin,
+  mcpQuestionOrigin,
+  type QuestionOrigin,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   initialRevision,
@@ -18,6 +22,7 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import {
+  DraftAlreadyOpen,
   InvalidDraftContent,
   type MismatchedChangeKind,
   type OutdatedVerification,
@@ -26,7 +31,11 @@ import {
   type UnverifiedDraft,
 } from '../../domain/LearningContentErrors.js'
 import * as PathAssignmentPolicy from '../../domain/PathAssignmentPolicy.js'
-import type { NewOralQuestionDraft, OralDraftRef } from '../../domain/QuestionDraft.js'
+import type {
+  NewOralQuestionDraft,
+  OralDraftContent,
+  OralDraftRef,
+} from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
 import { requireReferencedDocuments, requireStoredImages } from '../DraftContent.js'
@@ -45,7 +54,7 @@ export class OralQuestionDrafts extends Context.Service<
     readonly create: (
       actorId: UserId,
       question: NewOralQuestionDraft,
-      origin: typeof manualQuestionOrigin | typeof recalledQuestionOrigin,
+      origin: QuestionOrigin,
     ) => Effect.Effect<
       OralDraftRef,
       | InfrastructureError
@@ -53,6 +62,18 @@ export class OralQuestionDrafts extends Context.Service<
       | ReferencedDocumentNotFound
       | UnavailableQuestionPath
       | OralCategoryNotFound
+    >
+    readonly revise: (
+      actorId: UserId,
+      questionId: OralQuestionId,
+      content: OralDraftContent,
+    ) => Effect.Effect<
+      OralDraftRef & { readonly replacedRevisionId: OralRevisionId },
+      | InfrastructureError
+      | OralQuestionNotFound
+      | DraftAlreadyOpen
+      | ContentImageNotFound
+      | ReferencedDocumentNotFound
     >
     readonly open: (
       actorId: UserId,
@@ -134,6 +155,38 @@ export class OralQuestionDrafts extends Context.Service<
 
           return draft
         }),
+
+        revise: Effect.fn('LearningContent.OralQuestionDrafts.revise')(
+          function* (actorId, questionId, content) {
+            const found = yield* oralQuestionRepository.lockQuestion(questionId)
+
+            if (Option.isNone(found)) {
+              return yield* new OralQuestionNotFound()
+            }
+
+            const { currentRevisionId, draft } = found.value
+
+            if (Option.isSome(draft)) {
+              return yield* new DraftAlreadyOpen()
+            }
+
+            yield* requireStoredImages(storedFiles, [content.body, content.answer])
+            yield* requireReferencedDocuments(referenceDocuments, content.references)
+
+            const copy = yield* oralQuestionRepository.copyRevisionToDraft({
+              questionId,
+              sourceRevisionId: currentRevisionId,
+              authorId: actorId,
+              origin: mcpQuestionOrigin,
+            })
+
+            return {
+              ...copy,
+              version: yield* oralQuestionRepository.saveDraft(copy.revisionId, content),
+              replacedRevisionId: currentRevisionId,
+            }
+          },
+        ),
 
         open: Effect.fn('LearningContent.OralQuestionDrafts.open')(function* (actorId, questionId) {
           const found = yield* oralQuestionRepository.lockQuestion(questionId)

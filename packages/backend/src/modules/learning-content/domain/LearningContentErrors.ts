@@ -1,5 +1,15 @@
 import { Schema } from 'effect'
 
+export class CompatibilityCheckPending extends Schema.TaggedError<
+  CompatibilityCheckPending,
+  { readonly brand: unique symbol }
+>()('CompatibilityCheckPending', {}) {}
+
+export class DraftAlreadyOpen extends Schema.TaggedError<
+  DraftAlreadyOpen,
+  { readonly brand: unique symbol }
+>()('DraftAlreadyOpen', {}) {}
+
 export class StaleDraft extends Schema.TaggedError<StaleDraft, { readonly brand: unique symbol }>()(
   'StaleDraft',
   {},

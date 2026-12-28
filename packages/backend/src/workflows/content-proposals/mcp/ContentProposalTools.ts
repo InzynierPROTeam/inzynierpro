@@ -1,0 +1,186 @@
+import { contentEditPermission, type Permission } from '@inzpro/domain/common/permission'
+import {
+  OralQuestionId,
+  OralRevisionId,
+} from '@inzpro/domain/modules/learning-content/oral-question'
+import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import {
+  QuestionRevisionId,
+  WrittenQuestionId,
+} from '@inzpro/domain/modules/learning-content/written-question'
+import { Effect, Option } from 'effect'
+import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
+import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
+import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBoundary.js'
+
+import type * as ProposalRecording from '../application/ProposalRecording.js'
+import * as ProposeKnowledgeCheckCommand from '../application/ProposeKnowledgeCheckCommand.js'
+import * as ProposeOralQuestionCommand from '../application/ProposeOralQuestionCommand.js'
+import * as ProposeQuestionFixCommand from '../application/ProposeQuestionFixCommand.js'
+import * as ProposeWrittenQuestionCommand from '../application/ProposeWrittenQuestionCommand.js'
+import { QuestionFix } from '../application/QuestionFix.js'
+import * as ContentProposalMapper from './ContentProposalMapper.js'
+import { ContentProposalToolkit } from './ContentProposalToolkit.js'
+
+const missingPermission = (permission: Permission) =>
+  `This account does not have the ${permission} permission.`
+
+export const refusals = {
+  permission: missingPermission(contentEditPermission),
+  guidelines: 'There is no guidelines version with this number. Call read_guidelines.',
+  source: 'A source does not name a unit of a published edition of its document.',
+  workItem: 'There is no work item with this id.',
+  workItemFit: 'This work item does not take a fix of this question.',
+  draftOpen:
+    'This question already has an open draft. An editor has to publish or discard it first.',
+  image: 'The content refers to an image that is not stored.',
+  document: 'There is no reference document with this id.',
+  category: 'There is no oral question category with this id.',
+  paths: 'A qualification path is not available for this question.',
+  question: 'There is no question with this id.',
+  basis: 'A knowledge check needs a published oral question that is not withdrawn.',
+}
+
+type ProposalFailure = Effect.Error<
+  | ReturnType<typeof ProposalLimits.Service.take>
+  | ReturnType<typeof ProposeWrittenQuestionCommand.execute>
+  | ReturnType<typeof ProposeOralQuestionCommand.execute>
+  | ReturnType<typeof ProposeKnowledgeCheckCommand.execute>
+  | ReturnType<typeof ProposeQuestionFixCommand.execute>
+  | ReturnType<typeof ContentProposalMapper.toWrittenContent>
+  | ReturnType<typeof ContentProposalMapper.toOralContent>
+  | ReturnType<typeof ContentProposalMapper.toCheckContent>
+>
+
+const provenanceOf = ({ guidelinesVersion, sources }: ProposalRecording.Provenance) => ({
+  guidelinesVersion,
+  sources,
+})
+
+const answered = ({ targetId, revisionId, workItemId, flagged }: ProposalRecording.Recorded) => ({
+  targetId,
+  revisionId,
+  workItemId,
+  needsCompatibilityCheck: flagged,
+})
+
+const refusable = <A, R>(effect: Effect.Effect<A, ProposalFailure, R>) =>
+  effect.pipe(
+    Effect.catchTags({
+      StaffPermissionMissing: ({ permission }) => refuse(missingPermission(permission)),
+      GuidelinesVersionUnknown: () => refuse(refusals.guidelines),
+      ProposalSourceUnknown: () => refuse(refusals.source),
+      ProposalSourceMissing: ({ addresses }) =>
+        refuse(
+          `Add to sources every unit the question references, as you read it: ${addresses.join(', ')}.`,
+        ),
+      WorkItemNotFound: () => refuse(refusals.workItem),
+      WorkChangeRefused: () => refuse(refusals.workItemFit),
+      DraftAlreadyOpen: () => refuse(refusals.draftOpen),
+      ContentImageNotFound: () => refuse(refusals.image),
+      ReferencedDocumentNotFound: () => refuse(refusals.document),
+      QuestionDocumentNotFound: () => refuse(refusals.document),
+      OralCategoryNotFound: () => refuse(refusals.category),
+      UnavailableQuestionPath: () => refuse(refusals.paths),
+      OralQuestionNotFound: () => refuse(refusals.question),
+      WrittenQuestionNotFound: () => refuse(refusals.question),
+      UnavailableKnowledgeCheckBasis: () => refuse(refusals.basis),
+      UnsupportedMarkdown: ({ elements }) =>
+        refuse(`The Markdown uses what the editor does not support: ${elements.join(', ')}.`),
+      SchemaError: error => refuse(error.message),
+      InfrastructureError: reportInfrastructureFailure,
+    }),
+  )
+
+export const layer = ContentProposalToolkit.toLayer({
+  propose_written_question: input =>
+    refusable(
+      Effect.gen(function* () {
+        const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
+        const content = yield* ContentProposalMapper.toWrittenContent(input)
+
+        const recorded = yield* ProposeWrittenQuestionCommand.execute({
+          actorId: userId,
+          question: { ...content, documentId: input.documentId, pathIds: input.pathIds },
+          provenance: provenanceOf(input),
+        })
+
+        return answered(recorded)
+      }),
+    ),
+  propose_oral_question: input =>
+    refusable(
+      Effect.gen(function* () {
+        const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
+        const content = yield* ContentProposalMapper.toOralContent(input)
+
+        const recorded = yield* ProposeOralQuestionCommand.execute({
+          actorId: userId,
+          question: { ...content, categoryId: input.categoryId, pathIds: input.pathIds },
+          provenance: provenanceOf(input),
+        })
+
+        return answered(recorded)
+      }),
+    ),
+  propose_knowledge_check: input =>
+    refusable(
+      Effect.gen(function* () {
+        const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
+        const content = yield* ContentProposalMapper.toCheckContent(input)
+
+        const recorded = yield* ProposeKnowledgeCheckCommand.execute({
+          actorId: userId,
+          questionId: input.questionId,
+          readRevisionId: input.readRevisionId,
+          content,
+          provenance: provenanceOf(input),
+        })
+
+        return answered(recorded)
+      }),
+    ),
+  propose_question_fix: input =>
+    refusable(
+      Effect.gen(function* () {
+        const { userId } = yield* CurrentStaff
+        const proposalLimits = yield* ProposalLimits
+        yield* proposalLimits.take(userId)
+
+        const fix =
+          input.kind === writtenQuestionRevision
+            ? QuestionFix.Written({
+                questionId: WrittenQuestionId.make(input.questionId),
+                readRevisionId: QuestionRevisionId.make(input.readRevisionId),
+                content: yield* ContentProposalMapper.toWrittenContent({
+                  ...input,
+                  answers: input.answers ?? [],
+                  explanation: input.explanation ?? '',
+                }),
+              })
+            : QuestionFix.Oral({
+                questionId: OralQuestionId.make(input.questionId),
+                readRevisionId: OralRevisionId.make(input.readRevisionId),
+                content: yield* ContentProposalMapper.toOralContent({
+                  ...input,
+                  answer: input.answer ?? '',
+                }),
+              })
+
+        const recorded = yield* ProposeQuestionFixCommand.execute({
+          actorId: userId,
+          fix,
+          itemId: Option.fromUndefinedOr(input.workItemId),
+          provenance: provenanceOf(input),
+        })
+
+        return answered(recorded)
+      }),
+    ),
+})

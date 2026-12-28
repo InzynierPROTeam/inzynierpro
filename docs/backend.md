@@ -405,7 +405,7 @@ The queue mechanics, retries and diagnosis are in [background-jobs.md](backgroun
 
 `runtime/jobs` and `runtime/worker` run and [supervise](background-jobs.md#supervision-and-health) the consumers; `apps/worker` composes them.
 
-A module's MCP tools are a `<Area>Toolkit` and its handlers, `<Area>Tools`, in `mcp/`. A tool declares `dependencies: [CurrentStaff]` and calls the same commands and queries as the endpoints. Its `layers.ts` exports `McpServer.toolkit(...)` with the handlers provided, and the root `layers.ts` lists it in the `registrations` of the server ([mcp.md](mcp.md)).
+A module's MCP tools are a `<Area>Toolkit` and its handlers, `<Area>Tools`, in `mcp/`. A tool declares `dependencies: [CurrentStaff]` and calls the same commands and queries as the endpoints. A tool that changes data also lists what its command requires, and only its `Toolkit` may import `Transaction` to name it. Its `layers.ts` exports `McpServer.toolkit(...)` with the handlers provided, and the root `layers.ts` lists it in the `registrations` of the server ([mcp.md](mcp.md)).
 
 A queue is registered in two places. The `layers.ts` of its owner exports its layer as `queues` and its process loop as `consume<Jobs>`, as in [account-deletion](../packages/backend/src/workflows/account-deletion/layers.ts). The root [`layers.ts`](../packages/backend/src/layers.ts) lists `queues` in `requestQueues` when a request can offer a job, else in `workerApplication`, and supervises the loop in `startJobConsumers`.
 

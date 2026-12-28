@@ -19,6 +19,7 @@ import {
   questionFixWorkKindValues,
   chamberWorkTargetTypeValues,
   workKindChamberDataCheck,
+  workKindContentProposal,
   workPriorityHigh,
   workPriorityLow,
   workPriorityNormal,
@@ -76,6 +77,12 @@ export const workKinds = {
     targets: chamberWorkTargetTypeValues,
     sources: [],
     closing: clearedConditionClosing,
+  },
+  [workKindContentProposal]: {
+    priority: (): WorkPriority => workPriorityNormal,
+    targets: questionContentRevisionKindValues,
+    sources: [],
+    closing: replyIfAttachedClosing,
   },
   question_issue: {
     priority: (reason: QuestionReportKind): WorkPriority =>

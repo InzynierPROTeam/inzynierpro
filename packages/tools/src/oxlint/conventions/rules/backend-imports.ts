@@ -268,7 +268,14 @@ export const backendImportsRule = defineRule({
         const persistence = source.path.includes('/infrastructure/persistence/')
         const allowed = persistence ? persistenceImports : technicalImports[layer]
 
-        if (allowed !== undefined && !allowed.some(pattern => pattern.test(path))) {
+        const declaredDependency =
+          layer === 'mcp' && source.path.endsWith('Toolkit.ts') && transaction.test(path)
+
+        if (
+          !declaredDependency &&
+          allowed !== undefined &&
+          !allowed.some(pattern => pattern.test(path))
+        ) {
           report(node, 'layer', { layer, target: path })
         }
       }
