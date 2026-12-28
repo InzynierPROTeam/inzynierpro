@@ -1,5 +1,15 @@
 import { describe, expect, it } from '@effect/vitest'
-import { Duration, Effect, FileSystem, Layer, Option, PlatformError, Ref, type Scope } from 'effect'
+import {
+  Deferred,
+  Duration,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  PlatformError,
+  Ref,
+  type Scope,
+} from 'effect'
 import { PersistedQueue } from 'effect/persistence'
 import { TestClock } from 'effect/testing'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -51,11 +61,13 @@ const workerReading = (
   {
     consume = consumingTheQueue,
     report = () => Effect.void,
+    store = PersistedQueue.layerStoreMemory,
   }: {
     readonly consume?: (
       supervise: Supervise,
     ) => Effect.Effect<void, never, ConsumedQueues | Scope.Scope>
     readonly report?: (release: string) => Effect.Effect<void>
+    readonly store?: Layer.Layer<PersistedQueue.PersistedQueueStore>
   } = {},
 ) => {
   const backlog = Effect.flatMap(Ref.get(reachable), isReachable =>
@@ -72,18 +84,34 @@ const workerReading = (
   })
 
   return WorkerApplication.layer(consume, { heartbeatFile, release: 'release' }).pipe(
-    Layer.provide([
-      reader,
-      ConsumedQueues.layer,
-      PersistedQueue.layerStoreMemory,
-      Layer.mock(WorkerReleases)({ report }),
-    ]),
+    Layer.provide([reader, ConsumedQueues.layer, store, Layer.mock(WorkerReleases)({ report })]),
   )
 }
 
 const heartbeat = readHeartbeat(heartbeatFile)
 
 const alive = Effect.map(heartbeat, found => found['app.worker.alive'])
+
+describe('job cleanup', () => {
+  it.effect('keeps completed jobs for thirty days and failed ones for a year', () =>
+    Effect.gen(function* () {
+      const reachable = yield* Ref.make(true)
+      const queues = yield* Ref.make<ReadonlyArray<JobBacklog>>([])
+      const retention = yield* Deferred.make<unknown>()
+
+      const store = Layer.mock(PersistedQueue.PersistedQueueStore)({
+        cleanup: options => Deferred.succeed(retention, options),
+      })
+
+      yield* Effect.gen(function* () {
+        expect(yield* Deferred.await(retention)).toStrictEqual({
+          timeToLive: Duration.days(30),
+          failedTimeToLive: Duration.days(365),
+        })
+      }).pipe(Effect.provide(workerReading(reachable, queues, { store })))
+    }).pipe(Effect.provide(inMemoryFiles)),
+  )
+})
 
 describe('worker health', () => {
   it.effect('stops the heartbeat while the job backlog cannot be read', () =>
