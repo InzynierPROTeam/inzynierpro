@@ -8,7 +8,7 @@ The first release gives signed-in users all of study with no paywall or paid lim
 
 ## Sign-in methods
 
-Web offers Google or an e-mail code; mobile adds Apple. Sign-up and sign-in are one flow: a new account is created on first authentication. A user has one identity across web and mobile.
+Web and mobile offer Google, Apple and an e-mail code; mobile uses native Google and Apple sign-in (ADR-0041). Sign-up and sign-in are one flow: a new account is created on first authentication. A user has one identity across web and mobile.
 
 ## Default account names
 

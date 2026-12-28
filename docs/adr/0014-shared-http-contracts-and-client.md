@@ -4,7 +4,7 @@ Request, response and error contracts are defined once with Effect Schema HttpAp
 
 ## Client compatibility
 
-A regular backend deployment keeps supporting released client versions. API changes respect a compatibility period, especially for mobile. When an update is required, the client gets an unambiguous message; the backend sets the minimum version. The exact support period is set before the mobile client ships.
+A regular backend deployment keeps supporting released client versions. API changes respect a compatibility period, especially for mobile. When an update is required, the client gets an unambiguous message; the backend sets the minimum version. ADR-0041 records the mechanism and a support period of at least 30 days after a successor version.
 
 ## Personal data and caching
 

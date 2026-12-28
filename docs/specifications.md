@@ -35,6 +35,15 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [5.7 Backups and restore tests](https://github.com/InzynierPROTeam/inzynierpro/issues/399)
 - [5.8 Pilot and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/403)
 - [5.9 Learner search](https://github.com/InzynierPROTeam/inzynierpro/issues/409)
+- [Stage 6: mobile](https://github.com/InzynierPROTeam/inzynierpro/issues/412)
+- [6.1 Mobile foundation](https://github.com/InzynierPROTeam/inzynierpro/issues/413)
+- [6.2 Native renderers for rich content and document units](https://github.com/InzynierPROTeam/inzynierpro/issues/420)
+- [6.3 Mobile shell, account and start](https://github.com/InzynierPROTeam/inzynierpro/issues/423)
+- [6.4 Mobile written study and mock exams](https://github.com/InzynierPROTeam/inzynierpro/issues/428)
+- [6.5 Mobile oral study and the mini-quiz](https://github.com/InzynierPROTeam/inzynierpro/issues/432)
+- [6.6 The rest of the platform on mobile](https://github.com/InzynierPROTeam/inzynierpro/issues/435)
+- [6.7 Push notifications and app links](https://github.com/InzynierPROTeam/inzynierpro/issues/442)
+- [6.8 Mobile release](https://github.com/InzynierPROTeam/inzynierpro/issues/446)
 
 Before implementation read the applicable issue, glossary and ADRs. [frontend.md](frontend.md) describes how frontend applications guard routes and load data, [platform.md](platform.md) what the web platform adds, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Commit, push and PR rules are in [AGENTS.md](../AGENTS.md).
 
@@ -82,10 +91,11 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0038-review-cards-use-the-current-rules](adr/0038-review-cards-use-the-current-rules.md)                               | D5                               |
 | [0039-agent-led-editing-and-verification](adr/0039-agent-led-editing-and-verification.md)                               | D7, D11, D12                     |
 | [0040-public-website](adr/0040-public-website.md)                                                                       | D11, D17; stories 1              |
+| [0041-mobile-client](adr/0041-mobile-client.md)                                                                         | D1, D14, D15, D17                |
 
 ## Stage order
 
-After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then question candidates from V1 and other sources developed and verified by AI clients through MCP, the public website and product launch (#366), then mobile and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the real catalogue needs no rebuild. The system specification lists the stages.
+After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then question candidates from V1 and other sources developed and verified by AI clients through MCP, the public website and product launch (#366), then mobile (#412) and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the real catalogue needs no rebuild. The system specification lists the stages.
 
 ## Product scope notes
 
