@@ -159,7 +159,7 @@ const makeParser = (unsupported: Set<string>) => {
       switch (token.type) {
         case kind.text:
           if (token.tokens === undefined) {
-            append(decodeEntities(token.text.replace(/\n/g, ' ')))
+            append(decodeEntities(token.raw.replace(/\n/g, ' ')))
           } else {
             inline(token.tokens, marks, nodes)
           }

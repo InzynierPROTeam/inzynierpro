@@ -106,7 +106,8 @@ const spanAttribute = (cell: AnyRichContentNode, name: string) => {
   return span === 1 ? '' : ` ${name}="${span}"`
 }
 
-const escapeTitle = (title: string) => escapeText(title).replace(/"/g, '\\"')
+const escapeTitle = (title: string) =>
+  title.split('&').map(escapeText).join('&amp;').replace(/"/g, '\\"')
 
 const renderNode = renderJSONContentToString<{ type: string }, AnyRichContentNode>({
   nodeMapping: {

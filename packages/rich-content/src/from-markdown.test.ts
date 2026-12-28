@@ -73,6 +73,10 @@ const documents = {
     paragraph(text('  wcięty tekst  ')),
     paragraph(text('dwie\nlinie\ti tabulator')),
   ],
+  'text that looks like entities': [
+    paragraph(text('&#10; &#38;amp; &#x41;')),
+    image('&#65; w alt', '&#66; w podpisie'),
+  ],
   'empty paragraphs': [paragraph(), paragraph(text('a')), paragraph()],
   'adjacent and combined marks': [
     paragraph(

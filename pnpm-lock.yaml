@@ -254,7 +254,7 @@ snapshots:
 				"jsdom": "31.3.0",
 				"lint-staged": "17.7.1",
 				"lucide-react": "1.94.0",
-				"marked": "17.0.6",
+				"marked": "18.4.4",
 				"motion": "15.0.3",
 				"oxc-parser": "0.163.0",
 				"oxc-transform-react": "0.163.0",
@@ -8915,8 +8915,8 @@ snapshots:
 			"hasBin": true,
 		},
 
-		"marked@17.0.6": {
-			"integrity": "sha512-gB0gkNafnonOw0obSTEGZTT86IuhILt2Wfx0mWH/1Au83kybTayroZ/V6nS25mN7u8ASy+5fMhgB3XPNrOZdmA==",
+		"marked@18.4.4": {
+			"integrity": "sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==",
 			"engines": {"node": ">= 20"},
 			"hasBin": true,
 		},
