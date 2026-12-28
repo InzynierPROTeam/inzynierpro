@@ -192,10 +192,10 @@ snapshots:
 				"@better-auth/mcp": "1.7.31",
 				"@better-auth/oauth-provider": "1.7.31",
 				"@cloudflare/vite-plugin": "1.72.1",
-				"@effect/platform-node": "4.2.1",
-				"@effect/sql-pg": "4.2.1",
+				"@effect/platform-node": "4.2.2",
+				"@effect/sql-pg": "4.2.2",
 				"@effect/tsgo": "0.79.0",
-				"@effect/vitest": "4.2.1",
+				"@effect/vitest": "4.2.2",
 				"@fontsource-variable/nunito-sans": "5.3.1",
 				"@inlang/paraglide-js": "3.5.1",
 				"@inlang/plugin-m-function-matcher": "2.4.6",
@@ -246,7 +246,7 @@ snapshots:
 				"alchemy": "2.0.0-beta.88",
 				"aws4fetch": "1.0.20",
 				"better-auth": "1.7.31",
-				"effect": "4.2.1",
+				"effect": "4.2.2",
 				"husky": "9.1.7",
 				"image-size": "2.4.0",
 				"input-otp": "1.5.0",
@@ -692,7 +692,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -713,7 +713,7 @@ snapshots:
 				},
 				"@effect/platform-node": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 					"optional": true,
 				},
 				"@types/node": {
@@ -722,7 +722,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 				"rolldown": {
 					"specifier": "1.2.16",
@@ -770,11 +770,11 @@ snapshots:
 				},
 				"@effect/platform-node": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 					"optional": true,
 				},
 				"@effect/sql-pg": {
-					"version": "4.2.1",
+					"version": "4.2.2",
 					"below": true,
 				},
 				"@types/node": {
@@ -791,7 +791,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 				"pg": {
 					"version": "8.23.1",
@@ -838,7 +838,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -851,7 +851,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -889,7 +889,7 @@ snapshots:
 				},
 				"@effect/sql-pg": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 					"optional": true,
 				},
 				"@types/pg": {
@@ -903,7 +903,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 				"mysql2": {
 					"specifier": "^3.24.2",
@@ -1935,7 +1935,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -1948,7 +1948,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -1961,7 +1961,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -1975,7 +1975,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -1989,7 +1989,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 		},
@@ -1999,7 +1999,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -2012,7 +2012,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "~4.1.7",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -2048,28 +2048,28 @@ snapshots:
 			"integrity": "sha512-VYJy0uhFm9zTJ1TxBaW/pA8bjbOM/OttaNMwZ1RHG4JKyRG7DhSdiqD1ipQoAyoD22olUtxbP78W9xY3Wd11bg==",
 		},
 
-		"@effect/platform-node-shared@4.2.1": {
-			"integrity": "sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==",
+		"@effect/platform-node-shared@4.2.2": {
+			"integrity": "sha512-Q61yhwkWlxfDVQnkl32talb9ZXkeE+Y9TL3l/3iOrpeaSyAz+s2m3HBKlcj9dREdtcaXc4C2IXmWpWkXw3HC5A==",
 			"engines": {"node": ">=22.19.0"},
 			"peerDependencies": {
 				"effect": {
-					"specifier": "^4.2.1",
-					"version": "4.2.1",
+					"specifier": "^4.2.2",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
 				"@types/ws": "8.18.2",
-				"ws": "8.23.1",
+				"ws": "8.23.4",
 			},
 		},
 
-		"@effect/platform-node@4.2.1": {
-			"integrity": "sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==",
+		"@effect/platform-node@4.2.2": {
+			"integrity": "sha512-oZq3tVjlIdZrpBq7ZJs1t/HJwCXRqEWb9p3RI1rfNMiWCmiaohq2hSmXmTo3YxmvfFPfBWteCaJccdRuFJ86mQ==",
 			"engines": {"node": ">=22.19.0"},
 			"peerDependencies": {
 				"effect": {
-					"specifier": "^4.2.1",
-					"version": "4.2.1",
+					"specifier": "^4.2.2",
+					"version": "4.2.2",
 				},
 				"redis": {
 					"specifier": ">=5.1.0 <7.0.0",
@@ -2077,7 +2077,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@effect/platform-node-shared": "4.2.1",
+				"@effect/platform-node-shared": "4.2.2",
 				"undici": "8.14.1",
 			},
 		},
@@ -2087,7 +2087,7 @@ snapshots:
 			"peerDependencies": {
 				"effect": {
 					"specifier": "^4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 			},
 			"dependencies": {
@@ -2095,12 +2095,12 @@ snapshots:
 			},
 		},
 
-		"@effect/sql-pg@4.2.1": {
-			"integrity": "sha512-C4WzGmF60i0oss4KAxw4XRgquLIx/dciz3DVFAxNluho0to5DXzfHLYXbvO00YNz/pngc3K89bTO8kmAFweV2w==",
+		"@effect/sql-pg@4.2.2": {
+			"integrity": "sha512-TV/WWBHvUZEfY9sPCDDi/+I08vxo9AVnK3eREOc5XC2AnWJT2SZ27X5A+AZnox2ZNvDqSqxDlGWskGIkv8zp4Q==",
 			"peerDependencies": {
 				"effect": {
-					"specifier": "^4.2.1",
-					"version": "4.2.1",
+					"specifier": "^4.2.2",
+					"version": "4.2.2",
 				},
 			},
 		},
@@ -2168,12 +2168,12 @@ snapshots:
 			},
 		},
 
-		"@effect/vitest@4.2.1": {
-			"integrity": "sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==",
+		"@effect/vitest@4.2.2": {
+			"integrity": "sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==",
 			"peerDependencies": {
 				"effect": {
-					"specifier": "^4.2.1",
-					"version": "4.2.1",
+					"specifier": "^4.2.2",
+					"version": "4.2.2",
 				},
 				"vitest": {
 					"specifier": ">=5.0.0 <6.0.0",
@@ -6790,7 +6790,7 @@ snapshots:
 				},
 				"@effect/platform-node": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 					"optional": true,
 				},
 				"@types/react": {
@@ -6799,7 +6799,7 @@ snapshots:
 				},
 				"effect": {
 					"specifier": "~4.2.0",
-					"version": "4.2.1",
+					"version": "4.2.2",
 				},
 				"vite": {
 					"specifier": "^7.0.0 || ^8.0.0",
@@ -7643,8 +7643,8 @@ snapshots:
 			"engines": {"node": ">=12"},
 		},
 
-		"effect@4.2.1": {
-			"integrity": "sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==",
+		"effect@4.2.2": {
+			"integrity": "sha512-iYBilUlMJY+NaRfUTB9XmljxG4Dm/q7NDTo6CP5qocYvB91+3XzcFtJnVxKHqU09HZ509TxPtQegXad6Uqnrpg==",
 		},
 
 		"electron-to-chromium@1.5.501": {
@@ -11392,6 +11392,21 @@ snapshots:
 
 		"ws@8.23.3": {
 			"integrity": "sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==",
+			"engines": {"node": ">=10.0.0"},
+			"peerDependencies": {
+				"bufferutil": {
+					"specifier": "^4.0.1",
+					"optional": true,
+				},
+				"utf-8-validate": {
+					"specifier": ">=5.0.2",
+					"optional": true,
+				},
+			},
+		},
+
+		"ws@8.23.4": {
+			"integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
 			"engines": {"node": ">=10.0.0"},
 			"peerDependencies": {
 				"bufferutil": {
