@@ -25,6 +25,8 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [4.5 Syllabi, path scope per session and mock exam blueprints](https://github.com/InzynierPROTeam/inzynierpro/issues/223)
 - [4.6 Chambers, sessions and process dates in admin](https://github.com/InzynierPROTeam/inzynierpro/issues/230)
 - [4.7 Editorial MCP](https://github.com/InzynierPROTeam/inzynierpro/issues/235)
+- [Stage 5: candidates, agent-led editing and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/366)
+- [5.1 Question candidates and intake](https://github.com/InzynierPROTeam/inzynierpro/issues/367)
 
 Before implementation read the applicable issue, glossary and ADRs. [frontend.md](frontend.md) describes how frontend applications guard routes and load data, [platform.md](platform.md) what the web platform adds, [written-study.md](written-study.md) how written study sessions work, [mock-exams.md](mock-exams.md) how mock exams are configured and started, and [background-jobs.md](background-jobs.md) how the worker runs durable jobs. Treat V1 at `../inzynier-pro` as read-only reference, not an implicit V2 specification or permission to access production data. Commit, push and PR rules are in [AGENTS.md](../AGENTS.md).
 
@@ -49,7 +51,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0015-monorepo-structure-toolchain-and-verification](adr/0015-monorepo-structure-toolchain-and-verification.md)         | D15, D17; Testing Decisions      |
 | [0016-client-frameworks-and-online-only](adr/0016-client-frameworks-and-online-only.md)                                 | D1, D15; stories 1, 65, 78       |
 | [0017-hosting-infrastructure-and-deployment](adr/0017-hosting-infrastructure-and-deployment.md)                         | D9, D17                          |
-| [0018-one-time-v1-catalog-import](adr/0018-one-time-v1-catalog-import.md)                                               | D17                              |
+| [0018-question-candidates-and-v1-import](adr/0018-question-candidates-and-v1-import.md)                                 | D17                              |
 | [0019-versioned-rich-content](adr/0019-versioned-rich-content.md)                                                       | D9                               |
 | [0020-client-side-document-packages](adr/0020-client-side-document-packages.md)                                         | D9                               |
 | [0021-notifications-and-material-updates](adr/0021-notifications-and-material-updates.md)                               | D14                              |
@@ -73,7 +75,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 
 ## Stage order
 
-After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then the V1 import together with the public website and product launch, then mobile and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the import needs no rebuild. The system specification lists the stages.
+After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then question candidates from V1 and other sources developed and verified by AI clients through MCP, the public website and product launch (#366), then mobile and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the real catalogue needs no rebuild. The system specification lists the stages.
 
 ## Product scope notes
 

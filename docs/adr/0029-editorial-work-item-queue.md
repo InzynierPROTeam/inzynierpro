@@ -42,7 +42,7 @@ An item keeps apart a fix started from it and a revision only recorded on it. Bo
 
 ## Recalled questions
 
-Each item of a recalled set gets an editorial assessment: a candidate for a new question, a duplicate of a chosen catalogue question, or unusable. Developing a candidate into a draft belongs to content editing. The original submission never changes.
+Each item of a recalled set gets an editorial assessment: a candidate for a new question, a duplicate of a chosen catalogue question, or unusable. An item assessed as a candidate becomes a question candidate (ADR-0018) with the exam's chamber and session and is developed like any other candidate. The original submission never changes.
 
 ## Redacting personal data
 
