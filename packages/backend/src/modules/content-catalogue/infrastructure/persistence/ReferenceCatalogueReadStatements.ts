@@ -1,3 +1,5 @@
+import { Uuid } from '@inzpro/domain/common/id'
+import { descendingSort } from '@inzpro/domain/common/pagination'
 import {
   DocumentEditionId,
   DocumentPageCount,
@@ -96,8 +98,6 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
       : sql`true`
 
   const matchingFragments = (filter: typeof FragmentFilter.Encoded) => {
-    const search = filter.search?.trim()
-
     return sql.and([
       onPath(filter.pathId),
       filter.documentId ? sql`${documents.id} = ${filter.documentId}` : sql`true`,
@@ -106,19 +106,6 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
             ${sections.address} = ${filter.address}
             OR starts_with(${sections.address}, ${`${filter.address}/`})
           )`
-        : sql`true`,
-      search
-        ? sql`strpos(
-            lower(concat_ws(
-              ' ',
-              ${sections.title},
-              (
-                SELECT string_agg(part #>> '{}', '')
-                FROM jsonb_path_query(${sections.content}, '$.**.text') AS part
-              )
-            )),
-            lower(${search})
-          ) > 0`
         : sql`true`,
     ])
   }
@@ -136,6 +123,35 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
   }
 
   return {
+    paginateRanked: offsetQuery(sql, {
+      Request: Schema.Struct({
+        ...FragmentFilter.fields,
+        kind: Schema.String,
+        similarTo: Schema.optional(Uuid),
+        state: Schema.optional(Schema.String),
+      }),
+      Result: Schema.Struct({
+        ownerId: Uuid,
+        entryKey: Schema.String,
+        body: Schema.String,
+        state: Schema.String,
+        snippet: Schema.String,
+        approximate: Schema.Boolean,
+        reasons: Schema.Array(Schema.String),
+      }),
+      sort: {
+        columns: { score: sql`score` },
+        defaultColumn: 'score',
+        uniqueColumn: sql`(owner_id, entry_key)`,
+        defaultDirection: descendingSort,
+      },
+      rows: filter => sql`
+        SELECT hit.*, hit.matched_body AS body, hit.matched_state AS state
+        FROM search_material(${filter.search ?? ''}, true, ${filter.kind}, ${filter.similarTo ?? null},
+          ${filter.documentId ?? null}, ${filter.state ?? null}, ${filter.pathId ?? null}) hit
+        WHERE ${filter.address ? sql`hit.entry_key = ${filter.address}` : sql`true`}
+      `,
+    }),
     paginateFragments: offsetQuery(sql, {
       Request: FragmentFilter,
       Result: FoundFragment,
@@ -152,11 +168,18 @@ export const makeReferenceCatalogueStatements = (sql: SqlClient.SqlClient) => {
           ${sections.address},
           ${sections.title},
           ${sections.content},
+          ${filter.search?.trim() ? sql`hit.snippet, hit.approximate,` : sql``}
           row_number() OVER (
-            ORDER BY ${documents.abbreviation}, ${documents.id}, ${sections.position}
+            ORDER BY ${filter.search?.trim() ? sql`hit.score DESC,` : sql``} ${documents.abbreviation}, ${documents.id}, ${sections.position}
           ) AS place
         FROM ${currentEditions}
         JOIN ${sections} ON ${sections.editionId} = ${editions.id}
+        ${
+          filter.search?.trim()
+            ? sql`JOIN search_material(${filter.search.trim()},true,'fragment',NULL,${filter.documentId ?? null}) hit
+          ON hit.owner_id=${documents.id} AND hit.entry_key=${sections.address}`
+            : sql``
+        }
         WHERE ${matchingFragments(filter)}
       `,
     }),

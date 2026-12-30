@@ -41,7 +41,7 @@ for (const viewport of [
     visitor: page,
   }) => {
     const editor = await createStaffAccount('staff', 'content:edit')
-    const body = `Kto ustanawia inspektora nadzoru? ${SecureRandom.uuidV7Unsafe()}`
+    const body = `Kto ustanawia inspektora nadzoru hydroizolacyjnego? ${SecureRandom.uuidV7Unsafe()}`
     await page.setViewportSize(viewport)
     await shareSession(page, editor.jar, adminUrl)
 
@@ -85,7 +85,11 @@ for (const viewport of [
     await expectNoSidewaysScroll(page)
 
     await page.getByRole('main').getByRole('link', { name: 'Pytania pisemne', exact: true }).click()
-    await page.getByRole('searchbox', { name: 'Szukaj w treści pytania' }).fill(body)
+    const search = page.getByRole('searchbox', { name: 'Szukaj w treści pytania' })
+    await search.fill('hydroizolacyjjny')
+    await expect(page.getByText('Dopasowanie przybliżone').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: new RegExp(body.slice(-36)) })).toBeVisible()
+    await search.fill(body)
     await expect(page.getByRole('link', { name: `${body} Poprawka.` })).toBeVisible()
     await chooseDocument(page, 'PB')
     await expect(page).toHaveURL(/documentId=/)

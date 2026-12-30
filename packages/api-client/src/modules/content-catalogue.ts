@@ -2,12 +2,22 @@ import {
   type GetCatalogueDocumentFragmentEndpoint,
   type GetCatalogueDocumentPdfEndpoint,
   type GetCatalogueDocumentSectionsEndpoint,
+  type SearchDocumentUnitsEndpoint,
   type ListContentDocumentsEndpoint,
   type ListContentPathsEndpoint,
 } from '@inzpro/api-contracts/modules/content-catalogue/api'
 import { type Effect } from 'effect'
 import { apiAction } from '~api-client/lib/api-action.js'
 import { type InferEndpointRequest } from '~api-client/lib/types.js'
+
+export const searchDocumentUnits = (req: SearchDocumentUnitsRequest) =>
+  apiAction(api => api.ContentCatalogue.SearchDocumentUnits(req))
+
+export type SearchDocumentUnitsRequest = InferEndpointRequest<typeof SearchDocumentUnitsEndpoint>
+
+export type SearchDocumentUnitsRes = Effect.Success<ReturnType<typeof searchDocumentUnits>>
+
+export type SearchDocumentUnitsError = Effect.Error<ReturnType<typeof searchDocumentUnits>>
 
 export const listContentDocuments = (req: ListContentDocumentsRequest) =>
   apiAction(api => api.ContentCatalogue.ListContentDocuments(req))

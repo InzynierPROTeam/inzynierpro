@@ -65,18 +65,25 @@ export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
   paginateCandidates: offsetQuery(sql, {
     Request: Schema.Struct({
       batchId: Schema.optional(Uuid),
+      search: Schema.optional(Schema.String),
       status: Schema.optional(CandidateStatus),
       kind: Schema.optional(CandidateKind),
       origin: Schema.optional(CandidateOrigin),
     }),
-    Result: summary.Result,
+    Result: Schema.Struct({
+      ...summary.Result.fields,
+      snippet: Schema.optional(Schema.String),
+      approximate: Schema.optional(Schema.Boolean),
+    }),
     sort: {
       columns: { [newest]: c.createdAt },
       defaultColumn: newest,
       uniqueColumn: c.id,
       defaultDirection: descendingSort,
     },
-    rows: query => sql`SELECT ${summary.columns} FROM ${c} JOIN ${b} ON ${b.id}=${c.batchId}
+    rows: query => sql`SELECT ${summary.columns} ${query.search?.trim() ? sql`, hit.snippet, hit.approximate` : sql``}
+FROM ${c} JOIN ${b} ON ${b.id}=${c.batchId}
+${query.search?.trim() ? sql`JOIN search_material(${query.search.trim()},true,'candidate') hit ON hit.owner_id=${c.id}` : sql``}
 WHERE TRUE
 ${query.batchId ? sql`AND ${c.batchId}=${query.batchId}` : sql``}
 ${query.kind ? sql`AND ${c.kind}=${query.kind}` : sql``}

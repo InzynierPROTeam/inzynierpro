@@ -19,6 +19,7 @@ import {
   DraftStateBadge,
   QuestionStateBadges,
 } from '~admin/features/content/components/QuestionStateBadges'
+import { SearchSnippet } from '~admin/features/content/components/SearchSnippet'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -38,13 +39,16 @@ const questionColumns = () =>
       header: m['content.body'](),
       enableSorting: false,
       cell: ({ row }) => (
-        <Link
-          to="/content/oral-questions/$questionId"
-          params={{ questionId: row.original.questionId }}
-          className="line-clamp-2 min-w-48 font-medium [overflow-wrap:anywhere] underline-offset-4 hover:underline"
-        >
-          {row.original.body || m['oralContent.question']()}
-        </Link>
+        <>
+          <Link
+            to="/content/oral-questions/$questionId"
+            params={{ questionId: row.original.questionId }}
+            className="line-clamp-2 min-w-48 font-medium [overflow-wrap:anywhere] underline-offset-4 hover:underline"
+          >
+            {row.original.body || m['oralContent.question']()}
+          </Link>
+          <SearchSnippet match={row.original} />
+        </>
       ),
     }),
     helper.accessor('categoryName', { header: m['oralContent.category'](), enableSorting: false }),

@@ -92,7 +92,7 @@ export default Effect.gen(function* () {
     phrase text, staff boolean, material text DEFAULT NULL, similar_to uuid DEFAULT NULL,
     document_filter uuid DEFAULT NULL, state_filter text DEFAULT NULL,
     path_filter uuid DEFAULT NULL, scope_filter uuid DEFAULT NULL
-  ) RETURNS TABLE(kind text,owner_id uuid,entry_key text,score real,approximate boolean,snippet text,reasons text[])
+  ) RETURNS TABLE(kind text,owner_id uuid,entry_key text,score real,approximate boolean,snippet text,reasons text[],matched_body text,matched_state text)
   LANGUAGE sql STABLE AS $$
     WITH input AS (
       SELECT lower(unaccent(trim(phrase))) needle,
@@ -132,17 +132,17 @@ export default Effect.gen(function* () {
     ), ranked AS (
       SELECT *,bool_or(full_match OR exact_address) OVER () has_match FROM eligible
       WHERE CASE WHEN similar_to IS NOT NULL THEN cardinality(evidence)>0
-        ELSE full_match OR exact_address OR needle <% normalized END
+        ELSE needle='' OR full_match OR exact_address OR (needle !~ '[0-9a-f]{8}-[0-9a-f]{4}-' AND needle <% normalized) END
     )
     SELECT DISTINCT ON (kind,owner_id,CASE WHEN kind='fragment' THEN entry_key END)
       kind,owner_id,entry_key,
       CASE WHEN similar_to IS NOT NULL THEN proximity+cardinality(evidence)
         WHEN exact_address THEN 10000::real WHEN full_match THEN ts_rank_cd(terms,search_terms)
         ELSE word_similarity(needle,normalized) END AS score,
-      similar_to IS NULL AND NOT has_match,
+      similar_to IS NULL AND needle<>'' AND NOT has_match,
       ts_headline('public.polish',content,search_terms,'MaxWords=25, MinWords=8'),
       CASE WHEN similar_to IS NOT NULL THEN evidence WHEN exact_address THEN ARRAY['address']
-        WHEN full_match THEN ARRAY['text'] ELSE ARRAY['trigram'] END
+        WHEN full_match THEN ARRAY['text'] ELSE ARRAY['trigram'] END,heading,state
     FROM ranked WHERE similar_to IS NOT NULL OR NOT has_match OR full_match OR exact_address
     ORDER BY kind,owner_id,CASE WHEN kind='fragment' THEN entry_key END,score DESC,entry_key
   $$`

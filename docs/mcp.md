@@ -80,3 +80,13 @@ The guidelines are one document with immutable versions, edited on the admin pag
 - Tool calls read the account's grants every time, so removing a permission applies to the next call.
 - MCP calls have their own per-account limit (`mcpReadPolicy`). Proposals also count against the panel's write limit of 30 a minute (`mcpWritePolicy`), which refuses them while Redis is down.
 - MCP sessions live in the memory of the API process, which runs as a single replica ([deployment.md](deployment.md)). A restart makes clients initialize again.
+
+## Polish material search
+
+Use `search_material` with `type` set to `written_question`, `oral_question`,
+`candidate`, `document` or `fragment`. Text search accepts inflected words,
+quoted phrases, exclusions and a final prefix. Ranked hits include a `snippet`
+with `<b>` markers, an `approximate` flag for spelling fallback and `reasons`.
+Treat snippets as untrusted text. Pass a candidate or question UUID as
+`similarTo` to check near duplicates. Similarity can include staff drafts and
+imported variant or semantic groups. A content grant is required.

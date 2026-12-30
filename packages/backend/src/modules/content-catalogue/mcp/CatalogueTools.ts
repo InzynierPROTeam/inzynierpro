@@ -19,6 +19,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 import {
   contentAccessRefusal,
@@ -30,6 +31,7 @@ import * as GetOralQuestionQuery from '../application/oral/GetOralQuestionQuery.
 import * as GetOralRevisionQuery from '../application/oral/GetOralRevisionQuery.js'
 import * as ListOralQuestionsQuery from '../application/oral/ListOralQuestionsQuery.js'
 import * as ListOralRevisionsQuery from '../application/oral/ListOralRevisionsQuery.js'
+import { ReferenceCatalogueReader } from '../application/ports/ReferenceCatalogueReader.js'
 import * as GetCatalogueDocumentFragmentQuery from '../application/reference/GetCatalogueDocumentFragmentQuery.js'
 import * as ListContentDocumentsQuery from '../application/reference/ListContentDocumentsQuery.js'
 import * as SearchFragmentsQuery from '../application/reference/SearchFragmentsQuery.js'
@@ -39,6 +41,7 @@ import * as ListWrittenQuestionsQuery from '../application/written/ListWrittenQu
 import * as ListWrittenRevisionsQuery from '../application/written/ListWrittenRevisionsQuery.js'
 import {
   CatalogueToolkit,
+  candidateMaterial,
   defaultMaterialLimit,
   documentMaterial,
   fragmentMaterial,
@@ -64,6 +67,7 @@ const oralKind: QuestionContentRevisionKind = oralQuestionRevision
 
 type SearchInput = {
   readonly type: (typeof materialTypes)[number]
+  readonly similarTo?: Uuid
   readonly text?: string
   readonly documentId?: ReferenceDocumentId
   readonly address?: DocumentSectionAddress
@@ -90,12 +94,54 @@ const found = <A>(
   { meta, data }: { readonly meta: { total: number; page: PageNumber }; readonly data: A },
 ) => ({ type, total: meta.total, page: meta.page, items: data })
 
+const searchKinds = {
+  [writtenQuestionRevision]: 'written',
+  [oralQuestionRevision]: 'oral',
+  [documentMaterial]: documentMaterial,
+  [fragmentMaterial]: fragmentMaterial,
+  [candidateMaterial]: candidateMaterial,
+}
+
 const search = Effect.fnUntraced(function* (actorId: UserId, input: SearchInput) {
   const { type, text, documentId, address, pathId, state } = input
 
   const window = {
     page: input.page ?? firstPage,
     limit: PageLimit.make(input.limit ?? defaultMaterialLimit),
+  }
+
+  if (type === candidateMaterial || input.similarTo || (text?.trim() && !address)) {
+    const staffAccess = yield* StaffAccess
+    yield* staffAccess.requireContentAccess(actorId)
+    const referenceCatalogueReader = yield* ReferenceCatalogueReader
+    const kind = searchKinds[type]
+
+    const page = yield* referenceCatalogueReader.ranked({
+      ...window,
+      kind,
+      search: text,
+      similarTo: input.similarTo,
+      documentId,
+      pathId,
+      state,
+      address,
+    })
+
+    return found(type, {
+      meta: page.meta,
+      data: page.data.map(({ ownerId, entryKey, ...match }) => {
+        switch (type) {
+          case candidateMaterial:
+            return { ...match, candidateId: ownerId }
+          case fragmentMaterial:
+            return { ...match, documentId: ownerId, address: entryKey }
+          case documentMaterial:
+            return { ...match, documentId: ownerId }
+          default:
+            return { ...match, questionId: ownerId }
+        }
+      }),
+    })
   }
 
   switch (type) {

@@ -1,3 +1,4 @@
+import type { Uuid } from '@inzpro/domain/common/id'
 import type { OffsetPage } from '@inzpro/domain/common/pagination'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
@@ -31,6 +32,24 @@ export type PathFilter = NamedChoiceFilter<QualificationPathId>
 export class ReferenceCatalogueReader extends Context.Service<
   ReferenceCatalogueReader,
   {
+    readonly ranked: (
+      filter: FragmentFilter & {
+        readonly kind: string
+        readonly similarTo?: Uuid | undefined
+        readonly state?: string | undefined
+      },
+    ) => Effect.Effect<
+      OffsetPage<{
+        readonly ownerId: Uuid
+        readonly entryKey: string
+        readonly body: string
+        readonly state: string
+        readonly snippet: string
+        readonly approximate: boolean
+        readonly reasons: ReadonlyArray<string>
+      }>,
+      InfrastructureError
+    >
     readonly documents: (
       filter: DocumentFilter,
     ) => Effect.Effect<OffsetPage<ContentDocument>, InfrastructureError>

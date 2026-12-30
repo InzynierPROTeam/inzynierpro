@@ -2,11 +2,13 @@ import {
   type GetCatalogueDocumentFragmentRequest,
   type GetCatalogueDocumentPdfRequest,
   type GetCatalogueDocumentSectionsRequest,
+  type SearchDocumentUnitsRequest,
   type ListContentDocumentsRequest,
   type ListContentPathsRequest,
   getCatalogueDocumentFragment,
   getCatalogueDocumentPdf,
   getCatalogueDocumentSections,
+  searchDocumentUnits,
   listContentDocuments,
   listContentPaths,
 } from '@inzpro/api-client/modules/content-catalogue'
@@ -15,6 +17,17 @@ import { type HttpClient } from 'effect/http'
 import { effectQueryOptions } from '~queries/lib/effect-query-options.js'
 
 import { contentCatalogueKeys } from './keys.js'
+
+export const searchDocumentUnitsQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: SearchDocumentUnitsRequest,
+) =>
+  effectQueryOptions(
+    contentCatalogueKeys.searchDocumentUnits(userId, req),
+    searchDocumentUnits(req),
+    httpClient,
+  )
 
 export const listContentDocumentsQueryOptions = (
   httpClient: HttpClient.HttpClient,

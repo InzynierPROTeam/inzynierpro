@@ -89,6 +89,21 @@ const reads = (asked: Ref.Ref<ReadonlyArray<WrittenCatalogueFilter>>) =>
     }),
     Layer.mock(OralCatalogueReader)({ question: () => Effect.succeedNone }),
     Layer.mock(ReferenceCatalogueReader)({
+      ranked: () =>
+        answered({
+          meta,
+          data: [
+            {
+              ownerId: questionId,
+              entryKey: '',
+              body: 'Izolacja',
+              state: 'new',
+              snippet: 'Izolacja',
+              approximate: false,
+              reasons: ['variant'],
+            },
+          ],
+        }),
       fragmentSource: () =>
         answered(
           Option.some({
@@ -146,11 +161,32 @@ const call = Effect.fnUntraced(function* (
 
 const calls = [
   ['search_material', { type: 'written_question' }],
+  ['search_material', { type: 'candidate', similarTo: revisionId }],
   ['read_question', { kind: 'written_question', questionId }],
   ['read_fragment', { documentId, address: 'art:5' }],
 ] as const
 
 describe('CatalogueTools', () => {
+  it.effect('explains similar candidates without exposing their metadata', () =>
+    Effect.gen(function* () {
+      const { result } = yield* call('search_material', {
+        type: 'candidate',
+        similarTo: revisionId,
+      })
+
+      expect(result.structuredContent).toMatchObject({
+        items: [
+          {
+            candidateId: questionId,
+            snippet: 'Izolacja',
+            approximate: false,
+            reasons: ['variant'],
+          },
+        ],
+      })
+    }),
+  )
+
   it.effect('narrows written questions by the unit they cite', () =>
     Effect.gen(function* () {
       const { result, asked } = yield* call('search_material', {

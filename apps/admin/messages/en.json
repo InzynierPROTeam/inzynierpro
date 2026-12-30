@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "approximateMatch": "Approximate match",
   "candidates": {
     "path": "Path",
     "basis": "Basis",
@@ -840,6 +841,7 @@
     "withdrawEarlierDescription": "This version stops being used, also in mini-quizzes already started. The current version stays as it is."
   },
   "sources": {
+    "unitSearch": "Search the current edition",
     "analyzeImpact": "Analyze impact on questions",
     "impactFromEdition": "Base edition",
     "impactNoEditions": "No other edition on this page.",

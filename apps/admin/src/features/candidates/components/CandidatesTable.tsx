@@ -15,6 +15,7 @@ import {
   DefaultDataTableContent,
   DefaultDataTablePagination,
 } from '~admin/components/DefaultDataTable'
+import { SearchSnippet } from '~admin/features/content/components/SearchSnippet'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -26,6 +27,7 @@ import { queueRoute, queueRequest } from '../utils'
 import type { CandidateSearch } from '../validation'
 import { CandidateBadge } from './CandidateBadge'
 import { CandidateFilters } from './CandidateFilters'
+import { CandidateSearchInput } from './CandidateSearchInput'
 
 const hideableColumns = ['kind', 'status', 'label', 'origin']
 const helper = createDataTableColumnHelper<(typeof CandidatesPage.Type.data)[number]>()
@@ -37,14 +39,17 @@ const candidateColumns = () =>
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => (
-        <Link
-          className="line-clamp-2 max-w-lg min-w-44 font-medium wrap-anywhere whitespace-normal hover:underline"
-          to="/candidates/$id"
-          params={{ id: row.original.id }}
-        >
-          {row.original.question.replace(/!\[[^\]]*\]\(asset:[^)]+\)/g, '').trim() ||
-            m['candidates.question']()}
-        </Link>
+        <>
+          <Link
+            className="line-clamp-2 max-w-lg min-w-44 font-medium wrap-anywhere whitespace-normal hover:underline"
+            to="/candidates/$id"
+            params={{ id: row.original.id }}
+          >
+            {row.original.question.replace(/!\[[^\]]*\]\(asset:[^)]+\)/g, '').trim() ||
+              m['candidates.question']()}
+          </Link>
+          <SearchSnippet match={row.original} />
+        </>
       ),
     }),
     helper.accessor('kind', {
@@ -124,6 +129,7 @@ export const CandidatesTable = () => {
       })}
     >
       <DataTableToolbar>
+        <CandidateSearchInput />
         <CandidateFilters />
         <DataTableViewOptions />
       </DataTableToolbar>

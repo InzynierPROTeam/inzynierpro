@@ -26,6 +26,8 @@ import { ResolvedRichContent } from '~api-contracts/modules/learning-content/res
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
 export const WrittenQuestionSummary = Schema.Struct({
+  snippet: Schema.optional(Schema.String),
+  approximate: Schema.optional(Schema.Boolean),
   questionId: WrittenQuestionId,
   documentAbbreviation: Schema.NonEmptyString,
   body: Schema.NonEmptyString,

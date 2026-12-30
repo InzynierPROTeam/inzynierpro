@@ -27,6 +27,7 @@ export const BatchQuery = Schema.Struct({
 export const CandidateQuery = Schema.Struct({
   ...OffsetPagination.fields,
   batchId: Schema.optional(Uuid),
+  search: BatchQuery.fields.search,
   origin: Schema.optional(CandidateOrigin),
   kind: Schema.optional(CandidateKind),
   status: Schema.optional(CandidateStatus),
