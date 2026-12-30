@@ -30,6 +30,11 @@ type Detail = Summary & {
   readonly images: ReadonlyArray<{ readonly assetId: Uuid; readonly storageKey: string }>
 }
 
+export type BatchFilters = Page & {
+  readonly id?: Uuid | undefined
+  readonly search?: string | undefined
+}
+
 export type CandidateFilters = Page & {
   readonly batchId?: Uuid | undefined
   readonly kind?: CandidateKind | undefined
@@ -40,7 +45,7 @@ export type CandidateFilters = Page & {
 export class CandidateReader extends Context.Service<
   CandidateReader,
   {
-    readonly batches: (page: Page) => Stored<
+    readonly batches: (query: BatchFilters) => Stored<
       OffsetPage<{
         readonly id: Uuid
         readonly label: string

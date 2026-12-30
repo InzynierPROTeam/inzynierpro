@@ -13,8 +13,8 @@ export const layer = Layer.effect(
     const statements = makeCandidateReadStatements(yield* SqlClient.SqlClient)
 
     return CandidateReader.of({
-      batches: Effect.fn('EditorialWork.SqlCandidateReader.batches')(function* (page) {
-        return yield* statements.paginateBatches(undefined, page)
+      batches: Effect.fn('EditorialWork.SqlCandidateReader.batches')(function* (query) {
+        return yield* statements.paginateBatches(query, query)
       }, wrap),
       list: Effect.fn('EditorialWork.SqlCandidateReader.list')(function* (query) {
         return yield* statements.paginateCandidates(query, query)

@@ -4,8 +4,6 @@ import {
   claimedCandidate,
   convertedCandidate,
   duplicateCandidate,
-} from '@inzpro/domain/modules/candidates/candidate'
-import {
   newCandidate,
   rejectedCandidate,
   reviewCandidate,
@@ -14,10 +12,17 @@ import {
   RejectionReason,
 } from '@inzpro/domain/modules/candidates/candidate'
 import { Button } from '@inzpro/ui/components/button'
-import { Input } from '@inzpro/ui/components/input'
+import { Field, FieldGroup, FieldError, FieldLabel } from '@inzpro/ui/components/field'
+import {
+  SectionHeader,
+  SectionHeaderContent,
+  SectionHeaderTitle,
+} from '@inzpro/ui/components/section-header'
+import { Textarea } from '@inzpro/ui/components/textarea'
 import { toast } from '@inzpro/ui/components/toast'
 import { useForm, revalidateLogic } from '@tanstack/react-form'
 import { Schema, Match } from 'effect'
+import { SelectField } from '~admin/components/SelectField'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useDecideCandidateMutation } from '../hooks/useDecideCandidateMutation'
@@ -28,9 +33,6 @@ type CandidateDecisionFormProps = { status: CandidateStatus }
 export const CandidateDecisionForm = ({ status }: CandidateDecisionFormProps) => {
   const params = detailRoute.useParams()
   const mutation = useDecideCandidateMutation()
-
-  const changeSelection = (event: React.ChangeEvent<HTMLSelectElement>) =>
-    form.setFieldValue('reason', Schema.decodeUnknownSync(RejectionReason)(event.target.value))
 
   const form = useForm({
     validationLogic: revalidateLogic(),
@@ -54,69 +56,93 @@ export const CandidateDecisionForm = ({ status }: CandidateDecisionFormProps) =>
     )
   }
 
+  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void form.handleSubmit()
+  }
+
+  const restore = (
+    <Button
+      variant="outline"
+      type="button"
+      disabled={mutation.isPending}
+      onClick={() => decide({ status: newCandidate })}
+    >
+      {m['candidates.restore']()}
+    </Button>
+  )
+
   return Match.value(status).pipe(
-    Match.when(rejectedCandidate, () => (
-      <Button onClick={() => decide({ status: newCandidate })}>{m['candidates.restore']()}</Button>
-    )),
     Match.whenOr(claimedCandidate, convertedCandidate, duplicateCandidate, () => null),
+    Match.when(rejectedCandidate, () => restore),
     Match.whenOr(newCandidate, reviewCandidate, () => (
-      <div className="flex flex-col gap-4">
-        <form.Field name="reason">
-          {field => (
-            <label className="flex flex-col gap-2">
-              {m['candidates.reason']()}
-              <select
-                className="bg-background rounded-md border p-2"
-                value={field.state.value}
-                onChange={changeSelection}
-              >
-                {rejectionReasons.map(reason => (
-                  <option
-                    key={reason}
-                    value={reason}
-                  >
-                    {m[`candidates.${reason}`]()}
-                  </option>
-                ))}
-              </select>
-            </label>
+      <form
+        className="flex max-w-xl flex-col gap-5"
+        noValidate
+        onSubmit={submit}
+      >
+        <SectionHeader size="sm">
+          <SectionHeaderContent>
+            <SectionHeaderTitle>{m['candidates.decision']()}</SectionHeaderTitle>
+          </SectionHeaderContent>
+        </SectionHeader>
+        <FieldGroup>
+          {status === newCandidate ? (
+            <form.Field name="note">
+              {field => {
+                const invalid = field.state.meta.isTouched && !field.state.meta.isValid
+
+                return (
+                  <Field data-invalid={invalid}>
+                    <FieldLabel htmlFor={field.name}>{m['candidates.note']()}</FieldLabel>
+                    <Textarea
+                      id={field.name}
+                      name={field.name}
+                      aria-invalid={invalid}
+                      onBlur={field.handleBlur}
+                      value={field.state.value}
+                      onChange={event => field.handleChange(event.currentTarget.value)}
+                    />
+                    {invalid && <FieldError>{m['candidates.invalid']()}</FieldError>}
+                    <Button
+                      type="submit"
+                      className="self-start"
+                      disabled={mutation.isPending || !field.state.value.trim()}
+                    >
+                      {m['candidates.review']()}
+                    </Button>
+                  </Field>
+                )
+              }}
+            </form.Field>
+          ) : (
+            restore
           )}
-        </form.Field>
-        <div>
-          <Button
-            variant="destructive"
-            onClick={() => decide({ status: rejectedCandidate, reason: form.state.values.reason })}
-          >
-            {m['candidates.reject']()}
-          </Button>
-        </div>
-        {status === newCandidate ? (
-          <form.Field name="note">
+          <form.Field name="reason">
             {field => (
-              <div className="flex flex-col items-start gap-2">
-                <Input
-                  aria-label={m['candidates.note']()}
-                  placeholder={m['candidates.note']()}
+              <div className="flex items-end gap-3 border-t pt-5 max-sm:flex-col max-sm:items-stretch">
+                <SelectField
+                  label={m['candidates.reason']()}
                   value={field.state.value}
-                  onChange={event => field.handleChange(event.target.value)}
+                  items={rejectionReasons.map(value => ({
+                    value,
+                    label: m[`candidates.${value}`](),
+                  }))}
+                  onChange={field.handleChange}
                 />
-                {field.state.meta.errors.length > 0 && m['candidates.invalid']()}
                 <Button
-                  variant="outline"
-                  disabled={!field.state.value.trim()}
-                  onClick={() => void form.handleSubmit()}
+                  variant="destructive"
+                  type="button"
+                  disabled={mutation.isPending}
+                  onClick={() => decide({ status: rejectedCandidate, reason: field.state.value })}
                 >
-                  {m['candidates.review']()}
+                  {m['candidates.reject']()}
                 </Button>
               </div>
             )}
           </form.Field>
-        ) : (
-          <Button onClick={() => decide({ status: newCandidate })}>
-            {m['candidates.restore']()}
-          </Button>
-        )}
-      </div>
+        </FieldGroup>
+      </form>
     )),
     Match.exhaustive,
   )

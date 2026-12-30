@@ -12,7 +12,9 @@ for (const [path, reject, restore, number] of [
     const staff = await createStaffAccount('staff', 'content:edit')
     await shareSession(visitor, staff.jar, adminUrl)
     await visitor.goto(path)
-    await visitor.getByRole('link', { name: /Schody i pochylnie/ }).click()
+    await visitor.getByLabel(/^(Partia|Batch)$/).click()
+    await visitor.getByRole('combobox', { name: /Szukaj partii|Search batches/ }).fill('POCHYL')
+    await visitor.getByRole('option', { name: /Schody i pochylnie/ }).click()
     await visitor.getByRole('link', { name: `Jak ustalić wysokość stopnia? (${number})` }).click()
     await expect(visitor.getByRole('img', { name: 'Schody' })).toBeVisible()
     await visitor.getByRole('button', { name: reject, exact: true }).click()
@@ -55,3 +57,20 @@ for (const [path, add, review, restore, invalid] of [
     await expect(visitor.getByRole('button', { name: review })).toBeVisible()
   })
 }
+
+test('keep the selected batch and status when returning from a candidate', async ({ visitor }) => {
+  const staff = await createStaffAccount('staff', 'content:edit')
+  await shareSession(visitor, staff.jar, adminUrl)
+  await visitor.goto('/kandydaci')
+  await visitor.getByRole('combobox', { name: 'Status' }).click()
+  await visitor.getByRole('option', { name: 'Zarezerwowany', exact: true }).click()
+  await visitor.getByLabel('Partia', { exact: true }).click()
+  await visitor.getByRole('option', { name: /Schody i pochylnie/ }).click()
+  await expect(visitor.getByRole('table').getByRole('row')).toHaveCount(2)
+  await visitor
+    .getByRole('link', { name: 'Jak ustalić wysokość stopnia? (2)', exact: true })
+    .click()
+  await visitor.getByRole('main').getByRole('link', { name: 'Kandydaci na pytania' }).click()
+  await expect(visitor.getByRole('combobox', { name: 'Status' })).toContainText('Zarezerwowany')
+  await expect(visitor.getByLabel('Partia', { exact: true })).toContainText('Schody i pochylnie')
+})

@@ -24,6 +24,8 @@ export const BatchesPage = OffsetPaginatedResponse(
   Schema.Struct({ id: Uuid, label: Schema.String, origin: CandidateOrigin, count: Schema.Int }),
 )
 
+export type BatchesPage = typeof BatchesPage.Type
+
 export const CandidateDetail = Schema.NullOr(
   Schema.Struct({
     ...Summary.fields,

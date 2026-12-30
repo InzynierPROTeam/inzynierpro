@@ -6,6 +6,7 @@ import { staffOperationErrors } from '~api-contracts/modules/learning-content/ap
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import {
+  BatchQuery,
   CandidateQuery,
   CandidateParams,
   CandidateDecision,
@@ -22,7 +23,7 @@ import {
 export const ListCandidateBatchesEndpoint = HttpApiEndpoint.get(
   'ListCandidateBatches',
   '/batches',
-  { query: OffsetPagination, success: BatchesPage, error: staffOperationErrors },
+  { query: BatchQuery, success: BatchesPage, error: staffOperationErrors },
 ).middleware(AccountReadLimit)
 
 export const ListCandidatesEndpoint = HttpApiEndpoint.get('ListCandidates', '/', {

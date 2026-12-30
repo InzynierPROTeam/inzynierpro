@@ -5,7 +5,11 @@ import { Effect, Option } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 import { FileStorage, signedReadLifetime } from '~backend/runtime/storage/FileStorage.js'
 
-import { CandidateReader, type CandidateFilters } from './ports/CandidateReader.js'
+import {
+  CandidateReader,
+  type BatchFilters,
+  type CandidateFilters,
+} from './ports/CandidateReader.js'
 
 export const authorized = Effect.fn('EditorialWork.CandidateQueue.authorized')(function* (
   actorId: UserId,
@@ -24,7 +28,7 @@ export const list = Effect.fn('EditorialWork.CandidateQueue.list')(function* (
 
 export const batches = Effect.fn('EditorialWork.CandidateQueue.batches')(function* (
   actorId: UserId,
-  query: CandidateFilters,
+  query: BatchFilters,
 ) {
   yield* authorized(actorId)
 
