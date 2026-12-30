@@ -1,6 +1,7 @@
 import type { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { Array, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
+import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { WrittenQuestionRepository } from '../../application/ports/WrittenQuestionRepository.js'
@@ -11,6 +12,7 @@ import { makeWrittenQuestionStatements } from './WrittenQuestionStatements.js'
 export const layer = Layer.effect(
   WrittenQuestionRepository,
   Effect.gen(function* () {
+    const searchIndex = yield* SearchIndex
     const sql = yield* SqlClient.SqlClient
     const statements = makeWrittenQuestionStatements(sql)
 
@@ -32,6 +34,7 @@ export const layer = Layer.effect(
     const deleteRevision = Effect.fnUntraced(function* (revisionId: QuestionRevisionId) {
       yield* statements.deleteReferences(revisionId)
       yield* statements.deleteDraftRevision(revisionId)
+      yield* searchIndex.discard(revisionId)
     })
 
     return WrittenQuestionRepository.of({
@@ -104,6 +107,8 @@ export const layer = Layer.effect(
             currentRevisionId: Option.some(draft.revisionId),
           })
 
+          yield* searchIndex.written(questionId)
+
           return { questionId, ...draft }
         },
         InfrastructureError.wrap('WrittenQuestionRepository'),
@@ -119,6 +124,8 @@ export const layer = Layer.effect(
 
         yield* statements.copyAnswers({ revisionId: draft.revisionId, sourceRevisionId })
         yield* statements.copyReferences({ revisionId: draft.revisionId, sourceRevisionId })
+
+        yield* searchIndex.written(questionId)
 
         return { questionId, ...draft }
       }, InfrastructureError.wrap('WrittenQuestionRepository')),
@@ -136,6 +143,8 @@ export const layer = Layer.effect(
         yield* insertAnswers(revisionId, content.answers)
         yield* statements.deleteReferences(revisionId)
         yield* references.insertReferences(revisionId, content.references)
+
+        yield* searchIndex.writtenRevision(revisionId)
 
         return version
       }, InfrastructureError.wrap('WrittenQuestionRepository')),
@@ -162,6 +171,7 @@ export const layer = Layer.effect(
           verifiedBy: Option.some(verifierId),
           verificationReasoning: expertReasoning,
         })
+        yield* searchIndex.writtenRevision(revisionId)
       }, InfrastructureError.wrap('WrittenQuestionRepository')),
       publishDraft: Effect.fn('LearningContent.SqlWrittenQuestionRepository.publishDraft')(
         function* ({ questionId, revisionId, changeKind, substantiveRevisionId }) {
@@ -170,6 +180,7 @@ export const layer = Layer.effect(
             id: questionId,
             currentRevisionId: Option.some(revisionId),
           })
+          yield* searchIndex.written(questionId)
         },
         InfrastructureError.wrap('WrittenQuestionRepository'),
       ),
@@ -192,6 +203,7 @@ export const layer = Layer.effect(
       withdrawRevision: Effect.fn('LearningContent.SqlWrittenQuestionRepository.withdrawRevision')(
         function* (withdrawal) {
           yield* statements.withdrawRevision(withdrawal)
+          yield* searchIndex.writtenRevision(withdrawal.revisionId)
         },
         InfrastructureError.wrap('WrittenQuestionRepository'),
       ),

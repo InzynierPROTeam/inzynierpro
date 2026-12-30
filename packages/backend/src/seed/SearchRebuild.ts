@@ -1,9 +1,10 @@
 import { NodeRuntime } from '@effect/platform-node'
-import { Effect } from 'effect'
-import { SqlClient } from 'effect/sql'
+import { Effect, Layer } from 'effect'
+import * as Search from '~backend/modules/search/layers.js'
+import { SearchIndex } from '~backend/modules/search/public.js'
 import { databaseLayerFromConfig } from '~backend/runtime/database/DatabaseLayer.js'
 
-Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient
-  yield* sql`SELECT refresh_search(NULL,NULL)`
-}).pipe(Effect.provide(databaseLayerFromConfig(1)), NodeRuntime.runMain)
+SearchIndex.use(index => index.rebuild).pipe(
+  Effect.provide(Search.adapters.pipe(Layer.provide(databaseLayerFromConfig(1)))),
+  NodeRuntime.runMain,
+)
