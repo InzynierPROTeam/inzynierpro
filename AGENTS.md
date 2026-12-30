@@ -2,13 +2,13 @@
 
 ### Code conventions
 
-Write self-describing code without narrative comments. Before changing code or delegating implementation, read [CODING_STANDARDS.md](CODING_STANDARDS.md), including its Comments policy, the backend section, collection contracts, dates and public onboarding; pass those standards to implementers.
+Write self-describing code without narrative comments. Before implementing a change, scan the headings in [CODING_STANDARDS.md](CODING_STANDARDS.md) and read only the sections relevant to the change, including any shared conventions that apply. When delegating, point each implementer to those sections.
 
 Before changing backend code (`apps/api`, `apps/worker`, `packages/backend`), read [docs/backend.md](docs/backend.md). New code copies its [reference implementations](docs/backend.md#reference-implementations).
 
 ### Frontend applications
 
-Before changing any application under `apps/` that renders UI (`platform`, `admin` and later ones), read [docs/frontend.md](docs/frontend.md). Its rules and the frontend sections of [CODING_STANDARDS.md](CODING_STANDARDS.md) apply to all of them.
+Before changing a UI application under `apps/`, read [docs/frontend.md](docs/frontend.md).
 
 ### UI components
 
