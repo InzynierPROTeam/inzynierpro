@@ -11,6 +11,7 @@ import { notifications } from '~backend/database/tables/notifications.js'
 import * as oralStudy from '~backend/database/tables/oral-study.js'
 import * as preparation from '~backend/database/tables/preparation.js'
 import * as qualifications from '~backend/database/tables/qualifications.js'
+import { searchEntries } from '~backend/database/tables/search.js'
 import * as sources from '~backend/database/tables/sources.js'
 import * as staff from '~backend/database/tables/staff.js'
 import * as storage from '~backend/database/tables/storage.js'
@@ -33,6 +34,7 @@ const definitions = [
   ...Object.values(oralStudy),
   ...Object.values(preparation),
   ...Object.values(qualifications),
+  searchEntries,
   ...Object.values(sources),
   ...Object.values(staff),
   ...Object.values(storage),
@@ -58,6 +60,7 @@ const encodedTypesByColumnType = new Map([
   ['uuid', ['string']],
   ['date', ['string']],
   ['text', ['string']],
+  ['tsvector', ['string']],
   ['smallint', ['number']],
   ['integer', ['number']],
   ['double precision', ['number']],

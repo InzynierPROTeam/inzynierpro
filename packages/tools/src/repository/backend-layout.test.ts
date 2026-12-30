@@ -174,6 +174,7 @@ const helpers = {
     'QualificationDirectory',
     'QualificationPaths',
   ],
+  search: ['SearchIndex'],
   sources: [
     'documents/DocumentIdentity',
     'editions/EditionComparisons',
