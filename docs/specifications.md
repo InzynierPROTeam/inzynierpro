@@ -26,7 +26,7 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [4.6 Chambers, sessions and process dates in admin](https://github.com/InzynierPROTeam/inzynierpro/issues/230)
 - [4.7 Editorial MCP](https://github.com/InzynierPROTeam/inzynierpro/issues/235)
 - [Stage 5: candidates, agent-led editing and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/366)
-- [5.1 Question candidates and intake](https://github.com/InzynierPROTeam/inzynierpro/issues/367)
+- [5.1 Question candidates and intake](https://github.com/InzynierPROTeam/inzynierpro/issues/367) · [Qualification catalogue](reference/qualification-catalogue.md)
 - [5.2 Polish full-text search](https://github.com/InzynierPROTeam/inzynierpro/issues/374)
 - [5.3 Agent-led editing, verification and batch publication](https://github.com/InzynierPROTeam/inzynierpro/issues/378)
 - [5.4 Image requests, illustrations and act figures](https://github.com/InzynierPROTeam/inzynierpro/issues/385)
