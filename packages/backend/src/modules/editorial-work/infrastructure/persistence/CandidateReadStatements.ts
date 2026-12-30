@@ -37,7 +37,7 @@ const newest = 'createdAt'
 
 export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
   paginateBatches: offsetQuery(sql, {
-    Request: Schema.Void,
+    Request: Schema.Struct({ id: Schema.optional(Uuid), search: Schema.optional(Schema.String) }),
     Result: batch.Result,
     sort: {
       columns: { [newest]: b.createdAt },
@@ -45,8 +45,22 @@ export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
       uniqueColumn: b.id,
       defaultDirection: descendingSort,
     },
-    rows: () =>
-      sql`SELECT ${batch.columns} FROM ${b} LEFT JOIN ${c} ON ${c.batchId}=${b.id} GROUP BY ${b.id}`,
+    rows: filter => {
+      const search = filter.search?.trim()
+
+      const conditions = sql.and([
+        search ? sql`strpos(lower(${b.label}), lower(${search})) > 0` : sql`true`,
+        filter.id ? sql`${b.id} = ${filter.id}` : sql`true`,
+      ])
+
+      return sql`
+        SELECT ${batch.columns}
+        FROM ${b}
+        LEFT JOIN ${c} ON ${c.batchId} = ${b.id}
+        WHERE ${conditions}
+        GROUP BY ${b.id}
+      `
+    },
   }),
   paginateCandidates: offsetQuery(sql, {
     Request: Schema.Struct({

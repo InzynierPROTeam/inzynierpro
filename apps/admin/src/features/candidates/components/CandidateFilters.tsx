@@ -7,11 +7,9 @@ import {
   SelectValue,
 } from '@inzpro/ui/components/select'
 import { joinWithDivider } from '@inzpro/utils/string'
-import { Schema } from 'effect'
 import { m } from '~admin/paraglide/messages.js'
 
-import { queueRoute } from '../utils'
-import { CandidateSearch } from '../validation'
+import { useQueueFilter } from '../hooks/useQueueFilter'
 import { BatchFilter } from './BatchFilter'
 
 const allLabel = (title: string) => joinWithDivider([title, m['candidates.all']()], ' · ')
@@ -23,19 +21,7 @@ type QueueFilterProps = {
 }
 
 const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values }) => {
-  const search = queueRoute.useSearch()
-  const navigate = queueRoute.useNavigate()
-
-  const changeFilter = (value: string | null) =>
-    void navigate({
-      search: previous =>
-        Schema.decodeSync(CandidateSearch)({
-          ...previous,
-          [name]: value || undefined,
-          page: undefined,
-        }),
-      replace: true,
-    })
+  const { search, changeFilter } = useQueueFilter(name)
 
   return (
     <Select
@@ -63,18 +49,26 @@ const QueueFilter: React.FC<QueueFilterProps> = ({ name, title, values }) => {
   )
 }
 
-export const CandidateFilters = () => (
-  <div className="flex min-w-0 flex-wrap gap-2">
-    <QueueFilter
-      name="status"
-      title={m['candidates.status']()}
-      values={candidateStatuses}
-    />
-    <QueueFilter
-      name="kind"
-      title={m['candidates.kind']()}
-      values={candidateKinds}
-    />
-    <BatchFilter />
-  </div>
-)
+export const CandidateFilters = () => {
+  const { search, changeFilter } = useQueueFilter('batchId')
+
+  return (
+    <div className="flex min-w-0 flex-wrap gap-2">
+      <QueueFilter
+        name="status"
+        title={m['candidates.status']()}
+        values={candidateStatuses}
+      />
+      <QueueFilter
+        name="kind"
+        title={m['candidates.kind']()}
+        values={candidateKinds}
+      />
+      <BatchFilter
+        batchId={search.batchId}
+        all={allLabel(m['candidates.batch']())}
+        onValueChange={changeFilter}
+      />
+    </div>
+  )
+}

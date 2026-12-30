@@ -10,7 +10,6 @@ export const CandidateSearch = Schema.Struct({
   kind: Schema.optional(CandidateKind),
   ...PageSearch.fields,
   hidden: Schema.optional(Schema.String),
-  batches: Schema.optional(PageNumber),
 })
 
 export const CandidateHistorySearch = Schema.Struct({ page: Schema.optional(PageNumber) })

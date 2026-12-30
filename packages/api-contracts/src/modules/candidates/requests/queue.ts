@@ -10,12 +10,19 @@ import {
   CandidateStatus,
   RejectionReason,
 } from '@inzpro/domain/modules/candidates/candidate'
+import { workSearchMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema, Result } from 'effect'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import { DirectCandidate, candidateValidation, CandidateText } from './format.js'
 
 export const CandidateParams = Schema.Struct({ id: Uuid })
+
+export const BatchQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  search: Schema.optional(Schema.String.check(Schema.isMaxLength(workSearchMaxLength))),
+  id: Schema.optional(Uuid),
+})
 
 export const CandidateQuery = Schema.Struct({
   ...OffsetPagination.fields,
