@@ -5,7 +5,10 @@ import type {
   OralRegionalLinkId,
   OralStructureChangeKind,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import type {
+  OralQuestionCategoryId,
+  OralSubcategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -37,6 +40,10 @@ export type RegionalLinkContext = {
 export class OralQuestionStructureRepository extends Context.Service<
   OralQuestionStructureRepository,
   {
+    readonly hasChild: (
+      categoryId: OralQuestionCategoryId,
+      subcategoryId: OralSubcategoryId,
+    ) => Effect.Effect<boolean, InfrastructureError>
     readonly lockCategory: (
       categoryId: OralQuestionCategoryId,
     ) => Effect.Effect<boolean, InfrastructureError>

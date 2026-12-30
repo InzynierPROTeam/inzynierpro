@@ -1,4 +1,6 @@
 import {
+  getCategoryReview,
+  type GetCategoryReviewRequest,
   listCandidateBatches,
   type ListCandidateBatchesRequest,
   listCandidates,
@@ -39,3 +41,9 @@ export const getCandidateQueryOptions = (
   id: UserId,
   req: GetCandidateRequest,
 ) => effectQueryOptions(candidateKeys.getCandidate(id, req), getCandidate(req), client)
+
+export const getCategoryReviewQueryOptions = (
+  client: HttpClient.HttpClient,
+  id: UserId,
+  req: GetCategoryReviewRequest,
+) => effectQueryOptions(candidateKeys.getCategoryReview(id, req), getCategoryReview(req), client)

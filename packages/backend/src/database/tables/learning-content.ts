@@ -25,6 +25,8 @@ import {
   OralStructureChangeKind,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
+  OralCategoryKind,
+  OralSubcategoryId,
   OralQuestionCategoryId,
   PathOralCategoryPosition,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
@@ -176,6 +178,8 @@ class OralQuestionCategoriesRow extends Model.Class<OralQuestionCategoriesRow>(
   'backend/database/OralQuestionCategoriesRow',
 )({
   id: OralQuestionCategoryId,
+  kind: OralCategoryKind,
+  documentId: Model.FieldOption(ReferenceDocumentId),
   name: Schema.String,
   description: Model.FieldOption(Schema.String),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
@@ -192,9 +196,21 @@ class PathOralCategoriesRow extends Model.Class<PathOralCategoriesRow>(
   updatedAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
 
+class OralSubcategoriesRow extends Model.Class<OralSubcategoriesRow>(
+  'backend/database/OralSubcategoriesRow',
+)({
+  id: Model.GeneratedByDb(OralSubcategoryId),
+  categoryId: OralQuestionCategoryId,
+  name: Schema.NonEmptyString,
+  position: PathOralCategoryPosition,
+}) {}
+
+export const oralSubcategories = Table.make('oral_subcategories', OralSubcategoriesRow)
+
 class OralQuestionsRow extends Model.Class<OralQuestionsRow>('backend/database/OralQuestionsRow')({
   id: OralQuestionId,
   categoryId: OralQuestionCategoryId,
+  subcategoryId: Model.FieldOption(OralSubcategoryId),
   categoryPosition: OralCategoryPosition,
   currentRevisionId: Model.FieldOption(OralRevisionId),
   createdAt: Model.GeneratedByDb(DateTimeUtc),

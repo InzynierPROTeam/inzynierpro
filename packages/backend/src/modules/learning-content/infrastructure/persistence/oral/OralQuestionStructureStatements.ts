@@ -4,7 +4,10 @@ import {
   OralQuestionId,
   OralRegionalLinkId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralSubcategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { RegionalSourceKind } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
@@ -12,6 +15,7 @@ import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   oralQuestionCategories,
+  oralSubcategories,
   oralQuestionRegionalLinks,
   oralQuestionStructureChanges,
   oralQuestions,
@@ -68,6 +72,17 @@ export const makeOralQuestionStructureStatements = (sql: SqlClient.SqlClient) =>
       LIMIT 1
       FOR NO KEY UPDATE OF c
     `,
+  }),
+  findChild: SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      categoryId: OralQuestionCategoryId,
+      subcategoryId: OralSubcategoryId,
+    }),
+    Result: Schema.Struct({}),
+    execute: ({ categoryId, subcategoryId }) => sql`
+      SELECT 1 FROM ${oralSubcategories}
+      WHERE ${oralSubcategories.categoryId} = ${categoryId}
+      AND ${oralSubcategories.id} = ${subcategoryId}`,
   }),
   lockCategory: SqlSchema.findOneOption({
     Request: OralQuestionCategoryId,

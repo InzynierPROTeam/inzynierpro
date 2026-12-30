@@ -5,6 +5,7 @@ import { workKindContentProposal } from '@inzpro/domain/modules/work-items/work-
 import { Effect, Layer, Option, Ref } from 'effect'
 
 import { idOf, itemIdOf, itemOf } from '../../testing/WorkItemSamples.js'
+import { CandidateRepository } from '../ports/CandidateRepository.js'
 import { WorkItemRepository } from '../ports/WorkItemRepository.js'
 import { WorkItems } from '../WorkItems.js'
 import { ProposalWork } from './ProposalWork.js'
@@ -23,7 +24,8 @@ describe('ProposalWork', () => {
       const applied = yield* Ref.make<ReadonlyArray<string>>([])
       const item = itemOf({ kind: workKindContentProposal })
 
-      const stubs = Layer.merge(
+      const stubs = Layer.mergeAll(
+        Layer.mock(CandidateRepository)({}),
         Layer.mock(WorkItemRepository)({
           create: () => Effect.succeed(itemIdOf(1)),
           save: events => Ref.update(applied, all => [...all, ...events.map(event => event._tag)]),

@@ -121,7 +121,12 @@ export const layer = ContentProposalToolkit.toLayer({
 
         const recorded = yield* ProposeOralQuestionCommand.execute({
           actorId: userId,
-          question: { ...content, categoryId: input.categoryId, pathIds: input.pathIds },
+          question: {
+            ...content,
+            categoryId: input.categoryId,
+            subcategoryId: input.subcategoryId,
+            pathIds: input.pathIds,
+          },
           provenance: provenanceOf(input),
         })
 

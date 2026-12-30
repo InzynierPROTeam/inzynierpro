@@ -4,6 +4,7 @@ import { SqlClient } from 'effect/sql'
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   yield* sql`CREATE TABLE work_items (
+    category_proposal jsonb,
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     kind text NOT NULL CHECK (kind IN ('question_issue','app_issue','recalled_questions','task','edition_review','syllabus_review','reference_check','personal_data_check','chamber_data_check','content_proposal','chamber_update_proposal')),
     title text CHECK ((kind IN ('task','chamber_data_check','chamber_update_proposal')) = (title IS NOT NULL)),
@@ -147,6 +148,12 @@ export default Effect.gen(function* () {
     recalled_set_id uuid UNIQUE REFERENCES recalled_question_sets,
     CHECK ((origin = 'recalled') = (recalled_set_id IS NOT NULL)),
     UNIQUE (id,origin)
+  )`
+  yield* sql`CREATE TABLE oral_category_approvals (
+    source_id uuid PRIMARY KEY,
+    mappings jsonb NOT NULL,
+    approved_by uuid REFERENCES users ON DELETE SET NULL,
+    approved_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE TABLE question_candidates (
     id uuid PRIMARY KEY DEFAULT uuidv7(),

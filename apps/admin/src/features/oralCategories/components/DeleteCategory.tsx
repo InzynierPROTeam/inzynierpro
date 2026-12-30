@@ -11,7 +11,7 @@ type DeleteCategoryProps = { category: ManagedOralCategories['categories'][numbe
 export const DeleteCategory = ({ category }: DeleteCategoryProps) => {
   const mutation = useDeleteOralCategoryMutation()
 
-  if (category.questionCount > 0) {
+  if (category.questionCount > 0 || category.children.length > 0) {
     return <p className="text-muted-foreground text-sm">{m['oralCategories.cannotDelete']()}</p>
   }
 

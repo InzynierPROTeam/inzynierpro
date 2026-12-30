@@ -1,5 +1,6 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { DirectCandidate } from '@inzpro/api-contracts/modules/candidates/requests/format'
+import { OralCategoryAssignmentInvalid } from '@inzpro/api-contracts/modules/oral-categories/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
@@ -9,14 +10,40 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
+import * as ApproveCategoryReviewCommand from '../application/ApproveCategoryReviewCommand.js'
 import * as CandidateQueue from '../application/CandidateQueue.js'
 import * as DecideCandidateCommand from '../application/DecideCandidateCommand.js'
 import * as SubmitCandidatesCommand from '../application/SubmitCandidatesCommand.js'
 
+const invalid = () => Effect.fail(new OralCategoryAssignmentInvalid())
 const denied = () => Effect.fail(new StaffPermissionRequired())
 
 export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
   handlers
+    .handle('GetCategoryReview', ({ params }) =>
+      Effect.gen(function* () {
+        return Option.getOrNull(
+          yield* CandidateQueue.categoryReview((yield* CurrentUser).id, params.id),
+        )
+      }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
+    )
+    .handle('ApproveCategoryReview', ({ params, payload }) =>
+      Effect.gen(function* () {
+        return yield* ApproveCategoryReviewCommand.execute({
+          actorId: (yield* CurrentUser).id,
+          id: params.id,
+          payload,
+        })
+      }).pipe(
+        Effect.catchTags({
+          StaffPermissionMissing: denied,
+          WorkChangeRefused: invalid,
+          WorkItemNotFound: invalid,
+          QuestionDocumentNotFound: invalid,
+          OralCategoryNotFound: invalid,
+        }),
+      ),
+    )
     .handle('ListCandidateBatches', ({ query }) =>
       Effect.gen(function* () {
         return yield* CandidateQueue.batches((yield* CurrentUser).id, query)

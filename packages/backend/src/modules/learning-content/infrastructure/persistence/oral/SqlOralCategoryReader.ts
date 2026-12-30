@@ -1,4 +1,4 @@
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -15,10 +15,13 @@ export const layer = Layer.effect(
       const categories = yield* statements.findCategories()
       const assignments = yield* statements.findAssignments()
 
+      const children = Map.groupBy(yield* statements.findChildren(), child => child.categoryId)
       const paths = Map.groupBy(assignments, assignment => assignment.categoryId)
 
       return categories.map(category => ({
         ...category,
+        documentTitle: Option.fromNullOr(category.documentTitle),
+        children: children.get(category.id) ?? [],
         paths: (paths.get(category.id) ?? []).map(({ qualificationPathId, position }) => ({
           pathId: qualificationPathId,
           position,

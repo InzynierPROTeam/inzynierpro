@@ -3,7 +3,10 @@ import {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralSubcategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   QuestionOrigin,
   WithdrawalReason,
@@ -107,14 +110,18 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
     `,
   }),
   addQuestion: SqlSchema.findOne({
-    Request: OralQuestionCategoryId,
+    Request: Schema.Struct({
+      categoryId: OralQuestionCategoryId,
+      subcategoryId: Schema.NullOr(OralSubcategoryId),
+    }),
     Result: createdQuestion.Result,
-    execute: categoryId => sql`
+    execute: ({ categoryId, subcategoryId }) => sql`
       INSERT INTO ${oralQuestions} (${Table.names(
         oralQuestions.categoryId,
+        oralQuestions.subcategoryId,
         oralQuestions.categoryPosition,
       )})
-      SELECT ${categoryId}, COALESCE(MAX(${oralQuestions.categoryPosition}), 0) + 1
+      SELECT ${categoryId},${subcategoryId}, COALESCE(MAX(${oralQuestions.categoryPosition}), 0) + 1
       FROM ${oralQuestions}
       WHERE ${oralQuestions.categoryId} = ${categoryId}
       RETURNING ${createdQuestion.columns}

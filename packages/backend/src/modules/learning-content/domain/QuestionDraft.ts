@@ -9,6 +9,7 @@ import {
   type OralQuestionId,
   type OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { OralSubcategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { type OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   type expertVerification,
@@ -90,6 +91,7 @@ export type OralDraftContent = {
 
 export type NewOralQuestionDraft = OralDraftContent & {
   readonly categoryId: OralQuestionCategoryId
+  readonly subcategoryId?: OralSubcategoryId | undefined
   readonly pathIds?: ReadonlyArray<QualificationPathId>
 }
 

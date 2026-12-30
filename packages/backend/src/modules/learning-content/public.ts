@@ -61,3 +61,5 @@ export type { OralDraftRef, WrittenDraftRef } from './domain/QuestionDraft.js'
 export type { QuestionReference } from './domain/QuestionReference.js'
 
 export { questionReferenceContents } from './domain/ReferenceExcerptPolicy.js'
+
+export { OralCategoryTree } from './application/oral/OralCategoryTree.js'

@@ -127,6 +127,9 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX written_question_path_changes_by_question ON written_question_path_changes (question_id, changed_at DESC, id DESC)`
   yield* sql`CREATE INDEX written_question_path_changes_by_actor ON written_question_path_changes (actor_id)`
   yield* sql`CREATE TABLE oral_question_categories (
+    kind text NOT NULL DEFAULT 'topic' CHECK (kind IN ('topic','document')),
+    document_id uuid UNIQUE REFERENCES reference_documents(id),
+    CHECK ((kind = 'document') = (document_id IS NOT NULL)),
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     name text NOT NULL CHECK (length(name) > 0),
     description text CHECK (length(description) > 0),
@@ -134,7 +137,17 @@ export default Effect.gen(function* () {
     updated_at timestamptz(3) NOT NULL DEFAULT now()
   )`
   yield* sql`CREATE TRIGGER oral_question_categories_updated_at BEFORE UPDATE ON oral_question_categories FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
+  yield* sql`CREATE TABLE oral_subcategories (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    category_id uuid NOT NULL REFERENCES oral_question_categories(id),
+    name text NOT NULL CHECK (length(trim(name)) > 0),
+    position integer NOT NULL CHECK (position > 0),
+    UNIQUE (category_id, position) DEFERRABLE INITIALLY DEFERRED,
+    UNIQUE (category_id, id)
+  )`
   yield* sql`CREATE TABLE oral_questions (
+    subcategory_id uuid,
+    FOREIGN KEY (category_id, subcategory_id) REFERENCES oral_subcategories(category_id, id),
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     category_id uuid NOT NULL REFERENCES oral_question_categories(id),
     category_position integer NOT NULL CHECK (category_position > 0),

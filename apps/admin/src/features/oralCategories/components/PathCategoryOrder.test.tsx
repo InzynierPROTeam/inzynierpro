@@ -17,6 +17,10 @@ const category = (number: number, name: string, position: number) => ({
   id: `30000000-0000-7000-8000-00000000000${number}`,
   name,
   description: null,
+  kind: 'topic' as const,
+  documentId: null,
+  documentTitle: null,
+  children: [],
   questionCount: 0,
   paths: [{ pathId, position }],
 })

@@ -1,5 +1,5 @@
 import type { Uuid } from '@inzpro/domain/common/id'
-import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { contentEditPermission, sourcesManagePermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Option } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
@@ -63,4 +63,13 @@ export const detail = Effect.fn('EditorialWork.CandidateQueue.detail')(function*
   )
 
   return Option.some({ ...found.value, images })
+})
+
+export const categoryReview = Effect.fn('EditorialWork.CandidateQueue.categoryReview')(function* (
+  actorId: UserId,
+  id: Uuid,
+) {
+  yield* (yield* StaffAccess).require(actorId, sourcesManagePermission)
+
+  return Option.map(yield* (yield* CandidateReader).categoryReview(id), found => found.review)
 })

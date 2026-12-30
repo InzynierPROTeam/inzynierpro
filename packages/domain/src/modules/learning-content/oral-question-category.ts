@@ -15,3 +15,16 @@ export const PathOralCategoryPosition = Schema.Int.check(Schema.isGreaterThan(0)
 )
 
 export type PathOralCategoryPosition = typeof PathOralCategoryPosition.Type
+
+export const documentOralCategory = 'document'
+export const topicOralCategory = 'topic'
+export const oralCategoryKinds = [documentOralCategory, topicOralCategory] as const
+export const OralCategoryKind = Schema.Literals(oralCategoryKinds)
+
+export type OralCategoryKind = typeof OralCategoryKind.Type
+
+export const OralSubcategoryId = Uuid.pipe(Schema.brand('OralSubcategoryId'))
+
+export type OralSubcategoryId = typeof OralSubcategoryId.Type
+
+export const recommendedSubcategorySize = 5

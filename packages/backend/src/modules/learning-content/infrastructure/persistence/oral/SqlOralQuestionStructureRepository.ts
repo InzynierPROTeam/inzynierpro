@@ -17,6 +17,15 @@ export const layer = Layer.effect(
       )(function* (questionId) {
         return Option.isSome(yield* statements.lockQuestionCategory(questionId))
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),
+      hasChild: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.hasChild')(
+        (categoryId, subcategoryId) =>
+          statements
+            .findChild({ categoryId, subcategoryId })
+            .pipe(
+              Effect.map(Option.isSome),
+              InfrastructureError.wrap('OralQuestionStructureRepository'),
+            ),
+      ),
       lockCategory: Effect.fn('LearningContent.SqlOralQuestionStructureRepository.lockCategory')(
         function* (categoryId) {
           return Option.isSome(yield* statements.lockCategory(categoryId))

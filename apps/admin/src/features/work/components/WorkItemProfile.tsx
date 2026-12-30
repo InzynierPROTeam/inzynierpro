@@ -1,4 +1,6 @@
 import type { WorkItem } from '@inzpro/api-contracts/modules/work-items/responses'
+import { hasPermission, sourcesManagePermission } from '@inzpro/domain/common/permission'
+import { workKindTask } from '@inzpro/domain/modules/work-items/work-item'
 import {
   workKindChamberDataCheck,
   workKindChamberUpdateProposal,
@@ -18,6 +20,9 @@ import {
 import { toast } from '@inzpro/ui/components/toast'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Copy } from 'lucide-react'
+import { useState } from 'react'
+import { CategoryReviewSection } from '~admin/features/oralCategories/components/CategoryReviewSection'
+import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
@@ -31,6 +36,9 @@ import { WorkActions } from './WorkActions'
 type WorkItemProfileProps = { item: WorkItem }
 
 export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
+  const { session } = staffRouteApi.useRouteContext()
+  const [review, setReview] = useState(false)
+
   const copyId = () =>
     void navigator.clipboard.writeText(item.id).then(
       () => toast.success({ title: m['work.copied']() }),
@@ -85,6 +93,14 @@ export const WorkItemProfile = ({ item }: WorkItemProfileProps) => {
         {item.mergedInto && <ItemLink id={item.mergedInto}>{m['work.destination']()}</ItemLink>}
       </div>
       {item.kind === workKindPersonalDataCheck && <p>{m['work.personalDataCheckHint']()}</p>}
+      {item.kind === workKindTask && hasPermission(session, sourcesManagePermission) && (
+        <details onToggle={event => setReview(event.currentTarget.open)}>
+          <summary className="cursor-pointer font-medium">
+            {m['oralCategories.reviewProposal']()}
+          </summary>
+          {review && <CategoryReviewSection id={item.id} />}
+        </details>
+      )}
       {item.description && <p className="break-words whitespace-pre-wrap">{item.description}</p>}
       {item.status !== workStatusMerged && (
         <div className="flex flex-wrap items-end gap-4 text-sm">

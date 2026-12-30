@@ -7,10 +7,10 @@ import {
   SelectValue,
 } from '@inzpro/ui/components/select'
 import { joinWithDivider } from '@inzpro/utils/string'
+import { BatchFilter } from '~admin/features/content/components/BatchFilter'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useQueueFilter } from '../hooks/useQueueFilter'
-import { BatchFilter } from './BatchFilter'
 
 const allLabel = (title: string) => joinWithDivider([title, m['candidates.all']()], ' · ')
 

@@ -4,6 +4,7 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { OralCategoryRepository } from '../../../application/ports/OralCategoryRepository.js'
+import { makeOralCategoryReadStatements } from './OralCategoryReadStatements.js'
 import { makeOralCategoryWriteStatements } from './OralCategoryWriteStatements.js'
 
 export const layer = Layer.effect(
@@ -12,7 +13,33 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeOralCategoryWriteStatements(sql)
 
+    const reads = makeOralCategoryReadStatements(sql)
+
     return OralCategoryRepository.of({
+      appendChild: Effect.fn('LearningContent.SqlOralCategoryRepository.appendChild')(
+        (categoryId, name) =>
+          statements
+            .appendChild({ categoryId, name })
+            .pipe(InfrastructureError.wrap('OralCategoryRepository')),
+      ),
+      documentRoot: Effect.fn('LearningContent.SqlOralCategoryRepository.documentRoot')(function* (
+        kind,
+        documentId,
+        name,
+      ) {
+        const root = yield* statements.insertDocument({
+          documentId,
+          name,
+          kind,
+        })
+
+        for (const { qualificationPathId: pathId } of yield* reads.findScope(documentId)) {
+          yield* statements.lockPathAssignments(pathId)
+          yield* statements.insertAssignment({ pathId, categoryId: root.id })
+        }
+
+        return root
+      }, InfrastructureError.wrap('OralCategoryRepository')),
       create: Effect.fn('LearningContent.SqlOralCategoryRepository.create')(
         ({ name, description }) =>
           statements.insert({ name, description: Option.getOrNull(description) }),

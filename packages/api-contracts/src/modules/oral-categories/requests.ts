@@ -1,3 +1,5 @@
+import { Uuid } from '@inzpro/domain/common/id'
+import { OralSubcategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   maxOralCategoriesPerPath,
   maxOralCategoryDescriptionLength,
@@ -5,6 +7,7 @@ import {
   maxPathsPerOralCategory,
   OralQuestionCategoryId,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 
@@ -34,3 +37,32 @@ export const PathCategoryOrderPayload = Schema.Struct({
     Schema.isMaxLength(maxOralCategoriesPerPath),
   ),
 })
+
+export const CategoryReviewParams = Schema.Struct({ id: Uuid })
+
+export const CategoryReviewPayload = Schema.Struct({
+  roots: Schema.Array(
+    Schema.Struct({
+      id: Uuid,
+      name: Schema.NonEmptyString.check(
+        Schema.isTrimmed(),
+        Schema.isMaxLength(maxOralCategoryNameLength),
+      ),
+      targetId: Schema.NullOr(OralQuestionCategoryId),
+      documentId: Schema.NullOr(ReferenceDocumentId),
+      pathIds: Schema.Array(QualificationPathId).check(Schema.isMaxLength(maxPathsPerOralCategory)),
+    }),
+  ),
+  children: Schema.Array(
+    Schema.Struct({
+      id: Uuid,
+      name: Schema.NonEmptyString.check(
+        Schema.isTrimmed(),
+        Schema.isMaxLength(maxOralCategoryNameLength),
+      ),
+      targetId: Schema.NullOr(OralSubcategoryId),
+    }),
+  ),
+})
+
+export type CategoryReviewPayload = typeof CategoryReviewPayload.Type

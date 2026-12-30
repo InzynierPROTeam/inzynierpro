@@ -1,4 +1,6 @@
 import type {
+  GetCategoryReviewEndpoint,
+  ApproveCategoryReviewEndpoint,
   ListCandidateBatchesEndpoint,
   ListCandidatesEndpoint,
   ListCandidateHistoryEndpoint,
@@ -63,3 +65,23 @@ export type DecideCandidateRequest = InferEndpointRequest<typeof DecideCandidate
 export type DecideCandidateRes = Effect.Success<ReturnType<typeof decideCandidate>>
 
 export type DecideCandidateError = Effect.Error<ReturnType<typeof decideCandidate>>
+
+export const getCategoryReview = (req: GetCategoryReviewRequest) =>
+  apiAction(api => api.Candidates.GetCategoryReview(req))
+
+export type GetCategoryReviewRequest = InferEndpointRequest<typeof GetCategoryReviewEndpoint>
+
+export type GetCategoryReviewRes = Effect.Success<ReturnType<typeof getCategoryReview>>
+
+export type GetCategoryReviewError = Effect.Error<ReturnType<typeof getCategoryReview>>
+
+export const approveCategoryReview = (req: ApproveCategoryReviewRequest) =>
+  apiAction(api => api.Candidates.ApproveCategoryReview(req))
+
+export type ApproveCategoryReviewRequest = InferEndpointRequest<
+  typeof ApproveCategoryReviewEndpoint
+>
+
+export type ApproveCategoryReviewRes = Effect.Success<ReturnType<typeof approveCategoryReview>>
+
+export type ApproveCategoryReviewError = Effect.Error<ReturnType<typeof approveCategoryReview>>

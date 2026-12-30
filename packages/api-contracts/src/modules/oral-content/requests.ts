@@ -5,7 +5,10 @@ import {
   OralRevisionId,
   moveDirections,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralSubcategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   OpenWorkItemFilter,
   QuestionDraftVersion,
@@ -68,6 +71,7 @@ export const OralDraftParams = Schema.Struct({
 export const CreateOralQuestionPayload = Schema.Struct({
   recall: Schema.optional(RecallSource),
   categoryId: OralQuestionCategoryId,
+  subcategoryId: Schema.optionalKey(OralSubcategoryId),
   pathIds: draftPathIds,
   ...OralDraftContent.fields,
 })

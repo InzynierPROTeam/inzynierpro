@@ -64,8 +64,11 @@ export const layer = Layer.effect(
         InfrastructureError.wrap('OralQuestionRepository'),
       ),
       createQuestion: Effect.fn('LearningContent.SqlOralQuestionRepository.createQuestion')(
-        function* ({ categoryId, authorId, content, origin, changeKind }) {
-          const { id: questionId } = yield* statements.addQuestion(categoryId)
+        function* ({ categoryId, subcategoryId, authorId, content, origin, changeKind }) {
+          const { id: questionId } = yield* statements.addQuestion({
+            categoryId,
+            subcategoryId: subcategoryId ?? null,
+          })
 
           const draft = yield* statements.addDraft({
             questionId,
