@@ -95,7 +95,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 
 ## Stage order
 
-After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then question candidates from V1 and other sources developed and verified by AI clients through MCP, the public website and product launch (#366), then mobile (#412) and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the real catalogue needs no rebuild. The system specification lists the stages.
+After Foundation, the platform is completed first on demonstrative technical seed data: platform learning (#46), then the remaining user features (sources, PDF packages, chamber directory, qualification guide, submitting reports). Admin and editorial MCP follow (#194), then question candidates from the [one-time v2 export](candidates.md) and direct intake developed and verified by AI clients through MCP, the public website and product launch (#366), then mobile (#412) and finally Community. Each feature extends the seed with its own data; the data model follows the ADRs from the start so the real catalogue needs no rebuild. The system specification lists the stages.
 
 ## Product scope notes
 
@@ -109,3 +109,7 @@ After Foundation, the platform is completed first on demonstrative technical see
 The confirmed interview replaces simplified Foundation path selection with dependent onboarding, mandatory versioned exam goals, active/archived assignments, one-way exam-scope extension, profile integration and application authorization. ADR-0025 records the model; ADR-0012 records CQRS; ADR-0014 records combined private queries/client caching. Onboarding choices are public until configuration persistence; concrete catalogue endpoints use cursor pages, while client-local selection is resolved against the complete assignment list (at most five, including archived assignments), fetched with an ordinary query and ordered by assignment `updated_at` descending. All dates use one UTC codec. Daily planning, gamification and path reset are specified in #83 (stage 2, #46).
 
 Update behavior in the appropriate GitHub specification and significant decisions in ADRs. This map is an entry point, not a duplicate system specification.
+
+## Stage 7 backlog for review after the pilot
+
+Revisit advanced learner filters, cross-category quick sessions, metadata badges, related questions, adaptive difficulty and importance, probability estimates and personalized exam planning. These ideas do not block launch. Stage 5 keeps existing learner filters and adds oral subcategory selection only.

@@ -23,3 +23,5 @@ Multiple choice is scored binary: correct means every correct option selected an
 ## Client support
 
 The request to start a quiz lists the formats the client supports, and the backend selects only those. Without suitable approved checks, or when the client supports none of their formats, "Check your knowledge" is not shown; completion and the standard next step stay available, with no extra self-assessment. If a started quiz contains a format the resuming client does not support, the fixed set is kept and the user is asked to update the app or continue in a supported client; replacement questions are never drawn. This blocks only that quiz.
+
+An oral answer revision holds a concise answer suitable for speaking at the exam and an optional expansion for explanation, calculations or examples. Reveal both under the existing answer visibility rule. A single legacy answer remains valid. Editorial guidance on the number of checks per answer (ADR-0039) is independent of the quiz size per session.

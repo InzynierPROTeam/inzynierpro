@@ -16,7 +16,7 @@ Withdrawal needs `content.publish` and a reason, covers any published revision o
 
 ## Structure outside revisions
 
-Path assignment, the position of an oral question in its category and the regional links of oral questions are not content, so changing them creates no revision. Such changes are recorded in the question's history and the staff activity log. A written question defaults to every path whose scope includes its document, an oral question to every path with its category, and editors may deselect paths. Removing a question from a path keeps learning history.
+Path assignment, the position of an oral question in its category and the regional links of oral questions are not content, so changing them creates no revision. Such changes are recorded in the question's history and the staff activity log. Document or category membership bounds eligible paths. For candidates prefer eligible recommendations and require editorial assessment when none remain. Record reasons for overrides and verify the resulting assignments (ADR-0039). Removing a question from a path keeps learning history.
 
 ## Editor and images
 

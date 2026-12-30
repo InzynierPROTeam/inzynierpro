@@ -96,6 +96,12 @@ The one open, unpublished revision of a question that the team edits. It records
 **WrittenQuestion** (UI: _pytanie pisemne_):
 A question for the written exam, with three answer options and exactly one correct.
 
+**OralQuestionSubcategory** (UI: _podkategoria pytań ustnych_):
+An optional subdivision of one oral category with one shared order. Studying it contributes to the same round and history.
+
+**QuestionCandidate** (UI: _kandydat na pytanie_):
+Private material for editorial work. Several candidates can inform one question and one candidate can produce multiple drafts. Its external identifier belongs to the initial export.
+
 **OralQuestion** (UI: _pytanie ustne_):
 A question for the oral exam with a prepared oral answer. It is the whole unit of material scheduled for oral reviews.
 

@@ -41,3 +41,5 @@ The backend resolves conflicts between devices using the same session. The first
 ## Missing session reads
 
 A learning-session or preview lookup with no matching result returns HTTP 200 with `null`. Absence is a successful empty state that can refresh into session data through the query cache; clients use an empty fallback rather than an error boundary or forced component remount. Authentication, authorization and infrastructure failures retain their error responses. This convention does not change 404 responses for missing category details or other resource point lookups.
+
+Within the chosen regular study scope, select uncovered questions first, then core, standard and supplementary importance for this path, then more independent reports, randomizing ties. Use the same rule for written and oral study. Keep current category order, pinned sets, FSRS and mock exam selection unchanged.

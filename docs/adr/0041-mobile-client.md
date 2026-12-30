@@ -23,3 +23,5 @@ Builds run as local EAS builds in GitHub Actions and reach the stores through EA
 V2 ships as an update of the V1 store apps (`pro.inzynier.app`), keeping their listings, ratings and installs, at the cut-over from V1; before that it is tested through TestFlight and Google Play internal testing on the staging variant. Store reviewers get an account created in admin by an `admin` with a one-time code valid for 14 days, recorded in the history, instead of a fixed code in configuration.
 
 Logic and components are tested with Jest and React Native Testing Library; critical flows run in Maestro on an Android emulator in CI and on an iOS simulator before a release.
+
+Mobile follows ADR-0002, ADR-0006 and ADR-0008 for regular priorities, oral subcategory navigation, two-part answers and known chamber and session details. Preserve the existing filters and shared progress.
