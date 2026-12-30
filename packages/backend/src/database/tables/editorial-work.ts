@@ -1,5 +1,10 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
+import {
+  CandidateKind,
+  CandidateOrigin,
+  CandidateStatus,
+} from '@inzpro/domain/modules/candidates/candidate'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesChangeNote,
@@ -27,6 +32,7 @@ import {
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
+import { nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
 import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -195,3 +201,54 @@ export const editorialGuidelineVersions = Table.make(
   'editorial_guideline_versions',
   EditorialGuidelineVersionsRow,
 )
+
+class CandidateBatchesRow extends Model.Class<CandidateBatchesRow>(
+  'backend/database/CandidateBatchesRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  origin: CandidateOrigin,
+  label: Schema.String,
+  description: Model.FieldOption(Schema.String),
+  catalogue: nullableJsonColumn(Schema.JsonObject),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class QuestionCandidatesRow extends Model.Class<QuestionCandidatesRow>(
+  'backend/database/QuestionCandidatesRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  batchId: Uuid,
+  origin: CandidateOrigin,
+  externalId: Model.FieldOption(Uuid),
+  kind: CandidateKind,
+  question: Schema.String,
+  metadata: jsonColumn(Schema.JsonObject),
+  status: Model.GeneratedByDb(CandidateStatus),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class CandidateEventsRow extends Model.Class<CandidateEventsRow>(
+  'backend/database/CandidateEventsRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  candidateId: Uuid,
+  status: CandidateStatus,
+  actorId: Model.FieldOption(UserId),
+  reason: Model.FieldOption(Schema.String),
+  note: Model.FieldOption(Schema.String),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+class CandidateLinksRow extends Model.Class<CandidateLinksRow>(
+  'backend/database/CandidateLinksRow',
+)({ candidateId: Uuid, targetId: Uuid, targetType: Schema.String }) {}
+
+class CandidateImagesRow extends Model.Class<CandidateImagesRow>(
+  'backend/database/CandidateImagesRow',
+)({ candidateId: Uuid, assetId: Uuid, storageKey: Schema.String }) {}
+
+export const candidateBatches = Table.make('candidate_batches', CandidateBatchesRow)
+export const questionCandidates = Table.make('question_candidates', QuestionCandidatesRow)
+export const candidateEvents = Table.make('candidate_events', CandidateEventsRow)
+export const candidateLinks = Table.make('candidate_links', CandidateLinksRow)
+export const candidateImages = Table.make('candidate_images', CandidateImagesRow)

@@ -5,6 +5,7 @@ import {
   workItemsHandlePermission,
   teamManagePermission,
   contentPermissions,
+  contentEditPermission,
   type UserAccess,
   type Permission,
 } from '@inzpro/domain/common/permission'
@@ -104,6 +105,12 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
         label: m['syllabi.title'],
         icon: ScrollText,
         permissions: [sourcesManagePermission],
+      },
+      {
+        to: '/candidates',
+        label: m['candidates.title'],
+        icon: NotebookPen,
+        permissions: [contentEditPermission],
       },
       {
         to: '/editorial-guidelines',

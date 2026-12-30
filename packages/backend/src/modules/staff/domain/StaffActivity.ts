@@ -43,6 +43,7 @@ import type {
   editionOperations,
   examBlueprintOperations,
   guidelinesOperations,
+  candidateOperations,
   questionOperations,
   StaffOperation,
   startEliBuildOperation,
@@ -108,6 +109,7 @@ type TeamActivity = {
 export type StaffChange =
   | TeamActivity
   | SourceActivity
+  | { readonly operation: (typeof candidateOperations)[number]; readonly resourceId: Uuid }
   | CatalogueActivity
   | ChamberActivity
   | {

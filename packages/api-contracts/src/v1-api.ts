@@ -1,5 +1,6 @@
 import { HttpApi } from 'effect/http-api'
 import { AccountDeletionApi } from '~api-contracts/modules/account-deletion/api.js'
+import { CandidatesApi } from '~api-contracts/modules/candidates/api.js'
 import { ChamberUpdatesApi } from '~api-contracts/modules/chamber-updates/api.js'
 import { ConnectedAppsApi } from '~api-contracts/modules/connected-apps/api.js'
 import { ContentCatalogueApi } from '~api-contracts/modules/content-catalogue/api.js'
@@ -64,6 +65,7 @@ export class V1Api extends HttpApi.make('v1')
   .add(IdentityApi)
   .add(ConnectedAppsApi)
   .add(EditorialGuidelinesApi)
+  .add(CandidatesApi)
   .add(ContentProposalsApi)
   .add(ChamberUpdatesApi)
   .add(PreparationApi)
