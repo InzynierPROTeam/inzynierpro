@@ -35,6 +35,6 @@ it.effect('audits the batch under the edit grant', () => {
       label: 'Admin',
       candidates: [{ kind: 'oral', question: 'Test?', metadata: {} }],
     })
-    expect(journal.entries).toEqual(['content:edit', 'submit_candidates'])
+    expect(journal.entries).toEqual(['content:edit', 'add_candidate'])
   }).pipe(Effect.provide(CandidateIntakeService.layer.pipe(Layer.provideMerge(layer))))
 })

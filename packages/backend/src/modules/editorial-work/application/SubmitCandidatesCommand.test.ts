@@ -39,6 +39,6 @@ it.effect('records the candidate operation before committing', () => {
         candidates: [{ kind: 'oral', question: 'Test?', metadata: {} }],
       },
     })
-    expect(journal.entries).toEqual(['begin', 'content:edit', 'submit_candidates', 'commit'])
+    expect(journal.entries).toEqual(['begin', 'content:edit', 'add_candidate', 'commit'])
   }).pipe(Effect.provide(CandidateIntakeService.layer.pipe(Layer.provideMerge(layer))))
 })

@@ -6,6 +6,7 @@ import {
   contentProposalOperations,
   proposeChamberUpdateOperation,
   staffOperations,
+  submitCandidatesOperation,
 } from '@inzpro/domain/modules/staff/staff-activity'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Option, String as Str } from 'effect'
@@ -58,6 +59,7 @@ describe('StaffActivity', () => {
         operation => operation !== clearCompatibilityFlagOperation,
       ),
       proposeChamberUpdateOperation,
+      submitCandidatesOperation,
     ]
 
     expect([...staffOperations].sort()).toEqual([...mutations, ...proposalTools].sort())
