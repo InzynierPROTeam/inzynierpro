@@ -484,7 +484,11 @@ integration('work on submissions', shared => {
         const id = Uuid.make(candidateIds[0] ?? '')
         expect(candidateIds).toEqual([id, id])
 
-        const candidateHistory = editor.client.Candidates.ListCandidateHistory({params:{id},query:{}})
+        const candidateHistory = editor.client.Candidates.ListCandidateHistory({
+          params: { id },
+          query: {},
+        })
+
         const detail = editor.client.Candidates.GetCandidate({ params: { id } })
         expect(yield* detail).toMatchObject({
           origin: 'recalled',
@@ -518,7 +522,10 @@ integration('work on submissions', shared => {
           status: 'rejected',
           question: '[redacted]',
         })
-        expect((yield* candidateHistory).data).toMatchObject([{ status: 'new' }, { status: 'rejected', reason: 'not_a_question' }])
+        expect((yield* candidateHistory).data).toMatchObject([
+          { status: 'new' },
+          { status: 'rejected', reason: 'not_a_question' },
+        ])
 
         expect(tagOf(withoutQuestion)).toBe('WorkConflict')
         expect(yield* recalls).toMatchObject([
