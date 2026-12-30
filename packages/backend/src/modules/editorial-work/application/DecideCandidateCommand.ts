@@ -1,5 +1,6 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { candidateDecisionSources } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema, Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
@@ -27,13 +28,21 @@ export const execute = Effect.fn('EditorialWork.DecideCandidateCommand.execute')
       staffChanges.perform(
         actorId,
         contentEditPermission,
-        candidateRepository
-          .decide(actorId, id, input)
-          .pipe(
-            Effect.flatMap(changed =>
-              changed ? Effect.succeed(true) : Effect.fail(new RefusedDecision()),
-            ),
-          ),
+        Effect.gen(function* () {
+          const changed = yield* candidateRepository.decide(
+            id,
+            input.status,
+            candidateDecisionSources(input.status),
+          )
+
+          if (!changed) {
+            return yield* new RefusedDecision()
+          }
+
+          yield* candidateRepository.record(actorId, id, input)
+
+          return true
+        }),
         () => ({
           operation: 'decide_candidate',
           resourceId: id,

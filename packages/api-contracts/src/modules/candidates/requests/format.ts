@@ -1,3 +1,4 @@
+import { writtenCandidate, oralCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import { qualificationKindCodes } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import {
   qualificationScopeCodes,
@@ -12,10 +13,9 @@ import { Schema, DateTime, Option } from 'effect'
 
 export const candidateValidation = { onExcessProperty: 'error' } as const
 const optional = Schema.optionalKey
-const externalUuidVersion = 4
+const externalUuidVersion = 7
 const maximumRating = 3
 const maximumFreshness = 100
-const maximumBatchSize = 5000
 const aiBasis = 'ai'
 const architectureBasis = 'iarp-act'
 const id = Schema.String.check(Schema.isUUID(externalUuidVersion))
@@ -168,14 +168,14 @@ const common = {
 
 const oral = {
   ...common,
-  kind: Schema.Literal('oral'),
+  kind: Schema.Literal(oralCandidate),
   answer: text,
   classification: optional(oralClassification),
 }
 
 const written = {
   ...common,
-  kind: Schema.Literal('written'),
+  kind: Schema.Literal(writtenCandidate),
   answers: optional(
     Schema.Array(Schema.Struct({ text: CandidateText, correct: optional(Schema.Boolean) })),
   ),
@@ -190,11 +190,6 @@ export const ImportedCandidate = Schema.Union([
   Schema.Struct({ ...oral, externalId: id }),
   Schema.Struct({ ...written, externalId: id }),
 ])
-
-export const CandidateBatch = Schema.Array(ImportedCandidate).check(
-  Schema.isMinLength(1),
-  Schema.isMaxLength(maximumBatchSize),
-)
 
 export const CandidateCatalogue = Schema.Struct({
   documents: Schema.Array(
@@ -218,25 +213,8 @@ export const CandidateCatalogue = Schema.Struct({
   subcategories: Schema.Array(Schema.Struct({ id, categoryId: id, name: CandidateText })),
 })
 
-const file = Schema.String.check(Schema.isPattern(/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/u))
-
-export const CandidateManifest = Schema.Struct({
-  format: Schema.Literal('inzynierpro.candidates'),
+export const CandidateImport = Schema.Struct({
   version: Schema.Literal(2),
-  catalogue: file,
-  batches: Schema.Array(file).check(Schema.isMinLength(1)),
-  assets: Schema.Array(
-    Schema.Struct({
-      id,
-      path: Schema.String.check(Schema.isPattern(/^assets\/[a-f0-9-]+\.(?:png|jpg|webp)$/u)),
-      mediaType: Schema.Literals(['image/png', 'image/jpeg', 'image/webp']),
-    }),
-  ),
-  counts: Schema.Struct({ oral: count, written: count }),
-})
-
-export const CandidateArchive = Schema.Struct({
-  manifest: CandidateManifest,
-  catalogue: CandidateCatalogue,
-  batches: Schema.Array(CandidateBatch),
+  ...CandidateCatalogue.fields,
+  candidates: Schema.Array(ImportedCandidate).check(Schema.isMinLength(1)),
 })

@@ -2,7 +2,7 @@ import { Schema } from 'effect'
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
-import { staffOperationErrors as error } from '~api-contracts/modules/learning-content/api.js'
+import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -22,19 +22,19 @@ import {
 export const ListCandidateBatchesEndpoint = HttpApiEndpoint.get(
   'ListCandidateBatches',
   '/batches',
-  { query: OffsetPagination, success: BatchesPage, error },
+  { query: OffsetPagination, success: BatchesPage, error: staffOperationErrors },
 ).middleware(AccountReadLimit)
 
 export const ListCandidatesEndpoint = HttpApiEndpoint.get('ListCandidates', '/', {
   query: CandidateQuery,
   success: CandidatesPage,
-  error,
+  error: staffOperationErrors,
 }).middleware(AccountReadLimit)
 
 export const GetCandidateEndpoint = HttpApiEndpoint.get('GetCandidate', '/:id', {
   params: CandidateParams,
   success: CandidateDetail,
-  error,
+  error: staffOperationErrors,
 }).middleware(AccountReadLimit)
 
 export const ListCandidateHistoryEndpoint = HttpApiEndpoint.get(
@@ -44,21 +44,21 @@ export const ListCandidateHistoryEndpoint = HttpApiEndpoint.get(
     params: CandidateParams,
     query: OffsetPagination,
     success: CandidateHistoryPage,
-    error,
+    error: staffOperationErrors,
   },
 ).middleware(AccountReadLimit)
 
 export const AddCandidateEndpoint = HttpApiEndpoint.post('AddCandidate', '/', {
   payload: ManualCandidate,
   success: CandidateReceipt,
-  error,
+  error: staffOperationErrors,
 }).middleware(AccountWriteLimit)
 
 export const DecideCandidateEndpoint = HttpApiEndpoint.post('DecideCandidate', '/:id', {
   params: CandidateParams,
   payload: CandidateDecision,
   success: Schema.Boolean,
-  error,
+  error: staffOperationErrors,
 }).middleware(AccountWriteLimit)
 
 export const CandidatesApi = HttpApiGroup.make('Candidates')

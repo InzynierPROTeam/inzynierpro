@@ -1,4 +1,5 @@
 import { CandidateText } from '@inzpro/api-contracts/modules/candidates/requests/format'
+import { oralCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import { CandidateKind, candidateKinds } from '@inzpro/domain/modules/candidates/candidate'
 import { Button } from '@inzpro/ui/components/button'
 import { Textarea } from '@inzpro/ui/components/textarea'
@@ -21,7 +22,7 @@ export const AddCandidateSection = () => {
 
   const form = useForm({
     validationLogic: revalidateLogic(),
-    defaultValues: { question: '', kind: CandidateKind.make('oral') },
+    defaultValues: { question: '', kind: CandidateKind.make(oralCandidate) },
     validators: {
       onSubmit: Schema.toStandardSchemaV1(
         Schema.Struct({ question: CandidateText, kind: CandidateKind }),

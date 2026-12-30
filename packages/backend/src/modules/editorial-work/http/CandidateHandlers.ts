@@ -3,6 +3,7 @@ import { DirectCandidate } from '@inzpro/api-contracts/modules/candidates/reques
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { manualOrigin } from '@inzpro/domain/modules/candidates/candidate'
 import { Effect, Option, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
@@ -53,7 +54,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
         const result = yield* SubmitCandidatesCommand.execute({
           actorId: (yield* CurrentUser).id,
           input: {
-            origin: 'manual',
+            origin: manualOrigin,
             label: 'Admin',
             candidates: [{ kind, question, metadata }],
           },

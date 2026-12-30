@@ -21,14 +21,21 @@ for (const changed of [true, false]) {
             Effect.tap(value => journal.note(change(value).operation)),
           ),
       }),
-      Layer.mock(CandidateRepository)({ decide: () => Effect.succeed(changed) }),
+      Layer.mock(CandidateRepository)({
+        decide: (_, __, sources) => {
+          expect(sources).toEqual(['rejected', 'needs_review'])
+
+          return Effect.succeed(changed)
+        },
+        record: () => journal.note('history'),
+      }),
     )
 
     return Effect.gen(function* () {
       yield* DecideCandidateCommand.execute({ actorId, id: actorId, input: { status: 'new' } })
       expect(journal.entries).toEqual(
         changed
-          ? ['begin', 'content:edit', 'decide_candidate', 'commit']
+          ? ['begin', 'content:edit', 'history', 'decide_candidate', 'commit']
           : ['begin', 'content:edit', 'rollback'],
       )
     }).pipe(Effect.provide(layer))

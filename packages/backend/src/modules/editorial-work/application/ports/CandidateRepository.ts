@@ -31,9 +31,13 @@ export class CandidateRepository extends Context.Service<
   CandidateRepository,
   {
     readonly submit: (
-      actorId: UserId,
       input: CandidateSubmission,
     ) => Stored<{ readonly batchId: Uuid; readonly candidates: readonly [Receipt, ...Receipt[]] }>
-    readonly decide: (actorId: UserId, id: Uuid, input: Decision) => Stored<boolean>
+    readonly record: (actorId: UserId, id: Uuid, input: Decision) => Stored<void>
+    readonly decide: (
+      id: Uuid,
+      status: Decision['status'],
+      sources: readonly CandidateStatus[],
+    ) => Stored<boolean>
   }
 >()('backend/editorial-work/CandidateRepository') {}

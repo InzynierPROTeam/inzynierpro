@@ -1,8 +1,5 @@
 import { Uuid } from '@inzpro/domain/common/id'
-import {
-  CandidateStatus,
-  candidateDecisionSources,
-} from '@inzpro/domain/modules/candidates/candidate'
+import { CandidateStatus } from '@inzpro/domain/modules/candidates/candidate'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
@@ -32,9 +29,16 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
     execute: row => sql`INSERT INTO ${e} ${sql.insert(row)}`,
   }),
   decide: SqlSchema.findOneOption({
-    Request: Schema.Struct({ id: Uuid, status: CandidateStatus }),
+    Request: Schema.Struct({
+      id: Uuid,
+      status: CandidateStatus,
+      sources: Schema.Array(CandidateStatus),
+    }),
     Result: receipt.Result,
-    execute: ({ id, status }) => sql`UPDATE ${c} SET status=${status} WHERE ${c.id}=${id}
-AND ${c.status} IN ${sql.in(candidateDecisionSources(status))} RETURNING ${receipt.columns}`,
+    execute: ({ id, status, sources }) => sql`UPDATE ${c}
+      SET status = ${status}
+      WHERE ${c.id} = ${id}
+        AND ${c.status} IN ${sql.in(sources)}
+      RETURNING ${receipt.columns}`,
   }),
 })

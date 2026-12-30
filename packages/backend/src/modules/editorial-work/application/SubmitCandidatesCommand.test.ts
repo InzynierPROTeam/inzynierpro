@@ -21,6 +21,7 @@ it.effect('records the candidate operation before committing', () => {
         ),
     }),
     Layer.mock(CandidateRepository)({
+      record: () => journal.note('history'),
       submit: () =>
         Effect.succeed({
           batchId: actorId,
@@ -38,6 +39,6 @@ it.effect('records the candidate operation before committing', () => {
         candidates: [{ kind: 'oral', question: 'Test?', metadata: {} }],
       },
     })
-    expect(journal.entries).toEqual(['begin', 'content:edit', 'add_candidate', 'commit'])
+    expect(journal.entries).toEqual(['begin', 'content:edit', 'history', 'add_candidate', 'commit'])
   }).pipe(Effect.provide(layer))
 })

@@ -1,5 +1,10 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import {
+  newCandidate,
+  reviewCandidate,
+  rejectedCandidate,
+} from '@inzpro/domain/modules/candidates/candidate'
+import {
   CandidateKind,
   CandidateOrigin,
   CandidateStatus,
@@ -21,13 +26,13 @@ export const CandidateQuery = Schema.Struct({
 })
 
 export const CandidateDecision = Schema.Union([
-  Schema.Struct({ status: Schema.Literal('new') }),
+  Schema.Struct({ status: Schema.Literal(newCandidate) }),
   Schema.Struct({
-    status: Schema.Literal('rejected'),
+    status: Schema.Literal(rejectedCandidate),
     reason: RejectionReason,
     note: Schema.optionalKey(CandidateText),
   }),
-  Schema.Struct({ status: Schema.Literal('needs_review'), note: CandidateText }),
+  Schema.Struct({ status: Schema.Literal(reviewCandidate), note: CandidateText }),
 ])
 
 export const ManualCandidate = Schema.JsonObject.check(

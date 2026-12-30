@@ -1,4 +1,5 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { newCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
@@ -19,7 +20,18 @@ export const execute = Effect.fn('EditorialWork.SubmitCandidatesCommand.execute'
     staffChanges.perform(
       actorId,
       contentEditPermission,
-      candidateRepository.submit(actorId, input),
+      candidateRepository
+        .submit(input)
+        .pipe(
+          Effect.tap(result =>
+            Effect.forEach(
+              result.candidates,
+              candidate =>
+                candidateRepository.record(actorId, candidate.id, { status: newCandidate }),
+              { discard: true },
+            ),
+          ),
+        ),
       result => ({
         operation: 'add_candidate',
         resourceId: result.batchId,

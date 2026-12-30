@@ -13,7 +13,7 @@ export const layer = Layer.effect(
     const statements = makeCandidateStatements(yield* SqlClient.SqlClient)
 
     return CandidateRepository.of({
-      submit: Effect.fn('EditorialWork.SqlCandidateRepository.submit')(function* (actorId, input) {
+      submit: Effect.fn('EditorialWork.SqlCandidateRepository.submit')(function* (input) {
         const { id: batchId } = yield* statements.batch({
           origin: input.origin,
           label: input.label,
@@ -22,39 +22,28 @@ export const layer = Layer.effect(
         })
 
         const candidates = yield* Effect.forEach(input.candidates, candidate =>
-          Effect.gen(function* () {
-            const saved = yield* statements.add({
-              ...candidate,
-              origin: input.origin,
-              batchId,
-              externalId: Option.none(),
-            })
-
-            yield* statements.event({
-              candidateId: saved.id,
-              actorId: Option.some(actorId),
-              status: saved.status,
-              reason: Option.none(),
-              note: Option.none(),
-            })
-
-            return saved
+          statements.add({
+            ...candidate,
+            origin: input.origin,
+            batchId,
+            externalId: Option.none(),
           }),
         )
 
         return { batchId, candidates }
       }, wrap),
       decide: Effect.fn('EditorialWork.SqlCandidateRepository.decide')(function* (
+        id,
+        status,
+        sources,
+      ) {
+        return Option.isSome(yield* statements.decide({ id, status, sources }))
+      }, wrap),
+      record: Effect.fn('EditorialWork.SqlCandidateRepository.record')(function* (
         actorId,
         id,
         input,
       ) {
-        const saved = yield* statements.decide({ id, status: input.status })
-
-        if (Option.isNone(saved)) {
-          return false
-        }
-
         yield* statements.event({
           candidateId: id,
           actorId: Option.some(actorId),
@@ -62,8 +51,6 @@ export const layer = Layer.effect(
           reason: Option.fromUndefinedOr(input.reason),
           note: Option.fromUndefinedOr(input.note),
         })
-
-        return true
       }, wrap),
     })
   }),
