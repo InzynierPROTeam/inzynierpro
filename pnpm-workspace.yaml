@@ -11,9 +11,9 @@ catalog:
   '@effect/sql-pg': 4.2.2
   '@effect/vitest': 4.2.2
   '@vitejs/plugin-react': 6.4.0
-  '@effect/tsgo': 0.79.0
+  '@effect/tsgo': 0.80.0
   '@tailwindcss/vite': 4.3.5
-  '@tanstack/react-router-devtools': 1.167.5
+  '@tanstack/react-router-devtools': 1.167.7
   '@total-typescript/tsconfig': 1.0.4
   '@vercel/nft': 1.11.23
   '@types/js-cookie': 3.0.6
@@ -28,7 +28,7 @@ catalog:
   marked: 18.4.4
   oxfmt: 0.84.0
   oxc-parser: 0.164.0
-  oxlint: 1.98.0
+  oxlint: 1.99.0
   oxlint-tsgolint: 7.1.2000
   effect: 4.2.2
   oxc-transform-react: 0.164.0
@@ -38,7 +38,7 @@ catalog:
   ua-parser-js: 2.0.11
   turbo: 2.11.17
   typescript: 7.1.2
-  vite: 8.4.5
+  vite: 8.4.6
   vite-plugin-icons-spritesheet: 3.1.0
   vitest: 5.1.2
   '@playwright/test': 1.66.1
@@ -46,9 +46,9 @@ catalog:
   wrangler: 4.177.0
   '@oxlint/plugins': 1.99.0
   '@fontsource-variable/nunito-sans': 5.3.1
-  '@tanstack/react-router': 1.171.0
-  '@tanstack/react-router-ssr-query': 1.167.3
-  '@tanstack/react-start': 1.170.1
+  '@tanstack/react-router': 1.172.1
+  '@tanstack/react-router-ssr-query': 1.167.4
+  '@tanstack/react-start': 1.170.3
   'react': 19.3.1
   'react-dom': 19.3.1
   react-intersection-observer: 11.0.1
@@ -58,22 +58,22 @@ catalog:
   '@ui-sdk/core': 0.1.0-beta.26
   '@ui-sdk/react': 0.1.0-beta.26
   'lucide-react': 1.96.0
-  '@zumer/snapdom': 3.11.0
+  '@zumer/snapdom': 3.11.1
   'react-cookie-manager': 5.4.1
   'js-cookie': 3.0.8
-  '@better-auth/mcp': 1.7.31
-  '@better-auth/oauth-provider': 1.7.31
-  better-auth: 1.7.31
+  '@better-auth/mcp': 1.7.32
+  '@better-auth/oauth-provider': 1.7.32
+  better-auth: 1.7.32
   pg: 8.23.1
   redis: 6.4.0
   input-otp: 1.5.0
   '@tanstack/react-form': 1.33.6
-  '@better-auth/core': 1.7.31
+  '@better-auth/core': 1.7.32
   zod: 4.6.7
   '@opencoredev/email-sdk': 3.1.0
-  react-email: 6.11.21
-  '@react-email/ui': 6.11.21
-  tailwind-variants: 4.1.0
+  react-email: 6.11.23
+  '@react-email/ui': 6.11.23
+  tailwind-variants: 4.2.1
   '@alchemy.run/cloudflare': 2.0.0-beta.88
   alchemy: 2.0.0-beta.88
   ts-fsrs: 6.0.1
@@ -84,7 +84,7 @@ catalog:
   '@pdf-lib/fontkit': 1.1.1
   '@shadcn/lint': 0.2.5
   motion: 15.0.3
-  '@tanstack/react-table': 9.3.7
+  '@tanstack/react-table': 9.3.8
   '@inlang/paraglide-js': 3.5.1
   '@inlang/plugin-m-function-matcher': 2.4.6
   '@inlang/plugin-message-format': 4.6.4
