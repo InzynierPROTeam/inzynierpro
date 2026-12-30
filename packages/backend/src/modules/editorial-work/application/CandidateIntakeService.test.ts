@@ -21,6 +21,7 @@ it.effect('audits the batch under the edit grant', () => {
         ),
     }),
     Layer.mock(CandidateRepository)({
+      record: () => journal.note('history'),
       submit: () =>
         Effect.succeed({
           batchId: actorId,
@@ -35,6 +36,6 @@ it.effect('audits the batch under the edit grant', () => {
       label: 'Admin',
       candidates: [{ kind: 'oral', question: 'Test?', metadata: {} }],
     })
-    expect(journal.entries).toEqual(['content:edit', 'add_candidate'])
+    expect(journal.entries).toEqual(['content:edit', 'history', 'add_candidate'])
   }).pipe(Effect.provide(CandidateIntakeService.layer.pipe(Layer.provideMerge(layer))))
 })

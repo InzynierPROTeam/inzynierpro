@@ -43,7 +43,8 @@ const call = (
                   ),
               }),
               Layer.mock(CandidateRepository)({
-                submit: (_, input) =>
+                record: () => journal.note('history'),
+                submit: input =>
                   journal.note(input.origin).pipe(
                     Effect.as({
                       batchId: actorId,
@@ -80,7 +81,14 @@ it.effect('audits a synchronous submission', () =>
       batchId: actorId,
       candidates: [{ status: 'new' }],
     })
-    expect(entries).toEqual(['begin', 'content:edit', 'mcp', 'submit_candidates', 'commit'])
+    expect(entries).toEqual([
+      'begin',
+      'content:edit',
+      'mcp',
+      'history',
+      'submit_candidates',
+      'commit',
+    ])
   }),
 )
 

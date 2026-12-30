@@ -3,6 +3,7 @@ import {
   candidateValidation,
 } from '@inzpro/api-contracts/modules/candidates/requests/format'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
+import { mcpOrigin } from '@inzpro/domain/modules/candidates/candidate'
 import { Array as Arr, Effect, Result, Schema } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
@@ -40,7 +41,7 @@ export const layer = CandidateToolkit.toLayer({
       return yield* SubmitCandidatesCommand.execute({
         actorId: userId,
         input: {
-          origin: 'mcp',
+          origin: mcpOrigin,
           label,
           description,
           candidates: valid,
