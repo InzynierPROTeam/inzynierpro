@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:19-alpine
+    image: ghcr.io/inzynierproteam/postgres:19-sjp20261204
+    build: ./infra/postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-user}
