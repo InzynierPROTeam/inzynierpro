@@ -1,10 +1,16 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { m } from '~admin/paraglide/messages.js'
+import { pageQuery } from '~admin/utils/table-search'
 
 import type { CandidateSearch } from './validation'
 
-export const queueRequest = ({ batchId, status, kind, page }: typeof CandidateSearch.Type) => ({
-  query: { batchId, status, kind, page },
+export const queueRequest = ({
+  batchId,
+  status,
+  kind,
+  ...search
+}: typeof CandidateSearch.Type) => ({
+  query: { batchId, status, kind, ...pageQuery(search) },
 })
 
 export const queueRoute = getRouteApi('/_authenticated/_staff/candidates/')
