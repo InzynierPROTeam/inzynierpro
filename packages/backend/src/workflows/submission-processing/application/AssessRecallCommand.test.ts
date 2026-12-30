@@ -1,10 +1,13 @@
 import { describe, expect, it } from '@effect/vitest'
+import { GeneralChamberId } from '@inzpro/domain/modules/exam-calendar/general-chamber'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option } from 'effect'
 import { idOf, recallSource } from '~backend/modules/editorial-work/testing/WorkItemSamples.js'
 import { EditorialQuestions } from '~backend/modules/learning-content/public.js'
+import { QualificationDirectory } from '~backend/modules/qualifications/public.js'
 import { SubmissionsForEditors } from '~backend/modules/submissions/public.js'
+import { recalledSet } from '~backend/modules/submissions/testing/SubmissionSamples.js'
 
 import { actorId, itemId, processingStubs } from '../testing/ProcessingStubs.js'
 import * as AssessRecallCommand from './AssessRecallCommand.js'
@@ -37,7 +40,31 @@ const assess = (known: boolean, current: boolean) => {
       Layer.mergeAll(
         layer,
         Layer.mock(SubmissionsForEditors)({
-          hasRecalledQuestion: () => Effect.succeed(known),
+          byReferences: () =>
+            Effect.succeed(
+              known
+                ? [
+                    {
+                      type: 'recalled_question_set',
+                      set: recalledSet,
+                      examSession: Option.none(),
+                      chamber: Option.none(),
+                      locationId: Option.none(),
+                      clientVersion: Option.none(),
+                    },
+                  ]
+                : [],
+            ),
+        }),
+        Layer.mock(QualificationDirectory)({
+          sessions: Effect.succeed([
+            {
+              id: recalledSet.context.examSessionId,
+              name: 'Sesja',
+              generalChamberId: GeneralChamberId.make(idOf(77)),
+              writtenAt: recalledSet.createdAt,
+            },
+          ]),
         }),
         Layer.mock(EditorialQuestions)({
           previews: () => Effect.succeed([{ ...preview, current }]),

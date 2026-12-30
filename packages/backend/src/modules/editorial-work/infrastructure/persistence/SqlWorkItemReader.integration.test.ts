@@ -16,6 +16,7 @@ import { WorkItemRepository } from '../../application/ports/WorkItemRepository.j
 import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import { historyOf } from '../../domain/WorkItemHistory.js'
 import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
+import { recalledMaterial } from '../../testing/WorkItemSamples.js'
 
 const limit = PageLimit.make(10)
 
@@ -347,6 +348,7 @@ integration('SqlWorkItemReader', shared => {
 
         yield* workItemRepository.save([
           WorkItemEvent.RecallAssessed({
+            recall: recalledMaterial,
             itemId: yield* WorkItemFixtures.createItem('task'),
             sourceId: setId,
             position,

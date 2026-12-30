@@ -14,6 +14,7 @@ import { WorkItemReader } from '../../application/ports/WorkItemReader.js'
 import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
 import { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
+import { recalledMaterial } from '../../testing/WorkItemSamples.js'
 
 const at = DateTime.makeUnsafe('2026-11-13T08:00:00.000Z')
 
@@ -505,6 +506,7 @@ integration('SqlWorkItemRepository', shared => {
         const assess = (assessment: 'candidate' | 'unusable') =>
           workItemRepository.save([
             WorkItemEvent.RecallAssessed({
+              recall: recalledMaterial,
               itemId,
               sourceId: setId,
               position,

@@ -1,5 +1,7 @@
 import { PageNumber } from '@inzpro/domain/common/pagination'
+import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { RejectionReason } from '@inzpro/domain/modules/candidates/candidate'
+import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import {
   getCandidateQueryOptions,
   listCandidateHistoryQueryOptions,
@@ -14,12 +16,15 @@ import { Link } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { BackLink } from '~admin/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { ItemLink } from '~admin/features/work/components/ItemLink'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
 import { detailRoute } from '../utils'
 import { CandidateDecisionForm } from './CandidateDecisionForm'
+
+const workItemTarget = 'work_item'
 
 export const CandidateSection = () => {
   const { session } = detailRoute.useRouteContext()
@@ -60,6 +65,17 @@ export const CandidateSection = () => {
                     }
                   />
                 ))}
+                {hasPermission(session, workItemsHandlePermission) &&
+                  record.links
+                    .filter(link => link.targetType === workItemTarget)
+                    .map(link => (
+                      <ItemLink
+                        key={link.targetId}
+                        id={WorkItemId.make(link.targetId)}
+                      >
+                        {m['candidates.work']()}
+                      </ItemLink>
+                    ))}
                 <CandidateDecisionForm status={record.status} />
                 <details>
                   <summary>{m['candidates.evidence']()}</summary>

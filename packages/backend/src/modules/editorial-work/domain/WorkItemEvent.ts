@@ -22,6 +22,17 @@ type RedactedField = {
   readonly redactionId: Uuid
 }
 
+export type RecalledMaterial = {
+  readonly label: string
+  readonly kind: 'oral' | 'written'
+  readonly question: string
+  readonly note: string | null
+  readonly generalChamberId: Uuid
+  readonly districtChamberId: Uuid | null
+  readonly examSessionId: Uuid
+  readonly qualificationPathId: Uuid
+}
+
 export type WorkItemEvent = Data.TaggedEnum<{
   Assigned: { readonly itemId: WorkItemId; readonly assigneeId: Option.Option<UserId> }
   Prioritized: { readonly itemId: WorkItemId; readonly priority: WorkPriority }
@@ -45,6 +56,7 @@ export type WorkItemEvent = Data.TaggedEnum<{
   Merged: { readonly itemId: WorkItemId; readonly toItemId: WorkItemId }
   TargetAdded: { readonly itemId: WorkItemId; readonly target: ItemTarget }
   RecallAssessed: {
+    readonly recall: RecalledMaterial
     readonly itemId: WorkItemId
     readonly sourceId: Uuid
     readonly position: RecalledQuestionPosition

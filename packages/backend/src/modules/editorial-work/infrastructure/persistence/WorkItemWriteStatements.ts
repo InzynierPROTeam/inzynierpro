@@ -21,6 +21,9 @@ import {
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
+  candidateBatches as batches,
+  questionCandidates as candidates,
+  candidateLinks,
   workAssessments,
   workEvents,
   workItemFixes,
@@ -82,6 +85,58 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
   `
 
   return {
+    ensureRecallBatch: SqlSchema.findOne({
+      Request: batches.insertSchema('origin', 'label', 'recalledSetId'),
+      Result: Table.select(batches.pick('id')).Result,
+      execute: row => sql`
+      INSERT INTO ${batches} ${sql.insert(row)}
+      ON CONFLICT (${Table.names(batches.recalledSetId)})
+      DO UPDATE SET ${Table.assignExcluded(batches.label)}
+      RETURNING ${batches.id}`,
+    }),
+    addRecall: SqlSchema.findOneOption({
+      Request: candidates.insertSchema(
+        'batchId',
+        'origin',
+        'kind',
+        'question',
+        'metadata',
+        'recalledPosition',
+      ),
+      Result: Table.select(candidates.pick('id')).Result,
+      execute: row => sql`
+      INSERT INTO ${candidates} ${sql.insert(row)}
+      ON CONFLICT (${Table.names(candidates.batchId, candidates.recalledPosition)}) DO NOTHING
+      RETURNING ${candidates.id}`,
+    }),
+    findRecall: SqlSchema.findOne({
+      Request: CandidateRow,
+      Result: Table.select(candidates.pick('id')).Result,
+      execute: ({ sourceId, position }) => sql`
+      SELECT ${candidates.id} FROM ${candidates}
+      JOIN ${batches} ON ${batches.id}=${candidates.batchId}
+      WHERE ${batches.recalledSetId}=${sourceId}
+        AND ${candidates.recalledPosition}=${position}`,
+    }),
+    rejectRecall: SqlSchema.findOneOption({
+      Request: Schema.Struct({ ...CandidateRow.fields, status: Schema.Literal('rejected') }),
+      Result: Table.select(candidates.pick('id')).Result,
+      execute: ({ sourceId, position, status }) => sql`
+      UPDATE ${candidates}
+      SET ${Table.names(candidates.status)}=${status}
+      FROM ${batches}
+      WHERE ${batches.id}=${candidates.batchId}
+        AND ${batches.recalledSetId}=${sourceId}
+        AND ${candidates.recalledPosition}=${position}
+        AND ${candidates.status}='new'
+      RETURNING ${candidates.id}`,
+    }),
+    linkRecall: SqlSchema.void({
+      Request: candidateLinks.insertSchema('candidateId', 'targetId', 'targetType'),
+      execute: row => sql`
+      INSERT INTO ${candidateLinks} ${sql.insert(row)}
+      ON CONFLICT DO NOTHING`,
+    }),
     lockTargetsOf: SqlSchema.void({
       Request: WorkItemId,
       execute: id => sql`

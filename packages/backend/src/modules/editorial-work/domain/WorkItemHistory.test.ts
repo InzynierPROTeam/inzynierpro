@@ -2,6 +2,7 @@ import { describe, expect, it } from '@effect/vitest'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { DateTime, Option } from 'effect'
 
+import { recalledMaterial } from '../testing/WorkItemSamples.js'
 import { idOf, itemIdOf, reportSource } from '../testing/WorkItemSamples.js'
 import { WorkItemEvent } from './WorkItemEvent.js'
 import { historyOf, historyOfBuild } from './WorkItemHistory.js'
@@ -72,6 +73,7 @@ describe('WorkItemHistory', () => {
     ],
     [
       WorkItemEvent.RecallAssessed({
+        recall: recalledMaterial,
         itemId,
         sourceId: idOf(3),
         position,

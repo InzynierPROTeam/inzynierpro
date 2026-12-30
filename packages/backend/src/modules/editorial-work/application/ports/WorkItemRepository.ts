@@ -60,6 +60,10 @@ export class WorkItemRepository extends Context.Service<
       id: WorkItemId,
       sources: Arr.NonEmptyReadonlyArray<CheckedSource>,
     ) => Effect.Effect<void, InfrastructureError>
+    readonly applyRecall: (
+      actorId: Option.Option<UserId>,
+      event: Extract<WorkItemEvent, { readonly _tag: 'RecallAssessed' }>,
+    ) => Effect.Effect<Option.Option<Uuid>, InfrastructureError>
     readonly save: (
       events: ReadonlyArray<WorkItemEvent>,
     ) => Effect.Effect<void, InfrastructureError>

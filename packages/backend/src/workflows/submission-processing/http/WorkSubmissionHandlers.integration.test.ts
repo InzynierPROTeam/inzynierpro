@@ -470,6 +470,34 @@ integration('work on submissions', shared => {
 
         expect(yield* recalls).toMatchObject([{ assessment: 'candidate', questionId: null }])
 
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'candidate', questionId: null },
+        })
+
+        const history = yield* editor.client.WorkItems.ListWorkHistory({ params, query: { limit } })
+
+        const candidateIds = history.data
+          .filter(event => event.value === 'candidate')
+          .map(event => event.relatedId)
+
+        const id = Uuid.make(candidateIds[0] ?? '')
+        expect(candidateIds).toEqual([id, id])
+
+        const candidateHistory = editor.client.Candidates.ListCandidateHistory({params:{id},query:{}})
+        const detail = editor.client.Candidates.GetCandidate({ params: { id } })
+        expect(yield* detail).toMatchObject({
+          origin: 'recalled',
+          question: 'Omów odbiór robót.',
+          status: 'new',
+          metadata: {
+            examSessionId: examConfiguration.examSessionId,
+            generalChamberId: expect.any(String),
+          },
+          links: [{ targetType: 'work_item', targetId: item.id }],
+        })
+        expect((yield* candidateHistory).data).toMatchObject([{ status: 'new' }])
+
         const withoutQuestion = yield* Effect.result(
           editor.client.WorkSubmissions.AssessRecall({
             params,
@@ -485,6 +513,12 @@ integration('work on submissions', shared => {
           params,
           payload: { sourceId, position: 1, field: 'text' },
         })
+
+        expect(yield* detail).toMatchObject({
+          status: 'rejected',
+          question: '[redacted]',
+        })
+        expect((yield* candidateHistory).data).toMatchObject([{ status: 'new' }, { status: 'rejected', reason: 'not_a_question' }])
 
         expect(tagOf(withoutQuestion)).toBe('WorkConflict')
         expect(yield* recalls).toMatchObject([
