@@ -49,7 +49,13 @@ const Edition = Schema.Struct({ id: DocumentEditionId, label: Schema.String })
 
 const PathName = Schema.Struct({ id: QualificationPathId, name: Schema.String })
 
+const matchDetails = {
+  snippet: Schema.String,
+  approximate: Schema.Boolean,
+}
+
 const questionMatchFields = {
+  ...matchDetails,
   questionId: Uuid,
   body: Schema.String,
   state: QuestionState,
@@ -58,21 +64,26 @@ const questionMatchFields = {
   openWorkItemCount: Schema.Int,
 }
 
+const rankedFields = {
+  ...matchDetails,
+  body: Schema.String,
+  state: Schema.String,
+  reasons: Schema.Array(Schema.String),
+}
+
 export const MaterialMatch = Schema.Union([
+  Schema.Struct({ ...rankedFields, candidateId: Uuid }),
+  Schema.Struct({ ...rankedFields, questionId: Uuid }),
   Schema.Struct({
-    candidateId: Schema.optionalKey(Uuid),
-    questionId: Schema.optionalKey(Uuid),
-    documentId: Schema.optionalKey(Uuid),
-    address: Schema.optionalKey(Schema.String),
-    body: Schema.String,
-    state: Schema.String,
-    snippet: Schema.String,
-    approximate: Schema.Boolean,
-    reasons: Schema.Array(Schema.String),
+    ...rankedFields,
+    documentId: ReferenceDocumentId,
+    address: DocumentSectionAddress,
   }),
+  Schema.Struct({ ...rankedFields, documentId: ReferenceDocumentId }),
   Schema.Struct({ ...questionMatchFields, documentAbbreviation: Schema.String }),
   Schema.Struct({ ...questionMatchFields, categoryName: Schema.String }),
   Schema.Struct({
+    ...matchDetails,
     documentId: ReferenceDocumentId,
     documentAbbreviation: Schema.String,
     editionId: DocumentEditionId,
@@ -81,6 +92,7 @@ export const MaterialMatch = Schema.Union([
     excerpt: Schema.String,
   }),
   Schema.Struct({
+    ...matchDetails,
     documentId: ReferenceDocumentId,
     abbreviation: Schema.String,
     title: Schema.String,

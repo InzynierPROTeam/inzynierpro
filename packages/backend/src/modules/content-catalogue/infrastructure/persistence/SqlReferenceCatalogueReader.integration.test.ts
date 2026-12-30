@@ -53,6 +53,26 @@ const statute = Effect.gen(function* () {
 
 integration('SqlReferenceCatalogueReader', shared => {
   shared.layer(examRuntime)(it => {
+    it.effect('ranks an exact unit address in the current edition', () =>
+      Effect.gen(function* () {
+        const referenceCatalogueReader = yield* ReferenceCatalogueReader
+        const { documentId } = yield* statute
+
+        const page = yield* referenceCatalogueReader.ranked({
+          kind: 'fragment',
+          documentId,
+          search: 'art. 5 ust. 1',
+        })
+
+        expect(page.data[0]).toMatchObject({
+          ownerId: documentId,
+          entryKey: 'art:5/ust:1',
+          approximate: false,
+          reasons: ['address'],
+        })
+      }),
+    )
+
     it.effect('lists a document with its published current edition and its paths', () =>
       Effect.gen(function* () {
         const referenceCatalogueReader = yield* ReferenceCatalogueReader
@@ -183,7 +203,7 @@ integration('SqlReferenceCatalogueReader', shared => {
 
         const editionId = yield* SourceWorld.storedEdition(documentId, {
           availability: 'pdf_only',
-          pdfAssetId: Option.some(yield* SourceWorld.storedPdf(71)),
+          pdfAssetId: Option.some(yield* SourceWorld.storedPdf(81)),
         })
 
         yield* SourceFixtures.publishEdition(editionId)
@@ -194,7 +214,7 @@ integration('SqlReferenceCatalogueReader', shared => {
 
         const description = yield* SourceWorld.storedEdition(described, {
           availability: 'metadata_only',
-          pdfAssetId: Option.some(yield* SourceWorld.storedPdf(72)),
+          pdfAssetId: Option.some(yield* SourceWorld.storedPdf(82)),
         })
 
         yield* SourceFixtures.publishEdition(description)
@@ -205,7 +225,7 @@ integration('SqlReferenceCatalogueReader', shared => {
         )
 
         expect(yield* referenceCatalogueReader.documentPdfStorageKey(documentId)).toEqual(
-          Option.some('probe/sources/71'),
+          Option.some('probe/sources/81'),
         )
         expect(yield* referenceCatalogueReader.documentPdfStorageKey(textOnly)).toEqual(
           Option.none(),
@@ -213,7 +233,7 @@ integration('SqlReferenceCatalogueReader', shared => {
         expect(
           (yield* referenceCatalogueReader.documents({ id: documentId, limit })).data,
         ).toMatchObject([
-          { currentEdition: Option.some({ hasStructure: false, pageCount: Option.some(71) }) },
+          { currentEdition: Option.some({ hasStructure: false, pageCount: Option.some(81) }) },
         ])
       }),
     )

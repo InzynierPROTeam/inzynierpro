@@ -10,6 +10,7 @@ import {
   CandidateStatus,
   RejectionReason,
 } from '@inzpro/domain/modules/candidates/candidate'
+import { maximumQuestionSearchLength } from '@inzpro/domain/modules/learning-content/question-draft'
 import { workSearchMaxLength } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema, Result } from 'effect'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
@@ -27,7 +28,7 @@ export const BatchQuery = Schema.Struct({
 export const CandidateQuery = Schema.Struct({
   ...OffsetPagination.fields,
   batchId: Schema.optional(Uuid),
-  search: BatchQuery.fields.search,
+  search: Schema.optional(Schema.String.check(Schema.isMaxLength(maximumQuestionSearchLength))),
   origin: Schema.optional(CandidateOrigin),
   kind: Schema.optional(CandidateKind),
   status: Schema.optional(CandidateStatus),

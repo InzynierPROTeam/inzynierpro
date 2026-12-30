@@ -215,9 +215,9 @@ export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
         uniqueColumn: sql`question_id`,
       },
       rows: filter => sql`
-        SELECT catalogue.* ${filter.search?.trim() ? sql`, hit.snippet, hit.approximate` : sql``}
+        SELECT catalogue.* ${filter.search?.trim() ? sql`, coalesce(hit.snippet, '') AS snippet, coalesce(hit.approximate,false) AS approximate` : sql``}
         FROM ${catalogue}
-        ${filter.search?.trim() ? sql`LEFT JOIN search_material(${filter.search.trim()}, true, 'oral') hit ON hit.owner_id = catalogue.question_id` : sql``}
+        ${filter.search?.trim() ? sql`LEFT JOIN search_material(${filter.search.trim()}, true, 'oral', NULL, NULL, ${filter.state ?? null}, ${filter.pathId ?? null}) hit ON hit.owner_id = catalogue.question_id` : sql``}
         WHERE ${catalogueConditions(filter)}
       `,
     }),

@@ -25,6 +25,8 @@ const editionOrNull = <Id>(id: Option.Option<Id>, label: Option.Option<string>) 
   Option.getOrNull(Option.all({ id, label }))
 
 export const toWrittenMatch = (question: WrittenQuestionSummary) => ({
+  snippet: question.snippet ?? question.body,
+  approximate: question.approximate ?? false,
   questionId: question.questionId,
   documentAbbreviation: question.documentAbbreviation,
   body: question.body,
@@ -35,6 +37,8 @@ export const toWrittenMatch = (question: WrittenQuestionSummary) => ({
 })
 
 export const toOralMatch = (question: OralQuestionSummary) => ({
+  snippet: question.snippet ?? question.body,
+  approximate: question.approximate ?? false,
   questionId: question.questionId,
   categoryName: question.categoryName,
   body: question.body,
@@ -47,6 +51,8 @@ export const toOralMatch = (question: OralQuestionSummary) => ({
 export const toPathName = ({ id, name }: ContentPath) => ({ id, name })
 
 export const toDocumentMatch = (document: ContentDocument) => ({
+  snippet: document.title,
+  approximate: false,
   documentId: document.id,
   abbreviation: document.abbreviation,
   title: document.title,
@@ -58,6 +64,8 @@ export const toDocumentMatch = (document: ContentDocument) => ({
 
 export const toFragmentMatch = ({ content, title, ...fragment }: FoundFragment) => ({
   ...fragment,
+  snippet: fragment.snippet ?? Option.getOrElse(title, () => fragment.address),
+  approximate: fragment.approximate ?? false,
   title: Option.getOrNull(title),
   excerpt: Option.match(content, {
     onNone: () => '',

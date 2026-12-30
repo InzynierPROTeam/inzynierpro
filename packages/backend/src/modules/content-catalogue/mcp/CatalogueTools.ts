@@ -1,7 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -12,14 +12,13 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { QuestionStateFilter } from '@inzpro/domain/modules/learning-content/question-draft'
-import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
-import { StaffAccess } from '~backend/modules/staff/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 import {
   contentAccessRefusal,
@@ -31,10 +30,10 @@ import * as GetOralQuestionQuery from '../application/oral/GetOralQuestionQuery.
 import * as GetOralRevisionQuery from '../application/oral/GetOralRevisionQuery.js'
 import * as ListOralQuestionsQuery from '../application/oral/ListOralQuestionsQuery.js'
 import * as ListOralRevisionsQuery from '../application/oral/ListOralRevisionsQuery.js'
-import { ReferenceCatalogueReader } from '../application/ports/ReferenceCatalogueReader.js'
 import * as GetCatalogueDocumentFragmentQuery from '../application/reference/GetCatalogueDocumentFragmentQuery.js'
 import * as ListContentDocumentsQuery from '../application/reference/ListContentDocumentsQuery.js'
 import * as SearchFragmentsQuery from '../application/reference/SearchFragmentsQuery.js'
+import * as SearchMaterialQuery from '../application/reference/SearchMaterialQuery.js'
 import * as GetWrittenQuestionQuery from '../application/written/GetWrittenQuestionQuery.js'
 import * as GetWrittenRevisionQuery from '../application/written/GetWrittenRevisionQuery.js'
 import * as ListWrittenQuestionsQuery from '../application/written/ListWrittenQuestionsQuery.js'
@@ -111,20 +110,18 @@ const search = Effect.fnUntraced(function* (actorId: UserId, input: SearchInput)
   }
 
   if (type === candidateMaterial || input.similarTo || (text?.trim() && !address)) {
-    const staffAccess = yield* StaffAccess
-    yield* staffAccess.requireContentAccess(actorId)
-    const referenceCatalogueReader = yield* ReferenceCatalogueReader
-    const kind = searchKinds[type]
-
-    const page = yield* referenceCatalogueReader.ranked({
-      ...window,
-      kind,
-      search: text,
-      similarTo: input.similarTo,
-      documentId,
-      pathId,
-      state,
-      address,
+    const page = yield* SearchMaterialQuery.execute({
+      actorId,
+      filter: {
+        ...window,
+        kind: searchKinds[type],
+        search: text,
+        similarTo: input.similarTo,
+        documentId,
+        pathId,
+        state,
+        address,
+      },
     })
 
     return found(type, {
@@ -134,9 +131,13 @@ const search = Effect.fnUntraced(function* (actorId: UserId, input: SearchInput)
           case candidateMaterial:
             return { ...match, candidateId: ownerId }
           case fragmentMaterial:
-            return { ...match, documentId: ownerId, address: entryKey }
+            return {
+              ...match,
+              documentId: ReferenceDocumentId.make(ownerId),
+              address: DocumentSectionAddress.make(entryKey),
+            }
           case documentMaterial:
-            return { ...match, documentId: ownerId }
+            return { ...match, documentId: ReferenceDocumentId.make(ownerId) }
           default:
             return { ...match, questionId: ownerId }
         }

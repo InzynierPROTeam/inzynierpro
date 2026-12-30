@@ -83,7 +83,7 @@ export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
     },
     rows: query => sql`SELECT ${summary.columns} ${query.search?.trim() ? sql`, hit.snippet, hit.approximate` : sql``}
 FROM ${c} JOIN ${b} ON ${b.id}=${c.batchId}
-${query.search?.trim() ? sql`JOIN search_material(${query.search.trim()},true,'candidate') hit ON hit.owner_id=${c.id}` : sql``}
+${query.search?.trim() ? sql`JOIN search_material(${query.search.trim()},true,'candidate',NULL,NULL,${query.status ?? null},NULL,NULL,${query.batchId ?? null},${query.kind ?? null},${query.origin ?? null}) hit ON hit.owner_id=${c.id}` : sql``}
 WHERE TRUE
 ${query.batchId ? sql`AND ${c.batchId}=${query.batchId}` : sql``}
 ${query.kind ? sql`AND ${c.kind}=${query.kind}` : sql``}
