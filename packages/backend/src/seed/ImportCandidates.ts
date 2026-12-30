@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { NodeRuntime } from '@effect/platform-node'
@@ -8,21 +7,17 @@ import { Transaction } from '~backend/runtime/database/Transaction.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
-import { importCandidates, InvalidCandidateArchive } from './CandidateArchive.js'
+import { importCandidates, InvalidCandidateImport } from './CandidateImport.js'
 
 const connections = 2
 const [file, ...rest] = process.argv.slice(2)
 
 Effect.gen(function* () {
   if (!file || rest.length > 0) {
-    return yield* new InvalidCandidateArchive({ location: 'expected one ZIP path' })
+    return yield* new InvalidCandidateImport({ location: 'expected one JSON path' })
   }
 
-  const bytes = yield* Effect.tryPromise(() =>
-    readFile(resolve(process.env.INIT_CWD ?? process.cwd(), file)),
-  )
-
-  const totals = yield* importCandidates(bytes)
+  const totals = yield* importCandidates(resolve(process.env.INIT_CWD ?? process.cwd(), file))
   yield* Effect.logInfo(JSON.stringify(totals))
 }).pipe(
   Effect.provide(
@@ -35,7 +30,7 @@ Effect.gen(function* () {
       process.exitCode = 1
 
       yield* Console.error(
-        error instanceof InvalidCandidateArchive ? error.location : 'Candidate import failed',
+        error instanceof InvalidCandidateImport ? error.location : 'Candidate import failed',
       )
     }),
   ),
