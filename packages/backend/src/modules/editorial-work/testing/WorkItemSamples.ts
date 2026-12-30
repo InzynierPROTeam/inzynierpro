@@ -44,3 +44,14 @@ export const itemOf = (changes: Partial<WorkItem> = {}): WorkItem => ({
   hasActiveSuccessor: false,
   ...changes,
 })
+
+export const recalledMaterial = {
+  label: 'Sesja',
+  kind: 'oral',
+  question: 'Test?',
+  note: null,
+  generalChamberId: idOf(95),
+  districtChamberId: null,
+  examSessionId: idOf(96),
+  qualificationPathId: idOf(97),
+} as const

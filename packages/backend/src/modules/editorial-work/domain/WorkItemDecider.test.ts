@@ -5,6 +5,7 @@ import { EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import { workStatusValues } from '@inzpro/domain/modules/work-items/work-item'
 import { DateTime, Effect, Option } from 'effect'
 
+import { recalledMaterial } from '../testing/WorkItemSamples.js'
 import {
   appSource,
   idOf,
@@ -286,7 +287,14 @@ describe('WorkItemDecider', () => {
         sourceId: typeof recallSource.id,
         assessment: 'duplicate' | 'candidate',
         questionId: Option.Option<typeof recallSource.id>,
-      ) => WorkItemCommand.AssessRecall({ sourceId, position, assessment, questionId })
+      ) =>
+        WorkItemCommand.AssessRecall({
+          recall: recalledMaterial,
+          sourceId,
+          position,
+          assessment,
+          questionId,
+        })
 
       const candidate = assess(recallSource.id, 'candidate', Option.none())
       const events = yield* WorkItemDecider.decide(recall, candidate)

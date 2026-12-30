@@ -209,6 +209,7 @@ class CandidateBatchesRow extends Model.Class<CandidateBatchesRow>(
   origin: CandidateOrigin,
   label: Schema.String,
   description: Model.FieldOption(Schema.String),
+  recalledSetId: Model.FieldOption(Uuid),
   catalogue: nullableJsonColumn(Schema.JsonObject),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
 }) {}
@@ -219,6 +220,7 @@ class QuestionCandidatesRow extends Model.Class<QuestionCandidatesRow>(
   id: Model.GeneratedByDb(Uuid),
   batchId: Uuid,
   origin: CandidateOrigin,
+  recalledPosition: Model.FieldOption(Schema.Int),
   externalId: Model.FieldOption(Uuid),
   kind: CandidateKind,
   question: Schema.String,

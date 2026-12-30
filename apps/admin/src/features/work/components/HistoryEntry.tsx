@@ -1,4 +1,5 @@
 import type { WorkHistoryEntry } from '@inzpro/api-contracts/modules/work-items/responses'
+import { contentEditPermission, hasPermission } from '@inzpro/domain/common/permission'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
   oralQuestionRevision,
@@ -7,6 +8,7 @@ import {
 import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import {
   WorkItemId,
+  assessmentCandidate,
   workEventFix,
   workEventDeveloped,
   workEventAssessment,
@@ -19,6 +21,7 @@ import {
 } from '@inzpro/domain/modules/work-items/work-item'
 import { joinWithDivider } from '@inzpro/utils/string'
 import { Link } from '@tanstack/react-router'
+import { staffRouteApi } from '~admin/features/staff/utils'
 import { m } from '~admin/paraglide/messages.js'
 import { formatTime } from '~admin/utils/format-time'
 
@@ -28,6 +31,8 @@ import { ItemLink } from './ItemLink'
 type HistoryEntryProps = { event: WorkHistoryEntry }
 
 export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
+  const { session } = staffRouteApi.useRouteContext()
+
   const actor =
     event.kind === workEventAttached && event.value === workSourceEliBuild
       ? m['work.system']()
@@ -70,7 +75,21 @@ export const HistoryEntry: React.FC<HistoryEntryProps> = ({ event }) => {
               {shortId(event.relatedId)}
             </Link>
           )}
-        {(event.kind === workEventAssessment || event.kind === workEventFix) && event.relatedId}
+        {event.kind === workEventAssessment &&
+          event.value === assessmentCandidate &&
+          event.relatedId &&
+          hasPermission(session, contentEditPermission) && (
+            <Link
+              className="underline underline-offset-4"
+              to="/candidates/$id"
+              params={{ id: event.relatedId }}
+            >
+              {m['candidates.question']()}
+            </Link>
+          )}
+        {((event.kind === workEventAssessment && event.value !== assessmentCandidate) ||
+          event.kind === workEventFix) &&
+          event.relatedId}
       </div>
       {event.reason && <p className="whitespace-pre-wrap">{event.reason}</p>}
     </li>

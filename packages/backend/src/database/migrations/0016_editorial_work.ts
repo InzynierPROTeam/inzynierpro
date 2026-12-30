@@ -142,12 +142,17 @@ export default Effect.gen(function* () {
     description text,
     catalogue jsonb,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
+    recalled_set_id uuid UNIQUE REFERENCES recalled_question_sets,
+    CHECK ((origin = 'recalled') = (recalled_set_id IS NOT NULL)),
     UNIQUE (id,origin)
   )`
   yield* sql`CREATE TABLE question_candidates (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     batch_id uuid NOT NULL,
     origin text NOT NULL,
+    recalled_position smallint,
+    UNIQUE (batch_id, recalled_position),
+    CHECK ((origin = 'recalled') = (recalled_position IS NOT NULL)),
     external_id uuid UNIQUE,
     kind text NOT NULL CHECK (kind IN ('written','oral')),
     question text NOT NULL,
@@ -182,4 +187,18 @@ export default Effect.gen(function* () {
     storage_key text NOT NULL,
     PRIMARY KEY (candidate_id,asset_id)
   )`
+  yield* sql`CREATE FUNCTION refresh_recalled_candidate() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      UPDATE question_candidates c
+      SET question = NEW.text,
+          metadata = c.metadata || jsonb_build_object('note',NEW.note)
+      FROM candidate_batches b
+      WHERE b.id = c.batch_id
+        AND b.recalled_set_id = NEW.recalled_question_set_id
+        AND c.recalled_position = NEW.position;
+      RETURN NEW;
+    END
+  $$`
+  yield* sql`CREATE TRIGGER refresh_recalled_candidate AFTER UPDATE OF text,note ON recalled_questions
+    FOR EACH ROW EXECUTE FUNCTION refresh_recalled_candidate()`
 })

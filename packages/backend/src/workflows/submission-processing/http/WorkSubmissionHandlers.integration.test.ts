@@ -12,7 +12,7 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Layer, Option, Result } from 'effect'
+import { Effect, Layer, Option, Result, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
@@ -470,6 +470,39 @@ integration('work on submissions', shared => {
 
         expect(yield* recalls).toMatchObject([{ assessment: 'candidate', questionId: null }])
 
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'candidate', questionId: null },
+        })
+
+        const history = yield* editor.client.WorkItems.ListWorkHistory({ params, query: { limit } })
+
+        const candidateIds = history.data
+          .filter(event => event.value === 'candidate')
+          .map(event => event.relatedId)
+
+        const id = Uuid.make(candidateIds[0] ?? '')
+        expect(candidateIds).toEqual([id, id])
+
+        const candidateHistory = editor.client.Candidates.ListCandidateHistory({
+          params: { id },
+          query: {},
+        })
+
+        const detail = editor.client.Candidates.GetCandidate({ params: { id } })
+        const saved = yield* detail
+        expect(Schema.is(Uuid)(saved?.metadata.generalChamberId)).toBe(true)
+        expect(saved).toMatchObject({
+          origin: 'recalled',
+          question: 'Omów odbiór robót.',
+          status: 'new',
+          metadata: {
+            examSessionId: examConfiguration.examSessionId,
+          },
+          links: [{ targetType: 'work_item', targetId: item.id }],
+        })
+        expect((yield* candidateHistory).data).toMatchObject([{ status: 'new' }])
+
         const withoutQuestion = yield* Effect.result(
           editor.client.WorkSubmissions.AssessRecall({
             params,
@@ -485,6 +518,15 @@ integration('work on submissions', shared => {
           params,
           payload: { sourceId, position: 1, field: 'text' },
         })
+
+        expect(yield* detail).toMatchObject({
+          status: 'rejected',
+          question: '[redacted]',
+        })
+        expect((yield* candidateHistory).data).toMatchObject([
+          { status: 'new' },
+          { status: 'rejected', reason: 'not_a_question' },
+        ])
 
         expect(tagOf(withoutQuestion)).toBe('WorkConflict')
         expect(yield* recalls).toMatchObject([

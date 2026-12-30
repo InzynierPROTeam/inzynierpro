@@ -24,7 +24,7 @@ import { Array as Arr, Data, type DateTime, Effect, Option } from 'effect'
 
 import type { AttachedSource, RecallPosition, WorkItem } from './WorkItem.js'
 import { WorkChangeRefused, type WorkChangeRefusal } from './WorkItemErrors.js'
-import { WorkItemEvent } from './WorkItemEvent.js'
+import { WorkItemEvent, type RecalledMaterial } from './WorkItemEvent.js'
 import {
   acceptsSource,
   acceptsTarget,
@@ -55,6 +55,7 @@ export type WorkItemCommand = Data.TaggedEnum<{
   MoveSource: { readonly to: WorkItem; readonly sourceId: Uuid }
   Merge: { readonly to: WorkItem }
   AssessRecall: RecallPosition & {
+    readonly recall: RecalledMaterial
     readonly assessment: Assessment
     readonly questionId: Option.Option<Uuid>
   }
