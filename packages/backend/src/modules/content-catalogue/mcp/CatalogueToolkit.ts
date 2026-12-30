@@ -29,7 +29,10 @@ export const documentMaterial = 'document'
 
 export const fragmentMaterial = 'fragment'
 
+export const candidateMaterial = 'candidate'
+
 export const materialTypes = [
+  candidateMaterial,
   writtenQuestionRevision,
   oralQuestionRevision,
   documentMaterial,
@@ -46,7 +49,13 @@ const Edition = Schema.Struct({ id: DocumentEditionId, label: Schema.String })
 
 const PathName = Schema.Struct({ id: QualificationPathId, name: Schema.String })
 
+const matchDetails = {
+  snippet: Schema.String,
+  approximate: Schema.Boolean,
+}
+
 const questionMatchFields = {
+  ...matchDetails,
   questionId: Uuid,
   body: Schema.String,
   state: QuestionState,
@@ -55,10 +64,26 @@ const questionMatchFields = {
   openWorkItemCount: Schema.Int,
 }
 
+const rankedFields = {
+  ...matchDetails,
+  body: Schema.String,
+  state: Schema.String,
+  reasons: Schema.Array(Schema.String),
+}
+
 export const MaterialMatch = Schema.Union([
+  Schema.Struct({ ...rankedFields, candidateId: Uuid }),
+  Schema.Struct({ ...rankedFields, questionId: Uuid }),
+  Schema.Struct({
+    ...rankedFields,
+    documentId: ReferenceDocumentId,
+    address: DocumentSectionAddress,
+  }),
+  Schema.Struct({ ...rankedFields, documentId: ReferenceDocumentId }),
   Schema.Struct({ ...questionMatchFields, documentAbbreviation: Schema.String }),
   Schema.Struct({ ...questionMatchFields, categoryName: Schema.String }),
   Schema.Struct({
+    ...matchDetails,
     documentId: ReferenceDocumentId,
     documentAbbreviation: Schema.String,
     editionId: DocumentEditionId,
@@ -67,6 +92,7 @@ export const MaterialMatch = Schema.Union([
     excerpt: Schema.String,
   }),
   Schema.Struct({
+    ...matchDetails,
     documentId: ReferenceDocumentId,
     abbreviation: Schema.String,
     title: Schema.String,
@@ -161,9 +187,10 @@ export const FragmentContent = Schema.Struct({
 
 const SearchMaterial = Tool.make('search_material', {
   description:
-    'Searches written questions, oral questions, documents or units of current document editions. Narrow by text, document, unit address (with documentId), qualification path and, for questions, state. Results are paged.',
+    'Searches candidates, written questions, oral questions, documents or units of current document editions. Narrow by text, document, unit address (with documentId), qualification path and, for questions, state. Use similarTo with a candidate or question id for near duplicates. Results are paged.',
   parameters: Schema.Struct({
     type: Schema.Literals(materialTypes),
+    similarTo: Schema.optionalKey(Uuid),
     text: Schema.optionalKey(Schema.String),
     documentId: Schema.optionalKey(ReferenceDocumentId),
     address: Schema.optionalKey(DocumentSectionAddress),

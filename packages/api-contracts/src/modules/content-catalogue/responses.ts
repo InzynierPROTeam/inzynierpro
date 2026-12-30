@@ -65,6 +65,15 @@ export const ContentDocument = Schema.Struct({
 
 export type ContentDocument = typeof ContentDocument.Type
 
+export const UnitMatchesResponse = OffsetPaginatedResponse(
+  Schema.Struct({
+    address: DocumentSectionAddress,
+    editionId: DocumentEditionId,
+    snippet: Schema.optional(Schema.String),
+    approximate: Schema.optional(Schema.Boolean),
+  }),
+)
+
 export const ContentDocumentsResponse = OffsetPaginatedResponse(ContentDocument)
 
 export type ContentDocumentsResponse = typeof ContentDocumentsResponse.Type

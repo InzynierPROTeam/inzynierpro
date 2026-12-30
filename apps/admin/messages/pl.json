@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "approximateMatch": "Dopasowanie przybliżone",
   "candidates": {
     "path": "Ścieżka",
     "basis": "Podstawa",
@@ -844,6 +845,7 @@
     "withdrawEarlierDescription": "Ta wersja przestanie być używana, także w rozpoczętych mini-quizach. Obowiązująca wersja zostaje bez zmian."
   },
   "sources": {
+    "unitSearch": "Szukaj w bieżącym wydaniu",
     "analyzeImpact": "Sprawdź wpływ na pytania",
     "impactFromEdition": "Wydanie początkowe",
     "impactNoEditions": "Brak innego wydania na tej stronie.",

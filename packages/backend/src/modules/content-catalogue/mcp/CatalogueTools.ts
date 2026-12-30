@@ -1,7 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   OralQuestionId,
   OralRevisionId,
@@ -12,7 +12,7 @@ import {
   writtenQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import type { QuestionStateFilter } from '@inzpro/domain/modules/learning-content/question-draft'
-import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import {
   QuestionRevisionId,
   WrittenQuestionId,
@@ -33,12 +33,14 @@ import * as ListOralRevisionsQuery from '../application/oral/ListOralRevisionsQu
 import * as GetCatalogueDocumentFragmentQuery from '../application/reference/GetCatalogueDocumentFragmentQuery.js'
 import * as ListContentDocumentsQuery from '../application/reference/ListContentDocumentsQuery.js'
 import * as SearchFragmentsQuery from '../application/reference/SearchFragmentsQuery.js'
+import * as SearchMaterialQuery from '../application/reference/SearchMaterialQuery.js'
 import * as GetWrittenQuestionQuery from '../application/written/GetWrittenQuestionQuery.js'
 import * as GetWrittenRevisionQuery from '../application/written/GetWrittenRevisionQuery.js'
 import * as ListWrittenQuestionsQuery from '../application/written/ListWrittenQuestionsQuery.js'
 import * as ListWrittenRevisionsQuery from '../application/written/ListWrittenRevisionsQuery.js'
 import {
   CatalogueToolkit,
+  candidateMaterial,
   defaultMaterialLimit,
   documentMaterial,
   fragmentMaterial,
@@ -64,6 +66,7 @@ const oralKind: QuestionContentRevisionKind = oralQuestionRevision
 
 type SearchInput = {
   readonly type: (typeof materialTypes)[number]
+  readonly similarTo?: Uuid
   readonly text?: string
   readonly documentId?: ReferenceDocumentId
   readonly address?: DocumentSectionAddress
@@ -90,12 +93,56 @@ const found = <A>(
   { meta, data }: { readonly meta: { total: number; page: PageNumber }; readonly data: A },
 ) => ({ type, total: meta.total, page: meta.page, items: data })
 
+const searchKinds = {
+  [writtenQuestionRevision]: 'written',
+  [oralQuestionRevision]: 'oral',
+  [documentMaterial]: documentMaterial,
+  [fragmentMaterial]: fragmentMaterial,
+  [candidateMaterial]: candidateMaterial,
+}
+
 const search = Effect.fnUntraced(function* (actorId: UserId, input: SearchInput) {
   const { type, text, documentId, address, pathId, state } = input
 
   const window = {
     page: input.page ?? firstPage,
     limit: PageLimit.make(input.limit ?? defaultMaterialLimit),
+  }
+
+  if (type === candidateMaterial || input.similarTo || (text?.trim() && !address)) {
+    const page = yield* SearchMaterialQuery.execute({
+      actorId,
+      filter: {
+        ...window,
+        kind: searchKinds[type],
+        search: text,
+        similarTo: input.similarTo,
+        documentId,
+        pathId,
+        state,
+        address,
+      },
+    })
+
+    return found(type, {
+      meta: page.meta,
+      data: page.data.map(({ ownerId, entryKey, ...match }) => {
+        switch (type) {
+          case candidateMaterial:
+            return { ...match, candidateId: ownerId }
+          case fragmentMaterial:
+            return {
+              ...match,
+              documentId: ReferenceDocumentId.make(ownerId),
+              address: DocumentSectionAddress.make(entryKey),
+            }
+          case documentMaterial:
+            return { ...match, documentId: ReferenceDocumentId.make(ownerId) }
+          default:
+            return { ...match, questionId: ownerId }
+        }
+      }),
+    })
   }
 
   switch (type) {

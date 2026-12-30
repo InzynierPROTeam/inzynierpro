@@ -1,6 +1,5 @@
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { EditionRepository } from '../../application/ports/EditionRepository.js'
@@ -11,7 +10,6 @@ const sectionBatchSize = 500
 export const layer = Layer.effect(
   EditionRepository,
   Effect.gen(function* () {
-    const searchIndex = yield* SearchIndex
     const statements = makeSourceWriteStatements(yield* SqlClient.SqlClient)
     const wrap = InfrastructureError.wrap('EditionRepository')
 
@@ -42,7 +40,6 @@ export const layer = Layer.effect(
         id,
       ) {
         yield* statements.makeCurrent({ id: documentId, currentEditionId: Option.some(id) })
-        yield* searchIndex.edition(documentId)
       }, wrap),
       replaceSections: Effect.fn('Sources.SqlEditionRepository.replaceSections')(function* (
         id,

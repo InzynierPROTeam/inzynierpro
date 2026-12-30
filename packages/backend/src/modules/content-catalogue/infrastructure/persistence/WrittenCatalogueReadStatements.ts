@@ -167,7 +167,7 @@ export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
     if (search) {
       conditions.push(
         sql`(
-          strpos(lower(body), lower(${search})) > 0
+          hit.owner_id IS NOT NULL
           OR question_id::text = lower(${search})
         )`,
       )
@@ -197,8 +197,9 @@ export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
         defaultDirection: descendingSort,
       },
       rows: filter => sql`
-        SELECT *
+        SELECT catalogue.* ${filter.search?.trim() ? sql`, coalesce(hit.snippet, '') AS snippet, coalesce(hit.approximate,false) AS approximate` : sql``}
         FROM ${catalogue}
+        ${filter.search?.trim() ? sql`LEFT JOIN search_material(${filter.search.trim()}, true, 'written', NULL, ${filter.documentId ?? null}, ${filter.state ?? null}, ${filter.pathId ?? null}) hit ON hit.owner_id = catalogue.question_id` : sql``}
         WHERE ${catalogueConditions(filter)}
       `,
     }),

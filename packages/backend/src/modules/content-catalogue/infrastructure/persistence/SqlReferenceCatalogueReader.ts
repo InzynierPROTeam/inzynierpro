@@ -14,6 +14,9 @@ export const layer = Layer.effect(
     const statements = makeReferenceCatalogueStatements(sql)
 
     return ReferenceCatalogueReader.of({
+      ranked: Effect.fn('ContentCatalogue.SqlReferenceCatalogueReader.ranked')(function* (filter) {
+        return yield* statements.paginateRanked(filter, filter)
+      }, InfrastructureError.wrap('ReferenceCatalogueReader')),
       documents: Effect.fn('ContentCatalogue.SqlReferenceCatalogueReader.documents')(function* (
         filter,
       ) {

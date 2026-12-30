@@ -19,6 +19,8 @@ type Summary = {
   readonly batchId: Uuid
   readonly status: CandidateStatus
   readonly kind: CandidateKind
+  readonly snippet?: string | undefined
+  readonly approximate?: boolean | undefined
   readonly question: string
   readonly origin: CandidateOrigin
   readonly label: string
@@ -36,6 +38,7 @@ export type BatchFilters = Page & {
 }
 
 export type CandidateFilters = Page & {
+  readonly search?: string | undefined
   readonly batchId?: Uuid | undefined
   readonly kind?: CandidateKind | undefined
   readonly status?: CandidateStatus | undefined

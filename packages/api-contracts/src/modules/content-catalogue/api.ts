@@ -7,9 +7,11 @@ import {
   CatalogueDocumentParams,
   ContentDocumentsQuery,
   ContentPathsQuery,
+  UnitSearchQuery,
 } from '~api-contracts/modules/content-catalogue/requests.js'
 import {
   CatalogueDocumentFragment,
+  UnitMatchesResponse,
   ContentDocumentsResponse,
   ContentPathsResponse,
 } from '~api-contracts/modules/content-catalogue/responses.js'
@@ -70,7 +72,19 @@ export const ListContentPathsEndpoint = HttpApiEndpoint.get(
   },
 ).middleware(AccountReadLimit)
 
+export const SearchDocumentUnitsEndpoint = HttpApiEndpoint.get(
+  'SearchDocumentUnits',
+  '/admin/content/documents/:documentId/search',
+  {
+    params: CatalogueDocumentParams,
+    query: UnitSearchQuery,
+    success: UnitMatchesResponse,
+    error: catalogueReadErrors,
+  },
+).middleware(AccountReadLimit)
+
 export const ContentCatalogueApi = HttpApiGroup.make('ContentCatalogue')
+  .add(SearchDocumentUnitsEndpoint)
   .add(ListContentDocumentsEndpoint)
   .add(GetCatalogueDocumentFragmentEndpoint)
   .add(GetCatalogueDocumentSectionsEndpoint)

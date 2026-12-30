@@ -26,6 +26,8 @@ import {
 } from './CatalogueModel.js'
 
 export const WrittenQuestionSummary = Schema.Struct({
+  snippet: Schema.optional(Schema.String),
+  approximate: Schema.optional(Schema.Boolean),
   questionId: WrittenQuestionId,
   documentAbbreviation: Schema.NonEmptyString,
   body: Schema.NonEmptyString,

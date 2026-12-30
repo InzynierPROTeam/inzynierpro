@@ -10,7 +10,7 @@ export const queueRequest = ({
   kind,
   ...search
 }: typeof CandidateSearch.Type) => ({
-  query: { batchId, status, kind, ...pageQuery(search) },
+  query: { search: search.search, batchId, status, kind, ...pageQuery(search) },
 })
 
 export const queueRoute = getRouteApi('/_authenticated/_staff/candidates/')

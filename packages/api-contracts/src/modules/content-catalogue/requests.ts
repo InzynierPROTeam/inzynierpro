@@ -28,3 +28,8 @@ export const ContentPathsQuery = Schema.Struct({
 })
 
 export type ContentPathsQuery = typeof ContentPathsQuery.Type
+
+export const UnitSearchQuery = Schema.Struct({
+  ...OffsetPagination.fields,
+  search: Schema.NonEmptyString.check(Schema.isMaxLength(maximumQuestionSearchLength)),
+})

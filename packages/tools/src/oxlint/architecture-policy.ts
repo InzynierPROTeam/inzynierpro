@@ -82,13 +82,12 @@ const studyModuleDependencies = [
 ]
 
 export const backendModuleDependencies = {
-  search: [],
   identity: ['staff'],
   staff: [],
   qualifications: ['staff'],
   preparation: ['identity', 'qualifications'],
-  sources: ['preparation', 'qualifications', 'staff', 'search'],
-  'learning-content': ['preparation', 'qualifications', 'staff', 'sources', 'search'],
+  sources: ['preparation', 'qualifications', 'staff'],
+  'learning-content': ['preparation', 'qualifications', 'staff', 'sources'],
   learning: [],
   notifications: ['identity'],
   gamification: ['identity', 'notifications', 'learning'],
@@ -103,7 +102,7 @@ export const backendModuleDependencies = {
     'notifications',
     'gamification',
   ],
-  'editorial-work': ['staff', 'qualifications', 'learning-content', 'search'],
+  'editorial-work': ['staff', 'qualifications', 'learning-content'],
   'public-profile': ['identity', 'preparation', 'gamification'],
   'content-catalogue': ['staff', 'sources', 'learning-content'],
 } as const satisfies Record<string, ReadonlyArray<string>>

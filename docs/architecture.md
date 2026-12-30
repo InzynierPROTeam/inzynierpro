@@ -57,7 +57,6 @@ What each business module owns. [architecture-policy.ts](../packages/tools/src/o
 
 | Module              | Owns                                                                                                                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search`            | Owns the Polish search index. Content repositories call `SearchIndex` inside the owning transaction. Bulk seeds rebuild the index before commit.                                         |
 | `content-catalogue` | The team's read side of learning content: question catalogue, revisions, path history. Writes nothing.                                                                                   |
 | `editorial-work`    | The editorial work item queue: its lifecycle, history, fixes and reference checks (ADR-0029).                                                                                            |
 | `gamification`      | Append-only XP ledger and its period projections, rewards, badges, the account streak with its bridges, and rankings.                                                                    |

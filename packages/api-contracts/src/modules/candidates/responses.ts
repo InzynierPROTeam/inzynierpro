@@ -13,6 +13,8 @@ export const CandidateReceipt = Schema.Struct({ id: Uuid, batchId: Uuid, status:
 const Summary = Schema.Struct({
   ...CandidateReceipt.fields,
   kind: CandidateKind,
+  snippet: Schema.optional(Schema.String),
+  approximate: Schema.optional(Schema.Boolean),
   question: Schema.String,
   origin: CandidateOrigin,
   label: Schema.String,

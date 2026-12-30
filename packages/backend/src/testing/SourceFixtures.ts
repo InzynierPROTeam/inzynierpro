@@ -7,8 +7,6 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Option } from 'effect'
 import { QualificationPaths } from '~backend/modules/qualifications/public.js'
-import * as Search from '~backend/modules/search/layers.js'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import type {
@@ -43,10 +41,7 @@ export const backdateSectionRelocation = (
 ) => run(statements => statements.backdateSectionRelocation({ editionId, fromAddress }))
 
 export const makeCurrentEdition = (documentId: ReferenceDocumentId, editionId: DocumentEditionId) =>
-  run(statements => statements.makeCurrentEdition({ documentId, editionId })).pipe(
-    Effect.andThen(SearchIndex.use(index => index.edition(documentId))),
-    Effect.provide(Search.adapters),
-  )
+  run(statements => statements.makeCurrentEdition({ documentId, editionId }))
 
 export const createEliBuild = (build: { identifier: EliIdentifier; actorId: UserId }) =>
   run(statements =>

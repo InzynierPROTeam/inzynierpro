@@ -1,6 +1,4 @@
 import { Effect } from 'effect'
-import * as Search from '~backend/modules/search/layers.js'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import { seedCandidates } from './Candidates.js'
@@ -26,7 +24,6 @@ export const seedTechnicalCatalogue = Effect.gen(function* () {
       yield* seedMockExamCatalogue
       yield* seedGuidelines
       yield* seedCandidates
-      yield* SearchIndex.use(index => index.rebuild).pipe(Effect.provide(Search.adapters))
     }),
   )
 })

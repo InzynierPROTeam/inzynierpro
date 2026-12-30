@@ -23,6 +23,7 @@ import { m } from '~admin/paraglide/messages.js'
 
 import { editionRouteApi } from '../utils'
 import { TreeEditor } from './TreeEditor'
+import { UnitSearch } from './UnitSearch'
 
 const selectTree = (data: typeof DocumentSectionsResponse.Type) => documentTree(data.sections)
 
@@ -52,7 +53,7 @@ export const StructureSection = () => {
                   {edition =>
                     Match.value(edition.publishedAt === null).pipe(
                       Match.when(true, () => <TreeEditor tree={data} />),
-                      Match.when(false, () => null),
+                      Match.when(false, () => <UnitSearch documentId={edition.documentId} />),
                       Match.exhaustive,
                     )
                   }

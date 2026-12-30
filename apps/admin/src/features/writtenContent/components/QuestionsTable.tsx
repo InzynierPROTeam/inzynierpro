@@ -19,6 +19,7 @@ import {
   DraftStateBadge,
   QuestionStateBadges,
 } from '~admin/features/content/components/QuestionStateBadges'
+import { SearchSnippet } from '~admin/features/content/components/SearchSnippet'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import type { WrittenQuestionsSearch } from '~admin/features/writtenContent/validation'
 import { apiHttpClient } from '~admin/lib/api-client'
@@ -42,13 +43,16 @@ const questionColumns = () =>
       header: m['content.body'](),
       enableHiding: false,
       cell: ({ row }) => (
-        <Link
-          to="/content/written-questions/$questionId"
-          params={{ questionId: row.original.questionId }}
-          className="line-clamp-2 min-w-56 font-medium [overflow-wrap:anywhere] underline-offset-4 hover:underline"
-        >
-          {row.original.body}
-        </Link>
+        <>
+          <Link
+            to="/content/written-questions/$questionId"
+            params={{ questionId: row.original.questionId }}
+            className="line-clamp-2 min-w-56 font-medium [overflow-wrap:anywhere] underline-offset-4 hover:underline"
+          >
+            {row.original.body}
+          </Link>
+          <SearchSnippet match={row.original} />
+        </>
       ),
     }),
     helper.accessor('documentAbbreviation', {

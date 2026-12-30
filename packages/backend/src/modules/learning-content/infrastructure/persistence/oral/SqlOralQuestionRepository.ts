@@ -2,7 +2,6 @@ import { type OralRevisionId } from '@inzpro/domain/modules/learning-content/ora
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { OralQuestionRepository } from '../../../application/ports/OralQuestionRepository.js'
@@ -12,7 +11,6 @@ import { makeOralQuestionStatements } from './OralQuestionStatements.js'
 export const layer = Layer.effect(
   OralQuestionRepository,
   Effect.gen(function* () {
-    const searchIndex = yield* SearchIndex
     const sql = yield* SqlClient.SqlClient
     const statements = makeOralQuestionStatements(sql)
 
@@ -21,7 +19,6 @@ export const layer = Layer.effect(
     const deleteRevision = Effect.fnUntraced(function* (revisionId: OralRevisionId) {
       yield* statements.deleteReferences(revisionId)
       yield* statements.deleteDraftRevision(revisionId)
-      yield* searchIndex.discard(revisionId)
     })
 
     return OralQuestionRepository.of({
@@ -63,7 +60,6 @@ export const layer = Layer.effect(
       withdrawRevision: Effect.fn('LearningContent.SqlOralQuestionRepository.withdrawRevision')(
         function* (withdrawal) {
           yield* statements.withdrawRevision(withdrawal)
-          yield* searchIndex.oralRevision(withdrawal.revisionId)
         },
         InfrastructureError.wrap('OralQuestionRepository'),
       ),
@@ -87,8 +83,6 @@ export const layer = Layer.effect(
             currentRevisionId: Option.some(draft.revisionId),
           })
 
-          yield* searchIndex.oral(questionId)
-
           return { questionId, ...draft }
         },
         InfrastructureError.wrap('OralQuestionRepository'),
@@ -98,8 +92,6 @@ export const layer = Layer.effect(
       )(function* ({ questionId, sourceRevisionId, authorId, origin }) {
         const draft = yield* statements.copyRevisionToDraft({ sourceRevisionId, authorId, origin })
         yield* statements.copyReferences({ revisionId: draft.revisionId, sourceRevisionId })
-
-        yield* searchIndex.oral(questionId)
 
         return { questionId, ...draft }
       }, InfrastructureError.wrap('OralQuestionRepository')),
@@ -116,8 +108,6 @@ export const layer = Layer.effect(
 
         yield* statements.deleteReferences(revisionId)
         yield* references.insertReferences(revisionId, content.references)
-
-        yield* searchIndex.oralRevision(revisionId)
 
         return version
       }, InfrastructureError.wrap('OralQuestionRepository')),
@@ -143,7 +133,6 @@ export const layer = Layer.effect(
             verifiedBy: Option.some(verifierId),
             verificationReasoning: expertReasoning,
           })
-          yield* searchIndex.oralRevision(revisionId)
         },
         InfrastructureError.wrap('OralQuestionRepository'),
       ),
@@ -158,7 +147,6 @@ export const layer = Layer.effect(
           id: questionId,
           currentRevisionId: Option.some(revisionId),
         })
-        yield* searchIndex.oral(questionId)
       }, InfrastructureError.wrap('OralQuestionRepository')),
       discardDraft: Effect.fn('LearningContent.SqlOralQuestionRepository.discardDraft')(function* (
         revisionId,

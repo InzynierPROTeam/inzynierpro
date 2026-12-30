@@ -57,6 +57,8 @@ export const OralRegionalLink = Schema.Struct({
 export type OralRegionalLink = typeof OralRegionalLink.Type
 
 export const OralQuestionSummary = Schema.Struct({
+  snippet: Schema.optional(Schema.String),
+  approximate: Schema.optional(Schema.Boolean),
   questionId: OralQuestionId,
   categoryName: Schema.NonEmptyString,
   position: OralCategoryPosition,

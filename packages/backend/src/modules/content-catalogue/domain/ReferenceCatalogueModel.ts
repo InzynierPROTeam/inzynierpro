@@ -45,6 +45,8 @@ export const fragmentSectionFields = {
 }
 
 export const FoundFragment = Schema.Struct({
+  snippet: Schema.optional(Schema.String),
+  approximate: Schema.optional(Schema.Boolean),
   documentId: ReferenceDocumentId,
   documentAbbreviation: Schema.NonEmptyString,
   editionId: DocumentEditionId,

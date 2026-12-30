@@ -12,10 +12,32 @@ import * as GetCatalogueDocumentPdfQuery from '../application/reference/GetCatal
 import * as GetCatalogueDocumentSectionsQuery from '../application/reference/GetCatalogueDocumentSectionsQuery.js'
 import * as ListContentDocumentsQuery from '../application/reference/ListContentDocumentsQuery.js'
 import * as ListContentPathsQuery from '../application/reference/ListContentPathsQuery.js'
+import * as SearchFragmentsQuery from '../application/reference/SearchFragmentsQuery.js'
 import * as ReferenceCatalogueResponseMapper from './ReferenceCatalogueResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentCatalogue', handlers =>
   handlers
+    .handle('SearchDocumentUnits', ({ params, query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          SearchFragmentsQuery.execute({
+            actorId: user.id,
+            filter: { ...query, documentId: params.documentId },
+          }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, ({ address, editionId, snippet, approximate }) => ({
+            address,
+            editionId,
+            snippet,
+            approximate,
+          })),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+        }),
+      ),
+    )
     .handle('ListContentDocuments', ({ query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>

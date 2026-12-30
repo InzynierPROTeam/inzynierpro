@@ -2,6 +2,7 @@ import {
   type GetCatalogueDocumentFragmentRequest,
   type GetCatalogueDocumentPdfRequest,
   type GetCatalogueDocumentSectionsRequest,
+  type SearchDocumentUnitsRequest,
   type ListContentDocumentsRequest,
   type ListContentPathsRequest,
 } from '@inzpro/api-client/modules/content-catalogue'
@@ -12,6 +13,8 @@ export const contentCatalogueKeys = {
   account: (userId: UserId) => [...contentCatalogueKeys.all, 'account', userId] as const,
   choices: (userId: UserId) => [...contentCatalogueKeys.account(userId), 'choices'] as const,
   documents: (userId: UserId) => [...contentCatalogueKeys.choices(userId), 'documents'] as const,
+  searchDocumentUnits: (userId: UserId, req: SearchDocumentUnitsRequest) =>
+    [...contentCatalogueKeys.documents(userId), 'searchDocumentUnits', req] as const,
   listContentDocuments: (userId: UserId, req: ListContentDocumentsRequest) =>
     [...contentCatalogueKeys.documents(userId), 'listContentDocuments', req] as const,
   getCatalogueDocumentFragment: (userId: UserId, req: GetCatalogueDocumentFragmentRequest) =>
