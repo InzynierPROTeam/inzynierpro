@@ -14,10 +14,13 @@ export const documentId = ReferenceDocumentId.make('40000000-0000-7000-8000-0000
 export const editionId = DocumentEditionId.make('40000000-0000-7000-8000-000000000103')
 export const address = DocumentSectionAddress.make('art:1')
 
-export const provenance = {
-  guidelinesVersion: GuidelinesVersionNumber.make(1),
+export const provenance = (kind: 'written_question' | 'oral_question' | 'knowledge_check') => ({
+  guidelinesVersions: [
+    { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+    { kind, version: GuidelinesVersionNumber.make(1) },
+  ] as const,
   sources: [],
-}
+})
 
 export const recording = (
   recorder: ReturnType<typeof fix.makeRecorder>,

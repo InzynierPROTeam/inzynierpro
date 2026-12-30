@@ -41,7 +41,7 @@ export const layer = Layer.effect(
         const { id } = yield* statements.addProposal({
           ...revisionColumns(proposal),
           authorId: Option.some(proposal.authorId),
-          guidelinesVersion: proposal.guidelinesVersion,
+          guidelinesVersions: proposal.guidelinesVersions,
           itemId: proposal.itemId,
           basisRevisionId: Option.map(proposal.basis, basis => basis.readRevisionId),
           currentBasisRevisionId: Option.map(proposal.basis, basis => basis.currentRevisionId),

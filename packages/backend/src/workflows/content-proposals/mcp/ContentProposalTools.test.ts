@@ -77,7 +77,10 @@ const propose = (refused: boolean, explanation: string, limited = false) => {
           body: 'Omów.',
           answer: explanation,
           references: [],
-          guidelinesVersion: GuidelinesVersionNumber.make(1),
+          guidelinesVersions: [
+            { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+            { kind: 'oral_question', version: GuidelinesVersionNumber.make(1) },
+          ] as const,
           sources: [],
         },
       }),

@@ -40,7 +40,7 @@ describe('proposing a fix of a question', () => {
           content: { body: fix.explanation, answer: fix.explanation, references: [] },
         }),
         itemId: Option.some(world.workItemId),
-        provenance: world.provenance,
+        provenance: world.provenance('oral_question'),
       })
 
       expect(recorder.calls.get('require')).toEqual([fix.actorId, workItemsHandlePermission])

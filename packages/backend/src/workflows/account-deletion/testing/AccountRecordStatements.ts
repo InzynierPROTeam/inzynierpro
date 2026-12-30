@@ -179,9 +179,10 @@ export const accountRecordStatements = Effect.gen(function* () {
             SELECT item_id, ${userId}, 'Test-only' FROM decision
           `,
           sql`
-            INSERT INTO editorial_guideline_versions (number, content, change_note, author_id)
-            SELECT max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[{"type":"paragraph"}]}}', 'Test-only', ${userId}
+            INSERT INTO editorial_guideline_versions (kind, number, content, change_note, author_id)
+            SELECT 'site_article', max(number) + 1, '{"version":1,"doc":{"type":"doc","content":[{"type":"paragraph"}]}}', 'Test-only', ${userId}
             FROM editorial_guideline_versions
+            WHERE kind = 'site_article'
           `,
           sql`
             INSERT INTO chamber_update_proposals (item_id, author_id, change)
@@ -189,8 +190,8 @@ export const accountRecordStatements = Effect.gen(function* () {
           `,
           sql`
             INSERT INTO content_proposals
-              (written_revision_id, author_id, guidelines_version, item_id, flagged, cleared_at, cleared_by)
-            SELECT id, ${userId}, 1, uuidv7(), true, now(), ${userId}
+              (written_revision_id, author_id, guidelines_versions, item_id, flagged, cleared_at, cleared_by)
+            SELECT id, ${userId}, '[{"kind":"general","version":1},{"kind":"written_question","version":1}]'::jsonb, uuidv7(), true, now(), ${userId}
             FROM question_revisions
             WHERE NOT EXISTS (
               SELECT 1 FROM content_proposals WHERE written_revision_id = question_revisions.id

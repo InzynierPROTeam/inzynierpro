@@ -22,20 +22,21 @@ integration('SqlGuidelinesRepository', shared => {
 
         const author = yield* signedInVisitor
 
-        const latest = Option.getOrThrow(yield* guidelinesRepository.latestNumber)
+        const latest = Option.getOrThrow(yield* guidelinesRepository.latestNumber('faq'))
         const number = GuidelinesVersionNumber.make(latest + 1)
 
         yield* guidelinesRepository.add({
+          kind: 'faq',
           number,
           content: guidelinesContent('Dodane'),
           changeNote: 'Dodana',
           authorId: author.userId,
         })
 
-        const added = Option.getOrThrow(yield* guidelinesReader.find(number))
+        const added = Option.getOrThrow(yield* guidelinesReader.find({ kind: 'faq', number }))
 
-        expect(yield* guidelinesRepository.latestNumber).toEqual(Option.some(number))
-        expect(yield* guidelinesReader.findLatest).toEqual(Option.some(added))
+        expect(yield* guidelinesRepository.latestNumber('faq')).toEqual(Option.some(number))
+        expect(yield* guidelinesReader.findLatest('faq')).toEqual(Option.some(added))
         expect(added.content).toEqual(guidelinesContent('Dodane'))
         expect(Option.isSome(added.authorName)).toBe(true)
       }),

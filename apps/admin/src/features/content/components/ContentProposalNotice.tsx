@@ -6,6 +6,7 @@ import { formatDateTime } from '@inzpro/utils/date'
 import { Link } from '@tanstack/react-router'
 import { Predicate } from 'effect'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { guidelinesKindLabel } from '~admin/features/guidelines/utils'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
@@ -53,7 +54,9 @@ const Proposal: React.FC<ProposalProps> = ({ proposal }) => {
           {m['contentProposals.byline']({
             author: proposal.authorName ?? m['contentProposals.system'](),
             date: dateTime(proposal.createdAt),
-            version: proposal.guidelinesVersion,
+            version: proposal.guidelinesVersions
+              .map(({ kind, version }) => `${guidelinesKindLabel[kind]()} ${version}`)
+              .join(', '),
           })}
         </p>
         {hasPermission(session, workItemsHandlePermission) && (

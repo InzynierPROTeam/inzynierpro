@@ -1348,6 +1348,15 @@
     "editDate": "Edytuj termin"
   },
   "guidelines": {
+    "kindGeneralGuidelines": "Ogólne",
+    "kindWrittenQuestionGuidelines": "Pytania testowe",
+    "kindOralQuestionGuidelines": "Pytania ustne",
+    "kindKnowledgeCheckGuidelines": "Mini-quizy",
+    "kindVerificationGuidelines": "Weryfikacja",
+    "kindImagesGuidelines": "Ilustracje",
+    "kindSiteArticleGuidelines": "Artykuły",
+    "kindFaqGuidelines": "FAQ",
+
     "title": "Wytyczne redakcyjne",
     "description": "Zasady pisania pytań, odpowiedzi i wyjaśnień. Czytają je też aplikacje AI przed przygotowaniem propozycji.",
     "current": "Obowiązująca wersja",
@@ -1404,7 +1413,7 @@
   },
   "contentProposals.title": "Propozycja klienta AI",
   "contentProposals.system": "Nieznane konto",
-  "contentProposals.byline": "{author} · {date} · wytyczne w wersji {version}",
+  "contentProposals.byline": "{author} · {date} · wytyczne · {version}",
   "contentProposals.workItem": "Otwórz zadanie",
   "contentProposals.awaiting": "Źródło zmieniło się w trakcie proponowania",
   "contentProposals.awaitingDescription": "Sprawdź poniższe zmiany. Do tego czasu nie można zweryfikować ani opublikować tego szkicu.",

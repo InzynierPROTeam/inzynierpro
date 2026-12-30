@@ -1,5 +1,5 @@
 import type { Uuid } from '@inzpro/domain/common/id'
-import type { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import { generalGuidelines } from '@inzpro/domain/modules/guidelines/guidelines'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import type { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
@@ -8,7 +8,11 @@ import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-conten
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Array as Arr, Effect, Option } from 'effect'
 import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
-import { ContentProposals, type ProposalBasis } from '~backend/modules/learning-content/public.js'
+import {
+  ContentProposals,
+  type NewContentProposal,
+  type ProposalBasis,
+} from '~backend/modules/learning-content/public.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
 
 import {
@@ -25,7 +29,7 @@ export type ReadSource = {
 }
 
 export type Provenance = {
-  readonly guidelinesVersion: GuidelinesVersionNumber
+  readonly guidelinesVersions: NewContentProposal['guidelinesVersions']
   readonly sources: ReadonlyArray<ReadSource>
 }
 
@@ -98,10 +102,19 @@ export const record = Effect.fn('ContentProposals.ProposalRecording.record')(fun
   const guidelinesVersions = yield* GuidelinesVersions
   const proposalWork = yield* ProposalWork
   const contentProposals = yield* ContentProposals
-  const { actorId, kind, targetId, revisionId, guidelinesVersion, basis } = draft
+  const { actorId, kind, targetId, revisionId, guidelinesVersions: reads, basis } = draft
 
-  if (!(yield* guidelinesVersions.exists(guidelinesVersion))) {
+  if (
+    !reads.some(read => read.kind === generalGuidelines) ||
+    !reads.some(read => read.kind === kind)
+  ) {
     return yield* new GuidelinesVersionUnknown()
+  }
+
+  for (const read of reads) {
+    if (!(yield* guidelinesVersions.exists({ kind: read.kind, number: read.version }))) {
+      return yield* new GuidelinesVersionUnknown()
+    }
   }
 
   const addresses = ProposalSourcePolicy.unreadReferences(draft.references, draft.sources)
@@ -123,7 +136,7 @@ export const record = Effect.fn('ContentProposals.ProposalRecording.record')(fun
     kind,
     revisionId,
     authorId: actorId,
-    guidelinesVersion,
+    guidelinesVersions: reads,
     itemId: workItemId,
     basis,
     sources,

@@ -25,7 +25,10 @@ const provided = (access: Effect.Effect<void, StaffPermissionMissing>) =>
         Layer.merge(
           Layer.mock(StaffAccess)({ requireContentAccess: () => access }),
           Layer.mock(GuidelinesReader)({
-            findLatest: Effect.succeedSome(guidelinesVersion(3, 'Pisz po polsku.')),
+            findLatest: kind =>
+              kind === 'images'
+                ? Effect.succeedSome(guidelinesVersion(2, 'Rysunek.'))
+                : Effect.succeedSome(guidelinesVersion(3, 'Pisz po polsku.')),
           }),
         ),
       ),
@@ -38,9 +41,9 @@ const registrations = (access: Effect.Effect<void, StaffPermissionMissing>) =>
     Layer.provide(GuidelinesTools.layer),
   )
 
-const read = (access: Effect.Effect<void, StaffPermissionMissing>) =>
+const read = (access: Effect.Effect<void, StaffPermissionMissing>, kind = 'images') =>
   McpTest.makeClient(registrations(access), { protocols: [McpProtocol.v2025_11_25] }).pipe(
-    Effect.flatMap(client => client.callTool({ name: 'read_guidelines', arguments: {} })),
+    Effect.flatMap(client => client.callTool({ name: 'read_guidelines', arguments: { kind } })),
   )
 
 describe('GuidelinesTools', () => {
@@ -48,10 +51,23 @@ describe('GuidelinesTools', () => {
     Effect.gen(function* () {
       const answered = yield* read(Effect.void)
 
-      expect(answered.structuredContent).toEqual({ version: 3, markdown: 'Pisz po polsku.' })
+      expect(answered.structuredContent).toEqual({
+        guidelines: [
+          { kind: 'general', version: 3, markdown: 'Pisz po polsku.' },
+          { kind: 'images', version: 2, markdown: 'Rysunek.' },
+        ],
+      })
     }),
   )
 
+  it.effect('returns general guidelines only once when requested directly', () =>
+    Effect.gen(function* () {
+      const answered = yield* read(Effect.void, 'general')
+      expect(answered.structuredContent).toEqual({
+        guidelines: [{ kind: 'general', version: 3, markdown: 'Pisz po polsku.' }],
+      })
+    }),
+  )
   it.effect('refuses an account without a content permission', () =>
     Effect.gen(function* () {
       const answered = yield* read(

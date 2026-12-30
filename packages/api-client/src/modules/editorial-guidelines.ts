@@ -19,7 +19,7 @@ export type ListGuidelinesVersionsRes = Effect.Success<ReturnType<typeof listGui
 
 export type ListGuidelinesVersionsError = Effect.Error<ReturnType<typeof listGuidelinesVersions>>
 
-export const getCurrentGuidelines = (req: GetCurrentGuidelinesRequest = {}) =>
+export const getCurrentGuidelines = (req: GetCurrentGuidelinesRequest) =>
   apiAction(api => api.EditorialGuidelines.GetCurrentGuidelines(req))
 
 export type GetCurrentGuidelinesRequest = InferEndpointRequest<typeof GetCurrentGuidelinesEndpoint>

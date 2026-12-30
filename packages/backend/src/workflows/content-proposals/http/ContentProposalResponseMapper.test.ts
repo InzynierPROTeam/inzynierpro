@@ -17,7 +17,10 @@ const proposal = {
   revisionId: Uuid.make('40000000-0000-7000-8000-000000000104'),
   authorName: Option.some('Redaktor'),
   createdAt: DateTime.makeUnsafe('2026-10-01T10:00:00Z'),
-  guidelinesVersion: GuidelinesVersionNumber.make(2),
+  guidelinesVersions: [
+    { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+    { kind: 'written_question', version: GuidelinesVersionNumber.make(2) },
+  ] as const,
   itemId: world.workItemId,
   basis: Option.none(),
   flagged: true,

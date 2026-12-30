@@ -15,7 +15,7 @@ export const toResponse = (proposal: Described) =>
     revisionId: proposal.revisionId,
     authorName: Option.getOrNull(proposal.authorName),
     createdAt: DateTime.formatIso(proposal.createdAt),
-    guidelinesVersion: proposal.guidelinesVersion,
+    guidelinesVersions: proposal.guidelinesVersions,
     workItemId: proposal.itemId,
     awaitsCompatibilityCheck: proposal.flagged && Option.isNone(proposal.clearedAt),
     clearedAt: isoOrNull(proposal.clearedAt),

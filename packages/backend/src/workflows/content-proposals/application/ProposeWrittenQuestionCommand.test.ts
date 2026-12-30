@@ -36,7 +36,7 @@ describe('proposing a written question', () => {
           explanation: fix.explanation,
           references: [],
         },
-        provenance: world.provenance,
+        provenance: world.provenance('written_question'),
       })
 
       expect(recorded.workItemId).toBe(world.workItemId)
@@ -45,6 +45,7 @@ describe('proposing a written question', () => {
         'begin',
         `require ${contentEditPermission}`,
         'create',
+        'exists',
         'exists',
         'attach',
         'record',

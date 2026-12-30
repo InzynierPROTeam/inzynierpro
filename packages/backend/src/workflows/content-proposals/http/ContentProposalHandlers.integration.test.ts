@@ -27,7 +27,13 @@ const runtime = Layer.merge(Editors.editingRuntime, Digest.layerWebCrypto)
 
 const Answered = Schema.Struct({ structuredContent: Proposal })
 
-const guidelinesVersion = GuidelinesVersionNumber.make(1)
+const versionsFor = (kind: 'written_question' | 'oral_question' | 'knowledge_check') =>
+  [
+    { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+    { kind, version: GuidelinesVersionNumber.make(1) },
+  ] as const
+
+const guidelinesVersions = versionsFor('written_question')
 
 const connect = Effect.fnUntraced(function* (editor: Effect.Success<typeof Editors.editor>) {
   const { accessToken } = yield* connectMcpClient(editor)
@@ -64,7 +70,7 @@ const writtenArguments = ({ documentId, editionId }: ReadUnit) => ({
   references: [
     { documentId, address: Editors.citedAddress, kind: 'direct_basis', isCritical: true },
   ],
-  guidelinesVersion,
+  guidelinesVersions,
   sources: [{ documentId, editionId, address: Editors.citedAddress }],
 })
 
@@ -92,10 +98,15 @@ integration('content proposals of AI clients', shared => {
         const source = yield* citedSource
         const { editor, session } = yield* connected
 
-        const answered = yield* session.callTool(
-          'propose_written_question',
-          writtenArguments(source),
-        )
+        const read = [
+          ...guidelinesVersions,
+          { kind: 'images', version: GuidelinesVersionNumber.make(1) },
+        ] as const
+
+        const answered = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          guidelinesVersions: read,
+        })
 
         const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
           answered.result,
@@ -116,7 +127,7 @@ integration('content proposals of AI clients', shared => {
 
         expect(proposed.needsCompatibilityCheck).toBe(false)
         expect(proposal).toMatchObject({
-          guidelinesVersion,
+          guidelinesVersions: read,
           workItemId: proposed.workItemId,
           awaitsCompatibilityCheck: false,
           sources: [{ address: Editors.citedAddress, changed: false, change: null }],
@@ -282,7 +293,7 @@ integration('content proposals of AI clients', shared => {
           body: 'Omów termin.',
           answer: 'Termin wynosi **14 dni**.',
           references: [],
-          guidelinesVersion,
+          guidelinesVersions: versionsFor('oral_question'),
           sources: [],
         })
 
@@ -293,7 +304,7 @@ integration('content proposals of AI clients', shared => {
           prompt: 'Termin wynosi 14 dni.',
           correctAnswer: true,
           explanation: 'Tak.',
-          guidelinesVersion,
+          guidelinesVersions: versionsFor('knowledge_check'),
           sources: [],
         })
 

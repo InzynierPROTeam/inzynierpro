@@ -1,4 +1,5 @@
 import {
+  type GetCurrentGuidelinesRequest,
   getCurrentGuidelines,
   getGuidelinesVersion,
   type GetGuidelinesVersionRequest,
@@ -11,8 +12,16 @@ import { effectQueryOptions } from '~queries/lib/effect-query-options.js'
 
 import { editorialGuidelinesKeys } from './keys.js'
 
-export const currentGuidelinesQueryOptions = (httpClient: HttpClient.HttpClient, userId: UserId) =>
-  effectQueryOptions(editorialGuidelinesKeys.current(userId), getCurrentGuidelines(), httpClient)
+export const currentGuidelinesQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetCurrentGuidelinesRequest,
+) =>
+  effectQueryOptions(
+    editorialGuidelinesKeys.current(userId, req),
+    getCurrentGuidelines(req),
+    httpClient,
+  )
 
 export const guidelinesVersionsQueryOptions = (
   httpClient: HttpClient.HttpClient,

@@ -1,3 +1,4 @@
+import type { GuidelinesKind } from '@inzpro/domain/modules/guidelines/guidelines'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
@@ -6,12 +7,14 @@ import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPaginati
 import { GuidelinesReader } from '../ports/GuidelinesReader.js'
 
 type Input = {
+  readonly kind: GuidelinesKind
   readonly actorId: UserId
   readonly page: OffsetPageRequest<never>
 }
 
 export const execute = Effect.fn('EditorialWork.ListGuidelinesVersionsQuery.execute')(function* ({
   actorId,
+  kind,
   page,
 }: Input) {
   const staffAccess = yield* StaffAccess
@@ -19,5 +22,5 @@ export const execute = Effect.fn('EditorialWork.ListGuidelinesVersionsQuery.exec
 
   yield* staffAccess.requireContentAccess(actorId)
 
-  return yield* guidelinesReader.findPage(page)
+  return yield* guidelinesReader.findPage(kind, page)
 })

@@ -82,6 +82,12 @@ test('an editor approves a client whose fix of a changed question awaits a check
 
   const accessToken = await approveClient(page)
 
+  const { guidelines } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      guidelines: Schema.Array(Schema.Struct({ kind: Schema.String, version: Schema.Int })),
+    }),
+  )(await callTool(accessToken, 'read_guidelines', { kind: 'written_question' }))
+
   const proposed = Schema.decodeUnknownSync(Proposal)(
     await callTool(accessToken, 'propose_question_fix', {
       kind: 'written_question',
@@ -95,7 +101,7 @@ test('an editor approves a client whose fix of a changed question awaits a check
       ],
       explanation: 'Uzasadnienie z **propozycji**.',
       references: [],
-      guidelinesVersion: 1,
+      guidelinesVersions: guidelines.map(({ kind, version }) => ({ kind, version })),
       sources: [],
     }),
   )
@@ -104,7 +110,7 @@ test('an editor approves a client whose fix of a changed question awaits a check
 
   await page.goto(`/tresci/pytania-pisemne/${questionId}`)
   await expect(page.getByRole('textbox', { name: 'Treść pytania' })).toHaveValue(changedBody)
-  await expect(proposalOn(page)).toContainText('wytyczne w wersji 1')
+  await expect(proposalOn(page)).toContainText('Ogólne 1, Pytania testowe 1')
   await expect(proposalOn(page)).toContainText('Źródło zmieniło się w trakcie proponowania')
   await expect(proposalOn(page)).toContainText(body)
   await expectNoSidewaysScroll(page)

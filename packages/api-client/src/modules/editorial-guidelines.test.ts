@@ -10,7 +10,7 @@ import {
   saveEditorialGuidelines,
 } from '~api-client/modules/editorial-guidelines.js'
 
-const path = '/api/v1/admin/editorial-guidelines'
+const path = '/api/v1/admin/editorial-guidelines/general'
 
 test('the history of the guidelines is listed with its total', () =>
   withHttpServer(
@@ -32,7 +32,10 @@ test('the history of the guidelines is listed with its total', () =>
       ),
     ],
     async ({ httpClient }) => {
-      const page = await runApi(listGuidelinesVersions({ query: {} }), httpClient)
+      const page = await runApi(
+        listGuidelinesVersions({ params: { kind: 'general' }, query: {} }),
+        httpClient,
+      )
 
       expect(page.data.map(version => version.number)).toEqual([1])
     },
@@ -59,8 +62,8 @@ test('saving over a replaced version fails with its error', () =>
         changeNote: 'Zmiana',
       })
 
-      await expect(runApi(saveEditorialGuidelines({ payload }), httpClient)).rejects.toBeInstanceOf(
-        GuidelinesChanged,
-      )
+      await expect(
+        runApi(saveEditorialGuidelines({ params: { kind: 'general' }, payload }), httpClient),
+      ).rejects.toBeInstanceOf(GuidelinesChanged)
     },
   ))

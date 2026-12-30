@@ -16,16 +16,29 @@ test('the guidelines refresh through the group of the account that read them', (
     [
       HttpRouter.route(
         'GET',
-        '/api/v1/admin/editorial-guidelines',
+        '/api/v1/admin/editorial-guidelines/general',
         HttpServerResponse.jsonUnsafe(emptyPage),
       ),
     ],
     ({ httpClient }) =>
       withQueryClient(async client => {
-        const own = guidelinesVersionsQueryOptions(httpClient, userId, { query: {} })
-        const other = guidelinesVersionsQueryOptions(httpClient, otherUserId, { query: {} })
+        const own = guidelinesVersionsQueryOptions(httpClient, userId, {
+          params: { kind: 'general' },
+          query: {},
+        })
+
+        const other = guidelinesVersionsQueryOptions(httpClient, otherUserId, {
+          params: { kind: 'general' },
+          query: {},
+        })
+
+        const images = guidelinesVersionsQueryOptions(httpClient, userId, {
+          params: { kind: 'images' },
+          query: {},
+        })
 
         await client.query(own)
+        expect(client.getQueryData(images.queryKey)).toBeUndefined()
         await client.query(other)
 
         await client.invalidateQueries({ queryKey: editorialGuidelinesKeys.account(userId) })
