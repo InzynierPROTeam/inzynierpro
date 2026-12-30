@@ -82,6 +82,7 @@ const studyModuleDependencies = [
 ]
 
 export const backendModuleDependencies = {
+  search: [],
   identity: ['staff'],
   staff: [],
   qualifications: ['staff'],

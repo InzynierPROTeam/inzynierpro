@@ -96,6 +96,7 @@ wait_until_healthy
 docker exec "$app" wget -q -O /dev/null http://127.0.0.1:4000/api/v1/qualification-paths/specializations ||
   fail 'The API cannot answer from the migrated database'
 compose exec -T postgres-test psql -U inzpro_test -v ON_ERROR_STOP=1 < "$root/infra/postgres/test.sql"
+compose exec -T postgres-test psql -U inzpro_test -v ON_ERROR_STOP=1 < "$root/infra/postgres/search-test.sql"
 check_pdf_runtime
 
 echo "Worker: $worker_image"
