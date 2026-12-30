@@ -12,7 +12,7 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { ClientVersion, EditorReply } from '@inzpro/domain/modules/submissions/submission'
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Layer, Option, Result } from 'effect'
+import { Effect, Layer, Option, Result, Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { NotificationDelivery } from '~backend/modules/notifications/public.js'
@@ -490,13 +490,14 @@ integration('work on submissions', shared => {
         })
 
         const detail = editor.client.Candidates.GetCandidate({ params: { id } })
-        expect(yield* detail).toMatchObject({
+        const saved = yield* detail
+        expect(Schema.is(Uuid)(saved?.metadata.generalChamberId)).toBe(true)
+        expect(saved).toMatchObject({
           origin: 'recalled',
           question: 'Omów odbiór robót.',
           status: 'new',
           metadata: {
             examSessionId: examConfiguration.examSessionId,
-            generalChamberId: expect.any(String),
           },
           links: [{ targetType: 'work_item', targetId: item.id }],
         })
