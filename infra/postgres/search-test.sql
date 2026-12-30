@@ -1,6 +1,8 @@
 BEGIN;
 DO $$
 DECLARE
+  question uuid;
+  revision uuid;
   doc uuid;
   edition uuid;
   batch uuid;
@@ -34,6 +36,30 @@ BEGIN
   END IF;
   INSERT INTO reference_documents(kind,code,abbreviation,title)
     VALUES ('regulation','search-' || batch,'WT','Warunki techniczne') RETURNING id INTO doc;
+  INSERT INTO written_questions(document_id) VALUES (doc) RETURNING id INTO question;
+  INSERT INTO question_revisions(question_id,body,explanation)
+    VALUES (question,'Izolacja budynku','{}') RETURNING id INTO revision;
+  IF EXISTS (SELECT FROM search_material('izolacja',false,'written') WHERE owner_id=question)
+    OR NOT EXISTS (SELECT FROM search_material('',true,'written',first_id) WHERE owner_id=question AND 'trigram'=ANY(reasons)) THEN
+    RAISE EXCEPTION 'Same-stem draft visibility';
+  END IF;
+  INSERT INTO question_answers(question_revision_id,text,is_correct) VALUES (revision,'A',true),(revision,'B',false),(revision,'C',false);
+  UPDATE question_revisions SET published_at=now(), change_kind='initial', substantive_revision_id=revision WHERE id=revision;
+  UPDATE written_questions SET current_revision_id=revision WHERE id=question;
+  IF NOT EXISTS (SELECT FROM search_material('budynek',false,'written') WHERE owner_id=question) THEN
+    RAISE EXCEPTION 'Publication missing';
+  END IF;
+  INSERT INTO question_revisions(question_id,body,explanation)
+    VALUES (question,'Prywatny rękopis','{}');
+  IF EXISTS (SELECT FROM search_material('rękopis',false,'written') WHERE owner_id=question)
+    OR (SELECT count(*) FROM search_material('',true,'written',first_id) WHERE owner_id=question) <> 1 THEN
+    RAISE EXCEPTION 'Draft leaked or duplicate owner';
+  END IF;
+  UPDATE question_revisions SET withdrawn_at=now(), withdrawal_reason='Test' WHERE id=revision;
+  UPDATE written_questions SET current_revision_id=NULL WHERE id=question;
+  IF EXISTS (SELECT FROM search_material('izolacja',false,'written') WHERE owner_id=question) THEN
+    RAISE EXCEPTION 'Withdrawal ignored';
+  END IF;
   INSERT INTO document_editions(document_id,label,text_kind,effective_from,external_url,availability,published_at)
     VALUES (doc,'WT','original',now(),'https://example.org','full_content',NULL) RETURNING id INTO edition;
   INSERT INTO document_section_contents(edition_id,address,position,content)
