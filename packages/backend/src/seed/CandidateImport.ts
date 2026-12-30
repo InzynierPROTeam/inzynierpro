@@ -12,6 +12,8 @@ import { candidateImageUpload } from '@inzpro/domain/modules/learning-content/co
 import { readEliIdentifier } from '@inzpro/domain/modules/learning-content/eli-identifier'
 import { Data, Effect, Schema, Option, DateTime } from 'effect'
 import { SqlClient, SqlSchema } from 'effect/sql'
+import * as Search from '~backend/modules/search/layers.js'
+import { SearchIndex } from '~backend/modules/search/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
@@ -172,6 +174,7 @@ export const importCandidates = Effect.fn('Seed.CandidateImport.importCandidates
   }
 
   const persist = Effect.gen(function* () {
+    const searchIndex = yield* SearchIndex.pipe(Effect.provide(Search.adapters))
     const lockImport = sql`SELECT pg_advisory_xact_lock(hashtext('candidate-import'))`
     yield* lockImport
     const fresh = yield* remaining
@@ -210,6 +213,8 @@ export const importCandidates = Effect.fn('Seed.CandidateImport.importCandidates
 
         yield* sql`INSERT INTO candidate_events (candidate_id, status)
    VALUES (${id}, 'new')`
+
+        yield* searchIndex.candidate(id)
 
         for (const asset of references) {
           yield* sql`INSERT INTO candidate_images (candidate_id, asset_id, storage_key)

@@ -18,6 +18,7 @@ import * as OralStudy from '~backend/modules/oral-study/layers.js'
 import * as Preparation from '~backend/modules/preparation/layers.js'
 import * as PublicProfile from '~backend/modules/public-profile/layers.js'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
+import * as Search from '~backend/modules/search/layers.js'
 import * as Sources from '~backend/modules/sources/layers.js'
 import * as Staff from '~backend/modules/staff/layers.js'
 import * as Submissions from '~backend/modules/submissions/layers.js'
@@ -75,7 +76,7 @@ export const adapters = Layer.mergeAll(
   EditorialWork.adapters,
   SourceEditorial.adapters,
   WrittenStudy.adapters,
-)
+).pipe(Layer.provide(Search.adapters))
 
 const sourceServices = Sources.services.pipe(
   Layer.provide(Layer.mergeAll(Staff.services, Qualifications.services)),

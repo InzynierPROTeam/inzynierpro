@@ -26,6 +26,16 @@ export default Effect.gen(function* () {
   $$`
   yield* sql`CREATE FUNCTION refresh_search(source text, target uuid) RETURNS void LANGUAGE plpgsql AS $$
   BEGIN
+    IF source = 'discard' THEN
+      DELETE FROM search_entries WHERE entry_key = target::text AND kind IN ('written','oral');
+      RETURN;
+    ELSIF source = 'written_revision' THEN
+      SELECT question_id INTO STRICT target FROM question_revisions WHERE id = target;
+      source := 'written';
+    ELSIF source = 'oral_revision' THEN
+      SELECT question_id INTO STRICT target FROM oral_revisions WHERE id = target;
+      source := 'oral';
+    END IF;
     DELETE FROM search_entries WHERE (source IS NULL OR kind = source)
       AND (target IS NULL OR material_id = target);
     INSERT INTO search_entries(kind,material_id,entry_key,document_id,edition_id,state,staff_only,heading,content,normalized,terms,semantic_group,variant_group)
@@ -61,32 +71,6 @@ export default Effect.gen(function* () {
       setweight(to_tsvector('public.polish',coalesce(detail,'')),'C'),semantic_group,variant_group
     FROM entries WHERE (source IS NULL OR kind=source) AND (target IS NULL OR material_id=target);
   END $$`
-  yield* sql`CREATE FUNCTION sync_search() RETURNS trigger LANGUAGE plpgsql AS $$
-  DECLARE
-    record_data jsonb := coalesce(to_jsonb(NEW),to_jsonb(OLD));
-    target uuid := (record_data->>TG_ARGV[1])::uuid;
-  BEGIN
-    IF TG_TABLE_NAME='question_answers' THEN
-      SELECT question_id INTO target FROM question_revisions WHERE id=target;
-    ELSIF TG_TABLE_NAME='document_section_contents' THEN
-      SELECT id INTO target FROM reference_documents WHERE current_edition_id=target;
-    END IF;
-    IF target IS NOT NULL THEN
-      PERFORM refresh_search(TG_ARGV[0],target);
-      IF TG_TABLE_NAME='reference_documents' THEN
-        PERFORM refresh_search('fragment',target);
-      END IF;
-    END IF;
-    RETURN NULL;
-  END $$`
-  yield* sql`CREATE TRIGGER index_question_candidates AFTER INSERT OR UPDATE OR DELETE ON question_candidates FOR EACH ROW EXECUTE FUNCTION sync_search('candidate','id')`
-  yield* sql`CREATE TRIGGER index_written_questions AFTER INSERT OR UPDATE OR DELETE ON written_questions FOR EACH ROW EXECUTE FUNCTION sync_search('written','id')`
-  yield* sql`CREATE TRIGGER index_question_revisions AFTER INSERT OR UPDATE OR DELETE ON question_revisions FOR EACH ROW EXECUTE FUNCTION sync_search('written','question_id')`
-  yield* sql`CREATE TRIGGER index_question_answers AFTER INSERT OR UPDATE OR DELETE ON question_answers FOR EACH ROW EXECUTE FUNCTION sync_search('written','question_revision_id')`
-  yield* sql`CREATE TRIGGER index_oral_questions AFTER INSERT OR UPDATE OR DELETE ON oral_questions FOR EACH ROW EXECUTE FUNCTION sync_search('oral','id')`
-  yield* sql`CREATE TRIGGER index_oral_revisions AFTER INSERT OR UPDATE OR DELETE ON oral_revisions FOR EACH ROW EXECUTE FUNCTION sync_search('oral','question_id')`
-  yield* sql`CREATE TRIGGER index_reference_documents AFTER INSERT OR UPDATE OR DELETE ON reference_documents FOR EACH ROW EXECUTE FUNCTION sync_search('document','id')`
-  yield* sql`CREATE TRIGGER index_document_section_contents AFTER INSERT OR UPDATE OR DELETE ON document_section_contents FOR EACH ROW EXECUTE FUNCTION sync_search('fragment','edition_id')`
   yield* sql`SELECT refresh_search(NULL,NULL)`
   yield* sql`CREATE FUNCTION search_material(
     phrase text, staff boolean, material text DEFAULT NULL, similar_to uuid DEFAULT NULL,
