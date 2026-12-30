@@ -13,8 +13,6 @@ import {
 import { type QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { plainText } from '@inzpro/rich-content/rich-content'
 import { Array as Arr, Effect, Option } from 'effect'
-import * as Search from '~backend/modules/search/layers.js'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import {
@@ -96,7 +94,6 @@ type LearningContentWrites = {
 }
 
 export const LearningContentRepository = Effect.gen(function* () {
-  const searchIndex = yield* SearchIndex.pipe(Effect.provide(Search.adapters))
   const learningContentStatements = yield* LearningContentStatements
 
   const insertReferences = Effect.fn(
@@ -161,7 +158,6 @@ export const LearningContentRepository = Effect.gen(function* () {
           id: question.id,
           currentRevisionId: Option.some(question.revisionId),
         })
-        yield* searchIndex.written(question.id)
         yield* learningContentStatements.attachQuestion({
           qualificationPathId: question.qualificationPathId,
           documentId: question.documentId,
@@ -190,7 +186,6 @@ export const LearningContentRepository = Effect.gen(function* () {
           id: revision.questionId,
           currentRevisionId: Option.some(revision.revisionId),
         })
-        yield* searchIndex.written(revision.questionId)
       },
       InfrastructureError.wrap('LearningContentRepository'),
     ),
@@ -209,7 +204,6 @@ export const LearningContentRepository = Effect.gen(function* () {
     withdrawRevision: Effect.fn('LearningContent.LearningContentFixtureWrites.withdrawRevision')(
       function* (withdrawal) {
         yield* learningContentStatements.withdrawWrittenRevision(withdrawal)
-        yield* searchIndex.writtenRevision(withdrawal.revisionId)
       },
       InfrastructureError.wrap('LearningContentRepository'),
     ),
@@ -244,7 +238,6 @@ export const LearningContentRepository = Effect.gen(function* () {
         id: question.id,
         currentRevisionId: Option.some(question.revisionId),
       })
-      yield* searchIndex.oral(question.id)
     }, InfrastructureError.wrap('LearningContentRepository')),
     hasOralCategory: Effect.fn('LearningContent.LearningContentFixtureWrites.hasOralCategory')(
       function* (pathId, categoryId) {
@@ -314,7 +307,6 @@ export const LearningContentRepository = Effect.gen(function* () {
         id: revision.questionId,
         currentRevisionId: Option.some(revision.revisionId),
       })
-      yield* searchIndex.oral(revision.questionId)
     }, InfrastructureError.wrap('LearningContentRepository')),
     createKnowledgeCheck: Effect.fn(
       'LearningContent.LearningContentFixtureWrites.createKnowledgeCheck',
@@ -358,7 +350,6 @@ export const LearningContentRepository = Effect.gen(function* () {
       'LearningContent.LearningContentFixtureWrites.withdrawOralRevision',
     )(function* (withdrawal) {
       yield* learningContentStatements.withdrawOralRevision(withdrawal)
-      yield* searchIndex.oralRevision(withdrawal.revisionId)
     }, InfrastructureError.wrap('LearningContentRepository')),
   } satisfies LearningContentWrites
 })

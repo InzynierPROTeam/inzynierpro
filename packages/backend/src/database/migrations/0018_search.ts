@@ -3,42 +3,22 @@ import { SqlClient } from 'effect/sql'
 
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
-  yield* sql`CREATE TABLE search_entries (
-    kind text NOT NULL,
-    material_id uuid NOT NULL,
-    entry_key text NOT NULL,
-    document_id uuid,
-    edition_id uuid,
-    state text NOT NULL,
-    staff_only boolean NOT NULL,
-    heading text NOT NULL,
-    content text NOT NULL,
-    normalized text NOT NULL,
-    terms tsvector NOT NULL,
-    semantic_group text,
-    variant_group text,
-    PRIMARY KEY (kind, material_id, entry_key)
-  )`
-  yield* sql`CREATE INDEX search_terms ON search_entries USING gin(terms)`
-  yield* sql`CREATE INDEX search_trigrams ON search_entries USING gin(normalized gin_trgm_ops)`
+  yield* sql`CREATE EXTENSION IF NOT EXISTS unaccent`
+  yield* sql`CREATE EXTENSION IF NOT EXISTS pg_trgm`
+  yield* sql`CREATE TEXT SEARCH CONFIGURATION public.material_search (COPY = pg_catalog.simple)`
+  yield* sql`ALTER TEXT SEARCH CONFIGURATION public.material_search
+    ALTER MAPPING FOR asciiword, word, asciihword, hword, hword_asciipart, hword_part
+    WITH public.unaccent, pg_catalog.simple`
   yield* sql`CREATE FUNCTION search_text(value jsonb) RETURNS text LANGUAGE sql IMMUTABLE AS $$
     SELECT string_agg(item #>> '{}',' ') FROM jsonb_path_query(value,'$.**.text'::jsonpath,'{}',true) item
   $$`
-  yield* sql`CREATE FUNCTION refresh_search(source text, target uuid) RETURNS void LANGUAGE plpgsql AS $$
-  BEGIN
-    IF source = 'discard' THEN
-      DELETE FROM search_entries WHERE entry_key = target::text AND kind IN ('written','oral');
-      RETURN;
-    ELSIF source = 'written_revision' THEN
-      SELECT question_id INTO STRICT target FROM question_revisions WHERE id = target;
-      source := 'written';
-    ELSIF source = 'oral_revision' THEN
-      SELECT question_id INTO STRICT target FROM oral_revisions WHERE id = target;
-      source := 'oral';
-    END IF;
-    DELETE FROM search_entries WHERE (source IS NULL OR kind = source)
-      AND (target IS NULL OR material_id = target);
-    INSERT INTO search_entries(kind,material_id,entry_key,document_id,edition_id,state,staff_only,heading,content,normalized,terms,semantic_group,variant_group)
+  yield* sql`CREATE FUNCTION search_material(
+    phrase text, staff boolean, material text DEFAULT NULL, similar_to uuid DEFAULT NULL,
+    document_filter uuid DEFAULT NULL, state_filter text DEFAULT NULL,
+    path_filter uuid DEFAULT NULL, scope_filter uuid DEFAULT NULL,
+    batch_filter uuid DEFAULT NULL, candidate_kind text DEFAULT NULL, origin_filter text DEFAULT NULL
+  ) RETURNS TABLE(kind text,owner_id uuid,entry_key text,score real,approximate boolean,snippet text,reasons text[],matched_body text,matched_state text)
+  LANGUAGE sql STABLE AS $$
     WITH entries(kind,material_id,entry_key,document_id,edition_id,state,staff_only,heading,answers,detail,semantic_group,variant_group) AS (
       SELECT 'candidate',id,'',CASE WHEN metadata#>>'{classification,documentId}' ~* '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' THEN (metadata#>>'{classification,documentId}')::uuid END,NULL::uuid,status,true,question,
         concat_ws(' ',metadata->>'answer',search_text(metadata->'answers')),metadata->>'explanation',
@@ -63,32 +43,23 @@ export default Effect.gen(function* () {
       SELECT 'fragment',d.id,s.address,d.id,s.edition_id,s.status,s.status <> 'in_force',
         concat_ws(' ',s.address,s.marker,s.title),search_text(s.content),NULL,NULL,NULL
       FROM reference_documents d JOIN document_section_contents s ON s.edition_id=d.current_edition_id
-    )
+    ), materials AS NOT MATERIALIZED (
     SELECT kind,material_id,entry_key,document_id,edition_id,state,staff_only,heading,
-      concat_ws(' ',heading,answers,detail),lower(unaccent(concat_ws(' ',heading,answers,detail))),
-      setweight(to_tsvector('public.polish',heading),'A') ||
-      setweight(to_tsvector('public.polish',coalesce(answers,'')),'B') ||
-      setweight(to_tsvector('public.polish',coalesce(detail,'')),'C'),semantic_group,variant_group
-    FROM entries WHERE (source IS NULL OR kind=source) AND (target IS NULL OR material_id=target);
-  END $$`
-  yield* sql`SELECT refresh_search(NULL,NULL)`
-  yield* sql`CREATE FUNCTION search_material(
-    phrase text, staff boolean, material text DEFAULT NULL, similar_to uuid DEFAULT NULL,
-    document_filter uuid DEFAULT NULL, state_filter text DEFAULT NULL,
-    path_filter uuid DEFAULT NULL, scope_filter uuid DEFAULT NULL,
-    batch_filter uuid DEFAULT NULL, candidate_kind text DEFAULT NULL, origin_filter text DEFAULT NULL
-  ) RETURNS TABLE(kind text,owner_id uuid,entry_key text,score real,approximate boolean,snippet text,reasons text[],matched_body text,matched_state text)
-  LANGUAGE sql STABLE AS $$
-    WITH input AS (
+      concat_ws(' ',heading,answers,detail) AS content,lower(unaccent(concat_ws(' ',heading,answers,detail))) AS normalized,
+      setweight(to_tsvector('public.material_search',heading),'A') ||
+      setweight(to_tsvector('public.material_search',coalesce(answers,'')),'B') ||
+      setweight(to_tsvector('public.material_search',coalesce(detail,'')),'C') AS terms,semantic_group,variant_group
+    FROM entries
+    ), input AS (
       SELECT lower(unaccent(trim(phrase))) needle,
-        websearch_to_tsquery('public.polish',phrase) words,
+        websearch_to_tsquery('public.material_search',phrase) words,
         regexp_replace(regexp_replace(lower(trim(phrase)),'§','par'), '([a-z]+)[.]? +([0-9]+[a-z]?)','\\1:\\2','g') address
     ), query AS (
       SELECT *,CASE WHEN phrase ~ '[[:alnum:]]$' AND words::text ~ '(^| & | [|] )''[^'']+''$'
         THEN (words::text || ':*')::tsquery ELSE words END terms FROM input
     ), seed AS (
-      SELECT * FROM search_entries
-      WHERE material_id=similar_to AND kind IN ('written','oral','candidate') AND (staff OR NOT staff_only)
+      SELECT * FROM materials
+      WHERE similar_to IS NOT NULL AND material_id=similar_to AND kind IN ('written','oral','candidate') AND (staff OR NOT staff_only)
       ORDER BY staff_only DESC LIMIT 1
     ), eligible AS (
       SELECT e.*,q.terms search_terms,q.needle,
@@ -101,7 +72,7 @@ export default Effect.gen(function* () {
           CASE WHEN tsvector_to_array(e.terms) && tsvector_to_array(s.terms) THEN 'lexeme' END
         ],NULL) evidence,
         similarity(lower(unaccent(e.heading)),lower(unaccent(s.heading))) proximity
-      FROM search_entries e CROSS JOIN query q LEFT JOIN seed s ON true
+      FROM materials e CROSS JOIN query q LEFT JOIN seed s ON true
       WHERE (staff OR NOT e.staff_only)
         AND (material IS NULL OR e.kind=material)
         AND (document_filter IS NULL OR e.document_id=document_filter OR (e.kind='oral' AND EXISTS (
@@ -136,7 +107,7 @@ export default Effect.gen(function* () {
         WHEN exact_address THEN 10000::real WHEN full_match THEN ts_rank_cd(terms,search_terms)
         ELSE word_similarity(needle,normalized) END AS score,
       similar_to IS NULL AND needle<>'' AND NOT has_match,
-      ts_headline('public.polish',content,search_terms,'MaxWords=25, MinWords=8'),
+      ts_headline('public.material_search',content,search_terms,'MaxWords=25, MinWords=8'),
       CASE WHEN similar_to IS NOT NULL THEN evidence WHEN exact_address THEN ARRAY['address']
         WHEN full_match THEN ARRAY['text'] ELSE ARRAY['trigram'] END,heading,state
     FROM ranked WHERE similar_to IS NOT NULL OR NOT has_match OR full_match OR exact_address

@@ -1,6 +1,5 @@
 import { Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { CandidateRepository } from '../../application/ports/CandidateRepository.js'
@@ -11,7 +10,6 @@ const wrap = InfrastructureError.wrap('CandidateRepository')
 export const layer = Layer.effect(
   CandidateRepository,
   Effect.gen(function* () {
-    const searchIndex = yield* SearchIndex
     const statements = makeCandidateStatements(yield* SqlClient.SqlClient)
 
     return CandidateRepository.of({
@@ -32,10 +30,6 @@ export const layer = Layer.effect(
           }),
         )
 
-        for (const candidate of candidates) {
-          yield* searchIndex.candidate(candidate.id)
-        }
-
         return { batchId, candidates }
       }, wrap),
       decide: Effect.fn('EditorialWork.SqlCandidateRepository.decide')(function* (
@@ -43,13 +37,7 @@ export const layer = Layer.effect(
         status,
         sources,
       ) {
-        const changed = yield* statements.decide({ id, status, sources })
-
-        if (Option.isSome(changed)) {
-          yield* searchIndex.candidate(id)
-        }
-
-        return Option.isSome(changed)
+        return Option.isSome(yield* statements.decide({ id, status, sources }))
       }, wrap),
       record: Effect.fn('EditorialWork.SqlCandidateRepository.record')(function* (
         actorId,

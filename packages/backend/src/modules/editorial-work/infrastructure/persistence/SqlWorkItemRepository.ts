@@ -1,7 +1,6 @@
 import { rejectedCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
-import { SearchIndex } from '~backend/modules/search/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { WorkItemRepository } from '../../application/ports/WorkItemRepository.js'
@@ -12,7 +11,6 @@ import { makeWorkItemWriteStatements } from './WorkItemWriteStatements.js'
 export const layer = Layer.effect(
   WorkItemRepository,
   Effect.gen(function* () {
-    const searchIndex = yield* SearchIndex
     const sql = yield* SqlClient.SqlClient
     const statements = makeWorkItemWriteStatements(sql)
     const candidateStatements = makeCandidateStatements(sql)
@@ -171,10 +169,6 @@ export const layer = Layer.effect(
             from: change.from,
           })
 
-          if (Option.isSome(rejected)) {
-            yield* searchIndex.candidate(rejected.value.id)
-          }
-
           return { relatedId: event.questionId, changedId: Option.map(rejected, row => row.id) }
         }
 
@@ -196,10 +190,6 @@ export const layer = Layer.effect(
         })
 
         const { id } = Option.isSome(added) ? added.value : yield* statements.findRecall(source)
-
-        if (Option.isSome(added)) {
-          yield* searchIndex.candidate(id)
-        }
 
         yield* statements.linkRecall({ candidateId: id, targetId: itemId, targetType: 'work_item' })
 

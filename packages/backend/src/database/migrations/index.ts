@@ -15,8 +15,7 @@ import mockExams from '~backend/database/migrations/0014_mock_exams.js'
 import submissions from '~backend/database/migrations/0015_submissions.js'
 import editorialWork from '~backend/database/migrations/0016_editorial_work.js'
 import materialUpdates from '~backend/database/migrations/0017_material_updates.js'
-import polishSearch from '~backend/database/migrations/0018_polish_search.js'
-import search from '~backend/database/migrations/0019_search.js'
+import search from '~backend/database/migrations/0018_search.js'
 
 export const migrations = {
   '0001_foundation': foundation,
@@ -36,6 +35,5 @@ export const migrations = {
   '0015_submissions': submissions,
   '0016_editorial_work': editorialWork,
   '0017_material_updates': materialUpdates,
-  '0018_polish_search': polishSearch,
-  '0019_search': search,
+  '0018_search': search,
 }

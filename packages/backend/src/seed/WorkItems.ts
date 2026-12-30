@@ -1,4 +1,3 @@
-import { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { writtenQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import {
@@ -6,10 +5,8 @@ import {
   workStatusInProgress,
   workStatusOpen,
 } from '@inzpro/domain/modules/work-items/work-item'
-import { Effect, Schema } from 'effect'
-import { SqlClient, SqlSchema } from 'effect/sql'
-import * as Search from '~backend/modules/search/layers.js'
-import { SearchIndex } from '~backend/modules/search/public.js'
+import { Effect } from 'effect'
+import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './CatalogueId.js'
 import { publishedQuestionFix } from './WrittenContent.js'
@@ -66,11 +63,7 @@ items AS (INSERT INTO recalled_questions(recalled_question_set_id,position,text,
  FROM sets CROSS
  JOIN (VALUES(1,'Jakie są obowiązki kierownika budowy?','verbatim'),(2,'Omów odbiór robót zanikających.','unsure')) AS prompts(n,body,certainty))
 INSERT INTO work_sources(item_id,type,source_id,path_id) SELECT ${recall},'recalled_question_set',id,qualification_path_id FROM sets`
-
-  const candidates = yield* SqlSchema.findAll({
-    Request: Schema.Void,
-    Result: Schema.Struct({ id: Uuid }),
-    execute: () => sql`WITH batch AS (
+  yield* sql`WITH batch AS (
     INSERT INTO candidate_batches(origin, label, recalled_set_id)
     SELECT 'recalled', e.name, r.id FROM work_sources w
     JOIN recalled_question_sets r ON r.id = w.source_id
@@ -102,16 +95,7 @@ INSERT INTO work_sources(item_id,type,source_id,path_id) SELECT ${recall},'recal
   )
   INSERT INTO work_events(item_id, actor_id, kind, value, source_id, position, related_id)
   SELECT ${recall}, ${admin}, 'assessment', 'candidate', b.recalled_set_id, 1, c.id
-  FROM batch b CROSS JOIN candidate c
-  RETURNING related_id AS id`,
-  })()
-
-  const searchIndex = yield* SearchIndex.pipe(Effect.provide(Search.adapters))
-
-  for (const candidate of candidates) {
-    yield* searchIndex.candidate(candidate.id)
-  }
-
+  FROM batch b CROSS JOIN candidate c`
   yield* sql`WITH report AS (INSERT INTO app_reports(submission_id,category,text,page_url,client_version,status,editor_reply)
  VALUES(uuidv7(),'bug','Licznik pokazuje zero po zakończeniu sesji.','https://app.inzynierpro.pl/pisemny','web','resolved','Poprawiliśmy licznik. Dziękujemy za zgłoszenie.')
  RETURNING id)
