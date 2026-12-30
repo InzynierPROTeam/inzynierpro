@@ -9,3 +9,5 @@ Learner submissions have daily quotas per account, because each one becomes edit
 When Redis is unavailable, the client fails a command at once instead of holding it while it reconnects, reads continue with a warning in the log and on the span, and writes fail with a server error. Signed-in reads need a Redis-backed session anyway (ADR-0011), so in practice fail-open covers the public catalog.
 
 The client address comes only from the header named in `TRUSTED_CLIENT_IP_HEADER`, `cf-connecting-ip` in production. The header is trustworthy only when the origin accepts traffic exclusively from Cloudflare; without configuration the socket address is used. Better Auth uses the same header; without it, its sign-in limits put every client on one counter. A Cloudflare WAF rate-limiting rule protects the whole API against floods.
+
+ADR-0042 adds cross-client delivery monitoring and graduated interventions. Monitor mode does not turn off the existing endpoint limits.

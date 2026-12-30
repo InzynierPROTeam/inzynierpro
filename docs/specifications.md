@@ -35,6 +35,7 @@ GitHub Issues for InzynierPROTeam/inzynierpro own delivery scope and acceptance 
 - [5.7 Backups and restore tests](https://github.com/InzynierPROTeam/inzynierpro/issues/399)
 - [5.8 Pilot and launch](https://github.com/InzynierPROTeam/inzynierpro/issues/403)
 - [5.9 Learner search](https://github.com/InzynierPROTeam/inzynierpro/issues/409)
+- [5.10 Content protection and publication evidence](https://github.com/InzynierPROTeam/inzynierpro/issues/463)
 - [Stage 6: mobile](https://github.com/InzynierPROTeam/inzynierpro/issues/412)
 - [6.1 Mobile foundation](https://github.com/InzynierPROTeam/inzynierpro/issues/413)
 - [6.2 Native renderers for rich content and document units](https://github.com/InzynierPROTeam/inzynierpro/issues/420)
@@ -92,6 +93,7 @@ Before implementation read the applicable issue, glossary and ADRs. [frontend.md
 | [0039-agent-led-editing-and-verification](adr/0039-agent-led-editing-and-verification.md)                               | D7, D11, D12                     |
 | [0040-public-website](adr/0040-public-website.md)                                                                       | D11, D17; stories 1              |
 | [0041-mobile-client](adr/0041-mobile-client.md)                                                                         | D1, D14, D15, D17                |
+| [0042-content-protection](adr/0042-content-protection.md)                                                               | D7, D11, D12, D14, D16, D17      |
 
 ## Stage order
 
@@ -113,3 +115,7 @@ Update behavior in the appropriate GitHub specification and significant decision
 ## Stage 7 backlog for review after the pilot
 
 Revisit advanced learner filters, cross-category quick sessions, metadata badges, related questions, adaptive difficulty and importance, probability estimates and personalized exam planning. These ideas do not block launch. Stage 5 keeps existing learner filters and adds oral subcategory selection only.
+
+## Content protection milestones
+
+Stage 5.10 runs alongside the other specifications. Preserve evidence from first publication (#464–#465), protect learner text and illustrations (#466–#467) and start monitoring (#468). Pilot approval (#469) precedes invitations. The security dashboard and single-material comparisons (#470–#471) precede public cut-over. Mobile parity (#472) precedes store release. ADR-0042 records the post-launch investigation backlog and stage 7 options. External timestamping is outside scope.

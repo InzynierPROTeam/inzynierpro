@@ -1,0 +1,39 @@
+# Content protection and publication evidence
+
+We want to recognize reuse of original educational material and investigate bulk retrieval while keeping study accessible. A match can justify a review. It cannot establish authorship, infringement or the identity of the person who copied the material. Free and paid access use the same policy.
+
+## Publication record
+
+Preserve the clean immutable revisions from ADR-0003, their creation, verification and publication history, source links, guideline versions, human contributions, AI involvement, and original and published assets. Keep historical evidence on withdrawal, subject to privacy cleanup. Record the version of each canonical representation, exact and normalized SHA-256 digests and fingerprints of overlapping word fragments. Preserve significant numbers, units and operators. Discount standard phrases and exclude quoted legislation from editorial similarity. Use PostgreSQL and existing search capabilities. Maintain discovery, review, deduplication, edition, classification and publication counts and an exportable cost and effort register with supporting references. Separate creation costs from collection, verification and presentation.
+
+Produce a canonical, ordered manifest for each UTC day with publications, daily or on demand. Include format version, revision and asset identifiers, publication times, digests and the previous manifest digest. Append corrections or late arrivals. Store no personal data in manifests. Keep immutable material available behind references, archive manifests separately from production and backups, limit application credentials to required operations, and keep an independent digest checkpoint. Verify continuity and restoration, alert on failures and assess storage retention locks during provisioning. Internal dates and hash chains support integrity checks against retained checkpoints. They provide no independent proof of publication time. No external timestamp provider, qualified timestamp, monthly purchase or launch stamping step.
+
+## Delivery policy
+
+| Material                                                                   | Fingerprint              | Invisible text mark                                   |
+| -------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------- |
+| Written and oral prompts, mini-quiz prompts, FAQ                           | Yes                      | When long enough                                      |
+| Written options                                                            | Yes                      | Never                                                 |
+| Written explanations, oral exam answers and expansions, check explanations | Yes                      | Where safe                                            |
+| Public articles                                                            | Yes                      | Revision only where safe for accessibility and search |
+| Law, official figures, statutory quotations and private notes              | No editorial fingerprint | Never                                                 |
+
+Use original realistic scenarios where they improve learning. Never plant errors or artificial clues. Keep clean storage, search indexes, staff views, MCP and verification. Transform only eligible learner text at API delivery and public site text at generation. Avoid numbers, units, formulas, links, code, legal quotations and unsafe word boundaries. Use a short opaque reference with format version and an authentication tag using an established library. Bind it to the revision and, for signed-in learners, a random account alias. Keep resolution separate, restricted and audited. No direct account ID or email in delivered text. Repeat sparingly in longer passages. Verify against the expected content because valid markers can be transplanted. Retain historical verification keys under controlled access. Public pages never mark visitors individually.
+
+Never share personalized responses between accounts. Clear private caches on sign-out and account changes. Test ordinary copy, search, Polish typography, line breaks, screen readers and paste across supported clients. Disable marking per field or client if it interferes, with fingerprints remaining available. No injected clipboard footer, blocked selection, screenshot restrictions or browser interference.
+
+Keep own illustrations private in original form. Apply a consistent InżynierPRO mark and, where space permits, inzynier.pro on derived files. Staff can reposition before approval. Preserve labels and dimensions. Fingerprint both variants with exact and perceptual hashes and include safe asset metadata where supported. Serve authorized short-lived derivative links for lessons and branded copies for public articles. Keep official figures attributed, candidate images private and official document packages separate.
+
+## Access and response
+
+Keep ADR-0026 limits active. Return minimal lists, paged results, bounded session prefetch, appropriately timed answers and limited search excerpts. Measure unique deliveries of prompts, oral answers, written explanations, check material and illustrations per account across devices. Separate automatic fetches. Use Redis for short windows and bounded PostgreSQL aggregates for longer ones across one minute, one hour, one day, seven and thirty days. Repeated reads in a window count once per material. Combine volume, sustained coverage, study interactions, concurrent activity and changes from normal usage. No device fingerprinting, session replay, hard device cap or automatic permanent ban. Staff and MCP have separate budgets, large read audits, alerts, revocation and no bulk export tool.
+
+Pilot in monitor mode with reason logs and minimal Telegram alerts only. Calibrate thresholds with pilot observations. In enforce mode log elevated activity, challenge high risk and temporarily restrict new material for critical risk. Require corroboration. Use Turnstile on web with accessible reauthentication fallback, reauthentication on mobile and for repeated serious events. Keep support, account management and progress available. Ensure expiry and a human review path. Authorized administrators audit and manage thresholds, modes, false alarms, lifts, restrictions, session revocation and permanent account decisions.
+
+## Privacy and investigation
+
+Before any real pilot, review rights to inputs and contributions, licenses, privacy grounds, disclosures, retention and deletion with counsel. Pilot terms and notices must cover the active features. Security details expire after 30 days, account aggregates after 90 days and confirmed incidents after at most 12 months unless a specific documented dispute warrants a reviewed extension. Delete account mappings and identifiable monitoring data on deletion under ADR-0023, except narrowly justified, separately retained incident evidence. Preserve revision evidence without account links. Prevent restores from resurrecting deleted links.
+
+Authorized staff may compare a single pasted text or PNG, JPEG or WebP to historical material. Show side-by-side matches, methods, limitations, internal dates and verification status. Require additional audited permission for account attribution. Discard submitted material by default. No automatic accusations or external contact.
+
+After launch consider background JSON, CSV and TXT comparison with overlapping result categories, restricted ADR-0029 cases and evidence ZIPs with a report, originals, comparison, chronology, manifests, checksums and verification instructions. Exclude private candidate and personal data by default. Require separate authority and justification for exceptions. Revisit internet monitoring, OCR, invisible image marks and paraphrase detection in stage 7.

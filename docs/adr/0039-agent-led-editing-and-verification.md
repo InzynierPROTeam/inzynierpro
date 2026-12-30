@@ -41,3 +41,5 @@ The candidate context includes recommendations, references, risks, private illus
 Written drafts have three plausible options, one correct, an explanation, useful distractor notes and precise references. Oral drafts pair the exam answer with optional detail and normally one simple, two or three standard or up to five complex checks, each testing a different aspect. Zero requires justification. Verify the complete set and classification. Drawing, calculation and experience flags are independent of illustration requests.
 
 Editors confirm difficulty (1–3) and per-path importance (core, standard, supplementary). Doubtful remains internal. Independent report counts yield unobserved (0), single (1), medium (2–4) or high (5+). These describe reports, never probability. Preserve verification of the content when new reports arrive.
+
+ADR-0042 keeps editorial inputs clean and records publication evidence. Prefer original, realistic examples when useful. Never add deliberate errors or artificial clues.

@@ -25,3 +25,5 @@ V2 ships as an update of the V1 store apps (`pro.inzynier.app`), keeping their l
 Logic and components are tested with Jest and React Native Testing Library; critical flows run in Maestro on an Android emulator in CI and on an iOS simulator before a release.
 
 Mobile follows ADR-0002, ADR-0006 and ADR-0008 for regular priorities, oral subcategory navigation, two-part answers and known chamber and session details. Preserve the existing filters and shared progress.
+
+For protected delivery, cache isolation, accessible copying and risk challenges follow ADR-0042. Mobile release depends on #472.
