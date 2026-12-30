@@ -34,3 +34,7 @@ Run one with `pnpm --filter @inzpro/backend <script>`.
 ## Dependencies
 
 Follow the workspace dependency directions in [architecture-policy.ts](../tools/src/oxlint/architecture-policy.ts). The [architecture guide](../../docs/architecture.md) explains package placement, test exceptions and verification.
+
+## Initial question pool
+
+After migration and reference setup, run `pnpm --filter @inzpro/backend import-candidates /absolute/path/candidates.json` with the destination database and private storage configured. See the [v2 format](../../docs/candidates.md). The producer removes identifying data, including image metadata. The CLI reports inserted and skipped rows, images and known mappings. Reruns skip existing external IDs.

@@ -33,7 +33,8 @@
     "db:seed": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=../../apps/api/.env src/seed/main.ts",
     "db:reset": "pnpm db:seed --reset",
     "e2e:serve": "turbo build --filter=@inzpro/backend^... && NODE_ENV=test tsx --env-file-if-exists=.env.test src/testing/e2e/server.ts",
-    "otp": "tsx src/runtime/email/PrintSignInCode.ts"
+    "otp": "tsx src/runtime/email/PrintSignInCode.ts",
+    "import-candidates": "turbo build --filter=@inzpro/backend^... && tsx --env-file-if-exists=../../apps/api/.env src/seed/ImportCandidates.ts"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
