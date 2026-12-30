@@ -5,7 +5,7 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 class SearchEntriesRow extends Model.Class<SearchEntriesRow>('backend/database/SearchEntriesRow')({
   kind: Schema.String,
-  ownerId: Uuid,
+  materialId: Uuid,
   entryKey: Schema.String,
   documentId: Model.FieldOption(Uuid),
   editionId: Model.FieldOption(Uuid),
