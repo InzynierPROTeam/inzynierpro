@@ -1,6 +1,6 @@
 # Candidate export v2
 
-The exporter in `inzynier-data` prepares one private ZIP for the initial catalogue. InżynierPRO owns the contract (#369) and imports it once (#371). The producer handoff is #373. The generated JSON Schema and synthetic fixture will ship with #369. This document specifies the wire format before implementation.
+The exporter in `inzynier-data` prepares one private ZIP for the initial catalogue. InżynierPRO owns the contract (#369) and imports it once (#371). The producer handoff is #373. The [JSON Schema](../packages/api-contracts/src/modules/candidates/schema.json) and [synthetic example](../packages/api-contracts/src/modules/candidates/fixture.json) group the individual files by role. Decode each file with candidateValidation to reject excess properties. Effect also validates calendar days, evidence and path subsets.
 
 ## Producer checklist
 
@@ -25,7 +25,7 @@ Root `manifest.json` lists all data files. Paths are relative, unique and confin
 }
 ```
 
-Each batch is an array of 1–5000 candidates. Each asset entry has `id` (UUID), `path` (`assets/<id>.png`, .jpg or .webp) and `mediaType` matching the actual file. Convert vector drawings to clean raster images during export. In Markdown use `![description](asset:<id>)` only for declared assets. These files are private editorial evidence. Never publish or copy asset references into a draft.
+Each batch is an array of 1–5000 candidates. Each asset entry has `id` (UUID), `path` (`assets/<id>.png`, .jpg or .webp) and `mediaType` matching the actual file. Convert vector drawings to clean raster images during export. In Markdown use the standard image syntax with `asset:<id>` as the destination only for declared assets. These files are private editorial evidence. Never publish or copy asset references into a draft.
 
 `catalogue.json` contains three arrays. Array order proposes the initial order. Editors approve the tree in bulk and may rename, merge or reorder entries.
 

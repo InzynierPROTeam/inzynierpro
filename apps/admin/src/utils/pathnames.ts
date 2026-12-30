@@ -10,6 +10,9 @@ export const rootPath = '/'
 export const translatedPathnames = {
   '/oauth/authorize': { pl: '/oauth/authorize', en: '/en/oauth/authorize' },
   '/oauth/consent': { pl: '/oauth/consent', en: '/en/oauth/consent' },
+  '/candidates/add': { pl: '/kandydaci/dodaj', en: '/en/candidates/add' },
+  '/candidates/$id': { pl: '/kandydaci/$id', en: '/en/candidates/$id' },
+  '/candidates': { pl: '/kandydaci', en: '/en/candidates' },
   '/editorial-guidelines': { pl: '/wytyczne-redakcyjne', en: '/en/editorial-guidelines' },
   '/connected-apps': { pl: '/polaczone-aplikacje', en: '/en/connected-apps' },
   '/sources/editions/$editionId/units/add': {

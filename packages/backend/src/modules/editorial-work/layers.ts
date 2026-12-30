@@ -15,8 +15,11 @@ import { WorkIntake } from './application/work-items/WorkIntake.js'
 import { WorkItemDescriptions } from './application/work-items/WorkItemDescriptions.js'
 import { WorkItemSources } from './application/work-items/WorkItemSources.js'
 import { WorkItems } from './application/WorkItems.js'
+import * as CandidateHandlers from './http/CandidateHandlers.js'
 import * as GuidelinesHandlers from './http/GuidelinesHandlers.js'
 import * as WorkItemHandlers from './http/WorkItemHandlers.js'
+import * as SqlCandidateReader from './infrastructure/persistence/SqlCandidateReader.js'
+import * as SqlCandidateRepository from './infrastructure/persistence/SqlCandidateRepository.js'
 import * as SqlChamberDataCheckReader from './infrastructure/persistence/SqlChamberDataCheckReader.js'
 import * as SqlChamberDataCheckRepository from './infrastructure/persistence/SqlChamberDataCheckRepository.js'
 import * as SqlGuidelinesReader from './infrastructure/persistence/SqlGuidelinesReader.js'
@@ -32,6 +35,8 @@ export const adapters = Layer.mergeAll(
   SqlChamberDataCheckReader.layer,
   SqlChamberDataCheckRepository.layer,
   SqlGuidelinesReader.layer,
+  SqlCandidateReader.layer,
+  SqlCandidateRepository.layer,
   SqlGuidelinesRepository.layer,
   SqlReferenceCheckReader.layer,
   SqlReferenceCheckRepository.layer,
@@ -55,7 +60,11 @@ export const services = Layer.mergeAll(
   WorkItemDescriptions.layer,
 ).pipe(Layer.provideMerge(WorkItems.layer))
 
-export const handlers = Layer.mergeAll(WorkItemHandlers.layer, GuidelinesHandlers.layer)
+export const handlers = Layer.mergeAll(
+  CandidateHandlers.layer,
+  WorkItemHandlers.layer,
+  GuidelinesHandlers.layer,
+)
 
 export const mcpTools = McpServer.toolkit(GuidelinesToolkit).pipe(
   Layer.provide(GuidelinesTools.layer),

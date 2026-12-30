@@ -1,0 +1,61 @@
+import type { Uuid } from '@inzpro/domain/common/id'
+import type { OffsetPage } from '@inzpro/domain/common/pagination'
+import type {
+  CandidateStatus,
+  CandidateKind,
+  CandidateOrigin,
+} from '@inzpro/domain/modules/candidates/candidate'
+import type { UserId } from '@inzpro/domain/modules/identity/user'
+import { Context, type Schema, type Effect, type Option, type DateTime } from 'effect'
+import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
+import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+type Stored<A> = Effect.Effect<A, InfrastructureError>
+
+type Page = OffsetPageRequest<never>
+
+type Summary = {
+  readonly id: Uuid
+  readonly batchId: Uuid
+  readonly status: CandidateStatus
+  readonly kind: CandidateKind
+  readonly question: string
+  readonly origin: CandidateOrigin
+  readonly label: string
+}
+
+type Detail = Summary & {
+  readonly metadata: Schema.JsonObject
+  readonly history: ReadonlyArray<{
+    readonly status: CandidateStatus
+    readonly actorId: Option.Option<UserId>
+    readonly reason: Option.Option<string>
+    readonly note: Option.Option<string>
+    readonly createdAt: DateTime.Utc
+  }>
+  readonly links: ReadonlyArray<{ readonly targetId: Uuid; readonly targetType: string }>
+  readonly images: ReadonlyArray<{ readonly assetId: Uuid; readonly storageKey: string }>
+}
+
+export type CandidateFilters = Page & {
+  readonly batchId?: Uuid | undefined
+  readonly kind?: CandidateKind | undefined
+  readonly status?: CandidateStatus | undefined
+  readonly origin?: CandidateOrigin | undefined
+}
+
+export class CandidateReader extends Context.Service<
+  CandidateReader,
+  {
+    readonly batches: (page: Page) => Stored<
+      OffsetPage<{
+        readonly id: Uuid
+        readonly label: string
+        readonly origin: CandidateOrigin
+        readonly count: number
+      }>
+    >
+    readonly list: (query: CandidateFilters) => Stored<OffsetPage<Summary>>
+    readonly find: (id: Uuid) => Stored<Option.Option<Detail>>
+  }
+>()('backend/editorial-work/CandidateReader') {}

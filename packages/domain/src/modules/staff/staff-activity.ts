@@ -267,6 +267,7 @@ export const examBlueprintOperations = [
   assignExamBlueprintOperation,
 ] as const
 
+export const candidateOperations = ['submit_candidates', 'decide_candidate'] as const
 export const saveGuidelinesOperation = 'save_editorial_guidelines'
 
 export const guidelinesOperations = [saveGuidelinesOperation] as const
@@ -310,6 +311,7 @@ export const staffOperations = [
   ...questionOperations,
   ...assetOperations,
   ...guidelinesOperations,
+  ...candidateOperations,
 ] as const
 
 export const StaffOperation = Schema.Literals(staffOperations)
