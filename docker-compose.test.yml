@@ -1,6 +1,7 @@
 services:
   postgres-test:
-    image: postgres:19-alpine
+    image: ghcr.io/inzynierproteam/postgres:19-sjp20261204
+    build: ./infra/postgres
     environment:
       POSTGRES_USER: inzpro_test
       POSTGRES_PASSWORD: inzpro_test
