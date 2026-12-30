@@ -29,8 +29,8 @@ integration('SqlCandidateRepository', shared => {
           const { id } = result.candidates[0]
           yield* candidateRepository.decide(actorId, id, { status: 'rejected', reason: 'outdated' })
           yield* (yield* removeEditor)(actorId)
-          const record = Option.getOrThrow(yield* candidateReader.find(id))
-          expect(record.history.map(event => event.actorId)).toEqual([Option.none(), Option.none()])
+          const history = yield* candidateReader.history(id, {})
+          expect(history.data.map(event => event.actorId)).toEqual([Option.none(), Option.none()])
         }),
       )
     },

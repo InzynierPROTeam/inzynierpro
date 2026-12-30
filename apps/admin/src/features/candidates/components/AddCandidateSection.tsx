@@ -32,7 +32,7 @@ export const AddCandidateSection = () => {
         mutation
           .mutateAsync({ payload: value })
           .then(({ id }) => navigate({ to: '/candidates/$id', params: { id } })),
-        saving,
+        saving(),
       )
     },
   })

@@ -20,8 +20,8 @@ export const queueRequest = ({ batchId, status, kind, page }: typeof CandidateSe
 export const queueRoute = getRouteApi('/_authenticated/_staff/candidates/')
 export const detailRoute = getRouteApi('/_authenticated/_staff/candidates/$id')
 
-export const saving = {
+export const saving = () => ({
   loading: { title: m['candidates.saving']() },
   success: { title: m['candidates.saved']() },
   error: { title: m['candidates.failed']() },
-}
+})

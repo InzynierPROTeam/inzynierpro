@@ -21,7 +21,7 @@ export const execute = Effect.fn('EditorialWork.SubmitCandidatesCommand.execute'
       contentEditPermission,
       candidateRepository.submit(actorId, input),
       result => ({
-        operation: 'submit_candidates',
+        operation: 'add_candidate',
         resourceId: result.batchId,
       }),
     ),

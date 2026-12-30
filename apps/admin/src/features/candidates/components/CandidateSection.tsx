@@ -1,11 +1,16 @@
+import { PageNumber } from '@inzpro/domain/common/pagination'
 import { RejectionReason } from '@inzpro/domain/modules/candidates/candidate'
-import { getCandidateQueryOptions } from '@inzpro/queries/modules/candidates/queries'
+import {
+  getCandidateQueryOptions,
+  listCandidateHistoryQueryOptions,
+} from '@inzpro/queries/modules/candidates/queries'
 import {
   SectionHeader,
   SectionHeaderContent,
   SectionHeaderTitle,
 } from '@inzpro/ui/components/section-header'
 import { joinWithDivider } from '@inzpro/utils/string'
+import { Link } from '@tanstack/react-router'
 import { Schema } from 'effect'
 import { BackLink } from '~admin/components/BackLink'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
@@ -19,6 +24,7 @@ import { CandidateDecisionForm } from './CandidateDecisionForm'
 export const CandidateSection = () => {
   const { session } = detailRoute.useRouteContext()
   const params = detailRoute.useParams()
+  const query = detailRoute.useSearch()
 
   return (
     <section className="app-layout-section gap-6 wrap-anywhere">
@@ -62,22 +68,52 @@ export const CandidateSection = () => {
                   </pre>
                 </details>
                 <h2 className="font-semibold">{m['candidates.history']()}</h2>
-                <ol className="divide-y">
-                  {record.history.map(event => (
-                    <li
-                      key={event.createdAt}
-                      className="py-2"
-                    >
-                      {joinWithDivider([
-                        m[`candidates.${event.status}`](),
-                        formatTime(event.createdAt),
-                      ])}{' '}
-                      {Schema.is(RejectionReason)(event.reason) &&
-                        m[`candidates.${event.reason}`]()}{' '}
-                      {event.note}
-                    </li>
-                  ))}
-                </ol>
+                <SuspenseQuery
+                  options={listCandidateHistoryQueryOptions(apiHttpClient, session.user.id, {
+                    params,
+                    query,
+                  })}
+                  isDataEmpty={page => page.data.length === 0}
+                >
+                  {history => (
+                    <>
+                      <ol className="divide-y">
+                        {history.data.map(event => (
+                          <li
+                            key={event.id}
+                            className="py-2"
+                          >
+                            {joinWithDivider([
+                              m[`candidates.${event.status}`](),
+                              formatTime(event.createdAt),
+                            ])}{' '}
+                            {Schema.is(RejectionReason)(event.reason) &&
+                              m[`candidates.${event.reason}`]()}{' '}
+                            {event.note}
+                          </li>
+                        ))}
+                      </ol>
+                      {history.meta.page > 1 && (
+                        <Link
+                          to="/candidates/$id"
+                          params={params}
+                          search={{ page: PageNumber.make(history.meta.page - 1) }}
+                        >
+                          {m['candidates.previous']()}
+                        </Link>
+                      )}
+                      {history.meta.page * history.meta.limit < history.meta.total && (
+                        <Link
+                          to="/candidates/$id"
+                          params={params}
+                          search={{ page: PageNumber.make(history.meta.page + 1) }}
+                        >
+                          {m['candidates.next']()}
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </SuspenseQuery>
               </>
             )
           }

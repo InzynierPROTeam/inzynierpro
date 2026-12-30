@@ -44,7 +44,7 @@ export const CandidateDecisionForm = ({ status }: CandidateDecisionFormProps) =>
           throw new Error()
         }
       }),
-      saving,
+      saving(),
     )
   }
 

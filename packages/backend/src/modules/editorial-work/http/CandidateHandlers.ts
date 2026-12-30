@@ -5,6 +5,7 @@ import { InvalidRequest } from '@inzpro/api-contracts/utils/api-error'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Effect, Option, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CandidateQueue from '../application/CandidateQueue.js'
@@ -27,22 +28,20 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
     )
     .handle('GetCandidate', ({ params }) =>
       Effect.gen(function* () {
-        const found = yield* CandidateQueue.detail((yield* CurrentUser).id, params.id)
+        return Option.getOrNull(yield* CandidateQueue.detail((yield* CurrentUser).id, params.id))
+      }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
+    )
+    .handle('ListCandidateHistory', ({ params, query }) =>
+      Effect.gen(function* () {
+        const history = yield* CandidateQueue.history((yield* CurrentUser).id, params.id, query)
 
-        if (Option.isNone(found)) {
-          return null
-        }
-
-        return {
-          ...found.value,
-          history: found.value.history.map(event => ({
-            ...event,
-            actorId: Option.getOrNull(event.actorId),
-            reason: Option.getOrNull(event.reason),
-            note: Option.getOrNull(event.note),
-            createdAt: dateTimeUtcToUtcIsoDateTime(event.createdAt),
-          })),
-        }
+        return mapOffsetPage(history, event => ({
+          ...event,
+          actorId: Option.getOrNull(event.actorId),
+          reason: Option.getOrNull(event.reason),
+          note: Option.getOrNull(event.note),
+          createdAt: dateTimeUtcToUtcIsoDateTime(event.createdAt),
+        }))
       }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
     )
     .handle('AddCandidate', ({ payload }) =>

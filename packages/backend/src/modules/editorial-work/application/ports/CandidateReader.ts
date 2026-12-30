@@ -26,13 +26,6 @@ type Summary = {
 
 type Detail = Summary & {
   readonly metadata: Schema.JsonObject
-  readonly history: ReadonlyArray<{
-    readonly status: CandidateStatus
-    readonly actorId: Option.Option<UserId>
-    readonly reason: Option.Option<string>
-    readonly note: Option.Option<string>
-    readonly createdAt: DateTime.Utc
-  }>
   readonly links: ReadonlyArray<{ readonly targetId: Uuid; readonly targetType: string }>
   readonly images: ReadonlyArray<{ readonly assetId: Uuid; readonly storageKey: string }>
 }
@@ -56,6 +49,19 @@ export class CandidateReader extends Context.Service<
       }>
     >
     readonly list: (query: CandidateFilters) => Stored<OffsetPage<Summary>>
+    readonly history: (
+      id: Uuid,
+      page: Page,
+    ) => Stored<
+      OffsetPage<{
+        readonly id: Uuid
+        readonly status: CandidateStatus
+        readonly actorId: Option.Option<UserId>
+        readonly reason: Option.Option<string>
+        readonly note: Option.Option<string>
+        readonly createdAt: DateTime.Utc
+      }>
+    >
     readonly find: (id: Uuid) => Stored<Option.Option<Detail>>
   }
 >()('backend/editorial-work/CandidateReader') {}

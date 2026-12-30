@@ -30,7 +30,7 @@ const batch = Table.select({
   count: Table.expression(Schema.Int)`COUNT(${c.id})::integer`,
 })
 
-const history = Table.select(e.pick('status', 'actorId', 'reason', 'note', 'createdAt'))
+const history = Table.select(e.pick('id', 'status', 'actorId', 'reason', 'note', 'createdAt'))
 const links = Table.select(l.pick('targetId', 'targetType'))
 const images = Table.select(i.pick('assetId', 'storageKey'))
 const newest = 'createdAt'
@@ -75,11 +75,11 @@ ${query.origin ? sql`AND ${c.origin}=${query.origin}` : sql``}`,
     execute: id =>
       sql`SELECT ${detail.columns} FROM ${c} JOIN ${b} ON ${b.id}=${c.batchId} WHERE ${c.id}=${id}`,
   }),
-  history: SqlSchema.findAll({
+  paginateHistory: offsetQuery(sql, {
     Request: Uuid,
     Result: history.Result,
-    execute: id =>
-      sql`SELECT ${history.columns} FROM ${e} WHERE ${e.candidateId}=${id} ORDER BY ${e.id}`,
+    sort: { columns: { [newest]: e.createdAt }, defaultColumn: newest, uniqueColumn: e.id },
+    rows: id => sql`SELECT ${history.columns} FROM ${e} WHERE ${e.candidateId}=${id}`,
   }),
   links: SqlSchema.findAll({
     Request: Uuid,

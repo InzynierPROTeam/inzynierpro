@@ -19,6 +19,9 @@ export const layer = Layer.effect(
       list: Effect.fn('EditorialWork.SqlCandidateReader.list')(function* (query) {
         return yield* statements.paginateCandidates(query, query)
       }, wrap),
+      history: Effect.fn('EditorialWork.SqlCandidateReader.history')(function* (id, page) {
+        return yield* statements.paginateHistory(id, page)
+      }, wrap),
       find: Effect.fn('EditorialWork.SqlCandidateReader.find')(function* (id) {
         const row = yield* statements.find(id)
 
@@ -28,7 +31,6 @@ export const layer = Layer.effect(
 
         const extras = yield* Effect.all(
           {
-            history: statements.history(id),
             links: statements.links(id),
             images: statements.images(id),
           },

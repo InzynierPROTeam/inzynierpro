@@ -11,7 +11,13 @@ import {
   CandidateDecision,
   ManualCandidate,
 } from './requests/queue.js'
-import { BatchesPage, CandidatesPage, CandidateDetail, CandidateReceipt } from './responses.js'
+import {
+  CandidateHistoryPage,
+  BatchesPage,
+  CandidatesPage,
+  CandidateDetail,
+  CandidateReceipt,
+} from './responses.js'
 
 export const ListCandidateBatchesEndpoint = HttpApiEndpoint.get(
   'ListCandidateBatches',
@@ -31,6 +37,17 @@ export const GetCandidateEndpoint = HttpApiEndpoint.get('GetCandidate', '/:id', 
   error,
 }).middleware(AccountReadLimit)
 
+export const ListCandidateHistoryEndpoint = HttpApiEndpoint.get(
+  'ListCandidateHistory',
+  '/:id/history',
+  {
+    params: CandidateParams,
+    query: OffsetPagination,
+    success: CandidateHistoryPage,
+    error,
+  },
+).middleware(AccountReadLimit)
+
 export const AddCandidateEndpoint = HttpApiEndpoint.post('AddCandidate', '/', {
   payload: ManualCandidate,
   success: CandidateReceipt,
@@ -48,6 +65,7 @@ export const CandidatesApi = HttpApiGroup.make('Candidates')
   .add(ListCandidateBatchesEndpoint)
   .add(ListCandidatesEndpoint)
   .add(GetCandidateEndpoint)
+  .add(ListCandidateHistoryEndpoint)
   .add(AddCandidateEndpoint)
   .add(DecideCandidateEndpoint)
   .middleware(Authentication)

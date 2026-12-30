@@ -267,7 +267,7 @@ export const examBlueprintOperations = [
   assignExamBlueprintOperation,
 ] as const
 
-export const candidateOperations = ['submit_candidates', 'decide_candidate'] as const
+export const candidateOperations = ['add_candidate', 'decide_candidate'] as const
 export const saveGuidelinesOperation = 'save_editorial_guidelines'
 
 export const guidelinesOperations = [saveGuidelinesOperation] as const

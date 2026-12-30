@@ -1,6 +1,7 @@
 import type {
   ListCandidateBatchesEndpoint,
   ListCandidatesEndpoint,
+  ListCandidateHistoryEndpoint,
   GetCandidateEndpoint,
   AddCandidateEndpoint,
   DecideCandidateEndpoint,
@@ -26,6 +27,15 @@ export type ListCandidatesRequest = InferEndpointRequest<typeof ListCandidatesEn
 export type ListCandidatesRes = Effect.Success<ReturnType<typeof listCandidates>>
 
 export type ListCandidatesError = Effect.Error<ReturnType<typeof listCandidates>>
+
+export const listCandidateHistory = (req: ListCandidateHistoryRequest) =>
+  apiAction(api => api.Candidates.ListCandidateHistory(req))
+
+export type ListCandidateHistoryRequest = InferEndpointRequest<typeof ListCandidateHistoryEndpoint>
+
+export type ListCandidateHistoryRes = Effect.Success<ReturnType<typeof listCandidateHistory>>
+
+export type ListCandidateHistoryError = Effect.Error<ReturnType<typeof listCandidateHistory>>
 
 export const getCandidate = (req: GetCandidateRequest) =>
   apiAction(api => api.Candidates.GetCandidate(req))

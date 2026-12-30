@@ -16,8 +16,6 @@ import submissions from '~backend/database/migrations/0015_submissions.js'
 import editorialWork from '~backend/database/migrations/0016_editorial_work.js'
 import materialUpdates from '~backend/database/migrations/0017_material_updates.js'
 
-import candidates from './0018_candidates.js'
-
 export const migrations = {
   '0001_foundation': foundation,
   '0002_identity': identity,
@@ -36,5 +34,4 @@ export const migrations = {
   '0015_submissions': submissions,
   '0016_editorial_work': editorialWork,
   '0017_material_updates': materialUpdates,
-  '0018_candidates': candidates,
 }

@@ -3,7 +3,9 @@ import {
   type ListCandidateBatchesRequest,
   listCandidates,
   type ListCandidatesRequest,
+  listCandidateHistory,
   getCandidate,
+  type ListCandidateHistoryRequest,
   type GetCandidateRequest,
 } from '@inzpro/api-client/modules/candidates'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
@@ -24,6 +26,13 @@ export const listCandidatesQueryOptions = (
   id: UserId,
   req: ListCandidatesRequest,
 ) => effectQueryOptions(candidateKeys.listCandidates(id, req), listCandidates(req), client)
+
+export const listCandidateHistoryQueryOptions = (
+  client: HttpClient.HttpClient,
+  id: UserId,
+  req: ListCandidateHistoryRequest,
+) =>
+  effectQueryOptions(candidateKeys.listCandidateHistory(id, req), listCandidateHistory(req), client)
 
 export const getCandidateQueryOptions = (
   client: HttpClient.HttpClient,

@@ -82,6 +82,10 @@ export const accountRecordStatements = Effect.gen(function* () {
       Effect.all(
         [
           sql`
+            INSERT INTO candidate_events (candidate_id, actor_id, status)
+            SELECT id, ${userId}, status FROM question_candidates WHERE status = 'new' ORDER BY id LIMIT 1
+          `,
+          sql`
             INSERT INTO auth_accounts (user_id, account_id, provider_id)
             VALUES (${userId}, ${userId}, 'google')
           `,

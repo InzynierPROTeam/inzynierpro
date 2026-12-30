@@ -1,4 +1,5 @@
 import { expect } from '@effect/vitest'
+import { PageLimit, PageNumber } from '@inzpro/domain/common/pagination'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { Effect } from 'effect'
@@ -36,13 +37,22 @@ integration('private question candidates', shared => {
         yield* api.DecideCandidate({ params, payload: { status: 'rejected', reason: 'outdated' } })
         yield* api.DecideCandidate({ params, payload: { status: 'new' } })
         const detail = yield* api.GetCandidate({ params })
-        expect(detail?.history.map(event => event.status)).toEqual([
+        const history = yield* api.ListCandidateHistory({ params, query: {} })
+        expect(history.data.map(event => event.status)).toEqual([
           'new',
           'needs_review',
           'rejected',
           'new',
         ])
-        expect(detail?.history[2]?.reason).toBe('outdated')
+        expect(history.data[2]?.reason).toBe('outdated')
+
+        const page = yield* api.ListCandidateHistory({
+          params,
+          query: { page: PageNumber.make(2), limit: PageLimit.make(2) },
+        })
+
+        expect(page.meta.total).toBe(4)
+        expect(page.data).toEqual(history.data.slice(2))
         expect(detail?.question).toBe('**Przykład**')
       }),
     )

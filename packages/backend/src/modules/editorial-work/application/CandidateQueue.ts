@@ -31,6 +31,16 @@ export const batches = Effect.fn('EditorialWork.CandidateQueue.batches')(functio
   return yield* (yield* CandidateReader).batches(query)
 })
 
+export const history = Effect.fn('EditorialWork.CandidateQueue.history')(function* (
+  actorId: UserId,
+  id: Uuid,
+  page: CandidateFilters,
+) {
+  yield* authorized(actorId)
+
+  return yield* (yield* CandidateReader).history(id, page)
+})
+
 export const detail = Effect.fn('EditorialWork.CandidateQueue.detail')(function* (
   actorId: UserId,
   id: Uuid,

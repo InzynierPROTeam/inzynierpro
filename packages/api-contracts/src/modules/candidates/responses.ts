@@ -29,15 +29,17 @@ export const CandidateDetail = Schema.NullOr(
     ...Summary.fields,
     metadata: Schema.JsonObject,
     images: Schema.Array(Schema.Struct({ assetId: Uuid, url: Schema.String })),
-    history: Schema.Array(
-      Schema.Struct({
-        status: CandidateStatus,
-        reason: Schema.NullOr(Schema.String),
-        note: Schema.NullOr(Schema.String),
-        actorId: Schema.NullOr(Uuid),
-        createdAt: UtcIsoDateTime,
-      }),
-    ),
     links: Schema.Array(Schema.Struct({ targetId: Uuid, targetType: Schema.String })),
+  }),
+)
+
+export const CandidateHistoryPage = OffsetPaginatedResponse(
+  Schema.Struct({
+    id: Uuid,
+    status: CandidateStatus,
+    reason: Schema.NullOr(Schema.String),
+    note: Schema.NullOr(Schema.String),
+    actorId: Schema.NullOr(Uuid),
+    createdAt: UtcIsoDateTime,
   }),
 )
