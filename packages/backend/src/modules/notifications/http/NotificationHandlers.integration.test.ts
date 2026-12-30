@@ -38,6 +38,8 @@ import { NotificationDelivery } from '../application/NotificationDelivery.js'
 import type { NotificationContent } from '../domain/Notification.js'
 import * as NotificationFixtures from '../testing/NotificationFixtures.js'
 
+const anyString: unknown = expect.any(String)
+
 const uuid = (suffix: number) => `0190a000-0000-7000-8000-00000000000${suffix}`
 
 const materialUpdateId = MaterialUpdateId.make(uuid(1))
@@ -181,7 +183,7 @@ integration('the notification centre', shared => {
           '2026-11-12T08:00:00.000Z',
         )
 
-        const unread = { id: expect.any(String), readAt: null }
+        const unread = { id: anyString, readAt: null }
 
         expect(yield* listOf(learner)).toEqual([
           {

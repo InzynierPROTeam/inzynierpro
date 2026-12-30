@@ -38,7 +38,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
     const path = new URL(request.url).pathname
-    const body = request.method === 'PUT' && path.includes('/notes/') ? await request.json() : null
+
+    const body: unknown =
+      request.method === 'PUT' && path.includes('/notes/') ? await request.json() : null
 
     sent.push({ method: request.method, path, body })
 

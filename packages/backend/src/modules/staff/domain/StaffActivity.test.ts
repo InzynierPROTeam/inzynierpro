@@ -46,7 +46,7 @@ describe('StaffActivity', () => {
 
   it('has an operation for every change made through an admin endpoint or an MCP tool', () => {
     const mutations = Object.values(Api.groups).flatMap(group =>
-      Object.entries(group.endpoints)
+      Object.entries<{ readonly path: string; readonly method: string }>(group.endpoints)
         .filter(
           ([, endpoint]) => endpoint.path.startsWith('/api/v1/admin/') && endpoint.method !== 'GET',
         )

@@ -13,7 +13,7 @@ const decisions = globSync('docs/adr/*.md', { cwd: root.pathname }).map(path =>
   path.slice('docs/'.length),
 )
 
-const relativeLink = /\]\((?!https?:|mailto:|#)([^)\s#]+)/g
+const relativeLink = /\]\((?!https?:|mailto:|asset:|#)([^)\s#]+)/g
 
 describe('documentation', () => {
   it('links only to files that exist', () => {

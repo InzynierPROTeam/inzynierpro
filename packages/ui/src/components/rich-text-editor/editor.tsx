@@ -20,7 +20,9 @@ const toRichContent = (editor: Editor) =>
   decodeRichContent({ version: richContentVersion, doc: editor.getJSON() })
 
 const toDocumentJson = (content: RichContent): JSONContent =>
-  JSON.parse(JSON.stringify(content.doc))
+  Schema.decodeSync(Schema.fromJsonString(Schema.Record(Schema.String, Schema.MutableJson)))(
+    JSON.stringify(content.doc),
+  )
 
 type RichTextEditorProps = Omit<React.ComponentProps<'div'>, 'onChange'> & {
   value: RichContent

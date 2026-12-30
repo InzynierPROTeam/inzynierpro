@@ -34,7 +34,7 @@ import * as ExamLearner from './ExamLearner.js'
 
 const first = AttemptQuestionPosition.make(1)
 
-const startedExam = Effect.fnUntraced(function* (questionCount = 2) {
+const startedExam = Effect.fnUntraced(function* (questionCount: number = 2) {
   const exam = yield* publishExam({ sections: [{ drawn: questionCount }], passThreshold: 1 })
   const learner = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)
   const attempt = yield* learner.start()

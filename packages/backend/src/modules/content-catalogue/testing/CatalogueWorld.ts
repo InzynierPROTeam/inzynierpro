@@ -106,7 +106,7 @@ export const oralQuestion = Effect.fnUntraced(function* (question: {
 export const knowledgeCheck = Effect.fnUntraced(function* (
   question: Pick<NewOralQuestion, 'id' | 'revisionId'>,
   prompt: string,
-  published = true,
+  published: boolean = true,
 ) {
   const learningContentRepository = yield* LearningContentRepository
   const transaction = yield* Transaction

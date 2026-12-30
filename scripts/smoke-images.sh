@@ -54,7 +54,7 @@ wait_until_healthy() {
 
 check_pdf_runtime() {
   docker exec --interactive --workdir /app/packages/backend "$app" node --input-type=module \
-    < "$root/scripts/smoke/pdf-runtime.mjs" || fail 'The image cannot read a PDF'
+    < "$root/packages/backend/scripts/PdfRuntime.mjs" || fail 'The image cannot read a PDF'
 }
 
 wait_until_worker_reported() {

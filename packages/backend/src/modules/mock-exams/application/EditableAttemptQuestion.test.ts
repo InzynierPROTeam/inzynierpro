@@ -15,7 +15,7 @@ import { MockExamAttemptRepository } from './ports/MockExamAttemptRepository.js'
 const locking = Effect.fnUntraced(function* (
   attempt: Option.Option<MockExamAttempt>,
   question: Option.Option<AttemptQuestion>,
-  minute = 3,
+  minute: number = 3,
 ) {
   const journal = makeJournal()
 

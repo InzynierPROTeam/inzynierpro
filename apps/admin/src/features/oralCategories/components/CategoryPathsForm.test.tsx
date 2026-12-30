@@ -57,7 +57,8 @@ test('saving sends every chosen path of the category', async () => {
   await act(async () => allPaths?.click())
   await press(m['oralCategories.savePaths']())
 
+  const pathIds: unknown = expect.arrayContaining(paths.map(path => path.id))
   expect(await page.sentPayload()).toEqual({
-    pathIds: expect.arrayContaining(paths.map(path => path.id)),
+    pathIds,
   })
 })

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { SubmitAppReportPayload } from '@inzpro/api-contracts/modules/submissions/requests'
+import { SubmitAppReportPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import { RateLimitExceeded } from '@inzpro/api-contracts/utils/api-error'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Toaster } from '@inzpro/ui/components/toast'
@@ -18,6 +18,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { AppReportForm } from './AppReportForm'
+
+const anyString: unknown = expect.any(String)
 
 const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 
@@ -46,7 +48,9 @@ beforeEach(() => {
     const request = new Request(input, init)
 
     if (request.method === 'POST') {
-      sent.push(await request.json())
+      sent.push(
+        Schema.decodeUnknownSync(Schema.toEncoded(SubmitAppReportPayload))(await request.json()),
+      )
     }
 
     return respond()
@@ -167,7 +171,7 @@ it('sends the category, the trimmed text and the page and version the learner ne
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
   expect(sent).toEqual([
     {
-      submissionId: expect.any(String),
+      submissionId: anyString,
       category: 'idea',
       text: 'Tryb ciemny w czytniku.',
       pageUrl: `${window.location.origin}/zrodla?dokument=1`,

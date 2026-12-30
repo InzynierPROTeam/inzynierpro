@@ -395,13 +395,17 @@ export const ImageNode = Node.create({
         ),
     },
   ],
-  renderHTML: ({ node }) => [
-    'figure',
-    {
-      'data-asset-id': node.attrs.assetId,
-      'data-alt': node.attrs.alt,
-      'data-caption': node.attrs.caption,
-    },
-  ],
+  renderHTML: ({ node }) => {
+    const attrs = Schema.decodeUnknownSync(Image.fields.attrs)(node.attrs)
+
+    return [
+      'figure',
+      {
+        'data-asset-id': attrs.assetId,
+        'data-alt': attrs.alt,
+        'data-caption': attrs.caption,
+      },
+    ]
+  },
   addNodeView: () => ReactNodeViewRenderer(ImageNodeView),
 })

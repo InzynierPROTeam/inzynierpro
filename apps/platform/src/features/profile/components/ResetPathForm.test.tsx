@@ -58,13 +58,10 @@ const path = Schema.decodeSync(UserQualificationPath)({
   },
 })
 
-type SentReset = {
-  readonly confirmation: string
-  readonly expectedVersion: number
-}
+const SentReset = Schema.Struct({ confirmation: Schema.String, expectedVersion: Schema.Finite })
 
 let respond: () => Response
-let sent: Array<SentReset>
+let sent: Array<typeof SentReset.Type>
 let done: ReturnType<typeof vi.fn<() => void>>
 let root: Root
 let container: HTMLDivElement
@@ -77,7 +74,7 @@ beforeEach(() => {
     const request = new Request(input, init)
 
     if (request.method === 'POST') {
-      sent.push(await request.json())
+      sent.push(Schema.decodeUnknownSync(SentReset)(await request.json()))
     }
 
     return respond()

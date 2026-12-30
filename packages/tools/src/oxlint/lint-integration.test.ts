@@ -39,6 +39,17 @@ type Probe = {
 
 const probes: ReadonlyArray<Probe> = [
   {
+    path: `${local}/json.ts`,
+    code: 'export const parse = (input: string) => {\n const value = JSON.parse(input)\n value.run()\n Math.abs(value)\n return value\n}\n',
+    rules: [
+      'no-unsafe-assignment',
+      'no-unsafe-member-access',
+      'no-unsafe-call',
+      'no-unsafe-argument',
+      'no-unsafe-return',
+    ],
+  },
+  {
     path: `${gamification}/domain/${probeName}.test.ts`,
     code: "import { expect, it, vi } from 'vitest'\n\nit('keeps the value', () => {\n  vi.spyOn(console, 'log')\n\n  expect(1).toBe(1)\n})\n",
     rules: ['no-module-mocking'],
@@ -650,6 +661,11 @@ const deprecatedApi = {
 
 const supportingFiles = [
   deprecatedApi,
+  {
+    path: `${gamification}/application/${probeName}Reader.ts`,
+    code: "import { Effect } from 'effect'\nexport const total = Effect.succeed(1)\n",
+  },
+  { path: `${gamification}/domain/${probeName}Limits.ts`, code: 'export const limit = 10\n' },
   { path: `${backend}/worker.ts`, code: 'export const value = 1\n' },
   { path: `${backend}/http.ts`, code: 'export const value = 1\n' },
   {
@@ -677,7 +693,7 @@ const supportingFiles = [
   { path: `${gamification}/${sweep}.ts`, code: 'export const handle = 1\n' },
   {
     path: `${gamification}/infrastructure/persistence/${probeName}StreakStatements.ts`,
-    code: 'export const findStreak = sql`SELECT 1`\n',
+    code: 'declare const sql: (strings: TemplateStringsArray) => string\nexport const findStreak = sql`SELECT 1`\n',
   },
   {
     path: `${gamification}/infrastructure/persistence/${probeName}StreakWriteStatements.ts`,

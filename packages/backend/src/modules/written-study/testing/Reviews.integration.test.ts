@@ -18,6 +18,8 @@ import { ReviewHistoryRepository } from '../application/ports/ReviewHistoryRepos
 import * as WrittenReviewPolicy from '../domain/WrittenReviewPolicy.js'
 import * as StudyLearner from './StudyLearner.js'
 
+const alreadyStartedTag: unknown = expect.stringContaining('AlreadyStarted')
+
 const { studyLearner, material, atDay } = StudyLearner
 
 const longAfter = 60
@@ -187,7 +189,7 @@ integration('written reviews', shared => {
         expect((yield* read({ documentId }))!.id).toBe(scoped.id)
         expect(regular.kind).toBe('study')
         expect(yield* Effect.flip(learner.startReview())).toMatchObject({
-          _tag: expect.stringContaining('AlreadyStarted'),
+          _tag: alreadyStartedTag,
           sessionId: whole.id,
         })
       }),

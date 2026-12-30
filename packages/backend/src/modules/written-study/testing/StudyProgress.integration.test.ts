@@ -40,6 +40,8 @@ import {
 
 import * as StudyLearner from './StudyLearner.js'
 
+const signedUrl: unknown = expect.stringContaining('Signature')
+
 const { studyLearner, material, learnerOn, atDay } = StudyLearner
 
 const roundMaterial = (questionCount: number) => material(questionCount, examlessConfiguration)
@@ -532,9 +534,7 @@ integration('progress from written study', shared => {
         const shown = (yield* learner.question(session.id, 1))!
 
         expect(questions).toEqual([])
-        expect(shown.explanation.assets).toEqual([
-          { id: stairRiserHeightAssetId, url: expect.stringContaining('Signature') },
-        ])
+        expect(shown.explanation.assets).toEqual([{ id: stairRiserHeightAssetId, url: signedUrl }])
         expect(shown.references).toMatchObject([
           { kind: 'direct_basis', address: 'art:5', document: { code: `test-${documentId}` } },
         ])

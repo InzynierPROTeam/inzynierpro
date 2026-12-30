@@ -73,15 +73,17 @@ const workspaceRows = reports.map(({ workspace, summary }) =>
 const backendRows = reports
   .filter(({ workspace }) => workspace === backend)
   .flatMap(({ summary }) => {
-    const byResponsibility = Object.groupBy(
-      Object.entries(summary).filter(([key]) => key !== summaryKey),
-      ([path]) => backendResponsibilities.find(({ files }) => files.test(path))?.name ?? '',
-    )
+    const entries = Object.entries(summary).filter(([key]) => key !== summaryKey)
 
     return backendResponsibilities.map(({ name }) =>
       row(
         name,
-        (byResponsibility[name] ?? []).map(([, metrics]) => metrics),
+        entries
+          .filter(
+            ([path]) =>
+              backendResponsibilities.find(({ files }) => files.test(path))?.name === name,
+          )
+          .map(([, metrics]) => metrics),
       ),
     )
   })

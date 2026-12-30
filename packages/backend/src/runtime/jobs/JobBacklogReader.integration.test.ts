@@ -7,6 +7,8 @@ import { integration } from '~backend/testing/SharedApi.js'
 import { JobBacklogReader } from './JobBacklogReader.js'
 import { jobQueueStoreLayer, makeJobQueue } from './JobQueue.js'
 
+const anyString: unknown = expect.any(String)
+
 class Refused extends Data.TaggedError('Refused')<{ readonly message?: string }> {}
 
 const pollInterval = '50 millis'
@@ -111,7 +113,7 @@ integration('JobBacklogReader', it => {
       expect(Option.isSome(backlog!.lastSettledAge)).toBe(true)
       expect(yield* jobBacklogReader.isPending({ queue: queue.name, id: completed })).toBe(false)
       expect(failures.listed).toEqual([
-        { queue: queue.name, id: failed, attempts: 1, lastFailure: expect.any(String) },
+        { queue: queue.name, id: failed, attempts: 1, lastFailure: anyString },
       ])
       expect(failures.listed[0]!.lastFailure).toContain('first line')
       expect(failures.listed[0]!.lastFailure).not.toContain('\n')

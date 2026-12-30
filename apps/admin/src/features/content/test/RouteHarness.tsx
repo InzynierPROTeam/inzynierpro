@@ -10,6 +10,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
+import { Schema } from 'effect'
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -85,7 +86,7 @@ export const staffPage = (path: string, entry: string) => {
   const sentPayload = async () => {
     const write = api.mock.calls.find(([, init]) => init?.method !== 'GET')
 
-    return new Response(write?.[1]?.body).json()
+    return Schema.decodeUnknownSync(Schema.Json)(await new Response(write?.[1]?.body).json())
   }
 
   const preload = <Data,>(queryKey: QueryKey, data: Data) =>

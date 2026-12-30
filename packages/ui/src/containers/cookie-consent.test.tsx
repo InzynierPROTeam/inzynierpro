@@ -1,7 +1,7 @@
 import { createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router'
 import { DateTime, Effect } from 'effect'
 import { act, StrictMode } from 'react'
-import { useCookieConsent } from 'react-cookie-manager'
+import * as CookieManager from 'react-cookie-manager'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -27,9 +27,11 @@ afterEach(async () => {
 })
 
 function ConsentControls() {
-  const { showConsentBanner } = useCookieConsent()
+  const manager: { useCookieConsent: () => { showConsentBanner: () => void } } = CookieManager
 
-  return <button onClick={showConsentBanner}>Change consent</button>
+  const consent = manager.useCookieConsent()
+
+  return <button onClick={consent.showConsentBanner}>Change consent</button>
 }
 
 async function mountConsent(pixelId: string) {

@@ -12,7 +12,9 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { learnerOn, material } from './StudyLearner.js'
 
-const signed = ({ id }: { readonly id: string }) => [{ id, url: expect.any(String) }]
+const anyString: unknown = expect.any(String)
+
+const signed = ({ id }: { readonly id: string }) => [{ id, url: anyString }]
 
 integration('the rich content of oral responses', shared => {
   shared.layer(examRuntime)(it => {

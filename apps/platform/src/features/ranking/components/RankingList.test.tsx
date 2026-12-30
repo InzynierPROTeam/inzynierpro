@@ -17,6 +17,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { RankingListEntries } from './RankingList'
 import { ViewerSummary } from './RankingViewerSummary'
 
+const profileLink: unknown = expect.stringMatching(/^\/uzytkownik\//)
+
 let root: Root
 let container: HTMLDivElement
 
@@ -111,7 +113,7 @@ test('the viewer outside the top gets their position above the list and a row af
   expect(rows()).toEqual([
     {
       text: '1.Anna Nowak640 cegiełek',
-      link: expect.stringMatching(/^\/uzytkownik\//),
+      link: profileLink,
       own: false,
     },
     { text: '101.Jan Kowalski (Ty)3 cegiełki', link: `/uzytkownik/${own.userId}`, own: true },

@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 
 import { brickFlightKeyframes, brickShares } from './bricks-flight'
 
+const initialTransform: unknown = expect.stringMatching(/^translate\(200px, 600px\)/)
+
 test.each([
   [0, []],
   [1, [1]],
@@ -17,7 +19,7 @@ test('a brick starts at the answer and lands on the bricks counter', () => {
 
   expect(keyframes.at(0)).toMatchObject({
     opacity: 0,
-    transform: expect.stringMatching(/^translate\(200px, 600px\)/),
+    transform: initialTransform,
   })
   expect(keyframes.at(-1)).toMatchObject({
     opacity: 0,

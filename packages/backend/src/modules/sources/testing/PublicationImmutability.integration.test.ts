@@ -36,7 +36,7 @@ integration('a published edition', shared => {
           refusalOf,
         )
 
-        const immutable = expect.stringContaining('immutable')
+        const immutable: unknown = expect.stringContaining('immutable')
 
         expect(refusals).toEqual(Array.from({ length: refusals.length }, () => immutable))
       }),

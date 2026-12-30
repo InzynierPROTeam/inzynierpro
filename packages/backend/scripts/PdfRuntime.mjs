@@ -1,6 +1,8 @@
 import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+
 const fonts = fileURLToPath(
   new URL('./standard_fonts/', import.meta.resolve('pdfjs-dist/package.json')),
 )
@@ -8,8 +10,6 @@ const fonts = fileURLToPath(
 if ((await readdir(fonts)).length === 0) {
   throw new Error(`No PDF fonts in ${fonts}`)
 }
-
-const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
 
 const marker = 'Art. 1.'
 
@@ -32,7 +32,7 @@ const task = getDocument({
 
 const page = await (await task.promise).getPage(1)
 const { items } = await page.getTextContent()
-const text = items.map(item => item.str).join('')
+const text = items.map(item => ('str' in item ? item.str : '')).join('')
 
 await task.destroy()
 

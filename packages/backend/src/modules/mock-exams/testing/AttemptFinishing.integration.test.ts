@@ -22,6 +22,8 @@ import * as FinishAttemptCommand from '../application/FinishAttemptCommand.js'
 import * as ExamLearner from './ExamLearner.js'
 import { dailyStatistics, scoreStatistics } from './ExamStatisticsStatements.js'
 
+const anyString: unknown = expect.any(String)
+
 type Exam = Effect.Success<ReturnType<typeof publishExam>>
 
 type Learner = ReturnType<typeof ExamLearner.onPath>
@@ -447,7 +449,7 @@ integration('finishing a mock exam', shared => {
         const [reviewed] = (yield* learner.review(attempt.id)).data
 
         expect(reviewed?.explanation.assets).toEqual([
-          { id: stairRiserHeightAssetId, url: expect.any(String) },
+          { id: stairRiserHeightAssetId, url: anyString },
         ])
         expect(reviewed?.references).toMatchObject([
           { kind: 'direct_basis', address: 'art:5', document: { code: `test-${documentId}` } },

@@ -30,7 +30,7 @@ export const postAuth = (
 
 export const currentSession = (device: Pick<Device, 'jar' | 'baseUrl'>) =>
   request(device, 'identity/session').pipe(
-    Effect.flatMap(response => Effect.promise(() => response.json())),
+    Effect.flatMap(response => Effect.promise<unknown>(() => response.json())),
   )
 
 export const sendCodeTo = Effect.fnUntraced(function* (device: Device, email: Email) {

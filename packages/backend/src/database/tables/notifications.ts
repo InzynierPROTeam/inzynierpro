@@ -21,7 +21,7 @@ class NotificationsRow extends Model.Class<NotificationsRow>('backend/database/N
     reportResolvedNotification,
     examDateChangeNotification,
   ]),
-  payload: jsonColumn(Schema.Any),
+  payload: jsonColumn(Schema.Record(Schema.String, Schema.Unknown)),
   readAt: Model.FieldOption(DateTimeUtc),
   createdAt: DateTimeUtc,
   updatedAt: Model.GeneratedByDb(DateTimeUtc),

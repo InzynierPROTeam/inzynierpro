@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
+import { Schema } from 'effect'
 import { type Config, ConfigProvider, Console, Effect, Exit, Layer, References } from 'effect'
 import { HttpMiddleware, HttpServer, HttpServerRequest } from 'effect/http'
 import {
@@ -128,7 +129,9 @@ test.each([
       Effect.runPromise,
     )
 
-    expect(lines.map(line => JSON.parse(line))).toEqual([
+    expect(
+      lines.map(line => Schema.decodeSync(Schema.fromJsonString(Schema.JsonObject))(line)),
+    ).toEqual([
       expect.objectContaining({
         'service.name': 'inzpro-worker',
         'service.version': version,
@@ -265,6 +268,7 @@ test.each<{
     reported: '0001_probe',
   },
 ])('$failure is reported as one exported line without the password', async probe => {
+  const reportedCause: unknown = expect.stringContaining(probe.reported)
   received.length = 0
 
   const { exit, lines } = await runOneOff(probe.process, {
@@ -275,11 +279,13 @@ test.each<{
   })
 
   expect(Exit.isFailure(exit)).toBe(true)
-  expect(lines.map(line => JSON.parse(line))).toEqual([
+  expect(
+    lines.map(line => Schema.decodeSync(Schema.fromJsonString(Schema.JsonObject))(line)),
+  ).toEqual([
     expect.objectContaining({
       level: 'ERROR',
       message: 'Process failed',
-      cause: expect.stringContaining(probe.reported),
+      cause: reportedCause,
     }),
   ])
   expect(lines.join('')).not.toContain(password)

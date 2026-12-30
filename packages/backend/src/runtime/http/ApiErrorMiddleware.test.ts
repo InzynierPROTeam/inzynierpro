@@ -38,7 +38,7 @@ const sent = (
     return {
       status: response.status,
       cache: response.headers.get('cache-control'),
-      body: yield* Effect.promise(() => response.json()),
+      body: yield* Effect.promise<unknown>(() => response.json()),
     }
   })
 

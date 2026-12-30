@@ -21,7 +21,7 @@ export const writtenDraft = Effect.fnUntraced(function* (
   client: Client,
   documentId: ReferenceDocumentId,
   references: References = [],
-  body = 'Pytanie pisemne',
+  body: string = 'Pytanie pisemne',
 ) {
   const content = { ...Editors.writtenContent(body), references }
 
@@ -70,7 +70,7 @@ export const oralDraft = Effect.fnUntraced(function* (
   client: Client,
   categoryId: OralQuestionCategoryId,
   references: References = [],
-  body = 'Pytanie ustne',
+  body: string = 'Pytanie ustne',
 ) {
   const content = { ...Editors.oralContent(body), references }
 

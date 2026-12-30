@@ -52,16 +52,12 @@ const matches = (file: string, globs: ReadonlyArray<string>) =>
   globs.some(glob => matchesGlob(file, glob))
 
 const levelsFor = (file: string): typeof Levels.Type =>
-  Object.assign(
-    {},
-    preset?.rules,
-    project?.rules,
-    ...(project?.overrides ?? [])
-      .filter(
-        ({ files, excludeFiles }) => matches(file, files) && !matches(file, excludeFiles ?? []),
-      )
-      .map(override => override.rules),
-  )
+  (project?.overrides ?? [])
+    .filter(({ files, excludeFiles }) => matches(file, files) && !matches(file, excludeFiles ?? []))
+    .reduce<typeof Levels.Type>((levels, override) => Object.assign(levels, override.rules), {
+      ...preset?.rules,
+      ...project?.rules,
+    })
 
 const failsOn = (rule: string) => (file: string) => {
   const rules = levelsFor(file)

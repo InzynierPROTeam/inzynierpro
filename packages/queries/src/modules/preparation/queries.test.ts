@@ -2,6 +2,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { withHttpServer } from '@inzpro/testing/http'
 import { dehydrate, hydrate } from '@tanstack/react-query'
+import { Schema } from 'effect'
 import { HttpRouter, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import { preparationKeys } from '~queries/modules/preparation/keys.js'
@@ -96,7 +97,11 @@ test('HTTP goal dates stay ISO and null through query cache hydration', () => {
         const options = pathsQueryOptions(httpClient, userId, { query: {} })
         const data = await server.query(options)
         expect(data.data[0]?.goal).toEqual(path.goal)
-        const snapshot = JSON.parse(JSON.stringify(dehydrate(server)))
+
+        const snapshot = Schema.decodeSync(Schema.fromJsonString(Schema.JsonObject))(
+          JSON.stringify(dehydrate(server)),
+        )
+
         await withQueryClient(async browser => {
           hydrate(browser, snapshot)
           const hydrated = browser.getQueryData(options.queryKey)
@@ -158,7 +163,11 @@ test('chamber queries isolate accounts and paths and preserve contact dates in t
         expect(client.getQueryState(options.queryKey)?.isInvalidated).toBe(true)
         expect(client.getQueryState(otherAccount.queryKey)?.isInvalidated).toBe(false)
         expect(client.getQueryState(otherPath.queryKey)?.isInvalidated).toBe(false)
-        const snapshot = JSON.parse(JSON.stringify(dehydrate(client)))
+
+        const snapshot = Schema.decodeSync(Schema.fromJsonString(Schema.JsonObject))(
+          JSON.stringify(dehydrate(client)),
+        )
+
         await withQueryClient(async browser => {
           hydrate(browser, snapshot)
           expect(browser.getQueryData(options.queryKey)).toEqual(response)

@@ -2,6 +2,7 @@ import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { withHttpServer } from '@inzpro/testing/http'
 import { dehydrate, hydrate } from '@tanstack/react-query'
+import { Schema } from 'effect'
 import { Effect } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
@@ -73,7 +74,9 @@ test('my submissions page by cursor, stay per account and keep dates and replies
         expect(client.getQueryState(options.queryKey)?.isInvalidated).toBe(true)
         expect(client.getQueryState(otherAccount.queryKey)?.isInvalidated).toBe(false)
 
-        const snapshot = JSON.parse(JSON.stringify(dehydrate(client)))
+        const snapshot = Schema.decodeSync(Schema.fromJsonString(Schema.JsonObject))(
+          JSON.stringify(dehydrate(client)),
+        )
 
         await withQueryClient(async browser => {
           hydrate(browser, snapshot)
