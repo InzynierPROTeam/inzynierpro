@@ -107,6 +107,9 @@ integration('ReferenceCatalogueHandlers', shared => {
           Effect.flip(
             client.ContentCatalogue.GetCatalogueDocumentFragment({ params, query: { address } }),
           ),
+          Effect.flip(
+            client.ContentCatalogue.SearchDocumentUnits({ params, query: { search: 'art. 5' } }),
+          ),
           Effect.flip(client.ContentCatalogue.GetCatalogueDocumentSections({ params })),
           Effect.flip(client.ContentCatalogue.GetCatalogueDocumentPdf({ params })),
           Effect.flip(client.ContentCatalogue.ListContentPaths({ query: {} })),
@@ -154,6 +157,16 @@ integration('ReferenceCatalogueHandlers', shared => {
           'art:5/ust:2',
         ])
 
+        const matches = yield* client.ContentCatalogue.SearchDocumentUnits({
+          params,
+          query: { search: 'art. 5 ust. 2' },
+        })
+
+        expect(matches.data[0]).toMatchObject({
+          address: 'art:5/ust:2',
+          editionId,
+          approximate: false,
+        })
         const whole = yield* client.ContentCatalogue.GetCatalogueDocumentSections({ params })
 
         expect(whole.edition).toEqual(edition)
