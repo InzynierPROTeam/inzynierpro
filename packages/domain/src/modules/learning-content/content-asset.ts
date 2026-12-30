@@ -51,7 +51,14 @@ export type ContentUploadRejection = typeof ContentUploadRejection.Type
 export const sourcePdfUpload = 'source_pdf'
 export const contentImageUpload = 'content_image'
 export const sourceImportUpload = 'source_import'
-export const uploadPurposes = [sourcePdfUpload, contentImageUpload, sourceImportUpload] as const
+export const candidateImageUpload = 'candidate_image'
+
+export const uploadPurposes = [
+  candidateImageUpload,
+  sourcePdfUpload,
+  contentImageUpload,
+  sourceImportUpload,
+] as const
 
 export const UploadPurpose = Schema.Literals(uploadPurposes)
 

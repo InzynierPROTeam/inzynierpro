@@ -88,6 +88,8 @@ catalog:
   '@inlang/paraglide-js': 3.5.1
   '@inlang/plugin-m-function-matcher': 2.4.6
   '@inlang/plugin-message-format': 4.6.4
+  fflate: 0.8.4
+  sharp: 0.35.6
   image-size: 2.4.0
   '@tiptap/core': 3.35.3
   '@tiptap/extension-blockquote': 3.35.3

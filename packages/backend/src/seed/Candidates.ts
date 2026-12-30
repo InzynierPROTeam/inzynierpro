@@ -6,12 +6,13 @@ import { Effect } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 
+import ids from './assets/candidate-identifiers.json' with { type: 'json' }
 import { catalogueId } from './CatalogueId.js'
 
 export const seedCandidates = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient
   const fileStorage = yield* FileStorage
-  const asset = catalogueId('85', 1)
+  const asset = ids[0] ?? ''
   const key = `candidate-images/${asset}.png`
 
   const body = yield* Effect.tryPromise(() =>
@@ -34,7 +35,7 @@ export const seedCandidates = Effect.gen(function* () {
   for (const [index, status] of candidateStatuses.entries()) {
     const id = catalogueId('83', index)
     const question = `Jak ustalić wysokość stopnia? (${index + 1}) ![Schody](asset:${asset})`
-    yield* sql`INSERT INTO question_candidates(id,batch_id,origin,external_id,kind,question,metadata,status) VALUES(${id},${batch},'initial',${catalogueId('86', index)},'oral',${question},'{}',${status}) ON CONFLICT DO NOTHING`
+    yield* sql`INSERT INTO question_candidates(id,batch_id,origin,external_id,kind,question,metadata,status) VALUES(${id},${batch},'initial',${ids[index + 1] ?? null},'oral',${question},'{}',${status}) ON CONFLICT DO NOTHING`
     yield* sql`INSERT INTO candidate_events(id,candidate_id,status,reason,note) VALUES(${catalogueId('84', index)},${id},${status},${status === 'rejected' ? 'outdated' : null},${status === 'needs_review' ? 'Sprawdź wymiary' : null}) ON CONFLICT DO NOTHING`
     yield* sql`INSERT INTO candidate_images(candidate_id,asset_id,storage_key) VALUES(${id},${asset},${key}) ON CONFLICT DO NOTHING`
   }

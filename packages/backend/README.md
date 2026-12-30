@@ -34,3 +34,9 @@ Run one with `pnpm --filter @inzpro/backend <script>`.
 ## Dependencies
 
 Follow the workspace dependency directions in [architecture-policy.ts](../tools/src/oxlint/architecture-policy.ts). The [architecture guide](../../docs/architecture.md) explains package placement, test exceptions and verification.
+
+## Initial question pool
+
+After migration and reference setup, run `pnpm --filter @inzpro/backend import-candidates /absolute/path/candidates.zip` with the destination database and private file storage configured. Use the [v2 contract](../../docs/candidates.md). The command accepts one archive, up to 50,000 regular entries and 512 MiB expanded, with single-frame images up to 40 megapixels. The producer must inspect text and pixels for identifying material before handoff.
+
+The command validates every file before writing. A validation failure reports a location with zero-based indices. Compare the oral and written totals with the manifest and the sum of inserted and skipped rows. Counts for images cover new uploads. Known ELI documents and path codes are mapped in the proposed catalogue. Unresolved hints remain private. A rerun skips known UUIDs and never updates previous records or publishes questions.

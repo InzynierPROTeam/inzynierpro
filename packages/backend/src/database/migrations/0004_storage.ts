@@ -18,11 +18,11 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TRIGGER stored_files_updated_at BEFORE UPDATE ON stored_files FOR EACH ROW EXECUTE FUNCTION set_updated_at()`
   yield* sql`CREATE TABLE pending_files (
     storage_key text PRIMARY KEY CHECK (length(storage_key) > 0),
-    purpose text NOT NULL CHECK (purpose IN ('source_pdf','content_image','source_import')),
+    purpose text NOT NULL CHECK (purpose IN ('source_pdf','content_image','source_import','candidate_image')),
     owner_id uuid,
     media_type text NOT NULL CHECK (media_type IN ('image/png','image/jpeg','image/webp','application/pdf')),
-    CHECK ((purpose = 'content_image') = (media_type <> 'application/pdf')),
-    CHECK ((purpose = 'source_import') = (owner_id IS NULL)),
+    CHECK ((purpose IN ('content_image','candidate_image')) = (media_type <> 'application/pdf')),
+    CHECK ((purpose IN ('source_import','candidate_image')) = (owner_id IS NULL)),
     created_at timestamptz(3) NOT NULL
   )`
   yield* sql`CREATE INDEX pending_files_by_age ON pending_files (created_at, storage_key)`

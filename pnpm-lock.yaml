@@ -247,6 +247,7 @@ snapshots:
 				"aws4fetch": "1.0.20",
 				"better-auth": "1.7.31",
 				"effect": "4.2.2",
+				"fflate": "0.8.4",
 				"husky": "9.1.7",
 				"image-size": "2.4.0",
 				"input-otp": "1.5.0",
@@ -273,6 +274,7 @@ snapshots:
 				"react-pdf": "11.1.0",
 				"redis": "6.4.0",
 				"shadcn": "4.24.1",
+				"sharp": "0.35.6",
 				"tailwind-variants": "4.1.0",
 				"tailwindcss": "4.3.5",
 				"ts-fsrs": "6.0.1",
@@ -489,10 +491,12 @@ snapshots:
 				"@inzpro/utils": "workspace:*",
 				"aws4fetch": "catalog:",
 				"effect": "catalog:",
+				"fflate": "catalog:",
 				"image-size": "catalog:",
 				"jsdom": "catalog:",
 				"pdf-lib": "catalog:",
 				"pdfjs-dist": "catalog:",
+				"sharp": "catalog:",
 				"ts-fsrs": "catalog:",
 			},
 			"devDependencies": {
@@ -6816,7 +6820,7 @@ snapshots:
 				"@alchemy.run/node-utils": "2.0.0-beta.88",
 				"@alchemy.run/sigil": "0.1.0-alpha.5",
 				"capnweb": "0.12.0",
-				"fflate": "0.8.3",
+				"fflate": "0.8.4",
 				"pathe": "2.0.3",
 				"picomatch": "4.0.7",
 				"rolldown": "1.2.16",
@@ -7900,10 +7904,6 @@ snapshots:
 
 		"fetchdts@0.2.2": {
 			"integrity": "sha512-K1uYQ9JMv2/r7gCMC+J8uX1YfRqakhgq0/38nvlDNgJf0DUif/Qhu+Za8j+cH2JMauziN0YO2QfcoVvSdfzgzQ==",
-		},
-
-		"fflate@0.8.3": {
-			"integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
 		},
 
 		"fflate@0.8.4": {
