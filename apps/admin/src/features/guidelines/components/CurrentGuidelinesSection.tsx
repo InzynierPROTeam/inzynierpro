@@ -11,11 +11,12 @@ import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { Link } from '@tanstack/react-router'
 import { constFalse } from 'effect/Function'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { guidelinesKindLabel } from '~admin/features/content/utils/labels'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 
-import { guidelinesKindLabel, guidelinesRouteApi } from '../utils'
+import { guidelinesRouteApi } from '../utils'
 import { GuidelinesEditor } from './GuidelinesEditor'
 import { GuidelinesVersionView } from './GuidelinesVersionView'
 

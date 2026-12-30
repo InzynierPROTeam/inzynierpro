@@ -38,14 +38,3 @@ export const versionMeta = ({ authorName, createdAt }: GuidelinesVersionSummary)
     author: authorName ?? m['guidelines.system'](),
     date: formatDateTime(createdAt, { dateStyle: 'medium', timeStyle: 'short' }, getLocale()),
   })
-
-export const guidelinesKindLabel = {
-  general: m['guidelines.kindGeneralGuidelines'],
-  written_question: m['guidelines.kindWrittenQuestionGuidelines'],
-  oral_question: m['guidelines.kindOralQuestionGuidelines'],
-  knowledge_check: m['guidelines.kindKnowledgeCheckGuidelines'],
-  verification: m['guidelines.kindVerificationGuidelines'],
-  images: m['guidelines.kindImagesGuidelines'],
-  site_article: m['guidelines.kindSiteArticleGuidelines'],
-  faq: m['guidelines.kindFaqGuidelines'],
-} satisfies Record<GuidelinesKind, () => string>
