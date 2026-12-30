@@ -4,6 +4,7 @@ import { Effect, Layer } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
+import { CandidateIntakeService } from './CandidateIntakeService.js'
 import { CandidateRepository } from './ports/CandidateRepository.js'
 import * as SubmitCandidatesCommand from './SubmitCandidatesCommand.js'
 
@@ -40,5 +41,5 @@ it.effect('records the candidate operation before committing', () => {
       },
     })
     expect(journal.entries).toEqual(['begin', 'content:edit', 'history', 'add_candidate', 'commit'])
-  }).pipe(Effect.provide(layer))
+  }).pipe(Effect.provide(CandidateIntakeService.layer.pipe(Layer.provideMerge(layer))))
 })

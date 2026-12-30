@@ -40,6 +40,7 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | Tool                       | Who                 | Returns                                                       |
 | -------------------------- | ------------------- | ------------------------------------------------------------- |
 | `whoami`                   | any team member     | the account, role and permissions of the call                 |
+| `submit_candidates`        | `content:edit`      | submit a private batch of 1–100 candidates                    |
 | `read_guidelines`          | any content grant   | the current editorial guidelines as Markdown, with a version  |
 | `search_material`          | any content grant   | questions, documents or units by text, address, path, state   |
 | `read_question`            | any content grant   | published and draft revision, references, statistics          |
@@ -53,6 +54,10 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | `propose_chamber_update`   | `chambers:manage`   | a contact or date change, waiting in the queue                |
 
 No tool returns private notes, learning history, authors of questions or submissions, assignees or e-mail addresses. Statistics are totals over all learners.
+
+## Candidate intake
+
+Pass a neutral `label`, optional `description` and `candidates` in the [v2 format](candidates.md) without external IDs or assets. Invalid records return zero-based `invalidIndices` and nothing is stored. Success returns `batchId` and each candidate’s ID and status. Repeated wording is allowed.
 
 ## Proposals
 

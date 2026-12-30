@@ -1,6 +1,7 @@
 import { Layer } from 'effect'
 import { McpServer } from 'effect/ai'
 
+import { CandidateIntakeService } from './application/CandidateIntakeService.js'
 import { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
@@ -28,6 +29,8 @@ import * as SqlReferenceCheckReader from './infrastructure/persistence/SqlRefere
 import * as SqlReferenceCheckRepository from './infrastructure/persistence/SqlReferenceCheckRepository.js'
 import * as SqlWorkItemReader from './infrastructure/persistence/SqlWorkItemReader.js'
 import * as SqlWorkItemRepository from './infrastructure/persistence/SqlWorkItemRepository.js'
+import { CandidateToolkit } from './mcp/CandidateToolkit.js'
+import * as CandidateTools from './mcp/CandidateTools.js'
 import { GuidelinesToolkit } from './mcp/GuidelinesToolkit.js'
 import * as GuidelinesTools from './mcp/GuidelinesTools.js'
 
@@ -45,6 +48,7 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  CandidateIntakeService.layer,
   ChamberDataWork.layer,
   ChamberProposalWork.layer,
   EditionReviewItems.layer,
@@ -66,6 +70,7 @@ export const handlers = Layer.mergeAll(
   GuidelinesHandlers.layer,
 )
 
-export const mcpTools = McpServer.toolkit(GuidelinesToolkit).pipe(
-  Layer.provide(GuidelinesTools.layer),
+export const mcpTools = Layer.merge(
+  McpServer.toolkit(CandidateToolkit).pipe(Layer.provide(CandidateTools.layer)),
+  McpServer.toolkit(GuidelinesToolkit).pipe(Layer.provide(GuidelinesTools.layer)),
 )

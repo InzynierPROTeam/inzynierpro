@@ -1,11 +1,9 @@
-import { contentEditPermission } from '@inzpro/domain/common/permission'
-import { newCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect } from 'effect'
-import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
-import { CandidateRepository, type CandidateSubmission } from './ports/CandidateRepository.js'
+import { CandidateIntakeService } from './CandidateIntakeService.js'
+import { type CandidateSubmission } from './ports/CandidateRepository.js'
 
 type Input = { readonly actorId: UserId; readonly input: CandidateSubmission }
 
@@ -13,29 +11,8 @@ export const execute = Effect.fn('EditorialWork.SubmitCandidatesCommand.execute'
   actorId,
   input,
 }: Input) {
-  const staffChanges = yield* StaffChanges
-  const candidateRepository = yield* CandidateRepository
+  const candidateIntakeService = yield* CandidateIntakeService
+  const transaction = yield* Transaction
 
-  return yield* (yield* Transaction).run(
-    staffChanges.perform(
-      actorId,
-      contentEditPermission,
-      candidateRepository
-        .submit(input)
-        .pipe(
-          Effect.tap(result =>
-            Effect.forEach(
-              result.candidates,
-              candidate =>
-                candidateRepository.record(actorId, candidate.id, { status: newCandidate }),
-              { discard: true },
-            ),
-          ),
-        ),
-      result => ({
-        operation: 'add_candidate',
-        resourceId: result.batchId,
-      }),
-    ),
-  )
+  return yield* transaction.run(candidateIntakeService.submit(actorId, input))
 })

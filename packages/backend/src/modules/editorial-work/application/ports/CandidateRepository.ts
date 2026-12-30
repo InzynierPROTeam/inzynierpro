@@ -15,7 +15,7 @@ export type CandidateInput = {
 export type CandidateSubmission = {
   readonly origin: 'manual' | 'mcp'
   readonly label: string
-  readonly description?: string
+  readonly description?: string | undefined
   readonly candidates: readonly [CandidateInput, ...CandidateInput[]]
 }
 
@@ -25,7 +25,11 @@ export type Decision = {
   readonly reason?: string
 }
 
-type Receipt = { readonly id: Uuid; readonly batchId: Uuid; readonly status: CandidateStatus }
+export type Receipt = {
+  readonly id: Uuid
+  readonly batchId: Uuid
+  readonly status: CandidateStatus
+}
 
 export class CandidateRepository extends Context.Service<
   CandidateRepository,
