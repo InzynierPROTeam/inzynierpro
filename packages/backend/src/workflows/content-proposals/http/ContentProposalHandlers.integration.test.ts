@@ -21,6 +21,8 @@ import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 import { Proposal } from '../mcp/ContentProposalToolkit.js'
 import { refusals } from '../mcp/ContentProposalTools.js'
 
+const requiredPermission: unknown = expect.stringContaining(workItemsHandlePermission)
+
 const runtime = Layer.merge(Editors.editingRuntime, Digest.layerWebCrypto)
 
 const Answered = Schema.Struct({ structuredContent: Proposal })
@@ -253,7 +255,7 @@ integration('content proposals of AI clients', shared => {
 
         expect(forbidden.result).toMatchObject({
           isError: true,
-          content: [{ text: expect.stringContaining(workItemsHandlePermission) }],
+          content: [{ text: requiredPermission }],
         })
         expect(unrelated.result).toMatchObject({
           isError: true,

@@ -39,13 +39,14 @@ type DailyPlanDetailsProps = {
 
 export const DailyPlanDetails: React.FC<DailyPlanDetailsProps> = ({ plan, examPassed }) =>
   Match.value(plan).pipe(
-    Match.discriminatorsExhaustive('status')({
-      [noMaterialDailyPlan]: () => <NoMaterialPlan />,
-      [examPassedDailyPlan]: passed => examPassed(passed.examDate),
-      [roundCompletedDailyPlan]: completed => <RoundCompletedPlan plan={completed} />,
-      [plannedDailyPlan]: scheduled => <ScheduledPlan plan={scheduled} />,
-      [finalDaysDailyPlan]: scheduled => <ScheduledPlan plan={scheduled} />,
-    }),
+    Match.when({ status: noMaterialDailyPlan }, () => <NoMaterialPlan />),
+    Match.when({ status: examPassedDailyPlan }, passed => examPassed(passed.examDate)),
+    Match.when({ status: roundCompletedDailyPlan }, completed => (
+      <RoundCompletedPlan plan={completed} />
+    )),
+    Match.when({ status: plannedDailyPlan }, scheduled => <ScheduledPlan plan={scheduled} />),
+    Match.when({ status: finalDaysDailyPlan }, scheduled => <ScheduledPlan plan={scheduled} />),
+    Match.exhaustive,
   )
 
 type ScheduledPlanProps = { plan: ScheduledDailyPlan }

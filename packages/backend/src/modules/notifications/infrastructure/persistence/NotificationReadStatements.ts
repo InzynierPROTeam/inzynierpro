@@ -18,13 +18,14 @@ const notification = Table.select({
 })
 
 const NotificationRecord = notification.Result.pipe(
-  Schema.decodeTo(Schema.Struct({ ...Notification.fields, isRead: Schema.Boolean }), {
+  Schema.decodeTo(Schema.Unknown, {
     decode: SchemaGetter.transform(({ kind, payload, ...record }) => ({
       ...record,
       content: { ...payload, kind },
     })),
     encode: SchemaGetter.forbidden(() => 'Notification rows are only read.'),
   }),
+  Schema.decodeTo(Schema.Struct({ ...Notification.fields, isRead: Schema.Boolean })),
 )
 
 const unreadTotal = Table.select({

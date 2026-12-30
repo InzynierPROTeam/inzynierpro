@@ -11,7 +11,7 @@ const refusalOf = <A, E, R>(attempt: Effect.Effect<A, E, R>) =>
     Effect.map(exit => (Exit.isFailure(exit) ? Cause.pretty(exit.cause) : 'accepted')),
   )
 
-const immutable = expect.stringContaining('immutable')
+const immutable: unknown = expect.stringContaining('immutable')
 
 integration('published content', shared => {
   shared.layer(Editors.editingRuntime)(it => {

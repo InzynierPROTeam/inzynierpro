@@ -3,7 +3,7 @@ import {
   UserExamGoal,
   UserQualificationPath,
 } from '@inzpro/api-contracts/modules/preparation/responses'
-import type { SaveExamFeedbackPayload } from '@inzpro/api-contracts/modules/submissions/requests'
+import { SaveExamFeedbackPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import type { ExamFeedback } from '@inzpro/api-contracts/modules/submissions/responses'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import type { ExamPart } from '@inzpro/domain/modules/preparation/exam-access'
@@ -112,7 +112,10 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
 
     if (request.method === 'PUT') {
-      const body: typeof SaveExamFeedbackPayload.Encoded = await request.json()
+      const body: typeof SaveExamFeedbackPayload.Encoded = Schema.decodeUnknownSync(
+        Schema.toEncoded(SaveExamFeedbackPayload),
+      )(await request.json())
+
       saved.push({ url: pathname, body })
 
       return Response.json({

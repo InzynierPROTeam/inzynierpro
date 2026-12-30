@@ -105,7 +105,11 @@ test('a saved check stays in the fields when the draft cannot be reloaded', asyn
 
   await vi.waitFor(() => expect(page.api).toHaveBeenCalledTimes(2))
 
-  expect(await new Response(page.api.mock.calls[1]?.[1]?.body).json()).toMatchObject({
+  expect(
+    Schema.decodeUnknownSync(Schema.Json)(
+      await new Response(page.api.mock.calls[1]?.[1]?.body).json(),
+    ),
+  ).toMatchObject({
     version: 2,
     prompt: 'Pytanie poprawione',
   })
@@ -122,7 +126,10 @@ const trueFalseDraft = () =>
     })),
   })
 
-const savedRequest = async () => new Response(page.api.mock.calls[0]?.[1]?.body).json()
+const savedRequest = async () =>
+  Schema.decodeUnknownSync(Schema.Json)(
+    await new Response(page.api.mock.calls[0]?.[1]?.body).json(),
+  )
 
 test('a true or false check is saved as a single answer without option texts', async () => {
   page.api.mockImplementation(() =>

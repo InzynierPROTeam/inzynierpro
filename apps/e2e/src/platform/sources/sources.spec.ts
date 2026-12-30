@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { expect } from '@playwright/test'
+import { Schema } from 'effect'
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
 import {
   onboardLearner,
@@ -278,7 +279,7 @@ test('the PDF package selects the downloadable documents, keeps a reordering aft
   const merged = await PDFDocument.load(await readFile(await file.path()))
   const widths = merged.getPages().map(pdfPage => Math.round(pdfPage.getWidth()))
 
-  expect(widths).toEqual([...Array(10).fill(595), ...Array(8).fill(420)])
+  expect(widths).toEqual([...Array<number>(10).fill(595), ...Array<number>(8).fill(420)])
 
   const outline = merged.catalog.lookup(PDFName.of('Outlines'), PDFDict)
   const first = outline.lookup(PDFName.of('First'), PDFDict)
@@ -307,7 +308,9 @@ test('official files in an editorial edition fit the source page and download by
 
   await page.context().route('**/api/v1/sources/paths/*/documents/prawo-budowlane', async route => {
     const response = await route.fetch()
-    const { document } = await response.json()
+    const body = Schema.decodeUnknownSync(Schema.JsonObject)(await response.json())
+    const document = Schema.decodeUnknownSync(Schema.JsonObject)(body.document)
+    const edition = Schema.decodeUnknownSync(Schema.JsonObject)(document.edition)
 
     await route.fulfill({
       response,
@@ -315,7 +318,7 @@ test('official files in an editorial edition fit the source page and download by
         document: {
           ...document,
           edition: {
-            ...document.edition,
+            ...edition,
             textKind: 'editorial_consolidation',
             availability: 'pdf_only',
           },

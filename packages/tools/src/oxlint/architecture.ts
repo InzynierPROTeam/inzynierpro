@@ -3,7 +3,7 @@ import { builtinModules } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
 import { definePlugin, defineRule, type ESTree } from '@oxlint/plugins'
-import { Predicate } from 'effect'
+import { Schema, Predicate } from 'effect'
 
 import {
   applicationDependencies,
@@ -41,7 +41,9 @@ const exportedSubpaths = new Map<string, ReadonlyArray<string> | undefined>()
 const subpathsOf = (manifest: string) => {
   if (!exportedSubpaths.has(manifest)) {
     const exports = existsSync(manifest)
-      ? JSON.parse(readFileSync(manifest, 'utf8')).exports
+      ? Schema.decodeSync(
+          Schema.fromJsonString(Schema.Struct({ exports: Schema.optionalKey(Schema.JsonObject) })),
+        )(readFileSync(manifest, 'utf8')).exports
       : undefined
 
     exportedSubpaths.set(manifest, exports === undefined ? undefined : Object.keys(exports))

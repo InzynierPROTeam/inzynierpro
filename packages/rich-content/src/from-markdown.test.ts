@@ -57,7 +57,9 @@ const content = (...blocks: ReadonlyArray<AnyRichContentNode>) =>
 const defaultSpans = /,"attrs":\{"colspan":1,"rowspan":1\}|,"content":\[\]/g
 
 const withoutDefaults = (node: AnyRichContentNode) =>
-  JSON.parse(JSON.stringify(node).replace(defaultSpans, ''))
+  Schema.decodeSync(Schema.fromJsonString(Schema.Json))(
+    JSON.stringify(node).replace(defaultSpans, ''),
+  )
 
 const documents = {
   'text that looks like markdown': [

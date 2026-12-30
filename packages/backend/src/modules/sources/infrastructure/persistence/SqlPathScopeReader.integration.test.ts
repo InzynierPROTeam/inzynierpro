@@ -13,6 +13,8 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 import { PathScopeReader } from '../../application/ports/PathScopeReader.js'
 import * as Sources from '../../layers.js'
 
+const anyBoolean: unknown = expect.any(Boolean)
+
 const springSession = ExamSessionId.make('90000000-0000-7000-8000-000000000001')
 const autumnSession = ExamSessionId.make('90000000-0000-7000-8000-000000000003')
 const unlistedSession = ExamSessionId.make('90000000-0000-7000-8000-000000000005')
@@ -55,7 +57,7 @@ integration('the SQL path scope reader', shared => {
                 actsLabel: Option.some('Their list'),
                 standardsLabel: Option.none(),
                 namesActsSessions: true,
-                namesStandardsSessions: expect.any(Boolean),
+                namesStandardsSessions: anyBoolean,
                 namesLearnerActsSession: true,
                 namesLearnerStandardsSession: false,
                 learnerHasSession: true,

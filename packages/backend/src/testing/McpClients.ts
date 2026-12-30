@@ -32,7 +32,7 @@ const json = <S extends Schema.Top>(response: Response, schema: S) =>
 
 export const connectMcpClient = Effect.fnUntraced(function* (
   { baseUrl, jar }: Visitor,
-  clientName = 'Test client',
+  clientName: string = 'Test client',
 ) {
   const secureRandom = yield* SecureRandom.SecureRandom
   const digest = yield* Digest.Digest

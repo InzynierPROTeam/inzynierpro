@@ -23,34 +23,34 @@ test('checks gaps after letter suffixes, emptiness and a count from the PDF', ()
 
   const result = validateEliSections(sections, Option.some(8))
 
-  expect(result).toMatchObject({
-    warnings: expect.arrayContaining([
-      {
-        resolutionAddress: Option.none(),
-        handled: false,
-        kind: 'numbering_gap',
-        address: Option.some('art:1c'),
-      },
-      {
-        resolutionAddress: Option.none(),
-        handled: false,
-        kind: 'numbering_gap',
-        address: Option.some('art:4'),
-      },
-      {
-        resolutionAddress: Option.none(),
-        handled: false,
-        kind: 'empty_unit',
-        address: Option.some('art:1'),
-      },
-      {
-        resolutionAddress: Option.none(),
-        handled: false,
-        kind: 'article_count_mismatch',
-        address: Option.none(),
-      },
-    ]),
-  })
+  const warnings: unknown = expect.arrayContaining([
+    {
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: 'numbering_gap',
+      address: Option.some('art:1c'),
+    },
+    {
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: 'numbering_gap',
+      address: Option.some('art:4'),
+    },
+    {
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: 'empty_unit',
+      address: Option.some('art:1'),
+    },
+    {
+      resolutionAddress: Option.none(),
+      handled: false,
+      kind: 'article_count_mismatch',
+      address: Option.none(),
+    },
+  ])
+
+  expect(result).toMatchObject({ warnings })
   expect(result.warnings).not.toContainEqual({
     resolutionAddress: Option.none(),
     handled: false,

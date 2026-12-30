@@ -1,6 +1,7 @@
 import { expect } from '@effect/vitest'
 import { ProfileNotFound } from '@inzpro/api-contracts/modules/profiles/errors'
 import type { Email } from '@inzpro/domain/common/email'
+import { Schema } from 'effect'
 import { Effect, Layer, Option, Schedule } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { commands } from '~backend/layers.js'
@@ -35,11 +36,11 @@ const worker = onTestDatabase(
 const accountDeleted = { status: 403, code: 'ACCOUNT_DELETED' }
 
 const sessionOf = ({ jar, baseUrl }: Pick<Visitor, 'jar' | 'baseUrl'>) =>
-  Effect.promise(async () => {
+  Effect.promise<unknown>(async () => {
     const response = await jar.fetch(new URL('/api/v1/auth/get-session', baseUrl))
 
     return response.json()
-  })
+  }).pipe(Effect.map(Schema.decodeUnknownSync(Schema.NullOr(Schema.JsonObject))))
 
 const sendCode = Effect.fnUntraced(function* (email: Email) {
   const testMailbox = yield* TestMailbox

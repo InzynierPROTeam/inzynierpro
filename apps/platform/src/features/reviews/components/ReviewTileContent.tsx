@@ -53,10 +53,13 @@ export const ReviewTileContent: React.FC<ReviewTileContentProps> = ({ documentId
       >
         {session =>
           Match.value(session).pipe(
-            Match.discriminatorsExhaustive('status')({
-              [activeStudySession]: active => <ActiveReviewContent session={active} />,
-              [endedStudySession]: () => <ReviewPreviewContent documentId={documentId} />,
-            }),
+            Match.when({ status: activeStudySession }, active => (
+              <ActiveReviewContent session={active} />
+            )),
+            Match.when({ status: endedStudySession }, () => (
+              <ReviewPreviewContent documentId={documentId} />
+            )),
+            Match.exhaustive,
           )
         }
       </SuspenseQuery>

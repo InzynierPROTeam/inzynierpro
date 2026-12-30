@@ -18,6 +18,8 @@ import { historyOf } from '../../domain/WorkItemHistory.js'
 import * as WorkItemFixtures from '../../testing/WorkItemFixtures.js'
 import { recalledMaterial } from '../../testing/WorkItemSamples.js'
 
+const anyValue: unknown = expect.anything()
+
 const limit = PageLimit.make(10)
 
 integration('SqlWorkItemReader', shared => {
@@ -301,7 +303,7 @@ integration('SqlWorkItemReader', shared => {
           WorkItemEvent.SourceDetached({ itemId: id, sourceId: detached }),
         ])
 
-        const path = expect.anything()
+        const path: unknown = anyValue
 
         expect((yield* workItemReader.sources(id, { limit })).data).toEqual([
           { type: 'app_report', id: kept, path, attached: true },

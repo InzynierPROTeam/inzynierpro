@@ -23,6 +23,8 @@ import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffModule, staffVisitor } from '~backend/testing/StaffVisitors.js'
 
+const anyString: unknown = expect.any(String)
+
 const managing: UserAccess = { role: staffRole, permissions: [chambersManagePermission] }
 
 const elsewhere: UserAccess = { role: staffRole, permissions: [sourcesManagePermission] }
@@ -75,7 +77,7 @@ integration('the chamber directory in admin', shared => {
           ...session,
           id,
           generalChamberId: chamber.id,
-          checkedAt: expect.any(String),
+          checkedAt: anyString,
         })
 
         yield* client.AdminChambers.CheckExamSession({ params: { sessionId: id } })

@@ -3,7 +3,7 @@ import {
   UserExamGoal,
   UserQualificationPath,
 } from '@inzpro/api-contracts/modules/preparation/responses'
-import type { SubmitRecalledQuestionSetPayload } from '@inzpro/api-contracts/modules/submissions/requests'
+import { SubmitRecalledQuestionSetPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Toaster } from '@inzpro/ui/components/toast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -21,6 +21,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { RecalledQuestionSetForm } from './RecalledQuestionSetForm'
+
+const anyString: unknown = expect.any(String)
 
 const userId = UserId.make('10000000-0000-7000-8000-000000000001')
 const pathId = '10000000-0000-7000-8000-000000000002'
@@ -85,7 +87,11 @@ beforeEach(() => {
     const { pathname } = new URL(request.url)
 
     if (request.method === 'POST') {
-      sent.push(await request.json())
+      sent.push(
+        Schema.decodeUnknownSync(Schema.toEncoded(SubmitRecalledQuestionSetPayload))(
+          await request.json(),
+        ),
+      )
 
       return respond()
     }
@@ -245,7 +251,7 @@ it('sends the context prefilled from the path, goal and chamber with the trimmed
   await vi.waitFor(() => expect(done).toHaveBeenCalledOnce())
   expect(sent).toEqual([
     {
-      submissionId: expect.any(String),
+      submissionId: anyString,
       examSessionId: sessionId,
       districtChamberId: chamberId,
       examPart: 'written',

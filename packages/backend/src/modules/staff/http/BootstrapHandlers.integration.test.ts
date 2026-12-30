@@ -36,7 +36,7 @@ const bootstrap = Effect.fnUntraced(function* (
     }),
   )
 
-  return { status: response.status, body: yield* Effect.promise(() => response.json()) }
+  return { status: response.status, body: yield* Effect.promise<unknown>(() => response.json()) }
 })
 
 const sessionOf = (visitor: StaffMembers.Visitor) => visitor.client.Identity.GetCurrentSession()

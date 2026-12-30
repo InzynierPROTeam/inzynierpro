@@ -18,7 +18,10 @@ export const namedVisitor = Effect.fnUntraced(function* (name: string) {
   return visitor
 })
 
-export const staffVisitor = Effect.fnUntraced(function* (access: UserAccess, name = 'Anna Nowak') {
+export const staffVisitor = Effect.fnUntraced(function* (
+  access: UserAccess,
+  name: string = 'Anna Nowak',
+) {
   const visitor = yield* namedVisitor(name)
 
   yield* grantAccess(visitor.userId, access)

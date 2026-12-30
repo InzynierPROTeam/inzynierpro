@@ -5,6 +5,7 @@ import {
 } from '@inzpro/react-utils/back-navigation'
 import {
   type AnyRouter,
+  type RouterHistory,
   type RegisteredRouter,
   type UseLinkPropsOptions,
   useLinkProps,
@@ -114,12 +115,13 @@ const OriginBackLink: React.FC<OriginBackLinkProps> = ({ origin, label }) => {
     }
 
     event.preventDefault()
+    const navigation: { history: RouterHistory } = router
     const steps = origin.index - location.state.__TSR_index
 
     if (steps < 0) {
-      router.history.go(steps)
+      navigation.history.go(steps)
     } else {
-      router.history.push(origin.href)
+      navigation.history.push(origin.href)
     }
   }
 

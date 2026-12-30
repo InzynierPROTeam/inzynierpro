@@ -64,7 +64,7 @@ integration('PublicProfileHandlers', shared => {
           }),
         )
 
-        const response = yield* Effect.promise(async () => {
+        const response = yield* Effect.promise<unknown>(async () => {
           const found = await viewer.jar.fetch(
             new URL(`/api/v1/users/${owner.userId}/profile`, viewer.baseUrl),
           )

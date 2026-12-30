@@ -23,15 +23,18 @@ import {
 import { MockExamAttempt } from '../domain/MockExamAttempt.js'
 import * as ExamLearner from './ExamLearner.js'
 
-export const publishedExam = Effect.fnUntraced(function* (drawn: number, passThreshold = 1) {
+export const publishedExam = Effect.fnUntraced(function* (
+  drawn: number,
+  passThreshold: number = 1,
+) {
   return yield* publishedExamFor(yield* ExamLearner.onboardedLearner(), drawn, passThreshold)
 })
 
 export const publishedExamFor = Effect.fnUntraced(function* (
   learner: Effect.Success<ReturnType<typeof ExamLearner.onboardedLearner>>,
   drawn: number,
-  passThreshold = 1,
-  configuration = examConfiguration,
+  passThreshold: number = 1,
+  configuration: typeof examConfiguration = examConfiguration,
 ) {
   const exam = yield* publishExam({ sections: [{ drawn }], passThreshold, configuration })
   const preparationAccess = yield* PreparationAccess

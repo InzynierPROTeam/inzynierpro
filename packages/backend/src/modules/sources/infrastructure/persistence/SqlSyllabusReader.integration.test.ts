@@ -10,6 +10,8 @@ import { day } from '../../testing/SourceSamples.js'
 import * as SourceWorld from '../../testing/SourceWorld.js'
 import * as SyllabusWorld from '../../testing/SyllabusWorld.js'
 
+const anyValue: unknown = expect.anything()
+
 const page = { limit: PageLimit.make(20), sortBy: undefined, sortDirection: undefined }
 
 integration('the SQL syllabus reader', shared => {
@@ -61,7 +63,7 @@ integration('the SQL syllabus reader', shared => {
           })
 
           expect(yield* syllabusReader.latestInterpretation(edition.id)).toEqual(
-            Option.some({ id, version: 2, items, savedAt: expect.anything() }),
+            Option.some({ id, version: 2, items, savedAt: anyValue }),
           )
           const buildId = yield* SyllabusWorld.storedBuild(authorId)
 

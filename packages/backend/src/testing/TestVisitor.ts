@@ -1,5 +1,5 @@
 import { Api } from '@inzpro/api-contracts/api'
-import { type AuthClient, getAuthClient } from '@inzpro/auth-client'
+import { getAuthClient } from '@inzpro/auth-client'
 import { Email } from '@inzpro/domain/common/email'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { makeCookieJar } from '@inzpro/testing/cookie-jar'
@@ -15,9 +15,16 @@ export const platformOrigin = 'http://localhost:8001'
 const addressParts = 3
 const addressPartSize = 256
 
-type SendSignInCodeResult = Awaited<ReturnType<AuthClient['emailOtp']['sendVerificationOtp']>>
+const AuthFailure = Schema.Struct({ status: Schema.Int, code: Schema.optionalKey(Schema.String) })
+const SendSignInCodeResult = Schema.Struct({ error: Schema.NullOr(AuthFailure) })
 
-type SignInResult = Awaited<ReturnType<AuthClient['signIn']['emailOtp']>>
+const SignInResult = Schema.Union([
+  Schema.Struct({
+    error: Schema.Null,
+    data: Schema.Struct({ user: Schema.Struct({ id: Schema.String }) }),
+  }),
+  Schema.Struct({ error: AuthFailure }),
+])
 
 export const signedOutDevice = Effect.gen(function* () {
   const httpServer = yield* HttpServer.HttpServer
@@ -39,11 +46,15 @@ export const signedOutDevice = Effect.gen(function* () {
   const sendSignInCode = (
     email: Email,
     type: Parameters<typeof auth.emailOtp.sendVerificationOtp>[0]['type'] = 'sign-in',
-  ): Effect.Effect<SendSignInCodeResult> =>
-    Effect.promise(() => auth.emailOtp.sendVerificationOtp({ email, type }))
+  ) =>
+    Effect.promise<unknown>(() => auth.emailOtp.sendVerificationOtp({ email, type })).pipe(
+      Effect.map(Schema.decodeUnknownSync(SendSignInCodeResult)),
+    )
 
-  const signIn = (email: Email, otp: string): Effect.Effect<SignInResult> =>
-    Effect.promise(() => auth.signIn.emailOtp({ email, otp }))
+  const signIn = (email: Email, otp: string) =>
+    Effect.promise<unknown>(() => auth.signIn.emailOtp({ email, otp })).pipe(
+      Effect.map(Schema.decodeUnknownSync(SignInResult)),
+    )
 
   return { sendSignInCode, signIn, jar, baseUrl }
 })

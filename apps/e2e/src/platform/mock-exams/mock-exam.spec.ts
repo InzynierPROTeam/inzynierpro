@@ -473,15 +473,25 @@ test('a learner who ran out of time sees the badges the exam earned at every wid
 
   await page.route(attemptUrl, async route => {
     const response = await route.fetch()
-    const body = await response.json()
+    const body = Schema.decodeUnknownSync(Schema.JsonObject)(await response.json())
+
+    const decodeAttempt = Schema.decodeUnknownSync(
+      Schema.StructWithRest(Schema.Struct({ status: Schema.String }), [Schema.JsonObject]),
+    )
 
     if (route.request().method() === 'POST') {
-      await route.fulfill({ response, json: { ...body, attempt: timedOut(body.attempt) } })
+      await route.fulfill({
+        response,
+        json: { ...body, attempt: timedOut(decodeAttempt(body.attempt)) },
+      })
 
       return
     }
 
-    await route.fulfill({ response, json: body.status === 'finished' ? timedOut(body) : body })
+    await route.fulfill({
+      response,
+      json: body.status === 'finished' ? timedOut(decodeAttempt(body)) : body,
+    })
   })
 
   await page.goto('/pisemny/egzamin/start')

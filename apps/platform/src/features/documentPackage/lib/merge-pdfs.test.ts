@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
+import { Schema } from 'effect'
 import { Duration, Effect } from 'effect'
 import { degrees, PDFDocument } from 'pdf-lib'
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
@@ -114,7 +115,13 @@ test(
           throw new Error('Expected an explicit bookmark destination')
         }
 
-        expect(await reader.getPageIndex(entry.dest[0])).toBe(4 + index * 2)
+        expect(
+          await reader.getPageIndex(
+            Schema.decodeUnknownSync(Schema.Struct({ num: Schema.Finite, gen: Schema.Finite }))(
+              entry.dest[0],
+            ),
+          ),
+        ).toBe(4 + index * 2)
       }
     } finally {
       await reader.loadingTask.destroy()
@@ -230,7 +237,13 @@ test('original page dimensions, cropping and rotation survive with only a visibl
       expect(number).toBeDefined()
 
       if (number && 'str' in number) {
-        const [x, y] = viewport.convertToViewportPoint(number.transform[4], number.transform[5])
+        const [x, y] = Schema.decodeUnknownSync(Schema.Tuple([Schema.Finite, Schema.Finite]))(
+          viewport.convertToViewportPoint(
+            Schema.decodeUnknownSync(Schema.Finite)(number.transform[4]),
+            Schema.decodeUnknownSync(Schema.Finite)(number.transform[5]),
+          ),
+        )
+
         expect(x).toBeGreaterThan(viewport.width - 30)
         expect(x).toBeLessThan(viewport.width)
         expect(y).toBeGreaterThan(viewport.height - 20)

@@ -15,7 +15,7 @@ import { Dropcursor, Gapcursor, UndoRedo } from '@tiptap/extensions'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Plugin, type Transaction } from '@tiptap/pm/state'
 import { TableMap } from '@tiptap/pm/tables'
-import { Number as Num } from 'effect'
+import { Number as Num, Schema } from 'effect'
 
 import { ImageNode } from './image.js'
 
@@ -50,14 +50,15 @@ const spanAttributes = () => ({
   colwidth: { default: null, rendered: false, parseHTML: () => null },
 })
 
+const isPositiveInteger = Schema.is(Schema.Int.check(Schema.isGreaterThan(0)))
 const positiveIntegerAttributes = ['start', 'colspan', 'rowspan']
 
 const repairNumbers = (repair: Transaction) =>
   repair.doc.descendants((node, position) => {
     for (const name of positiveIntegerAttributes) {
-      const value = node.attrs[name]
+      const value: unknown = node.attrs[name]
 
-      if (value !== undefined && !(Number.isSafeInteger(value) && value > 0)) {
+      if (value !== undefined && !isPositiveInteger(value)) {
         repair.setNodeAttribute(position, name, 1)
       }
     }
@@ -93,7 +94,8 @@ const removeRow = (repair: Transaction, position: number) => {
   spanningCells.delete(0)
 
   for (const offset of spanningCells) {
-    const rowspan: number = table.nodeAt(offset)?.attrs['rowspan'] ?? 1
+    const attribute: unknown = table.nodeAt(offset)?.attrs['rowspan']
+    const rowspan = isPositiveInteger(attribute) ? attribute : 1
 
     repair.setNodeAttribute(tableStart + offset, 'rowspan', Math.max(rowspan - 1, 1))
   }

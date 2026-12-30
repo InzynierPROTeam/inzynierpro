@@ -3,7 +3,7 @@ import {
   QuestionAlreadyReported,
   QuestionReportTargetNotFound,
 } from '@inzpro/api-contracts/modules/submissions/errors'
-import type { ReportQuestionPayload } from '@inzpro/api-contracts/modules/submissions/requests'
+import { ReportQuestionPayload } from '@inzpro/api-contracts/modules/submissions/requests'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
@@ -57,7 +57,9 @@ beforeEach(() => {
     const request = new Request(input, init)
 
     if (request.method === 'POST') {
-      sent.push(await request.json())
+      sent.push(
+        Schema.decodeUnknownSync(Schema.toEncoded(ReportQuestionPayload))(await request.json()),
+      )
     }
 
     return respond()

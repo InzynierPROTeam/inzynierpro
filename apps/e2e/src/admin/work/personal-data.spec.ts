@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { Schema } from 'effect'
 import { adminUrl, apiUrl } from '~e2e/environment'
 import { test } from '~e2e/fixtures/admin/content'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
@@ -18,7 +19,11 @@ const sendIdea = async (learner: Page, text: string) => {
 
   const sent = learner.waitForResponse(response => response.request().method() === 'POST')
   await dialog.getByRole('button', { name: 'Wyślij zgłoszenie' }).click()
-  const { id }: { id: string } = await (await sent).json()
+
+  const { id } = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
+    await (await sent).json(),
+  )
+
   await expect(dialog).toBeHidden()
 
   return id
@@ -50,7 +55,10 @@ test('an editor redacts a detached report and checks the texts of a deleted acco
   await expect(submission.getByRole('button', { name: 'Opcje tekstu' })).toBeVisible()
 
   const session = await learner.request.get(`${apiUrl}/api/v1/auth/get-session`)
-  const { user }: { user: { id: string } } = await session.json()
+
+  const { user } = Schema.decodeUnknownSync(
+    Schema.Struct({ user: Schema.Struct({ id: Schema.String }) }),
+  )(await session.json())
 
   await learner.goto('/profil')
   await learner.getByRole('link', { name: 'Usuń konto' }).click()

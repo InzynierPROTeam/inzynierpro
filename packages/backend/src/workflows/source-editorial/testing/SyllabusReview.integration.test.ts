@@ -122,16 +122,18 @@ integration('the syllabus review', shared => {
 
         const { params, review } = reviews.find(item => item.review.editionId === editionId)!
 
+        const paths: unknown = expect.arrayContaining([
+          expect.objectContaining({
+            pathId: path.id,
+            addedDocuments: [expect.objectContaining({ id: document.id })],
+          }),
+        ])
+
         expect(review).toMatchObject({
           editionId,
           confirmedAt: null,
           blockers: [],
-          paths: expect.arrayContaining([
-            expect.objectContaining({
-              pathId: path.id,
-              addedDocuments: [expect.objectContaining({ id: document.id })],
-            }),
-          ]),
+          paths,
         })
 
         yield* client.WorkReviews.ConfirmSyllabusReview({ params })

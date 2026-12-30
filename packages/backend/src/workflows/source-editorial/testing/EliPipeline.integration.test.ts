@@ -47,6 +47,8 @@ import { signedInVisitor } from '~backend/testing/TestVisitor.js'
 
 import * as BuildEliEditionCommand from '../application/BuildEliEditionCommand.js'
 
+const addedArticle: unknown = expect.arrayContaining(['art:5a'])
+
 const buildTimeout = { timeout: 90_000 }
 
 const fixturesOf = (name: string) =>
@@ -231,7 +233,11 @@ const listedAmendments = (
 
 const previousEdition = Effect.fnUntraced(function* (
   documentId: ReferenceDocumentId,
-  { effectiveFrom = '2024-01-01', published = false, addresses = ['art:1', 'art:9999'] } = {},
+  {
+    effectiveFrom = '2024-01-01',
+    published = false,
+    addresses = ['art:1', 'art:9999'],
+  }: { effectiveFrom?: string; published?: boolean; addresses?: readonly string[] } = {},
 ) {
   const secureRandom = yield* SecureRandom.SecureRandom
   const id = DocumentEditionId.make(yield* secureRandom.uuidV7())
@@ -307,7 +313,7 @@ integration('ELI edition pipeline', shared => {
           expect(yield* editionCount(editor, documentId)).toBe(before + 1)
           expect(run.report.comparison).toMatchObject({
             previousEditionId,
-            added: expect.arrayContaining(['art:5a']),
+            added: addedArticle,
             changed: ['art:1'],
             removed: ['art:9999'],
           })
@@ -613,23 +619,22 @@ integration('ELI edition pipeline', shared => {
           const run = yield* startBuilt(editor, input)
           const { editionId } = run
 
-          expect(run.report.changes).toEqual(
-            expect.arrayContaining(
-              [
-                ['pint_1', 'art:2'],
-                ['pint_2', 'art:2a'],
-                ['pint_3', 'art:3'],
-                ['pint_4', 'art:2'],
-              ].map(([point, address]) =>
-                expect.objectContaining({
-                  identifier: 'DU/2025/9999',
-                  article: '41',
-                  point,
-                  address,
-                }),
-              ),
-            ),
-          )
+          for (const [point, address] of [
+            ['pint_1', 'art:2'],
+            ['pint_2', 'art:2a'],
+            ['pint_3', 'art:3'],
+            ['pint_4', 'art:2'],
+          ]) {
+            expect(run.report.changes).toContainEqual(
+              expect.objectContaining({
+                identifier: 'DU/2025/9999',
+                article: '41',
+                point,
+                address,
+              }),
+            )
+          }
+
           expect(run.report.warnings).toContainEqual({
             kind: 'amendment_unresolved',
             address: 'art:4',

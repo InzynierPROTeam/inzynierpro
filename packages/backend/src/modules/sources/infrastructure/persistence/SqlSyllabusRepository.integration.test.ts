@@ -8,6 +8,8 @@ import { SyllabusRepository } from '../../application/ports/SyllabusRepository.j
 import * as SourceWorld from '../../testing/SourceWorld.js'
 import * as SyllabusWorld from '../../testing/SyllabusWorld.js'
 
+const anyValue: unknown = expect.anything()
+
 integration('the SQL syllabus repository', shared => {
   shared.layer(SourceWorld.database)(it => {
     it.effect('keeps one series of a kind and one edition of a number', () =>
@@ -44,7 +46,7 @@ integration('the SQL syllabus repository', shared => {
           })
 
           expect(yield* syllabusReader.latestInterpretation(edition.id)).toEqual(
-            Option.some({ id, version: 1, items: [], savedAt: expect.anything() }),
+            Option.some({ id, version: 1, items: [], savedAt: anyValue }),
           )
         }),
       ),

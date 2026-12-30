@@ -40,7 +40,7 @@ import * as ExamLearner from './ExamLearner.js'
 
 const startedExam = Effect.fnUntraced(function* (
   drawn: number,
-  { eligible = drawn, passThreshold = 1 } = {},
+  { eligible = drawn, passThreshold = 1 }: { eligible?: number; passThreshold?: number } = {},
 ) {
   const exam = yield* publishExam({ sections: [{ drawn, eligible }], passThreshold })
   const learner = ExamLearner.onPath(yield* ExamLearner.onboardedLearner(), exam.pathId)

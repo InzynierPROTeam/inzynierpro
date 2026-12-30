@@ -7,6 +7,7 @@ import {
 import { staffRole } from '@inzpro/domain/common/role'
 import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
 import { mcpPath } from '@inzpro/domain/modules/identity/oauth'
+import { Schema } from 'effect'
 import { Effect, Layer } from 'effect'
 import { Digest } from 'effect/crypto'
 import { connectMcpClient, initializeMcp, mcpSession } from '~backend/testing/McpClients.js'
@@ -33,7 +34,9 @@ integration('connecting an AI client', shared => {
 
         const resource = yield* Effect.promise(() =>
           fetch(`${baseUrl}/.well-known/oauth-protected-resource${mcpPath}`).then(response =>
-            response.json(),
+            response
+              .json()
+              .then(Schema.decodeUnknownSync(Schema.Struct({ resource: Schema.String }))),
           ),
         )
 
@@ -41,7 +44,11 @@ integration('connecting an AI client', shared => {
 
         const server = yield* Effect.promise(() =>
           fetch(`${baseUrl}/.well-known/oauth-authorization-server/api/v1/auth`).then(response =>
-            response.json(),
+            response
+              .json()
+              .then(
+                Schema.decodeUnknownSync(Schema.Struct({ registration_endpoint: Schema.String })),
+              ),
           ),
         )
 
