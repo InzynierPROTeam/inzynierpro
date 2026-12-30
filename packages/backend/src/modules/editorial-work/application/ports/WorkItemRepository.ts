@@ -13,6 +13,7 @@ import { type Array as Arr, Context, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { CheckedSource, WorkItem } from '../../domain/WorkItem.js'
+import type { RecallChange } from '../../domain/WorkItemEvent.js'
 import type { WorkItemEvent } from '../../domain/WorkItemEvent.js'
 import type { HistoryEntry } from '../../domain/WorkItemHistory.js'
 
@@ -61,9 +62,17 @@ export class WorkItemRepository extends Context.Service<
       sources: Arr.NonEmptyReadonlyArray<CheckedSource>,
     ) => Effect.Effect<void, InfrastructureError>
     readonly applyRecall: (
-      actorId: Option.Option<UserId>,
       event: Extract<WorkItemEvent, { readonly _tag: 'RecallAssessed' }>,
-    ) => Effect.Effect<Option.Option<Uuid>, InfrastructureError>
+      change: RecallChange,
+    ) => Effect.Effect<
+      { readonly relatedId: Option.Option<Uuid>; readonly changedId: Option.Option<Uuid> },
+      InfrastructureError
+    >
+    readonly recordRecall: (
+      actorId: Option.Option<UserId>,
+      candidateId: Uuid,
+      change: RecallChange,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly save: (
       events: ReadonlyArray<WorkItemEvent>,
     ) => Effect.Effect<void, InfrastructureError>

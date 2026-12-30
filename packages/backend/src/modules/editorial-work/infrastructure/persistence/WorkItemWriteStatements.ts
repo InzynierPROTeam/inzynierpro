@@ -1,4 +1,5 @@
 import { Uuid } from '@inzpro/domain/common/id'
+import { newCandidate, rejectedCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
@@ -119,16 +120,20 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         AND ${candidates.recalledPosition}=${position}`,
     }),
     rejectRecall: SqlSchema.findOneOption({
-      Request: Schema.Struct({ ...CandidateRow.fields, status: Schema.Literal('rejected') }),
+      Request: Schema.Struct({
+        ...CandidateRow.fields,
+        status: Schema.Literal(rejectedCandidate),
+        from: Schema.Literal(newCandidate),
+      }),
       Result: Table.select(candidates.pick('id')).Result,
-      execute: ({ sourceId, position, status }) => sql`
+      execute: ({ sourceId, position, status, from }) => sql`
       UPDATE ${candidates}
       SET ${Table.names(candidates.status)}=${status}
       FROM ${batches}
       WHERE ${batches.id}=${candidates.batchId}
         AND ${batches.recalledSetId}=${sourceId}
         AND ${candidates.recalledPosition}=${position}
-        AND ${candidates.status}='new'
+        AND ${candidates.status} = ${from}
       RETURNING ${candidates.id}`,
     }),
     linkRecall: SqlSchema.void({

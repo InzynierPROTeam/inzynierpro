@@ -10,7 +10,7 @@ import type { WorkItem } from '../domain/WorkItem.js'
 import * as WorkItemDecider from '../domain/WorkItemDecider.js'
 import { WorkItemCommand } from '../domain/WorkItemDecider.js'
 import type { WorkChangeRefused } from '../domain/WorkItemErrors.js'
-import { WorkItemEvent } from '../domain/WorkItemEvent.js'
+import { WorkItemEvent, candidateChangeFor } from '../domain/WorkItemEvent.js'
 import { historyOf } from '../domain/WorkItemHistory.js'
 import { isActiveWork } from '../domain/WorkItemKinds.js'
 import { WorkItemNotFound } from './EditorialWorkApplicationErrors.js'
@@ -67,7 +67,12 @@ export class WorkItems extends Context.Service<
           const entries = historyOf(event)
 
           if (WorkItemEvent.$is('RecallAssessed')(event)) {
-            const relatedId = yield* workItemRepository.applyRecall(actorId, event)
+            const change = candidateChangeFor(event.assessment)
+            const { relatedId, changedId } = yield* workItemRepository.applyRecall(event, change)
+
+            if (Option.isSome(changedId)) {
+              yield* workItemRepository.recordRecall(actorId, changedId.value, change)
+            }
 
             yield* workItemRepository.addHistoryEvents(
               actorId,

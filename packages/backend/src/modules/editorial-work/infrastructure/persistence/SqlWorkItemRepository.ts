@@ -1,4 +1,4 @@
-import { assessmentCandidate } from '@inzpro/domain/modules/work-items/work-item'
+import { rejectedCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import { Array as Arr, Effect, Layer, Option } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -148,39 +148,40 @@ export const layer = Layer.effect(
       ) {
         yield* statements.addBuildSource({ itemId, sourceId: buildId })
       }, InfrastructureError.wrap('WorkItemRepository')),
-      applyRecall: Effect.fn('EditorialWork.SqlWorkItemRepository.applyRecall')(function* (
+      recordRecall: Effect.fn('EditorialWork.SqlWorkItemRepository.recordRecall')(function* (
         actorId,
-        event,
+        candidateId,
+        { status, note, reason },
       ) {
-        const { itemId, sourceId, position, assessment } = event
+        yield* candidateStatements.event({ candidateId, actorId, status, note, reason })
+      }, InfrastructureError.wrap('WorkItemRepository')),
+      applyRecall: Effect.fn('EditorialWork.SqlWorkItemRepository.applyRecall')(function* (
+        event,
+        change,
+      ) {
+        const { itemId, sourceId, position } = event
         const source = { sourceId, position }
 
-        if (assessment !== assessmentCandidate) {
-          const rejected = yield* statements.rejectRecall({ ...source, status: 'rejected' })
+        if (change.status === rejectedCandidate) {
+          const rejected = yield* statements.rejectRecall({
+            ...source,
+            status: change.status,
+            from: change.from,
+          })
 
-          if (Option.isSome(rejected)) {
-            yield* candidateStatements.event({
-              candidateId: rejected.value.id,
-              actorId,
-              status: 'rejected',
-              reason: Option.some('not_a_question'),
-              note: Option.some('Zmieniono ocenę pytania z egzaminu.'),
-            })
-          }
-
-          return event.questionId
+          return { relatedId: event.questionId, changedId: Option.map(rejected, row => row.id) }
         }
 
         const { kind, label, question, ...metadata } = event.recall
 
         const batch = yield* statements.ensureRecallBatch({
-          origin: 'recalled',
+          origin: change.origin,
           label,
           recalledSetId: Option.some(sourceId),
         })
 
         const added = yield* statements.addRecall({
-          origin: 'recalled',
+          origin: change.origin,
           batchId: batch.id,
           recalledPosition: Option.some(position),
           kind,
@@ -188,21 +189,11 @@ export const layer = Layer.effect(
           metadata,
         })
 
-        if (Option.isSome(added)) {
-          yield* candidateStatements.event({
-            candidateId: added.value.id,
-            actorId,
-            status: 'new',
-            reason: Option.none(),
-            note: Option.none(),
-          })
-        }
-
         const { id } = Option.isSome(added) ? added.value : yield* statements.findRecall(source)
 
         yield* statements.linkRecall({ candidateId: id, targetId: itemId, targetType: 'work_item' })
 
-        return Option.some(id)
+        return { relatedId: Option.some(id), changedId: Option.map(added, row => row.id) }
       }, InfrastructureError.wrap('WorkItemRepository')),
       save: Effect.fn('EditorialWork.SqlWorkItemRepository.save')(function* (events) {
         yield* Effect.forEach(events, persist, { discard: true })

@@ -64,28 +64,38 @@ items AS (INSERT INTO recalled_questions(recalled_question_set_id,position,text,
  JOIN (VALUES(1,'Jakie są obowiązki kierownika budowy?','verbatim'),(2,'Omów odbiór robót zanikających.','unsure')) AS prompts(n,body,certainty))
 INSERT INTO work_sources(item_id,type,source_id,path_id) SELECT ${recall},'recalled_question_set',id,qualification_path_id FROM sets`
   yield* sql`WITH batch AS (
-    INSERT INTO candidate_batches(origin,label,recalled_set_id)
-    SELECT 'recalled',e.name,r.id FROM work_sources w
-    JOIN recalled_question_sets r ON r.id=w.source_id
-    JOIN exam_sessions e ON e.id=r.exam_session_id
-    WHERE w.item_id=${recall}
-    RETURNING id,recalled_set_id
+    INSERT INTO candidate_batches(origin, label, recalled_set_id)
+    SELECT 'recalled', e.name, r.id FROM work_sources w
+    JOIN recalled_question_sets r ON r.id = w.source_id
+    JOIN exam_sessions e ON e.id = r.exam_session_id
+    WHERE w.item_id = ${recall}
+    RETURNING id, recalled_set_id
   ), candidate AS (
-    INSERT INTO question_candidates(batch_id,origin,kind,question,metadata,recalled_position)
-    SELECT b.id,'recalled',r.exam_part,q.text,jsonb_build_object('examSessionId',e.id,'generalChamberId',e.general_chamber_id,'districtChamberId',r.district_chamber_id,'qualificationPathId',r.qualification_path_id,'note',q.note),q.position
-    FROM batch b JOIN recalled_question_sets r ON r.id=b.recalled_set_id
-    JOIN exam_sessions e ON e.id=r.exam_session_id
-    JOIN recalled_questions q ON q.recalled_question_set_id=r.id AND q.position=1
+    INSERT INTO question_candidates(batch_id, origin, kind, question, metadata, recalled_position)
+    SELECT b.id, 'recalled', r.exam_part, q.text, jsonb_build_object(
+      'examSessionId', e.id,
+      'generalChamberId', e.general_chamber_id,
+      'districtChamberId', r.district_chamber_id,
+      'qualificationPathId', r.qualification_path_id,
+      'note', q.note
+    ), q.position
+    FROM batch b JOIN recalled_question_sets r ON r.id = b.recalled_set_id
+    JOIN exam_sessions e ON e.id = r.exam_session_id
+    JOIN recalled_questions q ON q.recalled_question_set_id = r.id AND q.position = 1
     RETURNING id
   ), assessment AS (
-    INSERT INTO work_assessments(source_id,position,assessment) SELECT recalled_set_id,1,'candidate' FROM batch
+    INSERT INTO work_assessments(source_id, position, assessment)
+    SELECT recalled_set_id, 1, 'candidate' FROM batch
   ), linked AS (
-    INSERT INTO candidate_links(candidate_id,target_type,target_id) SELECT id,'work_item',${recall} FROM candidate
+    INSERT INTO candidate_links(candidate_id, target_type, target_id)
+    SELECT id, 'work_item', ${recall} FROM candidate
   ), created AS (
-    INSERT INTO candidate_events(candidate_id,status,actor_id) SELECT id,'new',${admin} FROM candidate
+    INSERT INTO candidate_events(candidate_id, status, actor_id)
+    SELECT id, 'new', ${admin} FROM candidate
   )
-  INSERT INTO work_events(item_id,actor_id,kind,value,source_id,position,related_id)
-  SELECT ${recall},${admin},'assessment','candidate',b.recalled_set_id,1,c.id FROM batch b CROSS JOIN candidate c`
+  INSERT INTO work_events(item_id, actor_id, kind, value, source_id, position, related_id)
+  SELECT ${recall}, ${admin}, 'assessment', 'candidate', b.recalled_set_id, 1, c.id
+  FROM batch b CROSS JOIN candidate c`
   yield* sql`WITH report AS (INSERT INTO app_reports(submission_id,category,text,page_url,client_version,status,editor_reply)
  VALUES(uuidv7(),'bug','Licznik pokazuje zero po zakończeniu sesji.','https://app.inzynierpro.pl/pisemny','web','resolved','Poprawiliśmy licznik. Dziękujemy za zgłoszenie.')
  RETURNING id)
