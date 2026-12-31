@@ -3,6 +3,7 @@ import { Schema } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { Base64Url } from 'effect/encoding'
 import { apiUrl } from '~e2e/environment'
+import { uniqueAddress } from '~e2e/fixtures/shared/auth'
 
 const redirectUri = 'http://127.0.0.1:9/callback'
 const authUrl = `${apiUrl}/api/v1/auth/oauth2`
@@ -25,7 +26,7 @@ export const approveClient = async (page: Page) => {
 
   const registered = await fetch(`${authUrl}/register`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'x-forwarded-for': uniqueAddress(), 'content-type': 'application/json' },
     body: JSON.stringify({
       client_name: 'Klient testowy',
       redirect_uris: [redirectUri],

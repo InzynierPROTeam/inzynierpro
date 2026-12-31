@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { contentProposalsKeys } from '@inzpro/queries/modules/content-proposals/keys'
 import { expect, test, vi, afterEach } from 'vitest'
@@ -75,5 +77,13 @@ test.each([
     await press(copy)
     expect(writeText.mock.calls[3]?.[0]).toContain(manual)
     expect(writeText.mock.calls[3]?.[0]).toContain('PDF')
+
+    if (path === '/en/ai-work') {
+      const runbook = readFileSync('../../docs/editorial-agent-runbook.md', 'utf8')
+
+      for (const [message] of writeText.mock.calls) {
+        expect(runbook).toContain(message)
+      }
+    }
   },
 )
