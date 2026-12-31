@@ -21,14 +21,14 @@ export const layer = Layer.effect(
       categoryReview: Effect.fn('EditorialWork.SqlCandidateReader.categoryReview')(function* (id) {
         const approved = yield* statements.approval(id)
 
-        const mappings = Option.isSome(approved) ? approved.value.mappings : null
+        const mappings = Option.map(approved, row => row.mappings)
 
         const task = yield* statements.proposal(id)
 
         if (Option.isSome(task)) {
           const row = task.value
 
-          if (!isActiveWork(row.status) && !mappings) {
+          if (!isActiveWork(row.status) && Option.isNone(mappings)) {
             return Option.none()
           }
 
@@ -54,10 +54,14 @@ export const layer = Layer.effect(
           name: root.name,
           kind: root.kind,
           pathIds: [],
-          documentId: root.documentId ? (data.documentMappings?.[root.documentId] ?? null) : null,
-          documentTitle: root.documentId
-            ? (data.documents.find(doc => doc.id === root.documentId)?.title ?? null)
-            : null,
+          documentId: Option.fromUndefinedOr(
+            root.documentId ? data.documentMappings?.[root.documentId] : undefined,
+          ),
+          documentTitle: Option.fromNullOr(
+            root.documentId
+              ? (data.documents.find(doc => doc.id === root.documentId)?.title ?? null)
+              : null,
+          ),
         }))
 
         const review = { roots, children: data.subcategories, mappings }

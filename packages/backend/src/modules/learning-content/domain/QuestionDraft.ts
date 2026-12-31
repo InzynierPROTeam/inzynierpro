@@ -1,4 +1,5 @@
 import { type DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   type DocumentEditionId,
   type DocumentPageNumber,
@@ -114,6 +115,7 @@ export type OralDraftRef = OralDraft & {
 export type NewOralRegionalLink = {
   readonly questionId: OralQuestionId
   readonly districtChamberId: DistrictChamberId
+  readonly examSessionId?: Option.Option<ExamSessionId>
   readonly recalledSetId: Option.Option<RecalledQuestionSetId>
   readonly sourceKind: Option.Option<RegionalSourceKind>
 }
@@ -130,7 +132,7 @@ export type EditableOralQuestion = QuestionLifecycle<OralRevisionId> & {
 }
 
 export const WrittenClassification = Schema.Struct({
-  difficulty: Schema.NullOr(QuestionDifficulty),
+  difficulty: Schema.OptionFromNullOr(QuestionDifficulty),
   importance: Schema.Array(
     Schema.Struct({ pathId: QualificationPathId, importance: PathImportance }),
   ).check(
@@ -144,9 +146,9 @@ export type WrittenClassification = typeof WrittenClassification.Type
 
 export const OralClassification = Schema.Struct({
   ...WrittenClassification.fields,
-  drawing: Schema.NullOr(Schema.Boolean),
-  calculation: Schema.NullOr(Schema.Boolean),
-  experience: Schema.NullOr(Schema.Boolean),
+  drawing: Schema.OptionFromNullOr(Schema.Boolean),
+  calculation: Schema.OptionFromNullOr(Schema.Boolean),
+  experience: Schema.OptionFromNullOr(Schema.Boolean),
 })
 
 export type OralClassification = typeof OralClassification.Type

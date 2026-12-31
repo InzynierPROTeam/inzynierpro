@@ -17,7 +17,11 @@ import {
   OralClassification,
   WrittenClassification,
 } from '~backend/modules/learning-content/public.js'
-import { DraftQuote, ReviewGuidelines } from '~backend/modules/learning-content/public.js'
+import {
+  DraftRouting,
+  DraftQuote,
+  ReviewGuidelines,
+} from '~backend/modules/learning-content/public.js'
 import {
   ClaimedDraft,
   ReviewTarget,
@@ -61,6 +65,14 @@ export const DraftReviewToolkit = Toolkit.make(
     description: 'Independently confirm or reject an image need with a reason.',
     parameters: ImageReview,
     success: ImageRequest,
+    failure: ToolRefused,
+    dependencies,
+  }),
+  Tool.make('route_draft', {
+    description:
+      'Mark your claimed draft needs_review with a reason, or release a blocked draft to its original state after resolving the blocker.',
+    parameters: DraftRouting,
+    success,
     failure: ToolRefused,
     dependencies,
   }),

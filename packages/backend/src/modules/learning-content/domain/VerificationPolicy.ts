@@ -67,3 +67,5 @@ export const containsQuote = (text: string, quote: string) => {
 
   return literal.length > 0 && normalized(text).includes(literal)
 }
+
+export const maximumVerifiedChecks = 5

@@ -30,7 +30,7 @@ export const makeQueueReadStatements = (sql: SqlClient.SqlClient, written: boole
   const pending = r.as('pending')
 
   const available = (now: (typeof ProgressRequest.Encoded)['now']) => sql`${r.publishedAt} IS NULL
-     AND ${r.verifiedAt} IS NULL
+     AND ${r.reviewBlocker} IS NULL AND ${r.verifiedAt} IS NULL
      AND (${r.claimUntil} IS NULL OR ${r.claimUntil} <= ${now})`
 
   const joins = sql`JOIN ${question} ON ${question.id}=${r.questionId}

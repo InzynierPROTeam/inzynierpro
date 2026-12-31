@@ -18,17 +18,14 @@ export const layer = Layer.effect(
         InfrastructureError.wrap('PublicationBatchReader'),
       ),
       list: Effect.fn('EditorialPublishing.SqlPublicationBatchReader.list')(function* (page) {
-        const groups = yield* statements.paginatePublicationBatches(undefined, page)
+        const batches = yield* statements.paginatePublicationBatches(undefined, page)
+        const drafts = batches.data.length === 0 ? [] : yield* statements.findDrafts(batches.data)
 
-        const drafts =
-          groups.data.length === 0
-            ? []
-            : yield* statements.findDrafts(groups.data.map(group => group.groupId))
-
-        return mapOffsetPage(groups, group => ({
-          ...group,
+        return mapOffsetPage(batches, ({ part, ...batch }) => ({
+          ...batch,
           drafts: drafts.filter(
-            draft => draft.kind === group.kind && draft.groupId === group.groupId,
+            draft =>
+              draft.kind === batch.kind && draft.groupId === batch.groupId && draft.part === part,
           ),
         }))
       }, InfrastructureError.wrap('PublicationBatchReader')),

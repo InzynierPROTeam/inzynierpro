@@ -5,16 +5,22 @@ import { verifyOralDraftOperation } from '@inzpro/domain/modules/staff/staff-act
 import { Effect, Layer, Option } from 'effect'
 
 import * as fix from '../../testing/EditingStubs.js'
+import { DraftReviewRepository } from '../ports/DraftReviewRepository.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
 import * as VerifyOralDraftCommand from './VerifyOralDraftCommand.js'
 
-const world = () => {
+const world = (complete = true) => {
   const recorder = fix.makeRecorder()
 
   const layer = Layer.mergeAll(
     recorder.staff(),
     fix.noFlaggedProposals,
+    Layer.mock(DraftReviewRepository, {
+      details: () => Effect.succeed({ complete, expertAllowed: true, checks: [] }),
+    }),
     Layer.mock(OralQuestionRepository, {
+      publishableContent: () =>
+        Effect.succeedSome({ body: fix.explanation, answer: fix.explanation }),
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
       essentialReferences: recorder.answers('essentialReferences', []),
       recordVerification: recorder.answers('recordVerification', undefined),
@@ -25,12 +31,30 @@ const world = () => {
 }
 
 describe('verifying a oral draft', () => {
+  it.effect('refuses incomplete classification before writing verification', () => {
+    const { recorder, layer } = world(false)
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(
+        VerifyOralDraftCommand.execute({
+          actorId: fix.actorId,
+          target: { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fix.version },
+          verification: { kind: 'expert', reasoning: 'Praktyka.' },
+        }),
+      )
+
+      expect(refused._tag).toBe('DraftVerificationMismatch')
+      expect(recorder.calls.has('recordVerification')).toBe(false)
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect('records who verified it and why', () => {
     const { recorder, layer } = world()
 
     return Effect.gen(function* () {
       yield* VerifyOralDraftCommand.execute({
         actorId: fix.actorId,
+        noChecksReason: 'Praktyka.',
         target: { questionId: fix.oralId, revisionId: fix.oralDraftId, version: fix.version },
         verification: { kind: 'expert', reasoning: 'Praktyka.' },
       })

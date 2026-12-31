@@ -48,35 +48,54 @@ export const EditorialQueuesSection = () => {
           <SectionHeaderDescription>{m['aiWork.intro']()}</SectionHeaderDescription>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-36 w-full" />}>
-        <SuspenseQuery
-          options={editorialQueuesQueryOptions(apiHttpClient, session.user.id, {
-            payload: filters,
-          })}
-          isDataEmpty={constFalse}
-        >
-          {data => (
-            <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
+        <SuspenseQueryWrapper
+          fallback={
+            <>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {queues.map(key => (
-                  <button
-                    type="button"
+                {['editing', 'verification', 'corrections', 'images'].map(key => (
+                  <div
                     key={key}
-                    aria-label={m[`aiWork.${key}`]()}
-                    aria-pressed={key === queue}
-                    onClick={() => setQueue(key)}
-                    className="hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary/5 flex cursor-pointer flex-col gap-1 rounded-xl border p-4 text-left text-sm font-medium"
+                    className="flex flex-col gap-1 rounded-xl border p-4"
                   >
-                    <span>{m[`aiWork.${key}`]()}</span>
-                    <strong className="text-2xl tabular-nums">{data[key]}</strong>
-                  </button>
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-8 w-12" />
+                  </div>
                 ))}
               </div>
-              <p className="text-muted-foreground text-sm">{m['aiWork.progress'](data)}</p>
-            </div>
-          )}
-        </SuspenseQuery>
-      </SuspenseQueryWrapper>
+              <Skeleton className="h-5 w-1/2" />
+            </>
+          }
+        >
+          <SuspenseQuery
+            options={editorialQueuesQueryOptions(apiHttpClient, session.user.id, {
+              payload: filters,
+            })}
+            isDataEmpty={constFalse}
+          >
+            {data => (
+              <>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {queues.map(key => (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-label={m[`aiWork.${key}`]()}
+                      aria-pressed={key === queue}
+                      onClick={() => setQueue(key)}
+                      className="hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary/5 flex cursor-pointer flex-col gap-1 rounded-xl border p-4 text-left text-sm font-medium"
+                    >
+                      <span>{m[`aiWork.${key}`]()}</span>
+                      <strong className="text-2xl tabular-nums">{data[key]}</strong>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-muted-foreground text-sm">{m['aiWork.progress'](data)}</p>
+              </>
+            )}
+          </SuspenseQuery>
+        </SuspenseQueryWrapper>
+      </div>
       <EditorialFiltersPanel />
       <article className="flex min-w-0 flex-col gap-4 rounded-2xl border p-5">
         <div className="flex flex-wrap items-center gap-3">

@@ -26,6 +26,7 @@ import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 import { Proposal } from '../mcp/ContentProposalToolkit.js'
 import { refusals } from '../mcp/ContentProposalTools.js'
+import { reviewHistoryStatements } from '../testing/ReviewHistoryStatements.js'
 
 const requiredPermission: unknown = expect.stringContaining(workItemsHandlePermission)
 
@@ -650,6 +651,35 @@ integration('content proposals of AI clients', shared => {
 
         expect(JSON.stringify(corrections.result)).toContain(revisionId)
 
+        const route = {
+          ...params,
+          kind: 'written_question',
+          version: revision.version,
+          state: 'verification_failed',
+          action: 'needs_review',
+          reason: 'Missing source.',
+        }
+
+        expect((yield* other.session.callTool('route_draft', route)).result).toMatchObject({
+          isError: true,
+        })
+        expect((yield* resumed.session.callTool('route_draft', route)).result).toMatchObject({
+          structuredContent: { revisionId },
+        })
+        expect((yield* resumed.session.callTool('next_drafts', claim)).result).toMatchObject({
+          structuredContent: { drafts: [] },
+        })
+        expect(
+          (yield* resumed.session.callTool('route_draft', {
+            ...route,
+            action: 'release',
+            reason: 'Source located.',
+          })).result,
+        ).toMatchObject({ structuredContent: { revisionId } })
+        expect(
+          JSON.stringify((yield* resumed.session.callTool('next_drafts', claim)).result),
+        ).toContain('Błędny termin.')
+
         const correction = {
           ...writtenArguments(source),
           ...params,
@@ -662,6 +692,18 @@ integration('content proposals of AI clients', shared => {
         expect(denied.result).toMatchObject({ isError: true })
         const corrected = yield* resumed.session.callTool('correct_draft', correction)
         expect(corrected.result).toMatchObject({ structuredContent: { revisionId, version: 2 } })
+        const statements = yield* reviewHistoryStatements
+        const { reviewHistory } = yield* statements.findWrittenReviewHistory(revisionId)
+
+        expect(reviewHistory).toMatchObject([
+          { action: 'needs_review', reason: 'Missing source.' },
+          { action: 'release', reason: 'Source located.' },
+          {
+            version: 1,
+            failedReview: { reasons: ['Błędny termin.'] },
+            guidelinesVersions: correction.guidelinesVersions,
+          },
+        ])
         expect(
           (yield* resumed.editor.client.WrittenCatalogue.GetWrittenRevision({ params })).review,
         ).toBeNull()
@@ -784,10 +826,10 @@ integration('content proposals of AI clients', shared => {
 
         const currentEditionId = yield* amend(source)
 
-        const answered = yield* session.callTool(
-          'propose_written_question',
-          writtenArguments(source),
-        )
+        const answered = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          classification: Editors.classificationFor(source.pathId),
+        })
 
         const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
           answered.result,
@@ -923,6 +965,59 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect('counts the reports of a duplicate of a duplicate for the existing question', () =>
+      Effect.gen(function* () {
+        const { written } = yield* citingQuestions
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Duplicate chain',
+          candidates: [
+            { kind: 'written', question: 'Termin?', statistics: { independentReports: 1 } },
+            { kind: 'written', question: 'Jaki termin?', statistics: { independentReports: 2 } },
+            { kind: 'written', question: 'Ile dni?', statistics: { independentReports: 5 } },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [first, second, third],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({
+              candidates: Schema.Tuple([receipt, receipt, receipt]),
+            }),
+          }),
+        )(claimed.result)
+
+        const duplicateOf = (id: string, targetType: string, targetId: string) =>
+          session.callTool('resolve_candidate', {
+            id,
+            decision: { status: 'duplicate', target: { targetType, targetId } },
+          })
+
+        yield* duplicateOf(third.id, 'candidate', second.id)
+        yield* duplicateOf(second.id, 'candidate', first.id)
+        yield* duplicateOf(first.id, 'question', written.questionId)
+
+        const question = yield* editor.client.WrittenCatalogue.GetWrittenQuestion({
+          params: { questionId: written.questionId },
+        })
+
+        expect(question.examReports.historical).toBe(5)
+      }),
+    )
+
     it.effect('join a fix to its work item and refuse a second open draft', () =>
       Effect.gen(function* () {
         const { written, documentId, editionId } = yield* citingQuestions
@@ -1004,6 +1099,14 @@ integration('content proposals of AI clients', shared => {
         } = yield* Schema.decodeUnknownEffect(Answered)(question.result)
 
         const questionId = OralQuestionId.make(targetId)
+
+        const invalidSession = yield* session.callTool('add_regional_link', {
+          questionId,
+          districtChamberId: '51000000-0000-7000-8000-000000000002',
+          examSessionId: '51000000-0000-7000-8000-000000000099',
+        })
+
+        expect(invalidSession.result).toMatchObject({ isError: true })
 
         const linked = yield* session.callTool('add_regional_link', {
           questionId,

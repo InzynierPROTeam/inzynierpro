@@ -13,11 +13,15 @@ integration('publication batches', shared => {
       () =>
         Effect.gen(function* () {
           const { client } = yield* Editors.editor
-          const { documentId } = yield* Editors.pathWithDocument
+          const { pathId, documentId } = yield* Editors.pathWithDocument
 
           const create = Effect.fnUntraced(function* (body: string) {
             const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
-              payload: { documentId, ...Editors.writtenContent(body) },
+              payload: {
+                documentId,
+                classification: Editors.classificationFor(pathId),
+                ...Editors.writtenContent(body),
+              },
             })
 
             yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
@@ -79,11 +83,19 @@ integration('publication batches', shared => {
           const categoryId = yield* Editors.oralCategoryOn(pathId)
 
           const written = yield* client.WrittenDrafts.CreateWrittenQuestion({
-            payload: { documentId, ...Editors.writtenContent('Written') },
+            payload: {
+              documentId,
+              classification: Editors.classificationFor(pathId),
+              ...Editors.writtenContent('Written'),
+            },
           })
 
           yield* client.WrittenDrafts.CreateWrittenQuestion({
-            payload: { documentId, ...Editors.writtenContent('Unchecked') },
+            payload: {
+              documentId,
+              classification: Editors.classificationFor(pathId),
+              ...Editors.writtenContent('Unchecked'),
+            },
           })
           yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
             params: written,
@@ -91,12 +103,20 @@ integration('publication batches', shared => {
           })
 
           const oral = yield* client.OralDrafts.CreateOralQuestion({
-            payload: { categoryId, ...Editors.oralContent('Oral') },
+            payload: {
+              categoryId,
+              classification: Editors.classificationFor(pathId),
+              ...Editors.oralContent('Oral'),
+            },
           })
 
           yield* client.OralQuestionEditing.VerifyOralDraft({
             params: oral,
-            payload: { version: oral.version, verification: Editors.expertCheck },
+            payload: {
+              noChecksReason: 'Pytanie opisowe.',
+              version: oral.version,
+              verification: Editors.expertCheck,
+            },
           })
           const { data } = yield* client.PublicationBatches.ListPublicationBatches({ query: {} })
           expect(data.find(group => group.groupId === documentId)).toMatchObject({

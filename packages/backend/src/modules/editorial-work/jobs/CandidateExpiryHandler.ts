@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 
-import * as CandidateQueue from '../application/CandidateQueue.js'
+import * as ExpireCandidatesCommand from '../application/ExpireCandidatesCommand.js'
 
 export const handle = Effect.fn('EditorialWork.CandidateExpiryHandler.handle')(function* () {
-  yield* CandidateQueue.expire()
+  yield* ExpireCandidatesCommand.execute()
 })

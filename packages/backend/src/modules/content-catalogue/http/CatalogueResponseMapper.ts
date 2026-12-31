@@ -4,6 +4,11 @@ import {
 } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, Schema } from 'effect'
+import type {
+  DraftReview,
+  OralClassification,
+  WrittenClassification,
+} from '~backend/modules/learning-content/public.js'
 
 import {
   type LinkedWorkItem,
@@ -77,4 +82,22 @@ export const toWorkItemResponse = (item: LinkedWorkItem): QuestionWorkItemDto =>
   ...item,
   title: Option.getOrNull(item.title),
   createdAt: dateTimeUtcToUtcIsoDateTime(item.createdAt),
+})
+
+export const toWrittenClassificationResponse = (classification: WrittenClassification) => ({
+  ...classification,
+  difficulty: Option.getOrNull(classification.difficulty),
+})
+
+export const toOralClassificationResponse = (classification: OralClassification) => ({
+  ...toWrittenClassificationResponse(classification),
+  drawing: Option.getOrNull(classification.drawing),
+  calculation: Option.getOrNull(classification.calculation),
+  experience: Option.getOrNull(classification.experience),
+})
+
+export const toDraftReviewResponse = (review: DraftReview) => ({
+  ...review,
+  clientId: Option.getOrNull(review.clientId),
+  noChecksReason: Option.getOrNull(review.noChecksReason),
 })

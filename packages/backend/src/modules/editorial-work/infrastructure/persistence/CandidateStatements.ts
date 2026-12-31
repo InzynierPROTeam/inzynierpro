@@ -66,36 +66,30 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
       ids: Schema.Array(Uuid),
       kind: CandidateKind,
       revisionId: Uuid,
-      note: Schema.optional(Schema.String),
     }),
     Result: linked.Result,
-    execute: ({ actorId, ids, kind, revisionId, note, converted, draft }) => sql`
+    execute: ({ actorId, ids, kind, revisionId, converted, draft }) => sql`
      WITH eligible AS (
        SELECT ${c.id} FROM ${c}
        WHERE ${c.id} IN ${sql.in(ids)} AND ${c.kind}=${kind}
        AND (${c.status}='converted' OR (${c.status}='claimed' AND ${c.claimedBy}=${actorId} AND ${c.claimExpiresAt}>clock_timestamp()))
        ORDER BY ${c.id} FOR UPDATE
      ), changed AS (
-       UPDATE ${c} SET status=${converted},claimed_by=NULL,claim_expires_at=NULL
+       UPDATE ${c} SET ${Table.names(c.status)}=${converted},${Table.names(c.claimedBy)}=NULL,${Table.names(c.claimExpiresAt)}=NULL
        WHERE ${c.id} IN (SELECT id FROM eligible) AND (SELECT count(*) FROM eligible)=${ids.length}
        RETURNING ${c.id}
-     ), history AS (
-       INSERT INTO ${e} (candidate_id,actor_id,status,note)
-       SELECT id,${actorId},${converted},${note ?? null} FROM changed
      )
-     INSERT INTO ${l} (candidate_id,target_type,target_id)
+     INSERT INTO ${l} (${Table.names(l.candidateId, l.targetType, l.targetId)})
      SELECT id,${draft},${revisionId} FROM changed
      RETURNING ${linked.columns}`,
   }),
-  expire: SqlSchema.void({
+  expire: SqlSchema.findAll({
     Request: CandidateStatus,
+    Result: Table.select(c.pick('id')).Result,
     execute: status => sql`
-      WITH released AS (
-        UPDATE ${c} SET status=${status}, claimed_by=NULL, claim_expires_at=NULL
-        WHERE ${c.status}='claimed' AND ${c.claimExpiresAt} <= clock_timestamp()
-        RETURNING ${c.id}
-      )
-      INSERT INTO ${e} (candidate_id,status) SELECT id,${status} FROM released`,
+      UPDATE ${c} SET ${Table.names(c.status)}=${status}, ${Table.names(c.claimedBy)}=NULL, ${Table.names(c.claimExpiresAt)}=NULL
+      WHERE ${c.status}='claimed' AND ${c.claimExpiresAt} <= clock_timestamp()
+      RETURNING ${c.id}`,
   }),
   lockClaim: SqlSchema.findAll({
     Request: Schema.Struct({
@@ -127,12 +121,9 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
           ${c.createdAt},${c.id}
         LIMIT ${limit} FOR UPDATE SKIP LOCKED
       ), changed AS (
-        UPDATE ${c} SET status=${claimedStatus}, claimed_by=${actorId}, claim_expires_at=clock_timestamp()+make_interval(hours=>${lifetime})
+        UPDATE ${c} SET ${Table.names(c.status)}=${claimedStatus}, ${Table.names(c.claimedBy)}=${actorId}, ${Table.names(c.claimExpiresAt)}=clock_timestamp()+make_interval(hours=>${lifetime})
         WHERE ${c.id} IN (SELECT id FROM selected)
         RETURNING ${claimed.columns}
-      ), history AS (
-        INSERT INTO ${e} (candidate_id,actor_id,status)
-        SELECT id,${actorId},status FROM changed
       ) SELECT * FROM changed ORDER BY id`,
   }),
   lockReview: SqlSchema.void({
@@ -183,7 +174,7 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
     }),
     Result: receipt.Result,
     execute: ({ id, status, sources, claimant, target }) => sql`UPDATE ${c}
-      SET status = ${status}, claimed_by=NULL, claim_expires_at=NULL
+      SET status = ${status}, ${Table.names(c.claimedBy)}=NULL, ${Table.names(c.claimExpiresAt)}=NULL
       WHERE ${c.id} = ${id}
         AND ${c.status} IN ${sql.in(sources)}
         ${claimant ? sql`AND ${c.claimedBy}=${claimant} AND ${c.claimExpiresAt}>clock_timestamp()` : sql``}

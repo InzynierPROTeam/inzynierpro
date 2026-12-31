@@ -101,6 +101,7 @@ const storedDocument = Effect.fnUntraced(function* (pageCount: Option.Option<num
 
   yield* SourceFixtures.publishEdition(editionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
+  yield* SourceFixtures.attachPathDocument(yield* Editors.defaultPath, documentId)
 
   return { documentId, editionId }
 })

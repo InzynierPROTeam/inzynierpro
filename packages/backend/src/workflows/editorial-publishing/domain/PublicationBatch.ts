@@ -16,7 +16,7 @@ export const PublicationDraft = Schema.Struct({
   origin: Schema.Literals([adminVerification, mcpVerification]),
   suggestion: RecordedChangeKind,
   withdrawn: Schema.Boolean,
-  previousId: Schema.NullOr(Uuid),
+  previousId: Schema.OptionFromNullOr(Uuid),
   title: Schema.String,
 })
 

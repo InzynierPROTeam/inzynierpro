@@ -15,7 +15,7 @@ import {
   OralStructureInvalid,
 } from '@inzpro/api-contracts/modules/oral-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
-import { Effect, Option } from 'effect'
+import { Effect, Option, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
@@ -27,6 +27,7 @@ import * as SaveOralDraftCommand from '../application/oral/SaveOralDraftCommand.
 import * as SetOralQuestionPathsCommand from '../application/oral/SetOralQuestionPathsCommand.js'
 import * as VerifyOralDraftCommand from '../application/oral/VerifyOralDraftCommand.js'
 import * as WithdrawOralRevisionCommand from '../application/oral/WithdrawOralRevisionCommand.js'
+import { OralClassification } from '../domain/QuestionDraft.js'
 import * as LearningContentRequestMapper from './LearningContentRequestMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', handlers =>
@@ -39,6 +40,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
             target: { ...params, version: payload.version },
             content: {
               ...payload,
+              classification: payload.classification
+                ? Schema.decodeSync(OralClassification)(payload.classification)
+                : payload.classification,
               references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
@@ -63,6 +67,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
             actorId: user.id,
             target: { ...params, version: payload.version },
             verification: payload.verification,
+            noChecksReason: payload.noChecksReason,
           }),
         ),
         Effect.catchTags({

@@ -8,7 +8,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { fromMarkdown } from '@inzpro/rich-content/from-markdown'
 import { Effect, Option, Schema } from 'effect'
-import { type WrittenClassification } from '~backend/modules/learning-content/public.js'
+import {
+  WrittenClassification,
+  OralClassification,
+} from '~backend/modules/learning-content/public.js'
 
 import type { ReferenceInput } from './ContentProposalToolkit.js'
 
@@ -33,7 +36,6 @@ type Written = {
 
 export const toWrittenContent = Effect.fnUntraced(function* (input: Written) {
   const content = yield* validated(WrittenDraftContent, {
-    ...(input.classification !== undefined && { classification: input.classification }),
     body: input.body,
     answers: input.answers,
     explanation: yield* fromMarkdown(input.explanation),
@@ -42,6 +44,7 @@ export const toWrittenContent = Effect.fnUntraced(function* (input: Written) {
 
   return {
     ...content,
+    classification: input.classification,
     references: content.references.map(reference => ({
       ...reference,
       address: Option.fromNullOr(reference.address),
@@ -60,7 +63,6 @@ type Oral = {
 
 export const toOralContent = Effect.fnUntraced(function* (input: Oral) {
   const content = yield* validated(OralDraftContent, {
-    ...(input.classification !== undefined && { classification: input.classification }),
     ...(input.expansion !== undefined && {
       expansion: input.expansion === null ? null : yield* fromMarkdown(input.expansion),
     }),
@@ -71,6 +73,9 @@ export const toOralContent = Effect.fnUntraced(function* (input: Oral) {
 
   return {
     ...content,
+    classification: input.classification
+      ? yield* Schema.decodeUnknownEffect(Schema.toType(OralClassification))(input.classification)
+      : input.classification,
     references: content.references.map(reference => ({
       ...reference,
       address: Option.fromNullOr(reference.address),

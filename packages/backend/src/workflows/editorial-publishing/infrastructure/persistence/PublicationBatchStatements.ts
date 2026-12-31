@@ -35,6 +35,10 @@ import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 import { BatchSelection } from '../../application/ports/PublicationBatchReader.js'
 import { BatchSummary, PublicationDraft } from '../../domain/PublicationBatch.js'
 
+const draftsPerBatch = 50
+
+export const BatchPart = Schema.Struct({ kind: CandidateKind, groupId: Uuid, part: Schema.Int })
+
 export const makePublicationBatchStatements = (sql: SqlClient.SqlClient) => {
   const correctAnswer = (revision: typeof questionRevisions) => sql`(
  SELECT ${a.text} FROM ${a}
@@ -92,6 +96,13 @@ export const makePublicationBatchStatements = (sql: SqlClient.SqlClient) => {
  FROM ${q} JOIN ${r} ON ${r.questionId} = ${q.id}`
   }
 
+  const ranked = () => sql`
+ verified AS (${verified(writtenCandidate)} UNION ALL ${verified(oralCandidate)}),
+ ranked AS (
+ SELECT *, ((ROW_NUMBER() OVER (PARTITION BY kind, group_id ORDER BY revision_id) - 1) / ${draftsPerBatch})::int AS part
+ FROM verified
+ )`
+
   return {
     contains: SqlSchema.findOne({
       Request: BatchSelection,
@@ -109,29 +120,35 @@ export const makePublicationBatchStatements = (sql: SqlClient.SqlClient) => {
       },
     }),
     findDrafts: SqlSchema.findAll({
-      Request: Schema.Array(Uuid),
-      Result: Schema.Struct({ groupId: Uuid, kind: CandidateKind, ...PublicationDraft.fields }),
-      execute: ids => sql`
- SELECT * FROM (${verified(writtenCandidate)} UNION ALL ${verified(oralCandidate)}) AS drafts
- WHERE group_id IN ${sql.in(ids)}
- ORDER BY RANDOM()`,
+      Request: Schema.Array(BatchPart),
+      Result: Schema.Struct({ ...BatchPart.fields, ...PublicationDraft.fields }),
+      execute: parts => sql`
+ WITH ${ranked()}
+ SELECT * FROM ranked
+ WHERE ${sql.or(
+   parts.map(
+     ({ kind, groupId, part }) =>
+       sql`(kind = ${kind} AND group_id = ${groupId} AND part = ${part})`,
+   ),
+ )}
+ ORDER BY random()`,
     }),
     paginatePublicationBatches: offsetQuery(sql, {
       Request: Schema.Void,
-      Result: BatchSummary,
+      Result: Schema.Struct({ ...BatchSummary.fields, part: Schema.Int }),
       sort: {
         columns: { name: sql`b.name` },
         defaultColumn: 'name',
-        uniqueColumn: sql`b.group_id`,
+        uniqueColumn: sql`(b.kind,b.group_id,b.part)`,
       },
       rows: () => sql`
- WITH verified AS (${verified(writtenCandidate)} UNION ALL ${verified(oralCandidate)}),
+ WITH ${ranked()},
  batches AS (
- SELECT kind,group_id,name,
+ SELECT kind,group_id,name,part,
  COUNT(*) FILTER (WHERE previous_id IS NULL)::int AS fresh,
  COUNT(*) FILTER (WHERE previous_id IS NOT NULL)::int AS fixes
- FROM verified
- GROUP BY kind,group_id,name
+ FROM ranked
+ GROUP BY kind,group_id,name,part
  ),
  history AS (${history(writtenCandidate)} UNION ALL ${history(oralCandidate)}),
  published AS (SELECT kind,group_id,MAX(published_at) AS latest FROM history GROUP BY kind,group_id)
