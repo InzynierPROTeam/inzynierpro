@@ -25,8 +25,8 @@ it.effect(
         id,
         name: 'Nowe',
         kind: topicOralCategory,
-        documentId: null,
-        documentTitle: null,
+        documentId: Option.none(),
+        documentTitle: Option.none(),
         pathIds: [],
       }))
 
@@ -39,8 +39,8 @@ it.effect(
         actorId: fix.actorId,
         id: idOf(5),
         payload: {
-          roots: roots.map(root => ({ ...root, targetId: null })),
-          children: children.toReversed().map(child => ({ ...child, targetId: null })),
+          roots: roots.map(root => ({ ...root, targetId: Option.none() })),
+          children: children.toReversed().map(child => ({ ...child, targetId: Option.none() })),
         },
       }).pipe(
         Effect.provide(
@@ -57,7 +57,7 @@ it.effect(
                 Effect.succeedSome({
                   workItemId: Option.none(),
                   description: Option.none(),
-                  review: { roots, children, mappings: null },
+                  review: { roots, children, mappings: Option.none() },
                 }),
             }),
             Layer.mock(OralCategoryTree)({

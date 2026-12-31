@@ -46,6 +46,7 @@ export const anonymizedColumns = [
   'editorial_guideline_versions.author_id',
   'eli_builds.actor_id',
   'fragment_impact_decisions.author_id',
+  'oral_category_approvals.approved_by',
   'oral_knowledge_check_revisions.author_id',
   'oral_question_structure_changes.actor_id',
   'oral_revisions.author_id',

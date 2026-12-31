@@ -14,6 +14,8 @@ import * as ApproveCategoryReviewCommand from '../application/ApproveCategoryRev
 import * as CandidateQueue from '../application/CandidateQueue.js'
 import * as DecideCandidateCommand from '../application/DecideCandidateCommand.js'
 import * as SubmitCandidatesCommand from '../application/SubmitCandidatesCommand.js'
+import { CategoryReviewPayload } from '../domain/CategoryReview.js'
+import * as CategoryReviewResponseMapper from './CategoryReviewResponseMapper.js'
 
 const invalid = () => Effect.fail(new OralCategoryAssignmentInvalid())
 const denied = () => Effect.fail(new StaffPermissionRequired())
@@ -23,7 +25,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
     .handle('GetCategoryReview', ({ params }) =>
       Effect.gen(function* () {
         return Option.getOrNull(
-          yield* CandidateQueue.categoryReview((yield* CurrentUser).id, params.id),
+          Option.map(
+            yield* CandidateQueue.categoryReview((yield* CurrentUser).id, params.id),
+            CategoryReviewResponseMapper.toCategoryReviewResponse,
+          ),
         )
       }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
     )
@@ -32,7 +37,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
         return yield* ApproveCategoryReviewCommand.execute({
           actorId: (yield* CurrentUser).id,
           id: params.id,
-          payload,
+          payload: yield* Schema.decodeEffect(CategoryReviewPayload)(payload).pipe(
+            Effect.catchTag('SchemaError', invalid),
+          ),
         })
       }).pipe(
         Effect.catchTags({
