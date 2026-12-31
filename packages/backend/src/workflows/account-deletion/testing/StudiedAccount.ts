@@ -290,6 +290,8 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
       explanation: paragraphs('Test-only check explanation'),
     },
   })
+
+  return oralDraft.questionId
 })
 
 const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportId: string) {
@@ -312,7 +314,11 @@ const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportI
       access: { role: staffRole, permissions: [contentEditPermission] },
     },
   })
-  yield* authorContent(visitor)
+  const oralQuestionId = yield* authorContent(visitor)
+  yield* admin.client.OralDrafts.OpenOralDraft({
+    params: { questionId: oralQuestionId },
+    query: {},
+  })
   yield* SourceFixtures.createEliBuild({
     identifier: EliIdentifier.make('DU/1903/1'),
     actorId: userId,
