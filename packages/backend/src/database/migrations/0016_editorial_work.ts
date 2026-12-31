@@ -93,6 +93,15 @@ export default Effect.gen(function* () {
     FOREIGN KEY (source_id,position) REFERENCES recalled_questions,
     CHECK ((assessment='duplicate')=(question_id IS NOT NULL))
   )`
+  yield* sql`CREATE INDEX assessments_by_question ON work_assessments (question_id)`
+  yield* sql`CREATE TABLE developed_question_reports (
+    source_id uuid NOT NULL,
+    position smallint NOT NULL,
+    question_id uuid NOT NULL,
+    PRIMARY KEY (source_id, position, question_id),
+    FOREIGN KEY (source_id, position) REFERENCES work_assessments ON DELETE CASCADE
+  )`
+  yield* sql`CREATE INDEX developed_reports_by_question ON developed_question_reports (question_id)`
   yield* sql`ALTER TABLE submission_redactions ADD FOREIGN KEY (item_id) REFERENCES work_items`
   yield* sql`CREATE TABLE reference_checks (
     item_id uuid PRIMARY KEY REFERENCES work_items,
@@ -190,6 +199,41 @@ export default Effect.gen(function* () {
     target_id uuid NOT NULL,
     PRIMARY KEY (candidate_id,target_type,target_id)
   )`
+  yield* sql`CREATE INDEX candidate_links_by_target ON candidate_links (target_id, target_type)`
+  yield* sql`CREATE VIEW approved_candidate_evidence AS
+    SELECT COALESCE(w.question_id, o.question_id, l.target_id) AS question_id,
+      b.recalled_set_id, c.recalled_position,
+      (c.metadata #>> '{statistics,independentReports}')::double precision AS independent_reports
+    FROM candidate_links l
+    JOIN question_candidates c ON c.id = l.candidate_id
+    JOIN candidate_batches b ON b.id = c.batch_id
+    LEFT JOIN question_revisions w ON l.target_type = 'draft' AND w.id = l.target_id
+    LEFT JOIN oral_revisions o ON l.target_type = 'draft' AND o.id = l.target_id
+    WHERE c.status IN ('converted', 'duplicate')
+      AND (l.target_type = 'question' OR w.id IS NOT NULL OR o.id IS NOT NULL)`
+  yield* sql`CREATE VIEW confirmed_exam_reports AS
+    SELECT a.question_id, s.id AS report_id, 'recollection'::text AS source_kind,
+      s.created_at AS reported_at, s.district_chamber_id, s.exam_session_id
+    FROM (
+      SELECT question_id, source_id
+      FROM work_assessments
+      WHERE question_id IS NOT NULL
+      UNION ALL
+      SELECT question_id, source_id
+      FROM developed_question_reports
+      UNION ALL
+      SELECT e.question_id, a.source_id
+      FROM approved_candidate_evidence e
+      JOIN work_assessments a ON a.source_id = e.recalled_set_id
+        AND a.position = e.recalled_position
+      WHERE a.assessment = 'candidate'
+    ) a
+    JOIN recalled_question_sets s ON s.id = a.source_id
+    UNION
+    SELECT l.question_id, COALESCE(s.id, l.id), l.source_kind,
+      COALESCE(s.created_at, l.created_at), l.district_chamber_id, s.exam_session_id
+    FROM oral_question_regional_links l
+    LEFT JOIN recalled_question_sets s ON s.id = l.recalled_question_set_id`
   yield* sql`CREATE TABLE candidate_images (
     candidate_id uuid NOT NULL REFERENCES question_candidates ON DELETE CASCADE,
     asset_id uuid NOT NULL,

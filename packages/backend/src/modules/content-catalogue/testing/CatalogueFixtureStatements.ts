@@ -217,3 +217,27 @@ export const publishCheckRevision = Effect.fnUntraced(function* (
     SET published_at = clock_timestamp()
     WHERE id = ${revisionId}`
 })
+
+export const linkCandidateEvidence = Effect.fnUntraced(function* (
+  questionId: Uuid,
+  revisionId: Uuid,
+) {
+  const sql = yield* SqlClient.SqlClient
+  yield* sql`
+    WITH batch AS (
+      INSERT INTO candidate_batches (origin, label) VALUES ('manual','Synthetic reports') RETURNING id
+    ), candidates AS (
+      INSERT INTO question_candidates (batch_id,origin,kind,question,metadata,status)
+      SELECT batch.id, 'manual','oral','Question?', jsonb_build_object('statistics', jsonb_build_object(
+        'independentReports', evidence.count, 'occurrences', 50, 'reportsByYear', '{"2025":10}'::jsonb,
+        'reportedRegions','["Opolska"]'::jsonb,'reportedSessions','["Spring"]'::jsonb,'lastSeenAt','2025-01-01'
+      )), evidence.status
+      FROM batch CROSS JOIN (VALUES (3,'duplicate'),(4,'converted'),(9,'needs_review')) AS evidence(count,status)
+      RETURNING id,status
+    )
+    INSERT INTO candidate_links (candidate_id,target_type,target_id)
+    SELECT id, CASE WHEN status = 'converted' THEN 'draft' ELSE 'question' END,
+      CASE WHEN status = 'converted' THEN ${revisionId}::uuid ELSE ${questionId}::uuid END
+    FROM candidates
+  `
+})

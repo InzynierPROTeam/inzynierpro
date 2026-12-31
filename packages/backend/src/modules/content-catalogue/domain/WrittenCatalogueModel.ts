@@ -24,6 +24,7 @@ import {
   revisionSummaryFields,
   revisionVerificationFields,
 } from './CatalogueModel.js'
+import type { ExamReportCounts } from './ExamReportPolicy.js'
 
 export const WrittenQuestionSummary = Schema.Struct({
   snippet: Schema.optional(Schema.String),
@@ -54,6 +55,7 @@ export type WrittenQuestionHead = typeof WrittenQuestionHead.Type
 
 export type WrittenQuestionDetails = WrittenQuestionHead & {
   readonly questionId: WrittenQuestionId
+  readonly examReports: ExamReportCounts
   readonly paths: ReadonlyArray<QuestionPathAssignment>
 }
 

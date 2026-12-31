@@ -53,7 +53,8 @@ export const layer = Layer.effect(
       NoteAdded: () => Effect.void,
       TextRedacted: () => Effect.void,
       TextRestored: () => Effect.void,
-      QuestionDeveloped: () => Effect.void,
+      QuestionDeveloped: ({ sourceId, position, questionId }) =>
+        statements.linkDevelopedQuestion({ sourceId, position, questionId }),
     })
 
     return WorkItemRepository.of({

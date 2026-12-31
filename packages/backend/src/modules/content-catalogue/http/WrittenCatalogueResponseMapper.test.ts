@@ -26,6 +26,12 @@ const revisionHead = Schema.decodeUnknownSync(WrittenRevisionHead)
 const answer = Schema.decodeUnknownSync(WrittenRevisionAnswer)
 const pathChange = Schema.decodeUnknownSync(WrittenPathChangeEntry)
 
+const examReports = {
+  historical: 0,
+  confirmed: 1,
+  official: 0,
+}
+
 const head = {
   documentId: id(1),
   documentAbbreviation: 'PB',
@@ -58,12 +64,14 @@ describe('WrittenCatalogueResponseMapper', () => {
     const published = {
       ...questionHead(head),
       questionId: WrittenQuestionId.make(id(3)),
+      examReports,
       paths: [],
     }
 
     const edited = {
       ...questionHead({ ...head, draftRevisionId: id(4), draftVersion: 2 }),
       questionId: WrittenQuestionId.make(id(3)),
+      examReports,
       paths: [],
     }
 
@@ -73,6 +81,7 @@ describe('WrittenCatalogueResponseMapper', () => {
       state: 'published',
       publishedRevisionId: id(2),
       draft: null,
+      examReports: { ...examReports, total: 1, band: 'single' },
       paths: [],
     })
     expect(WrittenCatalogueResponseMapper.toWrittenQuestionDetailsResponse(edited).draft).toEqual({

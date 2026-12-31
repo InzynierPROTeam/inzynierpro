@@ -12,6 +12,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import {
+  ExamReportBand,
+  ExamReportCount,
+} from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { QualificationKindCode } from '@inzpro/domain/modules/qualification-paths/qualification-kind'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-paths/qualification-scope'
@@ -152,3 +156,11 @@ export type QuestionWorkItem = typeof QuestionWorkItem.Type
 export const QuestionWorkItemsResponse = OffsetPaginatedResponse(QuestionWorkItem)
 
 export type QuestionWorkItemsResponse = typeof QuestionWorkItemsResponse.Type
+
+export const ExamReportSummary = Schema.Struct({
+  historical: ExamReportCount,
+  confirmed: ExamReportCount,
+  official: ExamReportCount,
+  total: ExamReportCount,
+  band: ExamReportBand,
+})

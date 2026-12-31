@@ -9,6 +9,7 @@ import { Option } from 'effect'
 import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
+import * as ExamReportPolicy from '../domain/ExamReportPolicy.js'
 import {
   type WrittenPathChangeEntry,
   type WrittenQuestionDetails,
@@ -41,6 +42,7 @@ export const toWrittenQuestionDetailsResponse = (
       version: question.draftVersion,
     }),
   ),
+  examReports: ExamReportPolicy.summarizeReports(question.examReports),
   paths: question.paths,
 })
 

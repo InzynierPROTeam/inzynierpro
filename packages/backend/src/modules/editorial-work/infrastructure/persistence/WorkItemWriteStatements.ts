@@ -5,6 +5,7 @@ import { EliBuildId } from '@inzpro/domain/modules/learning-content/eli-build'
 import { SyllabusEditionId } from '@inzpro/domain/modules/learning-content/syllabus'
 import { RecalledQuestionPosition } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import {
+  assessmentCandidate,
   workKindEditionReview,
   workKindSyllabusReview,
   WorkItemId,
@@ -25,6 +26,7 @@ import {
   candidateBatches as batches,
   questionCandidates as candidates,
   candidateLinks,
+  developedQuestionReports,
   workAssessments,
   workEvents,
   workItemFixes,
@@ -467,9 +469,22 @@ export const makeWorkItemWriteStatements = (sql: SqlClient.SqlClient) => {
         DO UPDATE SET ${Table.assignExcluded(workItemFixes.publishedAt)}
       `,
     }),
+    linkDevelopedQuestion: SqlSchema.void({
+      Request: developedQuestionReports.insertSchema('sourceId', 'position', 'questionId'),
+      execute: row => sql`
+        INSERT INTO ${developedQuestionReports} ${sql.insert(row)}
+        ON CONFLICT DO NOTHING
+      `,
+    }),
     saveAssessment: SqlSchema.void({
       Request: workAssessments.insertSchema('sourceId', 'position', 'assessment', 'questionId'),
       execute: values => sql`
+        WITH corrected AS (
+          DELETE FROM ${developedQuestionReports}
+          WHERE ${developedQuestionReports.sourceId} = ${values.sourceId}
+            AND ${developedQuestionReports.position} = ${values.position}
+            AND ${values.assessment} <> ${assessmentCandidate}
+        )
         INSERT INTO ${workAssessments} ${sql.insert(values)}
         ON CONFLICT (${Table.names(workAssessments.sourceId, workAssessments.position)})
         DO UPDATE SET ${Table.assignExcluded(workAssessments.assessment, workAssessments.questionId)}

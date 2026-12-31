@@ -29,17 +29,28 @@ export const layer = Layer.effect(
           return Option.none()
         }
 
-        const assignments = yield* statements.findAssignments({
-          questionId,
-          documentId: head.value.documentId,
-        })
+        const [assignments, examReports] = yield* Effect.all(
+          [
+            statements.findAssignments({
+              questionId,
+              documentId: head.value.documentId,
+            }),
+            catalogueStatements.findReports(questionId),
+          ],
+          { concurrency: 'unbounded' },
+        )
 
         const paths = assignments.map(row => ({
           ...toContentPath(row),
           assigned: row.assigned,
         }))
 
-        return Option.some({ ...head.value, questionId, paths })
+        return Option.some({
+          ...head.value,
+          questionId,
+          paths,
+          examReports,
+        })
       }, InfrastructureError.wrap('WrittenCatalogueReader')),
       revisions: Effect.fn('ContentCatalogue.SqlWrittenCatalogueReader.revisions')(function* (
         questionId,

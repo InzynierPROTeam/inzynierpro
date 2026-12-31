@@ -17,11 +17,8 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
-import {
-  availableOralQuestions,
-  oralQuestionRegionalLinks,
-  oralRevisions,
-} from '~backend/database/tables/learning-content.js'
+import { confirmedExamReports } from '~backend/database/tables/editorial-work.js'
+import { availableOralQuestions, oralRevisions } from '~backend/database/tables/learning-content.js'
 import {
   oralFavoriteQuestions,
   oralLearningEvents,
@@ -48,7 +45,7 @@ const events = oralLearningEvents.as('e')
 
 const favorites = oralFavoriteQuestions.as('f')
 
-const regionalLinks = oralQuestionRegionalLinks.as('l')
+const regionalLinks = confirmedExamReports.as('l')
 
 export const QuestionDetailsRow = Schema.Struct({
   questionId: OralQuestionId,
