@@ -7,6 +7,7 @@ import { CandidateReader } from './ports/CandidateReader.js'
 export class CandidateSourcesService extends Context.Service<
   CandidateSourcesService,
   {
+    readonly progress: CandidateReader['Service']['progress']
     readonly forDraft: (id: Uuid) => Effect.Effect<readonly Uuid[], InfrastructureError>
   }
 >()('backend/editorial-work/CandidateSourcesService') {
@@ -16,6 +17,7 @@ export class CandidateSourcesService extends Context.Service<
       const candidateReader = yield* CandidateReader
 
       return CandidateSourcesService.of({
+        progress: input => candidateReader.progress(input),
         forDraft: Effect.fn('EditorialWork.CandidateSourcesService.forDraft')(id =>
           candidateReader.forDraft(id),
         ),

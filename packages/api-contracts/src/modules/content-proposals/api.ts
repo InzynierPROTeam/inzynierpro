@@ -5,8 +5,13 @@ import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/r
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 
 import { ImageDecisionRefused, CompatibilityFlagNotFound } from './errors.js'
-import { ContentProposalParams, ImageRequestParams, ImageDecision } from './requests.js'
-import { ContentProposal, ImageRequest } from './responses.js'
+import {
+  EditorialFilters,
+  ContentProposalParams,
+  ImageRequestParams,
+  ImageDecision,
+} from './requests.js'
+import { EditorialQueues, ContentProposal, ImageRequest } from './responses.js'
 
 export const GetContentProposalEndpoint = HttpApiEndpoint.get(
   'GetContentProposal',
@@ -26,6 +31,12 @@ export const ClearCompatibilityFlagEndpoint = HttpApiEndpoint.post(
     error: [...staffOperationErrors, CompatibilityFlagNotFound],
   },
 ).middleware(AccountWriteLimit)
+
+export const GetEditorialQueuesEndpoint = HttpApiEndpoint.post('GetEditorialQueues', '/queues', {
+  payload: EditorialFilters,
+  success: EditorialQueues,
+  error: staffOperationErrors,
+}).middleware(AccountReadLimit)
 
 export const ListImageRequestsEndpoint = HttpApiEndpoint.get(
   'ListImageRequests',
@@ -48,7 +59,7 @@ export const DecideImageRequestEndpoint = HttpApiEndpoint.post(
 ).middleware(AccountWriteLimit)
 
 export const ContentProposalsApi = HttpApiGroup.make('ContentProposals')
-  .add(ListImageRequestsEndpoint, DecideImageRequestEndpoint)
+  .add(GetEditorialQueuesEndpoint, ListImageRequestsEndpoint, DecideImageRequestEndpoint)
   .add(GetContentProposalEndpoint)
   .add(ClearCompatibilityFlagEndpoint)
   .middleware(Authentication)

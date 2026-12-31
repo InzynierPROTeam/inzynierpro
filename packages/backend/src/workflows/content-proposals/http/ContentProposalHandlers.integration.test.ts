@@ -10,12 +10,15 @@ import {
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
+import { DateTime } from 'effect'
 import { Effect, Layer, Schema, Struct, Option } from 'effect'
 import { Digest } from 'effect/crypto'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { citingQuestions } from '~backend/modules/learning-content/testing/PublishedQuestions.js'
 import { section } from '~backend/modules/sources/testing/SourceSamples.js'
 import * as SourceWorld from '~backend/modules/sources/testing/SourceWorld.js'
+import { BusinessClock } from '~backend/testing/BusinessClock.js'
+import { catalogueTestTime } from '~backend/testing/Clock.js'
 import { connectMcpClient, mcpSession } from '~backend/testing/McpClients.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
@@ -378,7 +381,33 @@ integration('content proposals of AI clients', shared => {
             payload: { version: opened.version, ...content },
           })
 
+          const scope = {
+            kind: 'oral',
+            path: pathId,
+            importance: 'standard',
+            priority: 'importance',
+            difficulty: 2,
+            requiresCalculation: true,
+            requiresDrawing: false,
+            requiresExperience: false,
+            hasAnswer: true,
+          } as const
+
+          expect(
+            (yield* client.ContentProposals.GetEditorialQueues({ payload: scope })).verification,
+          ).toBeGreaterThan(0)
+
+          const excluded = yield* session.callTool('next_drafts', {
+            ...scope,
+            state: 'awaiting_verification',
+            revisionId: opened.revisionId,
+            requiresExperience: true,
+          })
+
+          expect(excluded.result).toMatchObject({ structuredContent: { drafts: [] } })
+
           const claims = yield* session.callTool('next_drafts', {
+            ...scope,
             state: 'awaiting_verification',
             revisionId: opened.revisionId,
           })
@@ -496,6 +525,39 @@ integration('content proposals of AI clients', shared => {
         })
       }),
     )
+    it.effect('removes a blocked candidate from subsequent editing batches', () =>
+      Effect.gen(function* () {
+        const { editor, session } = yield* connected
+
+        const saved = yield* editor.client.Candidates.AddCandidate({
+          payload: { kind: 'oral', question: 'Synthetic blocker?' },
+        })
+
+        const scope = { batchId: saved.batchId, kind: 'oral', hasAnswer: false, priority: 'oldest' }
+        expect((yield* session.callTool('next_candidates', scope)).result).toMatchObject({
+          structuredContent: { candidates: [{ id: saved.id }] },
+        })
+        const note = 'Missing source date'
+        expect(
+          (yield* session.callTool('resolve_candidate', {
+            id: saved.id,
+            decision: { status: 'needs_review', note },
+          })).result,
+        ).toMatchObject({ structuredContent: { status: 'needs_review' } })
+        expect((yield* session.callTool('next_candidates', scope)).result).toMatchObject({
+          structuredContent: { candidates: [] },
+        })
+
+        const history = yield* editor.client.Candidates.ListCandidateHistory({
+          params: { id: saved.id },
+          query: {},
+        })
+
+        expect(history.data).toContainEqual(
+          expect.objectContaining({ status: 'needs_review', note }),
+        )
+      }),
+    )
     it.effect('returns failed work to corrections and clears the decision on edit', () =>
       Effect.gen(function* () {
         const source = yield* citedSource
@@ -531,7 +593,56 @@ integration('content proposals of AI clients', shared => {
         expect(failed.review).toMatchObject({ origin: 'mcp', reasons: ['Błędny termin.'] })
         expect(failed.verification).toBeNull()
 
-        const corrections = yield* session.callTool('next_drafts', {
+        const excluded = yield* session.callTool('next_drafts', {
+          state: 'verification_failed',
+          revisionId,
+          kind: 'oral',
+        })
+
+        expect(excluded.result).toMatchObject({ structuredContent: { drafts: [] } })
+
+        const payload = {
+          kind: 'written',
+          documentId: source.documentId,
+          hasAnswer: true,
+          popularity: 'unobserved',
+        } as const
+
+        const progress = yield* editor.client.ContentProposals.GetEditorialQueues({ payload })
+        expect(progress.corrections).toBeGreaterThan(0)
+        expect(
+          (yield* editor.client.ContentProposals.GetEditorialQueues({
+            payload: { ...payload, hasAnswer: false },
+          })).corrections,
+        ).toBe(0)
+        const other = yield* connected
+
+        const claim = {
+          state: 'verification_failed',
+          priority: 'popularity',
+          revisionId,
+          kind: 'written',
+          documentId: source.documentId,
+          hasAnswer: true,
+          popularity: 'unobserved',
+        }
+
+        const race = yield* Effect.all(
+          [session.callTool('next_drafts', claim), other.session.callTool('next_drafts', claim)],
+          { concurrency: 'unbounded' },
+        )
+
+        expect(
+          race.filter(response => JSON.stringify(response.result).includes(revisionId)),
+        ).toHaveLength(1)
+        expect(
+          (yield* editor.client.ContentProposals.GetEditorialQueues({ payload })).corrections,
+        ).toBe(progress.corrections - 1)
+        const businessClock = yield* BusinessClock
+        yield* businessClock.set(DateTime.add(catalogueTestTime, { hours: 2 }))
+        const resumed = yield* connected
+
+        const corrections = yield* resumed.session.callTool('next_drafts', {
           state: 'verification_failed',
           revisionId,
           limit: 20,
@@ -547,13 +658,12 @@ integration('content proposals of AI clients', shared => {
           body: 'Poprawione pytanie',
         }
 
-        const other = yield* connected
         const denied = yield* other.session.callTool('correct_draft', correction)
         expect(denied.result).toMatchObject({ isError: true })
-        const corrected = yield* session.callTool('correct_draft', correction)
+        const corrected = yield* resumed.session.callTool('correct_draft', correction)
         expect(corrected.result).toMatchObject({ structuredContent: { revisionId, version: 2 } })
         expect(
-          (yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).review,
+          (yield* resumed.editor.client.WrittenCatalogue.GetWrittenRevision({ params })).review,
         ).toBeNull()
       }),
     )

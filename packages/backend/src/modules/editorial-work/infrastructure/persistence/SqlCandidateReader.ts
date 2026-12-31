@@ -14,6 +14,10 @@ export const layer = Layer.effect(
     const statements = makeCandidateReadStatements(yield* SqlClient.SqlClient)
 
     return CandidateReader.of({
+      progress: Effect.fn('EditorialWork.SqlCandidateReader.progress')(
+        input => statements.progress(input),
+        wrap,
+      ),
       categoryReview: Effect.fn('EditorialWork.SqlCandidateReader.categoryReview')(function* (id) {
         const approved = yield* statements.approval(id)
 

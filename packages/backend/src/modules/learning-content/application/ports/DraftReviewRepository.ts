@@ -12,6 +12,7 @@ import { Context, Schema, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { DraftReview, ClaimedDraft, ReviewTarget } from '../../domain/DraftReview.js'
+import { EditorialFilters } from '../../domain/EditorialFilters.js'
 import { ImageProposal, ImageDecision, type ImageRequest } from '../../domain/ImageRequest.js'
 
 export const Reviewer = Schema.Struct({
@@ -22,6 +23,7 @@ export const Reviewer = Schema.Struct({
 
 export const ClaimRequest = Schema.Struct({
   ...Reviewer.fields,
+  ...EditorialFilters.fields,
   state: DraftQueue,
   revisionId: Schema.optionalKey(Uuid),
   limit: Schema.Int,

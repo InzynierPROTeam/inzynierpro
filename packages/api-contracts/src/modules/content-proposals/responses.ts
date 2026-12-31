@@ -79,3 +79,15 @@ export const ImageRequest = Schema.Struct({
   assetId: Schema.NullOr(Uuid),
   draftId: Schema.NullOr(Uuid),
 })
+
+export const EditorialQueues = Schema.Struct({
+  editing: Schema.Int,
+  needsReview: Schema.Int,
+  candidates: Schema.Int,
+  converted: Schema.Int,
+  verification: Schema.Int,
+  corrections: Schema.Int,
+  images: Schema.Int,
+  published: Schema.Int,
+  verified: Schema.Int,
+})

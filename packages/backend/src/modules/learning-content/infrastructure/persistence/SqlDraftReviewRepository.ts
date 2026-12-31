@@ -62,22 +62,19 @@ export const layer = Layer.effect(
         return { ...details, checks: [...new Set(checks.map(row => row.id))] }
       }, wrap),
       claim: Effect.fn('LearningContent.SqlDraftReviewRepository.claim')(function* (input) {
-        const written = yield* statements.written_question.lockClaims(input)
-        const limit = input.limit - written.length
+        const drafts = yield* statements.lockClaims(input)
 
-        const oral =
-          limit > 0 ? yield* statements.oral_question.lockClaims({ ...input, limit }) : []
-
-        const claimed = yield* Effect.forEach(
-          oral,
-          Effect.fnUntraced(function* (draft: (typeof oral)[number]) {
-            const checks = yield* statements.oral_question.checks(draft)
+        return yield* Effect.forEach(
+          drafts,
+          Effect.fnUntraced(function* (draft: (typeof drafts)[number]) {
+            const checks =
+              draft.kind === oralQuestionRevision
+                ? yield* statements.oral_question.checks(draft)
+                : []
 
             return { ...draft, checks }
           }),
         )
-
-        return [...written.map(draft => ({ ...draft, checks: [] })), ...claimed]
       }, wrap),
       lock: Effect.fn('LearningContent.SqlDraftReviewRepository.lock')(
         input => statements[input.kind].lock(input),
