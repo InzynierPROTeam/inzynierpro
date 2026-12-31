@@ -23,6 +23,7 @@ import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 import { Proposal } from '../mcp/ContentProposalToolkit.js'
 import { refusals } from '../mcp/ContentProposalTools.js'
+import { reviewHistoryStatements } from '../testing/ReviewHistoryStatements.js'
 
 const requiredPermission: unknown = expect.stringContaining(workItemsHandlePermission)
 
@@ -297,13 +298,41 @@ integration('content proposals of AI clients', shared => {
         expect(failed.review).toMatchObject({ origin: 'mcp', reasons: ['Błędny termin.'] })
         expect(failed.verification).toBeNull()
 
-        const corrections = yield* session.callTool('next_drafts', {
-          state: 'verification_failed',
-          revisionId,
-          limit: 20,
-        })
+        const claim = { state: 'verification_failed', revisionId, limit: 20 }
+        const corrections = yield* session.callTool('next_drafts', claim)
 
         expect(JSON.stringify(corrections.result)).toContain(revisionId)
+
+        const other = yield* connected
+
+        const route = {
+          ...params,
+          kind: 'written_question',
+          version: revision.version,
+          state: 'verification_failed',
+          action: 'needs_review',
+          reason: 'Missing source.',
+        }
+
+        expect((yield* other.session.callTool('route_draft', route)).result).toMatchObject({
+          isError: true,
+        })
+        expect((yield* session.callTool('route_draft', route)).result).toMatchObject({
+          structuredContent: { revisionId },
+        })
+        expect((yield* session.callTool('next_drafts', claim)).result).toMatchObject({
+          structuredContent: { drafts: [] },
+        })
+        expect(
+          (yield* session.callTool('route_draft', {
+            ...route,
+            action: 'release',
+            reason: 'Source located.',
+          })).result,
+        ).toMatchObject({ structuredContent: { revisionId } })
+        expect(JSON.stringify((yield* session.callTool('next_drafts', claim)).result)).toContain(
+          'Błędny termin.',
+        )
 
         const correction = {
           ...writtenArguments(source),
@@ -313,11 +342,22 @@ integration('content proposals of AI clients', shared => {
           body: 'Poprawione pytanie',
         }
 
-        const other = yield* connected
         const denied = yield* other.session.callTool('correct_draft', correction)
         expect(denied.result).toMatchObject({ isError: true })
         const corrected = yield* session.callTool('correct_draft', correction)
         expect(corrected.result).toMatchObject({ structuredContent: { revisionId, version: 2 } })
+        const statements = yield* reviewHistoryStatements
+        const { reviewHistory } = yield* statements.findWrittenReviewHistory(revisionId)
+
+        expect(reviewHistory).toMatchObject([
+          { action: 'needs_review', reason: 'Missing source.' },
+          { action: 'release', reason: 'Source located.' },
+          {
+            version: 1,
+            failedReview: { reasons: ['Błędny termin.'] },
+            guidelinesVersions: correction.guidelinesVersions,
+          },
+        ])
         expect(
           (yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).review,
         ).toBeNull()
@@ -440,10 +480,10 @@ integration('content proposals of AI clients', shared => {
 
         const currentEditionId = yield* amend(source)
 
-        const answered = yield* session.callTool(
-          'propose_written_question',
-          writtenArguments(source),
-        )
+        const answered = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          classification: Editors.classificationFor(source.pathId),
+        })
 
         const { structuredContent: proposed } = yield* Schema.decodeUnknownEffect(Answered)(
           answered.result,
