@@ -4,7 +4,7 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect, Layer, Option } from 'effect'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import * as QualificationFixtures from '~backend/testing/QualificationFixtures.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -41,7 +41,7 @@ const world = Effect.gen(function* () {
 const database = onTestDatabase(
   Layer.mergeAll(
     Sources.adapters,
-    StoredFiles.layer,
+    SqlStoredFiles.layer,
     Qualifications.services.pipe(Layer.provide(Qualifications.adapters)),
   ),
 )

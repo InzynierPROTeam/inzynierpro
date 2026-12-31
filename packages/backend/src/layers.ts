@@ -35,7 +35,7 @@ import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ContentAssetService } from '~backend/runtime/storage/ContentAssetService.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import {
   processUploadPurges,
   scheduleUploadPurges,
@@ -56,7 +56,7 @@ import * as SubmissionProcessing from '~backend/workflows/submission-processing/
 
 export const adapters = Layer.mergeAll(
   Transaction.layer,
-  StoredFiles.layer,
+  SqlStoredFiles.layer,
   JobBacklogReader.layer,
   ContentCatalogue.adapters,
   Gamification.adapters,
