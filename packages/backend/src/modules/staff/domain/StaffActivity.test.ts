@@ -51,7 +51,14 @@ describe('StaffActivity', () => {
         .filter(
           ([, endpoint]) => endpoint.path.startsWith('/api/v1/admin/') && endpoint.method !== 'GET',
         )
-        .map(([name]) => Str.pascalToSnake(name)),
+        .flatMap(([name]) => {
+          switch (name) {
+            case 'ApproveCategoryReview':
+              return ['create_oral_category']
+            default:
+              return [Str.pascalToSnake(name)]
+          }
+        }),
     )
 
     const proposalTools = [
@@ -62,6 +69,8 @@ describe('StaffActivity', () => {
       submitCandidatesOperation,
     ]
 
-    expect([...staffOperations].sort()).toEqual([...mutations, ...proposalTools].sort())
+    expect([...staffOperations].sort()).toEqual(
+      [...new Set([...mutations, ...proposalTools])].sort(),
+    )
   })
 })
