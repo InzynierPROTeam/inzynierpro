@@ -1,5 +1,6 @@
 import {
   contentPermissions,
+  contentPublishPermission,
   teamManagePermission,
   type UserAccess,
 } from '@inzpro/domain/common/permission'
@@ -53,3 +54,14 @@ test.each(contentPermissions)('%s opens the content catalogues', permission => {
   expect(links).toContain('/content/oral-questions')
   expect(links).toContain('/content/knowledge-checks')
 })
+
+test.each(contentPermissions)(
+  'publication access with %s follows the publish grant',
+  permission => {
+    const links = visibleSections({ role: staffRole, permissions: [permission] }).map(
+      section => section.to,
+    )
+
+    expect(links.includes('/publication-batches')).toBe(permission === contentPublishPermission)
+  },
+)

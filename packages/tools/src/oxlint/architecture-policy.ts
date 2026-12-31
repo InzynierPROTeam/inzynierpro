@@ -191,6 +191,13 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'The review of a syllabus warns about documents without questions and blueprints it cannot fill.',
   },
   {
+    reader:
+      'workflows/editorial-publishing/infrastructure/persistence/PublicationBatchStatements.ts',
+    owners: ['editorial-work', 'learning-content', 'sources'],
+    reason:
+      'Publication groups verified drafts by document or category and counts candidate decisions since the latest publication.',
+  },
+  {
     reader: 'modules/content-catalogue/infrastructure/persistence/CatalogueReadStatements.ts',
     owners: [
       'editorial-work',

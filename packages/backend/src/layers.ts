@@ -63,6 +63,7 @@ export const adapters = Layer.mergeAll(
   Identity.adapters,
   Learning.adapters,
   LearningContent.adapters,
+  EditorialPublishing.adapters,
   MaterialUpdates.adapters,
   MockExams.adapters,
   Notifications.adapters,

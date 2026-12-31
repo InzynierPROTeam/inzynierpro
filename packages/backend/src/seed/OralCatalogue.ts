@@ -122,6 +122,34 @@ export const seedOralCatalogue = Effect.fn('Seed.OralCatalogue.seedOralCatalogue
 
   yield* sql`UPDATE oral_questions SET current_revision_id=${revisionId} WHERE id=${questionId} AND current_revision_id=${previousId}`
 
+  const draftQuestionId = catalogueId('33', 101)
+  const draftRevisionId = catalogueId('34', 101)
+  const categoryId = categories[1].id
+  const prompt = 'Jak przygotować przekazanie obowiązków kierownika budowy?'
+  const draftBody = yield* contentJson([paragraph(plain(prompt))])
+
+  const draftAnswer = yield* contentJson([
+    paragraph(
+      plain(
+        'Należy wspólnie sprawdzić stan robót i zabezpieczenia terenu, przekazać dokumentację oraz odnotować stan zaawansowania prac i przejęcie obowiązków w dzienniku budowy.',
+      ),
+    ),
+  ])
+
+  yield* sql`INSERT INTO oral_questions (id,category_id,category_position)
+    SELECT ${draftQuestionId},${categoryId},COALESCE(MAX(category_position),0)+1
+    FROM oral_questions WHERE category_id=${categoryId}
+    ON CONFLICT (id) DO NOTHING`
+  yield* sql`INSERT INTO oral_revisions (id,question_id,body,body_text,answer,substantive_revision_id,verified_at,verification_reasoning)
+    VALUES (${draftRevisionId},${draftQuestionId},${draftBody}::jsonb,${prompt},${draftAnswer}::jsonb,${draftRevisionId},clock_timestamp(),'Sprawdzono kolejność czynności przy przekazaniu budowy.')
+    ON CONFLICT (id) DO NOTHING`
+  yield* sql`UPDATE oral_questions SET current_revision_id=${draftRevisionId} WHERE id=${draftQuestionId} AND current_revision_id IS NULL`
+
+  for (const pathId of oralPathIds) {
+    yield* sql`INSERT INTO path_oral_questions (qualification_path_id,category_id,question_id)
+      VALUES (${pathId},${categoryId},${draftQuestionId}) ON CONFLICT DO NOTHING`
+  }
+
   yield* seedOralKnowledgeChecks()
   yield* seedOralRegionalLinks()
 })

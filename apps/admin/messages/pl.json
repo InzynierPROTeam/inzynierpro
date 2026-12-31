@@ -1,4 +1,23 @@
 {
+  "publicationBatches": {
+    "title": "Do publikacji",
+    "publish": "Opublikuj partię",
+    "include": "Uwzględnij",
+    "written": "Pisemne",
+    "oral": "Ustne",
+    "fresh": "Nowe",
+    "fixes": "Poprawki",
+    "converted": "Przekształcone",
+    "rejected": "Odrzucone",
+    "duplicates": "Duplikaty",
+    "since": "Od ostatniej publikacji",
+    "mcp": "Weryfikacja przez MCP",
+    "previous": "Poprzednie grupy",
+    "next": "Następne grupy",
+    "conflict": "Nie opublikowano partii. Sprawdź aktualne wersje i rodzaje zmian.",
+    "selected": "Wybrano {selected} z {total}",
+    "sample": "Losowa próbka · {count}"
+  },
   "classification": {
     "title": "Klasyfikacja",
     "difficulty": "Trudność",

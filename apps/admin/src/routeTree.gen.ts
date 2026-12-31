@@ -26,6 +26,7 @@ import { Route as AuthenticatedStaffExamSessionsRouteImport } from './routes/_au
 import { Route as AuthenticatedStaffMockExamBlueprintsRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints'
 import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
 import { Route as AuthenticatedStaffPathCatalogueRouteImport } from './routes/_authenticated/_staff/path-catalogue'
+import { Route as AuthenticatedStaffPublicationBatchesRouteImport } from './routes/_authenticated/_staff/publication-batches'
 import { Route as AuthenticatedStaffQualificationKindsRouteImport } from './routes/_authenticated/_staff/qualification-kinds'
 import { Route as AuthenticatedStaffQualificationScopesRouteImport } from './routes/_authenticated/_staff/qualification-scopes'
 import { Route as AuthenticatedStaffSourcesRouteImport } from './routes/_authenticated/_staff/sources'
@@ -198,6 +199,12 @@ const AuthenticatedStaffPathCatalogueRoute =
   AuthenticatedStaffPathCatalogueRouteImport.update({
     id: '/path-catalogue',
     path: '/path-catalogue',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffPublicationBatchesRoute =
+  AuthenticatedStaffPublicationBatchesRouteImport.update({
+    id: '/publication-batches',
+    path: '/publication-batches',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
 const AuthenticatedStaffQualificationKindsRoute =
@@ -706,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  '/publication-batches': typeof AuthenticatedStaffPublicationBatchesRoute
   '/qualification-kinds': typeof AuthenticatedStaffQualificationKindsRouteWithChildren
   '/qualification-scopes': typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   '/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -794,6 +802,7 @@ export interface FileRoutesByTo {
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
   '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
+  '/publication-batches': typeof AuthenticatedStaffPublicationBatchesRoute
   '/oauth/authorize': typeof AuthenticatedOauthAuthorizeRoute
   '/oauth/consent': typeof AuthenticatedOauthConsentRoute
   '/candidates/$id': typeof AuthenticatedStaffCandidatesIdRoute
@@ -882,6 +891,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/_authenticated/_staff/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  '/_authenticated/_staff/publication-batches': typeof AuthenticatedStaffPublicationBatchesRoute
   '/_authenticated/_staff/qualification-kinds': typeof AuthenticatedStaffQualificationKindsRouteWithChildren
   '/_authenticated/_staff/qualification-scopes': typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   '/_authenticated/_staff/sources': typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -981,6 +991,7 @@ export interface FileRouteTypes {
     | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
+    | '/publication-batches'
     | '/qualification-kinds'
     | '/qualification-scopes'
     | '/sources'
@@ -1069,6 +1080,7 @@ export interface FileRouteTypes {
     | '/verify-code'
     | '/connected-apps'
     | '/editorial-guidelines'
+    | '/publication-batches'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/candidates/$id'
@@ -1156,6 +1168,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/mock-exam-blueprints'
     | '/_authenticated/_staff/oral-categories'
     | '/_authenticated/_staff/path-catalogue'
+    | '/_authenticated/_staff/publication-batches'
     | '/_authenticated/_staff/qualification-kinds'
     | '/_authenticated/_staff/qualification-scopes'
     | '/_authenticated/_staff/sources'
@@ -1363,6 +1376,13 @@ declare module '@tanstack/react-router' {
       path: '/path-catalogue'
       fullPath: '/path-catalogue'
       preLoaderRoute: typeof AuthenticatedStaffPathCatalogueRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/publication-batches': {
+      id: '/_authenticated/_staff/publication-batches'
+      path: '/publication-batches'
+      fullPath: '/publication-batches'
+      preLoaderRoute: typeof AuthenticatedStaffPublicationBatchesRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
     '/_authenticated/_staff/qualification-kinds': {
@@ -2355,6 +2375,7 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffMockExamBlueprintsRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   AuthenticatedStaffPathCatalogueRoute: typeof AuthenticatedStaffPathCatalogueRouteWithChildren
+  AuthenticatedStaffPublicationBatchesRoute: typeof AuthenticatedStaffPublicationBatchesRoute
   AuthenticatedStaffQualificationKindsRoute: typeof AuthenticatedStaffQualificationKindsRouteWithChildren
   AuthenticatedStaffQualificationScopesRoute: typeof AuthenticatedStaffQualificationScopesRouteWithChildren
   AuthenticatedStaffSourcesRoute: typeof AuthenticatedStaffSourcesRouteWithChildren
@@ -2387,6 +2408,8 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
     AuthenticatedStaffOralCategoriesRouteWithChildren,
   AuthenticatedStaffPathCatalogueRoute:
     AuthenticatedStaffPathCatalogueRouteWithChildren,
+  AuthenticatedStaffPublicationBatchesRoute:
+    AuthenticatedStaffPublicationBatchesRoute,
   AuthenticatedStaffQualificationKindsRoute:
     AuthenticatedStaffQualificationKindsRouteWithChildren,
   AuthenticatedStaffQualificationScopesRoute:
