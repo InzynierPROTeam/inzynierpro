@@ -21,17 +21,26 @@ export const layer = Layer.effect(
         converted,
         note,
       ) {
-        return (
-          (yield* statements.lockConversion({
-            converted,
-            draft: 'draft',
-            actorId,
-            ids,
-            kind,
-            revisionId,
-            note,
-          })).length === ids.length
-        )
+        const links = yield* statements.lockConversion({
+          converted,
+          draft: 'draft',
+          actorId,
+          ids,
+          kind,
+          revisionId,
+        })
+
+        for (const { candidateId } of links) {
+          yield* statements.event({
+            candidateId,
+            actorId: Option.some(actorId),
+            status: converted,
+            reason: Option.none(),
+            note: Option.fromUndefinedOr(note),
+          })
+        }
+
+        return links.length === ids.length
       }, wrap),
       recommendations: Effect.fn('EditorialWork.SqlCandidateRepository.recommendations')(function* (
         ids,
@@ -40,13 +49,41 @@ export const layer = Layer.effect(
       ) {
         return (yield* statements.recommendations({ ids, kind, scopeId })).map(row => row.id)
       }, wrap),
-      expire: Effect.fn('EditorialWork.SqlCandidateRepository.expire')(status =>
-        statements.expire(status).pipe(wrap),
-      ),
-      claim: Effect.fn('EditorialWork.SqlCandidateRepository.claim')(
-        (actorId, filters, claimedStatus) =>
-          statements.lockClaim({ actorId, claimedStatus, lifetime: 2, ...filters }).pipe(wrap),
-      ),
+      expire: Effect.fn('EditorialWork.SqlCandidateRepository.expire')(function* (status) {
+        for (const { id } of yield* statements.expire(status)) {
+          yield* statements.event({
+            candidateId: id,
+            actorId: Option.none(),
+            status,
+            reason: Option.none(),
+            note: Option.none(),
+          })
+        }
+      }, wrap),
+      claim: Effect.fn('EditorialWork.SqlCandidateRepository.claim')(function* (
+        actorId,
+        filters,
+        claimedStatus,
+      ) {
+        const claims = yield* statements.lockClaim({
+          actorId,
+          claimedStatus,
+          lifetime: 2,
+          ...filters,
+        })
+
+        for (const { id } of claims) {
+          yield* statements.event({
+            candidateId: id,
+            actorId: Option.some(actorId),
+            status: claimedStatus,
+            reason: Option.none(),
+            note: Option.none(),
+          })
+        }
+
+        return claims
+      }, wrap),
       saveProposal: Effect.fn('EditorialWork.SqlCandidateRepository.saveProposal')((id, proposal) =>
         statements.saveProposal({ id, proposal }).pipe(wrap),
       ),

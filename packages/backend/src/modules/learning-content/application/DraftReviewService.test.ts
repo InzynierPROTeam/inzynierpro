@@ -1,6 +1,6 @@
 import { expect, it } from '@effect/vitest'
 import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
-import { DateTime, Effect, Layer } from 'effect'
+import { DateTime, Effect, Layer, Option } from 'effect'
 import { ReferenceDocuments } from '~backend/modules/sources/public.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
@@ -49,12 +49,12 @@ it.effect('requires a reason for accepting an oral answer without knowledge chec
         },
         {
           origin: 'mcp',
-          clientId: OauthClientKey.make('client'),
+          clientId: Option.some(OauthClientKey.make('client')),
           guidelinesVersions: [],
           reasons: [],
           quotes: [],
           reasoning: 'Praktyka.',
-          noChecksReason: null,
+          noChecksReason: Option.none(),
         },
       ),
     )

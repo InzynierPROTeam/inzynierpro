@@ -24,6 +24,7 @@ import { StaffChanges } from '~backend/modules/staff/public.js'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -35,7 +36,7 @@ import * as ConfirmSourcePdfCommand from '../application/ConfirmSourcePdfCommand
 import * as SourcePdfFiles from './SourcePdfFiles.js'
 
 const sourceModule = Layer.mergeAll(staffModule, FileUploads.layer).pipe(
-  Layer.provideMerge(StoredFiles.layer),
+  Layer.provideMerge(SqlStoredFiles.layer),
   Layer.provide(SecureRandom.layerWebCrypto),
 )
 

@@ -13,10 +13,11 @@ import { DateTime, Effect, Layer, Option } from 'effect'
 import { SecureRandom } from 'effect/crypto'
 import { integration } from '~backend/testing/SharedApi.js'
 
+import * as SqlStoredFiles from './SqlStoredFiles.js'
 import type { ImageAsset, PdfAsset, PendingFile } from './StoredFileModel.js'
 import { StoredFiles } from './StoredFiles.js'
 
-const storing = Layer.mergeAll(StoredFiles.layer, SecureRandom.layerWebCrypto)
+const storing = Layer.mergeAll(SqlStoredFiles.layer, SecureRandom.layerWebCrypto)
 
 const uuid = SecureRandom.SecureRandom.use(secureRandom => secureRandom.uuidV7())
 

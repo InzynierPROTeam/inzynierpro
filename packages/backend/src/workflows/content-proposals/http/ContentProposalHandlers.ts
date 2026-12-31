@@ -15,6 +15,7 @@ import * as ClearCompatibilityFlagCommand from '../application/ClearCompatibilit
 import * as GetContentProposalQuery from '../application/GetContentProposalQuery.js'
 import * as ImageRequestCommand from '../application/ImageRequestCommand.js'
 import * as ContentProposalResponseMapper from './ContentProposalResponseMapper.js'
+import * as ImageRequestResponseMapper from './ImageRequestResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handlers =>
   handlers
@@ -23,7 +24,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handler
         const currentUser = yield* CurrentUser
         yield* (yield* StaffAccess).require(currentUser.id, contentVerifyPermission)
 
-        return yield* (yield* DraftReviewService).images(params)
+        return (yield* (yield* DraftReviewService).images(params)).map(
+          ImageRequestResponseMapper.toImageRequestResponse,
+        )
       }).pipe(
         Effect.catchTag('StaffPermissionMissing', () => Effect.fail(new StaffPermissionRequired())),
       ),
@@ -42,7 +45,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handler
           return yield* new ImageDecisionRefused()
         }
 
-        return result.value
+        return ImageRequestResponseMapper.toImageRequestResponse(result.value)
       }).pipe(
         Effect.catchTag('StaffPermissionMissing', () => Effect.fail(new StaffPermissionRequired())),
       ),

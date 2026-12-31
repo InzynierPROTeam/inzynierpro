@@ -1,5 +1,6 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesKind,
   GuidelinesVersionNumber,
@@ -52,6 +53,7 @@ import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
 
 const regionalFields = {
+  examSessionId: Schema.optionalKey(ExamSessionId),
   districtChamberId: DistrictChamberId,
   sourceKind: Schema.optionalKey(RegionalSourceKind),
   recalledSetId: Schema.optionalKey(RecalledQuestionSetId),

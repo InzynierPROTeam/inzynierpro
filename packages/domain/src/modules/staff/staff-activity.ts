@@ -304,7 +304,10 @@ export const contentProposalOperations = [
   clearCompatibilityFlagOperation,
 ] as const
 
+export const imageRequestOperations = ['request_image', 'decide_image_request'] as const
+
 export const staffOperations = [
+  ...imageRequestOperations,
   ...contentProposalOperations,
   startEliBuildOperation,
   ...examBlueprintOperations,

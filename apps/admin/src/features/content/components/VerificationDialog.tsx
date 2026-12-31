@@ -40,6 +40,7 @@ const verificationSchema = (essentialReferenceCount: number) => {
 }
 
 type VerificationDialogProps = {
+  children?: React.ReactNode
   references: ReadonlyArray<RevisionReference>
   version: QuestionDraftVersion
   disabled: boolean
@@ -52,6 +53,7 @@ type VerificationDialogProps = {
 }
 
 export const VerificationDialog: React.FC<VerificationDialogProps> = ({
+  children,
   references,
   version,
   disabled,
@@ -89,17 +91,23 @@ export const VerificationDialog: React.FC<VerificationDialogProps> = ({
           version={version}
           pending={pending}
           onSubmit={verify}
-        />
+        >
+          {children}
+        </VerificationForm>
       </DialogContent>
     </Dialog>
   )
 }
 
-type VerificationFormProps = Pick<VerificationDialogProps, 'references' | 'pending' | 'version'> & {
+type VerificationFormProps = Pick<
+  VerificationDialogProps,
+  'references' | 'pending' | 'version' | 'children'
+> & {
   onSubmit: (verification: DraftVerification, version: QuestionDraftVersion) => void
 }
 
 const VerificationForm: React.FC<VerificationFormProps> = ({
+  children,
   references: latest,
   version: latestVersion,
   pending,
@@ -212,6 +220,7 @@ const VerificationForm: React.FC<VerificationFormProps> = ({
           }}
         </form.Field>
       )}
+      {children}
       <DialogFooter>
         <DialogClose
           render={

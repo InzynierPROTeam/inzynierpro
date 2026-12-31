@@ -31,7 +31,7 @@ integration('OralQuestionEditingHandlers', shared => {
           difficulty: 2,
           importance: [{ pathId, importance: 'core' }],
           drawing: false,
-          calculation: null,
+          calculation: false,
           experience: true,
         } as const
 
@@ -59,7 +59,11 @@ integration('OralQuestionEditingHandlers', shared => {
 
         yield* client.OralQuestionEditing.VerifyOralDraft({
           params,
-          payload: { version: saved.version, verification: Editors.expertCheck },
+          payload: {
+            noChecksReason: 'Pytanie opisowe.',
+            version: saved.version,
+            verification: Editors.expertCheck,
+          },
         })
         yield* client.OralDrafts.PublishOralDraft({
           params,
@@ -83,6 +87,11 @@ integration('OralQuestionEditingHandlers', shared => {
           payload: { pathIds: [] },
         })
 
+        yield* client.OralQuestionEditing.SetOralQuestionPaths({
+          params: { questionId: first.questionId },
+          payload: { pathIds: [pathId] },
+        })
+
         const opened = yield* client.OralDrafts.OpenOralDraft({
           params: { questionId: first.questionId },
           query: {},
@@ -103,13 +112,39 @@ integration('OralQuestionEditingHandlers', shared => {
           },
         })
 
+        expect(
+          (yield* Effect.flip(
+            client.OralQuestionEditing.VerifyOralDraft({
+              params: openedParams,
+              payload: {
+                version: cleared.version,
+                verification: Editors.expertCheck,
+                noChecksReason: 'Pytanie opisowe.',
+              },
+            }),
+          ))._tag,
+        ).toBe('OralDraftVerificationMismatch')
+
+        const restored = yield* client.OralQuestionEditing.SaveOralDraft({
+          params: openedParams,
+          payload: {
+            version: cleared.version,
+            ...Editors.oralContent('Nowa treść'),
+            classification,
+          },
+        })
+
         yield* client.OralQuestionEditing.VerifyOralDraft({
           params: openedParams,
-          payload: { version: cleared.version, verification: Editors.expertCheck },
+          payload: {
+            noChecksReason: 'Pytanie opisowe.',
+            version: restored.version,
+            verification: Editors.expertCheck,
+          },
         })
         yield* client.OralDrafts.PublishOralDraft({
           params: openedParams,
-          payload: { version: cleared.version, changeKind: substantiveChange },
+          payload: { version: restored.version, changeKind: substantiveChange },
         })
         yield* client.OralQuestionEditing.WithdrawOralRevision({
           params,
@@ -131,7 +166,7 @@ integration('OralQuestionEditingHandlers', shared => {
           yield* client.OralCatalogue.GetOralQuestion({
             params: { questionId: first.questionId },
           }),
-        ).toMatchObject({ questionId: first.questionId, paths: [{ assigned: false }] })
+        ).toMatchObject({ questionId: first.questionId, paths: [{ assigned: true }] })
       }),
     )
 
@@ -147,7 +182,7 @@ integration('OralQuestionEditingHandlers', shared => {
           const classification = {
             difficulty: 2,
             drawing: false,
-            experience: null,
+            experience: false,
             calculation: true,
             importance: [{ pathId, importance: 'standard' }],
           } as const
@@ -159,7 +194,11 @@ integration('OralQuestionEditingHandlers', shared => {
           const params = { questionId, revisionId }
           yield* client.OralQuestionEditing.VerifyOralDraft({
             params,
-            payload: { version, verification: Editors.expertCheck },
+            payload: {
+              noChecksReason: 'Pytanie opisowe.',
+              version,
+              verification: Editors.expertCheck,
+            },
           })
           const expansion = Editors.oralContent('Dodatkowy przykład').body
 

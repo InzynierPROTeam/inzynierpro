@@ -31,7 +31,11 @@ import type { DraftVerification } from '../domain/QuestionDraft.js'
 import * as VerificationPolicy from '../domain/VerificationPolicy.js'
 import { requireStoredImages, requireReferencedDocuments } from './DraftContent.js'
 import { ContentProposalRepository } from './ports/ContentProposalRepository.js'
-import { DraftReviewRepository, type ReviewRequest } from './ports/DraftReviewRepository.js'
+import {
+  DraftReviewRepository,
+  type ReviewRequest,
+  type CorrectionRequest,
+} from './ports/DraftReviewRepository.js'
 import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
 import { OralQuestionStructureRepository } from './ports/OralQuestionStructureRepository.js'
 import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
@@ -42,7 +46,6 @@ export class ReviewRefused extends Schema.TaggedError<
 >()('ReviewRefused', { message: Schema.String }) {}
 
 const reject = (message: string) => new ReviewRefused({ message })
-const maximumChecks = 5
 
 type Decision = DraftReview & {
   readonly reasoning?: string
@@ -56,8 +59,9 @@ export class DraftReviewService extends Context.Service<
     readonly reviewImage: DraftReviewRepository['Service']['reviewImage']
     readonly images: DraftReviewRepository['Service']['images']
     readonly claim: DraftReviewRepository['Service']['claim']
+    readonly route: DraftReviewRepository['Service']['route']
     readonly correct: (
-      request: typeof ReviewRequest.Type,
+      request: typeof CorrectionRequest.Type,
       content: WrittenDraftContent | OralDraftContent,
     ) => Effect.Effect<QuestionDraftVersion, InfrastructureError | ReviewRefused>
     readonly decide: (
@@ -89,6 +93,7 @@ export class DraftReviewService extends Context.Service<
       })
 
       return DraftReviewService.of({
+        route: input => draftReviewRepository.route(input),
         correct: Effect.fn('LearningContent.DraftReviewService.correct')(
           function* (request, content) {
             const draft = yield* lock(request)
@@ -97,6 +102,7 @@ export class DraftReviewService extends Context.Service<
               return yield* reject('Claim the current failed draft before correcting it.')
             }
 
+            yield* draftReviewRepository.archive(request)
             yield* requireReferencedDocuments(referenceDocuments, content.references)
             const { questionId, revisionId } = request
 
@@ -248,12 +254,12 @@ export class DraftReviewService extends Context.Service<
             }
 
             if (!isWritten) {
-              if (!details.checks.length && !review.noChecksReason) {
+              if (!details.checks.length && Option.isNone(review.noChecksReason)) {
                 return yield* reject('Explain why the question has no checks.')
               }
 
               if (
-                details.checks.length > maximumChecks ||
+                details.checks.length > VerificationPolicy.maximumVerifiedChecks ||
                 details.checks.length !== checkRevisionIds.length ||
                 !details.checks.every(id => checkRevisionIds.includes(id))
               ) {

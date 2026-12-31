@@ -15,6 +15,7 @@ it.effect('checks the editing grant before saving corrections', () =>
       CorrectDraftCommand.execute({
         target: {
           actorId: fix.actorId,
+          guidelinesVersions: [],
           clientId,
           kind: 'written_question',
           questionId: fix.writtenId,

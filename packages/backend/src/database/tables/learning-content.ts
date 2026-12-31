@@ -1,6 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesKind,
   GuidelinesVersionNumber,
@@ -145,6 +146,8 @@ class QuestionRevisionsRow extends Model.Class<QuestionRevisionsRow>(
   draftVersion: QuestionDraftVersion,
   authorId: Model.FieldOption(UserId),
   origin: QuestionOrigin,
+  reviewHistory: jsonColumn(Schema.Array(Schema.JsonObject)),
+  reviewBlocker: Model.FieldOption(Schema.String),
   review: nullableJsonColumn(DraftReview),
   reviewedBy: Model.FieldOption(UserId),
   claimedBy: Model.FieldOption(UserId),
@@ -258,6 +261,8 @@ class OralRevisionsRow extends Model.Class<OralRevisionsRow>('backend/database/O
   draftVersion: QuestionDraftVersion,
   authorId: Model.FieldOption(UserId),
   origin: QuestionOrigin,
+  reviewHistory: jsonColumn(Schema.Array(Schema.JsonObject)),
+  reviewBlocker: Model.FieldOption(Schema.String),
   review: nullableJsonColumn(DraftReview),
   reviewedBy: Model.FieldOption(UserId),
   claimedBy: Model.FieldOption(UserId),
@@ -289,6 +294,7 @@ class OralQuestionRegionalLinksRow extends Model.Class<OralQuestionRegionalLinks
   districtChamberId: DistrictChamberId,
   sourceKind: Model.FieldOption(RegionalSourceKind),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
+  examSessionId: Model.FieldOption(ExamSessionId),
   recalledQuestionSetId: Model.FieldOption(RecalledQuestionSetId),
 }) {}
 

@@ -136,24 +136,20 @@ integration('publishing drafts with their editorial work', shared => {
       Effect.gen(function* () {
         const editor = yield* contentEditor
         const { documentId } = yield* Editors.pathWithDocument
-        const content = Editors.writtenContent('Bez wyjaśnienia')
+
+        const content = {
+          ...Editors.writtenContent('Bez wyjaśnienia'),
+          classification: Editors.classificationFor(yield* Editors.defaultPath),
+        }
 
         const draft = yield* editor.client.WrittenDrafts.CreateWrittenQuestion({
           payload: { documentId, ...content, explanation: blankExplanation },
         })
 
-        yield* verifiedByExpert(editor, draft)
-
-        const params = { questionId: draft.questionId, revisionId: draft.revisionId }
-
-        const refused = yield* Effect.flip(
-          editor.client.WrittenDrafts.PublishWrittenDraft({
-            params,
-            payload: { version: draft.version, changeKind: null },
-          }),
+        expect((yield* Effect.flip(verifiedByExpert(editor, draft)))._tag).toBe(
+          'WrittenDraftVerificationMismatch',
         )
-
-        expect(refused._tag).toBe('WrittenDraftContentInvalid')
+        const params = { questionId: draft.questionId, revisionId: draft.revisionId }
 
         const saved = yield* editor.client.WrittenQuestionEditing.SaveWrittenDraft({
           params,
@@ -208,11 +204,20 @@ integration('publishing drafts with their editorial work', shared => {
 
         expect(yield* open).toEqual(draft)
 
-        yield* verifiedByExpert(editor, draft)
+        const saved = yield* editor.client.WrittenQuestionEditing.SaveWrittenDraft({
+          params: draft,
+          payload: {
+            version: draft.version,
+            ...Editors.writtenContent('Poprawka'),
+            classification: Editors.classificationFor(yield* Editors.defaultPath),
+          },
+        })
+
+        yield* verifiedByExpert(editor, saved)
 
         const publication = yield* editor.client.WrittenDrafts.PublishWrittenDraft({
           params: { questionId: question.id, revisionId: draft.revisionId },
-          payload: { version: draft.version, changeKind: 'substantive' },
+          payload: { version: saved.version, changeKind: 'substantive' },
         })
 
         expect(publication).toEqual({ workItemId: itemId })
@@ -260,11 +265,20 @@ integration('publishing drafts with their editorial work', shared => {
           query: { workItemId: opened.id },
         })
 
-        yield* verifiedByExpert(editor, draft)
+        const saved = yield* editor.client.WrittenQuestionEditing.SaveWrittenDraft({
+          params: draft,
+          payload: {
+            version: draft.version,
+            ...Editors.writtenContent('Poprawka'),
+            classification: Editors.classificationFor(yield* Editors.defaultPath),
+          },
+        })
+
+        yield* verifiedByExpert(editor, saved)
 
         const publication = yield* editor.client.WrittenDrafts.PublishWrittenDraft({
           params: { questionId: question.id, revisionId: draft.revisionId },
-          payload: { version: draft.version, changeKind: 'substantive' },
+          payload: { version: saved.version, changeKind: 'substantive' },
         })
 
         const itemOf = (id: WorkItemId) => editor.client.WorkItems.GetWorkItem({ params: { id } })
@@ -401,9 +415,11 @@ integration('publishing drafts with their editorial work', shared => {
           operation: Effect.Effect<A, E, R>,
         ) => Effect.map(Effect.flip(operation), error => error._tag)
 
+        const classification = Editors.classificationFor(yield* Editors.defaultPath)
+
         const create = (actor: typeof editing) =>
           actor.client.WrittenDrafts.CreateWrittenQuestion({
-            payload: { documentId, ...Editors.writtenContent('Uprawnienia') },
+            payload: { documentId, classification, ...Editors.writtenContent('Uprawnienia') },
           })
 
         const open = (actor: typeof editing, query: { readonly workItemId?: typeof itemId }) =>
@@ -498,7 +514,11 @@ integration('publishing drafts with their editorial work', shared => {
 
           yield* editor.client.OralQuestionEditing.VerifyOralDraft({
             params: { questionId: draft.questionId, revisionId: draft.revisionId },
-            payload: { version: draft.version, verification: Editors.expertCheck },
+            payload: {
+              noChecksReason: 'Pytanie opisowe.',
+              version: draft.version,
+              verification: Editors.expertCheck,
+            },
           })
 
           const publish = (actor: typeof editor) =>

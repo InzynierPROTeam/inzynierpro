@@ -6,6 +6,7 @@ import {
   type ReferenceDocumentId,
 } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect, Layer, Option, Schema } from 'effect'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { PdfAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -18,7 +19,7 @@ import type { DocumentDetails, EditionDetails } from '../domain/SourceModel.js'
 import * as Sources from '../layers.js'
 import { day, section } from './SourceSamples.js'
 
-export const database = onTestDatabase(Layer.mergeAll(Sources.adapters, StoredFiles.layer))
+export const database = onTestDatabase(Layer.mergeAll(Sources.adapters, SqlStoredFiles.layer))
 
 export const storedDocument = Effect.fn('Sources.SourceWorld.storedDocument')(function* (
   code: string,

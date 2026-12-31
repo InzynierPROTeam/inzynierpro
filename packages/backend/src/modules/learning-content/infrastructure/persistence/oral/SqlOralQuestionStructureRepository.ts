@@ -79,7 +79,10 @@ export const layer = Layer.effect(
       regionalLinkContext: Effect.fn(
         'LearningContent.SqlOralQuestionStructureRepository.regionalLinkContext',
       )(function* (link) {
-        return yield* statements.findRegionalLinkContext(link)
+        return yield* statements.findRegionalLinkContext({
+          ...link,
+          examSessionId: link.examSessionId ?? Option.none(),
+        })
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),
       addRegionalLink: Effect.fn(
         'LearningContent.SqlOralQuestionStructureRepository.addRegionalLink',
@@ -88,6 +91,7 @@ export const layer = Layer.effect(
           questionId: link.questionId,
           districtChamberId: link.districtChamberId,
           sourceKind: link.sourceKind,
+          examSessionId: link.examSessionId ?? Option.none(),
           recalledQuestionSetId: link.recalledSetId,
         })
       }, InfrastructureError.wrap('OralQuestionStructureRepository')),

@@ -26,6 +26,8 @@ export default Effect.gen(function* () {
     draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
+    review_history jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(review_history)='array'),
+    review_blocker text,
     review jsonb CHECK (jsonb_typeof(review)='object'),
     reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
     claimed_by uuid REFERENCES users(id) ON DELETE SET NULL,
@@ -105,8 +107,10 @@ export default Effect.gen(function* () {
         RETURN OLD;
       END IF;
       IF TG_OP='UPDATE' AND OLD.published_at IS NOT NULL AND
-        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at')
+        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'reviewed_by' - 'claimed_by' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'reviewed_by' - 'claimed_by' - 'updated_at')
         OR (NEW.author_id IS NOT NULL AND NEW.author_id IS DISTINCT FROM OLD.author_id)
+        OR (NEW.reviewed_by IS NOT NULL AND NEW.reviewed_by IS DISTINCT FROM OLD.reviewed_by)
+        OR (NEW.claimed_by IS NOT NULL AND NEW.claimed_by IS DISTINCT FROM OLD.claimed_by)
         OR (NEW.verified_by IS NOT NULL AND NEW.verified_by IS DISTINCT FROM OLD.verified_by)) THEN
         RAISE EXCEPTION 'Published question revisions are immutable';
       END IF;
@@ -188,6 +192,8 @@ export default Effect.gen(function* () {
     draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
+    review_history jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(review_history)='array'),
+    review_blocker text,
     review jsonb CHECK (jsonb_typeof(review)='object'),
     reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
     claimed_by uuid REFERENCES users(id) ON DELETE SET NULL,
@@ -233,8 +239,9 @@ export default Effect.gen(function* () {
     district_chamber_id uuid NOT NULL REFERENCES district_chambers(id),
     source_kind text CHECK (source_kind IN ('recollection','official')),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
+    exam_session_id uuid REFERENCES exam_sessions(id),
     recalled_question_set_id uuid,
-    UNIQUE NULLS NOT DISTINCT (question_id, district_chamber_id, source_kind, recalled_question_set_id)
+    UNIQUE NULLS NOT DISTINCT (question_id, district_chamber_id, source_kind, recalled_question_set_id, exam_session_id)
   )`
   yield* sql`CREATE INDEX oral_question_regional_links_chamber_question ON oral_question_regional_links (district_chamber_id, question_id)`
   yield* sql`CREATE FUNCTION protect_published_oral_revision() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -244,9 +251,11 @@ export default Effect.gen(function* () {
         RETURN OLD;
       END IF;
       IF OLD.published_at IS NOT NULL AND
-        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'updated_at')
+        ((to_jsonb(NEW) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'reviewed_by' - 'claimed_by' - 'updated_at') IS DISTINCT FROM (to_jsonb(OLD) - 'withdrawn_at' - 'withdrawal_reason' - 'author_id' - 'verified_by' - 'reviewed_by' - 'claimed_by' - 'updated_at')
          OR (NEW.author_id IS NOT NULL AND NEW.author_id IS DISTINCT FROM OLD.author_id)
-         OR (NEW.verified_by IS NOT NULL AND NEW.verified_by IS DISTINCT FROM OLD.verified_by)) THEN
+          OR (NEW.reviewed_by IS NOT NULL AND NEW.reviewed_by IS DISTINCT FROM OLD.reviewed_by)
+         OR (NEW.claimed_by IS NOT NULL AND NEW.claimed_by IS DISTINCT FROM OLD.claimed_by)
+        OR (NEW.verified_by IS NOT NULL AND NEW.verified_by IS DISTINCT FROM OLD.verified_by)) THEN
         RAISE EXCEPTION 'Published oral revisions are immutable';
       END IF;
       IF OLD.withdrawn_at IS NOT NULL AND

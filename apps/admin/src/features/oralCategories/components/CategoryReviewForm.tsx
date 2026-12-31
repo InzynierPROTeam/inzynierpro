@@ -27,6 +27,11 @@ import { useApproveCategoryReviewMutation } from '../hooks/useApproveCategoryRev
 
 type Props = { id: Uuid; review: CategoryReview; catalogue: ManagedOralCategories }
 
+const patchRow =
+  <Row extends { id: string }>(row: Row, patch: Partial<Row>) =>
+  (rows: readonly Row[]) =>
+    rows.map(item => (item.id === row.id ? { ...item, ...patch } : item))
+
 export const CategoryReviewForm = ({ id, review, catalogue }: Props) => {
   const mutation = useApproveCategoryReviewMutation(id)
 
@@ -85,9 +90,7 @@ export const CategoryReviewForm = ({ id, review, catalogue }: Props) => {
                 field.handleChange(movedBy(field.state.value, index, offset))
 
               const update = (patch: Partial<typeof row>) =>
-                field.handleChange(rows =>
-                  rows.map(root => (root.id === row.id ? { ...root, ...patch } : root)),
-                )
+                field.handleChange(patchRow(row, patch))
 
               const choices = catalogue.categories.filter(
                 root =>
@@ -187,9 +190,7 @@ export const CategoryReviewForm = ({ id, review, catalogue }: Props) => {
                     field.handleChange(movedBy(field.state.value, index, offset))
 
                   const update = (patch: Partial<typeof row>) =>
-                    field.handleChange(rows =>
-                      rows.map(child => (child.id === row.id ? { ...child, ...patch } : child)),
-                    )
+                    field.handleChange(patchRow(row, patch))
 
                   const mapChild = (value: string) =>
                     update({ targetId: value ? OralSubcategoryId.make(value) : null })

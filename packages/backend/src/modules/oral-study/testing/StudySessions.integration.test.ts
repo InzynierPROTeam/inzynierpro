@@ -178,7 +178,7 @@ integration('oral study sessions', shared => {
               difficulty: 3,
               importance: [{ pathId, importance: 'core' }],
               drawing: true,
-              experience: null,
+              experience: false,
               calculation: false,
             },
           },
@@ -186,7 +186,11 @@ integration('oral study sessions', shared => {
 
         yield* client.OralQuestionEditing.VerifyOralDraft({
           params,
-          payload: { version: revised.version, verification: Editors.expertCheck },
+          payload: {
+            noChecksReason: 'Pytanie opisowe.',
+            version: revised.version,
+            verification: Editors.expertCheck,
+          },
         })
         yield* client.OralDrafts.PublishOralDraft({
           params,

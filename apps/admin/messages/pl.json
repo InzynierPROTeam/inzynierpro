@@ -633,6 +633,7 @@
     "fragmentMissing": "Bieżące wydanie nie zawiera tej jednostki.",
     "repealed": "(uchylony)",
     "verify": "Zweryfikuj",
+    "noChecksReason": "Jeśli pytanie nie ma sprawdzeń, wyjaśnij dlaczego",
     "verifyTitle": "Weryfikacja pytania",
     "verifyDescription": "Potwierdzasz poprawność tej wersji. Każda zmiana wersji roboczej usuwa weryfikację.",
     "verifiedEdition": "Sprawdzane wydanie: {edition}",

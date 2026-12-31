@@ -62,6 +62,7 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | `next_drafts`              | by queue            | exclusive two-hour claims with reasons and compatible checks  |
 | `verify_draft`             | `content:verify`    | verification of the current draft version                     |
 | `fail_verification`        | `content:verify`    | a failed draft returned to editing                            |
+| `route_draft`              | queue permission    | block or release a draft with a reason                        |
 | `correct_draft`            | `content:edit`      | a corrected version awaiting independent verification         |
 | `read_chamber_data`        | `chambers:manage`   | chambers, and one chamber's contacts, stage dates, sessions   |
 | `propose_chamber_update`   | `chambers:manage`   | a contact or date change, waiting in the queue                |
@@ -104,7 +105,8 @@ Read each question with `read_question`. Use the claimed `kind`, `questionId`, `
 
 - Call `verify_draft` with `originalWording: true` only after confirming independent wording. Supply `quotes` with one entry per essential reference. Each entry gives the one-based `position` in the full reference list, `editionId`, unit `address` and literal `quote`. Use `read_fragment` to check the text. Whitespace, quotation marks and dashes are normalized. The edition must be in force on every assigned path. For a topic or practical question without an essential legal basis, supply expert `reasoning` instead. For oral questions pass all compatible `checkRevisionIds` or explain zero checks in `noChecksReason`.
 - Call `fail_verification` with nonempty `reasons` when the work needs correction. Leave editing to a separate conversation.
-- In the editing conversation claim the failed draft, read the general and question-kind guidelines and call `correct_draft` with the full corrected question, references and classification in the same format as a proposal. Only the active claimant can correct it through MCP. Saving clears the decision and releases the draft for verification again.
+- Use `route_draft` with the claimed kind, questionId, revisionId, version, state, action `needs_review` and a nonempty reason. The draft leaves the queue. After resolving the blocker use action `release` with the same target, state and a resolution reason. The original queue permission applies and the next claimant sees any failed review reasons.
+- In the editing conversation claim the failed draft, read the general and question-kind guidelines and call `correct_draft` with the full corrected question, references and classification in the same format as a proposal. Only the active claimant can correct it through MCP. Saving archives the failed review with the correction client and guideline versions, clears the current decision and releases the draft for verification again.
 
 Admin shows the verification origin, evidence and failure reasons. Publication remains a separate staff action.
 
@@ -155,3 +157,5 @@ Read the images guidelines first. A drawing flag alone never requests an image. 
 ```
 
 For `act_figure`, replace `prompt` with `editionId` and optionally a positive `page` in the official PDF. Private candidate images from `read_candidate` are temporary references for editorial inspection. Never reuse their URLs, asset IDs or pixels in a draft. Only confirmed requests proceed to production. Withdrawing the question or removing the target cancels outstanding requests.
+
+Regional links accept an optional `examSessionId` independently of `recalledSetId`. The session must match the district chamber’s general chamber and any supplied recollection.

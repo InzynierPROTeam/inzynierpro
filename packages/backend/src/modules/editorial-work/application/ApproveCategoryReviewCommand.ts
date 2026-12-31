@@ -49,7 +49,7 @@ export const execute = Effect.fn('EditorialWork.ApproveCategoryReviewCommand.exe
     const { review, workItemId, description } = found.value
 
     if (
-      review.mappings ||
+      Option.isSome(review.mappings) ||
       review.roots.length !== payload.roots.length ||
       review.children.length !== payload.children.length ||
       (!payload.roots.length && !payload.children.length)
@@ -71,7 +71,7 @@ export const execute = Effect.fn('EditorialWork.ApproveCategoryReviewCommand.exe
         return yield* invalid()
       }
 
-      let categoryId = root.targetId
+      let categoryId = Option.getOrUndefined(root.targetId)
 
       if (categoryId) {
         const target = existing.find(row => row.id === categoryId)
@@ -79,12 +79,15 @@ export const execute = Effect.fn('EditorialWork.ApproveCategoryReviewCommand.exe
         if (
           !target ||
           target.kind !== source.kind ||
-          (source.documentId && source.documentId !== Option.getOrNull(target.documentId))
+          (Option.isSome(source.documentId) &&
+            source.documentId.value !== Option.getOrNull(target.documentId))
         ) {
           return yield* invalid()
         }
       } else if (source.kind === documentOralCategory) {
-        const documentId = source.documentId ?? root.documentId
+        const documentId = Option.getOrUndefined(
+          Option.orElse(source.documentId, () => root.documentId),
+        )
 
         if (!documentId) {
           return yield* invalid()
@@ -123,14 +126,14 @@ export const execute = Effect.fn('EditorialWork.ApproveCategoryReviewCommand.exe
         return yield* invalid()
       }
 
-      if (child.targetId) {
-        if (
-          !existing.find(row => row.id === parent)?.children.some(row => row.id === child.targetId)
-        ) {
+      if (Option.isSome(child.targetId)) {
+        const targetId = child.targetId.value
+
+        if (!existing.find(row => row.id === parent)?.children.some(row => row.id === targetId)) {
           return yield* invalid()
         }
 
-        subcategories[child.id] = child.targetId
+        subcategories[child.id] = targetId
       } else {
         const key = parent + '/' + child.name
         const childId = children.get(key) ?? (yield* oralCategoryTree.child(parent, child.name)).id
