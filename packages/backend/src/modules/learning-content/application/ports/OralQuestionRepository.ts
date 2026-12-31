@@ -64,10 +64,12 @@ export class OralQuestionRepository extends Context.Service<
         readonly expertReasoning: Option.Option<string>
       },
     ) => Effect.Effect<void, InfrastructureError>
-    readonly publishableContent: (
-      revisionId: OralRevisionId,
-    ) => Effect.Effect<
-      Option.Option<{ readonly body: AnyRichContent; readonly answer: AnyRichContent }>,
+    readonly publishableContent: (revisionId: OralRevisionId) => Effect.Effect<
+      Option.Option<{
+        readonly body: AnyRichContent
+        readonly answer: AnyRichContent
+        readonly expansion?: Option.Option<AnyRichContent>
+      }>,
       InfrastructureError
     >
     readonly publishDraft: (publication: {

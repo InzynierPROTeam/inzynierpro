@@ -99,6 +99,16 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
       FROM ${questionRevisions}
       WHERE ${questionRevisions.id} = ${revisionId}
         AND ${questionRevisions.publishedAt} IS NULL
+        AND NOT EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(${questionRevisions.classification}->'importance') AS entry
+          WHERE NOT EXISTS (
+            SELECT 1
+            FROM ${pathQuestions}
+            WHERE ${pathQuestions.questionId} = ${questionRevisions.questionId}
+              AND ${pathQuestions.qualificationPathId} = (entry->>'pathId')::uuid
+          )
+        )
       LIMIT 1
     `,
   }),
@@ -144,12 +154,21 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
       'questionId',
       'body',
       'explanation',
+      'classification',
       'authorId',
       'origin',
       'changeKind',
     ),
     Result: createdDraft.Result,
-    execute: ({ questionId, body, explanation, authorId, origin, changeKind }) => sql`
+    execute: ({
+      questionId,
+      body,
+      explanation,
+      classification,
+      authorId,
+      origin,
+      changeKind,
+    }) => sql`
       WITH revision AS (
         SELECT uuidv7() AS id
       )
@@ -158,12 +177,13 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
         questionRevisions.questionId,
         questionRevisions.body,
         questionRevisions.explanation,
+        questionRevisions.classification,
         questionRevisions.changeKind,
         questionRevisions.substantiveRevisionId,
         questionRevisions.authorId,
         questionRevisions.origin,
       )})
-      SELECT revision.id, ${questionId}, ${body}, ${explanation}::jsonb, ${changeKind}, revision.id, ${authorId}, ${origin}
+      SELECT revision.id, ${questionId}, ${body}, ${explanation}::jsonb, ${classification}::jsonb, ${changeKind}, revision.id, ${authorId}, ${origin}
       FROM revision
       RETURNING ${createdDraft.columns}
     `,
@@ -192,10 +212,11 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
         questionRevisions.questionId,
         questionRevisions.body,
         questionRevisions.explanation,
+        questionRevisions.classification,
         questionRevisions.authorId,
         questionRevisions.origin,
       )})
-      SELECT ${questionRevisions.questionId}, ${questionRevisions.body}, ${questionRevisions.explanation}, ${authorId}, ${origin}
+      SELECT ${questionRevisions.questionId}, ${questionRevisions.body}, ${questionRevisions.explanation}, ${questionRevisions.classification}, ${authorId}, ${origin}
       FROM ${questionRevisions}
       WHERE ${questionRevisions.id} = ${sourceRevisionId}
       RETURNING ${createdDraft.columns}
@@ -241,13 +262,16 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
   saveDraft: SqlSchema.findOne({
     Request: Schema.Struct({
       revisionId: QuestionRevisionId,
-      ...questionRevisions.updateSchema('body', 'explanation').fields,
+      replaceClassification: Schema.Boolean,
+      ...questionRevisions.updateSchema('body', 'explanation', 'classification').fields,
     }),
     Result: savedDraft.Result,
-    execute: ({ revisionId, body, explanation }) => sql`
+    execute: ({ revisionId, body, replaceClassification, explanation, classification }) => sql`
       UPDATE ${questionRevisions}
       SET ${Table.names(questionRevisions.body)} = ${body},
         ${Table.names(questionRevisions.explanation)} = ${explanation}::jsonb,
+        ${Table.names(questionRevisions.classification)} = CASE WHEN ${replaceClassification} THEN ${classification}::jsonb ELSE ${questionRevisions.classification} END,
+
         ${Table.names(questionRevisions.draftVersion)} = ${questionRevisions.draftVersion} + 1,
         ${Table.names(questionRevisions.verifiedAt)} = NULL,
         ${Table.names(questionRevisions.verifiedBy)} = NULL,

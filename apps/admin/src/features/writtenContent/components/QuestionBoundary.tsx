@@ -6,6 +6,7 @@ import {
   SuspenseQuery,
   SuspenseQueryWrapper,
 } from '~admin/components/SuspenseQueryBoundary'
+import { ClassificationPaths } from '~admin/features/content/components/ClassificationFields'
 import { staffRouteApi } from '~admin/features/staff/utils'
 import { apiHttpClient } from '~admin/lib/api-client'
 
@@ -36,7 +37,7 @@ const ExistingQuestion: React.FC<React.PropsWithChildren> = ({ children }) => {
       options={getWrittenQuestionQueryOptions(apiHttpClient, session.user.id, { params })}
       isDataEmpty={() => false}
     >
-      {() => children}
+      {question => <ClassificationPaths value={question.paths}>{children}</ClassificationPaths>}
     </SuspenseQuery>
   )
 }

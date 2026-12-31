@@ -2,6 +2,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { Array as Arr, Effect } from 'effect'
 
 import { UnavailableQuestionPath } from './LearningContentErrors.js'
+import { type WrittenClassification } from './QuestionDraft.js'
 
 export const pathChanges = Effect.fnUntraced(function* (input: {
   readonly chosen: ReadonlyArray<QualificationPathId>
@@ -17,5 +18,14 @@ export const pathChanges = Effect.fnUntraced(function* (input: {
   return {
     added: Arr.difference(chosen, input.assigned),
     removed: Arr.difference(input.assigned, chosen),
+  }
+})
+
+export const requireAssignedImportance = Effect.fnUntraced(function* (
+  classification: WrittenClassification | null | undefined,
+  assigned: ReadonlyArray<QualificationPathId>,
+) {
+  if (classification?.importance.some(entry => !assigned.includes(entry.pathId))) {
+    return yield* new UnavailableQuestionPath()
   }
 })

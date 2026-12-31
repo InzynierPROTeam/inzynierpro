@@ -1,7 +1,9 @@
 import type { CreateWrittenQuestionError } from '@inzpro/api-client/modules/written-content'
+import { WrittenClassification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { maximumQuestionBodyLength } from '@inzpro/domain/modules/learning-content/question-draft'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
@@ -10,6 +12,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type { Candidate } from '~admin/features/content/components/CandidateSource'
+import { ClassificationFields } from '~admin/features/content/components/ClassificationFields'
 import { DocumentField } from '~admin/features/content/components/DocumentField'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import {
@@ -37,6 +40,7 @@ const newQuestionSchema = () =>
     answers: writtenAnswers(),
     correctAnswerIndex: Schema.Int,
     explanation: RichContent,
+    classification: WrittenClassification,
     references: draftReferences(),
   })
 
@@ -76,7 +80,17 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated, can
     },
   })
 
-  const resetPaths = () => form.setFieldValue('pathIds', undefined)
+  const changePaths = (ids: Array<QualificationPathId>) => {
+    form.setFieldValue('pathIds', ids)
+    form.setFieldValue('classification.importance', entries =>
+      entries.filter(entry => ids.includes(entry.pathId)),
+    )
+  }
+
+  const resetPaths = () => {
+    form.setFieldValue('pathIds', undefined)
+    form.setFieldValue('classification.importance', [])
+  }
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -114,8 +128,21 @@ export const NewQuestionForm: React.FC<NewQuestionFormProps> = ({ onCreated, can
                     documentId={ReferenceDocumentId.make(documentId)}
                     value={field.state.value}
                     disabled={mutation.isPending}
-                    onChange={field.handleChange}
-                  />
+                    onChange={changePaths}
+                  >
+                    {paths => (
+                      <form.Field name="classification">
+                        {field => (
+                          <ClassificationFields
+                            value={field.state.value}
+                            paths={paths}
+                            disabled={mutation.isPending}
+                            onChange={field.handleChange}
+                          />
+                        )}
+                      </form.Field>
+                    )}
+                  </DocumentPaths>
                 )}
               </form.Field>
             )

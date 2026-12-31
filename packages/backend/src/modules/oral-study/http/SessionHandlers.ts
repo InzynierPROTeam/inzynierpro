@@ -60,6 +60,7 @@ const signedSessionQuestionResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<SessionQuestion>) => [
     question.body,
     question.answer,
+    ...Option.toArray(question.expansion),
     ...questionReferenceContents(references),
   ],
   OralStudyResponseMapper.toSessionQuestionResponse,

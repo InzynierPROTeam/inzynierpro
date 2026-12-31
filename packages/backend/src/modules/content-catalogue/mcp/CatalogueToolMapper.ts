@@ -97,6 +97,7 @@ const toReference = (reference: RevisionReference) => ({
 const toVerification = (revision: WrittenRevision | OralRevision) => ({
   revisionId: revision.revisionId,
   version: revision.version,
+  classification: Option.getOrNull(revision.classification),
   references: revision.references.map(toReference),
   verifiedAt: isoOrNull(revision.verifiedAt),
   expertReasoning: Option.getOrNull(revision.expertReasoning),
@@ -113,6 +114,7 @@ export const toWrittenContent = (revision: WrittenRevision) => ({
   })),
   explanation: toMarkdown(revision.explanation),
   answer: null,
+  expansion: null,
   statistics: { answered: revision.answerCount, correct: revision.correctCount },
 })
 
@@ -122,6 +124,7 @@ export const toOralContent = (revision: OralRevision) => ({
   answers: [],
   explanation: null,
   answer: toMarkdown(revision.answer),
+  expansion: Option.getOrNull(Option.map(revision.expansion, toMarkdown)),
   statistics: {
     hard: revision.hardCount,
     medium: revision.mediumCount,

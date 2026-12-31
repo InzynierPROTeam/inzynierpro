@@ -32,6 +32,10 @@ import {
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
+  QuestionDifficulty,
+  PathImportance,
+} from '@inzpro/domain/modules/learning-content/question-draft'
+import {
   QuestionDraftVersion,
   VerificationReasoning,
   WithdrawalReason,
@@ -285,3 +289,25 @@ export const SourceDocumentsQuery = Schema.Struct({
   ...OffsetPagination.fields,
   search: Schema.optional(Schema.String.check(Schema.isMaxLength(maxDocumentSearchLength))),
 })
+
+export const WrittenClassification = Schema.Struct({
+  difficulty: Schema.NullOr(QuestionDifficulty),
+  importance: Schema.Array(
+    Schema.Struct({ pathId: QualificationPathId, importance: PathImportance }),
+  ).check(
+    Schema.makeFilter(
+      entries => new Set(entries.map(entry => entry.pathId)).size === entries.length,
+    ),
+  ),
+})
+
+export type WrittenClassification = typeof WrittenClassification.Type
+
+export const OralClassification = Schema.Struct({
+  ...WrittenClassification.fields,
+  drawing: Schema.NullOr(Schema.Boolean),
+  calculation: Schema.NullOr(Schema.Boolean),
+  experience: Schema.NullOr(Schema.Boolean),
+})
+
+export type OralClassification = typeof OralClassification.Type

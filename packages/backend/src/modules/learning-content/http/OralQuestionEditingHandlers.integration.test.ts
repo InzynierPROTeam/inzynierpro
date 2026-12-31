@@ -25,9 +25,29 @@ integration('OralQuestionEditingHandlers', shared => {
         const second = yield* create('Drugie pytanie ustne')
         const params = { questionId: first.questionId, revisionId: first.revisionId }
 
+        const expansion = Editors.oralContent('Rozwinięcie').body
+
+        const classification = {
+          difficulty: 2,
+          importance: [{ pathId, importance: 'core' }],
+          drawing: false,
+          calculation: null,
+          experience: true,
+        } as const
+
         const saved = yield* client.OralQuestionEditing.SaveOralDraft({
           params,
-          payload: { version: first.version, ...Editors.oralContent('Pierwsze pytanie, popr.') },
+          payload: {
+            expansion,
+            classification,
+            version: first.version,
+            ...Editors.oralContent('Pierwsze pytanie, popr.'),
+          },
+        })
+
+        expect(yield* client.OralCatalogue.GetOralRevision({ params })).toMatchObject({
+          expansion: { content: expansion },
+          classification,
         })
 
         const stale = yield* Effect.flip(
@@ -69,14 +89,27 @@ integration('OralQuestionEditingHandlers', shared => {
         })
 
         const openedParams = { questionId: first.questionId, revisionId: opened.revisionId }
+        expect(yield* client.OralCatalogue.GetOralRevision({ params: openedParams })).toMatchObject(
+          { classification, expansion: { content: expansion } },
+        )
+
+        const cleared = yield* client.OralQuestionEditing.SaveOralDraft({
+          params: openedParams,
+          payload: {
+            version: opened.version,
+            ...Editors.oralContent('Nowa treść'),
+            classification: null,
+            expansion: null,
+          },
+        })
 
         yield* client.OralQuestionEditing.VerifyOralDraft({
           params: openedParams,
-          payload: { version: opened.version, verification: Editors.expertCheck },
+          payload: { version: cleared.version, verification: Editors.expertCheck },
         })
         yield* client.OralDrafts.PublishOralDraft({
           params: openedParams,
-          payload: { version: opened.version, changeKind: substantiveChange },
+          payload: { version: cleared.version, changeKind: substantiveChange },
         })
         yield* client.OralQuestionEditing.WithdrawOralRevision({
           params,

@@ -72,6 +72,7 @@ export class OralQuestionDrafts extends Context.Service<
       | InfrastructureError
       | OralQuestionNotFound
       | DraftAlreadyOpen
+      | UnavailableQuestionPath
       | ContentImageNotFound
       | ReferencedDocumentNotFound
     >
@@ -120,7 +121,11 @@ export class OralQuestionDrafts extends Context.Service<
             return yield* new OralCategoryNotFound()
           }
 
-          yield* requireStoredImages(storedFiles, [content.body, content.answer])
+          yield* requireStoredImages(storedFiles, [
+            content.body,
+            content.answer,
+            ...(content.expansion ? [content.expansion] : []),
+          ])
           yield* requireReferencedDocuments(referenceDocuments, content.references)
 
           const draft = yield* oralQuestionRepository.createQuestion({
@@ -139,6 +144,8 @@ export class OralQuestionDrafts extends Context.Service<
             available,
             assigned: [],
           })
+
+          yield* PathAssignmentPolicy.requireAssignedImportance(content.classification, added)
 
           if (added.length > 0) {
             const changedAt = yield* DateTime.now
@@ -178,8 +185,19 @@ export class OralQuestionDrafts extends Context.Service<
               return yield* new DraftAlreadyOpen()
             }
 
-            yield* requireStoredImages(storedFiles, [content.body, content.answer])
+            yield* requireStoredImages(storedFiles, [
+              content.body,
+              content.answer,
+              ...(content.expansion ? [content.expansion] : []),
+            ])
             yield* requireReferencedDocuments(referenceDocuments, content.references)
+
+            if (content.classification?.importance.length) {
+              yield* PathAssignmentPolicy.requireAssignedImportance(
+                content.classification,
+                yield* oralQuestionStructureRepository.assignedPathIds(questionId),
+              )
+            }
 
             const copy = yield* oralQuestionRepository.copyRevisionToDraft({
               questionId,

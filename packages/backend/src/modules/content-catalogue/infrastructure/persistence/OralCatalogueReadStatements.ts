@@ -358,7 +358,7 @@ export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
           ${revisionSummary(revisions, questions)},
           ${revisions.draftVersion} AS version,
           ${revisions.body},
-          ${revisions.answer},
+          ${revisions.answer}, ${revisions.classification}, ${revisions.expansion},
           ${revisions.withdrawalReason},
           ${revisions.verifiedAt},
           (

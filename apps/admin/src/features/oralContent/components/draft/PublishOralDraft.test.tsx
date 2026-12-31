@@ -35,6 +35,8 @@ const draft: typeof OralRevision.Encoded = {
   version: 1,
   body: content,
   answer: content,
+  classification: null,
+  expansion: null,
   withdrawalReason: null,
   references: [],
   verification: null,

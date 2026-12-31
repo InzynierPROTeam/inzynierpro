@@ -1,3 +1,4 @@
+import type { ContentPath } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import type { ContentDocumentsResponse } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import type { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
@@ -18,6 +19,7 @@ const isMissing = (paths: ReturnType<typeof documentPaths>): paths is undefined 
 type DocumentPathsProps = {
   documentId: ReferenceDocumentId
   value: ReadonlyArray<QualificationPathId> | undefined
+  children: (paths: ReadonlyArray<ContentPath>) => React.ReactNode
   disabled: boolean
   onChange: (pathIds: Array<QualificationPathId>) => void
 }
@@ -26,6 +28,7 @@ export const DocumentPaths: React.FC<DocumentPathsProps> = ({
   documentId,
   value,
   disabled,
+  children,
   onChange,
 }) => {
   const { session } = staffRouteApi.useRouteContext()
@@ -49,12 +52,15 @@ export const DocumentPaths: React.FC<DocumentPathsProps> = ({
           isDataEmpty={isMissing}
         >
           {paths => (
-            <PathTree
-              paths={paths}
-              value={value ?? paths.map(path => path.id)}
-              onValueChange={onChange}
-              disabled={disabled}
-            />
+            <>
+              <PathTree
+                paths={paths}
+                value={value ?? paths.map(path => path.id)}
+                onValueChange={onChange}
+                disabled={disabled}
+              />
+              {children(paths.filter(path => value === undefined || value.includes(path.id)))}
+            </>
           )}
         </SuspenseQuery>
       </SuspenseQueryWrapper>

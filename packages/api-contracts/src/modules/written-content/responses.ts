@@ -22,6 +22,7 @@ import {
   RevisionVerification,
   revisionSummaryFields,
 } from '~api-contracts/modules/content-catalogue/responses.js'
+import { WrittenClassification } from '~api-contracts/modules/learning-content/requests.js'
 import { ResolvedRichContent } from '~api-contracts/modules/learning-content/responses.js'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
@@ -91,6 +92,7 @@ export const WrittenRevision = Schema.Struct({
   version: QuestionDraftVersion,
   body: Schema.NonEmptyString,
   answers: Schema.Array(WrittenRevisionAnswer),
+  classification: Schema.NullOr(WrittenClassification),
   explanation: ResolvedRichContent,
   withdrawalReason: Schema.NullOr(Schema.String),
   references: Schema.Array(RevisionReference),

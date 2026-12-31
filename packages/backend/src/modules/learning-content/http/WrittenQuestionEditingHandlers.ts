@@ -40,6 +40,10 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
           }),
         ),
         Effect.catchTags({
+          UnavailableQuestionPath: () =>
+            Effect.fail(
+              new QuestionPathUnavailable({ message: 'Importance requires an assigned path.' }),
+            ),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           StaleDraft: () => Effect.fail(new WrittenDraftConflict()),

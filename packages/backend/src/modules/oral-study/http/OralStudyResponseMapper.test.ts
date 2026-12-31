@@ -91,6 +91,7 @@ describe('OralStudyResponseMapper', () => {
           oralRevisionId: revisionIdOf(1),
           body: paragraphs('Question'),
           answer: paragraphs('Because'),
+          expansion: Option.none(),
           learning: {
             hardCount: count(1),
             mediumCount: count(0),

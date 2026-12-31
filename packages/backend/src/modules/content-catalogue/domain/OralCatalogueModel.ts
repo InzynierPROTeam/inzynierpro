@@ -21,6 +21,7 @@ import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recall
 import { WorkItemCount } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
+import { OralClassification } from '~backend/modules/learning-content/public.js'
 
 import {
   ContentPath,
@@ -102,6 +103,8 @@ export const OralRevisionHead = Schema.Struct({
   version: QuestionDraftVersion,
   body: AnyRichContent,
   answer: AnyRichContent,
+  classification: Schema.OptionFromNullOr(OralClassification),
+  expansion: Schema.OptionFromNullOr(AnyRichContent),
   ...revisionVerificationFields,
   hardCount: LearnerAnswerCount,
   mediumCount: LearnerAnswerCount,

@@ -1,6 +1,7 @@
 import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
 import { RichText } from '@inzpro/ui/components/rich-text'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
+import { ClassificationSummary } from '~admin/features/content/components/ClassificationFields'
 import { ReferenceList } from '~admin/features/content/components/ReferenceList'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
 import { m } from '~admin/paraglide/messages.js'
@@ -11,6 +12,7 @@ type OralRevisionContentProps = { revision: OralRevision }
 
 export const OralRevisionContent: React.FC<OralRevisionContentProps> = ({ revision }) => (
   <div className="flex min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
+    {revision.classification && <ClassificationSummary value={revision.classification} />}
     <div className="flex min-w-0 flex-col gap-2">
       <span className="text-muted-foreground text-xs font-medium">{m['content.body']()}</span>
       <RichText
@@ -25,6 +27,17 @@ export const OralRevisionContent: React.FC<OralRevisionContentProps> = ({ revisi
         assets={revision.answer.assets}
       />
     </div>
+    {revision.expansion && (
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="text-muted-foreground text-xs font-medium">
+          {m['classification.expansion']()}
+        </span>
+        <RichText
+          content={revision.expansion.content}
+          assets={revision.expansion.assets}
+        />
+      </div>
+    )}
     {revision.references.length > 0 && (
       <div className="flex min-w-0 flex-col gap-2">
         <span className="text-muted-foreground text-xs font-medium">

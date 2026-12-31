@@ -22,6 +22,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Schema } from 'effect'
 import { catalogueSearch } from '~api-contracts/modules/content-catalogue/requests.js'
+import { OralClassification } from '~api-contracts/modules/learning-content/requests.js'
 import { RecallSource } from '~api-contracts/modules/learning-content/requests.js'
 import {
   draftPathIds,
@@ -55,6 +56,8 @@ export const OralChambersQuery = Schema.Struct({
 
 export const OralDraftContent = Schema.Struct({
   body: draftRichContent,
+  classification: Schema.optionalKey(Schema.NullOr(OralClassification)),
+  expansion: Schema.optionalKey(Schema.NullOr(draftRichContent)),
   answer: draftRichContent,
   references: draftReferences,
 })

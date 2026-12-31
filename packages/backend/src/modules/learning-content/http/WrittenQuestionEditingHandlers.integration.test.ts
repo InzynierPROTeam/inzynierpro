@@ -5,13 +5,62 @@ import {
   substantiveChange,
 } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
+import { otherExamConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
+import * as SourceFixtures from '~backend/testing/SourceFixtures.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
 import * as Editors from '../testing/Editors.js'
 
 integration('WrittenQuestionEditingHandlers', shared => {
   shared.layer(Editors.editingRuntime)(it => {
+    it.effect(
+      'only classifies assigned paths and keeps their separate importance across revisions',
+      () =>
+        Effect.gen(function* () {
+          const { client } = yield* Editors.editor
+          const { pathId, documentId } = yield* Editors.pathWithDocument
+          const second = yield* pathOf(otherExamConfiguration)
+
+          const classification = {
+            difficulty: 1,
+            importance: [
+              { pathId, importance: 'core' },
+              { pathId: second, importance: 'supplementary' },
+            ],
+          } as const
+
+          const payload = { documentId, ...Editors.writtenContent('Dwie ścieżki'), classification }
+          expect(
+            (yield* Effect.flip(client.WrittenDrafts.CreateWrittenQuestion({ payload })))._tag,
+          ).toBe('QuestionPathUnavailable')
+          yield* SourceFixtures.attachPathDocument(second, documentId)
+
+          const { questionId, revisionId, version } =
+            yield* client.WrittenDrafts.CreateWrittenQuestion({ payload })
+
+          const params = { questionId, revisionId }
+          yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
+            params,
+            payload: { version, verification: Editors.expertCheck },
+          })
+          yield* client.WrittenDrafts.PublishWrittenDraft({
+            params,
+            payload: { version, changeKind: null },
+          })
+
+          const copy = yield* client.WrittenDrafts.OpenWrittenDraft({
+            params: { questionId },
+            query: {},
+          })
+
+          expect(
+            (yield* client.WrittenCatalogue.GetWrittenRevision({
+              params: { questionId, revisionId: copy.revisionId },
+            })).classification,
+          ).toEqual(classification)
+        }),
+    )
     it.effect('saves, verifies, publishes, revises and withdraws a question', () =>
       Effect.gen(function* () {
         const { client } = yield* Editors.editor

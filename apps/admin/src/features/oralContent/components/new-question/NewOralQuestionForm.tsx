@@ -1,5 +1,7 @@
 import type { CreateOralQuestionError } from '@inzpro/api-client/modules/oral-content'
+import { OralClassification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { hasRichContent, paragraphs, RichContent } from '@inzpro/rich-content/rich-content'
 import { Button } from '@inzpro/ui/components/button'
 import { FieldGroup } from '@inzpro/ui/components/field'
@@ -9,6 +11,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
 import type { Candidate } from '~admin/features/content/components/CandidateSource'
+import { OralClassificationFields } from '~admin/features/content/components/ClassificationFields'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { RichContentField } from '~admin/features/content/components/RichContentField'
 import { draftReferences, pathIds } from '~admin/features/content/validation'
@@ -33,6 +36,8 @@ const newOralQuestionSchema = () =>
     answer: RichContent.check(
       Schema.makeFilter(hasRichContent, { message: m['content.answerRequired']() }),
     ),
+    classification: OralClassification,
+    expansion: RichContent,
     references: draftReferences(),
   })
 
@@ -82,7 +87,17 @@ export const NewOralQuestionForm = ({ candidate }: NewOralQuestionFormProps) => 
     },
   })
 
-  const resetPaths = () => form.setFieldValue('pathIds', undefined)
+  const changePaths = (ids: Array<QualificationPathId>) => {
+    form.setFieldValue('pathIds', ids)
+    form.setFieldValue('classification.importance', entries =>
+      entries.filter(entry => ids.includes(entry.pathId)),
+    )
+  }
+
+  const resetPaths = () => {
+    form.setFieldValue('pathIds', undefined)
+    form.setFieldValue('classification.importance', [])
+  }
 
   const submitForm = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -120,8 +135,21 @@ export const NewOralQuestionForm = ({ candidate }: NewOralQuestionFormProps) => 
                     categoryId={categoryId}
                     value={field.state.value}
                     disabled={mutation.isPending}
-                    onChange={field.handleChange}
-                  />
+                    onChange={changePaths}
+                  >
+                    {paths => (
+                      <form.Field name="classification">
+                        {field => (
+                          <OralClassificationFields
+                            value={field.state.value}
+                            paths={paths}
+                            disabled={mutation.isPending}
+                            onChange={field.handleChange}
+                          />
+                        )}
+                      </form.Field>
+                    )}
+                  </CategoryPaths>
                 )}
               </form.Field>
             )
@@ -143,6 +171,18 @@ export const NewOralQuestionForm = ({ candidate }: NewOralQuestionFormProps) => 
           {field => (
             <RichContentField
               label={m['oralContent.answer']()}
+              value={field.state.value}
+              errors={field.state.meta.errors}
+              invalid={!field.state.meta.isValid}
+              disabled={mutation.isPending}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <form.Field name="expansion">
+          {field => (
+            <RichContentField
+              label={m['classification.expansion']()}
               value={field.state.value}
               errors={field.state.meta.errors}
               invalid={!field.state.meta.isValid}

@@ -1,4 +1,5 @@
 import type { SaveWrittenDraftError } from '@inzpro/api-client/modules/written-content'
+import { WrittenClassification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import type { WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
 import {
   maximumQuestionBodyLength,
@@ -14,7 +15,11 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
-import { useId } from 'react'
+import { use, useId } from 'react'
+import {
+  ClassificationFields,
+  ClassificationPaths,
+} from '~admin/features/content/components/ClassificationFields'
 import { OutdatedVerificationNotice } from '~admin/features/content/components/OutdatedVerificationNotice'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
@@ -40,6 +45,7 @@ const draftSchema = () =>
     answers: writtenAnswers(),
     correctAnswerIndex: Schema.Int,
     explanation: RichContent,
+    classification: WrittenClassification,
     references: draftReferences(),
   })
 
@@ -57,6 +63,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
   discardWarning,
 }) => {
   const { questionId } = questionRouteApi.useParams()
+  const paths = use(ClassificationPaths).filter(path => path.assigned)
   const formId = useId()
 
   const mutation = useSaveDraftMutation()
@@ -66,13 +73,20 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(draftSchema())) },
     onSubmit: ({ value }) => {
+      const classification = {
+        ...value.classification,
+        importance: value.classification.importance.filter(entry =>
+          paths.some(path => path.id === entry.pathId),
+        ),
+      }
+
       const request = {
         params: { questionId, revisionId: revision.revisionId },
-        payload: { version: value.version, ...toDraftContent(value) },
+        payload: { version: value.version, ...toDraftContent({ ...value, classification }) },
       }
 
       const saved = mutation.mutateAsync(request, {
-        onSuccess: ({ version }) => form.reset({ ...value, version }),
+        onSuccess: ({ version }) => form.reset({ ...value, classification, version }),
       })
 
       void toast.promise(saved, {
@@ -83,6 +97,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
             Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
               m['content.conflict'](),
             ),
+            Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
             Match.orElse(() => m['content.saveFailed']()),
@@ -113,6 +128,16 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
         noValidate
       >
         <FieldGroup>
+          <form.Field name="classification">
+            {field => (
+              <ClassificationFields
+                value={field.state.value}
+                paths={paths}
+                disabled={mutation.isPending}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
           <form.Field name="body">
             {field => (
               <QuestionBodyField

@@ -51,6 +51,10 @@ export const toOralRevisionResponse = (
   ...CatalogueResponseMapper.toRevisionSummaryResponse(revision),
   version: revision.version,
   body: toResolvedRichContentResponse(revision.body, addresses),
+  classification: Option.getOrNull(revision.classification),
+  expansion: Option.getOrNull(
+    Option.map(revision.expansion, value => toResolvedRichContentResponse(value, addresses)),
+  ),
   answer: toResolvedRichContentResponse(revision.answer, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
   references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),

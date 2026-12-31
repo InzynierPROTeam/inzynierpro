@@ -15,6 +15,7 @@ export type QuestionDetails = {
   readonly oralRevisionId: OralRevisionId
   readonly body: RichContent
   readonly answer: RichContent
+  readonly expansion: Option.Option<RichContent>
   readonly learning: {
     readonly hardCount: QuestionCount
     readonly mediumCount: QuestionCount

@@ -156,3 +156,16 @@ test('a draft with unsaved changes cannot be verified', async () => {
 
   expect(button('Zweryfikuj')?.disabled).toBe(true)
 })
+
+test('saves an explicit difficulty and leaves unknown importance unset', async () => {
+  await page.render(Editor, contentEditPermission)
+  const difficulty = document.querySelector<HTMLElement>('[aria-label="Trudność"]')!
+  await act(async () => difficulty.click())
+  await act(async () => option('2').click())
+  await press('Zapisz wersję roboczą')
+  await vi.waitFor(async () =>
+    expect(await page.sentPayload()).toMatchObject({
+      classification: { difficulty: 2, importance: [] },
+    }),
+  )
+})

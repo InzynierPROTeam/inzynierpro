@@ -38,13 +38,16 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
             actorId: user.id,
             target: { ...params, version: payload.version },
             content: {
-              body: payload.body,
-              answer: payload.answer,
+              ...payload,
               references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
         ),
         Effect.catchTags({
+          UnavailableQuestionPath: () =>
+            Effect.fail(
+              new QuestionPathUnavailable({ message: 'Importance requires an assigned path.' }),
+            ),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
           StaleDraft: () => Effect.fail(new OralDraftConflict()),

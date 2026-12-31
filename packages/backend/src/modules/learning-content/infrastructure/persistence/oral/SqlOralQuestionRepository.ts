@@ -75,6 +75,9 @@ export const layer = Layer.effect(
             body: content.body,
             bodyText: plainText(content.body),
             answer: content.answer,
+            classification: Option.fromNullishOr(content.classification),
+            expansion: Option.fromNullishOr(content.expansion),
+
             authorId: Option.some(authorId),
             origin,
             changeKind: Option.some(changeKind),
@@ -103,10 +106,14 @@ export const layer = Layer.effect(
         content,
       ) {
         const { version } = yield* statements.saveDraft({
+          replaceExpansion: content.expansion !== undefined,
+          replaceClassification: content.classification !== undefined,
           revisionId,
           body: content.body,
           bodyText: plainText(content.body),
           answer: content.answer,
+          classification: Option.fromNullishOr(content.classification),
+          expansion: Option.fromNullishOr(content.expansion),
         })
 
         yield* statements.deleteReferences(revisionId)

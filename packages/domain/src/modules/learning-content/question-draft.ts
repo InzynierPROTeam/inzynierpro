@@ -137,3 +137,17 @@ export const hasDistinctAnswers = (answers: ReadonlyArray<Pick<WrittenAnswerDraf
 
 export const hasSingleCorrectAnswer = (answers: ReadonlyArray<WrittenAnswerDraft>) =>
   answers.filter(answer => answer.isCorrect).length === 1
+
+export const coreImportance = 'core'
+export const standardImportance = 'standard'
+export const supplementaryImportance = 'supplementary'
+
+export const importanceValues = [
+  coreImportance,
+  standardImportance,
+  supplementaryImportance,
+] as const
+
+export const PathImportance = Schema.Literals(importanceValues)
+export const difficultyValues = [1, 2, 3] as const
+export const QuestionDifficulty = Schema.Literals(difficultyValues)

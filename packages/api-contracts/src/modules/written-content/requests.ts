@@ -18,6 +18,7 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { catalogueSearch } from '~api-contracts/modules/content-catalogue/requests.js'
+import { WrittenClassification } from '~api-contracts/modules/learning-content/requests.js'
 import { RecallSource } from '~api-contracts/modules/learning-content/requests.js'
 import { draftPathIds, draftReferences } from '~api-contracts/modules/learning-content/requests.js'
 import { OffsetPagination, offsetSort } from '~api-contracts/utils/pagination.js'
@@ -56,6 +57,7 @@ export const WrittenDraftContent = Schema.Struct({
     Schema.makeFilter(hasDistinctAnswers, { message: 'The answers must differ.' }),
     Schema.makeFilter(hasSingleCorrectAnswer, { message: 'Exactly one answer must be correct.' }),
   ),
+  classification: Schema.optionalKey(Schema.NullOr(WrittenClassification)),
   explanation: RichContent,
   references: draftReferences,
 })

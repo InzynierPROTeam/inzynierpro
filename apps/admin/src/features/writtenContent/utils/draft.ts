@@ -1,3 +1,4 @@
+import { type WrittenClassification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import { type WrittenRevision } from '@inzpro/api-contracts/modules/written-content/responses'
 import {
   writtenAnswerCount,
@@ -14,6 +15,7 @@ import {
 import type { DraftReferenceValue } from '~admin/features/content/validation'
 
 type DraftValues = {
+  classification: WrittenClassification
   version: QuestionDraftVersion
   body: string
   answers: Array<string>
@@ -30,6 +32,7 @@ type NewQuestionValues = Omit<DraftValues, 'version'> & {
 export const emptyQuestion = (): NewQuestionValues => ({
   documentId: '',
   pathIds: undefined,
+  classification: { difficulty: null, importance: [] },
   body: '',
   answers: Array.from({ length: writtenAnswerCount }, () => ''),
   correctAnswerIndex: 0,
@@ -39,6 +42,7 @@ export const emptyQuestion = (): NewQuestionValues => ({
 
 export const toDraft = (revision: WrittenRevision): DraftValues => ({
   version: revision.version,
+  classification: revision.classification ?? { difficulty: null, importance: [] },
   body: revision.body,
   answers: revision.answers.map(answer => answer.text),
   correctAnswerIndex: revision.answers.findIndex(answer => answer.isCorrect),
@@ -47,6 +51,7 @@ export const toDraft = (revision: WrittenRevision): DraftValues => ({
 })
 
 export const toDraftContent = ({
+  classification,
   body,
   answers,
   correctAnswerIndex,
@@ -59,5 +64,6 @@ export const toDraftContent = ({
     isCorrect: index === correctAnswerIndex,
   })),
   explanation,
+  classification,
   references: toReferencePayload(references),
 })

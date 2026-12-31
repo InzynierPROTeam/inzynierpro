@@ -4,6 +4,7 @@ import { RichText } from '@inzpro/ui/components/rich-text'
 import { Skeleton } from '@inzpro/ui/components/skeleton'
 import { CircleCheck } from 'lucide-react'
 import { cx } from 'tailwind-variants'
+import { ClassificationSummary } from '~admin/features/content/components/ClassificationFields'
 import { ReferenceList } from '~admin/features/content/components/ReferenceList'
 import { VerificationStatus } from '~admin/features/content/components/VerificationStatus'
 import { m } from '~admin/paraglide/messages.js'
@@ -15,6 +16,7 @@ type RevisionContentProps = {
 
 export const RevisionContent: React.FC<RevisionContentProps> = ({ revision, changed }) => (
   <div className="flex min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
+    {revision.classification && <ClassificationSummary value={revision.classification} />}
     <RevisionPart
       title={m['content.body']()}
       changed={changed?.body}

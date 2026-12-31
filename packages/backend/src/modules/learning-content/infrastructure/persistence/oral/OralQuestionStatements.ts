@@ -53,7 +53,11 @@ const publication = Table.select({
   withdrawn: Table.expression(Schema.Boolean)`${oralRevisions.withdrawnAt} IS NOT NULL`,
 })
 
-const PublishableRecord = Schema.Struct({ body: AnyRichContent, answer: AnyRichContent })
+const PublishableRecord = Schema.Struct({
+  body: AnyRichContent,
+  answer: AnyRichContent,
+  expansion: Schema.OptionFromNullOr(AnyRichContent),
+})
 
 const createdQuestion = Table.select(oralQuestions.pick('id'))
 
@@ -91,10 +95,20 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
     Request: OralRevisionId,
     Result: PublishableRecord,
     execute: revisionId => sql`
-      SELECT ${oralRevisions.body}, ${oralRevisions.answer}
+      SELECT ${oralRevisions.body}, ${oralRevisions.answer}, ${oralRevisions.expansion}
       FROM ${oralRevisions}
       WHERE ${oralRevisions.id} = ${revisionId}
         AND ${oralRevisions.publishedAt} IS NULL
+        AND NOT EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(${oralRevisions.classification}->'importance') AS entry
+          WHERE NOT EXISTS (
+            SELECT 1
+            FROM ${pathOralQuestions}
+            WHERE ${pathOralQuestions.questionId} = ${oralRevisions.questionId}
+              AND ${pathOralQuestions.qualificationPathId} = (entry->>'pathId')::uuid
+          )
+        )
       LIMIT 1
     `,
   }),
@@ -133,12 +147,24 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
       'body',
       'bodyText',
       'answer',
+      'classification',
+      'expansion',
       'authorId',
       'origin',
       'changeKind',
     ),
     Result: createdDraft.Result,
-    execute: ({ questionId, body, bodyText, answer, authorId, origin, changeKind }) => sql`
+    execute: ({
+      questionId,
+      body,
+      bodyText,
+      answer,
+      classification,
+      expansion,
+      authorId,
+      origin,
+      changeKind,
+    }) => sql`
       WITH revision AS (
         SELECT uuidv7() AS id
       )
@@ -148,12 +174,14 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
         oralRevisions.body,
         oralRevisions.bodyText,
         oralRevisions.answer,
+        oralRevisions.classification,
+        oralRevisions.expansion,
         oralRevisions.changeKind,
         oralRevisions.substantiveRevisionId,
         oralRevisions.authorId,
         oralRevisions.origin,
       )})
-      SELECT revision.id, ${questionId}, ${body}::jsonb, ${bodyText}, ${answer}::jsonb, ${changeKind}, revision.id, ${authorId}, ${origin}
+      SELECT revision.id, ${questionId}, ${body}::jsonb, ${bodyText}, ${answer}::jsonb, ${classification}::jsonb, ${expansion}::jsonb, ${changeKind}, revision.id, ${authorId}, ${origin}
       FROM revision
       RETURNING ${createdDraft.columns}
     `,
@@ -183,11 +211,13 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
         oralRevisions.body,
         oralRevisions.bodyText,
         oralRevisions.answer,
+        oralRevisions.classification,
+        oralRevisions.expansion,
         oralRevisions.authorId,
         oralRevisions.origin,
         oralRevisions.substantiveRevisionId,
       )})
-      SELECT revision.id, ${oralRevisions.questionId}, ${oralRevisions.body}, ${oralRevisions.bodyText}, ${oralRevisions.answer}, ${authorId}, ${origin}, revision.id
+      SELECT revision.id, ${oralRevisions.questionId}, ${oralRevisions.body}, ${oralRevisions.bodyText}, ${oralRevisions.answer}, ${oralRevisions.classification}, ${oralRevisions.expansion}, ${authorId}, ${origin}, revision.id
       FROM ${oralRevisions}
       CROSS JOIN revision
       WHERE ${oralRevisions.id} = ${sourceRevisionId}
@@ -214,14 +244,29 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
   saveDraft: SqlSchema.findOne({
     Request: Schema.Struct({
       revisionId: OralRevisionId,
-      ...oralRevisions.updateSchema('body', 'bodyText', 'answer').fields,
+      replaceClassification: Schema.Boolean,
+      replaceExpansion: Schema.Boolean,
+      ...oralRevisions.updateSchema('body', 'bodyText', 'answer', 'classification', 'expansion')
+        .fields,
     }),
     Result: savedDraft.Result,
-    execute: ({ revisionId, body, bodyText, answer }) => sql`
+    execute: ({
+      revisionId,
+      body,
+      replaceExpansion,
+      replaceClassification,
+      bodyText,
+      answer,
+      classification,
+      expansion,
+    }) => sql`
       UPDATE ${oralRevisions}
       SET ${Table.names(oralRevisions.body)} = ${body}::jsonb,
         ${Table.names(oralRevisions.bodyText)} = ${bodyText},
         ${Table.names(oralRevisions.answer)} = ${answer}::jsonb,
+        ${Table.names(oralRevisions.classification)} = CASE WHEN ${replaceClassification} THEN ${classification}::jsonb ELSE ${oralRevisions.classification} END,
+        ${Table.names(oralRevisions.expansion)} = CASE WHEN ${replaceExpansion} THEN ${expansion}::jsonb ELSE ${oralRevisions.expansion} END,
+
         ${Table.names(oralRevisions.draftVersion)} = ${oralRevisions.draftVersion} + 1,
         ${Table.names(oralRevisions.verifiedAt)} = NULL,
         ${Table.names(oralRevisions.verifiedBy)} = NULL,

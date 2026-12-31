@@ -51,6 +51,7 @@ export type SessionQuestion = {
   readonly oralRevisionId: OralRevisionId
   readonly body: RichContent
   readonly answer: RichContent
+  readonly expansion: Option.Option<RichContent>
   readonly note: Option.Option<QuestionNote>
   readonly isFavorite: boolean
   readonly isWithdrawn: boolean

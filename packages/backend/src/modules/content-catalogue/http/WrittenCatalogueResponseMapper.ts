@@ -52,6 +52,7 @@ export const toWrittenRevisionResponse = (
   version: revision.version,
   body: revision.body,
   answers: revision.answers,
+  classification: Option.getOrNull(revision.classification),
   explanation: toResolvedRichContentResponse(revision.explanation, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
   references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
