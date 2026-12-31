@@ -135,6 +135,54 @@ integration('OralQuestionEditingHandlers', shared => {
       }),
     )
 
+    it.effect(
+      'editing only the expansion invalidates verification and preserves classification',
+      () =>
+        Effect.gen(function* () {
+          const { client } = yield* Editors.editor
+          const pathId = yield* pathOf(examConfiguration)
+          const categoryId = yield* Editors.oralCategoryOn(pathId)
+          const content = Editors.oralContent('Pytanie z rozwinięciem')
+
+          const classification = {
+            difficulty: 2,
+            drawing: false,
+            experience: null,
+            calculation: true,
+            importance: [{ pathId, importance: 'standard' }],
+          } as const
+
+          const { questionId, revisionId, version } = yield* client.OralDrafts.CreateOralQuestion({
+            payload: { ...content, categoryId, classification },
+          })
+
+          const params = { questionId, revisionId }
+          yield* client.OralQuestionEditing.VerifyOralDraft({
+            params,
+            payload: { version, verification: Editors.expertCheck },
+          })
+          const expansion = Editors.oralContent('Dodatkowy przykład').body
+
+          const saved = yield* client.OralQuestionEditing.SaveOralDraft({
+            params,
+            payload: { version, ...content, expansion },
+          })
+
+          expect(yield* client.OralCatalogue.GetOralRevision({ params })).toMatchObject({
+            classification,
+            expansion: { content: expansion },
+            verification: null,
+          })
+          expect(
+            (yield* Effect.flip(
+              client.OralDrafts.PublishOralDraft({
+                params,
+                payload: { version: saved.version, changeKind: null },
+              }),
+            ))._tag,
+          ).toBe('OralDraftNotVerified')
+        }),
+    )
     it.effect('refuses a visitor without team access', () =>
       Effect.gen(function* () {
         const outsider = yield* staffVisitor(noTeamAccess)

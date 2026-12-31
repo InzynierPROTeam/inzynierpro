@@ -39,6 +39,7 @@ const revision = {
   isCurrent: true,
   version: 1,
   body: 'Kto prowadzi dziennik budowy?',
+  classification: Option.some({ difficulty: 2, importance: [] }),
   explanation: paragraphs('Kierownik.'),
   withdrawalReason: Option.none(),
   verifiedAt: Option.some(createdAt),
@@ -224,6 +225,7 @@ describe('CatalogueTools', () => {
 
       expect(result.structuredContent).toMatchObject({
         published: {
+          classification: { difficulty: 2, importance: [] },
           explanation: 'Kierownik.',
           statistics: { answered: 10, correct: 7 },
         },
