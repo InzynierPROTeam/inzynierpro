@@ -9,12 +9,14 @@ describe('ContentProposalToolkit', () => {
     const tools = Object.values(ContentProposalToolkit.tools)
 
     expect(tools.map(tool => tool.name)).toEqual([
+      'add_regional_link',
       'propose_written_question',
       'propose_oral_question',
       'propose_knowledge_check',
       'propose_question_fix',
     ])
     expect(tools.map(tool => Context.get(tool.annotations, Tool.Destructive))).toEqual([
+      false,
       false,
       false,
       false,

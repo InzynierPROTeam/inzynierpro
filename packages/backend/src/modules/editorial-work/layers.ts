@@ -1,7 +1,10 @@
 import { Layer } from 'effect'
 import { McpServer } from 'effect/ai'
 
+import { CandidateConversions } from './application/CandidateConversions.js'
+import { CandidateEditingService } from './application/CandidateEditingService.js'
 import { CandidateIntakeService } from './application/CandidateIntakeService.js'
+import { CandidateSourcesService } from './application/CandidateSourcesService.js'
 import { GuidelinesVersions } from './application/guidelines/GuidelinesVersions.js'
 import { ReferenceCheckRecords } from './application/ReferenceCheckRecords.js'
 import { ReferenceChecks } from './application/ReferenceChecks.js'
@@ -19,6 +22,7 @@ import { WorkItems } from './application/WorkItems.js'
 import * as CandidateHandlers from './http/CandidateHandlers.js'
 import * as GuidelinesHandlers from './http/GuidelinesHandlers.js'
 import * as WorkItemHandlers from './http/WorkItemHandlers.js'
+import * as CandidateExpiryQueue from './infrastructure/jobs/CandidateExpiryQueue.js'
 import * as SqlCandidateReader from './infrastructure/persistence/SqlCandidateReader.js'
 import * as SqlCandidateRepository from './infrastructure/persistence/SqlCandidateRepository.js'
 import * as SqlChamberDataCheckReader from './infrastructure/persistence/SqlChamberDataCheckReader.js'
@@ -29,12 +33,20 @@ import * as SqlReferenceCheckReader from './infrastructure/persistence/SqlRefere
 import * as SqlReferenceCheckRepository from './infrastructure/persistence/SqlReferenceCheckRepository.js'
 import * as SqlWorkItemReader from './infrastructure/persistence/SqlWorkItemReader.js'
 import * as SqlWorkItemRepository from './infrastructure/persistence/SqlWorkItemRepository.js'
+import * as CandidateExpiryHandler from './jobs/CandidateExpiryHandler.js'
 import { CandidateToolkit } from './mcp/CandidateToolkit.js'
 import * as CandidateTools from './mcp/CandidateTools.js'
 import { GuidelinesToolkit } from './mcp/GuidelinesToolkit.js'
 import * as GuidelinesTools from './mcp/GuidelinesTools.js'
 import { OralCategoryToolkit } from './mcp/OralCategoryToolkit.js'
 import * as OralCategoryTools from './mcp/OralCategoryTools.js'
+
+export const queues = CandidateExpiryQueue.layer
+export const scheduleCandidateExpiries = CandidateExpiryQueue.scheduleExpiries
+
+export const consumeCandidateExpiries = CandidateExpiryQueue.CandidateExpiryQueue.use(queue =>
+  queue.process(CandidateExpiryHandler.handle),
+)
 
 export const adapters = Layer.mergeAll(
   SqlChamberDataCheckReader.layer,
@@ -50,6 +62,9 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  CandidateSourcesService.layer,
+  CandidateConversions.layer,
+  CandidateEditingService.layer,
   CandidateIntakeService.layer,
   ChamberDataWork.layer,
   ChamberProposalWork.layer,

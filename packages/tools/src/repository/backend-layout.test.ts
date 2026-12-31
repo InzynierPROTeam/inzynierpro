@@ -116,6 +116,7 @@ const workflowHelpers = {
 
 const helpers = {
   'editorial-work': [
+    'CandidateConversions',
     'work-items/ChamberDataWork',
     'work-items/ChamberProposalWork',
     'work-items/EditionReviewItems',
@@ -199,6 +200,7 @@ const helpers = {
     'EditedQuestions',
     'EditorialQuestions',
     'oral/OralCategoryTree',
+    'oral/RegionalLinks',
     'oral/OralQuestionDrafts',
     'PublishedQuestionRevisions',
     'QuestionPaths',

@@ -3,8 +3,13 @@ import { staffRole } from '@inzpro/domain/common/role'
 import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
 import { Effect, Layer } from 'effect'
 import { McpProtocol, McpServer, McpTest } from 'effect/ai'
-import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
 import {
+  CandidateConversions,
+  GuidelinesVersions,
+  ProposalWork,
+} from '~backend/modules/editorial-work/public.js'
+import {
+  RegionalLinks,
   ContentProposals,
   KnowledgeCheckDrafts,
   OralQuestionDrafts,
@@ -23,6 +28,8 @@ import { ContentProposalToolkit } from './ContentProposalToolkit.js'
 import * as ContentProposalTools from './ContentProposalTools.js'
 
 type Provided =
+  | CandidateConversions
+  | RegionalLinks
   | CurrentStaff
   | ProposalLimits
   | StaffAccess

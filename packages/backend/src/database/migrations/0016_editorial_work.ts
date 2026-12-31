@@ -168,6 +168,8 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     batch_id uuid NOT NULL,
     origin text NOT NULL,
+    claimed_by uuid REFERENCES users ON DELETE SET NULL,
+    claim_expires_at timestamptz(3),
     recalled_position smallint,
     UNIQUE (batch_id, recalled_position),
     CHECK ((origin = 'recalled') = (recalled_position IS NOT NULL)),
@@ -180,6 +182,7 @@ export default Effect.gen(function* () {
     FOREIGN KEY (batch_id,origin) REFERENCES candidate_batches(id,origin),
     CHECK ((origin = 'initial') = (external_id IS NOT NULL))
   )`
+  yield* sql`CREATE INDEX candidate_expiry ON question_candidates(claim_expires_at) WHERE status='claimed'`
   yield* sql`CREATE INDEX candidate_queue ON question_candidates(batch_id,status,kind,id)`
   yield* sql`CREATE TABLE candidate_events (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -195,7 +198,7 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX candidate_history ON candidate_events(candidate_id,id)`
   yield* sql`CREATE TABLE candidate_links (
     candidate_id uuid NOT NULL REFERENCES question_candidates ON DELETE CASCADE,
-    target_type text NOT NULL CHECK (target_type IN ('draft','question','work_item')),
+    target_type text NOT NULL CHECK (target_type IN ('draft','question','work_item','candidate')),
     target_id uuid NOT NULL,
     PRIMARY KEY (candidate_id,target_type,target_id)
   )`

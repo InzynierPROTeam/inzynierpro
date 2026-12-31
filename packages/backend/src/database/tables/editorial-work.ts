@@ -225,6 +225,8 @@ class QuestionCandidatesRow extends Model.Class<QuestionCandidatesRow>(
   id: Model.GeneratedByDb(Uuid),
   batchId: Uuid,
   origin: CandidateOrigin,
+  claimedBy: Model.FieldOption(UserId),
+  claimExpiresAt: Model.FieldOption(DateTimeUtc),
   recalledPosition: Model.FieldOption(Schema.Int),
   externalId: Model.FieldOption(Uuid),
   kind: CandidateKind,

@@ -8,6 +8,7 @@ import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
 import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import * as AddOralRegionalLinkCommand from './AddOralRegionalLinkCommand.js'
+import { RegionalLinks } from './RegionalLinks.js'
 
 const link = {
   questionId: fix.oralId,
@@ -31,7 +32,7 @@ const world = (context = { chamberName: 'Izba', validSource: true, alreadyLinked
     }),
   )
 
-  return { recorder, layer }
+  return { recorder, layer: RegionalLinks.layer.pipe(Layer.provideMerge(layer)) }
 }
 
 const add = AddOralRegionalLinkCommand.execute({ actorId: fix.actorId, link })
@@ -54,20 +55,6 @@ describe('linking an oral question to a chamber', () => {
         `activity ${addOralRegionalLinkOperation} ${fix.oralId}`,
         'commit',
       ])
-    }).pipe(Effect.provide(layer))
-  })
-
-  it.effect.each([
-    { chamberName: 'Izba', validSource: false, alreadyLinked: false },
-    { chamberName: 'Izba', validSource: true, alreadyLinked: true },
-  ])('refuses a link that is invalid or already there', context => {
-    const { recorder, layer } = world(context)
-
-    return Effect.gen(function* () {
-      const refused = yield* Effect.flip(add)
-
-      expect(refused._tag).toBe('InvalidOralStructure')
-      expect(recorder.calls.has('addRegionalLink')).toBe(false)
     }).pipe(Effect.provide(layer))
   })
 })

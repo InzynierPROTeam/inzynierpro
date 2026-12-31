@@ -17,6 +17,10 @@ import {
   candidateLinks as l,
   candidateImages as i,
 } from '~backend/database/tables/editorial-work.js'
+import {
+  questionRevisions as w,
+  oralRevisions as r,
+} from '~backend/database/tables/learning-content.js'
 import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -28,7 +32,7 @@ const fields = {
 }
 
 const summary = Table.select(fields)
-const detail = Table.select({ ...fields, metadata: c.metadata })
+const detail = Table.select({ ...fields, ...c.pick('claimedBy', 'claimExpiresAt', 'metadata') })
 
 const batch = Table.select({
   ...b.pick('id', 'label', 'origin'),
@@ -36,7 +40,14 @@ const batch = Table.select({
 })
 
 const history = Table.select(e.pick('id', 'status', 'actorId', 'reason', 'note', 'createdAt'))
-const links = Table.select(l.pick('targetId', 'targetType'))
+
+const linked = Table.select(l.pick('candidateId'))
+
+const links = Table.select({
+  ...l.pick('targetId', 'targetType'),
+  questionId: Table.expression(Schema.NullOr(Uuid))`COALESCE(${w.questionId},${r.questionId})`,
+})
+
 const images = Table.select(i.pick('assetId', 'storageKey'))
 const newest = 'createdAt'
 
@@ -143,6 +154,27 @@ ${query.kind ? sql`AND ${c.kind}=${query.kind}` : sql``}
 ${query.status ? sql`AND ${c.status}=${query.status}` : sql``}
 ${query.origin ? sql`AND ${c.origin}=${query.origin}` : sql``}`,
   }),
+  forDraft: SqlSchema.findAll({
+    Request: Uuid,
+    Result: linked.Result,
+    execute: id =>
+      sql`SELECT ${linked.columns} FROM ${l} WHERE ${l.targetId}=${id} AND ${l.targetType}='draft' ORDER BY ${l.candidateId}`,
+  }),
+  matches: SqlSchema.findAll({
+    Request: Uuid,
+    Result: Schema.Struct({
+      id: Uuid,
+      kind: Schema.String,
+      question: Schema.String,
+      state: Schema.String,
+      reasons: Schema.Array(Schema.String),
+      revisionId: Schema.NullOr(Uuid),
+    }),
+    execute:
+      id => sql`SELECT owner_id AS id,kind,matched_body AS question,matched_state AS state,reasons,NULLIF(entry_key,'')::uuid AS "revisionId" 
+      FROM search_material('',true,NULL,${id}) WHERE kind IN ('candidate','oral','written') AND owner_id<>${id}
+      ORDER BY score DESC,owner_id LIMIT 20`,
+  }),
   find: SqlSchema.findOneOption({
     Request: Uuid,
     Result: detail.Result,
@@ -158,7 +190,9 @@ ${query.origin ? sql`AND ${c.origin}=${query.origin}` : sql``}`,
   links: SqlSchema.findAll({
     Request: Uuid,
     Result: links.Result,
-    execute: id => sql`SELECT ${links.columns} FROM ${l} WHERE ${l.candidateId}=${id}`,
+    execute:
+      id => sql`SELECT ${links.columns} FROM ${l} LEFT JOIN ${w} ON ${l.targetType}='draft' AND ${w.id}=${l.targetId}
+    LEFT JOIN ${r} ON ${l.targetType}='draft' AND ${r.id}=${l.targetId} WHERE ${l.candidateId}=${id}`,
   }),
   images: SqlSchema.findAll({
     Request: Uuid,

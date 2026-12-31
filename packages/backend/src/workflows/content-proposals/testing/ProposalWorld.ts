@@ -3,9 +3,13 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
-import { Layer } from 'effect'
-import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
-import { ContentProposals } from '~backend/modules/learning-content/public.js'
+import { Effect, Layer } from 'effect'
+import {
+  CandidateConversions,
+  GuidelinesVersions,
+  ProposalWork,
+} from '~backend/modules/editorial-work/public.js'
+import { RegionalLinks, ContentProposals } from '~backend/modules/learning-content/public.js'
 import * as fix from '~backend/modules/learning-content/testing/EditingStubs.js'
 import { EditionComparisons, ReferenceDocuments } from '~backend/modules/sources/public.js'
 
@@ -27,8 +31,13 @@ export const recording = (
   { knownGuidelines = true, flagged = false } = {},
 ) =>
   Layer.mergeAll(
+    Layer.mock(CandidateConversions)({
+      paths: (_, __, ___, chosen) => Effect.succeed(chosen),
+      convert: () => Effect.void,
+    }),
     Layer.mock(GuidelinesVersions)({ exists: recorder.answers('exists', knownGuidelines) }),
     Layer.mock(ProposalWork)({ attach: recorder.answers('attach', workItemId) }),
+    Layer.mock(RegionalLinks)({}),
     Layer.mock(ContentProposals)({ record: recorder.answers('record', { flagged }) }),
     Layer.mock(ReferenceDocuments)({}),
     Layer.mock(EditionComparisons)({}),

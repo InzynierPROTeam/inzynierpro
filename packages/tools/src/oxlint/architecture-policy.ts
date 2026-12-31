@@ -156,6 +156,17 @@ export type CrossOwnerRead = {
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   {
+    reader: 'modules/editorial-work/infrastructure/persistence/CandidateReadStatements.ts',
+    owners: ['learning-content'],
+    reason: 'Resolve linked draft revisions to their owning questions for admin navigation.',
+  },
+  {
+    reader: 'modules/editorial-work/infrastructure/persistence/CandidateStatements.ts',
+    owners: ['learning-content', 'qualifications', 'sources'],
+    reason:
+      'Match recommended qualifications to current document and category scope and validate duplicate question targets.',
+  },
+  {
     reader:
       'modules/learning-content/infrastructure/persistence/oral/OralCategoryReadStatements.ts',
     owners: ['sources'],

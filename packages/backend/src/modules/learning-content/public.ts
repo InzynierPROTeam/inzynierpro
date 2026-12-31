@@ -65,3 +65,7 @@ export type { QuestionReference } from './domain/QuestionReference.js'
 export { questionReferenceContents } from './domain/ReferenceExcerptPolicy.js'
 
 export { OralCategoryTree } from './application/oral/OralCategoryTree.js'
+
+export { RegionalLinks } from './application/oral/RegionalLinks.js'
+
+export type { NewOralRegionalLink } from './domain/QuestionDraft.js'

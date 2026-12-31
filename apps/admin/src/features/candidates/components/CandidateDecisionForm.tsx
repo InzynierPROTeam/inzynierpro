@@ -73,9 +73,9 @@ export const CandidateDecisionForm = ({ status }: CandidateDecisionFormProps) =>
   )
 
   return Match.value(status).pipe(
-    Match.whenOr(claimedCandidate, convertedCandidate, duplicateCandidate, () => null),
+    Match.whenOr(convertedCandidate, duplicateCandidate, () => null),
     Match.when(rejectedCandidate, () => restore),
-    Match.whenOr(newCandidate, reviewCandidate, () => (
+    Match.whenOr(claimedCandidate, newCandidate, reviewCandidate, () => (
       <form
         className="flex max-w-xl flex-col gap-5"
         noValidate
@@ -87,7 +87,7 @@ export const CandidateDecisionForm = ({ status }: CandidateDecisionFormProps) =>
           </SectionHeaderContent>
         </SectionHeader>
         <FieldGroup>
-          {status === newCandidate ? (
+          {status !== reviewCandidate ? (
             <form.Field name="note">
               {field => {
                 const invalid = field.state.meta.isTouched && !field.state.meta.isValid

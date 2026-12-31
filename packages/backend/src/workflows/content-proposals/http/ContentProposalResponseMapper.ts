@@ -12,6 +12,7 @@ const isoOrNull = (value: Option.Option<DateTime.Utc>) =>
 
 export const toResponse = (proposal: Described) =>
   Schema.decodeSync(ContentProposal)({
+    candidateIds: proposal.candidateIds,
     revisionId: proposal.revisionId,
     authorName: Option.getOrNull(proposal.authorName),
     createdAt: DateTime.formatIso(proposal.createdAt),

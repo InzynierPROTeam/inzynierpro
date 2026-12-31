@@ -13,6 +13,40 @@ export const layer = Layer.effect(
     const statements = makeCandidateStatements(yield* SqlClient.SqlClient)
 
     return CandidateRepository.of({
+      convert: Effect.fn('EditorialWork.SqlCandidateRepository.convert')(function* (
+        actorId,
+        ids,
+        kind,
+        revisionId,
+        converted,
+        note,
+      ) {
+        return (
+          (yield* statements.lockConversion({
+            converted,
+            draft: 'draft',
+            actorId,
+            ids,
+            kind,
+            revisionId,
+            note,
+          })).length === ids.length
+        )
+      }, wrap),
+      recommendations: Effect.fn('EditorialWork.SqlCandidateRepository.recommendations')(function* (
+        ids,
+        kind,
+        scopeId,
+      ) {
+        return (yield* statements.recommendations({ ids, kind, scopeId })).map(row => row.id)
+      }, wrap),
+      expire: Effect.fn('EditorialWork.SqlCandidateRepository.expire')(status =>
+        statements.expire(status).pipe(wrap),
+      ),
+      claim: Effect.fn('EditorialWork.SqlCandidateRepository.claim')(
+        (actorId, filters, claimedStatus) =>
+          statements.lockClaim({ actorId, claimedStatus, lifetime: 2, ...filters }).pipe(wrap),
+      ),
       saveProposal: Effect.fn('EditorialWork.SqlCandidateRepository.saveProposal')((id, proposal) =>
         statements.saveProposal({ id, proposal }).pipe(wrap),
       ),
@@ -46,8 +80,20 @@ export const layer = Layer.effect(
         id,
         status,
         sources,
+        claimant,
+        target,
       ) {
-        return Option.isSome(yield* statements.decide({ id, status, sources }))
+        const changed = yield* statements.decide({ id, status, sources, claimant, target })
+
+        if (Option.isNone(changed)) {
+          return false
+        }
+
+        if (target) {
+          yield* statements.link({ candidateId: id, ...target })
+        }
+
+        return true
       }, wrap),
       record: Effect.fn('EditorialWork.SqlCandidateRepository.record')(function* (
         actorId,

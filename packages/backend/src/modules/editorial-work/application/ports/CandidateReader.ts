@@ -30,8 +30,14 @@ type Summary = {
 }
 
 type Detail = Summary & {
+  readonly claimedBy: Option.Option<UserId>
+  readonly claimExpiresAt: Option.Option<DateTime.Utc>
   readonly metadata: Schema.JsonObject
-  readonly links: ReadonlyArray<{ readonly targetId: Uuid; readonly targetType: string }>
+  readonly links: ReadonlyArray<{
+    readonly questionId: Uuid | null
+    readonly targetId: Uuid
+    readonly targetType: string
+  }>
   readonly images: ReadonlyArray<{ readonly assetId: Uuid; readonly storageKey: string }>
 }
 
@@ -78,6 +84,17 @@ export class CandidateReader extends Context.Service<
         readonly reason: Option.Option<string>
         readonly note: Option.Option<string>
         readonly createdAt: DateTime.Utc
+      }>
+    >
+    readonly forDraft: (revisionId: Uuid) => Stored<readonly Uuid[]>
+    readonly matches: (id: Uuid) => Stored<
+      ReadonlyArray<{
+        readonly id: Uuid
+        readonly kind: string
+        readonly question: string
+        readonly state: string
+        readonly reasons: readonly string[]
+        readonly revisionId: Uuid | null
       }>
     >
     readonly find: (id: Uuid) => Stored<Option.Option<Detail>>
