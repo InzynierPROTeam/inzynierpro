@@ -130,9 +130,18 @@ integration('material updates of a path', shared => {
         const { client } = yield* Editors.editor
 
         const open = Effect.fnUntraced(function* (questionId: typeof updated.id) {
-          const draft = yield* client.WrittenDrafts.OpenWrittenDraft({
+          const opened = yield* client.WrittenDrafts.OpenWrittenDraft({
             params: { questionId },
             query: {},
+          })
+
+          const draft = yield* client.WrittenQuestionEditing.SaveWrittenDraft({
+            params: opened,
+            payload: {
+              version: opened.version,
+              ...Editors.writtenContent('Aktualizacja'),
+              classification: Editors.classificationFor(pathId),
+            },
           })
 
           yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
