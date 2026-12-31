@@ -201,16 +201,25 @@ export default Effect.gen(function* () {
   )`
   yield* sql`CREATE INDEX candidate_links_by_target ON candidate_links (target_id, target_type)`
   yield* sql`CREATE VIEW approved_candidate_evidence AS
-    SELECT COALESCE(w.question_id, o.question_id, l.target_id) AS question_id,
-      b.recalled_set_id, c.recalled_position,
+    WITH RECURSIVE resolved(candidate_id, question_id) AS (
+      SELECT l.candidate_id, COALESCE(w.question_id, o.question_id, l.target_id)
+      FROM candidate_links l
+      JOIN question_candidates c ON c.id = l.candidate_id
+      LEFT JOIN question_revisions w ON l.target_type = 'draft' AND w.id = l.target_id
+      LEFT JOIN oral_revisions o ON l.target_type = 'draft' AND o.id = l.target_id
+      WHERE c.status IN ('converted', 'duplicate')
+        AND (l.target_type = 'question' OR w.id IS NOT NULL OR o.id IS NOT NULL)
+      UNION
+      SELECT l.candidate_id, r.question_id
+      FROM resolved r
+      JOIN candidate_links l ON l.target_type = 'candidate' AND l.target_id = r.candidate_id
+      JOIN question_candidates c ON c.id = l.candidate_id AND c.status = 'duplicate'
+    )
+    SELECT r.question_id, b.recalled_set_id, c.recalled_position,
       (c.metadata #>> '{statistics,independentReports}')::double precision AS independent_reports
-    FROM candidate_links l
-    JOIN question_candidates c ON c.id = l.candidate_id
-    JOIN candidate_batches b ON b.id = c.batch_id
-    LEFT JOIN question_revisions w ON l.target_type = 'draft' AND w.id = l.target_id
-    LEFT JOIN oral_revisions o ON l.target_type = 'draft' AND o.id = l.target_id
-    WHERE c.status IN ('converted', 'duplicate')
-      AND (l.target_type = 'question' OR w.id IS NOT NULL OR o.id IS NOT NULL)`
+    FROM resolved r
+    JOIN question_candidates c ON c.id = r.candidate_id
+    JOIN candidate_batches b ON b.id = c.batch_id`
   yield* sql`CREATE VIEW confirmed_exam_reports AS
     SELECT a.question_id, s.id AS report_id, 'recollection'::text AS source_kind,
       s.created_at AS reported_at, s.district_chamber_id, s.exam_session_id

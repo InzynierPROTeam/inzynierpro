@@ -15,8 +15,9 @@ import {
   WrittenDraftNotVerified,
   WrittenQuestionNotFound,
 } from '@inzpro/api-contracts/modules/written-content/errors'
-import { Effect, Option } from 'effect'
+import { Effect, Option, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { WrittenClassification } from '~backend/modules/learning-content/public.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreateWrittenQuestionCommand from '../application/CreateWrittenQuestionCommand.js'
@@ -33,6 +34,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
             actorId: user.id,
             question: {
               ...payload,
+              classification: payload.classification
+                ? Schema.decodeSync(WrittenClassification)(payload.classification)
+                : payload.classification,
               references: DraftRequestMapper.toDraftReferences(payload.references),
             },
             recall: Option.fromUndefinedOr(recall),
