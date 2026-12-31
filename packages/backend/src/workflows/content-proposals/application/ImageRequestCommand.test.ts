@@ -1,8 +1,9 @@
 import { it, expect } from '@effect/vitest'
 import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { DraftReviewService } from '~backend/modules/learning-content/public.js'
 import * as fix from '~backend/modules/learning-content/testing/EditingStubs.js'
+import { StaffChanges } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
 import * as ImageRequestCommand from './ImageRequestCommand.js'
@@ -13,12 +14,32 @@ it.effect(
     Effect.gen(function* () {
       const journal = makeJournal()
 
-      const services = Layer.merge(
+      const services = Layer.mergeAll(
         journal.transaction,
+        Layer.mock(StaffChanges)({ record: ({ operation }) => journal.note(operation) }),
         Layer.mock(DraftReviewService)({
           requestImage: () => journal.note('request').pipe(Effect.andThen(Effect.succeedNone)),
           reviewImage: ({ status }) =>
-            journal.note(status).pipe(Effect.andThen(Effect.succeedNone)),
+            journal.note(status).pipe(
+              Effect.as(
+                Option.some({
+                  id: fix.writtenDraftId,
+                  status,
+                  proposal: {
+                    questionId: fix.writtenId,
+                    field: 'explanation',
+                    placement: 'end',
+                    kind: 'illustration',
+                    reason: 'comparison',
+                    description: 'Comparison',
+                    prompt: 'Compare.',
+                  },
+                  decisionReason: 'Replaced.',
+                  assetId: null,
+                  draftId: null,
+                }),
+              ),
+            ),
         }),
       )
 
@@ -47,6 +68,7 @@ it.effect(
         'commit',
         'begin',
         'cancelled',
+        'decide_image_request',
         'commit',
       ])
     }),
