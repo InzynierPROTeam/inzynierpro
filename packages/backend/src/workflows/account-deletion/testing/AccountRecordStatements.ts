@@ -82,6 +82,26 @@ export const accountRecordStatements = Effect.gen(function* () {
       Effect.all(
         [
           sql`
+            INSERT INTO image_requests (proposal, status, requested_by, decided_by, decision_reason)
+            VALUES ('{}', 'rejected', ${userId}, ${userId}, 'Test-only')
+          `,
+          sql`
+            INSERT INTO oral_category_approvals (source_id, mappings, approved_by)
+            VALUES (uuidv7(), '{}', ${userId})
+          `,
+          sql`
+            UPDATE question_candidates SET claimed_by = ${userId}
+            WHERE id = (SELECT id FROM question_candidates WHERE status = 'claimed' ORDER BY id LIMIT 1)
+          `,
+          sql`
+            UPDATE question_revisions SET claimed_by = ${userId}
+            WHERE id = (SELECT id FROM question_revisions WHERE published_at IS NULL ORDER BY id LIMIT 1)
+          `,
+          sql`
+            UPDATE oral_revisions SET claimed_by = ${userId}
+            WHERE id = (SELECT id FROM oral_revisions WHERE published_at IS NULL ORDER BY id LIMIT 1)
+          `,
+          sql`
             INSERT INTO candidate_events (candidate_id, actor_id, status)
             SELECT id, ${userId}, status FROM question_candidates WHERE status = 'new' ORDER BY id LIMIT 1
           `,

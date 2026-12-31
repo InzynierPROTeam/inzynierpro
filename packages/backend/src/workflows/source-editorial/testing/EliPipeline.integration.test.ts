@@ -35,7 +35,7 @@ import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { FileStorage } from '~backend/runtime/storage/FileStorage.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { onOwnServer } from '~backend/testing/OwnServer.js'
 import { recordedEli } from '~backend/testing/RecordedEli.js'
@@ -132,7 +132,7 @@ const pipeline = (
             Sources.eliDocumentClient,
           ]),
         ),
-        FileUploads.layer.pipe(Layer.provideMerge(storage), Layer.provide(StoredFiles.layer)),
+        FileUploads.layer.pipe(Layer.provideMerge(storage), Layer.provide(SqlStoredFiles.layer)),
       ]),
       Layer.provideMerge(workerApplication),
       Layer.provideMerge(jobQueueStoreLayer({ pollInterval: '50 millis' })),

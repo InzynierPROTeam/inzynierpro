@@ -21,7 +21,11 @@ const publishedQuestion = Effect.gen(function* () {
   const categoryId = yield* Editors.oralCategoryOn(yield* pathOf(examConfiguration))
 
   const created = yield* editor.client.OralDrafts.CreateOralQuestion({
-    payload: { categoryId, ...Editors.oralContent('Pytanie ze sprawdzianem') },
+    payload: {
+      categoryId,
+      classification: Editors.classificationFor(yield* Editors.defaultPath),
+      ...Editors.oralContent('Pytanie ze sprawdzianem'),
+    },
   })
 
   const publish = Effect.fnUntraced(function* (
@@ -32,7 +36,11 @@ const publishedQuestion = Effect.gen(function* () {
 
     yield* editor.client.OralQuestionEditing.VerifyOralDraft({
       params,
-      payload: { version: draft.version, verification: Editors.expertCheck },
+      payload: {
+        noChecksReason: 'Pytanie opisowe.',
+        version: draft.version,
+        verification: Editors.expertCheck,
+      },
     })
     yield* editor.client.OralDrafts.PublishOralDraft({
       params,

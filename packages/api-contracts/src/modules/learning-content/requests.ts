@@ -156,6 +156,7 @@ export const DraftVerification = Schema.Union([
 export type DraftVerification = typeof DraftVerification.Type
 
 export const VerifyDraftPayload = Schema.Struct({
+  noChecksReason: Schema.optionalKey(VerificationReasoning),
   version: QuestionDraftVersion,
   verification: DraftVerification,
 })

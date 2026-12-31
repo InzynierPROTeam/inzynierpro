@@ -10,6 +10,7 @@ import {
   ImagePlacement,
   ImageStatus,
   DecisionStatus,
+  imageReviewStatuses,
 } from '@inzpro/domain/modules/learning-content/image-request'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { Schema } from 'effect'
@@ -29,7 +30,7 @@ export const ImageProposal = Schema.Struct({
 
 export const ImageReview = Schema.Struct({
   id: Uuid,
-  status: Schema.Literals(['confirmed', 'rejected']),
+  status: Schema.Literals(imageReviewStatuses),
   reason: VerificationReasoning,
 })
 
@@ -42,7 +43,7 @@ export const ImageRequest = Schema.Struct({
   id: Uuid,
   proposal: ImageProposal,
   status: ImageStatus,
-  decisionReason: Schema.NullOr(Schema.String),
-  assetId: Schema.NullOr(Uuid),
-  draftId: Schema.NullOr(Uuid),
+  decisionReason: Schema.OptionFromNullOr(Schema.String),
+  assetId: Schema.OptionFromNullOr(Uuid),
+  draftId: Schema.OptionFromNullOr(Uuid),
 })

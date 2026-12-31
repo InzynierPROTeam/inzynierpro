@@ -13,6 +13,7 @@ import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBo
 import * as CandidateQueue from '../application/CandidateQueue.js'
 import * as ClaimCandidatesCommand from '../application/ClaimCandidatesCommand.js'
 import * as DecideCandidateCommand from '../application/DecideCandidateCommand.js'
+import * as ExpireCandidatesCommand from '../application/ExpireCandidatesCommand.js'
 import * as SubmitCandidatesCommand from '../application/SubmitCandidatesCommand.js'
 import { CandidateToolkit } from './CandidateToolkit.js'
 
@@ -23,6 +24,7 @@ export const layer = CandidateToolkit.toLayer({
   read_candidate: ({ id }) =>
     Effect.gen(function* () {
       const { userId } = yield* CurrentStaff
+      yield* ExpireCandidatesCommand.execute()
       const found = yield* CandidateQueue.detail(userId, id)
 
       if (Option.isNone(found)) {

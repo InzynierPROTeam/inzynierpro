@@ -226,6 +226,7 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
     payload: {
       documentId,
       pathIds: [pathId],
+      classification: { difficulty: 2, importance: [{ pathId, importance: 'standard' }] },
       body: 'Test-only question by the account',
       answers: [
         { text: '4 m', isCorrect: true },
@@ -250,6 +251,14 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
   const oralDraft = yield* client.OralDrafts.CreateOralQuestion({
     payload: {
       categoryId: categories.data[0]!.id,
+      pathIds: [pathId],
+      classification: {
+        difficulty: 2,
+        importance: [{ pathId, importance: 'standard' }],
+        drawing: false,
+        experience: false,
+        calculation: false,
+      },
       body: paragraphs('Test-only oral question by the account'),
       answer: paragraphs('Test-only practical answer'),
       references: [],
@@ -261,6 +270,7 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
   yield* client.OralQuestionEditing.VerifyOralDraft({
     params,
     payload: {
+      noChecksReason: 'Pytanie opisowe.',
       version: oralDraft.version,
       verification: { kind: 'expert', reasoning: 'Test-only editorial verification' },
     },
@@ -280,6 +290,8 @@ const authorContent = Effect.fnUntraced(function* ({ client }: Visitor) {
       explanation: paragraphs('Test-only check explanation'),
     },
   })
+
+  return oralDraft.questionId
 })
 
 const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportId: string) {
@@ -302,7 +314,11 @@ const handleTeamWork = Effect.fnUntraced(function* (visitor: Visitor, appReportI
       access: { role: staffRole, permissions: [contentEditPermission] },
     },
   })
-  yield* authorContent(visitor)
+  const oralQuestionId = yield* authorContent(visitor)
+  yield* admin.client.OralDrafts.OpenOralDraft({
+    params: { questionId: oralQuestionId },
+    query: {},
+  })
   yield* SourceFixtures.createEliBuild({
     identifier: EliIdentifier.make('DU/1903/1'),
     actorId: userId,

@@ -23,7 +23,11 @@ export const writtenDraft = Effect.fnUntraced(function* (
   references: References = [],
   body: string = 'Pytanie pisemne',
 ) {
-  const content = { ...Editors.writtenContent(body), references }
+  const content = {
+    classification: Editors.classificationFor(yield* Editors.defaultPath),
+    ...Editors.writtenContent(body),
+    references,
+  }
 
   const created = yield* client.WrittenDrafts.CreateWrittenQuestion({
     payload: { documentId, ...content },
@@ -72,7 +76,11 @@ export const oralDraft = Effect.fnUntraced(function* (
   references: References = [],
   body: string = 'Pytanie ustne',
 ) {
-  const content = { ...Editors.oralContent(body), references }
+  const content = {
+    classification: Editors.classificationFor(yield* Editors.defaultPath),
+    ...Editors.oralContent(body),
+    references,
+  }
 
   const created = yield* client.OralDrafts.CreateOralQuestion({
     payload: { categoryId, ...content },
@@ -94,7 +102,7 @@ export const oralDraft = Effect.fnUntraced(function* (
     ) =>
       client.OralQuestionEditing.VerifyOralDraft({
         params: { questionId, revisionId: OralRevisionId.make(revisionId) },
-        payload: { version, verification },
+        payload: { noChecksReason: 'Pytanie opisowe.', version, verification },
       }).pipe(asRefusal),
     publish: (
       version: typeof created.version,

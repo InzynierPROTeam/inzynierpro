@@ -648,6 +648,7 @@
     "fragmentMissing": "The current edition does not contain this unit.",
     "repealed": "(repealed)",
     "verify": "Verify",
+    "noChecksReason": "If there are no knowledge checks, explain why",
     "verifyTitle": "Verify question",
     "verifyDescription": "You confirm that this draft is correct. Any change to the draft removes the verification.",
     "verifiedEdition": "Edition being checked: {edition}",
