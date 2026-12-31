@@ -18,7 +18,7 @@ import { SecureRandom } from 'effect/crypto'
 import { FetchHttpClient, HttpServer } from 'effect/http'
 import { HttpApiClient } from 'effect/http-api'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { examConfiguration } from '~backend/testing/ExamContent.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -104,7 +104,7 @@ const publishedOnPath = Effect.fnUntraced(function* (
 const database = onTestDatabase(
   Layer.mergeAll(
     Sources.adapters,
-    StoredFiles.layer,
+    SqlStoredFiles.layer,
     Qualifications.services.pipe(Layer.provide(Qualifications.adapters)),
   ),
 )
