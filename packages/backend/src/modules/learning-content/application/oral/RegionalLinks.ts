@@ -1,6 +1,7 @@
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { chamberAddedStructureChange } from '@inzpro/domain/modules/learning-content/oral-question'
+import { recollectionRegionalSource } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { addOralRegionalLinkOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { DateTime, Effect, Option } from 'effect'
 import { Context, Layer } from 'effect'
@@ -47,6 +48,13 @@ export class RegionalLinks extends Context.Service<
                 Option.isNone(yield* oralQuestionRepository.lockQuestion(input.link.questionId))
               ) {
                 return yield* new OralQuestionNotFound()
+              }
+
+              if (
+                Option.isSome(input.link.recalledSetId) &&
+                Option.getOrNull(input.link.sourceKind) !== recollectionRegionalSource
+              ) {
+                return yield* new InvalidOralStructure()
               }
 
               const context = yield* oralQuestionStructureRepository.regionalLinkContext(input.link)

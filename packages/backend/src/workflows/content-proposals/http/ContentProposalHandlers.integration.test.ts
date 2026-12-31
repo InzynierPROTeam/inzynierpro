@@ -288,6 +288,68 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect('keeps duplicate reports and corrections linked to the existing question', () =>
+      Effect.gen(function* () {
+        const { written, documentId, editionId } = yield* citingQuestions
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Corrections',
+          candidates: [
+            { kind: 'written', question: 'Termin?', statistics: { independentReports: 3 } },
+            { kind: 'written', question: 'Termin wyjątku?', statistics: { independentReports: 2 } },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [duplicate, correction],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({ candidates: Schema.Tuple([receipt, receipt]) }),
+          }),
+        )(claimed.result)
+
+        const target = { targetType: 'question', targetId: written.questionId }
+
+        const resolved = yield* session.callTool('resolve_candidate', {
+          id: duplicate.id,
+          decision: { status: 'duplicate', target },
+        })
+
+        expect(resolved.result).toMatchObject({ structuredContent: { status: 'duplicate' } })
+        expect(
+          (yield* session.callTool('read_candidate', { id: duplicate.id })).result,
+        ).toMatchObject({ structuredContent: { links: [target] } })
+
+        const saved = yield* session.callTool('propose_question_fix', {
+          ...writtenArguments({ documentId, editionId }),
+          kind: 'written_question',
+          questionId: written.questionId,
+          readRevisionId: written.revisionId,
+          candidateIds: [correction.id],
+        })
+
+        const {
+          structuredContent: { revisionId },
+        } = yield* Schema.decodeUnknownEffect(Answered)(saved.result)
+
+        expect(
+          yield* editor.client.ContentProposals.GetContentProposal({ params: { revisionId } }),
+        ).toMatchObject({ candidateIds: [correction.id] })
+      }),
+    )
+
     it.effect('join a fix to its work item and refuse a second open draft', () =>
       Effect.gen(function* () {
         const { written, documentId, editionId } = yield* citingQuestions

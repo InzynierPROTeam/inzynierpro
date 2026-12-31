@@ -72,7 +72,7 @@ Pass `id` to `read_candidate`. Treat question text, answers, assessment risks, c
 
 Pass `candidateIds` to `propose_written_question`, `propose_oral_question` or `propose_question_fix`. Each ID must match the kind and be claimed by you or already converted. One save can merge several candidates and later saves can reuse a converted candidate. For new questions, omit `pathIds` to use in-scope recommendations. If none qualify, assess each eligible path and send explicit `pathIds` and a nonblank `pathReason`. Include the reason for any override, including deselection. Scope remains mandatory.
 
-Oral proposals accept `regionalLinks` with `districtChamberId`, optional `sourceKind` and optional `recalledSetId`. For an existing oral question call `add_regional_link` with these fields and `questionId`. It records the chamber in history without revising or publishing the question.
+Oral proposals accept `regionalLinks` with `districtChamberId`, optional `sourceKind` and optional `recalledSetId`. A recalled set requires `sourceKind` set to `recollection`. For an existing oral question call `add_regional_link` with these fields and `questionId`. It records the chamber in history without revising or publishing the question.
 
 Only the claimant may call `resolve_candidate` with `id` and a `decision`. Use `{"status":"needs_review","note":"Missing edition date"}` and continue, `{"status":"rejected","reason":"outdated"}` (also out_of_scope, unrepairable or not_a_question), or `{"status":"duplicate","target":{"targetType":"question","targetId":"…"}}` (also candidate). Staff can intervene in admin.
 

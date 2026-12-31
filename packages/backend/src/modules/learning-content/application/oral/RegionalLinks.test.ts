@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { Effect, Layer, Option } from 'effect'
 
 import * as fix from '../../testing/EditingStubs.js'
@@ -34,6 +35,27 @@ const world = (context = { chamberName: 'Izba', validSource: true, alreadyLinked
 
 describe('regional links', () => {
   const add = RegionalLinks.use(service => service.add({ actorId: fix.actorId, link }))
+  it.effect('keeps recollections distinct from official reports', () => {
+    const { recorder, layer } = world()
+
+    return Effect.gen(function* () {
+      const regionalLinks = yield* RegionalLinks
+
+      const failure = yield* Effect.flip(
+        regionalLinks.add({
+          actorId: fix.actorId,
+          link: {
+            ...link,
+            recalledSetId: Option.some(RecalledQuestionSetId.make(fix.actorId)),
+            sourceKind: Option.some('official'),
+          },
+        }),
+      )
+
+      expect(failure._tag).toBe('InvalidOralStructure')
+      expect(recorder.calls.has('addRegionalLink')).toBe(false)
+    }).pipe(Effect.provide(layer))
+  })
   it.effect.each([
     { chamberName: 'Izba', validSource: false, alreadyLinked: false },
     { chamberName: 'Izba', validSource: true, alreadyLinked: true },

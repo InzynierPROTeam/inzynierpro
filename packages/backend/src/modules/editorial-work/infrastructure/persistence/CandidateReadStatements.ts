@@ -171,7 +171,7 @@ ${query.origin ? sql`AND ${c.origin}=${query.origin}` : sql``}`,
       revisionId: Schema.NullOr(Uuid),
     }),
     execute:
-      id => sql`SELECT owner_id AS id,kind,matched_body AS question,matched_state AS state,reasons,NULLIF(entry_key,'')::uuid AS "revisionId" 
+      id => sql`SELECT owner_id AS id,kind,matched_body AS question,matched_state AS state,reasons,NULLIF(entry_key,'')::uuid AS "revisionId"
       FROM search_material('',true,NULL,${id}) WHERE kind IN ('candidate','oral','written') AND owner_id<>${id}
       ORDER BY score DESC,owner_id LIMIT 20`,
   }),
