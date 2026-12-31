@@ -5,6 +5,10 @@ import { mcpQuestionOrigin } from '@inzpro/domain/modules/learning-content/quest
 import { proposeWrittenQuestionOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import { Effect, Option } from 'effect'
 import {
+  CandidateConversions,
+  type CandidateSelection,
+} from '~backend/modules/editorial-work/public.js'
+import {
   type NewWrittenQuestionDraft,
   WrittenQuestionDrafts,
 } from '~backend/modules/learning-content/public.js'
@@ -13,7 +17,7 @@ import { Transaction } from '~backend/runtime/database/Transaction.js'
 
 import * as ProposalRecording from './ProposalRecording.js'
 
-type Input = {
+type Input = CandidateSelection & {
   readonly actorId: UserId
   readonly question: NewWrittenQuestionDraft
   readonly provenance: ProposalRecording.Provenance
@@ -31,7 +35,22 @@ export const execute = Effect.fn('ContentProposals.ProposeWrittenQuestionCommand
         contentEditPermission,
         Effect.gen(function* () {
           const { actorId, question, provenance } = input
-          const draft = yield* writtenQuestionDrafts.create(actorId, question, mcpQuestionOrigin)
+          const candidateConversions = yield* CandidateConversions
+
+          const pathIds = yield* candidateConversions.paths(
+            input,
+            'written',
+            question.documentId,
+            question.pathIds,
+          )
+
+          const draft = yield* writtenQuestionDrafts.create(
+            actorId,
+            { ...question, pathIds },
+            mcpQuestionOrigin,
+          )
+
+          yield* candidateConversions.convert(input, actorId, 'written', draft.revisionId)
 
           return yield* ProposalRecording.record({
             ...provenance,

@@ -32,6 +32,9 @@ describe('GetQuestionDetailsQuery', () => {
           reviewAvailableAt: Option.none(),
         },
         myChamberSourceKinds: [],
+        reportedChambers: [],
+        officialChambers: [],
+        latestExamSession: Option.none(),
         isFavorite: false,
         note: Option.none(),
       }

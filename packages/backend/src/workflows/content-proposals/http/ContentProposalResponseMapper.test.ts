@@ -26,6 +26,7 @@ const proposal = {
   flagged: true,
   clearedAt: Option.none(),
   clearedByName: Option.none(),
+  candidateIds: [],
   sources: [],
   basisChange: Option.none(),
 }

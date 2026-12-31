@@ -10,6 +10,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { addStudyEvidence } from '~backend/testing/ContentRuleStatements.js'
 import {
   addExamDocument,
   addExamQuestion,
@@ -42,6 +43,10 @@ export const material = Effect.fnUntraced(function* (
 
   const questions = yield* Effect.forEach(Array.from({ length: questionCount }), () =>
     addExamQuestion(pathId, documentId),
+  )
+
+  yield* Effect.forEach(questions, (question, index) =>
+    addStudyEvidence(question.id, questions.length - index, 'written'),
   )
 
   return { pathId, documentId, questions, configuration }

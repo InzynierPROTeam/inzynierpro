@@ -17,6 +17,9 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "approximateMatch": "Approximate match",
   "candidates": {
+    "claimDetails": "Claimed until {date} · {actor}",
+    "linkedDraft": "Draft {id}",
+    "linkedCandidate": "Candidate {id}",
     "path": "Path",
     "basis": "Basis",
     "syllabusSession": "Syllabus session",

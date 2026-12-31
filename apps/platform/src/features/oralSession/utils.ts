@@ -51,3 +51,24 @@ export const selfAssessmentLevels = {
     linkClassName: 'border-success/50 bg-success/10 text-success group-hover/result:bg-success/20',
   },
 } satisfies Record<OralSelfAssessment, SelfAssessmentLevel>
+
+export const oralStudyLabels = () =>
+  typeof document !== 'undefined' && document.documentElement.lang.startsWith('en')
+    ? {
+        expansion: 'Answer in detail',
+        reported: 'Reported in chambers',
+        official: 'Official pools',
+        session: 'Latest exam session',
+        whole: 'Entire category',
+        remaining: 'Other questions',
+        scope: 'Study scope',
+      }
+    : {
+        expansion: 'Rozwinięcie odpowiedzi',
+        reported: 'Zgłoszone w izbach',
+        official: 'Oficjalne pule',
+        session: 'Ostatnia sesja',
+        whole: 'Cała kategoria',
+        remaining: 'Pozostałe pytania',
+        scope: 'Zakres nauki',
+      }

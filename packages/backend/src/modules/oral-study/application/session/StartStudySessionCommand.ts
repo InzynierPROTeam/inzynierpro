@@ -1,5 +1,9 @@
 import type { UserId } from '@inzpro/domain/modules/identity/user'
-import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  type OralQuestionCategoryId,
+  type OralStudyGroup,
+  remainingOralQuestions,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { regularStudySession } from '@inzpro/domain/modules/learning/study-session'
 import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
@@ -25,6 +29,7 @@ type Input = {
   readonly userId: UserId
   readonly pathId: QualificationPathId
   readonly categoryId: OralQuestionCategoryId
+  readonly group: Option.Option<OralStudyGroup>
   readonly questionCount: QuestionCount
   readonly questionScope: OralQuestionScope
 }
@@ -34,6 +39,7 @@ export const execute = Effect.fn('OralStudy.StartStudySessionCommand.execute')(f
   pathId,
   categoryId,
   questionCount,
+  group,
   questionScope,
 }: Input) {
   const transaction = yield* Transaction
@@ -76,12 +82,29 @@ export const execute = Effect.fn('OralStudy.StartStudySessionCommand.execute')(f
         return yield* onPath ? new StaleSessionScope() : new StudyCategoryNotFound()
       }
 
-      if (
-        !isAllowedQuestionCount(
-          SessionSettingsPolicy.oralStudySettings(category.value.availableQuestionCount),
-          questionCount,
+      let pool = category.value.availableQuestionCount
+
+      if (Option.isSome(group)) {
+        const groups = yield* studyMaterialReader.groups(
+          userId,
+          pathId,
+          round,
+          categoryId,
+          reportedIn,
         )
-      ) {
+
+        const selected = groups.find(
+          child => Option.getOrElse(child.id, () => remainingOralQuestions) === group.value,
+        )
+
+        if (!selected) {
+          return yield* new StaleSessionScope()
+        }
+
+        pool = selected.availableQuestionCount
+      }
+
+      if (!isAllowedQuestionCount(SessionSettingsPolicy.oralStudySettings(pool), questionCount)) {
         return yield* new StaleSessionScope()
       }
 
@@ -92,6 +115,7 @@ export const execute = Effect.fn('OralStudy.StartStudySessionCommand.execute')(f
         categoryId,
         questionCount,
         reportedIn,
+        group,
       )
 
       return yield* createStudySession(

@@ -98,14 +98,32 @@ export const layer = Layer.effect(
 
         return Option.map(found, toCategoryPool)
       }, InfrastructureError.wrap('StudyMaterialReader')),
+      groups: Effect.fn('OralStudy.SqlStudyMaterialReader.groups')(function* (
+        userId,
+        pathId,
+        round,
+        categoryId,
+        reportedIn,
+      ) {
+        const groups = yield* statements.findGroups({
+          userId,
+          pathId,
+          round,
+          categoryId,
+          reportedIn,
+        })
+
+        return groups.some(group => Option.isSome(group.id)) ? groups : []
+      }, InfrastructureError.wrap('StudyMaterialReader')),
       sessionCandidates: Effect.fn('OralStudy.SqlStudyMaterialReader.sessionCandidates')(
-        (userId, pathId, round, categoryId, limit, reportedIn) =>
+        (userId, pathId, round, categoryId, limit, reportedIn, group) =>
           statements.findSessionCandidates({
             userId,
             pathId,
             round,
             categoryId,
             limit,
+            group,
             reportedIn,
           }),
         InfrastructureError.wrap('StudyMaterialReader'),

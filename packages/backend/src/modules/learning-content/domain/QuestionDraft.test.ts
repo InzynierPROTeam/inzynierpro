@@ -3,6 +3,18 @@ import { Schema } from 'effect'
 
 import { WrittenClassification } from './QuestionDraft.js'
 
+it('refuses competing importance values for the same path', () => {
+  const pathId = '51000000-0000-7000-8000-000000000001'
+  const entry = { pathId, importance: 'core' }
+  expect(Schema.is(WrittenClassification)({ difficulty: null, importance: [entry] })).toBe(true)
+  expect(
+    Schema.is(WrittenClassification)({
+      difficulty: null,
+      importance: [entry, { pathId, importance: 'standard' }],
+    }),
+  ).toBe(false)
+})
+
 it('only accepts one editorial importance per path and difficulty from one to three', () => {
   const pathId = '10000000-0000-7000-8000-000000000001'
   const entry = { pathId, importance: 'standard' }

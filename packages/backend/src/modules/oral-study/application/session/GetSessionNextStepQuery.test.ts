@@ -49,6 +49,7 @@ describe('GetSessionNextStepQuery', () => {
               }),
           }),
           Layer.mock(StudyMaterialReader)({
+            groups: () => Effect.succeed([]),
             learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
             nextCategory: (_, __, { fromCategoryId }) =>
               Effect.sync(() => {

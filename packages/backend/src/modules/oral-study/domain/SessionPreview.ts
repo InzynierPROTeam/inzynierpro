@@ -4,12 +4,13 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import type { Option } from 'effect'
 import type { ReviewQueue, SessionCountSettings } from '~backend/modules/learning/public.js'
 
-import type { CategoryQuestionPool } from './StudyMaterial.js'
+import type { CategoryQuestionPool, StudyGroupPool } from './StudyMaterial.js'
 
 export type SessionPreview = {
   readonly qualificationPathId: QualificationPathId
   readonly questionScope: OralQuestionScope
   readonly category: CategoryQuestionPool
+  readonly groups: ReadonlyArray<StudyGroupPool & { readonly settings: SessionCountSettings }>
   readonly settings: SessionCountSettings
   readonly reportedInMyChamberQuestionCount: Option.Option<QuestionCount>
 }

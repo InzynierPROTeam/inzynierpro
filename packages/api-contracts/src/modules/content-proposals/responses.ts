@@ -29,6 +29,7 @@ export const ContentProposalSource = Schema.Struct({
 export type ContentProposalSource = typeof ContentProposalSource.Type
 
 export const ContentProposal = Schema.Struct({
+  candidateIds: Schema.Array(Uuid),
   revisionId: Uuid,
   authorName: Schema.NullOr(Schema.String),
   createdAt: UtcIsoDateTime,

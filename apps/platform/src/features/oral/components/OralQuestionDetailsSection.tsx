@@ -20,7 +20,9 @@ import {
 import { QuestionFavoriteButton } from '~platform/features/favorites/components/QuestionFavoriteButton'
 import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api'
 import { MyChamberSourceBadge } from '~platform/features/oralChamber/components/MyChamberSourceBadge'
+import { OralAnswerExpansion } from '~platform/features/oralSession/components/OralAnswerExpansion'
 import { selfAssessmentLevels } from '~platform/features/oralSession/utils'
+import { oralStudyLabels } from '~platform/features/oralSession/utils'
 import { QuestionDetailsNoteDialog } from '~platform/features/questionNotes/components/QuestionDetailsNoteDialog'
 import {
   QuestionDetailsHeader,
@@ -97,13 +99,46 @@ const OralQuestionDetailsContent = () => {
                 content={details.answer.content}
                 assets={details.answer.assets}
               />
+              {details.expansion && <OralAnswerExpansion expansion={details.expansion} />}
             </CardContent>
           </Card>
+          <OralExamReports details={details} />
           <OralQuestionLearning learning={details.learning} />
           <QuestionReferences references={details.references} />
         </article>
       )}
     </SuspenseQuery>
+  )
+}
+
+type OralExamReportsProps = { details: OralQuestionDetails }
+
+const OralExamReports = ({ details }: OralExamReportsProps) => {
+  const { reportedChambers, officialChambers, latestExamSession } = details
+  const labels = oralStudyLabels()
+
+  if (!reportedChambers.length && !officialChambers.length && !latestExamSession) {
+    return null
+  }
+
+  return (
+    <div className="text-muted-foreground flex flex-col gap-1 text-sm">
+      {reportedChambers.length > 0 && (
+        <p>
+          {labels.reported}: {reportedChambers.join(', ')}
+        </p>
+      )}
+      {latestExamSession && (
+        <p>
+          {labels.session}: {latestExamSession}
+        </p>
+      )}
+      {officialChambers.length > 0 && (
+        <p>
+          {labels.official}: {officialChambers.join(', ')}
+        </p>
+      )}
+    </div>
   )
 }
 

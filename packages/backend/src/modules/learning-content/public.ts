@@ -75,3 +75,7 @@ export {
   DraftQuote,
   ReviewGuidelines,
 } from './domain/DraftReview.js'
+
+export { RegionalLinks } from './application/oral/RegionalLinks.js'
+
+export type { NewOralRegionalLink } from './domain/QuestionDraft.js'

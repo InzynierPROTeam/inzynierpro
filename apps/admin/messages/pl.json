@@ -17,6 +17,9 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "approximateMatch": "Dopasowanie przybliżone",
   "candidates": {
+    "claimDetails": "Rezerwacja do {date} · {actor}",
+    "linkedDraft": "Wersja robocza {id}",
+    "linkedCandidate": "Kandydat {id}",
     "path": "Ścieżka",
     "basis": "Podstawa",
     "syllabusSession": "Sesja wykazu",

@@ -6,10 +6,12 @@ import { StaffAccess, StaffPermissionMissing } from '~backend/modules/staff/publ
 
 import * as CandidateQueue from './CandidateQueue.js'
 import { CandidateReader } from './ports/CandidateReader.js'
+import { CandidateRepository } from './ports/CandidateRepository.js'
 
 const outsider = UserId.make('0190a000-0000-7000-8000-000000000002')
 
-const refusing = Layer.merge(
+const refusing = Layer.mergeAll(
+  Layer.mock(CandidateRepository)({}),
   Layer.mock(StaffAccess)({
     require: () => Effect.fail(new StaffPermissionMissing({ permission: contentEditPermission })),
   }),

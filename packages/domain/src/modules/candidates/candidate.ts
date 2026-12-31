@@ -50,9 +50,9 @@ export const candidateDecisionSources = (status: CandidateStatus): readonly Cand
     case newCandidate:
       return [rejectedCandidate, reviewCandidate]
     case rejectedCandidate:
-      return [newCandidate, reviewCandidate]
+      return [newCandidate, reviewCandidate, claimedCandidate]
     case reviewCandidate:
-      return [newCandidate]
+      return [newCandidate, claimedCandidate]
     default:
       return []
   }

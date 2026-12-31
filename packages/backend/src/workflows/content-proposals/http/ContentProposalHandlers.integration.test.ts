@@ -1,7 +1,9 @@
 import { expect } from '@effect/vitest'
+import { Uuid } from '@inzpro/domain/common/id'
 import { workItemsHandlePermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import {
   QuestionRevisionId,
@@ -322,6 +324,70 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect(
+      'requires assessment without recommendations and links merged claims in both directions',
+      () =>
+        Effect.gen(function* () {
+          const source = yield* citedSource
+          const { editor, session } = yield* connected
+
+          const submitted = yield* session.callTool('submit_candidates', {
+            label: 'Merge',
+            candidates: [
+              { kind: 'written', question: 'Termin?' },
+              { kind: 'written', question: 'Jaki termin?' },
+            ],
+          })
+
+          const {
+            structuredContent: { batchId },
+          } = yield* Schema.decodeUnknownEffect(
+            Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+          )(submitted.result)
+
+          const claimed = yield* session.callTool('next_candidates', { batchId })
+
+          const {
+            structuredContent: { candidates },
+          } = yield* Schema.decodeUnknownEffect(
+            Schema.Struct({
+              structuredContent: Schema.Struct({
+                candidates: Schema.NonEmptyArray(Schema.Struct({ id: Uuid })),
+              }),
+            }),
+          )(claimed.result)
+
+          const candidateIds = candidates.map(row => row.id)
+          expect(candidateIds).toHaveLength(2)
+          const input = { ...writtenArguments(source), candidateIds }
+          expect((yield* session.callTool('propose_written_question', input)).result).toMatchObject(
+            { isError: true },
+          )
+
+          const saved = yield* session.callTool('propose_written_question', {
+            ...input,
+            pathIds: [source.pathId],
+            pathReason: 'Reviewed scope',
+          })
+
+          const {
+            structuredContent: { revisionId },
+          } = yield* Schema.decodeUnknownEffect(Answered)(saved.result)
+
+          expect(
+            yield* editor.client.ContentProposals.GetContentProposal({ params: { revisionId } }),
+          ).toMatchObject({ candidateIds })
+          expect(
+            (yield* session.callTool('read_candidate', { id: candidates[0].id })).result,
+          ).toMatchObject({
+            structuredContent: {
+              status: 'converted',
+              links: [{ targetId: revisionId, targetType: 'draft' }],
+            },
+          })
+        }),
+    )
+
     it.effect('save a draft with its provenance in a new work item', () =>
       Effect.gen(function* () {
         const source = yield* citedSource
@@ -451,6 +517,68 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect('keeps duplicate reports and corrections linked to the existing question', () =>
+      Effect.gen(function* () {
+        const { written, documentId, editionId } = yield* citingQuestions
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Corrections',
+          candidates: [
+            { kind: 'written', question: 'Termin?', statistics: { independentReports: 3 } },
+            { kind: 'written', question: 'Termin wyjątku?', statistics: { independentReports: 2 } },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [duplicate, correction],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({ candidates: Schema.Tuple([receipt, receipt]) }),
+          }),
+        )(claimed.result)
+
+        const target = { targetType: 'question', targetId: written.questionId }
+
+        const resolved = yield* session.callTool('resolve_candidate', {
+          id: duplicate.id,
+          decision: { status: 'duplicate', target },
+        })
+
+        expect(resolved.result).toMatchObject({ structuredContent: { status: 'duplicate' } })
+        expect(
+          (yield* session.callTool('read_candidate', { id: duplicate.id })).result,
+        ).toMatchObject({ structuredContent: { links: [target] } })
+
+        const saved = yield* session.callTool('propose_question_fix', {
+          ...writtenArguments({ documentId, editionId }),
+          kind: 'written_question',
+          questionId: written.questionId,
+          readRevisionId: written.revisionId,
+          candidateIds: [correction.id],
+        })
+
+        const {
+          structuredContent: { revisionId },
+        } = yield* Schema.decodeUnknownEffect(Answered)(saved.result)
+
+        expect(
+          yield* editor.client.ContentProposals.GetContentProposal({ params: { revisionId } }),
+        ).toMatchObject({ candidateIds: [correction.id] })
+      }),
+    )
+
     it.effect('join a fix to its work item and refuse a second open draft', () =>
       Effect.gen(function* () {
         const { written, documentId, editionId } = yield* citingQuestions
@@ -508,6 +636,46 @@ integration('content proposals of AI clients', shared => {
         expect(proposed.targetId).toBe(written.questionId)
         expect(proposed.needsCompatibilityCheck).toBe(false)
         expect(proposal?.questionChange).toBeNull()
+      }),
+    )
+
+    it.effect('adds regional links at proposal and later without replacing the draft', () =>
+      Effect.gen(function* () {
+        const { pathId } = yield* citingQuestions
+        const { editor, session } = yield* connected
+        const categoryId = yield* Editors.oralCategoryOn(pathId)
+
+        const question = yield* session.callTool('propose_oral_question', {
+          categoryId,
+          body: 'Omów.',
+          answer: 'Odpowiedź.',
+          references: [],
+          guidelinesVersions: versionsFor('oral_question'),
+          sources: [],
+          regionalLinks: [{ districtChamberId: '51000000-0000-7000-8000-000000000001' }],
+        })
+
+        const {
+          structuredContent: { targetId, revisionId },
+        } = yield* Schema.decodeUnknownEffect(Answered)(question.result)
+
+        const questionId = OralQuestionId.make(targetId)
+
+        const linked = yield* session.callTool('add_regional_link', {
+          questionId,
+          districtChamberId: '51000000-0000-7000-8000-000000000002',
+        })
+
+        expect(linked.result).toMatchObject({ isError: false })
+        expect(
+          (yield* editor.client.OralCatalogue.ListOralRegionalLinks({
+            params: { questionId },
+            query: {},
+          })).data,
+        ).toHaveLength(2)
+        expect(
+          yield* editor.client.ContentProposals.GetContentProposal({ params: { revisionId } }),
+        ).toMatchObject({ revisionId })
       }),
     )
 

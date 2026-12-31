@@ -3,7 +3,12 @@ import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { reportedInMyChamberOralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { Effect } from 'effect'
-import { examRuntime } from '~backend/testing/ExamContent.js'
+import {
+  groupOralQuestion,
+  addRegionalEvidence,
+  contentRuleStatements,
+} from '~backend/testing/ContentRuleStatements.js'
+import { examConfiguration, examRuntime } from '~backend/testing/ExamContent.js'
 import { reportOralExamQuestion } from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -26,11 +31,36 @@ integration('oral questions reported in my chamber', shared => {
       }),
     )
 
+    it.effect(
+      'separates official pools from repeated reports and identifies the confirmed exam sitting',
+      () =>
+        Effect.gen(function* () {
+          const { learner, questions, pathId } = yield* studyLearner(1)
+          const statements = yield* contentRuleStatements
+          const questionId = questions[0]!.id
+
+          const set = yield* statements.addRecalledSet({
+            pathId,
+            examSessionId: examConfiguration.examSessionId,
+            districtChamberId: opolskaEngineers,
+          })
+
+          yield* reportOralExamQuestion(questionId, opolskaEngineers)
+          yield* addRegionalEvidence(questionId, set.id, mazowieckaEngineers)
+          expect(yield* learner.details(questionId)).toMatchObject({
+            reportedChambers: ['Opolska'],
+            officialChambers: ['Mazowiecka'],
+            latestExamSession: 'Sesja Wiosenna 2027',
+          })
+        }),
+    )
+
     it.effect('limits previews, sessions and reviews to the reported questions', () =>
       Effect.gen(function* () {
         const { learner, categoryId, questions } = yield* studyLearner(2)
         const [other, reported] = questions
 
+        const child = yield* groupOralQuestion(reported!.id)
         yield* reportOralExamQuestion(reported!.id, opolskaEngineers)
         yield* reportOralExamQuestion(other!.id, mazowieckaEngineers)
         yield* learner.client.Preparation.SetDistrictChamber({
@@ -41,6 +71,7 @@ integration('oral questions reported in my chamber', shared => {
         expect(yield* learner.preview({ categoryId, questionScope })).toMatchObject({
           questionScope,
           category: { availableQuestionCount: 1 },
+          groups: [{ id: child, availableQuestionCount: 1 }],
           reportedInMyChamberQuestionCount: 1,
         })
 
@@ -56,6 +87,9 @@ integration('oral questions reported in my chamber', shared => {
         expect(yield* learner.details(other!.id)).toMatchObject({ myChamberSourceKinds: [] })
 
         expect(yield* learner.details(reported!.id)).toMatchObject({
+          reportedChambers: ['Opolska'],
+          officialChambers: [],
+          latestExamSession: null,
           myChamberSourceKinds: ['recollection'],
         })
         expect((yield* learner.assess(id, 1, 'hard')).question).toMatchObject({

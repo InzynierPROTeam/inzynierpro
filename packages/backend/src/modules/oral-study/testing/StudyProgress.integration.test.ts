@@ -42,9 +42,9 @@ integration('oral study progress', shared => {
 
     it.effect('uncovers a substantively revised question and drops a withdrawn one', () =>
       Effect.gen(function* () {
-        const { learner, categoryId, questions } = yield* studyLearner(2)
-        const [studied, unstudied] = questions
+        const { learner, categoryId } = yield* studyLearner(2)
         const { id } = yield* learner.start(categoryId)
+        const [studied, unstudied] = yield* learner.questions(id, 2)
 
         const counts = Effect.map(learner.preview({ categoryId }), preview => [
           preview!.category.completedQuestionCount,
@@ -52,15 +52,15 @@ integration('oral study progress', shared => {
         ])
 
         yield* learner.assess(id, 1)
-        yield* publishOralExamRevision(studied!.id, cosmeticChange)
+        yield* publishOralExamRevision(studied!.questionId, cosmeticChange)
 
         expect(yield* counts).toEqual([1, 2])
 
-        yield* publishOralExamRevision(studied!.id)
+        yield* publishOralExamRevision(studied!.questionId)
 
         expect(yield* counts).toEqual([0, 2])
 
-        yield* withdrawOralExamQuestion(unstudied!.revisionId)
+        yield* withdrawOralExamQuestion(unstudied!.oralRevisionId)
 
         expect(yield* counts).toEqual([0, 1])
       }),
