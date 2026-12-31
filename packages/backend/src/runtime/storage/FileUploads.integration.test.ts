@@ -11,6 +11,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { FileStorage } from './FileStorage.js'
 import { FileUploads } from './FileUploads.js'
+import * as SqlStoredFiles from './SqlStoredFiles.js'
 import type { PendingFile } from './StoredFileModel.js'
 import { StoredFiles } from './StoredFiles.js'
 
@@ -71,7 +72,7 @@ integration('the purge of stale uploads', it => {
     }).pipe(
       Effect.provide(
         FileUploads.layer.pipe(
-          Layer.provideMerge(StoredFiles.layer),
+          Layer.provideMerge(SqlStoredFiles.layer),
           Layer.provide(storageRefusing(new Set(stuck))),
           Layer.provide(SecureRandom.layerWebCrypto),
         ),
@@ -87,7 +88,7 @@ integration('the purge of stale uploads', it => {
     }).pipe(
       Effect.provide(
         FileUploads.layer.pipe(
-          Layer.provide(StoredFiles.layer),
+          Layer.provide(SqlStoredFiles.layer),
           Layer.provide(storageRefusing(new Set())),
           Layer.provide(SecureRandom.layerWebCrypto),
         ),

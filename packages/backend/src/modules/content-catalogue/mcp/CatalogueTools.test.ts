@@ -39,7 +39,7 @@ const revision = {
   isCurrent: true,
   version: 1,
   body: 'Kto prowadzi dziennik budowy?',
-  classification: Option.some({ difficulty: 2, importance: [] }),
+  classification: Option.some({ difficulty: Option.some(2), importance: [] }),
   explanation: paragraphs('Kierownik.'),
   withdrawalReason: Option.none(),
   verifiedAt: Option.some(createdAt),

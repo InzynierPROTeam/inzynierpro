@@ -17,7 +17,7 @@ import { outboxAdapter } from '~backend/runtime/email/DevelopmentOutbox.js'
 import { jobQueueStoreLayer } from '~backend/runtime/jobs/JobQueue.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { Supervision } from '~backend/runtime/worker/Supervision.js'
 import { seedMaterialUpdateNoticesForEmailDomain } from '~backend/seed/MaterialUpdates.js'
 import { seedTechnicalCatalogue } from '~backend/seed/TechnicalCatalogue.js'
@@ -77,7 +77,7 @@ const program = Effect.gen(function* () {
       FileUploads.layer.pipe(
         Layer.provideMerge(S3FileStorage.configured(config.FILE_STORAGE)),
         Layer.provide([
-          StoredFiles.layer.pipe(Layer.provide(testDatabaseLayer)),
+          SqlStoredFiles.layer.pipe(Layer.provide(testDatabaseLayer)),
           SecureRandom.layerWebCrypto,
         ]),
       ),

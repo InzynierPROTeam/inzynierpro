@@ -70,7 +70,7 @@ export const CandidateToolkit = Toolkit.make(
       ),
     }),
     failure: ToolRefused,
-    dependencies: [CandidateEditingService, CurrentStaff, StaffAccess, FileStorage],
+    dependencies: [CandidateEditingService, CurrentStaff, StaffAccess, FileStorage, Transaction],
   }),
   Tool.make('resolve_candidate', {
     description:

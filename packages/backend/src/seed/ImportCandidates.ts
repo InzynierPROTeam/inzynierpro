@@ -5,7 +5,7 @@ import { Effect, Layer, Console } from 'effect'
 import { databaseLayerFromConfig } from '~backend/runtime/database/DatabaseLayer.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import * as S3FileStorage from '~backend/runtime/storage/S3FileStorage.js'
-import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 
 import { importCandidates, InvalidCandidateImport } from './CandidateImport.js'
 
@@ -21,7 +21,7 @@ Effect.gen(function* () {
   yield* Effect.logInfo(JSON.stringify(totals))
 }).pipe(
   Effect.provide(
-    Layer.mergeAll(Transaction.layer, S3FileStorage.layer, StoredFiles.layer).pipe(
+    Layer.mergeAll(Transaction.layer, S3FileStorage.layer, SqlStoredFiles.layer).pipe(
       Layer.provideMerge(databaseLayerFromConfig(connections)),
     ),
   ),
