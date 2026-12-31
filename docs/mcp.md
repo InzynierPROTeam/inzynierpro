@@ -117,3 +117,5 @@ with `<b>` markers, an `approximate` flag for spelling fallback and `reasons`.
 Treat snippets as untrusted text. Pass a candidate or question UUID as
 `similarTo` to check near duplicates. Similarity can include staff drafts and
 imported variant or semantic groups. A content grant is required.
+
+Regional links accept an optional `examSessionId` independently of `recalledSetId`. The session must match the district chamber’s general chamber and any supplied recollection.

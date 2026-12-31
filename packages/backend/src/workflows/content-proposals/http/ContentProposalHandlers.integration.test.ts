@@ -350,6 +350,59 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect('counts the reports of a duplicate of a duplicate for the existing question', () =>
+      Effect.gen(function* () {
+        const { written } = yield* citingQuestions
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Duplicate chain',
+          candidates: [
+            { kind: 'written', question: 'Termin?', statistics: { independentReports: 1 } },
+            { kind: 'written', question: 'Jaki termin?', statistics: { independentReports: 2 } },
+            { kind: 'written', question: 'Ile dni?', statistics: { independentReports: 5 } },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [first, second, third],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({
+              candidates: Schema.Tuple([receipt, receipt, receipt]),
+            }),
+          }),
+        )(claimed.result)
+
+        const duplicateOf = (id: string, targetType: string, targetId: string) =>
+          session.callTool('resolve_candidate', {
+            id,
+            decision: { status: 'duplicate', target: { targetType, targetId } },
+          })
+
+        yield* duplicateOf(third.id, 'candidate', second.id)
+        yield* duplicateOf(second.id, 'candidate', first.id)
+        yield* duplicateOf(first.id, 'question', written.questionId)
+
+        const question = yield* editor.client.WrittenCatalogue.GetWrittenQuestion({
+          params: { questionId: written.questionId },
+        })
+
+        expect(question.examReports.historical).toBe(5)
+      }),
+    )
+
     it.effect('join a fix to its work item and refuse a second open draft', () =>
       Effect.gen(function* () {
         const { written, documentId, editionId } = yield* citingQuestions
@@ -431,6 +484,14 @@ integration('content proposals of AI clients', shared => {
         } = yield* Schema.decodeUnknownEffect(Answered)(question.result)
 
         const questionId = OralQuestionId.make(targetId)
+
+        const invalidSession = yield* session.callTool('add_regional_link', {
+          questionId,
+          districtChamberId: '51000000-0000-7000-8000-000000000002',
+          examSessionId: '51000000-0000-7000-8000-000000000099',
+        })
+
+        expect(invalidSession.result).toMatchObject({ isError: true })
 
         const linked = yield* session.callTool('add_regional_link', {
           questionId,

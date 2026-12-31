@@ -1,7 +1,6 @@
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import type { Uuid } from '@inzpro/domain/common/id'
 import { contentEditPermission, sourcesManagePermission } from '@inzpro/domain/common/permission'
-import { newCandidate } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { Effect, Option } from 'effect'
 import { StaffAccess } from '~backend/modules/staff/public.js'
@@ -13,11 +12,6 @@ import {
   type BatchFilters,
   type CandidateFilters,
 } from './ports/CandidateReader.js'
-import { CandidateRepository } from './ports/CandidateRepository.js'
-
-export const expire = Effect.fn('EditorialWork.CandidateQueue.expire')(function* () {
-  yield* (yield* CandidateRepository).expire(newCandidate)
-})
 
 export const matches = Effect.fn('EditorialWork.CandidateQueue.matches')(function* (id: Uuid) {
   return yield* (yield* CandidateEditingService).matches(id)
@@ -34,7 +28,6 @@ export const list = Effect.fn('EditorialWork.CandidateQueue.list')(function* (
   query: CandidateFilters,
 ) {
   yield* authorized(actorId)
-  yield* expire()
 
   return yield* (yield* CandidateReader).list(query)
 })
@@ -44,7 +37,6 @@ export const batches = Effect.fn('EditorialWork.CandidateQueue.batches')(functio
   query: BatchFilters,
 ) {
   yield* authorized(actorId)
-  yield* expire()
 
   return yield* (yield* CandidateReader).batches(query)
 })
@@ -55,7 +47,6 @@ export const history = Effect.fn('EditorialWork.CandidateQueue.history')(functio
   page: CandidateFilters,
 ) {
   yield* authorized(actorId)
-  yield* expire()
 
   return yield* (yield* CandidateReader).history(id, page)
 })

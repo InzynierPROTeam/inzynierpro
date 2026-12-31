@@ -25,6 +25,7 @@ import { ContentProposalToolkit, type RegionalLink } from './ContentProposalTool
 
 const regionalLink = (link: typeof RegionalLink.Type) => ({
   districtChamberId: link.districtChamberId,
+  examSessionId: Option.fromUndefinedOr(link.examSessionId),
   sourceKind: Option.fromUndefinedOr(link.sourceKind),
   recalledSetId: Option.fromUndefinedOr(link.recalledSetId),
 })

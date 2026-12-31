@@ -23,13 +23,13 @@ export const CategoryReview = Schema.Struct({
       id: Uuid,
       kind: OralCategoryKind,
       name: Schema.String,
-      documentId: Schema.NullOr(ReferenceDocumentId),
-      documentTitle: Schema.NullOr(Schema.String),
+      documentId: Schema.OptionFromNullOr(ReferenceDocumentId),
+      documentTitle: Schema.OptionFromNullOr(Schema.String),
       pathIds: Schema.Array(QualificationPathId),
     }),
   ),
   children: Schema.Array(Schema.Struct({ id: Uuid, categoryId: Uuid, name: Schema.String })),
-  mappings: Schema.NullOr(CategoryMappings),
+  mappings: Schema.OptionFromNullOr(CategoryMappings),
 })
 
 export type CategoryReview = typeof CategoryReview.Type
@@ -42,8 +42,8 @@ export const CategoryReviewPayload = Schema.Struct({
         Schema.isTrimmed(),
         Schema.isMaxLength(maxOralCategoryNameLength),
       ),
-      targetId: Schema.NullOr(OralQuestionCategoryId),
-      documentId: Schema.NullOr(ReferenceDocumentId),
+      targetId: Schema.OptionFromNullOr(OralQuestionCategoryId),
+      documentId: Schema.OptionFromNullOr(ReferenceDocumentId),
       pathIds: Schema.Array(QualificationPathId).check(Schema.isMaxLength(maxPathsPerOralCategory)),
     }),
   ),
@@ -54,7 +54,7 @@ export const CategoryReviewPayload = Schema.Struct({
         Schema.isTrimmed(),
         Schema.isMaxLength(maxOralCategoryNameLength),
       ),
-      targetId: Schema.NullOr(OralSubcategoryId),
+      targetId: Schema.OptionFromNullOr(OralSubcategoryId),
     }),
   ),
 })
