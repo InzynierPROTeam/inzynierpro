@@ -11,6 +11,7 @@ import {
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { ImageStatus } from '@inzpro/domain/modules/learning-content/image-request'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckId,
@@ -60,6 +61,7 @@ import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { DraftReview } from '~backend/modules/learning-content/domain/DraftReview.js'
+import { ImageProposal } from '~backend/modules/learning-content/domain/ImageRequest.js'
 import {
   WrittenClassification,
   OralClassification,
@@ -466,3 +468,18 @@ export const availableKnowledgeChecks = Table.make(
   'available_knowledge_checks',
   AvailableKnowledgeChecksRow,
 )
+
+class ImageRequestsRow extends Model.Class<ImageRequestsRow>('backend/database/ImageRequestsRow')({
+  id: Model.GeneratedByDb(Uuid),
+  proposal: jsonColumn(ImageProposal),
+  status: Model.GeneratedByDb(ImageStatus),
+  requestedBy: UserId,
+  requestClient: Schema.String,
+  decidedBy: Model.FieldOption(UserId),
+  decisionClient: Model.FieldOption(Schema.String),
+  decisionReason: Model.FieldOption(Schema.String),
+  assetId: Model.FieldOption(Uuid),
+  draftId: Model.FieldOption(Uuid),
+}) {}
+
+export const imageRequests = Table.make('image_requests', ImageRequestsRow)

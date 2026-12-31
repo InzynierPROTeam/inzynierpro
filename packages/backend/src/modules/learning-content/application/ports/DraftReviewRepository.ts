@@ -4,6 +4,7 @@ import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { ImageStatus } from '@inzpro/domain/modules/learning-content/image-request'
 import { DraftQueue } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
 import { RichContent } from '@inzpro/rich-content/rich-content'
@@ -11,6 +12,7 @@ import { Context, Schema, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { DraftReview, ClaimedDraft, ReviewTarget } from '../../domain/DraftReview.js'
+import { ImageProposal, ImageDecision, type ImageRequest } from '../../domain/ImageRequest.js'
 
 export const Reviewer = Schema.Struct({
   actorId: UserId,
@@ -49,9 +51,36 @@ export const ReviewDetails = Schema.Struct({
   expertAllowed: Schema.Boolean,
 })
 
+export const RequestImage = Schema.Struct({
+  actorId: UserId,
+  clientId: OauthClientKey,
+  proposal: ImageProposal,
+})
+
+export const ReviewImage = Schema.Struct({
+  actorId: UserId,
+  clientId: Schema.optionalKey(OauthClientKey),
+  ...ImageDecision.fields,
+})
+
+export const ListImages = Schema.Struct({
+  status: ImageStatus,
+  reviewerId: Schema.optionalKey(UserId),
+  limit: Schema.optionalKey(Schema.Int),
+})
+
 export class DraftReviewRepository extends Context.Service<
   DraftReviewRepository,
   {
+    readonly requestImage: (
+      input: typeof RequestImage.Type,
+    ) => Effect.Effect<Option.Option<typeof ImageRequest.Type>, InfrastructureError>
+    readonly reviewImage: (
+      input: typeof ReviewImage.Type,
+    ) => Effect.Effect<Option.Option<typeof ImageRequest.Type>, InfrastructureError>
+    readonly images: (
+      input: typeof ListImages.Type,
+    ) => Effect.Effect<ReadonlyArray<typeof ImageRequest.Type>, InfrastructureError>
     readonly units: (
       input: typeof ReviewRequest.Type,
     ) => Effect.Effect<ReadonlyArray<typeof ReviewUnit.Type>, InfrastructureError>

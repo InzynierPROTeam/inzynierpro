@@ -1,4 +1,6 @@
 import {
+  listImageRequests,
+  type ListImageRequestsRequest,
   getContentProposal,
   type GetContentProposalRequest,
 } from '@inzpro/api-client/modules/content-proposals'
@@ -18,3 +20,10 @@ export const contentProposalQueryOptions = (
     getContentProposal(req),
     httpClient,
   )
+
+export const imageRequestsQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: ListImageRequestsRequest,
+) =>
+  effectQueryOptions(contentProposalsKeys.images(userId, req), listImageRequests(req), httpClient)

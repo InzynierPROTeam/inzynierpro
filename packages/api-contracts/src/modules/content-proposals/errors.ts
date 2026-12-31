@@ -21,3 +21,12 @@ export class CompatibilityCheckRequired extends Schema.TaggedError<
   ),
   ConflictAnnotations(),
 ) {}
+
+export class ImageDecisionRefused extends Schema.TaggedError<
+  ImageDecisionRefused,
+  { readonly brand: unique symbol }
+>()(
+  'ImageDecisionRefused',
+  contractError('image_decision_refused', 'Request closed or independent review required.'),
+  ConflictAnnotations(),
+) {}

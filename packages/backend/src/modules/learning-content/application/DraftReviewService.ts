@@ -1,5 +1,9 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import {
+  checkImageField,
+  illustration,
+} from '@inzpro/domain/modules/learning-content/image-request'
+import {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
@@ -48,6 +52,9 @@ type Decision = DraftReview & {
 export class DraftReviewService extends Context.Service<
   DraftReviewService,
   {
+    readonly requestImage: DraftReviewRepository['Service']['requestImage']
+    readonly reviewImage: DraftReviewRepository['Service']['reviewImage']
+    readonly images: DraftReviewRepository['Service']['images']
     readonly claim: DraftReviewRepository['Service']['claim']
     readonly correct: (
       request: typeof ReviewRequest.Type,
@@ -136,6 +143,41 @@ export class DraftReviewService extends Context.Service<
             UnavailableQuestionPath: () => Effect.fail(reject('Unassigned path.')),
           }),
         ),
+        requestImage: Effect.fn('LearningContent.DraftReviewService.requestImage')(
+          function* (input) {
+            const { kind, field, checkId, prompt, editionId, page } = input.proposal
+
+            if (
+              (field === checkImageField) !== (checkId !== undefined) ||
+              (kind === illustration
+                ? !prompt || editionId !== undefined || page !== undefined
+                : !editionId || prompt !== undefined)
+            ) {
+              return Option.none()
+            }
+
+            if (editionId) {
+              const edition = yield* referenceDocuments.requireEdition(editionId).pipe(
+                Effect.asSome,
+                Effect.catchTag('ReferenceDocumentNotFound', () => Effect.succeedNone),
+              )
+
+              if (Option.isNone(edition) || Option.isNone(edition.value.pdfAssetId)) {
+                return Option.none()
+              }
+
+              const file = yield* storedFiles.pdf(edition.value.pdfAssetId.value)
+
+              if (Option.isNone(file) || (page !== undefined && page > file.value.pageCount)) {
+                return Option.none()
+              }
+            }
+
+            return yield* draftReviewRepository.requestImage(input)
+          },
+        ),
+        reviewImage: input => draftReviewRepository.reviewImage(input),
+        images: input => draftReviewRepository.images(input),
         claim: input => draftReviewRepository.claim(input),
         decide: Effect.fn('LearningContent.DraftReviewService.decide')(
           function* (request, decision) {

@@ -4,9 +4,9 @@ import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
 
-import { CompatibilityFlagNotFound } from './errors.js'
-import { ContentProposalParams } from './requests.js'
-import { ContentProposal } from './responses.js'
+import { ImageDecisionRefused, CompatibilityFlagNotFound } from './errors.js'
+import { ContentProposalParams, ImageRequestParams, ImageDecision } from './requests.js'
+import { ContentProposal, ImageRequest } from './responses.js'
 
 export const GetContentProposalEndpoint = HttpApiEndpoint.get(
   'GetContentProposal',
@@ -27,7 +27,28 @@ export const ClearCompatibilityFlagEndpoint = HttpApiEndpoint.post(
   },
 ).middleware(AccountWriteLimit)
 
+export const ListImageRequestsEndpoint = HttpApiEndpoint.get(
+  'ListImageRequests',
+  '/images/:status',
+  {
+    params: ImageRequestParams,
+    success: Schema.Array(ImageRequest),
+    error: staffOperationErrors,
+  },
+).middleware(AccountReadLimit)
+
+export const DecideImageRequestEndpoint = HttpApiEndpoint.post(
+  'DecideImageRequest',
+  '/images/decision',
+  {
+    payload: ImageDecision,
+    success: ImageRequest,
+    error: [...staffOperationErrors, ImageDecisionRefused],
+  },
+).middleware(AccountWriteLimit)
+
 export const ContentProposalsApi = HttpApiGroup.make('ContentProposals')
+  .add(ListImageRequestsEndpoint, DecideImageRequestEndpoint)
   .add(GetContentProposalEndpoint)
   .add(ClearCompatibilityFlagEndpoint)
   .middleware(Authentication)

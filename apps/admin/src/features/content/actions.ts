@@ -19,3 +19,6 @@ export const openWrittenDraft = (req: writtenContent.OpenWrittenDraftRequest) =>
 
 export const clearCompatibilityFlag = (req: contentProposals.ClearCompatibilityFlagRequest) =>
   runApi(contentProposals.clearCompatibilityFlag(req), apiHttpClient)
+
+export const decideImageRequest = (req: contentProposals.DecideImageRequestRequest) =>
+  runApi(contentProposals.decideImageRequest(req), apiHttpClient)

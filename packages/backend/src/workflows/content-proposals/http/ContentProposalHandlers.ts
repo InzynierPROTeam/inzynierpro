@@ -1,16 +1,52 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
-import { CompatibilityFlagNotFound } from '@inzpro/api-contracts/modules/content-proposals/errors'
+import {
+  ImageDecisionRefused,
+  CompatibilityFlagNotFound,
+} from '@inzpro/api-contracts/modules/content-proposals/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
+import { contentVerifyPermission } from '@inzpro/domain/common/permission'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { DraftReviewService } from '~backend/modules/learning-content/public.js'
+import { StaffAccess } from '~backend/modules/staff/public.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as ClearCompatibilityFlagCommand from '../application/ClearCompatibilityFlagCommand.js'
 import * as GetContentProposalQuery from '../application/GetContentProposalQuery.js'
+import * as ImageRequestCommand from '../application/ImageRequestCommand.js'
 import * as ContentProposalResponseMapper from './ContentProposalResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handlers =>
   handlers
+    .handle('ListImageRequests', ({ params }) =>
+      Effect.gen(function* () {
+        const currentUser = yield* CurrentUser
+        yield* (yield* StaffAccess).require(currentUser.id, contentVerifyPermission)
+
+        return yield* (yield* DraftReviewService).images(params)
+      }).pipe(
+        Effect.catchTag('StaffPermissionMissing', () => Effect.fail(new StaffPermissionRequired())),
+      ),
+    )
+    .handle('DecideImageRequest', ({ payload }) =>
+      Effect.gen(function* () {
+        const currentUser = yield* CurrentUser
+        yield* (yield* StaffAccess).require(currentUser.id, contentVerifyPermission)
+
+        const result = yield* ImageRequestCommand.execute({
+          ...payload,
+          actorId: currentUser.id,
+        })
+
+        if (Option.isNone(result)) {
+          return yield* new ImageDecisionRefused()
+        }
+
+        return result.value
+      }).pipe(
+        Effect.catchTag('StaffPermissionMissing', () => Effect.fail(new StaffPermissionRequired())),
+      ),
+    )
     .handle('GetContentProposal', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>

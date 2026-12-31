@@ -23,6 +23,7 @@ import { Route as AuthenticatedStaffChambersRouteImport } from './routes/_authen
 import { Route as AuthenticatedStaffConnectedAppsRouteImport } from './routes/_authenticated/_staff/connected-apps'
 import { Route as AuthenticatedStaffEditorialGuidelinesRouteImport } from './routes/_authenticated/_staff/editorial-guidelines'
 import { Route as AuthenticatedStaffExamSessionsRouteImport } from './routes/_authenticated/_staff/exam-sessions'
+import { Route as AuthenticatedStaffImageRequestsRouteImport } from './routes/_authenticated/_staff/image-requests'
 import { Route as AuthenticatedStaffMockExamBlueprintsRouteImport } from './routes/_authenticated/_staff/mock-exam-blueprints'
 import { Route as AuthenticatedStaffOralCategoriesRouteImport } from './routes/_authenticated/_staff/oral-categories'
 import { Route as AuthenticatedStaffPathCatalogueRouteImport } from './routes/_authenticated/_staff/path-catalogue'
@@ -180,6 +181,12 @@ const AuthenticatedStaffExamSessionsRoute =
   AuthenticatedStaffExamSessionsRouteImport.update({
     id: '/exam-sessions',
     path: '/exam-sessions',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffImageRequestsRoute =
+  AuthenticatedStaffImageRequestsRouteImport.update({
+    id: '/image-requests',
+    path: '/image-requests',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
 const AuthenticatedStaffMockExamBlueprintsRoute =
@@ -703,6 +710,7 @@ export interface FileRoutesByFullPath {
   '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
   '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
   '/exam-sessions': typeof AuthenticatedStaffExamSessionsRouteWithChildren
+  '/image-requests': typeof AuthenticatedStaffImageRequestsRoute
   '/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
@@ -794,6 +802,7 @@ export interface FileRoutesByTo {
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
   '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
   '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
+  '/image-requests': typeof AuthenticatedStaffImageRequestsRoute
   '/oauth/authorize': typeof AuthenticatedOauthAuthorizeRoute
   '/oauth/consent': typeof AuthenticatedOauthConsentRoute
   '/candidates/$id': typeof AuthenticatedStaffCandidatesIdRoute
@@ -879,6 +888,7 @@ export interface FileRoutesById {
   '/_authenticated/_staff/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
   '/_authenticated/_staff/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
   '/_authenticated/_staff/exam-sessions': typeof AuthenticatedStaffExamSessionsRouteWithChildren
+  '/_authenticated/_staff/image-requests': typeof AuthenticatedStaffImageRequestsRoute
   '/_authenticated/_staff/mock-exam-blueprints': typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   '/_authenticated/_staff/oral-categories': typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   '/_authenticated/_staff/path-catalogue': typeof AuthenticatedStaffPathCatalogueRouteWithChildren
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/connected-apps'
     | '/editorial-guidelines'
     | '/exam-sessions'
+    | '/image-requests'
     | '/mock-exam-blueprints'
     | '/oral-categories'
     | '/path-catalogue'
@@ -1069,6 +1080,7 @@ export interface FileRouteTypes {
     | '/verify-code'
     | '/connected-apps'
     | '/editorial-guidelines'
+    | '/image-requests'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/candidates/$id'
@@ -1153,6 +1165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_staff/connected-apps'
     | '/_authenticated/_staff/editorial-guidelines'
     | '/_authenticated/_staff/exam-sessions'
+    | '/_authenticated/_staff/image-requests'
     | '/_authenticated/_staff/mock-exam-blueprints'
     | '/_authenticated/_staff/oral-categories'
     | '/_authenticated/_staff/path-catalogue'
@@ -1342,6 +1355,13 @@ declare module '@tanstack/react-router' {
       path: '/exam-sessions'
       fullPath: '/exam-sessions'
       preLoaderRoute: typeof AuthenticatedStaffExamSessionsRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/image-requests': {
+      id: '/_authenticated/_staff/image-requests'
+      path: '/image-requests'
+      fullPath: '/image-requests'
+      preLoaderRoute: typeof AuthenticatedStaffImageRequestsRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
     '/_authenticated/_staff/mock-exam-blueprints': {
@@ -2352,6 +2372,7 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffConnectedAppsRoute: typeof AuthenticatedStaffConnectedAppsRoute
   AuthenticatedStaffEditorialGuidelinesRoute: typeof AuthenticatedStaffEditorialGuidelinesRoute
   AuthenticatedStaffExamSessionsRoute: typeof AuthenticatedStaffExamSessionsRouteWithChildren
+  AuthenticatedStaffImageRequestsRoute: typeof AuthenticatedStaffImageRequestsRoute
   AuthenticatedStaffMockExamBlueprintsRoute: typeof AuthenticatedStaffMockExamBlueprintsRouteWithChildren
   AuthenticatedStaffOralCategoriesRoute: typeof AuthenticatedStaffOralCategoriesRouteWithChildren
   AuthenticatedStaffPathCatalogueRoute: typeof AuthenticatedStaffPathCatalogueRouteWithChildren
@@ -2381,6 +2402,7 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
     AuthenticatedStaffEditorialGuidelinesRoute,
   AuthenticatedStaffExamSessionsRoute:
     AuthenticatedStaffExamSessionsRouteWithChildren,
+  AuthenticatedStaffImageRequestsRoute: AuthenticatedStaffImageRequestsRoute,
   AuthenticatedStaffMockExamBlueprintsRoute:
     AuthenticatedStaffMockExamBlueprintsRouteWithChildren,
   AuthenticatedStaffOralCategoriesRoute:

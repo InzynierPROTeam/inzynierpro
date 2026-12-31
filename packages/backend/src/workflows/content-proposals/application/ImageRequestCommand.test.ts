@@ -1,0 +1,53 @@
+import { it, expect } from '@effect/vitest'
+import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
+import { Effect, Layer } from 'effect'
+import { DraftReviewService } from '~backend/modules/learning-content/public.js'
+import * as fix from '~backend/modules/learning-content/testing/EditingStubs.js'
+import { makeJournal } from '~backend/testing/Journal.js'
+
+import * as ImageRequestCommand from './ImageRequestCommand.js'
+
+it.effect(
+  'holds the field lock through proposal creation and commits each independent decision separately',
+  () =>
+    Effect.gen(function* () {
+      const journal = makeJournal()
+
+      const services = Layer.merge(
+        journal.transaction,
+        Layer.mock(DraftReviewService)({
+          requestImage: () => journal.note('request').pipe(Effect.andThen(Effect.succeedNone)),
+          reviewImage: ({ status }) =>
+            journal.note(status).pipe(Effect.andThen(Effect.succeedNone)),
+        }),
+      )
+
+      yield* ImageRequestCommand.execute({
+        actorId: fix.actorId,
+        clientId: OauthClientKey.make('editor'),
+        proposal: {
+          questionId: fix.writtenId,
+          field: 'explanation',
+          placement: 'end',
+          kind: 'illustration',
+          reason: 'comparison',
+          description: 'Comparison',
+          prompt: 'Compare.',
+        },
+      }).pipe(Effect.provide(services))
+      yield* ImageRequestCommand.execute({
+        actorId: fix.actorId,
+        id: fix.writtenDraftId,
+        status: 'cancelled',
+        reason: 'Replaced.',
+      }).pipe(Effect.provide(services))
+      expect(journal.entries).toEqual([
+        'begin',
+        'request',
+        'commit',
+        'begin',
+        'cancelled',
+        'commit',
+      ])
+    }),
+)

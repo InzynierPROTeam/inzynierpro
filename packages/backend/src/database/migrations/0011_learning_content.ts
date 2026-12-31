@@ -499,4 +499,61 @@ export default Effect.gen(function* () {
     FOREIGN KEY (edition_id, document_id) REFERENCES document_editions(id, document_id),
     FOREIGN KEY (current_edition_id, document_id) REFERENCES document_editions(id, document_id)
   )`
+  yield* sql`CREATE TABLE image_requests (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    proposal jsonb NOT NULL,
+    status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','confirmed','rejected','cancelled','fulfilled')),
+    requested_by uuid REFERENCES users(id) ON DELETE SET NULL,
+    request_client text,
+    decided_by uuid REFERENCES users(id) ON DELETE SET NULL,
+    decision_client text,
+    decision_reason text,
+    asset_id uuid REFERENCES stored_files(id),
+    draft_id uuid,
+    CHECK (status NOT IN ('confirmed','rejected') OR length(trim(coalesce(decision_reason,''))) > 0),
+    CHECK ((status='fulfilled') = (asset_id IS NOT NULL AND draft_id IS NOT NULL))
+  )`
+  yield* sql`CREATE UNIQUE INDEX image_requests_open ON image_requests
+    (((proposal->>'questionId')::uuid), (proposal->>'field'), (lower(coalesce(proposal->>'checkId',''))))
+    WHERE status IN ('proposed','confirmed')`
+  yield* sql`CREATE TABLE image_request_history (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    request_id uuid NOT NULL REFERENCES image_requests(id),
+    status text NOT NULL,
+    actor_id uuid REFERENCES users(id) ON DELETE SET NULL,
+    client_id text,
+    reason text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`
+  yield* sql`CREATE FUNCTION record_image_request() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      INSERT INTO image_request_history (request_id,status,actor_id,client_id,reason)
+      VALUES (NEW.id, NEW.status,
+        CASE WHEN NEW.status='proposed' THEN NEW.requested_by ELSE NEW.decided_by END,
+        CASE WHEN NEW.status='proposed' THEN NEW.request_client ELSE NEW.decision_client END,
+        NEW.decision_reason);
+      RETURN NEW;
+    END $$`
+  yield* sql`CREATE TRIGGER image_request_history AFTER INSERT OR UPDATE OF status ON image_requests
+    FOR EACH ROW EXECUTE FUNCTION record_image_request()`
+  yield* sql`CREATE FUNCTION cancel_image_requests() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF TG_OP='UPDATE' AND (OLD.withdrawn_at IS NOT NULL OR NEW.withdrawn_at IS NULL) THEN
+        RETURN NEW;
+      END IF;
+      UPDATE image_requests SET status='cancelled', decided_by=NULL, decision_client=NULL,
+        decision_reason='Target withdrawn or removed'
+      WHERE status IN ('proposed','confirmed') AND (proposal->>'questionId')::uuid=OLD.question_id
+        AND CASE TG_TABLE_NAME
+          WHEN 'question_revisions' THEN proposal->>'field'='explanation'
+          WHEN 'oral_revisions' THEN proposal->>'field' IN ('answer','knowledge_check')
+          ELSE (proposal->>'checkId')::uuid=(to_jsonb(OLD)->>'knowledge_check_id')::uuid END;
+      RETURN OLD;
+    END $$`
+  yield* sql`CREATE TRIGGER cancel_written_images AFTER UPDATE OF withdrawn_at OR DELETE ON question_revisions
+    FOR EACH ROW EXECUTE FUNCTION cancel_image_requests()`
+  yield* sql`CREATE TRIGGER cancel_oral_images AFTER UPDATE OF withdrawn_at OR DELETE ON oral_revisions
+    FOR EACH ROW EXECUTE FUNCTION cancel_image_requests()`
+  yield* sql`CREATE TRIGGER cancel_check_images AFTER UPDATE OF withdrawn_at OR DELETE ON oral_knowledge_check_revisions
+    FOR EACH ROW EXECUTE FUNCTION cancel_image_requests()`
 })

@@ -8,6 +8,11 @@ import { Schema } from 'effect'
 import { Tool, Toolkit } from 'effect/ai'
 import { GuidelinesVersions } from '~backend/modules/editorial-work/public.js'
 import {
+  ImageProposal,
+  ImageRequest,
+  ImageReview,
+} from '~backend/modules/learning-content/public.js'
+import {
   OralClassification,
   WrittenClassification,
 } from '~backend/modules/learning-content/public.js'
@@ -43,6 +48,21 @@ const target = {
 const success = Schema.Struct({ revisionId: Uuid })
 
 export const DraftReviewToolkit = Toolkit.make(
+  Tool.make('request_image', {
+    description:
+      'Request an original illustration with prompt or fresh official act figure with editionId. Use a checkId for knowledge_check. Placement is end or a one-based block number.',
+    parameters: ImageProposal,
+    success: ImageRequest,
+    failure: ToolRefused,
+    dependencies,
+  }),
+  Tool.make('review_image_request', {
+    description: 'Independently confirm or reject an image need with a reason.',
+    parameters: ImageReview,
+    success: ImageRequest,
+    failure: ToolRefused,
+    dependencies,
+  }),
   Tool.make('correct_draft', {
     description:
       'Replace a claimed failed draft and return it for independent verification. Supply complete question content in Markdown.',
@@ -73,6 +93,7 @@ export const DraftReviewToolkit = Toolkit.make(
       ),
     }),
     success: Schema.Struct({
+      imageRequests: Schema.Array(ImageRequest),
       drafts: Schema.Array(
         Schema.Struct({
           ...ClaimedDraft.fields,
