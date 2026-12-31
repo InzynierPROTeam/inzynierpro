@@ -1,4 +1,23 @@
 {
+  "publicationBatches": {
+    "title": "Ready to publish",
+    "publish": "Publish batch",
+    "include": "Include",
+    "written": "Written",
+    "oral": "Oral",
+    "fresh": "New",
+    "fixes": "Fixes",
+    "converted": "Converted",
+    "rejected": "Rejected",
+    "duplicates": "Duplicates",
+    "since": "Since last publication",
+    "mcp": "Verified by MCP",
+    "previous": "Previous groups",
+    "next": "Next groups",
+    "conflict": "The batch was not published. Check current revisions and change kinds.",
+    "selected": "Selected {selected} of {total}",
+    "sample": "Random sample · {count}"
+  },
   "classification": {
     "title": "Classification",
     "difficulty": "Difficulty",

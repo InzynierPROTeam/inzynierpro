@@ -5,6 +5,7 @@ import { MaterialUpdateId } from '@inzpro/domain/modules/material-updates/materi
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Effect } from 'effect'
 import { SecureRandom } from 'effect/crypto'
+import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import * as Learners from '~backend/modules/preparation/testing/Learners.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import {
@@ -122,6 +123,52 @@ const tagOf = <A, E extends { readonly _tag: string }, R>(operation: Effect.Effe
 
 integration('material updates of a path', shared => {
   shared.layer(examRuntime)(it => {
+    it.effect('a publication batch announces substantive fixes and skips cosmetic changes', () =>
+      Effect.gen(function* () {
+        const { pathId, documentId, updated, retouched } = yield* pathWithMaterial()
+        const learner = yield* learnerWith('both')
+        const { client } = yield* Editors.editor
+
+        const open = Effect.fnUntraced(function* (questionId: typeof updated.id) {
+          const draft = yield* client.WrittenDrafts.OpenWrittenDraft({
+            params: { questionId },
+            query: {},
+          })
+
+          yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
+            params: draft,
+            payload: { version: draft.version, verification: Editors.expertCheck },
+          })
+
+          return draft
+        })
+
+        const first = yield* open(updated.id)
+        const second = yield* open(retouched.id)
+        const { data } = yield* client.PublicationBatches.ListPublicationBatches({ query: {} })
+        expect(data.find(group => group.groupId === documentId)).toMatchObject({
+          fresh: 0,
+          fixes: 2,
+          drafts: [{ suggestion: 'cosmetic' }, { suggestion: 'cosmetic' }],
+        })
+        yield* client.PublicationBatches.PublishBatch({
+          payload: {
+            kind: 'written',
+            groupId: documentId,
+            drafts: [
+              { ...first, changeKind: 'substantive' },
+              { ...second, changeKind: 'cosmetic' },
+            ],
+          },
+        })
+        yield* collect(pathId)
+        const [notice] = yield* noticesOf(learner, pathId)
+        expect(yield* writtenChangesOf(learner, pathId, notice!.materialUpdate.id)).toMatchObject([
+          { questionId: updated.id, change: 'updated' },
+        ])
+      }),
+    )
+
     it.effect('sends one grouped notice of substantive, new and withdrawn questions', () =>
       Effect.gen(function* () {
         const content = yield* pathWithMaterial()
