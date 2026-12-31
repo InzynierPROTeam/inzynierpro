@@ -25,6 +25,7 @@ import {
   oralQuestionNotes,
   oralReviewStates,
 } from '~backend/database/tables/oral-study.js'
+import { districtChambers, examSessions } from '~backend/database/tables/qualifications.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 import { oralReviewAvailableAt, StudyDayBounds } from '../ReviewReadStatements.js'
@@ -64,6 +65,9 @@ export const QuestionDetailsRow = Schema.Struct({
   noteText: Schema.NullOr(QuestionNoteText),
   noteUpdatedAt: Schema.NullOr(DateTimeUtc),
   noteRefersToEarlierWording: Schema.NullOr(Schema.Boolean),
+  reportedChambers: Schema.Array(Schema.NonEmptyString),
+  officialChambers: Schema.Array(Schema.NonEmptyString),
+  latestExamSession: Schema.OptionFromNullOr(Schema.NonEmptyString),
   hasRecollectionLink: Schema.Boolean,
   hasOfficialLink: Schema.Boolean,
 })
@@ -75,6 +79,17 @@ const detailedQuestion = Table.select({
 })
 
 export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {
+  const chambers = (kind: RegionalSourceKind) => sql`
+    ARRAY(
+      SELECT DISTINCT ${districtChambers.shortName}
+      FROM ${regionalLinks}
+      JOIN ${districtChambers} ON ${districtChambers.id} = ${regionalLinks.districtChamberId}
+      WHERE ${regionalLinks.questionId} = ${available.questionId}
+        AND ${regionalLinks.sourceKind} = ${kind}
+      ORDER BY ${districtChambers.shortName}
+    )
+  `
+
   const myChamberLink = (
     districtChamberId: Option.Option<string>,
     sourceKind: RegionalSourceKind,
@@ -104,6 +119,18 @@ export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {
       Result: QuestionDetailsRow,
       execute: ({ userId, pathId, questionId, districtChamberId, today }) => sql`
         SELECT ${detailedQuestion.columns},
+          ${chambers(recollectionRegionalSource)} AS reported_chambers,
+          ${chambers(officialRegionalSource)} AS official_chambers,
+          (
+            SELECT CONCAT_WS(' ', ${examSessions.name}, EXTRACT(YEAR FROM ${examSessions.writtenAt} AT TIME ZONE 'Europe/Warsaw'))
+            FROM ${regionalLinks}
+            JOIN ${examSessions} ON ${examSessions.id} = ${regionalLinks.examSessionId}
+            WHERE ${regionalLinks.questionId} = ${available.questionId}
+              AND ${regionalLinks.sourceKind} = ${recollectionRegionalSource}
+              AND ${examSessions.isConfirmed}
+            ORDER BY ${examSessions.writtenAt} DESC, ${examSessions.id} DESC
+            LIMIT 1
+          ) AS latest_exam_session,
           ${myChamberLink(districtChamberId, recollectionRegionalSource)} AS has_recollection_link,
           ${myChamberLink(districtChamberId, officialRegionalSource)} AS has_official_link,
           EXISTS (

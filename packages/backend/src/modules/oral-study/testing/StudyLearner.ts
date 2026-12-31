@@ -13,6 +13,7 @@ import type { QualificationPathId } from '@inzpro/domain/modules/qualification-p
 import { DateTime, Effect, Option } from 'effect'
 import { BusinessClock } from '~backend/testing/BusinessClock.js'
 import { catalogueTestTime } from '~backend/testing/Clock.js'
+import { addStudyEvidence } from '~backend/testing/ContentRuleStatements.js'
 import { pathOf } from '~backend/testing/ExamContent.js'
 import {
   addOralExamCategory,
@@ -47,6 +48,10 @@ export const material = Effect.fnUntraced(function* (
   const questions = yield* Effect.forEach(
     Array.from({ length: questionCount }, (_, index) => index + 1),
     position => addOralExamQuestion(pathId, categoryId, position),
+  )
+
+  yield* Effect.forEach(questions, (question, index) =>
+    addStudyEvidence(question.id, questions.length - index, 'oral'),
   )
 
   return { pathId, categoryId, questions, configuration }
@@ -196,6 +201,7 @@ export const learnerOn = Effect.fnUntraced(function* (
         )
 
         const session = yield* StartStudySessionCommand.execute({
+          group: Option.none(),
           userId: visitor.userId,
           pathId,
           categoryId: category.id,
@@ -330,6 +336,7 @@ export const studied = Effect.fnUntraced(function* (
   selfAssessment: OralSelfAssessment = 'easy',
 ) {
   const session = yield* StartStudySessionCommand.execute({
+    group: Option.none(),
     userId,
     pathId,
     categoryId,

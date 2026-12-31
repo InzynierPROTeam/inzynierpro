@@ -17,6 +17,7 @@ import type {
   OralStudySessionSummary,
 } from '@inzpro/api-contracts/modules/oral-study/responses'
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import { remainingOralQuestions } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   continueStudyNextStep,
   reviewNextStep,
@@ -98,6 +99,7 @@ export const toQuestionDetailsResponse = (
       answer,
       expansion,
       note,
+      latestExamSession,
       learning: { lastSelfAssessment, reviewAvailableAt, ...learning },
       ...question
     },
@@ -106,6 +108,7 @@ export const toQuestionDetailsResponse = (
   addresses: ContentAssetAddresses,
 ): OralQuestionDetailsDto => ({
   ...question,
+  latestExamSession: Option.getOrNull(latestExamSession),
   learning: {
     ...learning,
     lastSelfAssessment: Option.getOrNull(
@@ -151,6 +154,11 @@ export const toSessionPreviewResponse = ({
   ...preview
 }: SessionPreview): OralSessionPreviewDto => ({
   ...preview,
+  groups: preview.groups.map(group => ({
+    ...group,
+    id: Option.getOrElse(group.id, () => remainingOralQuestions),
+    name: Option.getOrNull(group.name),
+  })),
   reportedInMyChamberQuestionCount: Option.getOrNull(reportedInMyChamberQuestionCount),
 })
 

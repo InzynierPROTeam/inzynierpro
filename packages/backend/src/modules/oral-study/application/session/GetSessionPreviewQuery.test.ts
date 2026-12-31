@@ -22,6 +22,7 @@ describe('GetSessionPreviewQuery', () => {
           Layer.mergeAll(
             ApplicationFixtures.assignedPath,
             Layer.mock(StudyMaterialReader)({
+              groups: () => Effect.succeed([]),
               learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
               category: () => Effect.succeedSome(ApplicationFixtures.categoryPool(8, 0)),
             }),

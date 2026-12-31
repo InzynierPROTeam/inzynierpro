@@ -8,7 +8,10 @@ import {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralStudyGroup,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { RegionalSourceKind } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { LearningXp } from '@inzpro/domain/modules/learning-xp/learning-xp'
@@ -66,6 +69,15 @@ export const OralSessionPreview = Schema.Struct({
   qualificationPathId: QualificationPathId,
   questionScope: OralQuestionScope,
   category: OralQuestionCategory,
+  groups: Schema.Array(
+    Schema.Struct({
+      id: OralStudyGroup,
+      name: Schema.NullOr(Schema.NonEmptyString),
+      availableQuestionCount: QuestionCount,
+      completedQuestionCount: QuestionCount,
+      settings: SessionCountSettings,
+    }),
+  ),
   settings: SessionCountSettings,
   // CONTRACT: Questions of the category reported in the learner's district chamber, whatever the questionScope; null when the path assignment has no district chamber.
   reportedInMyChamberQuestionCount: Schema.NullOr(QuestionCount),
@@ -142,6 +154,9 @@ const OralQuestionLearning = Schema.Struct({
 })
 
 export const OralQuestionDetails = Schema.Struct({
+  reportedChambers: Schema.Array(Schema.NonEmptyString),
+  officialChambers: Schema.Array(Schema.NonEmptyString),
+  latestExamSession: Schema.NullOr(Schema.NonEmptyString),
   questionId: OralQuestionId,
   oralRevisionId: OralRevisionId,
   body: ResolvedRichContent,

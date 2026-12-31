@@ -380,7 +380,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   },
   {
     reader: 'modules/oral-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
-    owners: ['learning-content', 'editorial-work'],
+    owners: ['learning-content', 'editorial-work', 'qualifications'],
     reason: 'Question details join the current published revision with the learner history.',
   },
   {

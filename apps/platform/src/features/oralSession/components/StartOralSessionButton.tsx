@@ -1,5 +1,8 @@
 import { OralSessionAlreadyStarted } from '@inzpro/api-contracts/modules/oral-study/errors'
-import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import type {
+  OralQuestionCategoryId,
+  OralStudyGroup,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { OralQuestionScope } from '@inzpro/domain/modules/oral-study/oral-study-session'
 import { oralStudyKeys } from '@inzpro/queries/modules/oral-study/keys'
@@ -13,6 +16,7 @@ import { onboardedRouteApi } from '~platform/features/onboarding/utils/route-api
 import { useStartOralSessionMutation } from '../hooks/useStartOralSessionMutation'
 
 type StartOralSessionButtonProps = {
+  group?: OralStudyGroup
   categoryId: OralQuestionCategoryId
   questionCount: QuestionCount
   questionScope: OralQuestionScope
@@ -20,6 +24,7 @@ type StartOralSessionButtonProps = {
 
 export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
   categoryId,
+  group,
   questionCount,
   questionScope,
 }) => {
@@ -35,7 +40,7 @@ export const StartOralSessionButton: React.FC<StartOralSessionButtonProps> = ({
     toast.promise(
       mutation.mutateAsync({
         params: { qualificationPathId: selectedPath.id },
-        payload: { categoryId, questionCount, questionScope },
+        payload: { categoryId, group, questionCount, questionScope },
       }),
       {
         loading: { title: 'Rozpoczynanie sesji…' },

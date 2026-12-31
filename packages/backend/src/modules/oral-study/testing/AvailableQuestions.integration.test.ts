@@ -92,6 +92,7 @@ integration('available oral questions', shared => {
               categoryId,
               limit,
               everywhere,
+              Option.none(),
             ),
           ),
         ).toEqual([available])

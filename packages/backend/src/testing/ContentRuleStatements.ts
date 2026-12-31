@@ -207,3 +207,60 @@ const makeStatements = (sql: SqlClient.SqlClient) => ({
 })
 
 export const contentRuleStatements = Effect.map(SqlClient.SqlClient, makeStatements)
+
+export const addStudyEvidence = Effect.fnUntraced(function* (
+  questionId: string,
+  count: number,
+  kind: 'oral' | 'written',
+) {
+  const sql = yield* SqlClient.SqlClient
+  yield* sql`
+    WITH batch AS (
+      INSERT INTO candidate_batches (origin, label) VALUES ('manual', 'Study evidence') RETURNING id
+    ), candidate AS (
+      INSERT INTO question_candidates (batch_id, origin, kind, question, metadata, status)
+      SELECT id, 'manual', ${kind}, 'Question?', jsonb_build_object('statistics',
+        jsonb_build_object('independentReports', ${count}::integer)), 'duplicate'
+      FROM batch RETURNING id
+    )
+    INSERT INTO candidate_links (candidate_id, target_type, target_id)
+    SELECT id, 'question', ${questionId} FROM candidate
+  `
+})
+
+export const groupOralQuestion = Effect.fnUntraced(function* (questionId: string) {
+  const sql = yield* SqlClient.SqlClient
+
+  const [group] = yield* sql<{ id: string }>`
+    WITH child AS (
+      INSERT INTO oral_subcategories (category_id, name, position)
+      SELECT category_id, 'Foundations', 1 FROM oral_questions WHERE id = ${questionId}
+      RETURNING id
+    )
+    UPDATE oral_questions SET subcategory_id = child.id FROM child
+    WHERE oral_questions.id = ${questionId} RETURNING child.id
+  `
+
+  return group!.id
+})
+
+export const ungroupOralQuestion = Effect.fnUntraced(function* (questionId: string) {
+  const sql = yield* SqlClient.SqlClient
+  yield* sql`UPDATE oral_questions SET subcategory_id = NULL WHERE id = ${questionId}`
+})
+
+export const addRegionalEvidence = Effect.fnUntraced(function* (
+  questionId: string,
+  recalledSetId: RecalledQuestionSetId,
+  officialChamber: DistrictChamberId,
+) {
+  const sql = yield* SqlClient.SqlClient
+  yield* sql`
+    INSERT INTO oral_question_regional_links (question_id, district_chamber_id, source_kind, recalled_question_set_id)
+    SELECT ${questionId}::uuid, district_chamber_id, 'recollection', id
+    FROM recalled_question_sets
+    WHERE id = ${recalledSetId}
+    UNION ALL
+    SELECT ${questionId}::uuid, ${officialChamber}::uuid, 'official', NULL
+  `
+})
