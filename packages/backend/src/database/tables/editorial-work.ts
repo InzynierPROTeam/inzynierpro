@@ -5,6 +5,7 @@ import {
   CandidateOrigin,
   CandidateStatus,
 } from '@inzpro/domain/modules/candidates/candidate'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesKind,
@@ -17,6 +18,7 @@ import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/docum
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { QuestionContentRevisionKind } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
+import { RegionalSourceKind } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { ChamberDataReason } from '@inzpro/domain/modules/work-items/chamber-data-check'
 import {
@@ -268,3 +270,43 @@ class OralCategoryApprovalsRow extends Model.Class<OralCategoryApprovalsRow>(
 }) {}
 
 export const oralCategoryApprovals = Table.make('oral_category_approvals', OralCategoryApprovalsRow)
+
+class ConfirmedExamReportsRow extends Model.Class<ConfirmedExamReportsRow>(
+  'backend/database/ConfirmedExamReportsRow',
+)({
+  questionId: Uuid,
+  reportId: Uuid,
+  sourceKind: Schema.OptionFromNullOr(RegionalSourceKind),
+  reportedAt: DateTimeUtc,
+  districtChamberId: Schema.OptionFromNullOr(DistrictChamberId),
+  examSessionId: Schema.OptionFromNullOr(ExamSessionId),
+}) {}
+
+export const confirmedExamReports = Table.make('confirmed_exam_reports', ConfirmedExamReportsRow)
+
+class ApprovedCandidateEvidenceRow extends Model.Class<ApprovedCandidateEvidenceRow>(
+  'backend/database/ApprovedCandidateEvidenceRow',
+)({
+  questionId: Uuid,
+  recalledSetId: Schema.OptionFromNullOr(Uuid),
+  recalledPosition: Schema.OptionFromNullOr(Schema.Int),
+  independentReports: Schema.OptionFromNullOr(Schema.Int),
+}) {}
+
+export const approvedCandidateEvidence = Table.make(
+  'approved_candidate_evidence',
+  ApprovedCandidateEvidenceRow,
+)
+
+class DevelopedQuestionReportsRow extends Model.Class<DevelopedQuestionReportsRow>(
+  'backend/database/DevelopedQuestionReportsRow',
+)({
+  sourceId: Uuid,
+  position: Schema.Int,
+  questionId: Uuid,
+}) {}
+
+export const developedQuestionReports = Table.make(
+  'developed_question_reports',
+  DevelopedQuestionReportsRow,
+)

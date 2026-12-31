@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { Uuid } from '@inzpro/domain/common/id'
 import { PageLimit } from '@inzpro/domain/common/pagination'
 import { adminRole, staffRole } from '@inzpro/domain/common/role'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import { QuestionRevisionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { AppReportPageUrl, AppReportText } from '@inzpro/domain/modules/submissions/app-report'
@@ -25,6 +26,11 @@ import {
   examConfiguration,
   examRuntime,
 } from '~backend/testing/ExamContent.js'
+import {
+  addOralExamCategory,
+  addOralExamQuestion,
+  oralExamConfiguration,
+} from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
 
@@ -444,6 +450,135 @@ integration('work on submissions', shared => {
       }),
     )
 
+    it.effect(
+      'counts a set once across positions and removes the chamber only after its last confirmation is corrected',
+      () =>
+        Effect.gen(function* () {
+          const editor = yield* editorVisitor
+          const learner = yield* Learners.onboardedLearner(oralExamConfiguration)
+          const categoryId = yield* addOralExamCategory()
+          const question = yield* addOralExamQuestion(learner.pathId, categoryId, 1)
+
+          const preview = learner.client.OralStudy.GetOralSessionPreview({
+            params: learner.params,
+            query: { categoryId },
+          })
+
+          const districtChamberId = DistrictChamberId.make('51000000-0000-7000-8000-000000000008')
+          yield* learner.client.Preparation.SetDistrictChamber({
+            params: learner.params,
+            payload: { districtChamberId },
+          })
+
+          const { id } = yield* learner.client.SubmissionIntake.SubmitRecalledQuestionSet({
+            params: learner.params,
+            payload: {
+              submissionId: yield* uuid,
+              examSessionId: ExamSessionId.make(examConfiguration.examSessionId),
+              districtChamberId,
+              examPart: 'oral',
+              examDate: null,
+              items: ['Odbiór robót', 'Odbiór'].map(text => ({
+                text: RecalledQuestionText.make(text),
+                wordingCertainty: 'verbatim' as const,
+                note: null,
+              })),
+            },
+          })
+
+          const sourceId = Uuid.make(id)
+          const item = yield* itemOf(editor, sourceId)
+
+          const assess = (position: number, assessment: 'duplicate' | 'unusable') =>
+            editor.client.WorkSubmissions.AssessRecall({
+              params: { id: item.id },
+              payload: {
+                sourceId,
+                position,
+                assessment,
+                questionId: assessment === 'duplicate' ? Uuid.make(question.id) : null,
+              },
+            })
+
+          const read = editor.client.OralCatalogue.GetOralQuestion({
+            params: { questionId: question.id },
+          })
+
+          yield* assess(1, 'duplicate')
+          yield* assess(2, 'duplicate')
+          expect(yield* read).toMatchObject({
+            examReports: { confirmed: 1 },
+            publishedRevisionId: question.revisionId,
+            draft: null,
+          })
+          yield* assess(1, 'unusable')
+          expect(yield* preview).toMatchObject({
+            reportedInMyChamberQuestionCount: 1,
+          })
+
+          const details = yield* learner.client.OralStudy.GetOralQuestionDetails({
+            params: { ...learner.params, questionId: question.id },
+          })
+
+          expect(details).toMatchObject({ myChamberSourceKinds: ['recollection'] })
+          expect(details).not.toHaveProperty('examReports')
+          yield* assess(2, 'unusable')
+          expect(yield* preview).toMatchObject({
+            reportedInMyChamberQuestionCount: 0,
+          })
+          expect(yield* read).toMatchObject({ examReports: { confirmed: 0 } })
+        }),
+    )
+
+    it.effect('keeps independent reports when merging work and corrects only the chosen set', () =>
+      Effect.gen(function* () {
+        const editor = yield* editorVisitor
+        const learner = yield* Learners.onboardedLearner(examConfiguration)
+        const documentId = yield* addExamDocument(learner.pathId)
+        const question = yield* addExamQuestion(learner.pathId, documentId)
+
+        const confirm = Effect.gen(function* () {
+          const { id } = yield* sentRecalledSet(learner)
+          const sourceId = Uuid.make(id)
+          const item = yield* itemOf(editor, sourceId)
+          yield* editor.client.WorkSubmissions.AssessRecall({
+            params: { id: item.id },
+            payload: {
+              sourceId,
+              position: 1,
+              assessment: 'duplicate',
+              questionId: Uuid.make(question.id),
+            },
+          })
+
+          return { sourceId, itemId: item.id }
+        })
+
+        const first = yield* confirm
+        const second = yield* confirm
+        yield* editor.client.WorkSubmissions.MergeWork({
+          params: { id: first.itemId },
+          payload: { targetId: second.itemId },
+        })
+        const params = { questionId: question.id }
+        const read = editor.client.WrittenCatalogue.GetWrittenQuestion({ params })
+        expect(yield* read).toMatchObject({ examReports: { confirmed: 2, band: 'medium' } })
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params: { id: second.itemId },
+          payload: {
+            sourceId: first.sourceId,
+            position: 1,
+            assessment: 'unusable',
+            questionId: null,
+          },
+        })
+        expect(yield* read).toMatchObject({ examReports: { confirmed: 1, band: 'single' } })
+        expect(
+          (yield* editor.client.WrittenCatalogue.ListWrittenRevisions({ params, query: {} })).data,
+        ).toMatchObject([{ revisionId: question.revisionId, isCurrent: true }])
+      }),
+    )
+
     it.effect('assesses a recalled question and redacts only the chosen field of it', () =>
       Effect.gen(function* () {
         const editor = yield* editorVisitor
@@ -528,10 +663,28 @@ integration('work on submissions', shared => {
           { status: 'rejected', reason: 'not_a_question' },
         ])
 
+        const read = editor.client.WrittenCatalogue.GetWrittenQuestion({
+          params: { questionId: duplicated.id },
+        })
+
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'duplicate', questionId },
+        })
+        expect(yield* read).toMatchObject({
+          publishedRevisionId: duplicated.revisionId,
+          draft: null,
+          examReports: { historical: 0, confirmed: 1, total: 1, band: 'single', official: 0 },
+        })
         expect(tagOf(withoutQuestion)).toBe('WorkConflict')
         expect(yield* recalls).toMatchObject([
           { text: '[redacted]', assessment: 'duplicate', questionId },
         ])
+        yield* editor.client.WorkSubmissions.AssessRecall({
+          params,
+          payload: { sourceId, position: 1, assessment: 'unusable', questionId: null },
+        })
+        expect(yield* read).toMatchObject({ examReports: { total: 0, band: 'unobserved' } })
       }),
     )
 
@@ -563,6 +716,16 @@ integration('work on submissions', shared => {
           })
 
           const draft = yield* develop
+          const other = yield* develop
+          yield* editor.client.WorkSubmissions.AssessRecall({
+            params: { id: item.id },
+            payload: { sourceId, position, assessment: 'candidate', questionId: null },
+          })
+          expect(
+            yield* editor.client.WrittenCatalogue.GetWrittenQuestion({
+              params: { questionId: other.questionId },
+            }),
+          ).toMatchObject({ examReports: { confirmed: 1 } })
 
           const revision = yield* editor.client.WrittenCatalogue.GetWrittenRevision({
             params: { questionId: draft.questionId, revisionId: draft.revisionId },
@@ -575,6 +738,28 @@ integration('work on submissions', shared => {
 
           expect(tagOf(unassessed)).toBe('WorkConflict')
           expect(revision).toMatchObject({ origin: 'recalled' })
+          expect(
+            yield* editor.client.WrittenCatalogue.GetWrittenQuestion({
+              params: { questionId: draft.questionId },
+            }),
+          ).toMatchObject({
+            publishedRevisionId: null,
+            draft: { revisionId: draft.revisionId },
+            examReports: { confirmed: 1, total: 1, band: 'single' },
+          })
+          yield* editor.client.WorkSubmissions.AssessRecall({
+            params: { id: item.id },
+            payload: { sourceId, position, assessment: 'unusable', questionId: null },
+          })
+
+          for (const { questionId } of [draft, other]) {
+            expect(
+              yield* editor.client.WrittenCatalogue.GetWrittenQuestion({
+                params: { questionId },
+              }),
+            ).toMatchObject({ examReports: { confirmed: 0 } })
+          }
+
           expect(history.data).toContainEqual(
             expect.objectContaining({
               kind: 'developed',

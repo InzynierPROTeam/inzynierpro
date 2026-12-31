@@ -30,6 +30,7 @@ import {
   revisionSummaryFields,
   revisionVerificationFields,
 } from './CatalogueModel.js'
+import type { ExamReportCounts } from './ExamReportPolicy.js'
 
 export const OralCatalogueCategory = Schema.Struct({
   id: OralQuestionCategoryId,
@@ -88,6 +89,7 @@ export const OralQuestionHead = Schema.Struct({
 
 export type OralQuestionDetails = typeof OralQuestionHead.Type & {
   readonly questionId: OralQuestionId
+  readonly examReports: ExamReportCounts
   readonly paths: ReadonlyArray<QuestionPathAssignment>
 }
 

@@ -10,6 +10,7 @@ import { Option } from 'effect'
 import { toResolvedRichContentResponse } from '~backend/runtime/storage/ContentAssetAddressesProjection.js'
 import type { ContentAssetAddresses } from '~backend/runtime/storage/ContentAssetService.js'
 
+import * as ExamReportPolicy from '../domain/ExamReportPolicy.js'
 import {
   type OralQuestionDetails,
   type OralQuestionSummary,
@@ -40,6 +41,7 @@ export const toOralQuestionDetailsResponse = (
       version: question.draftVersion,
     }),
   ),
+  examReports: ExamReportPolicy.summarizeReports(question.examReports),
   paths: question.paths,
   knowledgeChecksToReapprove: question.knowledgeChecksToReapprove,
 })

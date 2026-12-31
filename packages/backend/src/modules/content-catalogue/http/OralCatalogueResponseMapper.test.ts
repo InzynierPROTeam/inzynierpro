@@ -26,6 +26,12 @@ const revisionHead = Schema.decodeUnknownSync(OralRevisionHead)
 const structureChange = Schema.decodeUnknownSync(OralStructureChange)
 const regionalLink = Schema.decodeUnknownSync(OralRegionalLink)
 
+const examReports = {
+  historical: 0,
+  confirmed: 1,
+  official: 0,
+}
+
 const head = {
   categoryId: id(1),
   categoryName: 'Roboty ziemne',
@@ -59,11 +65,17 @@ describe('OralCatalogueResponseMapper', () => {
   })
 
   it('shows a question with its category and draft only when it has one', () => {
-    const published = { ...questionHead(head), questionId: OralQuestionId.make(id(3)), paths: [] }
+    const published = {
+      ...questionHead(head),
+      questionId: OralQuestionId.make(id(3)),
+      examReports,
+      paths: [],
+    }
 
     const edited = {
       ...questionHead({ ...head, draftRevisionId: id(4), draftVersion: 2 }),
       questionId: OralQuestionId.make(id(3)),
+      examReports,
       paths: [],
     }
 
@@ -74,6 +86,7 @@ describe('OralCatalogueResponseMapper', () => {
       state: 'published',
       publishedRevisionId: id(2),
       draft: null,
+      examReports: { ...examReports, total: 1, band: 'single' },
       paths: [],
       knowledgeChecksToReapprove: 1,
     })

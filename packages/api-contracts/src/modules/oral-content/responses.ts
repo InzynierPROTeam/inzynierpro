@@ -19,6 +19,7 @@ import {
 import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { WorkItemCount } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
+import { ExamReportSummary } from '~api-contracts/modules/content-catalogue/responses.js'
 import {
   ContentPath,
   QuestionPathAssignment,
@@ -70,6 +71,7 @@ export type OralQuestionSummary = typeof OralQuestionSummary.Type
 export const OralQuestionCatalogueResponse = OffsetPaginatedResponse(OralQuestionSummary)
 
 export const OralQuestionDetails = Schema.Struct({
+  examReports: ExamReportSummary,
   questionId: OralQuestionId,
   category: OralCatalogueCategory,
   position: OralCategoryPosition,
