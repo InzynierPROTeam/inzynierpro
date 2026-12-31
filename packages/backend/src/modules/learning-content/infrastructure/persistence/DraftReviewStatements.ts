@@ -33,8 +33,19 @@ import {
   ReviewUnit,
   ReviewDetails,
 } from '../../application/ports/DraftReviewRepository.js'
-import { ReviewRequest, ClaimRequest } from '../../application/ports/DraftReviewRepository.js'
-import { DraftReview, ClaimedDraft } from '../../domain/DraftReview.js'
+import {
+  ReviewRequest,
+  ClaimRequest,
+  RouteRequest,
+  CorrectionRequest,
+} from '../../application/ports/DraftReviewRepository.js'
+import {
+  DraftReview,
+  ClaimedDraft,
+  ReviewTarget,
+  DraftHistoryEntry,
+  blockDraft,
+} from '../../domain/DraftReview.js'
 
 const forKind = (
   sql: SqlClient.SqlClient,
@@ -115,11 +126,11 @@ const forKind = (
       ORDER BY ${revision.id}, ${option.optionPosition}`,
     }),
     details: SqlSchema.findOne({
-      Request: ReviewRequest,
+      Request: ReviewTarget,
       Result: ReviewDetails,
       execute: ({ revisionId }) => sql`
  SELECT (
- ${r.classification}->>'difficulty' IS NOT NULL
+ ${r.reviewBlocker} IS NULL AND ${r.classification}->>'difficulty' IS NOT NULL
  AND ${
    written
      ? sql`TRUE`
@@ -155,6 +166,7 @@ const forKind = (
    SELECT ${r.id}
    FROM ${r}
    WHERE ${r.publishedAt} IS NULL
+     AND ${r.reviewBlocker} IS NULL
      AND ${r.verifiedAt} IS NULL
      ${revisionId ? sql`AND ${r.id} = ${revisionId}` : sql``}
      AND (${r.review} IS NOT NULL) = ${state === verificationFailed}
@@ -164,6 +176,44 @@ const forKind = (
    FOR UPDATE SKIP LOCKED
  )
  RETURNING ${fields}`,
+    }),
+    failedReview: SqlSchema.findOne({
+      Request: CorrectionRequest.fields.revisionId,
+      Result: Table.select(questionRevisions.pick('review')).Result,
+      execute: revisionId => sql`SELECT ${r.review} FROM ${r} WHERE ${r.id}=${revisionId}`,
+    }),
+    appendHistory: SqlSchema.void({
+      Request: Schema.Struct({
+        revisionId: CorrectionRequest.fields.revisionId,
+        entry: Schema.fromJsonString(DraftHistoryEntry),
+      }),
+      execute: ({ revisionId, entry }) => sql`
+        ${written ? sql`UPDATE ${questionRevisions}` : sql`UPDATE ${oralRevisions}`}
+        SET ${Table.names(r.reviewHistory)} = ${r.reviewHistory} || ${entry}::jsonb
+        WHERE ${r.id}=${revisionId}`,
+    }),
+    route: SqlSchema.findOneOption({
+      Request: RouteRequest,
+      Result: Schema.Struct({}),
+      execute: ({
+        action,
+        actorId,
+        clientId,
+        revisionId,
+        questionId,
+        version,
+        state,
+        reason,
+        now,
+      }) => sql`
+        ${written ? sql`UPDATE ${questionRevisions}` : sql`UPDATE ${oralRevisions}`}
+        SET ${Table.names(r.reviewBlocker)} = ${action === blockDraft ? reason : null},
+            ${Table.names(r.claimedBy)}=NULL,${Table.names(r.claimClient)}=NULL,${Table.names(r.claimUntil)}=NULL
+        WHERE ${r.id}=${revisionId} AND ${r.questionId}=${questionId} AND ${r.draftVersion}=${version}
+          AND ${r.publishedAt} IS NULL AND ${r.verifiedAt} IS NULL AND ${r.withdrawnAt} IS NULL
+          AND (${r.review} IS NOT NULL)=${state === verificationFailed}
+          AND ${action === blockDraft ? sql`${r.reviewBlocker} IS NULL AND ${r.claimedBy}=${actorId} AND ${r.claimClient}=${clientId} AND ${r.claimUntil}>${now}` : sql`${r.reviewBlocker} IS NOT NULL`}
+        RETURNING 1`,
     }),
     lock: SqlSchema.findOneOption({
       Request: ReviewRequest,

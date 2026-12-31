@@ -10,7 +10,13 @@ import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Context, Schema, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
-import { DraftReview, ClaimedDraft, ReviewTarget } from '../../domain/DraftReview.js'
+import {
+  DraftReview,
+  ClaimedDraft,
+  ReviewTarget,
+  DraftRouting,
+  ReviewGuidelines,
+} from '../../domain/DraftReview.js'
 
 export const Reviewer = Schema.Struct({
   actorId: UserId,
@@ -27,6 +33,13 @@ export const ClaimRequest = Schema.Struct({
 })
 
 export const ReviewRequest = Schema.Struct({ ...Reviewer.fields, ...ReviewTarget.fields })
+
+export const RouteRequest = Schema.Struct({ ...Reviewer.fields, ...DraftRouting.fields })
+
+export const CorrectionRequest = Schema.Struct({
+  ...ReviewRequest.fields,
+  guidelinesVersions: Schema.Array(ReviewGuidelines),
+})
 
 export const ReviewUnit = Schema.Struct({
   position: QuestionReferencePosition,
@@ -56,7 +69,7 @@ export class DraftReviewRepository extends Context.Service<
       input: typeof ReviewRequest.Type,
     ) => Effect.Effect<ReadonlyArray<typeof ReviewUnit.Type>, InfrastructureError>
     readonly details: (
-      input: typeof ReviewRequest.Type,
+      input: typeof ReviewTarget.Type,
     ) => Effect.Effect<
       typeof ReviewDetails.Type & { readonly checks: ReadonlyArray<Uuid> },
       InfrastructureError
@@ -69,6 +82,10 @@ export class DraftReviewRepository extends Context.Service<
       >,
       InfrastructureError
     >
+    readonly route: (input: typeof RouteRequest.Type) => Effect.Effect<boolean, InfrastructureError>
+    readonly archive: (
+      input: typeof CorrectionRequest.Type,
+    ) => Effect.Effect<void, InfrastructureError>
     readonly lock: (
       input: typeof ReviewRequest.Type,
     ) => Effect.Effect<Option.Option<typeof ClaimedDraft.Type>, InfrastructureError>

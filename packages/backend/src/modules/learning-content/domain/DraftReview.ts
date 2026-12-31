@@ -1,3 +1,4 @@
+import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import {
   GuidelinesKind,
@@ -11,19 +12,34 @@ import {
   oralQuestionRevision,
 } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import {
+  DraftQueue,
   VerificationReasoning,
   adminVerification,
   mcpVerification,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionReferencePosition } from '@inzpro/domain/modules/learning-content/question-reference'
-import { Schema } from 'effect'
+import { Schema, Option } from 'effect'
 
 export const ReviewTarget = Schema.Struct({
   kind: Schema.Literals([writtenQuestionRevision, oralQuestionRevision]),
   questionId: Uuid,
   revisionId: Uuid,
   version: QuestionDraftVersion,
+})
+
+export const blockDraft = 'needs_review'
+export const releaseDraft = 'release'
+
+export const draftRoutingActions = [blockDraft, releaseDraft] as const
+
+export const DraftRoutingAction = Schema.Literals(draftRoutingActions)
+
+export const DraftRouting = Schema.Struct({
+  ...ReviewTarget.fields,
+  state: DraftQueue,
+  action: DraftRoutingAction,
+  reason: VerificationReasoning,
 })
 
 export const ClaimedDraft = Schema.Struct({
@@ -46,20 +62,37 @@ export const DraftQuote = Schema.Struct({
 export const DraftReview = Schema.Struct({
   checkRevisionIds: Schema.optionalKey(Schema.Array(Uuid)),
   origin: Schema.Literals([adminVerification, mcpVerification]),
-  clientId: Schema.NullOr(OauthClientKey),
+  clientId: Schema.OptionFromNullOr(OauthClientKey),
   guidelinesVersions: Schema.Array(ReviewGuidelines),
   reasons: Schema.Array(VerificationReasoning),
   quotes: Schema.Array(DraftQuote),
-  noChecksReason: Schema.NullOr(VerificationReasoning),
+  noChecksReason: Schema.OptionFromNullOr(VerificationReasoning),
 })
 
 export type DraftReview = typeof DraftReview.Type
 
+export const DraftHistoryEntry = Schema.Union([
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    failedReview: Schema.OptionFromNullOr(DraftReview),
+    correctedAt: DateTimeUtc,
+    clientId: OauthClientKey,
+    guidelinesVersions: Schema.Array(ReviewGuidelines),
+  }),
+  Schema.Struct({
+    version: QuestionDraftVersion,
+    action: DraftRoutingAction,
+    reason: VerificationReasoning,
+    at: DateTimeUtc,
+    clientId: OauthClientKey,
+  }),
+])
+
 export const adminDraftReview: DraftReview = {
   origin: adminVerification,
-  clientId: null,
+  clientId: Option.none(),
   guidelinesVersions: [],
   reasons: [],
   quotes: [],
-  noChecksReason: null,
+  noChecksReason: Option.none(),
 }

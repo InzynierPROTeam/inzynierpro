@@ -10,7 +10,7 @@ import {
   mcpVerification,
 } from '@inzpro/domain/modules/learning-content/question-draft'
 import { toMarkdown } from '@inzpro/rich-content/to-markdown'
-import { Array as Arr, Effect } from 'effect'
+import { Array as Arr, Effect, Option } from 'effect'
 import { GuidelinesVersions } from '~backend/modules/editorial-work/public.js'
 import { DraftReview } from '~backend/modules/learning-content/public.js'
 import { type ReviewTarget } from '~backend/modules/learning-content/public.js'
@@ -21,6 +21,7 @@ import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBo
 import * as ClaimDraftsCommand from '../application/ClaimDraftsCommand.js'
 import * as CorrectDraftCommand from '../application/CorrectDraftCommand.js'
 import * as DraftReviewCommand from '../application/DraftReviewCommand.js'
+import * as RouteDraftCommand from '../application/RouteDraftCommand.js'
 import * as ContentProposalMapper from './ContentProposalMapper.js'
 import { DraftReviewToolkit } from './DraftReviewToolkit.js'
 
@@ -76,7 +77,7 @@ const decide = Effect.fnUntraced(
       review: {
         ...decision,
         origin: mcpVerification,
-        clientId: caller.clientId,
+        clientId: Option.some(caller.clientId),
         guidelinesVersions: reads,
       },
     }).pipe(
@@ -92,6 +93,23 @@ const decide = Effect.fnUntraced(
 )
 
 export const layer = DraftReviewToolkit.toLayer({
+  route_draft: input =>
+    Effect.gen(function* () {
+      const caller = yield* reviewer(
+        input.state === verificationFailed ? contentEditPermission : contentVerifyPermission,
+      )
+
+      if (!(yield* RouteDraftCommand.execute({ ...input, ...caller }))) {
+        return yield* refuse('The draft, queue or claim changed.')
+      }
+
+      return { revisionId: input.revisionId }
+    }).pipe(
+      Effect.catchTags({
+        StaffPermissionMissing: error => refuse(error.permission),
+        InfrastructureError: reportInfrastructureFailure,
+      }),
+    ),
   correct_draft: input =>
     Effect.gen(function* () {
       const caller = yield* reviewer(contentEditPermission)
@@ -168,8 +186,8 @@ export const layer = DraftReviewToolkit.toLayer({
       ...input,
       quotes: input.quotes ?? [],
       reasons: [],
-      noChecksReason: input.noChecksReason ?? null,
+      noChecksReason: Option.fromUndefinedOr(input.noChecksReason),
     }),
   fail_verification: input =>
-    decide(input, { quotes: [], reasons: input.reasons, noChecksReason: null }),
+    decide(input, { quotes: [], reasons: input.reasons, noChecksReason: Option.none() }),
 })

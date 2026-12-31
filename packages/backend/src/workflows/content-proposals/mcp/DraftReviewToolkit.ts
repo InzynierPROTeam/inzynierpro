@@ -11,7 +11,11 @@ import {
   OralClassification,
   WrittenClassification,
 } from '~backend/modules/learning-content/public.js'
-import { DraftQuote, ReviewGuidelines } from '~backend/modules/learning-content/public.js'
+import {
+  DraftRouting,
+  DraftQuote,
+  ReviewGuidelines,
+} from '~backend/modules/learning-content/public.js'
 import {
   ClaimedDraft,
   ReviewTarget,
@@ -43,6 +47,14 @@ const target = {
 const success = Schema.Struct({ revisionId: Uuid })
 
 export const DraftReviewToolkit = Toolkit.make(
+  Tool.make('route_draft', {
+    description:
+      'Mark your claimed draft needs_review with a reason, or release a blocked draft to its original state after resolving the blocker.',
+    parameters: DraftRouting,
+    success,
+    failure: ToolRefused,
+    dependencies,
+  }),
   Tool.make('correct_draft', {
     description:
       'Replace a claimed failed draft and return it for independent verification. Supply complete question content in Markdown.',

@@ -5,6 +5,7 @@ import {
 import { dateTimeUtcToUtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Option, Schema } from 'effect'
 import type {
+  DraftReview,
   OralClassification,
   WrittenClassification,
 } from '~backend/modules/learning-content/public.js'
@@ -93,4 +94,10 @@ export const toOralClassificationResponse = (classification: OralClassification)
   drawing: Option.getOrNull(classification.drawing),
   calculation: Option.getOrNull(classification.calculation),
   experience: Option.getOrNull(classification.experience),
+})
+
+export const toDraftReviewResponse = (review: DraftReview) => ({
+  ...review,
+  clientId: Option.getOrNull(review.clientId),
+  noChecksReason: Option.getOrNull(review.noChecksReason),
 })

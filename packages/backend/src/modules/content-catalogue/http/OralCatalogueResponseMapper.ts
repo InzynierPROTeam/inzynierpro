@@ -62,7 +62,7 @@ export const toOralRevisionResponse = (
   answer: toResolvedRichContentResponse(revision.answer, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
   references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
-  review: revision.review ?? null,
+  review: revision.review ? CatalogueResponseMapper.toDraftReviewResponse(revision.review) : null,
   verification: CatalogueResponseMapper.toVerificationResponse(revision),
   hardCount: revision.hardCount,
   mediumCount: revision.mediumCount,
