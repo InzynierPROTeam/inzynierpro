@@ -25,6 +25,7 @@ await Effect.runPromise(
     const questionCount = QuestionCount.make(4)
 
     const session = yield* StartStudySessionCommand.execute({
+      group: Option.none(),
       userId,
       pathId,
       categoryId,

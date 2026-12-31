@@ -55,6 +55,8 @@ export const OralSessionQuestionCard = () => {
                   <SessionQuestionWithdrawn />
                 )}
                 <OralAnswerReveal
+                  key={question.oralRevisionId}
+                  expansion={question.expansion}
                   answer={question.answer}
                   references={question.references}
                 />

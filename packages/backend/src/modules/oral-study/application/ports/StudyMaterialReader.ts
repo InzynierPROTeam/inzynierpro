@@ -2,7 +2,10 @@ import type { CursorPage } from '@inzpro/domain/common/pagination'
 import type { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import type {
+  OralStudyGroup,
+  OralQuestionCategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, type Effect, type Option } from 'effect'
@@ -18,6 +21,7 @@ import type { InfrastructureError } from '~backend/runtime/InfrastructureError.j
 
 import type {
   SessionCandidate,
+  StudyGroupPool,
   CategoryQuestionPool,
   CategoryQuestion,
 } from '../../domain/StudyMaterial.js'
@@ -62,6 +66,13 @@ export class StudyMaterialReader extends Context.Service<
       pathId: QualificationPathId,
       questionId: OralQuestionId,
     ) => Effect.Effect<boolean, InfrastructureError>
+    readonly groups: (
+      userId: UserId,
+      pathId: QualificationPathId,
+      round: LearningRoundNumber,
+      categoryId: OralQuestionCategoryId,
+      reportedIn: Option.Option<DistrictChamberId>,
+    ) => Effect.Effect<ReadonlyArray<StudyGroupPool>, InfrastructureError>
     readonly sessionCandidates: (
       userId: UserId,
       pathId: QualificationPathId,
@@ -69,6 +80,7 @@ export class StudyMaterialReader extends Context.Service<
       categoryId: OralQuestionCategoryId,
       limit: QuestionCount,
       reportedIn: Option.Option<DistrictChamberId>,
+      group: Option.Option<OralStudyGroup>,
     ) => Effect.Effect<ReadonlyArray<SessionCandidate>, InfrastructureError>
   }
 >()('backend/oral-study/StudyMaterialReader') {}

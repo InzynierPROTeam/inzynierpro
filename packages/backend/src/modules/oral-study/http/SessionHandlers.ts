@@ -104,6 +104,7 @@ export const handlers = {
         StartStudySessionCommand.execute({
           ...key,
           categoryId: payload.categoryId,
+          group: Option.fromNullishOr(payload.group),
           questionCount: payload.questionCount,
           questionScope: payload.questionScope ?? pathOralQuestionScope,
         }),

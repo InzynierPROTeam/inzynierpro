@@ -13,14 +13,20 @@ import type React from 'react'
 import { oralAnswerVisibilityStore } from '~platform/features/oralSession/stores'
 
 import { useOralAnswerVisibility } from '../hooks/useOralAnswerVisibility'
+import { OralAnswerExpansion } from './OralAnswerExpansion'
 import { OralAnswerReferences } from './OralAnswerReferences'
 
 type OralAnswerRevealProps = {
+  expansion: ResolvedRichContent | null
   answer: ResolvedRichContent
   references: ReadonlyArray<QuestionReference>
 }
 
-export const OralAnswerReveal: React.FC<OralAnswerRevealProps> = ({ answer, references }) => {
+export const OralAnswerReveal: React.FC<OralAnswerRevealProps> = ({
+  answer,
+  expansion,
+  references,
+}) => {
   const isVisible = useOralAnswerVisibility()
 
   return (
@@ -48,6 +54,7 @@ export const OralAnswerReveal: React.FC<OralAnswerRevealProps> = ({ answer, refe
             content={answer.content}
             assets={answer.assets}
           />
+          {expansion && <OralAnswerExpansion expansion={expansion} />}
           <OralAnswerReferences references={references} />
         </div>
       </CollapsibleContent>

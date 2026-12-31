@@ -6,6 +6,8 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-question'
 import {
   OralQuestionCategoryId,
+  OralStudyGroup,
+  remainingOralQuestions,
   PathOralCategoryPosition,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
@@ -18,6 +20,7 @@ import {
   availableOralQuestions,
   oralQuestionCategories,
   oralQuestions,
+  oralSubcategories,
   oralRevisions,
   pathOralCategories,
   pathOralQuestions,
@@ -32,13 +35,15 @@ import { LearningRoundNumber, LearningRoundProgress } from '~backend/modules/lea
 import { cursorQuery } from '~backend/runtime/database/CursorPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
-import { CategoryQuestionPool } from '../../domain/StudyMaterial.js'
+import { CategoryQuestionPool, StudyGroupPool } from '../../domain/StudyMaterial.js'
 
 const paths = pathOralQuestions.as('pq')
 
 const pathCategories = pathOralCategories.as('pc')
 
 const questions = oralQuestions.as('q')
+
+const children = oralSubcategories.as('child')
 
 const categories = oralQuestionCategories.as('c')
 
@@ -122,12 +127,16 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
       AND ${coveredRevisions.substantiveRevisionId} = ${available.substantiveRevisionId}
   `
 
-  const availableQuestions = ({ userId, pathId, round, reportedIn }: typeof RoundScope.Encoded) =>
+  const availableQuestions = (
+    { userId, pathId, round, reportedIn }: typeof RoundScope.Encoded,
+    joins = sql``,
+  ) =>
     sql`
       FROM ${available}
       JOIN ${pathCategories} ON ${pathCategories.qualificationPathId} = ${available.qualificationPathId}
         AND ${pathCategories.categoryId} = ${available.categoryId}
       JOIN ${categories} ON ${categories.id} = ${available.categoryId}
+      ${joins}
       ${roundCoverage(userId, round)}
       WHERE ${available.qualificationPathId} = ${pathId}
         AND ${reportedInChamber(sql, available.questionId, reportedIn)}
@@ -271,18 +280,54 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
         `
       },
     }),
+    findGroups: SqlSchema.findAll({
+      Request: Schema.Struct({ ...RoundScope.fields, categoryId: OralQuestionCategoryId }),
+      Result: StudyGroupPool,
+      execute: ({ categoryId, ...scope }) => sql`
+        SELECT ${children.id}, ${children.name},
+          COUNT(DISTINCT ${available.questionId})::integer AS available_question_count,
+          COUNT(DISTINCT ${available.questionId}) FILTER (WHERE ${coveredRevisions.id} IS NOT NULL)::integer AS completed_question_count
+        ${availableQuestions(
+          scope,
+          sql`
+          JOIN ${questions} ON ${questions.id} = ${available.questionId}
+          LEFT JOIN ${children} ON ${children.id} = ${questions.subcategoryId}
+            AND ${children.categoryId} = ${available.categoryId}
+        `,
+        )}
+          AND ${available.categoryId} = ${categoryId}
+        GROUP BY ${children.id}
+        ORDER BY ${children.position} NULLS LAST
+      `,
+    }),
     findSessionCandidates: SqlSchema.findAll({
       Request: Schema.Struct({
         ...RoundScope.fields,
         categoryId: OralQuestionCategoryId,
         limit: QuestionCount,
+        group: Schema.Option(OralStudyGroup),
       }),
       Result: sessionCandidate.Result,
-      execute: ({ categoryId, limit, ...scope }) => sql`
+      execute: ({ categoryId, limit, group, ...scope }) => sql`
         SELECT ${sessionCandidate.columns}
-        ${availableQuestions(scope)}
+        ${availableQuestions(
+          scope,
+          sql`
+          JOIN ${questions} ON ${questions.id} = ${available.questionId}
+          JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
+        `,
+        )}
           AND ${available.categoryId} = ${categoryId}
-        ORDER BY ${coveredRevisions.id} IS NOT NULL, ${available.categoryPosition}, ${available.questionId}
+          AND ${Option.match(group, {
+            onNone: () => sql`TRUE`,
+            onSome: id =>
+              id === remainingOralQuestions
+                ? sql`${questions.subcategoryId} IS NULL`
+                : sql`${questions.subcategoryId} = ${id}`,
+          })}
+        ORDER BY ${coveredRevisions.id} IS NOT NULL,
+          study_importance(${revisions.classification}, ${available.qualificationPathId}) DESC,
+          study_report_count(${available.questionId}) DESC, RANDOM()
         LIMIT ${limit}
       `,
     }),

@@ -4,7 +4,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralStudyGroup,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { SessionQuestionPosition } from '@inzpro/domain/modules/learning/study-session'
 import { OralQuizCheckPosition } from '@inzpro/domain/modules/oral-study/oral-session-quiz'
@@ -33,6 +36,7 @@ export const OralSessionPreviewQuery = Schema.Struct({
 })
 
 export const StartOralSessionPayload = Schema.Struct({
+  group: Schema.optional(OralStudyGroup),
   categoryId: OralQuestionCategoryId,
   questionCount: QuestionCount,
   // CONTRACT: Omitting questionScope means 'path'.

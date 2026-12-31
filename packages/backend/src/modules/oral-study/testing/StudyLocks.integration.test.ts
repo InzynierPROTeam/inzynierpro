@@ -74,6 +74,7 @@ integration('the locks of oral study', shared => {
         const offered = (yield* learner.preview({ categoryId }))!
 
         const start = StartStudySessionCommand.execute({
+          group: Option.none(),
           ...owner,
           categoryId,
           questionCount: offered.settings.defaultQuestionCount,

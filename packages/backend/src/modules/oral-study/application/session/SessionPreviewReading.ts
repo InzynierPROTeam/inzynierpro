@@ -60,7 +60,13 @@ export const readSessionPreview = Effect.fn('OralStudy.SessionPreviewReading.rea
           ),
         )
 
+    const groups = yield* studyMaterialReader.groups(userId, pathId, round, category.id, reportedIn)
+
     return Option.some<SessionPreview>({
+      groups: groups.map(group => ({
+        ...group,
+        settings: SessionSettingsPolicy.oralStudySettings(group.availableQuestionCount),
+      })),
       qualificationPathId: pathId,
       questionScope,
       category,

@@ -3,6 +3,7 @@ import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference
 import { coveredQuestions, uncoveredQuestions } from '@inzpro/domain/modules/learning/study-session'
 import { Effect, Option } from 'effect'
 import { LearningRoundNumber } from '~backend/modules/learning/public.js'
+import { addStudyEvidence } from '~backend/testing/ContentRuleStatements.js'
 import { addExamDocument, addExamQuestion, examRuntime } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -17,7 +18,7 @@ const count = (value: number) => QuestionCount.make(value)
 integration('SqlStudyMaterialReader', shared => {
   shared.layer(examRuntime)(it => {
     it.effect(
-      'gives the golden selection of uncovered questions in the order they were written',
+      'orders eligible questions by independent evidence without summing overlapping baselines',
       () =>
         Effect.gen(function* () {
           const { learner, documentId, pathId, questions } = yield* studyLearner(4)
@@ -37,7 +38,13 @@ integration('SqlStudyMaterialReader', shared => {
               count(limit),
             )
 
-          const written = questions.map(({ id }) => id)
+          const written = questions.map(({ id }) => id).reverse()
+
+          for (const [index, question] of questions.entries()) {
+            yield* addStudyEvidence(question.id, index + 5, 'written')
+          }
+
+          yield* addStudyEvidence(questions[2]!.id, 4, 'written')
           const before = yield* candidates(uncoveredQuestions, 10)
 
           expect(before.map(({ questionId }) => questionId)).toEqual(written)

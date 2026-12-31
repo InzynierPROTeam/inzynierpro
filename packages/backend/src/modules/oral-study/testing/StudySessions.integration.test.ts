@@ -1,11 +1,15 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { OralSubcategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
+import { QuestionCount } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Effect } from 'effect'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
+import { groupOralQuestion, ungroupOralQuestion } from '~backend/testing/ContentRuleStatements.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import {
   addOralExamCategory,
+  addOralExamCheck,
   addOralExamQuestion,
   withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
@@ -15,6 +19,56 @@ import { atDay, refusalOf, studyLearner } from './StudyLearner.js'
 
 integration('oral study sessions', shared => {
   shared.layer(examRuntime)(it => {
+    it.effect(
+      'shares coverage, goals, reviews and quiz eligibility when a question moves out of a child',
+      () =>
+        Effect.gen(function* () {
+          const { learner, categoryId, questions } = yield* studyLearner(2)
+          const question = questions[1]!
+          const group = OralSubcategoryId.make(yield* groupOralQuestion(question.id))
+          yield* addOralExamCheck(question)
+          expect(yield* learner.preview({ categoryId })).toMatchObject({
+            category: { availableQuestionCount: 2 },
+            groups: [
+              {
+                id: group,
+                name: 'Foundations',
+                availableQuestionCount: 1,
+                completedQuestionCount: 0,
+              },
+              { id: 'remaining', name: null, availableQuestionCount: 1 },
+            ],
+          })
+
+          const start = (scope: OralSubcategoryId | 'remaining') =>
+            learner.study.StartOralSession({
+              params: learner.path,
+              payload: { categoryId, group: scope, questionCount: QuestionCount.make(1) },
+            })
+
+          expect(yield* refusalOf(start(OralSubcategoryId.make(categoryId)))).toBe(
+            'StaleSessionPreview',
+          )
+          const { id } = yield* start(group)
+          expect(yield* refusalOf(start('remaining'))).toBe('OralSessionAlreadyStarted')
+          yield* learner.assess(id, 1, 'hard')
+          expect((yield* learner.preview({ categoryId }))!.groups[0]!.completedQuestionCount).toBe(
+            1,
+          )
+          yield* ungroupOralQuestion(question.id)
+          expect(yield* learner.question(id, 1)).toMatchObject({ questionId: question.id })
+          expect(yield* learner.preview({ categoryId })).toMatchObject({
+            category: { completedQuestionCount: 1 },
+            groups: [],
+          })
+          expect(yield* learner.plan()).toMatchObject({ completedQuestionCount: 1 })
+          yield* learner.end(id)
+          expect(yield* learner.quiz(id)).toMatchObject({ availableFormats: ['single_choice'] })
+          yield* atDay(60)
+          expect(yield* learner.reviewPreview(categoryId)).toMatchObject({ dueQuestionCount: 1 })
+        }),
+    )
+
     it.effect('starts from the preview, is assessed to the end and summarised', () =>
       Effect.gen(function* () {
         const { learner, categoryId } = yield* studyLearner(2)
@@ -106,10 +160,10 @@ integration('oral study sessions', shared => {
 
     it.effect('keeps its pinned revisions and new sessions use the published ones', () =>
       Effect.gen(function* () {
-        const { learner, categoryId, questions } = yield* studyLearner(1)
+        const { learner, categoryId, questions, pathId } = yield* studyLearner(2)
         const { id } = yield* learner.start(categoryId)
         const { client } = yield* Editors.editor
-        const questionId = questions[0]!.id
+        const questionId = questions[1]!.id
         const draft = yield* client.OralDrafts.OpenOralDraft({ params: { questionId }, query: {} })
         const params = { questionId, revisionId: draft.revisionId }
         const expansion = Editors.oralContent('Szczegóły odpowiedzi').body
@@ -122,7 +176,7 @@ integration('oral study sessions', shared => {
             expansion,
             classification: {
               difficulty: 3,
-              importance: [],
+              importance: [{ pathId, importance: 'core' }],
               drawing: true,
               experience: null,
               calculation: false,
@@ -138,9 +192,9 @@ integration('oral study sessions', shared => {
           params,
           payload: { version: revised.version, changeKind: substantiveChange },
         })
-        expect((yield* learner.question(id, 1))!.expansion).toBeNull()
+        expect((yield* learner.question(id, 2))!.expansion).toBeNull()
 
-        expect((yield* learner.question(id, 1))!.oralRevisionId).toBe(questions[0]!.revisionId)
+        expect((yield* learner.question(id, 2))!.oralRevisionId).toBe(questions[1]!.revisionId)
 
         yield* learner.end(id)
         yield* atDay(1)
