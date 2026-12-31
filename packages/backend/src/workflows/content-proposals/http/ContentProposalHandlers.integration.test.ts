@@ -7,7 +7,8 @@ import {
   QuestionRevisionId,
   WrittenQuestionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
-import { Effect, Layer, Schema, Struct } from 'effect'
+import { paragraphs } from '@inzpro/rich-content/rich-content'
+import { Effect, Layer, Schema, Struct, Option } from 'effect'
 import { Digest } from 'effect/crypto'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { citingQuestions } from '~backend/modules/learning-content/testing/PublishedQuestions.js'
@@ -93,6 +94,234 @@ const amend = Effect.fnUntraced(function* ({ documentId }: Effect.Success<typeof
 
 integration('content proposals of AI clients', shared => {
   shared.layer(runtime)(it => {
+    it.effect(
+      'returns compatible checks with a claimed oral draft and verifies both answer layers together',
+      () =>
+        Effect.gen(function* () {
+          const { oral, pathId } = yield* citingQuestions
+          const { editor, session } = yield* connected
+          const { client } = editor
+          const { questionId } = oral
+
+          const check = yield* client.KnowledgeCheckDrafts.CreateKnowledgeCheck({
+            params: { questionId },
+            payload: {
+              format: 'true_false',
+              prompt: 'Wymaga zgody.',
+              correctAnswer: true,
+              explanation: paragraphs('Tak.'),
+            },
+          })
+
+          yield* client.KnowledgeCheckDrafts.PublishKnowledgeCheckDraft({
+            params: { questionId, checkId: check.checkId, revisionId: check.revisionId },
+            payload: { version: check.version, oralRevisionId: oral.revisionId },
+          })
+
+          const opened = yield* client.OralDrafts.OpenOralDraft({
+            params: { questionId },
+            query: {},
+          })
+
+          const params = { questionId, revisionId: opened.revisionId }
+
+          const content = {
+            ...Editors.oralContent('Jak postąpić?'),
+            expansion: paragraphs('Szczegóły.'),
+            classification: {
+              difficulty: 2,
+              importance: [{ pathId, importance: 'standard' }],
+              drawing: false,
+              calculation: true,
+              experience: false,
+            },
+          } as const
+
+          const saved = yield* client.OralQuestionEditing.SaveOralDraft({
+            params,
+            payload: { version: opened.version, ...content },
+          })
+
+          const claims = yield* session.callTool('next_drafts', {
+            state: 'awaiting_verification',
+            revisionId: opened.revisionId,
+          })
+
+          expect(JSON.stringify(claims.result)).toContain('Wymaga zgody.')
+
+          const target = {
+            ...params,
+            kind: 'oral_question',
+            version: saved.version,
+            guidelinesVersions: [
+              { kind: 'general', version: 1 },
+              { kind: 'verification', version: 1 },
+            ],
+            originalWording: true,
+            reasoning: 'Doświadczenie zawodowe.',
+          }
+
+          const missing = yield* session.callTool('verify_draft', target)
+          expect(missing.result).toMatchObject({ isError: true })
+
+          const verified = yield* session.callTool('verify_draft', {
+            ...target,
+            checkRevisionIds: [check.revisionId],
+          })
+
+          expect(verified.result).toMatchObject({
+            structuredContent: { revisionId: opened.revisionId },
+          })
+          yield* client.OralQuestionEditing.SaveOralDraft({
+            params,
+            payload: { version: saved.version, ...content, expansion: paragraphs('Zmiana.') },
+          })
+          expect(yield* client.OralCatalogue.GetOralRevision({ params })).toMatchObject({
+            review: null,
+            verification: null,
+          })
+        }),
+    )
+    it.effect('checks the exact cited unit before recording a quote, client and guidelines', () =>
+      Effect.gen(function* () {
+        const { editor, session } = yield* connected
+        const { documentId, pathId } = yield* Editors.pathWithDocument
+
+        const editionId = yield* SourceWorld.storedEdition(documentId, {
+          availability: 'full_content',
+        })
+
+        yield* SourceWorld.storedSections(editionId, [
+          {
+            ...section(Editors.citedAddress),
+            content: Option.some(paragraphs('Termin „A” – siedem dni.')),
+          },
+        ])
+        yield* SourceFixtures.publishEdition(editionId)
+        yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
+
+        const proposed = yield* session.callTool('propose_written_question', {
+          ...writtenArguments({ documentId, editionId }),
+          pathIds: [pathId],
+          classification: { difficulty: 1, importance: [{ pathId, importance: 'core' }] },
+        })
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const params = {
+          revisionId: QuestionRevisionId.make(proposal.revisionId),
+          questionId: WrittenQuestionId.make(proposal.targetId),
+        }
+
+        const reads = [
+          { kind: 'general', version: 1 },
+          { kind: 'verification', version: 1 },
+        ]
+
+        const target = {
+          ...params,
+          kind: 'written_question',
+          version: 1,
+          guidelinesVersions: reads,
+          originalWording: true,
+        }
+
+        const quote = {
+          position: 1,
+          editionId,
+          address: Editors.citedAddress,
+          quote: '"A" - siedem dni',
+        }
+
+        for (const quotes of [
+          [],
+          [{ ...quote, address: 'art:2' }],
+          [{ ...quote, quote: 'osiem dni' }],
+          [{ ...quote, editionId: documentId }],
+        ]) {
+          const refused = yield* session.callTool('verify_draft', { ...target, quotes })
+          expect(JSON.stringify(refused.result)).toContain('Reference 1')
+        }
+
+        const accepted = yield* session.callTool('verify_draft', { ...target, quotes: [quote] })
+        expect(accepted.result).toMatchObject({
+          structuredContent: { revisionId: params.revisionId },
+        })
+        const revision = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+        expect(revision.verification).not.toBeNull()
+        expect(revision.review?.clientId).toBeTruthy()
+        expect(revision.review).toMatchObject({
+          origin: 'mcp',
+
+          quotes: [quote],
+          guidelinesVersions: reads,
+        })
+      }),
+    )
+    it.effect('returns failed work to corrections and clears the decision on edit', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { editor, session } = yield* connected
+
+        const proposed = yield* session.callTool(
+          'propose_written_question',
+          writtenArguments(source),
+        )
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const revisionId = QuestionRevisionId.make(proposal.revisionId)
+        const questionId = WrittenQuestionId.make(proposal.targetId)
+        const params = { revisionId, questionId }
+        const revision = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+
+        const failure = yield* session.callTool('fail_verification', {
+          ...params,
+          kind: 'written_question',
+          version: revision.version,
+          reasons: ['Błędny termin.'],
+          guidelinesVersions: [
+            { kind: 'general', version: 1 },
+            { kind: 'verification', version: 1 },
+          ],
+        })
+
+        expect(failure.result).toMatchObject({ structuredContent: { revisionId } })
+        const failed = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+        expect(failed.review).toMatchObject({ origin: 'mcp', reasons: ['Błędny termin.'] })
+        expect(failed.verification).toBeNull()
+
+        const corrections = yield* session.callTool('next_drafts', {
+          state: 'verification_failed',
+          revisionId,
+          limit: 20,
+        })
+
+        expect(JSON.stringify(corrections.result)).toContain(revisionId)
+
+        const correction = {
+          ...writtenArguments(source),
+          ...params,
+          kind: 'written_question',
+          version: revision.version,
+          body: 'Poprawione pytanie',
+        }
+
+        const other = yield* connected
+        const denied = yield* other.session.callTool('correct_draft', correction)
+        expect(denied.result).toMatchObject({ isError: true })
+        const corrected = yield* session.callTool('correct_draft', correction)
+        expect(corrected.result).toMatchObject({ structuredContent: { revisionId, version: 2 } })
+        expect(
+          (yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).review,
+        ).toBeNull()
+      }),
+    )
+
     it.effect('save a draft with its provenance in a new work item', () =>
       Effect.gen(function* () {
         const source = yield* citedSource

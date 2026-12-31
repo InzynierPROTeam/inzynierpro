@@ -53,3 +53,17 @@ export const expertReasoning = (verification: DraftVerification) =>
   verification.kind === expertVerification
     ? Option.some(verification.reasoning)
     : Option.none<string>()
+
+const normalized = (text: string) =>
+  text
+    .replace(/[„“”«»]/gu, '"')
+    .replace(/[‘’‚]/gu, "'")
+    .replace(/\p{Dash}/gu, '-')
+    .replace(/\s+/gu, ' ')
+    .trim()
+
+export const containsQuote = (text: string, quote: string) => {
+  const literal = normalized(quote)
+
+  return literal.length > 0 && normalized(text).includes(literal)
+}

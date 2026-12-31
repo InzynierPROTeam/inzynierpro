@@ -1,0 +1,64 @@
+import { expect, it } from '@effect/vitest'
+import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
+import { DateTime, Effect, Layer } from 'effect'
+import { ReferenceDocuments } from '~backend/modules/sources/public.js'
+import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
+
+import * as fix from '../testing/EditingStubs.js'
+import { DraftReviewService } from './DraftReviewService.js'
+import { DraftReviewRepository } from './ports/DraftReviewRepository.js'
+import { OralQuestionRepository } from './ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from './ports/OralQuestionStructureRepository.js'
+import { WrittenQuestionRepository } from './ports/WrittenQuestionRepository.js'
+
+const services = DraftReviewService.layer.pipe(
+  Layer.provide(
+    Layer.mergeAll(
+      fix.makeRecorder().staff(),
+      fix.noFlaggedProposals,
+      Layer.mock(ReferenceDocuments)({}),
+      Layer.mock(StoredFiles)({}),
+      Layer.mock(OralQuestionStructureRepository)({}),
+      Layer.mock(WrittenQuestionRepository)({}),
+      Layer.mock(OralQuestionRepository)({
+        lockQuestion: () => Effect.succeedSome(fix.oralQuestion),
+      }),
+      Layer.mock(DraftReviewRepository)({
+        lock: target => Effect.succeedSome({ ...target, reasons: [] }),
+        units: () => Effect.succeed([]),
+        details: () => Effect.succeed({ complete: true, expertAllowed: true, checks: [] }),
+      }),
+    ),
+  ),
+)
+
+it.effect('requires a reason for accepting an oral answer without knowledge checks', () =>
+  Effect.gen(function* () {
+    const draftReviewService = yield* DraftReviewService
+
+    const result = yield* Effect.flip(
+      draftReviewService.decide(
+        {
+          kind: 'oral_question',
+          revisionId: fix.oralDraftId,
+          questionId: fix.oralId,
+          version: fix.version,
+          actorId: fix.actorId,
+          clientId: OauthClientKey.make('client'),
+          now: yield* DateTime.now,
+        },
+        {
+          origin: 'mcp',
+          clientId: OauthClientKey.make('client'),
+          guidelinesVersions: [],
+          reasons: [],
+          quotes: [],
+          reasoning: 'Praktyka.',
+          noChecksReason: null,
+        },
+      ),
+    )
+
+    expect(result.message).toContain('no checks')
+  }).pipe(Effect.provide(services)),
+)

@@ -2,6 +2,7 @@ import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Email } from '@inzpro/domain/common/email'
 import { Uuid } from '@inzpro/domain/common/id'
 import { UserRole } from '@inzpro/domain/common/role'
+import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
 import { LoginSessionId } from '@inzpro/domain/modules/identity/login-session'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { Schema } from 'effect'
@@ -157,7 +158,7 @@ class OauthAccessTokenRow extends Model.Class<OauthAccessTokenRow>(
 )({
   id: Model.GeneratedByDb(Uuid),
   token: Schema.String,
-  clientId: Schema.String,
+  clientId: OauthClientKey,
   sessionId: Model.FieldOption(LoginSessionId),
   userId: Model.FieldOption(UserId),
   referenceId: Model.FieldOption(Schema.String),

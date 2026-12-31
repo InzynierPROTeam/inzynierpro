@@ -136,10 +136,12 @@ export const layer = Layer.effect(
           .pipe(InfrastructureError.wrap('OralQuestionRepository')),
       ),
       recordVerification: Effect.fn('LearningContent.SqlOralQuestionRepository.recordVerification')(
-        function* (revisionId, { verifierId, verifiedAt, expertReasoning }) {
+        function* (revisionId, { verifierId, verifiedAt, expertReasoning, review }) {
           yield* statements.recordVerification({
             revisionId,
             verifiedAt: Option.some(verifiedAt),
+            review: Option.some(review),
+            reviewedBy: Option.some(verifierId),
             verifiedBy: Option.some(verifierId),
             verificationReasoning: expertReasoning,
           })

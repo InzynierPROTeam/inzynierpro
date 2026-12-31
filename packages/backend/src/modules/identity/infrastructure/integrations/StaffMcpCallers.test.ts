@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@effect/vitest'
 import { contentEditPermission, type UserAccess } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
+import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
 import { mcpScope } from '@inzpro/domain/modules/identity/oauth'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { DateTime, Effect, Layer, Option, Redacted } from 'effect'
@@ -21,6 +22,7 @@ const callers = StaffMcpCallers.layer.pipe(
           Effect.succeed(
             Redacted.value(token) === 'issued'
               ? Option.some({
+                  clientId: OauthClientKey.make('oauth-client'),
                   userId,
                   scopes: [mcpScope],
                   expiresAt: DateTime.makeUnsafe('2999-01-01T00:00:00Z'),
@@ -41,7 +43,7 @@ describe('StaffMcpCallers', () => {
       const mcpCallers = yield* McpCallers
 
       expect(yield* mcpCallers.findByToken(Redacted.make('issued'))).toEqual(
-        Option.some({ ...access, userId }),
+        Option.some({ ...access, clientId: OauthClientKey.make('oauth-client'), userId }),
       )
       expect(yield* mcpCallers.findByToken(Redacted.make('guessed'))).toEqual(Option.none())
     }).pipe(Effect.provide(callers)),

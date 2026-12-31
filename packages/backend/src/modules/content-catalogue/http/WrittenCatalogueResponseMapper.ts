@@ -58,6 +58,7 @@ export const toWrittenRevisionResponse = (
   explanation: toResolvedRichContentResponse(revision.explanation, addresses),
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
   references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
+  review: revision.review ?? null,
   verification: CatalogueResponseMapper.toVerificationResponse(revision),
   answerCount: revision.answerCount,
   correctCount: revision.correctCount,

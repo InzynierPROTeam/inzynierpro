@@ -1,0 +1,59 @@
+import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { Effect, Layer } from 'effect'
+import { SqlClient } from 'effect/sql'
+import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import { DraftReviewRepository } from '../../application/ports/DraftReviewRepository.js'
+import { makeDraftReviewStatements } from './DraftReviewStatements.js'
+
+export const layer = Layer.effect(
+  DraftReviewRepository,
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+
+    const statements = makeDraftReviewStatements(sql)
+
+    const wrap = InfrastructureError.wrap('DraftReviewRepository')
+
+    return DraftReviewRepository.of({
+      units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(
+        input => statements[input.kind].units(input),
+        wrap,
+      ),
+      details: Effect.fn('LearningContent.SqlDraftReviewRepository.details')(function* (input) {
+        const details = yield* statements[input.kind].details(input)
+
+        const checks =
+          input.kind === oralQuestionRevision ? yield* statements[input.kind].checks(input) : []
+
+        return { ...details, checks: [...new Set(checks.map(row => row.id))] }
+      }, wrap),
+      claim: Effect.fn('LearningContent.SqlDraftReviewRepository.claim')(function* (input) {
+        const written = yield* statements.written_question.lockClaims(input)
+        const limit = input.limit - written.length
+
+        const oral =
+          limit > 0 ? yield* statements.oral_question.lockClaims({ ...input, limit }) : []
+
+        const claimed = yield* Effect.forEach(
+          oral,
+          Effect.fnUntraced(function* (draft: (typeof oral)[number]) {
+            const checks = yield* statements.oral_question.checks(draft)
+
+            return { ...draft, checks }
+          }),
+        )
+
+        return [...written.map(draft => ({ ...draft, checks: [] })), ...claimed]
+      }, wrap),
+      lock: Effect.fn('LearningContent.SqlDraftReviewRepository.lock')(
+        input => statements[input.kind].lock(input),
+        wrap,
+      ),
+      record: Effect.fn('LearningContent.SqlDraftReviewRepository.record')(
+        (input, review) => statements[input.kind].record({ ...input, review }),
+        wrap,
+      ),
+    })
+  }),
+)

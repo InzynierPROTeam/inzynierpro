@@ -108,7 +108,10 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
       <form.Subscribe selector={state => revision.version > state.values.version}>
         {isOutdated => isOutdated && <OutdatedOralDraftAlert onLoadLatest={loadLatest} />}
       </form.Subscribe>
-      <VerificationStatus verification={revision.verification} />
+      <VerificationStatus
+        review={revision.review ?? null}
+        verification={revision.verification}
+      />
       <OutdatedVerificationNotice revision={revision} />
       <form
         id={formId}

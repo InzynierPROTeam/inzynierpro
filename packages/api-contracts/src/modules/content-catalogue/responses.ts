@@ -1,10 +1,19 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
+import {
   DocumentEditionId,
   DocumentPageCount,
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import {
+  VerificationReasoning,
+  adminVerification,
+  mcpVerification,
+} from '@inzpro/domain/modules/learning-content/question-draft'
 import { QuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import {
   QuestionReferenceKind,
@@ -164,3 +173,26 @@ export const ExamReportSummary = Schema.Struct({
   total: ExamReportCount,
   band: ExamReportBand,
 })
+
+export const ReviewGuidelines = Schema.Struct({
+  kind: GuidelinesKind,
+  version: GuidelinesVersionNumber,
+})
+
+export const DraftQuote = Schema.Struct({
+  position: QuestionReferencePosition,
+  editionId: DocumentEditionId,
+  address: DocumentSectionAddress,
+  quote: VerificationReasoning,
+})
+
+export const DraftReview = Schema.Struct({
+  origin: Schema.Literals([adminVerification, mcpVerification]),
+  clientId: Schema.NullOr(Schema.NonEmptyString),
+  guidelinesVersions: Schema.Array(ReviewGuidelines),
+  reasons: Schema.Array(VerificationReasoning),
+  quotes: Schema.Array(DraftQuote),
+  noChecksReason: Schema.NullOr(VerificationReasoning),
+})
+
+export type DraftReview = typeof DraftReview.Type

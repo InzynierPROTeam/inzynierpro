@@ -53,6 +53,10 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | `propose_oral_question`    | `content:edit`      | a new oral question, saved as a draft                         |
 | `propose_knowledge_check`  | `content:edit`      | a knowledge check of a published oral question, as a draft    |
 | `propose_question_fix`     | `content:edit`      | a new draft of an existing question, for a work item if named |
+| `next_drafts`              | by queue            | exclusive two-hour claims with reasons and compatible checks  |
+| `verify_draft`             | `content:verify`    | verification of the current draft version                     |
+| `fail_verification`        | `content:verify`    | a failed draft returned to editing                            |
+| `correct_draft`            | `content:edit`      | a corrected version awaiting independent verification         |
 | `read_chamber_data`        | `chambers:manage`   | chambers, and one chamber's contacts, stage dates, sessions   |
 | `propose_chamber_update`   | `chambers:manage`   | a contact or date change, waiting in the queue                |
 
@@ -69,6 +73,18 @@ A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fi
 An account may make 30 proposals a minute, and none while the limit store is down. Every unit a reference names must be among the sources, so that a change of it flags the draft. A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
 
 A draft is flagged when a source changed between what the client read and the save: the question has a newer revision than the one read, or a cited unit differs in the current edition. A flagged draft cannot be verified (a knowledge check cannot be published) until an editor with `content:edit` marks the changes as checked in the panel. A question with an open draft takes no fix until that draft is published or discarded.
+
+## Draft verification and correction
+
+Start verification in a fresh conversation. Read `read_guidelines(kind: "verification")` and retain every returned kind and version. Call `next_drafts` with `state` set to `awaiting_verification` (requires `content:verify`) or `verification_failed` (requires `content:edit`). The optional `limit` is 1–20 and defaults to five. Supply `revisionId` to claim one particular draft. A claim belongs to the account and OAuth client for two hours. Expired work becomes available on the next claim.
+
+Read each question with `read_question`. Use the claimed `kind`, `questionId`, `revisionId` and `version` in decisions and pass all `guidelinesVersions` as pairs of `kind` and `version`. Verify original wording, eligible paths, importance on every path, difficulty, and all answer content. For oral questions review the drawing, calculation and experience flags, exam answer, optional expansion and every compatible check returned by the claim.
+
+- Call `verify_draft` with `originalWording: true` only after confirming independent wording. Supply `quotes` with one entry per essential reference. Each entry gives the one-based `position` in the full reference list, `editionId`, unit `address` and literal `quote`. Use `read_fragment` to check the text. Whitespace, quotation marks and dashes are normalized. The edition must be in force on every assigned path. For a topic or practical question without an essential legal basis, supply expert `reasoning` instead. For oral questions pass all compatible `checkRevisionIds` or explain zero checks in `noChecksReason`.
+- Call `fail_verification` with nonempty `reasons` when the work needs correction. Leave editing to a separate conversation.
+- In the editing conversation claim the failed draft, read the general and question-kind guidelines and call `correct_draft` with the full corrected question, references and classification in the same format as a proposal. Only the active claimant can correct it through MCP. Saving clears the decision and releases the draft for verification again.
+
+Admin shows the verification origin, evidence and failure reasons. Publication remains a separate staff action.
 
 ## Oral categories
 

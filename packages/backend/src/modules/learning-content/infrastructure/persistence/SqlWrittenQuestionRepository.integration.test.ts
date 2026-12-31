@@ -5,6 +5,7 @@ import { overlap } from '~backend/testing/Overlap.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
 import { WrittenQuestionRepository } from '../../application/ports/WrittenQuestionRepository.js'
+import { adminDraftReview } from '../../domain/DraftReview.js'
 import * as Editors from '../../testing/Editors.js'
 import * as SqlWrittenQuestionRepository from './SqlWrittenQuestionRepository.js'
 
@@ -44,6 +45,7 @@ integration('SqlWrittenQuestionRepository', shared => {
         )
 
         yield* writtenQuestionRepository.recordVerification(revisionId, {
+          review: adminDraftReview,
           verifierId: draft.authorId,
           verifiedAt: DateTime.makeUnsafe('2026-12-01T10:00:00.000Z'),
           expertReasoning: Option.some('Uzasadnienie'),

@@ -83,3 +83,10 @@ describe('what a verification records', () => {
     expect(VerificationPolicy.expertReasoning(verification)).toEqual(Option.some('Praktyka.'))
   })
 })
+
+test('matches literal evidence across typographic punctuation and whitespace only', () => {
+  const text = 'Wymiar „A” – co\nnajmniej 5 m.'
+  expect(VerificationPolicy.containsQuote(text, '"A" - co najmniej 5 m')).toBe(true)
+  expect(VerificationPolicy.containsQuote(text, 'co najmniej 6 m')).toBe(false)
+  expect(VerificationPolicy.containsQuote(text, '  ')).toBe(false)
+})

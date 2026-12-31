@@ -169,3 +169,23 @@ test('saves an explicit difficulty and leaves unknown importance unset', async (
     }),
   )
 })
+
+test('shows MCP provenance and the specific reason a draft needs correction', async () => {
+  await page.render(Editor, contentEditPermission)
+  await act(async () =>
+    receive(
+      revision({
+        review: {
+          origin: 'mcp',
+          clientId: 'client-382',
+          guidelinesVersions: [],
+          reasons: ['Uzupełnij wyjątek.'],
+          quotes: [],
+          noChecksReason: null,
+        },
+      }),
+    ),
+  )
+  expect(document.body.textContent).toContain('client-382')
+  expect(document.body.textContent).toContain('Uzupełnij wyjątek.')
+})

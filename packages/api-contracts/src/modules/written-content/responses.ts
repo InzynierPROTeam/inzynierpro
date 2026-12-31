@@ -16,6 +16,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { WorkItemCount } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
+import { DraftReview } from '~api-contracts/modules/content-catalogue/responses.js'
 import { ExamReportSummary } from '~api-contracts/modules/content-catalogue/responses.js'
 import {
   QuestionPathAssignment,
@@ -98,6 +99,7 @@ export const WrittenRevision = Schema.Struct({
   explanation: ResolvedRichContent,
   withdrawalReason: Schema.NullOr(Schema.String),
   references: Schema.Array(RevisionReference),
+  review: Schema.optionalKey(Schema.NullOr(DraftReview)),
   verification: Schema.NullOr(RevisionVerification),
   answerCount: LearnerAnswerCount,
   correctCount: LearnerAnswerCount,

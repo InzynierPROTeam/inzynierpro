@@ -258,6 +258,12 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
       'The essential sources of a draft are verified against the current edition and its stored file.',
   },
   {
+    reader: 'modules/learning-content/infrastructure/persistence/DraftReviewStatements.ts',
+    owners: ['sources'],
+    reason:
+      'Draft evidence must match the cited text and the active edition of every assigned path.',
+  },
+  {
     reader: 'modules/learning-content/infrastructure/persistence/LinkedQuestionReadStatements.ts',
     owners: ['sources'],
     reason: 'The questions linked to a document follow its sections across editions.',

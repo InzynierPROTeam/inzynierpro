@@ -23,7 +23,13 @@ export const layer = Layer.effect(
 
         const access = yield* staffAccess.accessOf(userId.value)
 
-        return Option.some({ ...access, userId: userId.value })
+        const clientId = Option.flatMap(stored, token => Option.fromUndefinedOr(token.clientId))
+
+        return Option.some({
+          ...access,
+          userId: userId.value,
+          ...Option.match(clientId, { onNone: () => ({}), onSome: id => ({ clientId: id }) }),
+        })
       }),
     })
   }),

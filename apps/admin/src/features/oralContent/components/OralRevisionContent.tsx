@@ -46,7 +46,12 @@ export const OralRevisionContent: React.FC<OralRevisionContentProps> = ({ revisi
         <ReferenceList references={revision.references} />
       </div>
     )}
-    {revision.verification && <VerificationStatus verification={revision.verification} />}
+    {(revision.verification || revision.review) && (
+      <VerificationStatus
+        review={revision.review ?? null}
+        verification={revision.verification}
+      />
+    )}
     {revision.withdrawalReason && (
       <div className="flex min-w-0 flex-col gap-2">
         <span className="text-muted-foreground text-xs font-medium">

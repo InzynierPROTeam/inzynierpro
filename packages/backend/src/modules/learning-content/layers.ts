@@ -3,6 +3,7 @@ import { Layer } from 'effect'
 import { ContentProposalLookup } from './application/ContentProposalLookup.js'
 import { ContentProposals } from './application/ContentProposals.js'
 import { DocumentQuestionPaths } from './application/DocumentQuestionPaths.js'
+import { DraftReviewService } from './application/DraftReviewService.js'
 import { EditorialQuestions } from './application/EditorialQuestions.js'
 import { KnowledgeCheckDrafts } from './application/knowledge-check/KnowledgeCheckDrafts.js'
 import { OralCategoryTree } from './application/oral/OralCategoryTree.js'
@@ -22,6 +23,7 @@ import * as SqlOralQuestionRepository from './infrastructure/persistence/oral/Sq
 import * as SqlOralQuestionStructureRepository from './infrastructure/persistence/oral/SqlOralQuestionStructureRepository.js'
 import * as SqlContentProposalReader from './infrastructure/persistence/SqlContentProposalReader.js'
 import * as SqlContentProposalRepository from './infrastructure/persistence/SqlContentProposalRepository.js'
+import * as SqlDraftReviewRepository from './infrastructure/persistence/SqlDraftReviewRepository.js'
 import * as SqlEditorialReader from './infrastructure/persistence/SqlEditorialReader.js'
 import * as SqlKnowledgeCheckRepository from './infrastructure/persistence/SqlKnowledgeCheckRepository.js'
 import * as SqlLinkedQuestionReader from './infrastructure/persistence/SqlLinkedQuestionReader.js'
@@ -30,6 +32,7 @@ import * as SqlQuestionRevisionReader from './infrastructure/persistence/SqlQues
 import * as SqlWrittenQuestionRepository from './infrastructure/persistence/SqlWrittenQuestionRepository.js'
 
 export const adapters = Layer.mergeAll(
+  SqlDraftReviewRepository.layer,
   SqlContentProposalReader.layer,
   SqlContentProposalRepository.layer,
   SqlEditorialReader.layer,
@@ -45,6 +48,7 @@ export const adapters = Layer.mergeAll(
 )
 
 export const services = Layer.mergeAll(
+  DraftReviewService.layer,
   ContentProposalLookup.layer,
   ContentProposals.layer,
   KnowledgeCheckDrafts.layer,

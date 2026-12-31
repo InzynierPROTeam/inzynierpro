@@ -59,6 +59,7 @@ import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
+import { DraftReview } from '~backend/modules/learning-content/domain/DraftReview.js'
 import {
   WrittenClassification,
   OralClassification,
@@ -142,6 +143,11 @@ class QuestionRevisionsRow extends Model.Class<QuestionRevisionsRow>(
   draftVersion: QuestionDraftVersion,
   authorId: Model.FieldOption(UserId),
   origin: QuestionOrigin,
+  review: nullableJsonColumn(DraftReview),
+  reviewedBy: Model.FieldOption(UserId),
+  claimedBy: Model.FieldOption(UserId),
+  claimClient: Model.FieldOption(Schema.String),
+  claimUntil: Model.FieldOption(DateTimeUtc),
   verifiedAt: Model.FieldOption(DateTimeUtc),
   verifiedBy: Model.FieldOption(UserId),
   verificationReasoning: Model.FieldOption(VerificationReasoning),
@@ -250,6 +256,11 @@ class OralRevisionsRow extends Model.Class<OralRevisionsRow>('backend/database/O
   draftVersion: QuestionDraftVersion,
   authorId: Model.FieldOption(UserId),
   origin: QuestionOrigin,
+  review: nullableJsonColumn(DraftReview),
+  reviewedBy: Model.FieldOption(UserId),
+  claimedBy: Model.FieldOption(UserId),
+  claimClient: Model.FieldOption(Schema.String),
+  claimUntil: Model.FieldOption(DateTimeUtc),
   verifiedAt: Model.FieldOption(DateTimeUtc),
   verifiedBy: Model.FieldOption(UserId),
   verificationReasoning: Model.FieldOption(VerificationReasoning),

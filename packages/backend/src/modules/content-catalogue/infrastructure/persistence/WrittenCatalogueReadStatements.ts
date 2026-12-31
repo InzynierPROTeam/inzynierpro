@@ -293,7 +293,7 @@ export const makeWrittenCatalogueStatements = (sql: SqlClient.SqlClient) => {
           ${revisions.body},
           ${revisions.explanation}, ${revisions.classification},
           ${revisions.withdrawalReason},
-          ${revisions.verifiedAt},
+          ${revisions.review}, ${revisions.verifiedAt},
           (
             SELECT ${users.name}
             FROM ${users}

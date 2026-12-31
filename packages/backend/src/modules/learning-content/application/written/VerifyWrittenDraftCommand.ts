@@ -5,6 +5,7 @@ import { DateTime, Effect } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 
+import { adminDraftReview } from '../../domain/DraftReview.js'
 import { CompatibilityCheckPending } from '../../domain/LearningContentErrors.js'
 import type { DraftVerification, WrittenDraftRef } from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
@@ -54,7 +55,10 @@ export const execute = Effect.fn('LearningContent.VerifyWrittenDraftCommand.exec
           yield* writtenQuestionRepository.recordReferenceVerification(revisionId, reference)
         }
 
-        yield* writtenQuestionRepository.recordVerification(revisionId, verified)
+        yield* writtenQuestionRepository.recordVerification(revisionId, {
+          ...verified,
+          review: adminDraftReview,
+        })
       }),
       () => ({ operation: verifyWrittenDraftOperation, resourceId: input.target.questionId }),
     ),

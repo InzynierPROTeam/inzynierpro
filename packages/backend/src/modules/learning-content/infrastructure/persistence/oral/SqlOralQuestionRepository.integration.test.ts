@@ -6,6 +6,7 @@ import { integration } from '~backend/testing/SharedApi.js'
 
 import { OralQuestionRepository } from '../../../application/ports/OralQuestionRepository.js'
 import { OralQuestionStructureRepository } from '../../../application/ports/OralQuestionStructureRepository.js'
+import { adminDraftReview } from '../../../domain/DraftReview.js'
 import * as Editors from '../../../testing/Editors.js'
 import { categoryWithDrafts } from '../../../testing/OralCategoryDrafts.js'
 import * as SqlOralQuestionRepository from './SqlOralQuestionRepository.js'
@@ -38,6 +39,7 @@ integration('SqlOralQuestionRepository', shared => {
         )
 
         yield* oralQuestionRepository.recordVerification(revisionId, {
+          review: adminDraftReview,
           verifierId: authorId,
           verifiedAt: DateTime.makeUnsafe('2026-12-01T10:00:00.000Z'),
           expertReasoning: Option.some('Uzasadnienie'),

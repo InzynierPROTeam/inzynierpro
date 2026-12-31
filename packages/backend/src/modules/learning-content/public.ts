@@ -65,3 +65,13 @@ export type { QuestionReference } from './domain/QuestionReference.js'
 export { questionReferenceContents } from './domain/ReferenceExcerptPolicy.js'
 
 export { OralCategoryTree } from './application/oral/OralCategoryTree.js'
+
+export { DraftReviewService, ReviewRefused } from './application/DraftReviewService.js'
+
+export {
+  ClaimedDraft,
+  ReviewTarget,
+  DraftReview,
+  DraftQuote,
+  ReviewGuidelines,
+} from './domain/DraftReview.js'
