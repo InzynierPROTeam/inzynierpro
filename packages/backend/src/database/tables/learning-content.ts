@@ -473,8 +473,8 @@ class ImageRequestsRow extends Model.Class<ImageRequestsRow>('backend/database/I
   id: Model.GeneratedByDb(Uuid),
   proposal: jsonColumn(ImageProposal),
   status: Model.GeneratedByDb(ImageStatus),
-  requestedBy: UserId,
-  requestClient: Schema.String,
+  requestedBy: Model.FieldOption(UserId),
+  requestClient: Model.FieldOption(Schema.String),
   decidedBy: Model.FieldOption(UserId),
   decisionClient: Model.FieldOption(Schema.String),
   decisionReason: Model.FieldOption(Schema.String),
@@ -483,3 +483,17 @@ class ImageRequestsRow extends Model.Class<ImageRequestsRow>('backend/database/I
 }) {}
 
 export const imageRequests = Table.make('image_requests', ImageRequestsRow)
+
+class ImageRequestHistoryRow extends Model.Class<ImageRequestHistoryRow>(
+  'backend/database/ImageRequestHistoryRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  requestId: Uuid,
+  status: ImageStatus,
+  actorId: Model.FieldOption(UserId),
+  clientId: Model.FieldOption(Schema.String),
+  reason: Model.FieldOption(Schema.String),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const imageRequestHistory = Table.make('image_request_history', ImageRequestHistoryRow)
