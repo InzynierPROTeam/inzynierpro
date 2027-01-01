@@ -18,6 +18,7 @@ import {
 import { OpenDraftQuery } from '~api-contracts/modules/learning-content/requests.js'
 import {
   DiscardDraftQuery,
+  ReleaseDraftPayload,
   PublishDraftPayload,
   SetQuestionPathsPayload,
   VerifyDraftPayload,
@@ -32,6 +33,7 @@ import {
   WrittenDraftContentInvalid,
   WrittenDraftNotVerified,
   WrittenDraftVerificationMismatch,
+  WrittenDraftNeedsReview,
   WrittenQuestionNotFound,
   WrittenRevisionNotWithdrawable,
 } from '~api-contracts/modules/written-content/errors.js'
@@ -182,9 +184,20 @@ export const VerifyWrittenDraftEndpoint = HttpApiEndpoint.put(
       WrittenQuestionNotFound,
       WrittenDraftConflict,
       WrittenDraftVerificationMismatch,
+      WrittenDraftNeedsReview,
       QuestionReferenceUnavailable,
       QuestionReferenceUnlocated,
     ],
+  },
+).middleware(AccountWriteLimit)
+
+export const ReleaseWrittenDraftEndpoint = HttpApiEndpoint.post(
+  'ReleaseWrittenDraft',
+  '/admin/written-questions/:questionId/drafts/:revisionId/release',
+  {
+    params: WrittenDraftParams,
+    payload: ReleaseDraftPayload,
+    error: [...staffOperationErrors, WrittenQuestionNotFound, WrittenDraftConflict],
   },
 ).middleware(AccountWriteLimit)
 
@@ -242,12 +255,13 @@ export const WrittenDraftsApi = HttpApiGroup.make('WrittenDrafts')
   .add(CreateWrittenQuestionEndpoint)
   .add(OpenWrittenDraftEndpoint)
   .add(PublishWrittenDraftEndpoint)
+  .add(DiscardWrittenDraftEndpoint)
   .middleware(Authentication)
 
 export const WrittenQuestionEditingApi = HttpApiGroup.make('WrittenQuestionEditing')
   .add(SaveWrittenDraftEndpoint)
   .add(VerifyWrittenDraftEndpoint)
+  .add(ReleaseWrittenDraftEndpoint)
   .add(WithdrawWrittenRevisionEndpoint)
-  .add(DiscardWrittenDraftEndpoint)
   .add(SetWrittenQuestionPathsEndpoint)
   .middleware(Authentication)

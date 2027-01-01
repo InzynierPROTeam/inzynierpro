@@ -80,6 +80,12 @@ export class OralQuestionDrafts extends Context.Service<
       actorId: UserId,
       questionId: OralQuestionId,
     ) => Effect.Effect<OralDraftRef, InfrastructureError | OralQuestionNotFound>
+    readonly discard: (
+      target: OralDraftRef,
+    ) => Effect.Effect<
+      { readonly questionRemoved: boolean },
+      InfrastructureError | OralQuestionNotFound | StaleDraft
+    >
     readonly publish: (
       target: OralDraftRef,
       changeKind: Option.Option<RevisionChangeKind>,
@@ -238,6 +244,29 @@ export class OralQuestionDrafts extends Context.Service<
             authorId: actorId,
             origin: manualQuestionOrigin,
           })
+        }),
+
+        discard: Effect.fn('LearningContent.OralQuestionDrafts.discard')(function* (target) {
+          const found = yield* oralQuestionRepository.lockQuestion(target.questionId)
+
+          if (Option.isNone(found)) {
+            return yield* new OralQuestionNotFound()
+          }
+
+          const question = found.value
+
+          yield* QuestionLifecycleDecider.decide(
+            question,
+            QuestionLifecycleCommand.DiscardDraft(target),
+          )
+
+          if (question.published) {
+            yield* oralQuestionRepository.discardDraft(target.revisionId)
+          } else {
+            yield* oralQuestionRepository.removeUnpublishedQuestion(target.questionId)
+          }
+
+          return { questionRemoved: !question.published }
         }),
 
         publish: Effect.fn('LearningContent.OralQuestionDrafts.publish')(

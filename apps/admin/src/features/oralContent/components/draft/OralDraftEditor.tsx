@@ -28,6 +28,7 @@ import { useSaveOralDraftMutation } from '../../hooks/useSaveOralDraftMutation'
 import { toOralDraft, toOralDraftContent } from '../../utils/draft'
 import { oralQuestionRoute } from '../../utils/routes'
 import { DiscardOralDraft } from './DiscardOralDraft'
+import { HeldOralDraft } from './HeldOralDraft'
 import { OralDraftDecisions, OralDraftDecisionsSkeleton } from './OralDraftDecisions'
 
 const oralDraftSchema = () =>
@@ -113,6 +114,10 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
         verification={revision.verification}
       />
       <OutdatedVerificationNotice revision={revision} />
+      <HeldOralDraft
+        revision={revision}
+        disabled={mutation.isPending}
+      />
       <form
         id={formId}
         onSubmit={submitForm}

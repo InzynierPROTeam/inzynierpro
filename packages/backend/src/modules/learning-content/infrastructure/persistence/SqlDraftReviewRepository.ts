@@ -1,11 +1,12 @@
 import { imageAtEnd } from '@inzpro/domain/modules/learning-content/image-request'
 import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
 import { imageAssetIds } from '@inzpro/rich-content/rich-content'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Layer, Option, Struct } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { DraftReviewRepository } from '../../application/ports/DraftReviewRepository.js'
+import { releaseDraft } from '../../domain/DraftReview.js'
 import { makeDraftReviewStatements } from './DraftReviewStatements.js'
 import { makeImageRequestStatements } from './ImageRequestStatements.js'
 
@@ -49,10 +50,17 @@ export const layer = Layer.effect(
         input => images.list(input),
         wrap,
       ),
-      units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(
-        input => statements[input.kind].units(input),
-        wrap,
-      ),
+      units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(function* (input) {
+        const rows = yield* statements[input.kind].units(input)
+        const units = Map.groupBy(rows, row => row.position)
+
+        return [...units.values()].flatMap(unitRows =>
+          unitRows.slice(0, 1).map(unit => ({
+            ...Struct.omit(unit, ['content']),
+            contents: unitRows.flatMap(row => (row.content ? [row.content] : [])),
+          })),
+        )
+      }, wrap),
       details: Effect.fn('LearningContent.SqlDraftReviewRepository.details')(function* (input) {
         const details = yield* statements[input.kind].details(input)
 
@@ -78,6 +86,20 @@ export const layer = Layer.effect(
         )
 
         return [...written.map(draft => ({ ...draft, checks: [] })), ...claimed]
+      }, wrap),
+      release: Effect.fn('LearningContent.SqlDraftReviewRepository.release')(function* (input) {
+        const released = yield* statements[input.kind].release(input)
+
+        if (Option.isSome(released)) {
+          const { kind, revisionId, version, reason, at } = input
+
+          yield* statements[kind].appendHistory({
+            revisionId,
+            entry: { version, action: releaseDraft, reason, at, clientId: null },
+          })
+        }
+
+        return released
       }, wrap),
       archive: Effect.fn('LearningContent.SqlDraftReviewRepository.archive')(function* ({
         kind,

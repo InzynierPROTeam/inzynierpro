@@ -84,6 +84,31 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
      SELECT id,${draft},${revisionId} FROM changed
      RETURNING ${linked.columns}`,
   }),
+  reopen: SqlSchema.findAll({
+    Request: Schema.Struct({
+      removedIds: Schema.Array(Uuid),
+      converted: CandidateStatus,
+      duplicate: CandidateStatus,
+      to: CandidateStatus,
+    }),
+    Result: linked.Result,
+    execute: ({ removedIds, converted, duplicate, to }) => sql`
+     WITH removed AS (
+       DELETE FROM ${l}
+       WHERE ${l.targetType} IN ('draft','question') AND ${l.targetId} IN ${sql.in(removedIds)}
+       RETURNING ${linked.columns}
+     )
+     UPDATE ${c} SET ${Table.names(c.status)}=${to},${Table.names(c.claimedBy)}=NULL,${Table.names(c.claimExpiresAt)}=NULL
+     WHERE ${c.id} IN (SELECT candidate_id FROM removed)
+       AND ${c.status} IN (${converted},${duplicate})
+       AND NOT EXISTS (
+         SELECT 1 FROM ${l}
+         WHERE ${l.candidateId}=${c.id}
+           AND ${l.targetId} NOT IN ${sql.in(removedIds)}
+           AND (${l.targetType} IN ('draft','question') OR (${c.status}=${duplicate} AND ${l.targetType}=${candidateTarget}))
+       )
+     RETURNING ${c.id} AS candidate_id`,
+  }),
   expire: SqlSchema.findAll({
     Request: CandidateStatus,
     Result: Table.select(c.pick('id')).Result,
