@@ -10,6 +10,7 @@ import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import { adminDraftReview } from '../../domain/DraftReview.js'
 import {
   CompatibilityCheckPending,
+  DraftNeedsReview,
   DraftVerificationMismatch,
 } from '../../domain/LearningContentErrors.js'
 import type { DraftVerification, OralDraftRef } from '../../domain/QuestionDraft.js'
@@ -65,6 +66,10 @@ export const execute = Effect.fn('LearningContent.VerifyOralDraftCommand.execute
           ...input.target,
           kind: oralQuestionRevision,
         })
+
+        if (Option.isSome(details.blocker)) {
+          return yield* new DraftNeedsReview()
+        }
 
         if (
           !details.complete ||

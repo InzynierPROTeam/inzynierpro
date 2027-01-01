@@ -9,6 +9,7 @@ import {
 } from '@inzpro/api-contracts/modules/learning-content/errors'
 import {
   OralDraftConflict,
+  OralDraftNeedsReview,
   OralDraftVerificationMismatch,
   OralQuestionNotFound,
   OralRevisionNotWithdrawable,
@@ -20,6 +21,7 @@ import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as AddOralRegionalLinkCommand from '../application/oral/AddOralRegionalLinkCommand.js'
+import * as ReleaseOralDraftCommand from '../application/oral/ReleaseOralDraftCommand.js'
 import * as RemoveOralRegionalLinkCommand from '../application/oral/RemoveOralRegionalLinkCommand.js'
 import * as ReorderOralQuestionCommand from '../application/oral/ReorderOralQuestionCommand.js'
 import * as SaveOralDraftCommand from '../application/oral/SaveOralDraftCommand.js'
@@ -59,6 +61,22 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
         }),
       ),
     )
+    .handle('ReleaseOralDraft', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ReleaseOralDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: payload.version },
+            reason: payload.reason,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          StaleDraft: () => Effect.fail(new OralDraftConflict()),
+        }),
+      ),
+    )
     .handle('VerifyOralDraft', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
@@ -74,6 +92,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralQuestionEditing', hand
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
           StaleDraft: () => Effect.fail(new OralDraftConflict()),
+          DraftNeedsReview: () => Effect.fail(new OralDraftNeedsReview()),
           DraftVerificationMismatch: () => Effect.fail(new OralDraftVerificationMismatch()),
           UnavailableQuestionReference: () => Effect.fail(new QuestionReferenceUnavailable()),
           UnlocatedQuestionReference: () => Effect.fail(new QuestionReferenceUnlocated()),

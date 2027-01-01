@@ -1,6 +1,7 @@
 import {
   type CreateWrittenQuestionEndpoint,
   type DiscardWrittenDraftEndpoint,
+  type ReleaseWrittenDraftEndpoint,
   type GetWrittenQuestionEndpoint,
   type GetWrittenRevisionEndpoint,
   type ListWrittenPathChangesEndpoint,
@@ -102,6 +103,15 @@ export type SaveWrittenDraftRequest = InferEndpointRequest<typeof SaveWrittenDra
 export type SaveWrittenDraftRes = Effect.Success<ReturnType<typeof saveWrittenDraft>>
 
 export type SaveWrittenDraftError = Effect.Error<ReturnType<typeof saveWrittenDraft>>
+
+export const releaseWrittenDraft = (req: ReleaseWrittenDraftRequest) =>
+  apiAction(api => api.WrittenQuestionEditing.ReleaseWrittenDraft(req))
+
+export type ReleaseWrittenDraftRequest = InferEndpointRequest<typeof ReleaseWrittenDraftEndpoint>
+
+export type ReleaseWrittenDraftRes = Effect.Success<ReturnType<typeof releaseWrittenDraft>>
+
+export type ReleaseWrittenDraftError = Effect.Error<ReturnType<typeof releaseWrittenDraft>>
 
 export const discardWrittenDraft = (req: DiscardWrittenDraftRequest) =>
   apiAction(api => api.WrittenDrafts.DiscardWrittenDraft(req))

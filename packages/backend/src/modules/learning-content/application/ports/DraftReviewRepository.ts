@@ -16,6 +16,7 @@ import {
   ReviewTarget,
   DraftRouting,
   ReviewGuidelines,
+  type DraftRelease,
 } from '../../domain/DraftReview.js'
 
 export const Reviewer = Schema.Struct({
@@ -69,7 +70,10 @@ export const ReviewCheckOption = Schema.Struct({
 export const ReviewDetails = Schema.Struct({
   complete: Schema.Boolean,
   expertAllowed: Schema.Boolean,
+  blocker: Schema.OptionFromNullOr(Schema.String),
 })
+
+export const ReleasedDraft = Schema.Struct({ failedReview: Schema.Boolean })
 
 export class DraftReviewRepository extends Context.Service<
   DraftReviewRepository,
@@ -92,6 +96,9 @@ export class DraftReviewRepository extends Context.Service<
       InfrastructureError
     >
     readonly route: (input: typeof RouteRequest.Type) => Effect.Effect<boolean, InfrastructureError>
+    readonly release: (
+      input: typeof DraftRelease.Type,
+    ) => Effect.Effect<Option.Option<typeof ReleasedDraft.Type>, InfrastructureError>
     readonly archive: (
       input: typeof CorrectionRequest.Type,
     ) => Effect.Effect<void, InfrastructureError>

@@ -265,6 +265,84 @@ integration('content proposals of AI clients', shared => {
         })
       }),
     )
+    it.effect('shows why a routed draft is held and lets an admin release it', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { editor, session } = yield* connected
+
+        const proposed = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          pathIds: [source.pathId],
+          classification: {
+            difficulty: 1,
+            importance: [{ pathId: source.pathId, importance: 'core' }],
+          },
+        })
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const params = {
+          revisionId: QuestionRevisionId.make(proposal.revisionId),
+          questionId: WrittenQuestionId.make(proposal.targetId),
+        }
+
+        const { version } = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+        const claim = { state: 'awaiting_verification', revisionId: params.revisionId, limit: 20 }
+
+        yield* session.callTool('next_drafts', claim)
+        yield* session.callTool('route_draft', {
+          ...params,
+          kind: 'written_question',
+          version,
+          state: 'awaiting_verification',
+          action: 'needs_review',
+          reason: 'Missing source.',
+        })
+
+        const verification = {
+          kind: 'sources',
+          references: [
+            {
+              position: QuestionReferencePosition.make(1),
+              editionId: source.editionId,
+              reasoning: 'Termin wynika wprost z przepisu.',
+            },
+          ],
+        } as const
+
+        const verify = editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: { version, verification },
+        })
+
+        expect(yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).toMatchObject({
+          blocker: 'Missing source.',
+        })
+        expect((yield* Effect.flip(verify))._tag).toBe('WrittenDraftNeedsReview')
+
+        yield* editor.client.WrittenQuestionEditing.ReleaseWrittenDraft({
+          params,
+          payload: { version, reason: 'Source located.' },
+        })
+
+        expect(yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).toMatchObject({
+          blocker: null,
+        })
+
+        yield* verify
+
+        const statements = yield* reviewHistoryStatements
+        const { reviewHistory } = yield* statements.findWrittenReviewHistory(params.revisionId)
+
+        expect(reviewHistory).toMatchObject([
+          { action: 'needs_review', reason: 'Missing source.' },
+          { action: 'release', reason: 'Source located.' },
+        ])
+      }),
+    )
+
     it.effect('returns failed work to corrections and clears the decision on edit', () =>
       Effect.gen(function* () {
         const source = yield* citedSource

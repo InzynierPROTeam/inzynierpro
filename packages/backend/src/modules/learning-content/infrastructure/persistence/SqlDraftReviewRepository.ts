@@ -4,6 +4,7 @@ import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { DraftReviewRepository } from '../../application/ports/DraftReviewRepository.js'
+import { releaseDraft } from '../../domain/DraftReview.js'
 import { makeDraftReviewStatements } from './DraftReviewStatements.js'
 
 export const layer = Layer.effect(
@@ -52,6 +53,20 @@ export const layer = Layer.effect(
         )
 
         return [...written.map(draft => ({ ...draft, checks: [] })), ...claimed]
+      }, wrap),
+      release: Effect.fn('LearningContent.SqlDraftReviewRepository.release')(function* (input) {
+        const released = yield* statements[input.kind].release(input)
+
+        if (Option.isSome(released)) {
+          const { kind, revisionId, version, reason, at } = input
+
+          yield* statements[kind].appendHistory({
+            revisionId,
+            entry: { version, action: releaseDraft, reason, at, clientId: null },
+          })
+        }
+
+        return released
       }, wrap),
       archive: Effect.fn('LearningContent.SqlDraftReviewRepository.archive')(function* ({
         kind,

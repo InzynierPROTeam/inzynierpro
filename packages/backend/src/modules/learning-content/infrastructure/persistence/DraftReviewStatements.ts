@@ -32,6 +32,7 @@ import {
   ReviewCheckOption,
   ReviewUnitRow,
   ReviewDetails,
+  ReleasedDraft,
 } from '../../application/ports/DraftReviewRepository.js'
 import {
   ReviewRequest,
@@ -144,7 +145,7 @@ const forKind = (
       Result: ReviewDetails,
       execute: ({ revisionId }) => sql`
  SELECT (
- ${r.reviewBlocker} IS NULL AND ${r.classification}->>'difficulty' IS NOT NULL
+ ${r.classification}->>'difficulty' IS NOT NULL
  AND ${
    written
      ? sql`TRUE`
@@ -162,7 +163,8 @@ const forKind = (
      ))
  )
  ) AS complete,
- ${written ? sql`TRUE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed
+ ${written ? sql`TRUE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed,
+ ${r.reviewBlocker} AS blocker
  FROM ${r}
  JOIN ${question} ON ${question.id} = ${r.questionId}
  ${written ? sql`` : sql`JOIN ${category} ON ${category.id} = ${oralQuestions.categoryId}`}
@@ -228,6 +230,17 @@ const forKind = (
           AND (${r.review} IS NOT NULL)=${state === verificationFailed}
           AND ${action === blockDraft ? sql`${r.reviewBlocker} IS NULL AND ${r.claimedBy}=${actorId} AND ${r.claimClient}=${clientId} AND ${r.claimUntil}>${now}` : sql`${r.reviewBlocker} IS NOT NULL`}
         RETURNING 1`,
+    }),
+    release: SqlSchema.findOneOption({
+      Request: ReviewTarget,
+      Result: ReleasedDraft,
+      execute: ({ revisionId, questionId, version }) => sql`
+        ${written ? sql`UPDATE ${questionRevisions}` : sql`UPDATE ${oralRevisions}`}
+        SET ${Table.names(r.reviewBlocker)} = NULL
+        WHERE ${r.id}=${revisionId} AND ${r.questionId}=${questionId} AND ${r.draftVersion}=${version}
+          AND ${r.publishedAt} IS NULL AND ${r.verifiedAt} IS NULL AND ${r.withdrawnAt} IS NULL
+          AND ${r.reviewBlocker} IS NOT NULL
+        RETURNING (${r.review} IS NOT NULL) AS failed_review`,
     }),
     lock: SqlSchema.findOneOption({
       Request: ReviewRequest,

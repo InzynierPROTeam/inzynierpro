@@ -2,6 +2,7 @@ import {
   type AddOralRegionalLinkEndpoint,
   type CreateOralQuestionEndpoint,
   type DiscardOralDraftEndpoint,
+  type ReleaseOralDraftEndpoint,
   type GetOralQuestionEndpoint,
   type GetOralRevisionEndpoint,
   type ListOralCategoriesEndpoint,
@@ -166,6 +167,15 @@ export type WithdrawOralRevisionRequest = InferEndpointRequest<typeof WithdrawOr
 export type WithdrawOralRevisionRes = Effect.Success<ReturnType<typeof withdrawOralRevision>>
 
 export type WithdrawOralRevisionError = Effect.Error<ReturnType<typeof withdrawOralRevision>>
+
+export const releaseOralDraft = (req: ReleaseOralDraftRequest) =>
+  apiAction(api => api.OralQuestionEditing.ReleaseOralDraft(req))
+
+export type ReleaseOralDraftRequest = InferEndpointRequest<typeof ReleaseOralDraftEndpoint>
+
+export type ReleaseOralDraftRes = Effect.Success<ReturnType<typeof releaseOralDraft>>
+
+export type ReleaseOralDraftError = Effect.Error<ReturnType<typeof releaseOralDraft>>
 
 export const discardOralDraft = (req: DiscardOralDraftRequest) =>
   apiAction(api => api.OralDrafts.DiscardOralDraft(req))
