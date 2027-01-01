@@ -6,6 +6,9 @@ import { checkWrittenAnswer } from '~e2e/support/written-answers'
 const buildingLaw = 'Ustawa z dnia 7 lipca 1994 r. — Prawo budowlane'
 const technicalConditions = 'Warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie'
 
+const stairRiserQuestion =
+  'Jaka jest maksymalna wysokość stopni schodów w budynku mieszkalnym jednorodzinnym?'
+
 const categoryQuestions = 8
 
 const answers = (page: Page) =>
@@ -43,6 +46,17 @@ const startCategorySession = async (page: Page, title: string) => {
   await expect(questionHeading(page, 1)).toBeVisible()
 
   return page.url()
+}
+
+const openSessionQuestion = async (page: Page, session: string, body: string) => {
+  for (let position = 1; position <= categoryQuestions; position++) {
+    await page.goto(session.replace(/\/1$/, `/${position}`))
+    await expect(questionHeading(page, position)).toBeVisible()
+
+    if (await page.getByRole('heading', { level: 2, name: body }).isVisible()) {
+      return
+    }
+  }
 }
 
 const finishSession = async (page: Page) => {
@@ -262,8 +276,7 @@ test('an explanation shows its diagram from file storage', async ({ onboarded: {
   await startCategorySession(page, buildingLaw)
   const conditionsSession = await startCategorySession(page, technicalConditions)
 
-  await page.goto(conditionsSession.replace(/\/1$/, '/4'))
-  await expect(questionHeading(page, 4)).toBeVisible()
+  await openSessionQuestion(page, conditionsSession, stairRiserQuestion)
   await page.getByRole('button', { name: 'Podpowiedź' }).click()
 
   const diagram = page
