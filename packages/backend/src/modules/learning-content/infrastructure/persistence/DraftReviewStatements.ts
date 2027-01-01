@@ -170,7 +170,7 @@ const forKind = (
      ))
  )
  ) AS complete,
- ${written ? sql`TRUE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed,
+ ${written ? sql`FALSE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed,
  ${r.reviewBlocker} AS blocker
  FROM ${r}
  JOIN ${question} ON ${question.id} = ${r.questionId}
