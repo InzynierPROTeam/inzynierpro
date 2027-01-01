@@ -72,6 +72,7 @@ export { DraftReviewService, ReviewRefused } from './application/DraftReviewServ
 
 export {
   ClaimedDraft,
+  DraftRouting,
   ReviewTarget,
   DraftReview,
   DraftQuote,

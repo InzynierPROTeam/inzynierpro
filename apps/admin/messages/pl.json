@@ -652,6 +652,7 @@
     "fragmentMissing": "Bieżące wydanie nie zawiera tej jednostki.",
     "repealed": "(uchylony)",
     "verify": "Zweryfikuj",
+    "noChecksReason": "Jeśli pytanie nie ma sprawdzeń, wyjaśnij dlaczego",
     "verifyTitle": "Weryfikacja pytania",
     "verifyDescription": "Potwierdzasz poprawność tej wersji. Każda zmiana wersji roboczej usuwa weryfikację.",
     "verifiedEdition": "Sprawdzane wydanie: {edition}",
@@ -1451,7 +1452,7 @@
     "verifyTask": "Przeczytaj read_guidelines dla verification i images. Użyj next_drafts ze state=awaiting_verification i read_question. Sprawdź klasyfikację, odpowiedzi, cały zestaw sprawdzeń i aktualne źródła przez read_fragment. Użyj verify_draft z cytatami lub uzasadnieniem eksperckim albo fail_verification z konkretnymi powodami. Oceń wnioski przez review_image_request. Nie poprawiaj treści.",
     "correctTask": "Wywołaj next_drafts ze state=verification_failed. Przeczytaj powody i read_question, pobierz read_guidelines dla rodzaju pytania i sprawdź źródła przez read_fragment. Zapisz pełną poprawioną treść przez correct_draft i pozostaw do niezależnej weryfikacji. Nie weryfikuj samodzielnie.",
     "imageTask": "Przeczytaj read_guidelines dla images. Pracuj na potwierdzonych wnioskach z panelu, maksymalnie {total}, po 5. Sprawdź read_question. Ilustrację tworzy człowiek w zewnętrznym generatorze i wgrywa ręcznie. Rysunek z aktu wytnij automatycznie z oficjalnego PDF wskazanego wydania i dodaj podpis ze źródłem. Zapisuj osobno, kontynuuj do celu lub wyczerpania listy. Nowy szkic wymaga ponownej weryfikacji.",
-    "finish": "Niepewne pozycje oznacz needs_review z powodem (dla kandydatów resolve_candidate z note, poza tym w podsumowaniu), pomiń i kontynuuj. Nie publikuj. Podsumuj liczbę wyników, identyfikatory, blokady i pozostałe zadania."
+    "finish": "Niepewne pozycje oznacz needs_review z powodem (dla kandydatów resolve_candidate z note, dla szkiców route_draft z action=needs_review, state i reason, dla ilustracji w podsumowaniu), pomiń i kontynuuj. Nie publikuj. Podsumuj liczbę wyników, identyfikatory, blokady i pozostałe zadania."
   },
   "images": {
     "title": "Wnioski o ilustracje",

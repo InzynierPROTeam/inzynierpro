@@ -15,8 +15,9 @@ import {
 } from '@inzpro/api-contracts/modules/oral-content/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { WorkConflict } from '@inzpro/api-contracts/modules/work-items/errors'
-import { Effect, Option } from 'effect'
+import { Effect, Option, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { OralClassification } from '~backend/modules/learning-content/public.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreateOralQuestionCommand from '../application/CreateOralQuestionCommand.js'
@@ -33,6 +34,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
             actorId: user.id,
             question: {
               ...payload,
+              classification: payload.classification
+                ? Schema.decodeSync(OralClassification)(payload.classification)
+                : payload.classification,
               references: DraftRequestMapper.toDraftReferences(payload.references),
             },
             recall: Option.fromUndefinedOr(recall),

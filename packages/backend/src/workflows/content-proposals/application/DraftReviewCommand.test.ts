@@ -1,6 +1,6 @@
 import { it, expect } from '@effect/vitest'
 import { OauthClientKey } from '@inzpro/domain/modules/identity/connected-app'
-import { Layer, Effect } from 'effect'
+import { Layer, Effect, Option } from 'effect'
 import { DraftReviewService } from '~backend/modules/learning-content/public.js'
 import * as fix from '~backend/modules/learning-content/testing/EditingStubs.js'
 
@@ -23,11 +23,11 @@ it.effect('checks the verification grant before recording a failure', () =>
         },
         review: {
           origin: 'mcp',
-          clientId,
+          clientId: Option.some(clientId),
           guidelinesVersions: [],
           reasons: ['Incomplete.'],
           quotes: [],
-          noChecksReason: null,
+          noChecksReason: Option.none(),
         },
       }).pipe(
         Effect.provide(

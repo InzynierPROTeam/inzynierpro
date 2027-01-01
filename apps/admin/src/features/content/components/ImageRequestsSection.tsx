@@ -52,7 +52,20 @@ export const ImageRequestsSection = () => {
           </Link>
         ))}
       </nav>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
+      <SuspenseQueryWrapper
+        fallback={
+          <div className="flex min-w-0 flex-col gap-3 rounded-2xl border p-5">
+            <Skeleton className="h-5 w-1/3" />
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-20 w-full" />
+            <div className="flex flex-col gap-3 border-t pt-4">
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-9 w-48 max-w-full" />
+            </div>
+          </div>
+        }
+      >
         <SuspenseQuery
           options={imageRequestsQueryOptions(apiHttpClient, session.user.id, {
             params: { status },

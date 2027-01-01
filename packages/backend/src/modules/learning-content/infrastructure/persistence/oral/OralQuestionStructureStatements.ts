@@ -1,4 +1,5 @@
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   OralCategoryPosition,
   OralQuestionId,
@@ -22,7 +23,11 @@ import {
   pathOralCategories,
   pathOralQuestions,
 } from '~backend/database/tables/learning-content.js'
-import { districtChambers, qualificationPaths } from '~backend/database/tables/qualifications.js'
+import {
+  districtChambers,
+  examSessions,
+  qualificationPaths,
+} from '~backend/database/tables/qualifications.js'
 import { recalledQuestionSets } from '~backend/database/tables/submissions.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
@@ -164,11 +169,12 @@ export const makeOralQuestionStructureStatements = (sql: SqlClient.SqlClient) =>
     Request: Schema.Struct({
       questionId: OralQuestionId,
       districtChamberId: DistrictChamberId,
+      examSessionId: Schema.OptionFromNullOr(ExamSessionId),
       recalledSetId: Schema.OptionFromNullOr(RecalledQuestionSetId),
       sourceKind: Schema.OptionFromNullOr(RegionalSourceKind),
     }),
     Result: RegionalLinkContext,
-    execute: ({ questionId, districtChamberId, recalledSetId, sourceKind }) => sql`
+    execute: ({ questionId, districtChamberId, recalledSetId, examSessionId, sourceKind }) => sql`
       SELECT ${chambers.name} AS chamber_name,
         (
           ${recalledSetId}::uuid IS NULL
@@ -177,15 +183,21 @@ export const makeOralQuestionStructureStatements = (sql: SqlClient.SqlClient) =>
             FROM ${recalledSets}
             WHERE ${recalledSets.id} = ${recalledSetId}
               AND ${recalledSets.districtChamberId} = ${chambers.id}
+              AND (${examSessionId}::uuid IS NULL OR ${recalledSets.examSessionId} = ${examSessionId})
               AND ${recalledSets.examPart} = 'oral'
           )
-        ) AS valid_source,
+        ) AND (${examSessionId}::uuid IS NULL OR EXISTS (
+          SELECT 1 FROM ${examSessions}
+          WHERE ${examSessions.id} = ${examSessionId}
+            AND ${examSessions.generalChamberId} = ${chambers.generalChamberId}
+        )) AS valid_source,
         EXISTS (
           SELECT 1
           FROM ${links}
           WHERE ${links.questionId} = ${questionId}
             AND ${links.districtChamberId} = ${chambers.id}
             AND ${links.recalledQuestionSetId} IS NOT DISTINCT FROM ${recalledSetId}::uuid
+            AND ${links.examSessionId} IS NOT DISTINCT FROM ${examSessionId}::uuid
             AND ${links.sourceKind} IS NOT DISTINCT FROM ${sourceKind}::text
         ) AS already_linked
       FROM ${chambers}
@@ -199,6 +211,7 @@ export const makeOralQuestionStructureStatements = (sql: SqlClient.SqlClient) =>
       'districtChamberId',
       'sourceKind',
       'recalledQuestionSetId',
+      'examSessionId',
     ),
     execute: values => sql`INSERT INTO ${oralQuestionRegionalLinks} ${sql.insert(values)}`,
   }),

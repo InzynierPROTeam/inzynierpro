@@ -76,6 +76,41 @@ export const layer = Layer.effect(
           }),
         )
       }, wrap),
+      archive: Effect.fn('LearningContent.SqlDraftReviewRepository.archive')(function* ({
+        kind,
+        revisionId,
+        version,
+        clientId,
+        now,
+        guidelinesVersions,
+      }) {
+        const { review } = yield* statements[kind].failedReview(revisionId)
+
+        yield* statements[kind].appendHistory({
+          revisionId,
+          entry: {
+            version,
+            failedReview: review,
+            correctedAt: now,
+            clientId,
+            guidelinesVersions,
+          },
+        })
+      }, wrap),
+      route: Effect.fn('LearningContent.SqlDraftReviewRepository.route')(function* (input) {
+        if (Option.isNone(yield* statements[input.kind].route(input))) {
+          return false
+        }
+
+        const { kind, revisionId, version, action, reason, now, clientId } = input
+
+        yield* statements[kind].appendHistory({
+          revisionId,
+          entry: { version, action, reason, at: now, clientId },
+        })
+
+        return true
+      }, wrap),
       lock: Effect.fn('LearningContent.SqlDraftReviewRepository.lock')(
         input => statements[input.kind].lock(input),
         wrap,

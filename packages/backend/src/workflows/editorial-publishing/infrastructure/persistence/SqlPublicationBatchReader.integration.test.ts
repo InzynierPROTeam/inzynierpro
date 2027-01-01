@@ -1,5 +1,5 @@
 import { expect } from '@effect/vitest'
-import { Effect } from 'effect'
+import { Array as Arr, Effect } from 'effect'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -11,11 +11,15 @@ integration('SqlPublicationBatchReader', shared => {
       Effect.gen(function* () {
         const publicationBatchReader = yield* PublicationBatchReader
         const { client } = yield* Editors.editor
-        const { documentId } = yield* Editors.pathWithDocument
+        const { pathId, documentId } = yield* Editors.pathWithDocument
 
         const create = Effect.fnUntraced(function* (body: string) {
           const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
-            payload: { documentId, ...Editors.writtenContent(body) },
+            payload: {
+              documentId,
+              classification: Editors.classificationFor(pathId),
+              ...Editors.writtenContent(body),
+            },
           })
 
           yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
@@ -54,6 +58,44 @@ integration('SqlPublicationBatchReader', shared => {
         expect(yield* group).toMatchObject({ rejected: 0, fresh: 1 })
         yield* reject(documentId)
         expect(yield* group).toMatchObject({ rejected: 1, fresh: 1 })
+      }),
+    )
+
+    it.effect('splits a large document group into parts that share its drafts', () =>
+      Effect.gen(function* () {
+        const publicationBatchReader = yield* PublicationBatchReader
+        const { pathId, documentId } = yield* Editors.pathWithDocument
+
+        yield* Effect.forEach(Arr.chunksOf(Arr.range(1, 51), 10), numbers =>
+          Effect.gen(function* () {
+            const { client } = yield* Editors.editor
+
+            yield* Effect.forEach(numbers, number =>
+              Effect.gen(function* () {
+                const draft = yield* client.WrittenDrafts.CreateWrittenQuestion({
+                  payload: {
+                    documentId,
+                    classification: Editors.classificationFor(pathId),
+                    ...Editors.writtenContent(`Question ${number}`),
+                  },
+                })
+
+                yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
+                  params: draft,
+                  payload: { version: draft.version, verification: Editors.expertCheck },
+                })
+              }),
+            )
+          }),
+        )
+
+        const page = yield* publicationBatchReader.list({})
+        const parts = page.data.filter(batch => batch.groupId === documentId)
+
+        expect(parts.map(batch => batch.drafts.length).toSorted((a, b) => a - b)).toEqual([1, 50])
+        expect(
+          new Set(parts.flatMap(batch => batch.drafts.map(draft => draft.questionId))).size,
+        ).toBe(51)
       }),
     )
   })

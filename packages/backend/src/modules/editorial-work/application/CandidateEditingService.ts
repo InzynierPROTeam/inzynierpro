@@ -23,6 +23,7 @@ type Reader = CandidateReader['Service']
 export class CandidateEditingService extends Context.Service<
   CandidateEditingService,
   {
+    readonly expire: ReturnType<Repository['expire']>
     readonly claim: (
       actorId: UserId,
       filters: typeof ClaimFilters.Type,
@@ -43,10 +44,13 @@ export class CandidateEditingService extends Context.Service<
       const candidateRepository = yield* CandidateRepository
       const candidateReader = yield* CandidateReader
 
+      const expire = candidateRepository.expire(newCandidate)
+
       return CandidateEditingService.of({
+        expire,
         claim: Effect.fn('EditorialWork.CandidateEditingService.claim')(
           function* (actorId, filters) {
-            yield* candidateRepository.expire(newCandidate)
+            yield* expire
 
             return yield* candidateRepository.claim(actorId, filters, claimedCandidate)
           },
@@ -70,11 +74,9 @@ export class CandidateEditingService extends Context.Service<
             return true
           },
         ),
-        find: Effect.fn('EditorialWork.CandidateEditingService.find')(function* (id) {
-          yield* candidateRepository.expire(newCandidate)
-
-          return yield* candidateReader.find(id)
-        }),
+        find: Effect.fn('EditorialWork.CandidateEditingService.find')(id =>
+          candidateReader.find(id),
+        ),
         matches: Effect.fn('EditorialWork.CandidateEditingService.matches')(id =>
           candidateReader.matches(id),
         ),

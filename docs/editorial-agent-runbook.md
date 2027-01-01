@@ -15,7 +15,7 @@ Target: 20 items. Claim 5 at a time (lower the limit for the final batch). Claim
 
 Call next_candidates. For each item use read_candidate, read_guidelines for written_question or oral_question and knowledge_check, search_material and read_fragment. Check matches via read_question. Merge equivalent objectives, retain exceptions and evidence. Rephrase independently. Save via propose_written_question or propose_oral_question, or resolve_candidate for duplicates and rejections. Use request_image when needed. Never copy imported images.
 
-Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
+Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, route_draft with action=needs_review, state and reason for drafts, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
 ```
 
 ## Verification
@@ -29,7 +29,7 @@ Target: 20 items. Claim 5 at a time (lower the limit for the final batch). Claim
 
 Read verification and images via read_guidelines. Use next_drafts with state=awaiting_verification and read_question. Check classification, answers, all knowledge checks and current sources via read_fragment. Use verify_draft with quotes or expert reasoning, or fail_verification with specific reasons. Assess requests via review_image_request. Do not edit.
 
-Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
+Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, route_draft with action=needs_review, state and reason for drafts, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
 ```
 
 ## Corrections
@@ -43,7 +43,7 @@ Target: 20 items. Claim 5 at a time (lower the limit for the final batch). Claim
 
 Call next_drafts with state=verification_failed. Read the reasons and read_question, fetch read_guidelines for the question kind and check sources via read_fragment. Save complete corrected content via correct_draft and leave it for independent verification. Do not verify it yourself.
 
-Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
+Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, route_draft with action=needs_review, state and reason for drafts, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
 ```
 
 ## Images
@@ -55,7 +55,7 @@ Filters {"priority":"oldest"}
 
 Use read_guidelines for images. Process confirmed admin requests, up to 20, in groups of 5. Check read_question. A person generates illustrations externally and uploads them manually. Automatically extract act figures from the specified official edition PDF and caption the source. Save individually, continue to the target or end of list. A new draft needs fresh verification.
 
-Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
+Flag uncertain items as needs_review with a reason (resolve_candidate with note for candidates, route_draft with action=needs_review, state and reason for drafts, otherwise in the summary), skip and continue. Never publish. Summarize counts, IDs, blockers and remaining work.
 ```
 
 Use the confirmed requests supplied by the editor in admin. If the list, official PDF or required production tool is unavailable, report the missing input. Never substitute an imported image or claim an upload succeeded without confirmation.
@@ -73,3 +73,5 @@ Start a fresh verification conversation with [the editorial MCP server](mcp.md).
 ## Human publication
 
 After [verification with evidence](mcp.md#draft-verification-and-correction), a person with `content:publish` opens **Ready to publish**, checks the group, MCP origin, sample and change kinds, excludes any doubtful drafts and publishes the selection. Check the published question on an assigned learner path.
+
+To resume a blocked draft, call `route_draft` with its original state, kind, questionId, revisionId, version, action `release` and a reason explaining the resolution. Claim it again with `next_drafts`.

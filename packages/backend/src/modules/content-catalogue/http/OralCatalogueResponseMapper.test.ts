@@ -108,6 +108,7 @@ describe('OralCatalogueResponseMapper', () => {
       isCurrent: false,
       version: 1,
       classification: null,
+      review: null,
       expansion: null,
       body: content,
       answer: content,

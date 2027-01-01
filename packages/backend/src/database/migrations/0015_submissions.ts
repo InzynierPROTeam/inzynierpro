@@ -111,6 +111,7 @@ export default Effect.gen(function* () {
       WHERE link.recalled_question_set_id = OLD.id AND EXISTS (
         SELECT 1 FROM oral_question_regional_links AS kept
         WHERE kept.question_id = link.question_id AND kept.district_chamber_id = link.district_chamber_id
+          AND kept.exam_session_id IS NOT DISTINCT FROM link.exam_session_id
           AND kept.source_kind IS NOT DISTINCT FROM link.source_kind AND kept.recalled_question_set_id IS NULL
       );
       UPDATE oral_question_regional_links SET recalled_question_set_id = NULL WHERE recalled_question_set_id = OLD.id;

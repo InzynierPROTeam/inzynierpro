@@ -3,10 +3,12 @@ import { PublicationBatchConflict } from '@inzpro/api-contracts/modules/publicat
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
+import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as ListPublicationBatchesQuery from '../application/ListPublicationBatchesQuery.js'
 import * as PublishBatchCommand from '../application/PublishBatchCommand.js'
+import * as PublicationBatchResponseMapper from './PublicationBatchResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'PublicationBatches', handlers =>
   handlers
@@ -39,6 +41,9 @@ export const layer = HttpApiBuilder.group(ServerApi, 'PublicationBatches', handl
       CurrentUser.pipe(
         Effect.flatMap(user =>
           ListPublicationBatchesQuery.execute({ actorId: user.id, page: query }),
+        ),
+        Effect.map(page =>
+          mapOffsetPage(page, PublicationBatchResponseMapper.toPublicationBatchResponse),
         ),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

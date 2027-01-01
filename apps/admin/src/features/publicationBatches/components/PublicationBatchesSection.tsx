@@ -31,7 +31,27 @@ export const PublicationBatchesSection = () => {
           <SectionHeaderTitle render={<h1 />}>{m['publicationBatches.title']()}</SectionHeaderTitle>
         </SectionHeaderContent>
       </SectionHeader>
-      <SuspenseQueryWrapper fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <SuspenseQueryWrapper
+        fallback={
+          <div className="flex min-w-0 flex-col gap-4 rounded-2xl border p-5">
+            <Skeleton className="h-7 w-2/3" />
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {['fresh', 'fixes', 'converted', 'rejected', 'duplicates'].map(key => (
+                <Skeleton
+                  key={key}
+                  className="h-12 w-20"
+                />
+              ))}
+            </div>
+            <Skeleton className="h-5 w-1/2" />
+            <div className="flex flex-col gap-3 border-t pt-4">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-6 w-full" />
+            </div>
+            <Skeleton className="h-9 w-36" />
+          </div>
+        }
+      >
         <SuspenseQuery
           options={publicationBatchesQueryOptions(
             apiHttpClient,

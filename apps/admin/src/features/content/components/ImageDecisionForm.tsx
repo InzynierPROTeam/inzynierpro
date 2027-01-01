@@ -1,5 +1,10 @@
 import type { Uuid } from '@inzpro/domain/common/id'
-import type { DecisionStatus } from '@inzpro/domain/modules/learning-content/image-request'
+import {
+  type DecisionStatus,
+  confirmedImage,
+  rejectedImage,
+  cancelledImage,
+} from '@inzpro/domain/modules/learning-content/image-request'
 import { VerificationReasoning } from '@inzpro/domain/modules/learning-content/question-draft'
 import { Button } from '@inzpro/ui/components/button'
 import { toast } from '@inzpro/ui/components/toast'
@@ -14,7 +19,7 @@ type Status = typeof DecisionStatus.Type
 
 type ImageDecisionFormProps = { id: Uuid; proposed: boolean }
 
-const defaultStatus = (): Status => 'confirmed'
+const defaultStatus = (): Status => confirmedImage
 
 export const ImageDecisionForm = ({ id, proposed }: ImageDecisionFormProps) => {
   const mutation = useDecideImageRequestMutation()
@@ -56,14 +61,14 @@ export const ImageDecisionForm = ({ id, proposed }: ImageDecisionFormProps) => {
           <>
             <Button
               disabled={mutation.isPending}
-              onClick={() => void form.handleSubmit('confirmed')}
+              onClick={() => void form.handleSubmit(confirmedImage)}
             >
               {m['images.confirm']()}
             </Button>
             <Button
               variant="outline"
               disabled={mutation.isPending}
-              onClick={() => void form.handleSubmit('rejected')}
+              onClick={() => void form.handleSubmit(rejectedImage)}
             >
               {m['images.reject']()}
             </Button>
@@ -72,7 +77,7 @@ export const ImageDecisionForm = ({ id, proposed }: ImageDecisionFormProps) => {
         <Button
           variant="ghost"
           disabled={mutation.isPending}
-          onClick={() => void form.handleSubmit('cancelled')}
+          onClick={() => void form.handleSubmit(cancelledImage)}
         >
           {m['images.cancel']()}
         </Button>

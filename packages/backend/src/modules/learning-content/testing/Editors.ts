@@ -43,6 +43,17 @@ export const pathWithDocument = Effect.gen(function* () {
   return { pathId, documentId }
 })
 
+export const defaultPath = pathOf(examConfiguration)
+
+export const classificationFor = (pathId: QualificationPathId) =>
+  ({
+    difficulty: 2,
+    importance: [{ pathId, importance: 'standard' }],
+    drawing: false,
+    calculation: false,
+    experience: false,
+  }) as const
+
 export const writtenContent = (body: string) => ({
   body,
   answers: [

@@ -26,6 +26,8 @@ export default Effect.gen(function* () {
     draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
+    review_history jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(review_history)='array'),
+    review_blocker text,
     review jsonb CHECK (jsonb_typeof(review)='object'),
     reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
     claimed_by uuid REFERENCES users(id) ON DELETE SET NULL,
@@ -190,6 +192,8 @@ export default Effect.gen(function* () {
     draft_version integer NOT NULL DEFAULT 1 CHECK (draft_version > 0),
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','recalled','mcp')),
+    review_history jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(review_history)='array'),
+    review_blocker text,
     review jsonb CHECK (jsonb_typeof(review)='object'),
     reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
     claimed_by uuid REFERENCES users(id) ON DELETE SET NULL,
@@ -235,8 +239,9 @@ export default Effect.gen(function* () {
     district_chamber_id uuid NOT NULL REFERENCES district_chambers(id),
     source_kind text CHECK (source_kind IN ('recollection','official')),
     created_at timestamptz(3) NOT NULL DEFAULT now(),
+    exam_session_id uuid REFERENCES exam_sessions(id),
     recalled_question_set_id uuid,
-    UNIQUE NULLS NOT DISTINCT (question_id, district_chamber_id, source_kind, recalled_question_set_id)
+    UNIQUE NULLS NOT DISTINCT (question_id, district_chamber_id, source_kind, recalled_question_set_id, exam_session_id)
   )`
   yield* sql`CREATE INDEX oral_question_regional_links_chamber_question ON oral_question_regional_links (district_chamber_id, question_id)`
   yield* sql`CREATE FUNCTION protect_published_oral_revision() RETURNS trigger LANGUAGE plpgsql AS $$
