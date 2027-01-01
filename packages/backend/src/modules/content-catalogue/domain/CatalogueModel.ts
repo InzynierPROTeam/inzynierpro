@@ -64,6 +64,7 @@ export const revisionSummaryFields = {
 export const revisionVerificationFields = {
   withdrawalReason: Schema.OptionFromNullOr(Schema.String),
   review: Schema.optionalKey(Schema.NullOr(DraftReview)),
+  blocker: Schema.optionalKey(Schema.NullOr(Schema.String)),
   verifiedAt: Schema.OptionFromNullOr(DateTimeUtc),
   verifierName: Schema.OptionFromNullOr(Schema.String),
   expertReasoning: Schema.OptionFromNullOr(Schema.NonEmptyString),

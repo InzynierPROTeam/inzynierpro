@@ -10,6 +10,7 @@ import * as ContentValidityPolicy from '../../domain/ContentValidityPolicy.js'
 import { adminDraftReview } from '../../domain/DraftReview.js'
 import {
   CompatibilityCheckPending,
+  DraftNeedsReview,
   DraftVerificationMismatch,
 } from '../../domain/LearningContentErrors.js'
 import type { DraftVerification, WrittenDraftRef } from '../../domain/QuestionDraft.js'
@@ -63,6 +64,10 @@ export const execute = Effect.fn('LearningContent.VerifyWrittenDraftCommand.exec
           ...input.target,
           kind: writtenQuestionRevision,
         })
+
+        if (Option.isSome(details.blocker)) {
+          return yield* new DraftNeedsReview()
+        }
 
         if (!details.complete) {
           return yield* new DraftVerificationMismatch()

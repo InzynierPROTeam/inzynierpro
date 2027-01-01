@@ -33,6 +33,18 @@ export class WrittenDraftConflict extends Schema.TaggedError<
   ConflictAnnotations(),
 ) {}
 
+export class WrittenDraftNeedsReview extends Schema.TaggedError<
+  WrittenDraftNeedsReview,
+  { readonly brand: unique symbol }
+>()(
+  'WrittenDraftNeedsReview',
+  contractError(
+    'written_draft_needs_review',
+    'This draft is held for review. Resolve the reason and release it before verifying.',
+  ),
+  ConflictAnnotations(),
+) {}
+
 export class WrittenDraftVerificationMismatch extends Schema.TaggedError<
   WrittenDraftVerificationMismatch,
   { readonly brand: unique symbol }

@@ -129,7 +129,7 @@ export const DraftReviewToolkit = Toolkit.make(
   }),
   Tool.make('verify_draft', {
     description:
-      'Confirm original wording, classification, all answers and checks. Quote each essential reference by position, editionId and address, or give expert reasoning where permitted.',
+      'Confirm original wording, classification, all answers and checks. Quote each essential reference by position, editionId and address with at least three consecutive words of the unit and its subunits, or one of them whole, or give expert reasoning where permitted.',
     parameters: Schema.Struct({
       ...target,
       originalWording: Schema.Literal(true),

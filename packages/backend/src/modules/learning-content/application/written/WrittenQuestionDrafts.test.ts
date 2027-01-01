@@ -33,6 +33,8 @@ const subject = (
         essentialReferences: recorder.answers('references', essential),
         publishableContent: recorder.answers('content', Option.some({ explanation })),
         publishDraft: recorder.answers('publish', undefined),
+        discardDraft: recorder.answers('discard draft', undefined),
+        removeUnpublishedQuestion: recorder.answers('remove question', undefined),
       }),
     ]),
   )
@@ -173,6 +175,28 @@ describe('publishing a written draft', () => {
 
       expect(refused._tag).toBe('InvalidDraftContent')
       expect(entries).toStrictEqual(['lock', 'references', 'content'])
+    }).pipe(Effect.provide(layer))
+  })
+})
+
+describe('discarding a written draft', () => {
+  const discard = Effect.flatMap(WrittenQuestionDrafts, drafts => drafts.discard(draft))
+
+  it.effect('removes only the draft of a published question', () => {
+    const { layer, entries } = subject(Option.some(fix.writtenQuestion))
+
+    return Effect.gen(function* () {
+      expect(yield* discard).toStrictEqual({ questionRemoved: false })
+      expect(entries).toStrictEqual(['lock', 'discard draft'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('removes a question that was never published', () => {
+    const { layer, entries } = subject(Option.some({ ...fix.writtenQuestion, published: false }))
+
+    return Effect.gen(function* () {
+      expect(yield* discard).toStrictEqual({ questionRemoved: true })
+      expect(entries).toStrictEqual(['lock', 'remove question'])
     }).pipe(Effect.provide(layer))
   })
 })

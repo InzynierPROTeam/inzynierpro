@@ -85,8 +85,35 @@ describe('what a verification records', () => {
 })
 
 test('matches literal evidence across typographic punctuation and whitespace only', () => {
-  const text = 'Wymiar „A” – co\nnajmniej 5 m.'
+  const text = ['Wymiar „A” – co\nnajmniej 5 m.']
   expect(VerificationPolicy.containsQuote(text, '"A" - co najmniej 5 m')).toBe(true)
   expect(VerificationPolicy.containsQuote(text, 'co najmniej 6 m')).toBe(false)
   expect(VerificationPolicy.containsQuote(text, '  ')).toBe(false)
+})
+
+describe('how much of a provision a quote must cover', () => {
+  const article = [
+    'Uczestnikami procesu budowlanego są:',
+    'inwestor;',
+    'kierownik budowy lub kierownik robót.',
+  ]
+
+  test.each([
+    ['a whole short point', 'inwestor;'],
+    ['a whole short point without its closing punctuation', 'inwestor'],
+    ['three words of a subunit', 'kierownik budowy lub'],
+    ['words running from one unit into the next', 'budowlanego są: inwestor;'],
+  ])('accepts %s', (_, quote) => {
+    expect(VerificationPolicy.containsQuote(article, quote)).toBe(true)
+  })
+
+  test.each([
+    ['one letter', 'a'],
+    ['a fragment of a word', 'inwest'],
+    ['two words of a longer provision', 'kierownik budowy'],
+    ['words cut in the middle', 'czestnikami procesu budowlaneg'],
+    ['punctuation alone', ';'],
+  ])('rejects %s', (_, quote) => {
+    expect(VerificationPolicy.containsQuote(article, quote)).toBe(false)
+  })
 })

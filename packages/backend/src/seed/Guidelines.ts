@@ -68,7 +68,7 @@ Dla prostej odpowiedzi przygotuj jedno zadanie, dla typowej dwa lub trzy, a dla 
 
 - Otwórz nową rozmowę. Ocena z importu nie jest weryfikacją. Sprawdź samodzielność sformułowań, zakres każdej ścieżki, ważność na niej i trudność.
 - Sprawdź wszystkie warianty i wyjaśnienia, a przy pytaniu ustnym także oznaczenia rysunku, obliczeń i doświadczenia, odpowiedź egzaminacyjną, rozwinięcie i zgodność całego zestawu zadań. Zero zadań zaakceptuj tylko z uzasadnieniem.
-- Przy każdej istotnej podstawie zacytuj dokładny fragment jednostki z wydania obowiązującego na wszystkich ścieżkach. Dla kategorii tematycznej lub pytania praktycznego bez podstawy prawnej uzasadnij ocenę ekspercką.
+- Przy każdej istotnej podstawie zacytuj dokładny fragment jednostki lub jej podjednostek z wydania obowiązującego na wszystkich ścieżkach: co najmniej trzy kolejne słowa albo cały przepis, jeśli jest krótszy. Dla kategorii tematycznej lub pytania praktycznego bez podstawy prawnej uzasadnij ocenę ekspercką.
 - Sprawdź potrzebę ilustracji i wszystkie widoczne wartości. Zapisz pochodzenie oceny. W razie błędu podaj powody i zwróć szkic do poprawy. Po zmianie powtórz niezależną weryfikację.
 `,
   images: `## Ilustracje i rysunki z aktów prawnych

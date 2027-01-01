@@ -35,6 +35,8 @@ const subject = (
         publishableContent: recorder.answers('content', Option.some(content)),
         essentialReferences: recorder.answers('references', essential),
         publishDraft: recorder.answers('publish', undefined),
+        discardDraft: recorder.answers('discard draft', undefined),
+        removeUnpublishedQuestion: recorder.answers('remove question', undefined),
       }),
       Layer.mock(OralQuestionStructureRepository, {
         lockCategory: recorder.answers('lock category', categoryExists),
@@ -133,6 +135,28 @@ describe('publishing an oral draft', () => {
 
       expect(refused._tag).toBe('OutdatedVerification')
       expect(entries).toStrictEqual(['lock', 'references'])
+    }).pipe(Effect.provide(layer))
+  })
+})
+
+describe('discarding a oral draft', () => {
+  const discard = Effect.flatMap(OralQuestionDrafts, drafts => drafts.discard(draft))
+
+  it.effect('removes only the draft of a published question', () => {
+    const { layer, entries } = subject(Option.some(fix.oralQuestion))
+
+    return Effect.gen(function* () {
+      expect(yield* discard).toStrictEqual({ questionRemoved: false })
+      expect(entries).toStrictEqual(['lock', 'discard draft'])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect('removes a question that was never published', () => {
+    const { layer, entries } = subject(Option.some({ ...fix.oralQuestion, published: false }))
+
+    return Effect.gen(function* () {
+      expect(yield* discard).toStrictEqual({ questionRemoved: true })
+      expect(entries).toStrictEqual(['lock', 'remove question'])
     }).pipe(Effect.provide(layer))
   })
 })

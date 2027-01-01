@@ -8,6 +8,9 @@ export const createOralQuestion = (req: oralContent.CreateOralQuestionRequest) =
 export const saveOralDraft = (req: oralContent.SaveOralDraftRequest) =>
   runApi(oralContent.saveOralDraft(req), apiHttpClient)
 
+export const releaseOralDraft = (req: oralContent.ReleaseOralDraftRequest) =>
+  runApi(oralContent.releaseOralDraft(req), apiHttpClient)
+
 export const verifyOralDraft = (req: oralContent.VerifyOralDraftRequest) =>
   runApi(oralContent.verifyOralDraft(req), apiHttpClient)
 

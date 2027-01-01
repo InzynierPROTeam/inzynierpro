@@ -49,6 +49,7 @@ const refusals = ({ OralDrafts }: Client) =>
     tagOf(OralDrafts.CreateOralQuestion({ payload: question })),
     tagOf(OralDrafts.OpenOralDraft({ params, query: {} })),
     tagOf(OralDrafts.PublishOralDraft({ params, payload: publication })),
+    tagOf(OralDrafts.DiscardOralDraft({ params, query: { version: publication.version } })),
   ])
 
 integration('the oral draft endpoints', shared => {
@@ -81,6 +82,7 @@ integration('the oral draft endpoints', shared => {
           'OralCategoryNotFound',
           'OralQuestionNotFound',
           'StaffPermissionRequired',
+          'OralQuestionNotFound',
         ])
       }),
     )

@@ -35,6 +35,7 @@ export const VerifyDraft: React.FC<VerifyDraftProps> = ({ revision, disabled }) 
           Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
             m['content.conflict'](),
           ),
+          Match.tag('WrittenDraftNeedsReview', () => m['content.draftNeedsReview']()),
           Match.tag('WrittenDraftVerificationMismatch', () =>
             m['content.verificationIncomplete'](),
           ),

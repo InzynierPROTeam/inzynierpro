@@ -203,6 +203,20 @@ export default Effect.gen(function* () {
     PRIMARY KEY (candidate_id,target_type,target_id)
   )`
   yield* sql`CREATE INDEX candidate_links_by_target ON candidate_links (target_id, target_type)`
+  yield* sql`CREATE VIEW candidate_catalogue_targets AS
+    SELECT c.id AS candidate_id,
+      COALESCE(b.catalogue->'documentMappings'->>given.document_id, given.document_id) AS document_id,
+      COALESCE((SELECT a.mappings->'categories'->>given.category_id FROM oral_category_approvals a
+        WHERE a.mappings->'categories'->>given.category_id IS NOT NULL
+        ORDER BY a.source_id = c.batch_id DESC, a.approved_at DESC LIMIT 1), given.category_id) AS category_id,
+      COALESCE((SELECT a.mappings->'subcategories'->>given.subcategory_id FROM oral_category_approvals a
+        WHERE a.mappings->'subcategories'->>given.subcategory_id IS NOT NULL
+        ORDER BY a.source_id = c.batch_id DESC, a.approved_at DESC LIMIT 1), given.subcategory_id) AS subcategory_id
+    FROM question_candidates c
+    JOIN candidate_batches b ON b.id = c.batch_id
+    CROSS JOIN LATERAL (SELECT c.metadata#>>'{classification,documentId}' AS document_id,
+      c.metadata#>>'{classification,categoryId}' AS category_id,
+      c.metadata#>>'{classification,subcategoryId}' AS subcategory_id) given`
   yield* sql`CREATE VIEW approved_candidate_evidence AS
     WITH RECURSIVE resolved(candidate_id, question_id) AS (
       SELECT l.candidate_id, COALESCE(w.question_id, o.question_id, l.target_id)

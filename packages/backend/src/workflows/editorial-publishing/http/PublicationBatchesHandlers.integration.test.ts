@@ -2,6 +2,7 @@ import { expect } from '@effect/vitest'
 import { contentEditPermission } from '@inzpro/domain/common/permission'
 import { staffRole } from '@inzpro/domain/common/role'
 import { Effect } from 'effect'
+import { importedCandidates } from '~backend/modules/editorial-work/testing/CandidateStatements.js'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { integration } from '~backend/testing/SharedApi.js'
 import { staffVisitor } from '~backend/testing/StaffVisitors.js'
@@ -118,14 +119,34 @@ integration('publication batches', shared => {
               verification: Editors.expertCheck,
             },
           })
+          const imports = yield* importedCandidates
+          const exportedDocument = '0190a000-0000-7000-8000-0000000000d1'
+
+          const batch = yield* imports.batch({
+            documentMappings: { [exportedDocument]: documentId },
+          })
+
+          for (const [status, reason] of [
+            ['rejected', 'outdated'],
+            ['duplicate', null],
+          ] as const) {
+            const { id } = yield* imports.candidate({
+              batchId: batch.id,
+              kind: 'written',
+              metadata: { classification: { documentId: exportedDocument } },
+            })
+
+            yield* imports.decision({ id, status, reason })
+          }
+
           const { data } = yield* client.PublicationBatches.ListPublicationBatches({ query: {} })
           expect(data.find(group => group.groupId === documentId)).toMatchObject({
             kind: 'written',
             fresh: 1,
             fixes: 0,
             converted: 0,
-            rejected: 0,
-            duplicates: 0,
+            rejected: 1,
+            duplicates: 1,
             drafts: [{ ...written, origin: 'admin', suggestion: 'initial' }],
           })
           expect(data.find(group => group.groupId === categoryId)).toMatchObject({
