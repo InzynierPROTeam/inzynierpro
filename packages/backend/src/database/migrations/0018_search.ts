@@ -20,10 +20,11 @@ export default Effect.gen(function* () {
   ) RETURNS TABLE(kind text,owner_id uuid,entry_key text,score real,approximate boolean,snippet text,reasons text[],matched_body text,matched_state text)
   LANGUAGE sql STABLE AS $$
     WITH entries(kind,material_id,entry_key,document_id,edition_id,state,staff_only,heading,answers,detail,semantic_group,variant_group) AS (
-      SELECT 'candidate',id,'',CASE WHEN metadata#>>'{classification,documentId}' ~* '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' THEN (metadata#>>'{classification,documentId}')::uuid END,NULL::uuid,status,true,question,
+      SELECT 'candidate',id,'',CASE WHEN target.document_id ~* '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' THEN target.document_id::uuid END,NULL::uuid,status,true,question,
         concat_ws(' ',metadata->>'answer',search_text(metadata->'answers')),metadata->>'explanation',
         metadata#>>'{classification,semanticGroupId}',metadata#>>'{classification,variantGroupId}'
       FROM question_candidates
+      JOIN candidate_catalogue_targets target ON target.candidate_id = question_candidates.id
       UNION ALL
       SELECT 'written',q.id,r.id::text,q.document_id,NULL,
         CASE WHEN r.published_at IS NULL AND r.verified_at IS NOT NULL THEN 'verified' WHEN r.published_at IS NULL THEN 'draft' ELSE 'published' END,r.published_at IS NULL,r.body,

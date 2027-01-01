@@ -11,6 +11,7 @@ import {
 } from '@inzpro/domain/modules/learning-content/written-question'
 import { Effect, Layer, Schema, Struct } from 'effect'
 import { Digest } from 'effect/crypto'
+import { importedCandidates } from '~backend/modules/editorial-work/testing/CandidateStatements.js'
 import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { citingQuestions } from '~backend/modules/learning-content/testing/PublishedQuestions.js'
 import { section } from '~backend/modules/sources/testing/SourceSamples.js'
@@ -157,6 +158,73 @@ integration('content proposals of AI clients', shared => {
             },
           })
         }),
+    )
+
+    it.effect('finds imported candidates by what their export ids were mapped to', () =>
+      Effect.gen(function* () {
+        const imports = yield* importedCandidates
+        const { session } = yield* connected
+
+        const [exportedDocument, exportedCategory, exportedSubcategory] = [
+          '0190a000-0000-7000-8000-0000000000d1',
+          '0190a000-0000-7000-8000-0000000000c1',
+          '0190a000-0000-7000-8000-0000000000c2',
+        ]
+
+        const [documentId, categoryId, subcategoryId] = [
+          '0190a000-0000-7000-8000-0000000000d2',
+          '0190a000-0000-7000-8000-0000000000c3',
+          '0190a000-0000-7000-8000-0000000000c4',
+        ]
+
+        const catalogue = { documentMappings: { [exportedDocument!]: documentId } }
+        const first = yield* imports.batch(catalogue)
+        const later = yield* imports.batch(catalogue)
+
+        yield* imports.approval({
+          sourceId: first.id,
+          mappings: {
+            categories: { [exportedCategory!]: categoryId },
+            subcategories: { [exportedSubcategory!]: subcategoryId },
+          },
+        })
+
+        const written = yield* imports.candidate({
+          batchId: first.id,
+          kind: 'written',
+          metadata: { classification: { documentId: exportedDocument } },
+        })
+
+        const oral = yield* imports.candidate({
+          batchId: later.id,
+          kind: 'oral',
+          metadata: {
+            classification: {
+              categoryId: exportedCategory,
+              subcategoryId: exportedSubcategory,
+            },
+          },
+        })
+
+        const claimedBy = Effect.fnUntraced(function* (filter: Record<string, string>) {
+          const claimed = yield* session.callTool('next_candidates', filter)
+
+          const {
+            structuredContent: { candidates },
+          } = yield* Schema.decodeUnknownEffect(
+            Schema.Struct({
+              structuredContent: Schema.Struct({
+                candidates: Schema.Array(Schema.Struct({ id: Uuid })),
+              }),
+            }),
+          )(claimed.result)
+
+          return candidates.map(candidate => candidate.id)
+        })
+
+        expect(yield* claimedBy({ documentId })).toEqual([written.id])
+        expect(yield* claimedBy({ categoryId, subcategoryId })).toEqual([oral.id])
+      }),
     )
 
     it.effect('returns candidates of a discarded draft to the queue unless something stays', () =>
