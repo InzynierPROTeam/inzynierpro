@@ -21,6 +21,7 @@ describe('StartStudySessionCommand', () => {
     const journal = makeJournal()
 
     const command = StartStudySessionCommand.execute({
+      group: Option.none(),
       userId,
       pathId,
       categoryId: StudyFixtures.categoryId,

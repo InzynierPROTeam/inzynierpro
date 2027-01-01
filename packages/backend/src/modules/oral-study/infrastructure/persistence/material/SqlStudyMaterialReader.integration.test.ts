@@ -19,6 +19,7 @@ integration('SqlStudyMaterialReader', shared => {
         const round = LearningRoundNumber.make(1)
         const { id } = yield* learner.start(categoryId)
 
+        const first = (yield* learner.question(id, 1))!
         yield* learner.assess(id, 1)
 
         const pool = { id: categoryId, availableQuestionCount: 2, completedQuestionCount: 1 }
@@ -61,11 +62,12 @@ integration('SqlStudyMaterialReader', shared => {
           categoryId,
           QuestionCount.make(2),
           Option.none(),
+          Option.none(),
         )
 
         expect(drawn.map(candidate => candidate.questionId)).toEqual([
-          questions[1]!.id,
-          questions[0]!.id,
+          questions.find(question => question.id !== first.questionId)!.id,
+          first.questionId,
         ])
       }),
     )

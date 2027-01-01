@@ -53,7 +53,7 @@ import { useOralQuestionScope } from '~platform/features/oralChamber/hooks/useOr
 import { apiHttpClient } from '~platform/lib/api-client'
 
 import { usePinOralPreviewCategory } from '../hooks/usePinOralPreviewCategory'
-import { oralSessionPreviewRouteApi } from '../utils'
+import { oralSessionPreviewRouteApi, oralStudyLabels } from '../utils'
 import { ContinueOralSessionButton } from './ContinueOralSessionButton'
 import { StartOralSessionButton } from './StartOralSessionButton'
 
@@ -163,7 +163,21 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
 
   const pinCategory = usePinOralPreviewCategory(preview)
 
-  const count = getSessionQuestionCount(preview.settings, search['liczba-pytan'])
+  const group = preview.groups.find(child => child.id === search.podkategoria)
+  const settings = group?.settings ?? preview.settings
+  const labels = oralStudyLabels()
+  const count = getSessionQuestionCount(settings, search['liczba-pytan'])
+
+  const changeGroup = (id: OralSessionPreview['groups'][number]['id'] | undefined) =>
+    void navigate({
+      search: previous => ({
+        ...previous,
+        kategoria: preview.category.id,
+        podkategoria: id,
+        'liczba-pytan': undefined,
+      }),
+      replace: true,
+    })
 
   const changeCount = (questionCount: number) =>
     navigate({
@@ -185,8 +199,34 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
               <SessionDetailValue>{preview.category.name}</SessionDetailValue>
             </SessionDetailContent>
           </SessionDetail>
+          {preview.groups.length > 0 && (
+            <fieldset className="flex min-w-0 flex-col gap-2">
+              <legend className="mb-2 text-sm font-medium">{labels.scope}</legend>
+              {[{ ...preview.category, name: labels.whole, id: undefined }, ...preview.groups].map(
+                child => (
+                  <label
+                    key={child.id ?? preview.category.id}
+                    className="has-checked:border-primary has-checked:bg-primary/5 flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name="group"
+                      checked={group?.id === child.id}
+                      onChange={() => changeGroup(child.id)}
+                    />
+                    <span className="min-w-0 flex-1 wrap-anywhere">
+                      {child.name ?? labels.remaining}
+                    </span>
+                    <span className="text-muted-foreground shrink-0 tabular-nums">
+                      {child.completedQuestionCount} / {child.availableQuestionCount}
+                    </span>
+                  </label>
+                ),
+              )}
+            </fieldset>
+          )}
           <SessionCountDetail
-            settings={preview.settings}
+            settings={settings}
             count={count}
             onCountChange={changeCount}
           />
@@ -199,6 +239,7 @@ const OralStudyPreviewDetails: React.FC<OralStudyPreviewDetailsProps> = ({ previ
       <SessionPreviewFooter>
         <StartOralSessionButton
           categoryId={preview.category.id}
+          group={group?.id}
           questionCount={count}
           questionScope={preview.questionScope}
         />

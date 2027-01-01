@@ -10,6 +10,7 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { expect, test } from 'vitest'
 import {
   oralQuestionDetailsQueryOptions,
+  oralSessionPreviewQueryOptions,
   oralDailyPlanQueryOptions,
   oralFavoritesPreviewQueryOptions,
   oralFavoritesSessionQueryOptions,
@@ -318,6 +319,9 @@ test('an oral question details reads through the oral questions group, so a mark
           body: text,
           answer: text,
           expansion: null,
+          reportedChambers: [],
+          officialChambers: [],
+          latestExamSession: null,
           references: [],
           isFavorite: false,
           note: null,
@@ -361,3 +365,63 @@ test('an oral question details reads through the oral questions group, so a mark
       }),
   )
 })
+
+test('oral previews keep child progress separate for chamber and path scopes', () =>
+  withHttpServer(
+    [
+      HttpRouter.route(
+        'GET',
+        `/api/v1/study/paths/${pathA}/oral/preview`,
+        HttpServerResponse.jsonUnsafe({
+          qualificationPathId: pathA,
+          questionScope: 'path',
+          category: {
+            id: oralCategoryId,
+            name: 'Test',
+            availableQuestionCount: 1,
+            completedQuestionCount: 0,
+          },
+          settings: {
+            defaultQuestionCount: 1,
+            minimumQuestionCount: 1,
+            maximumQuestionCount: 1,
+            canChangeQuestionCount: false,
+          },
+          reportedInMyChamberQuestionCount: 0,
+          groups: [
+            {
+              id: '32000000-0000-7000-8000-000000000002',
+              name: 'Child',
+              availableQuestionCount: 1,
+              completedQuestionCount: 0,
+              settings: {
+                defaultQuestionCount: 1,
+                minimumQuestionCount: 1,
+                maximumQuestionCount: 1,
+                canChangeQuestionCount: false,
+              },
+            },
+          ],
+        }),
+      ),
+    ],
+    ({ httpClient }) =>
+      withQueryClient(async client => {
+        const params = { qualificationPathId: pathA }
+
+        const preview = oralSessionPreviewQueryOptions(httpClient, userId, {
+          params,
+          query: { categoryId: oralCategoryId },
+        })
+
+        const chamber = oralSessionPreviewQueryOptions(httpClient, userId, {
+          params,
+          query: { categoryId: oralCategoryId, questionScope: 'reported_in_my_chamber' },
+        })
+
+        expect(await client.query(preview)).toMatchObject({
+          groups: [{ name: 'Child', completedQuestionCount: 0 }],
+        })
+        expect(client.getQueryData(chamber.queryKey)).toBeUndefined()
+      }),
+  ))

@@ -78,6 +78,9 @@ const details = Schema.decodeSync(OralQuestionDetails)({
   body: { content: paragraphs('Omów obowiązki kierownika budowy.'), assets: [] },
   answer: { content: paragraphs('Kierownik budowy prowadzi dziennik budowy.'), assets: [] },
   expansion: null,
+  reportedChambers: [],
+  officialChambers: [],
+  latestExamSession: null,
   references: [
     {
       document: {
@@ -263,4 +266,32 @@ test('question details distinguish attempts on earlier substantive revisions', a
   await renderDetails({ ...details, learning: { ...details.learning, hasEarlierAttempts: true } })
 
   expect(container.textContent).toContain('Brak prób dla tej wersji')
+})
+
+test('shows optional expansion and separates exam reports from official pools', async () => {
+  await renderDetails({
+    ...details,
+    expansion: details.body,
+    reportedChambers: ['Opolska'],
+    officialChambers: ['Śląska'],
+    latestExamSession: 'Wiosna 2026',
+  })
+  expect(container.querySelector('summary')?.textContent).toBe('Rozwinięcie odpowiedzi')
+  expect(container.textContent).toContain('Zgłoszone w izbach: Opolska')
+  expect(container.textContent).toContain('Oficjalne pule: Śląska')
+  expect(container.textContent).toContain('Ostatnia sesja: Wiosna 2026')
+})
+
+test('uses English labels for an English document and omits unknown reports', async () => {
+  document.documentElement.lang = 'en'
+
+  try {
+    await renderDetails({ ...details, expansion: details.body, officialChambers: ['Opolska'] })
+    expect(container.querySelector('summary')?.textContent).toBe('Answer in detail')
+    expect(container.textContent).toContain('Official pools: Opolska')
+    expect(container.textContent).not.toContain('Latest exam session')
+    expect(container.textContent).not.toContain('Reported in chambers')
+  } finally {
+    document.documentElement.lang = ''
+  }
 })

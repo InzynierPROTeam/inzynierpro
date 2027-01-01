@@ -34,6 +34,7 @@ describe('SessionPreviewReading', () => {
       ).pipe(
         Effect.provide(
           Layer.mock(StudyMaterialReader)({
+            groups: () => Effect.succeed([]),
             learningRound: () => Effect.succeed(ApplicationFixtures.roundProgress()),
             category: (_, __, ___, ____, reportedIn) =>
               Effect.succeedSome(

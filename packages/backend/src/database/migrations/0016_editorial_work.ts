@@ -243,6 +243,27 @@ export default Effect.gen(function* () {
       COALESCE(s.created_at, l.created_at), l.district_chamber_id, s.exam_session_id
     FROM oral_question_regional_links l
     LEFT JOIN recalled_question_sets s ON s.id = l.recalled_question_set_id`
+  yield* sql`CREATE FUNCTION study_importance(classification jsonb, path_id uuid)
+    RETURNS integer LANGUAGE sql IMMUTABLE AS $$
+      SELECT CASE (
+        SELECT entry->>'importance'
+        FROM jsonb_array_elements(classification->'importance') entry
+        WHERE entry->>'pathId' = path_id::text
+      ) WHEN 'core' THEN 1 WHEN 'supplementary' THEN -1 ELSE 0 END
+    $$`
+  yield* sql`CREATE FUNCTION study_report_count(target_question uuid)
+    RETURNS double precision LANGUAGE sql STABLE AS $$
+      SELECT COALESCE((
+        SELECT MAX(independent_reports)
+        FROM approved_candidate_evidence
+        WHERE question_id = target_question
+      ), 0) + (
+        SELECT COUNT(DISTINCT report_id)
+        FROM confirmed_exam_reports
+        WHERE question_id = target_question
+          AND source_kind = 'recollection'
+      )
+    $$`
   yield* sql`CREATE TABLE candidate_images (
     candidate_id uuid NOT NULL REFERENCES question_candidates ON DELETE CASCADE,
     asset_id uuid NOT NULL,

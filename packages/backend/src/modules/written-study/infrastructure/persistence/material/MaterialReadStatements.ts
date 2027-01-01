@@ -86,7 +86,6 @@ const pathDocument = Table.select(documents.pick('id', 'abbreviation', 'title'))
 const candidateQuestion = Table.select({
   questionId: available.questionId,
   questionRevisionId: available.revisionId,
-  ...questions.pick('createdAt'),
 })
 
 const PathLearner = Schema.Struct({ userId: UserId, pathId: QualificationPathId })
@@ -293,18 +292,22 @@ export const makeMaterialReadStatements = (sql: SqlClient.SqlClient) => {
         return sql`
           SELECT candidate.question_id, candidate.question_revision_id, ${answers.id} AS answer_id
           FROM (
-            SELECT ${candidateQuestion.columns}
+            SELECT ${candidateQuestion.columns},
+              ROW_NUMBER() OVER (
+                ORDER BY study_importance(${revisions.classification}, ${available.qualificationPathId}) DESC,
+                  study_report_count(${available.questionId}) DESC, RANDOM()
+              ) AS draw_position
             FROM ${available}
-            JOIN ${questions} ON ${questions.id} = ${available.questionId}
+            JOIN ${revisions} ON ${revisions.id} = ${available.revisionId}
             WHERE ${available.qualificationPathId} = ${pathId}
               AND ${available.documentId} = ${documentId}
               AND ${available.documentId} IN (SELECT document_id FROM learner_scope_documents(${userId}, ${pathId}))
               AND ${uncovered}
-            ORDER BY ${questions.createdAt}, ${available.questionId}
+            ORDER BY draw_position
             LIMIT ${limit}
           ) candidate
           JOIN ${answers} ON ${answers.questionRevisionId} = candidate.question_revision_id
-          ORDER BY candidate.created_at, candidate.question_id, ${answers.createdAt}, ${answers.id}
+          ORDER BY candidate.draw_position, ${answers.createdAt}, ${answers.id}
         `
       },
     }),

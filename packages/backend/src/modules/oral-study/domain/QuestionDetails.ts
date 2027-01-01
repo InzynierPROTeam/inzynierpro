@@ -11,6 +11,9 @@ import type { Option } from 'effect'
 import type { QuestionNote } from '~backend/modules/learning/public.js'
 
 export type QuestionDetails = {
+  readonly reportedChambers: ReadonlyArray<string>
+  readonly officialChambers: ReadonlyArray<string>
+  readonly latestExamSession: Option.Option<string>
   readonly questionId: OralQuestionId
   readonly oralRevisionId: OralRevisionId
   readonly body: RichContent

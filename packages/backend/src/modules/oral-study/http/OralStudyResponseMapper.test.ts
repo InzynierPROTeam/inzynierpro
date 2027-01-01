@@ -40,6 +40,7 @@ const settings = {
 }
 
 const preview: SessionPreview = {
+  groups: [],
   qualificationPathId: pathId,
   questionScope: pathOralQuestionScope,
   category: categoryPool(),
@@ -103,6 +104,9 @@ describe('OralStudyResponseMapper', () => {
           isFavorite: true,
           note: Option.none(),
           myChamberSourceKinds: [],
+          reportedChambers: [],
+          officialChambers: [],
+          latestExamSession: Option.none(),
         },
         references: [],
       },

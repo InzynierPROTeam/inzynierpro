@@ -28,3 +28,12 @@ export const OralSubcategoryId = Uuid.pipe(Schema.brand('OralSubcategoryId'))
 export type OralSubcategoryId = typeof OralSubcategoryId.Type
 
 export const recommendedSubcategorySize = 5
+
+export const remainingOralQuestions = 'remaining'
+
+export const OralStudyGroup = Schema.Union([
+  OralSubcategoryId,
+  Schema.Literal(remainingOralQuestions),
+])
+
+export type OralStudyGroup = typeof OralStudyGroup.Type
