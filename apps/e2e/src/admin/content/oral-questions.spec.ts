@@ -4,7 +4,12 @@ import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
-import { chooseCategory, expectNoSidewaysScroll } from '~e2e/support/admin-content'
+import {
+  chooseCategory,
+  classifyNewQuestion,
+  expectNoSidewaysScroll,
+  verifyOralDraft,
+} from '~e2e/support/admin-content'
 
 const categoryName = 'Proces inwestycyjny i pozwolenie na budowę'
 
@@ -47,6 +52,7 @@ for (const width of [1280, 375]) {
     await page
       .getByRole('textbox', { name: 'Opracowanie odpowiedzi' })
       .fill('Odbiór wymaga sporządzenia protokołu.')
+    await classifyNewQuestion(page)
     await expectNoSidewaysScroll(page)
     await page.getByRole('button', { name: 'Utwórz wersję roboczą' }).click()
     await expect(page.getByRole('heading', { name: 'Pytanie ustne', exact: true })).toBeVisible()
@@ -62,12 +68,7 @@ for (const width of [1280, 375]) {
     await expect(answer).toHaveText(updatedAnswer)
     await page.getByRole('button', { name: 'Zapisz wersję roboczą' }).click()
     await expect(page.getByRole('button', { name: 'Zweryfikuj', exact: true })).toBeEnabled()
-    await page.getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
-    await page
-      .getByRole('dialog')
-      .getByRole('textbox')
-      .fill('Potwierdzono poprawność praktycznej odpowiedzi.')
-    await page.getByRole('dialog').getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
+    await verifyOralDraft(page, 'Opracowanie nie wymaga pytań sprawdzających.')
     await page.getByRole('button', { name: 'Opublikuj', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Opublikuj', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Opublikowana wersja' })).toBeVisible()
