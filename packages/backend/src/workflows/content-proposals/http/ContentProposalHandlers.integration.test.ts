@@ -652,6 +652,39 @@ integration('content proposals of AI clients', shared => {
         })
       }),
     )
+    it.effect('counts only questions that were published as published', () =>
+      Effect.gen(function* () {
+        const { client } = yield* Editors.editor
+        const { pathId, documentId } = yield* Editors.pathWithDocument
+
+        const create = (body: string) =>
+          client.WrittenDrafts.CreateWrittenQuestion({
+            payload: {
+              documentId,
+              classification: Editors.classificationFor(pathId),
+              ...Editors.writtenContent(body),
+            },
+          })
+
+        const published = yield* create('Opublikowane')
+        yield* create('Tylko szkic')
+        const { version } = published
+
+        yield* client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params: published,
+          payload: { version, verification: Editors.expertCheck },
+        })
+        yield* client.WrittenDrafts.PublishWrittenDraft({
+          params: published,
+          payload: { version, changeKind: null },
+        })
+
+        expect(
+          yield* client.ContentProposals.GetEditorialQueues({ payload: { documentId } }),
+        ).toMatchObject({ published: 1 })
+      }),
+    )
+
     it.effect('removes a blocked candidate from subsequent editing batches', () =>
       Effect.gen(function* () {
         const { editor, session } = yield* connected

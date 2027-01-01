@@ -16,6 +16,7 @@ import {
   candidateEvents as e,
   candidateLinks as l,
   candidateImages as i,
+  candidateCatalogueTargets as t,
 } from '~backend/database/tables/editorial-work.js'
 import {
   questionRevisions as w,
@@ -41,9 +42,9 @@ export const candidateScope = (
   sql: SqlClient.SqlClient,
   filters: typeof EditorialFilters.Encoded,
 ) => sql`
-          ${filters.documentId ? sql`AND ${c.metadata}#>>'{classification,documentId}'=${filters.documentId}` : sql``}
-          ${filters.categoryId ? sql`AND ${c.metadata}#>>'{classification,categoryId}'=${filters.categoryId}` : sql``}
-          ${filters.subcategoryId ? sql`AND ${c.metadata}#>>'{classification,subcategoryId}'=${filters.subcategoryId}` : sql``}
+          ${filters.documentId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.documentId}=${filters.documentId})` : sql``}
+          ${filters.categoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.categoryId}=${filters.categoryId})` : sql``}
+          ${filters.subcategoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.subcategoryId}=${filters.subcategoryId})` : sql``}
           ${
             filters.path || filters.specialty
               ? sql`AND (
