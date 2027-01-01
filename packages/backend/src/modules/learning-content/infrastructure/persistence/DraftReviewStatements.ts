@@ -30,8 +30,9 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 import {
   ReviewCheckOption,
-  ReviewUnit,
+  ReviewUnitRow,
   ReviewDetails,
+  ReleasedDraft,
 } from '../../application/ports/DraftReviewRepository.js'
 import {
   ReviewRequest,
@@ -58,6 +59,7 @@ const forKind = (
   const reference = questionReferences
   const document = referenceDocuments
   const section = documentSectionContents
+  const subunit = documentSectionContents.as('subunit')
   const scope = pathScopeDocuments
   const question = written ? writtenQuestions : oralQuestions
   const category = oralQuestionCategories
@@ -86,10 +88,10 @@ const forKind = (
   return {
     units: SqlSchema.findAll({
       Request: ReviewRequest,
-      Result: ReviewUnit,
+      Result: ReviewUnitRow,
       execute: ({ revisionId, questionId }) => sql`
  SELECT ${reference.position}, ${reference.address}, ${document.currentEditionId} AS edition_id,
- ${section.content},
+ cited.content,
  NOT EXISTS (
  SELECT 1 FROM ${paths}
  WHERE ${paths.questionId} = ${questionId}
@@ -102,12 +104,25 @@ const forKind = (
  ) AS in_scope
  FROM ${reference}
  JOIN ${document} ON ${document.id} = ${reference.documentId}
- LEFT JOIN ${section} ON ${section.editionId} = ${document.currentEditionId}
- AND ${section.address} = ${reference.address}
- AND ${section.status} = ${inForceSection}
+ LEFT JOIN LATERAL (
+ WITH RECURSIVE subtree(address, content, place) AS (
+   SELECT ${section.address}, ${section.content}, ARRAY[]::int[]
+   FROM ${section}
+   WHERE ${section.editionId} = ${document.currentEditionId}
+     AND ${section.address} = ${reference.address}
+     AND ${section.status} = ${inForceSection}
+   UNION ALL
+   SELECT ${subunit.address}, ${subunit.content}, subtree.place || ${subunit.position}
+   FROM subtree
+   JOIN ${subunit} ON ${subunit.editionId} = ${document.currentEditionId}
+     AND ${subunit.parentAddress} = subtree.address
+     AND ${subunit.status} = ${inForceSection}
+ )
+ SELECT content, place FROM subtree WHERE content IS NOT NULL
+ ) AS cited ON TRUE
  WHERE ${written ? reference.writtenRevisionId : reference.oralRevisionId} = ${revisionId}
  AND ${reference.isCritical}
- ORDER BY ${reference.position}`,
+ ORDER BY ${reference.position}, cited.place`,
     }),
     checks: SqlSchema.findAll({
       Request: Schema.Struct({ questionId: Uuid }),
@@ -130,7 +145,7 @@ const forKind = (
       Result: ReviewDetails,
       execute: ({ revisionId }) => sql`
  SELECT (
- ${r.reviewBlocker} IS NULL AND ${r.classification}->>'difficulty' IS NOT NULL
+ ${r.classification}->>'difficulty' IS NOT NULL
  AND ${
    written
      ? sql`TRUE`
@@ -148,7 +163,8 @@ const forKind = (
      ))
  )
  ) AS complete,
- ${written ? sql`TRUE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed
+ ${written ? sql`TRUE` : sql`${category.kind} = ${topicOralCategory}`} AS expert_allowed,
+ ${r.reviewBlocker} AS blocker
  FROM ${r}
  JOIN ${question} ON ${question.id} = ${r.questionId}
  ${written ? sql`` : sql`JOIN ${category} ON ${category.id} = ${oralQuestions.categoryId}`}
@@ -214,6 +230,17 @@ const forKind = (
           AND (${r.review} IS NOT NULL)=${state === verificationFailed}
           AND ${action === blockDraft ? sql`${r.reviewBlocker} IS NULL AND ${r.claimedBy}=${actorId} AND ${r.claimClient}=${clientId} AND ${r.claimUntil}>${now}` : sql`${r.reviewBlocker} IS NOT NULL`}
         RETURNING 1`,
+    }),
+    release: SqlSchema.findOneOption({
+      Request: ReviewTarget,
+      Result: ReleasedDraft,
+      execute: ({ revisionId, questionId, version }) => sql`
+        ${written ? sql`UPDATE ${questionRevisions}` : sql`UPDATE ${oralRevisions}`}
+        SET ${Table.names(r.reviewBlocker)} = NULL
+        WHERE ${r.id}=${revisionId} AND ${r.questionId}=${questionId} AND ${r.draftVersion}=${version}
+          AND ${r.publishedAt} IS NULL AND ${r.verifiedAt} IS NULL AND ${r.withdrawnAt} IS NULL
+          AND ${r.reviewBlocker} IS NOT NULL
+        RETURNING (${r.review} IS NOT NULL) AS failed_review`,
     }),
     lock: SqlSchema.findOneOption({
       Request: ReviewRequest,

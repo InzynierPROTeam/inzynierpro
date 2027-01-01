@@ -106,6 +106,7 @@ export const OralRevision = Schema.Struct({
   withdrawalReason: Schema.NullOr(Schema.String),
   references: Schema.Array(RevisionReference),
   review: Schema.optionalKey(Schema.NullOr(DraftReview)),
+  blocker: Schema.optionalKey(Schema.NullOr(Schema.String)),
   verification: Schema.NullOr(RevisionVerification),
   hardCount: LearnerAnswerCount,
   mediumCount: LearnerAnswerCount,

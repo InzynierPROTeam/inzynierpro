@@ -18,6 +18,7 @@ import {
 import { OpenDraftQuery } from '~api-contracts/modules/learning-content/requests.js'
 import {
   DiscardDraftQuery,
+  ReleaseDraftPayload,
   PublishDraftPayload,
   SetQuestionPathsPayload,
   VerifyDraftPayload,
@@ -31,6 +32,7 @@ import {
   OralDraftContentInvalid,
   OralDraftNotVerified,
   OralDraftVerificationMismatch,
+  OralDraftNeedsReview,
   OralQuestionNotFound,
   OralRevisionNotWithdrawable,
   OralStructureInvalid,
@@ -225,9 +227,20 @@ export const VerifyOralDraftEndpoint = HttpApiEndpoint.put(
       OralQuestionNotFound,
       OralDraftConflict,
       OralDraftVerificationMismatch,
+      OralDraftNeedsReview,
       QuestionReferenceUnavailable,
       QuestionReferenceUnlocated,
     ],
+  },
+).middleware(AccountWriteLimit)
+
+export const ReleaseOralDraftEndpoint = HttpApiEndpoint.post(
+  'ReleaseOralDraft',
+  '/admin/oral-questions/:questionId/drafts/:revisionId/release',
+  {
+    params: OralDraftParams,
+    payload: ReleaseDraftPayload,
+    error: [...staffOperationErrors, OralQuestionNotFound, OralDraftConflict],
   },
 ).middleware(AccountWriteLimit)
 
@@ -314,13 +327,14 @@ export const OralDraftsApi = HttpApiGroup.make('OralDrafts')
   .add(CreateOralQuestionEndpoint)
   .add(OpenOralDraftEndpoint)
   .add(PublishOralDraftEndpoint)
+  .add(DiscardOralDraftEndpoint)
   .middleware(Authentication)
 
 export const OralQuestionEditingApi = HttpApiGroup.make('OralQuestionEditing')
   .add(SaveOralDraftEndpoint)
   .add(VerifyOralDraftEndpoint)
+  .add(ReleaseOralDraftEndpoint)
   .add(WithdrawOralRevisionEndpoint)
-  .add(DiscardOralDraftEndpoint)
   .add(SetOralQuestionPathsEndpoint)
   .add(ReorderOralQuestionEndpoint)
   .add(AddOralRegionalLinkEndpoint)

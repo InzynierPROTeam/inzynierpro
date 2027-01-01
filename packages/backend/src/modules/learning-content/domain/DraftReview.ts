@@ -84,9 +84,15 @@ export const DraftHistoryEntry = Schema.Union([
     action: DraftRoutingAction,
     reason: VerificationReasoning,
     at: DateTimeUtc,
-    clientId: OauthClientKey,
+    clientId: Schema.NullOr(OauthClientKey),
   }),
 ])
+
+export const DraftRelease = Schema.Struct({
+  ...ReviewTarget.fields,
+  reason: VerificationReasoning,
+  at: DateTimeUtc,
+})
 
 export const adminDraftReview: DraftReview = {
   origin: adminVerification,

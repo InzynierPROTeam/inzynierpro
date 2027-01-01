@@ -65,6 +65,8 @@ export const verifyOralDraftOperation = 'verify_oral_draft'
 export const publishOralDraftOperation = 'publish_oral_draft'
 export const withdrawOralRevisionOperation = 'withdraw_oral_revision'
 export const discardOralDraftOperation = 'discard_oral_draft'
+export const releaseWrittenDraftOperation = 'release_written_draft'
+export const releaseOralDraftOperation = 'release_oral_draft'
 export const setOralQuestionPathsOperation = 'set_oral_question_paths'
 export const reorderOralQuestionOperation = 'reorder_oral_question'
 export const addOralRegionalLinkOperation = 'add_oral_regional_link'
@@ -86,6 +88,7 @@ export const questionOperations = [
   publishWrittenDraftOperation,
   withdrawWrittenRevisionOperation,
   discardWrittenDraftOperation,
+  releaseWrittenDraftOperation,
   setWrittenQuestionPathsOperation,
   createOralQuestionOperation,
   openOralDraftOperation,
@@ -94,6 +97,7 @@ export const questionOperations = [
   publishOralDraftOperation,
   withdrawOralRevisionOperation,
   discardOralDraftOperation,
+  releaseOralDraftOperation,
   setOralQuestionPathsOperation,
   reorderOralQuestionOperation,
   addOralRegionalLinkOperation,

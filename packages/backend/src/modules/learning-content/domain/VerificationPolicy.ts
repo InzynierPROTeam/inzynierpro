@@ -62,10 +62,36 @@ const normalized = (text: string) =>
     .replace(/\s+/gu, ' ')
     .trim()
 
-export const containsQuote = (text: string, quote: string) => {
+export const minimumQuotedWords = 3
+
+const wordCharacter = /[\p{L}\p{N}]/u
+
+const withoutClosingPunctuation = (text: string) => normalized(text).replace(/[\s;,.:]+$/u, '')
+
+const occursAsWholeWords = (text: string, literal: string) => {
+  const pattern = literal.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')
+
+  return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, 'u').test(text)
+}
+
+export const containsQuote = (provisions: ReadonlyArray<string>, quote: string) => {
   const literal = normalized(quote)
 
-  return literal.length > 0 && normalized(text).includes(literal)
+  if (!wordCharacter.test(literal)) {
+    return false
+  }
+
+  const unit = provisions.join(' ')
+
+  const quotesWholeProvision = [...provisions, unit].some(
+    provision => withoutClosingPunctuation(provision) === withoutClosingPunctuation(quote),
+  )
+
+  return (
+    quotesWholeProvision ||
+    (literal.split(' ').filter(word => wordCharacter.test(word)).length >= minimumQuotedWords &&
+      occursAsWholeWords(normalized(unit), literal))
+  )
 }
 
 export const maximumVerifiedChecks = 5

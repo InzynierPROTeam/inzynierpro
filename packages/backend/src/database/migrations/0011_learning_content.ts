@@ -546,9 +546,34 @@ export default Effect.gen(function* () {
   yield* sql`CREATE TRIGGER image_request_history AFTER INSERT OR UPDATE OF status ON image_requests
     FOR EACH ROW EXECUTE FUNCTION record_image_request()`
   yield* sql`CREATE FUNCTION cancel_image_requests() RETURNS trigger LANGUAGE plpgsql AS $$
+    DECLARE
+      target_stays boolean;
     BEGIN
       IF TG_OP='UPDATE' AND (OLD.withdrawn_at IS NOT NULL OR NEW.withdrawn_at IS NULL) THEN
         RETURN NEW;
+      END IF;
+      IF TG_OP='DELETE' THEN
+        CASE TG_TABLE_NAME
+          WHEN 'question_revisions' THEN
+            target_stays := EXISTS (SELECT 1 FROM question_revisions WHERE question_id=OLD.question_id);
+          WHEN 'oral_revisions' THEN
+            target_stays := EXISTS (SELECT 1 FROM oral_revisions WHERE question_id=OLD.question_id);
+          ELSE
+            target_stays := EXISTS (SELECT 1 FROM oral_knowledge_check_revisions
+              WHERE knowledge_check_id=OLD.knowledge_check_id);
+        END CASE;
+      ELSE
+        CASE TG_TABLE_NAME
+          WHEN 'question_revisions' THEN
+            target_stays := NOT EXISTS (SELECT 1 FROM written_questions WHERE current_revision_id=OLD.id);
+          WHEN 'oral_revisions' THEN
+            target_stays := NOT EXISTS (SELECT 1 FROM oral_questions WHERE current_revision_id=OLD.id);
+          ELSE
+            target_stays := NOT EXISTS (SELECT 1 FROM oral_knowledge_checks WHERE current_revision_id=OLD.id);
+        END CASE;
+      END IF;
+      IF target_stays THEN
+        RETURN NULL;
       END IF;
       UPDATE image_requests SET status='cancelled', decided_by=NULL, decision_client=NULL,
         decision_reason='Target withdrawn or removed'

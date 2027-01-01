@@ -226,6 +226,127 @@ integration('content proposals of AI clients', shared => {
         ).toContainEqual(expect.objectContaining({ id }))
       }),
     )
+    it.effect('keeps requests while the question and its field stay in place', () =>
+      Effect.gen(function* () {
+        const { written, oral, editionId } = yield* citingQuestions
+        const { session, editor } = yield* connected
+        const { questionId } = written
+
+        const checkParams = { questionId: oral.questionId }
+
+        const check = yield* editor.client.KnowledgeCheckDrafts.CreateKnowledgeCheck({
+          params: checkParams,
+          payload: {
+            format: 'true_false',
+            prompt: 'Stwierdzenie.',
+            correctAnswer: true,
+            explanation: paragraphs('Wyjaśnienie'),
+          },
+        })
+
+        const published = { ...checkParams, checkId: check.checkId }
+
+        yield* editor.client.KnowledgeCheckDrafts.PublishKnowledgeCheckDraft({
+          params: { ...published, revisionId: check.revisionId },
+          payload: { version: check.version, oralRevisionId: oral.revisionId },
+        })
+
+        const input = {
+          placement: 'end',
+          reason: 'recognition',
+          description: 'Shape',
+          kind: 'illustration',
+          prompt: 'Draw the shape.',
+        }
+
+        for (const target of [
+          { questionId, field: 'explanation' },
+          { ...checkParams, field: 'answer' },
+          { ...published, field: 'knowledge_check' },
+        ]) {
+          const answered = yield* session.callTool('request_image', { ...input, ...target })
+          expect(answered.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+        }
+
+        const proposed = editor.client.ContentProposals.ListImageRequests({
+          params: { status: 'proposed' },
+        }).pipe(
+          Effect.map(rows =>
+            rows
+              .filter(row => [questionId, oral.questionId].includes(row.proposal.questionId))
+              .map(row => row.proposal.field)
+              .toSorted(),
+          ),
+        )
+
+        const requested = ['answer', 'explanation', 'knowledge_check']
+
+        const writtenCopy = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        yield* editor.client.WrittenDrafts.DiscardWrittenDraft({
+          params: { questionId, revisionId: writtenCopy.revisionId },
+          query: { version: writtenCopy.version },
+        })
+
+        const oralCopy = yield* editor.client.OralDrafts.OpenOralDraft({
+          params: checkParams,
+          query: {},
+        })
+
+        yield* editor.client.OralDrafts.DiscardOralDraft({
+          params: { ...checkParams, revisionId: oralCopy.revisionId },
+          query: { version: oralCopy.version },
+        })
+
+        const checkCopy = yield* editor.client.KnowledgeCheckDrafts.OpenKnowledgeCheckDraft({
+          params: published,
+        })
+
+        yield* editor.client.KnowledgeCheckDrafts.DiscardKnowledgeCheckDraft({
+          params: { ...published, revisionId: checkCopy.revisionId },
+          query: { version: checkCopy.version },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+
+        const replacement = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        const params = { questionId, revisionId: replacement.revisionId }
+
+        yield* editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: {
+            version: replacement.version,
+            verification: {
+              kind: 'sources',
+              references: [
+                {
+                  position: QuestionReferencePosition.make(1),
+                  editionId,
+                  reasoning: 'Wynika z przepisu.',
+                },
+              ],
+            },
+          },
+        })
+        yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params,
+          payload: { version: replacement.version, changeKind: 'cosmetic' },
+        })
+        yield* editor.client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params: { questionId, revisionId: written.revisionId },
+          payload: { reason: 'Replaced' },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+      }),
+    )
     it.effect(
       'exposes private candidate references to editors without accepting them in publishable content',
       () =>
@@ -419,7 +540,7 @@ integration('content proposals of AI clients', shared => {
           })
         }),
     )
-    it.effect('checks the exact cited unit before recording a quote, client and guidelines', () =>
+    it.effect('checks the cited unit with its subunits before recording a quote', () =>
       Effect.gen(function* () {
         const { editor, session } = yield* connected
         const { documentId, pathId } = yield* Editors.pathWithDocument
@@ -429,8 +550,9 @@ integration('content proposals of AI clients', shared => {
         })
 
         yield* SourceWorld.storedSections(editionId, [
+          section(Editors.citedAddress),
           {
-            ...section(Editors.citedAddress),
+            ...section(Editors.citedSubunitAddress, { parent: Editors.citedAddress }),
             content: Option.some(paragraphs('Termin „A” – siedem dni.')),
           },
         ])
@@ -476,6 +598,7 @@ integration('content proposals of AI clients', shared => {
           [],
           [{ ...quote, address: 'art:2' }],
           [{ ...quote, quote: 'osiem dni' }],
+          [{ ...quote, quote: 'dni' }],
           [{ ...quote, editionId: documentId }],
         ]) {
           const refused = yield* session.callTool('verify_draft', { ...target, quotes })
@@ -497,6 +620,84 @@ integration('content proposals of AI clients', shared => {
         })
       }),
     )
+    it.effect('shows why a routed draft is held and lets an admin release it', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { editor, session } = yield* connected
+
+        const proposed = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          pathIds: [source.pathId],
+          classification: {
+            difficulty: 1,
+            importance: [{ pathId: source.pathId, importance: 'core' }],
+          },
+        })
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const params = {
+          revisionId: QuestionRevisionId.make(proposal.revisionId),
+          questionId: WrittenQuestionId.make(proposal.targetId),
+        }
+
+        const { version } = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+        const claim = { state: 'awaiting_verification', revisionId: params.revisionId, limit: 20 }
+
+        yield* session.callTool('next_drafts', claim)
+        yield* session.callTool('route_draft', {
+          ...params,
+          kind: 'written_question',
+          version,
+          state: 'awaiting_verification',
+          action: 'needs_review',
+          reason: 'Missing source.',
+        })
+
+        const verification = {
+          kind: 'sources',
+          references: [
+            {
+              position: QuestionReferencePosition.make(1),
+              editionId: source.editionId,
+              reasoning: 'Termin wynika wprost z przepisu.',
+            },
+          ],
+        } as const
+
+        const verify = editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: { version, verification },
+        })
+
+        expect(yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).toMatchObject({
+          blocker: 'Missing source.',
+        })
+        expect((yield* Effect.flip(verify))._tag).toBe('WrittenDraftNeedsReview')
+
+        yield* editor.client.WrittenQuestionEditing.ReleaseWrittenDraft({
+          params,
+          payload: { version, reason: 'Source located.' },
+        })
+
+        expect(yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })).toMatchObject({
+          blocker: null,
+        })
+
+        yield* verify
+
+        const statements = yield* reviewHistoryStatements
+        const { reviewHistory } = yield* statements.findWrittenReviewHistory(params.revisionId)
+
+        expect(reviewHistory).toMatchObject([
+          { action: 'needs_review', reason: 'Missing source.' },
+          { action: 'release', reason: 'Source located.' },
+        ])
+      }),
+    )
+
     it.effect('returns failed work to corrections and clears the decision on edit', () =>
       Effect.gen(function* () {
         const source = yield* citedSource
@@ -660,6 +861,115 @@ integration('content proposals of AI clients', shared => {
             },
           })
         }),
+    )
+
+    it.effect('returns candidates of a discarded draft to the queue unless something stays', () =>
+      Effect.gen(function* () {
+        const { written, documentId, editionId } = yield* citingQuestions
+        const source = yield* citedSource
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Discards',
+          candidates: [
+            { kind: 'written', question: 'Termin?' },
+            { kind: 'written', question: 'Jaki termin?' },
+            { kind: 'written', question: 'W jakim terminie?' },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [single, shared, duplicate],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({
+              candidates: Schema.Tuple([receipt, receipt, receipt]),
+            }),
+          }),
+        )(claimed.result)
+
+        const drafted = yield* Schema.decodeUnknownEffect(Answered)(
+          (yield* session.callTool('propose_question_fix', {
+            ...writtenArguments({ documentId, editionId }),
+            kind: 'written_question',
+            questionId: written.questionId,
+            readRevisionId: written.revisionId,
+            candidateIds: [single.id, shared.id],
+          })).result,
+        )
+
+        const added = yield* Schema.decodeUnknownEffect(Answered)(
+          (yield* session.callTool('propose_written_question', {
+            ...writtenArguments(source),
+            candidateIds: [shared.id],
+            pathIds: [source.pathId],
+            pathReason: 'Reviewed scope',
+          })).result,
+        )
+
+        yield* session.callTool('resolve_candidate', {
+          id: duplicate.id,
+          decision: {
+            status: 'duplicate',
+            target: { targetType: 'question', targetId: added.structuredContent.targetId },
+          },
+        })
+
+        const read = Effect.fnUntraced(function* (id: Uuid) {
+          return (yield* session.callTool('read_candidate', { id })).result
+        })
+
+        const discard = Effect.fnUntraced(function* ({
+          structuredContent: proposed,
+        }: typeof Answered.Type) {
+          const params = {
+            questionId: WrittenQuestionId.make(proposed.targetId),
+            revisionId: QuestionRevisionId.make(proposed.revisionId),
+          }
+
+          const { version } = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+
+          return yield* editor.client.WrittenDrafts.DiscardWrittenDraft({
+            params,
+            query: { version },
+          })
+        })
+
+        yield* discard(drafted)
+
+        const reopened = { structuredContent: { status: 'new', links: [] } }
+
+        expect(yield* read(single.id)).toMatchObject(reopened)
+        expect(yield* read(duplicate.id)).toMatchObject({
+          structuredContent: { status: 'duplicate' },
+        })
+        expect(yield* read(shared.id)).toMatchObject({
+          structuredContent: {
+            status: 'converted',
+            links: [{ targetId: added.structuredContent.revisionId, targetType: 'draft' }],
+          },
+        })
+
+        expect(yield* discard(added)).toEqual({ questionRemoved: true })
+        expect(yield* read(shared.id)).toMatchObject(reopened)
+        expect(yield* read(duplicate.id)).toMatchObject(reopened)
+        expect((yield* session.callTool('next_candidates', { batchId })).result).toMatchObject({
+          structuredContent: {
+            candidates: [{ id: single.id }, { id: shared.id }, { id: duplicate.id }],
+          },
+        })
+      }),
     )
 
     it.effect('save a draft with its provenance in a new work item', () =>

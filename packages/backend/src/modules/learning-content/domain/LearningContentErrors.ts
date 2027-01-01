@@ -45,6 +45,11 @@ export class DraftVerificationMismatch extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()('DraftVerificationMismatch', {}) {}
 
+export class DraftNeedsReview extends Schema.TaggedError<
+  DraftNeedsReview,
+  { readonly brand: unique symbol }
+>()('DraftNeedsReview', {}) {}
+
 export class UnlocatedQuestionReference extends Schema.TaggedError<
   UnlocatedQuestionReference,
   { readonly brand: unique symbol }

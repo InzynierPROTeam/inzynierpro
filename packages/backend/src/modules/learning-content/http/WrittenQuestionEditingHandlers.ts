@@ -10,6 +10,7 @@ import {
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
 import {
   WrittenDraftConflict,
+  WrittenDraftNeedsReview,
   WrittenDraftVerificationMismatch,
   WrittenQuestionNotFound,
   WrittenRevisionNotWithdrawable,
@@ -18,7 +19,7 @@ import { Effect, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import * as DiscardWrittenDraftCommand from '../application/written/DiscardWrittenDraftCommand.js'
+import * as ReleaseWrittenDraftCommand from '../application/written/ReleaseWrittenDraftCommand.js'
 import * as SaveWrittenDraftCommand from '../application/written/SaveWrittenDraftCommand.js'
 import * as SetWrittenQuestionPathsCommand from '../application/written/SetWrittenQuestionPathsCommand.js'
 import * as VerifyWrittenDraftCommand from '../application/written/VerifyWrittenDraftCommand.js'
@@ -56,6 +57,22 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
         }),
       ),
     )
+    .handle('ReleaseWrittenDraft', ({ params, payload }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          ReleaseWrittenDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: payload.version },
+            reason: payload.reason,
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
+          StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
+        }),
+      ),
+    )
     .handle('VerifyWrittenDraft', ({ params, payload }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
@@ -70,6 +87,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
+          DraftNeedsReview: () => Effect.fail(new WrittenDraftNeedsReview()),
           DraftVerificationMismatch: () => Effect.fail(new WrittenDraftVerificationMismatch()),
           UnavailableQuestionReference: () => Effect.fail(new QuestionReferenceUnavailable()),
           UnlocatedQuestionReference: () => Effect.fail(new QuestionReferenceUnlocated()),
@@ -89,21 +107,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           UnwithdrawableRevision: () => Effect.fail(new WrittenRevisionNotWithdrawable()),
-        }),
-      ),
-    )
-    .handle('DiscardWrittenDraft', ({ params, query }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          DiscardWrittenDraftCommand.execute({
-            actorId: user.id,
-            target: { ...params, version: query.version },
-          }),
-        ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
-          StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
         }),
       ),
     )

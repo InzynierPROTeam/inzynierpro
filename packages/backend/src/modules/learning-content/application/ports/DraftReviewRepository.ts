@@ -17,6 +17,7 @@ import {
   ReviewTarget,
   DraftRouting,
   ReviewGuidelines,
+  type DraftRelease,
 } from '../../domain/DraftReview.js'
 import { ImageProposal, ImageDecision, type ImageRequest } from '../../domain/ImageRequest.js'
 
@@ -43,11 +44,20 @@ export const CorrectionRequest = Schema.Struct({
   guidelinesVersions: Schema.Array(ReviewGuidelines),
 })
 
-export const ReviewUnit = Schema.Struct({
+const reviewUnitFields = {
   position: QuestionReferencePosition,
   address: Schema.NullOr(DocumentSectionAddress),
   editionId: Schema.NullOr(DocumentEditionId),
   inScope: Schema.Boolean,
+}
+
+export const ReviewUnit = Schema.Struct({
+  ...reviewUnitFields,
+  contents: Schema.Array(RichContent),
+})
+
+export const ReviewUnitRow = Schema.Struct({
+  ...reviewUnitFields,
   content: Schema.NullOr(RichContent),
 })
 
@@ -62,6 +72,7 @@ export const ReviewCheckOption = Schema.Struct({
 export const ReviewDetails = Schema.Struct({
   complete: Schema.Boolean,
   expertAllowed: Schema.Boolean,
+  blocker: Schema.OptionFromNullOr(Schema.String),
 })
 
 export const RequestImage = Schema.Struct({
@@ -81,6 +92,8 @@ export const ListImages = Schema.Struct({
   reviewerId: Schema.optionalKey(UserId),
   limit: Schema.optionalKey(Schema.Int),
 })
+
+export const ReleasedDraft = Schema.Struct({ failedReview: Schema.Boolean })
 
 export class DraftReviewRepository extends Context.Service<
   DraftReviewRepository,
@@ -112,6 +125,9 @@ export class DraftReviewRepository extends Context.Service<
       InfrastructureError
     >
     readonly route: (input: typeof RouteRequest.Type) => Effect.Effect<boolean, InfrastructureError>
+    readonly release: (
+      input: typeof DraftRelease.Type,
+    ) => Effect.Effect<Option.Option<typeof ReleasedDraft.Type>, InfrastructureError>
     readonly archive: (
       input: typeof CorrectionRequest.Type,
     ) => Effect.Effect<void, InfrastructureError>

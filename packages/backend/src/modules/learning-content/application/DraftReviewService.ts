@@ -199,6 +199,14 @@ export class DraftReviewService extends Context.Service<
               )
             }
 
+            const details = yield* draftReviewRepository.details(request)
+
+            if (Option.isSome(details.blocker)) {
+              return yield* reject(
+                `The draft is held for review: ${details.blocker.value} Release it with route_draft first.`,
+              )
+            }
+
             if (review.reasons.length > 0) {
               return yield* draftReviewRepository.record(request, review)
             }
@@ -221,11 +229,10 @@ export class DraftReviewService extends Context.Service<
                 return yield* failure('edition is not in force on every assigned path.')
               }
 
-              if (
-                !unit.content ||
-                !VerificationPolicy.containsQuote(plainText(unit.content), quote.quote)
-              ) {
-                return yield* failure('quote not found in the cited unit.')
+              if (!VerificationPolicy.containsQuote(unit.contents.map(plainText), quote.quote)) {
+                return yield* failure(
+                  `quote at least ${VerificationPolicy.minimumQuotedWords} consecutive words of the cited unit and its subunits, or one of them whole.`,
+                )
               }
             }
 
@@ -240,8 +247,6 @@ export class DraftReviewService extends Context.Service<
                 `Reference ${extra.position}: duplicate or nonessential reference.`,
               )
             }
-
-            const details = yield* draftReviewRepository.details(request)
 
             if (!details.complete) {
               return yield* reject('Check eligible paths, importance, difficulty and oral flags.')

@@ -35,6 +35,7 @@ import { AnswersFieldSet } from './AnswersFieldSet'
 import { DiscardDraft } from './DiscardDraft'
 import { DraftDecisions, DraftDecisionsSkeleton } from './DraftDecisions'
 import { ExplanationField } from './ExplanationField'
+import { HeldDraft } from './HeldDraft'
 import { OutdatedDraftAlert } from './OutdatedDraftAlert'
 import { QuestionBodyField } from './QuestionBodyField'
 
@@ -125,6 +126,10 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
         verification={revision.verification}
       />
       <OutdatedVerificationNotice revision={revision} />
+      <HeldDraft
+        revision={revision}
+        disabled={mutation.isPending}
+      />
       <form
         id={formId}
         onSubmit={submitForm}

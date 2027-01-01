@@ -30,7 +30,7 @@ export const OralDraftDecisions: React.FC<OralDraftDecisionsProps> = ({
       {hasPermission(session, contentVerifyPermission) && (
         <VerifyOralDraft
           revision={revision}
-          disabled={disabled}
+          disabled={disabled || Boolean(revision.blocker)}
         />
       )}
       {hasPermission(session, contentPublishPermission) && (
