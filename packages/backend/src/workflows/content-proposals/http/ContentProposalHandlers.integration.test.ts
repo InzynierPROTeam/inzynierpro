@@ -719,6 +719,42 @@ integration('content proposals of AI clients', shared => {
       }),
     )
 
+    it.effect('refuses expert judgement alone for a written question', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { session } = yield* connected
+
+        const proposed = yield* session.callTool('propose_written_question', {
+          ...writtenArguments(source),
+          references: [],
+          pathIds: [source.pathId],
+          classification: {
+            difficulty: 1,
+            importance: [{ pathId: source.pathId, importance: 'core' }],
+          },
+        })
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const verified = yield* session.callTool('verify_draft', {
+          kind: 'written_question',
+          questionId: proposal.targetId,
+          revisionId: proposal.revisionId,
+          version: 1,
+          guidelinesVersions: [
+            { kind: 'general', version: 1 },
+            { kind: 'verification', version: 1 },
+          ],
+          originalWording: true,
+          reasoning: 'Znana praktyka.',
+        })
+
+        expect(verified.result).toMatchObject({ isError: true })
+        expect(JSON.stringify(verified.result)).toContain('Expert reasoning')
+      }),
+    )
     it.effect('shows why a routed draft is held and lets an admin release it', () =>
       Effect.gen(function* () {
         const source = yield* citedSource
