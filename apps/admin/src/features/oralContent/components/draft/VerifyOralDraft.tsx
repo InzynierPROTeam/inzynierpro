@@ -41,12 +41,8 @@ export const VerifyOralDraft: React.FC<VerifyOralDraftProps> = ({ revision, disa
       success: { title: m['content.verified']() },
       error: (error: VerifyOralDraftError) => ({
         title: Match.value(error).pipe(
-          Match.tag(
-            'OralDraftConflict',
-            'OralQuestionNotFound',
-            'OralDraftVerificationMismatch',
-            () => m['content.conflict'](),
-          ),
+          Match.tag('OralDraftConflict', 'OralQuestionNotFound', () => m['content.conflict']()),
+          Match.tag('OralDraftVerificationMismatch', () => m['content.verificationIncomplete']()),
           Match.tag('QuestionReferenceUnavailable', () => m['content.referenceUnavailable']()),
           Match.tag('QuestionReferenceUnlocated', () => m['content.referenceUnlocated']()),
           Match.tag('CompatibilityCheckRequired', () => m['contentProposals.required']()),

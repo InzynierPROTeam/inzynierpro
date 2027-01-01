@@ -4,17 +4,20 @@ import { adminUrl } from '~e2e/environment'
 import { createStaffAccount } from '~e2e/fixtures/admin/staff'
 import { test } from '~e2e/fixtures/admin/test'
 import { shareSession } from '~e2e/fixtures/shared/browser'
-import { chooseCategory, expectNoSidewaysScroll } from '~e2e/support/admin-content'
+import {
+  chooseCategory,
+  classifyNewQuestion,
+  expectNoSidewaysScroll,
+  verifyOralDraft,
+} from '~e2e/support/admin-content'
 
 const categoryName = 'Proces inwestycyjny i pozwolenie na budowę'
 
-const publishOralDraft = async (page: Page, changeKind?: string) => {
-  await page.getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
-  await page
-    .getByRole('dialog')
-    .getByRole('textbox')
-    .fill('Potwierdzono poprawność praktycznej odpowiedzi.')
-  await page.getByRole('dialog').getByRole('button', { name: 'Zweryfikuj', exact: true }).click()
+const publishOralDraft = async (
+  page: Page,
+  { changeKind, noChecksReason }: { changeKind?: string; noChecksReason?: string },
+) => {
+  await verifyOralDraft(page, noChecksReason)
   await page.getByRole('button', { name: 'Opublikuj', exact: true }).click()
 
   if (changeKind) {
@@ -57,8 +60,11 @@ for (const width of [1280, 375]) {
     await page
       .getByRole('textbox', { name: 'Opracowanie odpowiedzi' })
       .fill('Odbiór wymaga sporządzenia protokołu.')
+    await classifyNewQuestion(page)
     await page.getByRole('button', { name: 'Utwórz wersję roboczą' }).click()
-    await publishOralDraft(page)
+    await publishOralDraft(page, {
+      noChecksReason: 'Pytania sprawdzające powstaną po publikacji.',
+    })
 
     const checks = page.getByRole('region', { name: 'Pytania sprawdzające' })
     await checks.getByRole('link', { name: 'Dodaj pytanie sprawdzające' }).click()
@@ -83,7 +89,7 @@ for (const width of [1280, 375]) {
     await answer.pressSequentially(' Protokół podpisują uczestnicy.')
     await page.getByRole('button', { name: 'Zapisz wersję roboczą' }).click()
     await expect(page.getByRole('button', { name: 'Zweryfikuj', exact: true })).toBeEnabled()
-    await publishOralDraft(page, 'Zmiana merytoryczna')
+    await publishOralDraft(page, { changeKind: 'Zmiana merytoryczna' })
     await expect(checks.getByText('Do ponownego zatwierdzenia', { exact: true })).toBeVisible()
 
     await page.goto('/tresci/pytania-sprawdzajace?reapproval=required')
