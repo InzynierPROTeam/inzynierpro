@@ -11,6 +11,7 @@ import {
   candidateBatches as b,
   candidateEvents as e,
   candidateLinks as l,
+  candidateCatalogueTargets as t,
 } from '~backend/database/tables/editorial-work.js'
 import { writtenQuestions, oralQuestions } from '~backend/database/tables/learning-content.js'
 import { pathOralCategories as o } from '~backend/database/tables/learning-content.js'
@@ -141,9 +142,9 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
           ${kind ? sql`AND ${c.kind} = ${kind}` : sql``}
           ${source ? sql`AND ${c.origin} = ${source}` : sql``}
           ${batchId ? sql`AND ${c.batchId} = ${batchId}` : sql``}
-          ${filters.documentId ? sql`AND ${c.metadata}#>>'{classification,documentId}'=${filters.documentId}` : sql``}
-          ${filters.categoryId ? sql`AND ${c.metadata}#>>'{classification,categoryId}'=${filters.categoryId}` : sql``}
-          ${filters.subcategoryId ? sql`AND ${c.metadata}#>>'{classification,subcategoryId}'=${filters.subcategoryId}` : sql``}
+          ${filters.documentId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.documentId}=${filters.documentId})` : sql``}
+          ${filters.categoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.categoryId}=${filters.categoryId})` : sql``}
+          ${filters.subcategoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.subcategoryId}=${filters.subcategoryId})` : sql``}
           ${filters.path ? sql`AND (${c.metadata}#>'{classification,paths}' ? ${filters.path} OR ${c.metadata}->>'qualificationPathId'=${filters.path})` : sql``}
           ${filters.specialty ? sql`AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(${c.metadata}#>'{classification,paths}') path WHERE split_part(path,'/',2)=${filters.specialty})` : sql``}
           ${filters.importance ? sql`AND ${c.metadata}#>>'{assessment,usefulness}'=${filters.importance}` : sql``}
