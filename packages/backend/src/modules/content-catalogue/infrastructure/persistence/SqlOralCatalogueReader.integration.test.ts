@@ -72,6 +72,32 @@ const publishSubstantive = Effect.fnUntraced(function* (
 
 integration('SqlOralCatalogueReader', shared => {
   shared.layer(examRuntime)(it => {
+    it.effect('uses only the largest approved independent count alongside later reports', () =>
+      Effect.gen(function* () {
+        const oralCatalogueReader = yield* OralCatalogueReader
+        const { first, second } = yield* twoCategories
+        yield* Statements.linkCandidateEvidence(first.id, first.revisionId)
+        const chamber = Arr.getUnsafe((yield* oralCatalogueReader.chambers({ limit })).data, 0)
+        const learningContentRepository = yield* LearningContentRepository
+        yield* learningContentRepository.linkOralQuestionToChamber({
+          questionId: first.id,
+          districtChamberId: chamber.id,
+          sourceKind: 'recollection',
+        })
+        expect(
+          Option.getOrThrow(yield* oralCatalogueReader.question(first.id)).examReports,
+        ).toEqual({
+          historical: 4,
+          confirmed: 1,
+          official: 0,
+        })
+        expect(
+          Option.getOrThrow(yield* oralCatalogueReader.question(second.id)).examReports.historical,
+        ).toBe(0)
+        expect((yield* oralCatalogueReader.regionalLinks(first.id, { limit })).data).toHaveLength(1)
+      }),
+    )
+
     it.effect('finds the questions citing a document or one of its units', () =>
       Effect.gen(function* () {
         const oralCatalogueReader = yield* OralCatalogueReader
@@ -331,6 +357,13 @@ integration('SqlOralCatalogueReader', shared => {
             label: Option.none(),
           },
         ])
+        expect(
+          Option.getOrThrow(yield* oralCatalogueReader.question(first.id)).examReports,
+        ).toEqual({
+          official: 1,
+          historical: 0,
+          confirmed: 0,
+        })
         expect((yield* oralCatalogueReader.regionalLinks(first.id, { limit })).data).toMatchObject([
           {
             districtChamberId: chamber.id,

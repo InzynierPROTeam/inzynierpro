@@ -25,9 +25,9 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import { confirmedExamReports } from '~backend/database/tables/editorial-work.js'
 import {
   oralQuestionCategories,
-  oralQuestionRegionalLinks,
   oralQuestions,
   oralRevisions,
 } from '~backend/database/tables/learning-content.js'
@@ -63,7 +63,7 @@ const notes = oralQuestionNotes.as('n')
 
 const favorites = oralFavoriteQuestions.as('f')
 
-const regionalLinks = oralQuestionRegionalLinks.as('l')
+const regionalLinks = confirmedExamReports.as('l')
 
 const answeredCount = Table.expression(QuestionCount)`
   SELECT COUNT(*)::integer

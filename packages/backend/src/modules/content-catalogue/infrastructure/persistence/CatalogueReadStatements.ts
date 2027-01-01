@@ -20,6 +20,10 @@ import { QualificationScopeCode } from '@inzpro/domain/modules/qualification-pat
 import { SpecializationCode } from '@inzpro/domain/modules/qualification-paths/specialization'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import {
+  approvedCandidateEvidence as evidence,
+  confirmedExamReports as examReports,
+} from '~backend/database/tables/editorial-work.js'
 import { workItems, workSources, workTargets } from '~backend/database/tables/editorial-work.js'
 import { users } from '~backend/database/tables/identity.js'
 import {
@@ -326,6 +330,16 @@ export const catalogueFragments = (sql: SqlClient.SqlClient) => {
 export const makeCatalogueStatements = (sql: SqlClient.SqlClient) => {
   const { linkedWork } = catalogueFragments(sql)
 
+  const reportCounts = Table.select({
+    historical: Table.expression(Schema.Int)`COALESCE(MAX(baseline), 0)::float8`,
+    confirmed: Table.expression(
+      Schema.Int,
+    )`COUNT(DISTINCT ${examReports.reportId}) FILTER (WHERE ${examReports.sourceKind} = 'recollection')::int`,
+    official: Table.expression(
+      Schema.Int,
+    )`COUNT(DISTINCT ${examReports.reportId}) FILTER (WHERE ${examReports.sourceKind} = 'official')::int`,
+  })
+
   const referencesBy = (revisionColumn: Table.Column) =>
     SqlSchema.findAll({
       Request: Uuid,
@@ -366,6 +380,19 @@ export const makeCatalogueStatements = (sql: SqlClient.SqlClient) => {
   `
 
   return {
+    findReports: SqlSchema.findOne({
+      Request: Uuid,
+      Result: reportCounts.Result,
+      execute: questionId => sql`
+        SELECT ${reportCounts.columns}
+        FROM (
+          SELECT MAX(${evidence.independentReports}) AS baseline
+          FROM ${evidence}
+          WHERE ${evidence.questionId} = ${questionId}
+        ) history
+        LEFT JOIN ${examReports} ON ${examReports.questionId} = ${questionId}
+      `,
+    }),
     findWrittenRevisionReferences: referencesBy(references.writtenRevisionId),
     findOralRevisionReferences: referencesBy(references.oralRevisionId),
     paginateWorkItems: offsetQuery(sql, {

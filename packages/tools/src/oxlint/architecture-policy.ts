@@ -341,13 +341,13 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   },
   {
     reader: 'modules/oral-study/infrastructure/persistence/MaterialReadStatements.ts',
-    owners: ['learning-content'],
+    owners: ['learning-content', 'editorial-work'],
     reason:
       'Study material is the published questions of a path with the learner coverage of each.',
   },
   {
     reader: 'modules/oral-study/infrastructure/persistence/session/SessionReadStatements.ts',
-    owners: ['learning-content'],
+    owners: ['learning-content', 'editorial-work'],
     reason:
       'A session shows its pinned question revisions, category and withdrawals with the learner assessments.',
   },
@@ -369,7 +369,7 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   },
   {
     reader: 'modules/oral-study/infrastructure/persistence/material/QuestionDetailsStatements.ts',
-    owners: ['learning-content'],
+    owners: ['learning-content', 'editorial-work'],
     reason: 'Question details join the current published revision with the learner history.',
   },
   {

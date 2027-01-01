@@ -13,10 +13,10 @@ import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/
 import { RichContent } from '@inzpro/rich-content/rich-content'
 import { Option, Schema } from 'effect'
 import { type SqlClient, SqlSchema, type Statement } from 'effect/sql'
+import { confirmedExamReports } from '~backend/database/tables/editorial-work.js'
 import {
   availableOralQuestions,
   oralQuestionCategories,
-  oralQuestionRegionalLinks,
   oralQuestions,
   oralRevisions,
   pathOralCategories,
@@ -50,7 +50,7 @@ const coverage = oralQuestionCoverage.as('cv')
 
 const coveredRevisions = oralRevisions.as('cr')
 
-const regionalLinks = oralQuestionRegionalLinks.as('l')
+const regionalLinks = confirmedExamReports.as('l')
 
 const favorites = oralFavoriteQuestions.as('f')
 
