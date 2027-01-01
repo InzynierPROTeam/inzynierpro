@@ -273,7 +273,9 @@ integration('content proposals of AI clients', shared => {
         }).pipe(
           Effect.map(rows =>
             rows
-              .filter(row => [questionId, oral.questionId].includes(row.proposal.questionId))
+              .filter(row =>
+                new Set<string>([questionId, oral.questionId]).has(row.proposal.questionId),
+              )
               .map(row => row.proposal.field)
               .toSorted(),
           ),
