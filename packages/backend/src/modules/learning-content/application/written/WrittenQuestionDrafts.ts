@@ -77,6 +77,12 @@ export class WrittenQuestionDrafts extends Context.Service<
       actorId: UserId,
       questionId: WrittenQuestionId,
     ) => Effect.Effect<WrittenDraftRef, InfrastructureError | WrittenQuestionNotFound>
+    readonly discard: (
+      target: WrittenDraftRef,
+    ) => Effect.Effect<
+      { readonly questionRemoved: boolean },
+      InfrastructureError | WrittenQuestionNotFound | StaleDraft
+    >
     readonly publish: (
       target: WrittenDraftRef,
       changeKind: Option.Option<RevisionChangeKind>,
@@ -209,6 +215,29 @@ export class WrittenQuestionDrafts extends Context.Service<
             })
           },
         ),
+
+        discard: Effect.fn('LearningContent.WrittenQuestionDrafts.discard')(function* (target) {
+          const found = yield* writtenQuestionRepository.lockQuestion(target.questionId)
+
+          if (Option.isNone(found)) {
+            return yield* new WrittenQuestionNotFound()
+          }
+
+          const question = found.value
+
+          yield* QuestionLifecycleDecider.decide(
+            question,
+            QuestionLifecycleCommand.DiscardDraft(target),
+          )
+
+          if (question.published) {
+            yield* writtenQuestionRepository.discardDraft(target.revisionId)
+          } else {
+            yield* writtenQuestionRepository.removeUnpublishedQuestion(target.questionId)
+          }
+
+          return { questionRemoved: !question.published }
+        }),
 
         publish: Effect.fn('LearningContent.WrittenQuestionDrafts.publish')(
           function* (target, changeKind) {

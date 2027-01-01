@@ -113,7 +113,7 @@ integration('changes that concern one question', shared => {
           })
         }
 
-        yield* client.OralQuestionEditing.DiscardOralDraft({
+        yield* client.OralDrafts.DiscardOralDraft({
           params: { questionId: first.questionId, revisionId: first.revisionId },
           query: { version: first.version },
         })

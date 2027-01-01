@@ -1,11 +1,18 @@
 import type { Uuid } from '@inzpro/domain/common/id'
-import { convertedCandidate, type CandidateKind } from '@inzpro/domain/modules/candidates/candidate'
+import {
+  convertedCandidate,
+  duplicateCandidate,
+  newCandidate,
+  type CandidateKind,
+} from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Context, Effect, Layer, Schema } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import { CandidateRepository } from './ports/CandidateRepository.js'
+
+const discardedDraftNote = 'Draft discarded'
 
 export class CandidateConversionRefused extends Schema.TaggedError<
   CandidateConversionRefused,
@@ -39,6 +46,10 @@ export class CandidateConversions extends Context.Service<
       kind: CandidateKind,
       revisionId: Uuid,
     ) => Effect.Effect<void, InfrastructureError | CandidateConversionRefused>
+    readonly revert: (
+      actorId: UserId,
+      removedIds: readonly Uuid[],
+    ) => Effect.Effect<void, InfrastructureError>
   }
 >()('backend/editorial-work/CandidateConversions') {
   static readonly layer = Layer.effect(
@@ -98,6 +109,15 @@ export class CandidateConversions extends Context.Service<
             return yield* new CandidateConversionRefused()
           }
         }),
+        revert: Effect.fn('EditorialWork.CandidateConversions.revert')(
+          function* (actorId, removedIds) {
+            yield* candidateRepository.reopen(actorId, removedIds, {
+              from: [convertedCandidate, duplicateCandidate],
+              to: newCandidate,
+              note: discardedDraftNote,
+            })
+          },
+        ),
       })
     }),
   )

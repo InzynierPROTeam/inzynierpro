@@ -49,6 +49,7 @@ const refusals = ({ WrittenDrafts }: Client) =>
     tagOf(WrittenDrafts.CreateWrittenQuestion({ payload: question })),
     tagOf(WrittenDrafts.OpenWrittenDraft({ params, query: {} })),
     tagOf(WrittenDrafts.PublishWrittenDraft({ params, payload: publication })),
+    tagOf(WrittenDrafts.DiscardWrittenDraft({ params, query: { version: publication.version } })),
   ])
 
 integration('the written draft endpoints', shared => {
@@ -81,6 +82,7 @@ integration('the written draft endpoints', shared => {
           'QuestionDocumentNotFound',
           'WrittenQuestionNotFound',
           'StaffPermissionRequired',
+          'WrittenQuestionNotFound',
         ])
       }),
     )

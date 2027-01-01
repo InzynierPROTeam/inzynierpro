@@ -104,7 +104,7 @@ export type SaveWrittenDraftRes = Effect.Success<ReturnType<typeof saveWrittenDr
 export type SaveWrittenDraftError = Effect.Error<ReturnType<typeof saveWrittenDraft>>
 
 export const discardWrittenDraft = (req: DiscardWrittenDraftRequest) =>
-  apiAction(api => api.WrittenQuestionEditing.DiscardWrittenDraft(req))
+  apiAction(api => api.WrittenDrafts.DiscardWrittenDraft(req))
 
 export type DiscardWrittenDraftRequest = InferEndpointRequest<typeof DiscardWrittenDraftEndpoint>
 
