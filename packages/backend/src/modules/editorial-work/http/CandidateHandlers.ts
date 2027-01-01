@@ -13,6 +13,7 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 import * as ApproveCategoryReviewCommand from '../application/ApproveCategoryReviewCommand.js'
 import * as CandidateQueue from '../application/CandidateQueue.js'
 import * as DecideCandidateCommand from '../application/DecideCandidateCommand.js'
+import * as ExpireCandidatesCommand from '../application/ExpireCandidatesCommand.js'
 import * as SubmitCandidatesCommand from '../application/SubmitCandidatesCommand.js'
 import { CategoryReviewPayload } from '../domain/CategoryReview.js'
 import * as CategoryReviewResponseMapper from './CategoryReviewResponseMapper.js'
@@ -53,21 +54,29 @@ export const layer = HttpApiBuilder.group(ServerApi, 'Candidates', handlers =>
     )
     .handle('ListCandidateBatches', ({ query }) =>
       Effect.gen(function* () {
+        yield* ExpireCandidatesCommand.execute()
+
         return yield* CandidateQueue.batches((yield* CurrentUser).id, query)
       }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
     )
     .handle('ListCandidates', ({ query }) =>
       Effect.gen(function* () {
+        yield* ExpireCandidatesCommand.execute()
+
         return yield* CandidateQueue.list((yield* CurrentUser).id, query)
       }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
     )
     .handle('GetCandidate', ({ params }) =>
       Effect.gen(function* () {
+        yield* ExpireCandidatesCommand.execute()
+
         return Option.getOrNull(yield* CandidateQueue.detail((yield* CurrentUser).id, params.id))
       }).pipe(Effect.catchTags({ StaffPermissionMissing: denied })),
     )
     .handle('ListCandidateHistory', ({ params, query }) =>
       Effect.gen(function* () {
+        yield* ExpireCandidatesCommand.execute()
+
         const history = yield* CandidateQueue.history((yield* CurrentUser).id, params.id, query)
 
         return mapOffsetPage(history, event => ({

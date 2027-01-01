@@ -1,6 +1,10 @@
 import type { ContentProposal } from '@inzpro/api-contracts/modules/content-proposals/responses'
 import type { Uuid } from '@inzpro/domain/common/id'
-import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import {
+  hasPermission,
+  contentEditPermission,
+  workItemsHandlePermission,
+} from '@inzpro/domain/common/permission'
 import { contentProposalQueryOptions } from '@inzpro/queries/modules/content-proposals/queries'
 import { formatDateTime } from '@inzpro/utils/date'
 import { Link } from '@tanstack/react-router'
@@ -88,6 +92,17 @@ const Proposal: React.FC<ProposalProps> = ({ proposal }) => {
           />
         </div>
       )}
+      {hasPermission(session, contentEditPermission) &&
+        proposal.candidateIds.map(id => (
+          <Link
+            className="text-sm wrap-anywhere underline"
+            key={id}
+            to="/candidates/$id"
+            params={{ id }}
+          >
+            {m['candidates.linkedCandidate']({ id })}
+          </Link>
+        ))}
       <ProposalSources sources={proposal.sources} />
     </section>
   )

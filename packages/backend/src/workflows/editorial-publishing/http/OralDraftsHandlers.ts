@@ -21,6 +21,7 @@ import { OralClassification } from '~backend/modules/learning-content/public.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreateOralQuestionCommand from '../application/CreateOralQuestionCommand.js'
+import * as DiscardOralDraftCommand from '../application/DiscardOralDraftCommand.js'
 import * as OpenOralDraftCommand from '../application/OpenOralDraftCommand.js'
 import * as PublishOralDraftCommand from '../application/PublishOralDraftCommand.js'
 import * as DraftRequestMapper from './DraftRequestMapper.js'
@@ -93,6 +94,21 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralDrafts', handlers =>
           OutdatedVerification: () => Effect.fail(new DraftVerificationOutdated()),
           InvalidDraftContent: () => Effect.fail(new OralDraftContentInvalid()),
           MismatchedChangeKind: () => Effect.fail(new ChangeKindMismatch()),
+        }),
+      ),
+    )
+    .handle('DiscardOralDraft', ({ params, query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          DiscardOralDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: query.version },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          OralQuestionNotFound: () => Effect.fail(new OralQuestionNotFound()),
+          StaleDraft: () => Effect.fail(new OralDraftConflict()),
         }),
       ),
     ),

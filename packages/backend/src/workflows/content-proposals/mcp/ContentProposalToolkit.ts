@@ -1,4 +1,6 @@
 import { Uuid } from '@inzpro/domain/common/id'
+import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesKind,
   GuidelinesVersionNumber,
@@ -21,16 +23,23 @@ import {
 import { maximumQuestionReferences } from '@inzpro/domain/modules/learning-content/question-reference'
 import { QuestionReferenceKind } from '@inzpro/domain/modules/learning-content/question-reference'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
+import { RegionalSourceKind } from '@inzpro/domain/modules/learning-content/regional-question-link'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
+import { RecalledQuestionSetId } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
 import { Tool, Toolkit } from 'effect/ai'
-import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
+import {
+  CandidateConversions,
+  GuidelinesVersions,
+  ProposalWork,
+} from '~backend/modules/editorial-work/public.js'
 import {
   WrittenClassification,
   OralClassification,
 } from '~backend/modules/learning-content/public.js'
 import {
+  RegionalLinks,
   ContentProposals,
   KnowledgeCheckDrafts,
   OralQuestionDrafts,
@@ -43,6 +52,14 @@ import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 import { ProposalLimits } from '~backend/runtime/mcp/ProposalLimits.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
 
+const regionalFields = {
+  examSessionId: Schema.optionalKey(ExamSessionId),
+  districtChamberId: DistrictChamberId,
+  sourceKind: Schema.optionalKey(RegionalSourceKind),
+  recalledSetId: Schema.optionalKey(RecalledQuestionSetId),
+}
+
+export const RegionalLink = Schema.Struct(regionalFields)
 const AnswerInput = Schema.Struct({ text: Schema.String, isCorrect: Schema.Boolean })
 
 export const ReferenceInput = Schema.Struct({
@@ -81,6 +98,7 @@ const provenanceDescription =
   'Pass every {kind, version} read in guidelinesVersions, including general and the proposal kind, from read_guidelines and, in sources, every unit you read with its edition, including each unit a reference names. Markdown fields accept only what the editor supports.'
 
 const dependencies = [
+  RegionalLinks,
   CurrentStaff,
   ProposalLimits,
   StaffAccess,
@@ -89,6 +107,7 @@ const dependencies = [
   WrittenQuestionDrafts,
   OralQuestionDrafts,
   KnowledgeCheckDrafts,
+  CandidateConversions,
   GuidelinesVersions,
   ProposalWork,
   ContentProposals,
@@ -109,11 +128,24 @@ const propose = <Name extends string, Parameters extends Schema.Struct.Fields>(
     dependencies,
   }).annotate(Tool.Destructive, false)
 
+const candidates = {
+  candidateIds: Schema.optionalKey(Schema.NonEmptyArray(Uuid)),
+  pathReason: Schema.optionalKey(Schema.NonEmptyString),
+}
+
 const pathIds = Schema.optionalKey(Schema.Array(QualificationPathId))
 
 export const ContentProposalToolkit = Toolkit.make(
+  Tool.make('add_regional_link', {
+    description: 'Record a chamber report on an oral question without changing its revision.',
+    parameters: Schema.Struct({ ...regionalFields, questionId: OralQuestionId }),
+    success: Schema.Struct({ questionId: OralQuestionId }),
+    failure: ToolRefused,
+    dependencies,
+  }).annotate(Tool.Destructive, false),
   propose('propose_written_question', 'Proposes a new written question with three answers.', {
     documentId: ReferenceDocumentId,
+    ...candidates,
     pathIds,
     body: Schema.String,
     classification: Schema.optionalKey(WrittenClassification),
@@ -123,7 +155,9 @@ export const ContentProposalToolkit = Toolkit.make(
     ...provenanceFields,
   }),
   propose('propose_oral_question', 'Proposes a new oral question with its model answer.', {
+    regionalLinks: Schema.optionalKey(Schema.Array(RegionalLink)),
     categoryId: OralQuestionCategoryId,
+    ...candidates,
     subcategoryId: Schema.optionalKey(OralSubcategoryId),
     pathIds,
     body: Schema.String,
@@ -163,6 +197,7 @@ export const ContentProposalToolkit = Toolkit.make(
       expansion: Schema.optionalKey(Schema.NullOr(Schema.String)),
       answer: Schema.optionalKey(Schema.String),
       references,
+      ...candidates,
       workItemId: Schema.optionalKey(WorkItemId),
       ...provenanceFields,
     },

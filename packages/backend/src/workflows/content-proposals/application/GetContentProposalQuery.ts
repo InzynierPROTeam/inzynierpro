@@ -2,6 +2,7 @@ import type { Uuid } from '@inzpro/domain/common/id'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { toMarkdown } from '@inzpro/rich-content/to-markdown'
 import { Array as Arr, Effect, Option } from 'effect'
+import { CandidateSourcesService } from '~backend/modules/editorial-work/public.js'
 import {
   ContentProposalLookup,
   type ContentProposal,
@@ -92,6 +93,7 @@ export const execute = Effect.fn('ContentProposals.GetContentProposalQuery.execu
   const proposal = found.value
 
   return yield* Effect.all({
+    candidateIds: (yield* CandidateSourcesService).forDraft(revisionId),
     sources: Effect.forEach(proposal.sources, describeSource),
     basisChange: describeBasis(proposal.basis),
   }).pipe(

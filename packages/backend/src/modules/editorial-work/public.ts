@@ -65,3 +65,10 @@ export { type ReplyOverride, WorkItemCommand } from './domain/WorkItemDecider.js
 export { WorkChangeRefused } from './domain/WorkItemErrors.js'
 
 export { isActiveWork } from './domain/WorkItemKinds.js'
+
+export {
+  CandidateConversions,
+  type CandidateSelection,
+} from './application/CandidateConversions.js'
+
+export { CandidateSourcesService } from './application/CandidateSourcesService.js'

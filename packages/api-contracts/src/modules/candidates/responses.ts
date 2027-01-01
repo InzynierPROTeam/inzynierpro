@@ -28,14 +28,18 @@ export const BatchesPage = OffsetPaginatedResponse(
 
 export type BatchesPage = typeof BatchesPage.Type
 
-export const CandidateDetail = Schema.NullOr(
-  Schema.Struct({
-    ...Summary.fields,
-    metadata: Schema.JsonObject,
-    images: Schema.Array(Schema.Struct({ assetId: Uuid, url: Schema.String })),
-    links: Schema.Array(Schema.Struct({ targetId: Uuid, targetType: Schema.String })),
-  }),
-)
+export const CandidateContext = Schema.Struct({
+  claimedBy: Schema.NullOr(Uuid),
+  claimExpiresAt: Schema.NullOr(UtcIsoDateTime),
+  ...Summary.fields,
+  metadata: Schema.JsonObject,
+  images: Schema.Array(Schema.Struct({ assetId: Uuid, url: Schema.String })),
+  links: Schema.Array(
+    Schema.Struct({ questionId: Schema.NullOr(Uuid), targetId: Uuid, targetType: Schema.String }),
+  ),
+})
+
+export const CandidateDetail = Schema.NullOr(CandidateContext)
 
 export const CandidateHistoryPage = OffsetPaginatedResponse(
   Schema.Struct({

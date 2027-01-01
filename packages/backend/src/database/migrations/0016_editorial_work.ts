@@ -168,6 +168,8 @@ export default Effect.gen(function* () {
     id uuid PRIMARY KEY DEFAULT uuidv7(),
     batch_id uuid NOT NULL,
     origin text NOT NULL,
+    claimed_by uuid REFERENCES users ON DELETE SET NULL,
+    claim_expires_at timestamptz(3),
     recalled_position smallint,
     UNIQUE (batch_id, recalled_position),
     CHECK ((origin = 'recalled') = (recalled_position IS NOT NULL)),
@@ -180,6 +182,7 @@ export default Effect.gen(function* () {
     FOREIGN KEY (batch_id,origin) REFERENCES candidate_batches(id,origin),
     CHECK ((origin = 'initial') = (external_id IS NOT NULL))
   )`
+  yield* sql`CREATE INDEX candidate_expiry ON question_candidates(claim_expires_at) WHERE status='claimed'`
   yield* sql`CREATE INDEX candidate_queue ON question_candidates(batch_id,status,kind,id)`
   yield* sql`CREATE TABLE candidate_events (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -195,11 +198,25 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX candidate_history ON candidate_events(candidate_id,id)`
   yield* sql`CREATE TABLE candidate_links (
     candidate_id uuid NOT NULL REFERENCES question_candidates ON DELETE CASCADE,
-    target_type text NOT NULL CHECK (target_type IN ('draft','question','work_item')),
+    target_type text NOT NULL CHECK (target_type IN ('draft','question','work_item','candidate')),
     target_id uuid NOT NULL,
     PRIMARY KEY (candidate_id,target_type,target_id)
   )`
   yield* sql`CREATE INDEX candidate_links_by_target ON candidate_links (target_id, target_type)`
+  yield* sql`CREATE VIEW candidate_catalogue_targets AS
+    SELECT c.id AS candidate_id,
+      COALESCE(b.catalogue->'documentMappings'->>given.document_id, given.document_id) AS document_id,
+      COALESCE((SELECT a.mappings->'categories'->>given.category_id FROM oral_category_approvals a
+        WHERE a.mappings->'categories'->>given.category_id IS NOT NULL
+        ORDER BY a.source_id = c.batch_id DESC, a.approved_at DESC LIMIT 1), given.category_id) AS category_id,
+      COALESCE((SELECT a.mappings->'subcategories'->>given.subcategory_id FROM oral_category_approvals a
+        WHERE a.mappings->'subcategories'->>given.subcategory_id IS NOT NULL
+        ORDER BY a.source_id = c.batch_id DESC, a.approved_at DESC LIMIT 1), given.subcategory_id) AS subcategory_id
+    FROM question_candidates c
+    JOIN candidate_batches b ON b.id = c.batch_id
+    CROSS JOIN LATERAL (SELECT c.metadata#>>'{classification,documentId}' AS document_id,
+      c.metadata#>>'{classification,categoryId}' AS category_id,
+      c.metadata#>>'{classification,subcategoryId}' AS subcategory_id) given`
   yield* sql`CREATE VIEW approved_candidate_evidence AS
     WITH RECURSIVE resolved(candidate_id, question_id) AS (
       SELECT l.candidate_id, COALESCE(w.question_id, o.question_id, l.target_id)
@@ -240,7 +257,7 @@ export default Effect.gen(function* () {
     JOIN recalled_question_sets s ON s.id = a.source_id
     UNION
     SELECT l.question_id, COALESCE(s.id, l.id), l.source_kind,
-      COALESCE(s.created_at, l.created_at), l.district_chamber_id, s.exam_session_id
+      COALESCE(s.created_at, l.created_at), l.district_chamber_id, COALESCE(s.exam_session_id, l.exam_session_id)
     FROM oral_question_regional_links l
     LEFT JOIN recalled_question_sets s ON s.id = l.recalled_question_set_id`
   yield* sql`CREATE FUNCTION study_importance(classification jsonb, path_id uuid)

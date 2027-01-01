@@ -4,7 +4,9 @@ import { Effect, Layer } from 'effect'
 import { StaffChanges } from '~backend/modules/staff/public.js'
 import { makeJournal } from '~backend/testing/Journal.js'
 
+import { CandidateEditingService } from './CandidateEditingService.js'
 import * as DecideCandidateCommand from './DecideCandidateCommand.js'
+import { CandidateReader } from './ports/CandidateReader.js'
 import { CandidateRepository } from './ports/CandidateRepository.js'
 
 for (const changed of [true, false]) {
@@ -14,6 +16,7 @@ for (const changed of [true, false]) {
 
     const layer = Layer.mergeAll(
       journal.transaction,
+      Layer.mock(CandidateReader)({}),
       Layer.mock(StaffChanges)({
         perform: (_, permission, operation, change) =>
           journal.note(permission).pipe(
@@ -38,6 +41,6 @@ for (const changed of [true, false]) {
           ? ['begin', 'content:edit', 'history', 'decide_candidate', 'commit']
           : ['begin', 'content:edit', 'rollback'],
       )
-    }).pipe(Effect.provide(layer))
+    }).pipe(Effect.provide(CandidateEditingService.layer.pipe(Layer.provideMerge(layer))))
   })
 }

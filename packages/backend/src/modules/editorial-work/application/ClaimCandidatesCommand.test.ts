@@ -1,0 +1,32 @@
+import { expect, it } from '@effect/vitest'
+import { UserId } from '@inzpro/domain/modules/identity/user'
+import { Effect, Layer } from 'effect'
+import { StaffChanges } from '~backend/modules/staff/public.js'
+import { makeJournal } from '~backend/testing/Journal.js'
+
+import { CandidateEditingService } from './CandidateEditingService.js'
+import * as ClaimCandidatesCommand from './ClaimCandidatesCommand.js'
+
+it.effect('records the candidate operation before committing', () => {
+  const actorId = UserId.make('0190a000-0000-7000-8000-000000000001')
+  const journal = makeJournal()
+
+  const layer = Layer.mergeAll(
+    journal.transaction,
+    Layer.mock(StaffChanges)({
+      perform: (_, permission, operation, change) =>
+        journal.note(permission).pipe(
+          Effect.andThen(operation),
+          Effect.tap(value => journal.note(change(value).operation)),
+        ),
+    }),
+    Layer.mock(CandidateEditingService)({
+      claim: () => Effect.succeed([]),
+    }),
+  )
+
+  return Effect.gen(function* () {
+    yield* ClaimCandidatesCommand.execute({ actorId, filters: { limit: 5 } })
+    expect(journal.entries).toEqual(['begin', 'content:edit', 'next_candidates', 'commit'])
+  }).pipe(Effect.provide(layer))
+})

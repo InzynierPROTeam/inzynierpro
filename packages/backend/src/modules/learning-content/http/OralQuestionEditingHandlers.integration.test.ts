@@ -51,7 +51,7 @@ integration('OralQuestionEditingHandlers', shared => {
         })
 
         const stale = yield* Effect.flip(
-          client.OralQuestionEditing.DiscardOralDraft({
+          client.OralDrafts.DiscardOralDraft({
             params,
             query: { version: first.version },
           }),

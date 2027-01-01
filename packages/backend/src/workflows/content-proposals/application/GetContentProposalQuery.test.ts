@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@effect/vitest'
 import { Effect, Layer, Option } from 'effect'
+import { CandidateSourcesService } from '~backend/modules/editorial-work/public.js'
 import {
   ContentProposalLookup,
   EditorialQuestions,
@@ -22,6 +23,7 @@ describe('reading a content proposal', () => {
     }).pipe(
       Effect.provide(
         Layer.mergeAll(
+          Layer.mock(CandidateSourcesService)({}),
           Layer.mock(StaffAccess)({ requireContentAccess: () => Effect.void }),
           Layer.mock(ContentProposalLookup)({ find: () => Effect.succeedNone }),
           Layer.mock(EditorialQuestions)({}),

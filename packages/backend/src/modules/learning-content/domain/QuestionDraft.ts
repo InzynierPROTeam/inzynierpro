@@ -1,4 +1,5 @@
 import { type DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   type DocumentEditionId,
   type DocumentPageNumber,
@@ -114,6 +115,7 @@ export type OralDraftRef = OralDraft & {
 export type NewOralRegionalLink = {
   readonly questionId: OralQuestionId
   readonly districtChamberId: DistrictChamberId
+  readonly examSessionId?: Option.Option<ExamSessionId>
   readonly recalledSetId: Option.Option<RecalledQuestionSetId>
   readonly sourceKind: Option.Option<RegionalSourceKind>
 }

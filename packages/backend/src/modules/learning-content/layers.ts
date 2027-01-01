@@ -7,6 +7,7 @@ import { EditorialQuestions } from './application/EditorialQuestions.js'
 import { KnowledgeCheckDrafts } from './application/knowledge-check/KnowledgeCheckDrafts.js'
 import { OralCategoryTree } from './application/oral/OralCategoryTree.js'
 import { OralQuestionDrafts } from './application/oral/OralQuestionDrafts.js'
+import { RegionalLinks } from './application/oral/RegionalLinks.js'
 import { PublishedQuestionRevisions } from './application/PublishedQuestionRevisions.js'
 import { QuestionReferencesService } from './application/QuestionReferencesService.js'
 import { WrittenQuestionDrafts } from './application/written/WrittenQuestionDrafts.js'
@@ -51,6 +52,7 @@ export const services = Layer.mergeAll(
   DocumentQuestionPaths.layer,
   EditorialQuestions.layer,
   OralCategoryTree.layer,
+  RegionalLinks.layer,
   OralQuestionDrafts.layer,
   PublishedQuestionRevisions.layer,
   QuestionReferencesService.layer,

@@ -273,6 +273,7 @@ export const candidateOperations = [
   submitCandidatesOperation,
   'add_candidate',
   'decide_candidate',
+  'next_candidates',
 ] as const
 
 export const saveGuidelinesOperation = 'save_editorial_guidelines'

@@ -225,6 +225,8 @@ class QuestionCandidatesRow extends Model.Class<QuestionCandidatesRow>(
   id: Model.GeneratedByDb(Uuid),
   batchId: Uuid,
   origin: CandidateOrigin,
+  claimedBy: Model.FieldOption(UserId),
+  claimExpiresAt: Model.FieldOption(DateTimeUtc),
   recalledPosition: Model.FieldOption(Schema.Int),
   externalId: Model.FieldOption(Uuid),
   kind: CandidateKind,
@@ -270,6 +272,20 @@ class OralCategoryApprovalsRow extends Model.Class<OralCategoryApprovalsRow>(
 }) {}
 
 export const oralCategoryApprovals = Table.make('oral_category_approvals', OralCategoryApprovalsRow)
+
+class CandidateCatalogueTargetsRow extends Model.Class<CandidateCatalogueTargetsRow>(
+  'backend/database/CandidateCatalogueTargetsRow',
+)({
+  candidateId: Uuid,
+  documentId: Schema.OptionFromNullOr(Schema.String),
+  categoryId: Schema.OptionFromNullOr(Schema.String),
+  subcategoryId: Schema.OptionFromNullOr(Schema.String),
+}) {}
+
+export const candidateCatalogueTargets = Table.make(
+  'candidate_catalogue_targets',
+  CandidateCatalogueTargetsRow,
+)
 
 class ConfirmedExamReportsRow extends Model.Class<ConfirmedExamReportsRow>(
   'backend/database/ConfirmedExamReportsRow',

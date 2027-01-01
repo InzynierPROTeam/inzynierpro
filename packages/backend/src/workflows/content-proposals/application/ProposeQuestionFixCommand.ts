@@ -9,6 +9,10 @@ import { proposeQuestionFixOperation } from '@inzpro/domain/modules/staff/staff-
 import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Effect, Option } from 'effect'
 import {
+  CandidateConversions,
+  type CandidateSelection,
+} from '~backend/modules/editorial-work/public.js'
+import {
   OralQuestionDrafts,
   WrittenQuestionDrafts,
 } from '~backend/modules/learning-content/public.js'
@@ -22,7 +26,7 @@ const writtenKind: QuestionContentRevisionKind = writtenQuestionRevision
 
 const oralKind: QuestionContentRevisionKind = oralQuestionRevision
 
-type Input = {
+type Input = CandidateSelection & {
   readonly actorId: UserId
   readonly fix: QuestionFix
   readonly itemId: Option.Option<WorkItemId>
@@ -34,6 +38,7 @@ export const execute = Effect.fn('ContentProposals.ProposeQuestionFixCommand.exe
   fix,
   itemId,
   provenance,
+  ...selection
 }: Input) {
   const transaction = yield* Transaction
   const staffChanges = yield* StaffChanges
@@ -62,6 +67,12 @@ export const execute = Effect.fn('ContentProposals.ProposeQuestionFixCommand.exe
         }
 
         const draft = yield* revise
+        yield* (yield* CandidateConversions).convert(
+          selection,
+          actorId,
+          draft.kind === writtenQuestionRevision ? 'written' : 'oral',
+          draft.revisionId,
+        )
 
         return yield* ProposalRecording.record({
           ...provenance,

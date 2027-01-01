@@ -73,6 +73,12 @@ export const layer = Layer.effect(
       history: Effect.fn('EditorialWork.SqlCandidateReader.history')(function* (id, page) {
         return yield* statements.paginateHistory(id, page)
       }, wrap),
+      forDraft: Effect.fn('EditorialWork.SqlCandidateReader.forDraft')(function* (id) {
+        return (yield* statements.forDraft(id)).map(row => row.candidateId)
+      }, wrap),
+      matches: Effect.fn('EditorialWork.SqlCandidateReader.matches')(id =>
+        statements.matches(id).pipe(wrap),
+      ),
       find: Effect.fn('EditorialWork.SqlCandidateReader.find')(function* (id) {
         const row = yield* statements.find(id)
 

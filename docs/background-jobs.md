@@ -24,6 +24,8 @@ Jobs use Effect's `PersistedQueue` with its PostgreSQL store, wrapped by `src/ru
 
 ## Queues
 
+- `candidate-expiries` (`editorial-work`) releases expired two-hour claims and records the return to new in candidate history. Workers offer one sweep per hour with ID `candidate-expiry-<hour since the epoch>`. Reads and claims also release expired work. Repeating the sweep leaves active claims untouched.
+
 - `mock-exam-attempt-deadlines` (`mock-exams`): finishes a mock exam attempt at its deadline when nobody returns to it ([mock-exams.md](mock-exams.md#clock-and-timeout)).
 - `account-cleanups` (`account-deletion` workflow): ends a deleted account's login sessions, then removes its private data and the account itself ([architecture.md](architecture.md#api-modules)). The account is removed only after its sessions have ended, so while Redis is unavailable the job fails and is retried. The deletion request offers it in its transaction with the job ID `account-cleanup-<user ID>`, and a delivery for an account that is not pending deletion changes nothing.
 - `account-cleanup-recoveries` (`account-deletion` workflow): offers the cleanup again for every account that has waited for it for more than an hour, so one that failed every attempt does not stay blocked. The worker offers the run every hour with the job ID `account-cleanup-recovery-<Warsaw date>`, and each cleanup it offers has the job ID `account-cleanup-<user ID>-<Warsaw date>`, so an account gets one new round of attempts a day.

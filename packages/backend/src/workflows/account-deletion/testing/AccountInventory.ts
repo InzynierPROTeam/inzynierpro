@@ -51,6 +51,7 @@ export const anonymizedColumns = [
   'oral_question_structure_changes.actor_id',
   'oral_revisions.author_id',
   'oral_revisions.verified_by',
+  'question_candidates.claimed_by',
   'question_reports.user_id',
   'question_revisions.author_id',
   'question_revisions.verified_by',

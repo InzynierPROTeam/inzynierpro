@@ -1,5 +1,8 @@
 import type { CandidateDetail } from '@inzpro/api-contracts/modules/candidates/responses'
 import { hasPermission, workItemsHandlePermission } from '@inzpro/domain/common/permission'
+import { writtenCandidate } from '@inzpro/domain/modules/candidates/candidate'
+import { OralQuestionId } from '@inzpro/domain/modules/learning-content/oral-question'
+import { WrittenQuestionId } from '@inzpro/domain/modules/learning-content/written-question'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import {
   SectionHeader,
@@ -8,9 +11,12 @@ import {
   SectionHeaderTitle,
   SectionHeaderActions,
 } from '@inzpro/ui/components/section-header'
+import { formatDateTime } from '@inzpro/utils/date'
 import { joinWithDivider } from '@inzpro/utils/string'
+import { Link } from '@tanstack/react-router'
 import { ItemLink } from '~admin/features/work/components/ItemLink'
 import { m } from '~admin/paraglide/messages.js'
+import { getLocale } from '~admin/paraglide/runtime.js'
 
 import { detailRoute } from '../utils'
 import { CandidateBadge } from './CandidateBadge'
@@ -74,6 +80,37 @@ export const CandidateProfile = ({ record }: CandidateProfileProps) => {
           <CandidateEvidence metadata={record.metadata} />
         </div>
         <div className="flex min-w-0 flex-col gap-8">
+          {record.claimExpiresAt && (
+            <p className="text-sm wrap-anywhere">
+              {m['candidates.claimDetails']({
+                date: formatDateTime(record.claimExpiresAt, undefined, getLocale()),
+                actor: record.claimedBy ?? '—',
+              })}
+            </p>
+          )}
+          {record.links.map(
+            ({ questionId, targetId }) =>
+              questionId &&
+              (record.kind === writtenCandidate ? (
+                <Link
+                  className="text-sm wrap-anywhere underline"
+                  key={targetId}
+                  to="/content/written-questions/$questionId"
+                  params={{ questionId: WrittenQuestionId.make(questionId) }}
+                >
+                  {m['candidates.linkedDraft']({ id: targetId })}
+                </Link>
+              ) : (
+                <Link
+                  className="text-sm wrap-anywhere underline"
+                  key={targetId}
+                  to="/content/oral-questions/$questionId"
+                  params={{ questionId: OralQuestionId.make(questionId) }}
+                >
+                  {m['candidates.linkedDraft']({ id: targetId })}
+                </Link>
+              )),
+          )}
           <CandidateDecisionForm
             key={record.status}
             status={record.status}

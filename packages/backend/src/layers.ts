@@ -124,6 +124,7 @@ const requestQueues = Layer.mergeAll(
 export const workerApplication = Layer.mergeAll(
   commands,
   requestQueues,
+  EditorialWork.queues,
   UploadPurgeQueue.layer,
   MaterialUpdates.queues,
   ChamberDataChecks.queues,
@@ -226,6 +227,8 @@ export const startJobConsumers = (supervise: Supervise) =>
     supervise('processAccountCleanups', AccountDeletion.consumeAccountCleanups),
     supervise('scheduleAccountCleanupRecoveries', AccountDeletion.scheduleAccountCleanupRecoveries),
     supervise('processAccountCleanupRecoveries', AccountDeletion.consumeAccountCleanupRecoveries),
+    supervise('scheduleCandidateExpiries', EditorialWork.scheduleCandidateExpiries),
+    supervise('processCandidateExpiries', EditorialWork.consumeCandidateExpiries),
     supervise('scheduleRedactionPurges', Submissions.scheduleRedactionPurges),
     supervise('processRedactionPurges', Submissions.consumeRedactionPurges),
     supervise('scheduleUploadPurges', scheduleUploadPurges),

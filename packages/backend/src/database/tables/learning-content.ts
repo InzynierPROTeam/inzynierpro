@@ -1,6 +1,7 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
+import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
   GuidelinesKind,
   GuidelinesVersionNumber,
@@ -276,6 +277,7 @@ class OralQuestionRegionalLinksRow extends Model.Class<OralQuestionRegionalLinks
   districtChamberId: DistrictChamberId,
   sourceKind: Model.FieldOption(RegionalSourceKind),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
+  examSessionId: Model.FieldOption(ExamSessionId),
   recalledQuestionSetId: Model.FieldOption(RecalledQuestionSetId),
 }) {}
 
