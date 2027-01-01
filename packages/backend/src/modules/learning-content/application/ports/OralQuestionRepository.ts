@@ -3,6 +3,7 @@ import type {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
+import type { OralSubcategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QuestionOrigin } from '@inzpro/domain/modules/learning-content/question-draft'
 import type { RecordedChangeKind } from '@inzpro/domain/modules/learning-content/question-revision'
@@ -32,6 +33,7 @@ export class OralQuestionRepository extends Context.Service<
     ) => Effect.Effect<Option.Option<RevisionPublication>, InfrastructureError>
     readonly createQuestion: (question: {
       readonly categoryId: OralQuestionCategoryId
+      readonly subcategoryId?: OralSubcategoryId | undefined
       readonly authorId: UserId
       readonly content: OralDraftContent
       readonly origin: QuestionOrigin

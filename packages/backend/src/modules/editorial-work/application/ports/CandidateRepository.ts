@@ -1,6 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import type { CandidateStatus, CandidateKind } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Schema, type Effect } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -34,6 +35,9 @@ export type Receipt = {
 export class CandidateRepository extends Context.Service<
   CandidateRepository,
   {
+    readonly saveProposal: (id: WorkItemId, proposal: Schema.JsonObject) => Stored<void>
+    readonly lockReview: (id: Uuid) => Stored<void>
+    readonly approve: (id: Uuid, actorId: UserId, mappings: Schema.JsonObject) => Stored<void>
     readonly submit: (
       input: CandidateSubmission,
     ) => Stored<{ readonly batchId: Uuid; readonly candidates: readonly [Receipt, ...Receipt[]] }>

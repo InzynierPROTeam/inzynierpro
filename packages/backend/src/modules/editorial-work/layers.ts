@@ -33,6 +33,8 @@ import { CandidateToolkit } from './mcp/CandidateToolkit.js'
 import * as CandidateTools from './mcp/CandidateTools.js'
 import { GuidelinesToolkit } from './mcp/GuidelinesToolkit.js'
 import * as GuidelinesTools from './mcp/GuidelinesTools.js'
+import { OralCategoryToolkit } from './mcp/OralCategoryToolkit.js'
+import * as OralCategoryTools from './mcp/OralCategoryTools.js'
 
 export const adapters = Layer.mergeAll(
   SqlChamberDataCheckReader.layer,
@@ -70,7 +72,8 @@ export const handlers = Layer.mergeAll(
   GuidelinesHandlers.layer,
 )
 
-export const mcpTools = Layer.merge(
+export const mcpTools = Layer.mergeAll(
+  McpServer.toolkit(OralCategoryToolkit).pipe(Layer.provide(OralCategoryTools.layer)),
   McpServer.toolkit(CandidateToolkit).pipe(Layer.provide(CandidateTools.layer)),
   McpServer.toolkit(GuidelinesToolkit).pipe(Layer.provide(GuidelinesTools.layer)),
 )

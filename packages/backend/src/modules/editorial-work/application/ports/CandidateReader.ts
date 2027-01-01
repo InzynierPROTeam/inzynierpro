@@ -6,9 +6,12 @@ import type {
   CandidateOrigin,
 } from '@inzpro/domain/modules/candidates/candidate'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
+import type { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Context, type Schema, type Effect, type Option, type DateTime } from 'effect'
 import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPagination.js'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
+
+import type { CategoryReview } from '../../domain/CategoryReview.js'
 
 type Stored<A> = Effect.Effect<A, InfrastructureError>
 
@@ -48,6 +51,13 @@ export type CandidateFilters = Page & {
 export class CandidateReader extends Context.Service<
   CandidateReader,
   {
+    readonly categoryReview: (id: Uuid) => Stored<
+      Option.Option<{
+        readonly review: CategoryReview
+        readonly workItemId: Option.Option<WorkItemId>
+        readonly description: Option.Option<string>
+      }>
+    >
     readonly batches: (query: BatchFilters) => Stored<
       OffsetPage<{
         readonly id: Uuid

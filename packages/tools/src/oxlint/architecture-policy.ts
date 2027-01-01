@@ -156,6 +156,13 @@ export type CrossOwnerRead = {
 
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   {
+    reader:
+      'modules/learning-content/infrastructure/persistence/oral/OralCategoryReadStatements.ts',
+    owners: ['sources'],
+    reason:
+      'Category management displays document titles and assigns document roots according to current path scope.',
+  },
+  {
     reader: 'workflows/material-updates/infrastructure/persistence/MaterialUpdateReadStatements.ts',
     owners: ['learning-content', 'sources'],
     reason:

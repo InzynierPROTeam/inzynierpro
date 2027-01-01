@@ -39,6 +39,7 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 class WorkItemsRow extends Model.Class<WorkItemsRow>('backend/database/WorkItemsRow')({
   id: Model.GeneratedByDb(WorkItemId),
+  categoryProposal: nullableJsonColumn(Schema.JsonObject),
   kind: WorkKind,
   title: Model.FieldOption(Schema.String),
   description: Schema.String,
@@ -256,3 +257,14 @@ export const questionCandidates = Table.make('question_candidates', QuestionCand
 export const candidateEvents = Table.make('candidate_events', CandidateEventsRow)
 export const candidateLinks = Table.make('candidate_links', CandidateLinksRow)
 export const candidateImages = Table.make('candidate_images', CandidateImagesRow)
+
+class OralCategoryApprovalsRow extends Model.Class<OralCategoryApprovalsRow>(
+  'backend/database/OralCategoryApprovalsRow',
+)({
+  sourceId: Uuid,
+  mappings: jsonColumn(Schema.JsonObject),
+  approvedBy: Model.FieldOption(UserId),
+  approvedAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const oralCategoryApprovals = Table.make('oral_category_approvals', OralCategoryApprovalsRow)

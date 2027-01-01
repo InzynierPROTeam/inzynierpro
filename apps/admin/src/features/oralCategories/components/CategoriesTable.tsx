@@ -6,6 +6,7 @@ import { createDataTableColumnHelper } from '@inzpro/ui/components/data-table/co
 import { DataTable } from '@inzpro/ui/components/data-table/data-table'
 import { useDataTable } from '@inzpro/ui/components/data-table/use-data-table'
 import { formatNumber } from '@inzpro/utils/number'
+import { joinWithDivider } from '@inzpro/utils/string'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { constVoid } from 'effect/Function'
@@ -38,6 +39,17 @@ const columns = helper.columns([
       >
         {row.original.name}
       </Link>
+    ),
+  }),
+  helper.accessor('kind', {
+    header: m['oralCategories.kind'](),
+    enableSorting: false,
+    cell: ({ row }) => (
+      <DataTableTextCell>
+        {row.original.documentTitle
+          ? joinWithDivider([m['oralCategories.document'](), row.original.documentTitle], ' · ')
+          : m['oralCategories.topic']()}
+      </DataTableTextCell>
     ),
   }),
   helper.accessor('description', {

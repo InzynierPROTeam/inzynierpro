@@ -46,6 +46,13 @@ export const seedOralCatalogue = Effect.fn('Seed.OralCatalogue.seedOralCatalogue
     yield* sql`INSERT INTO oral_question_categories (id,name) VALUES (${category.id},${category.name}) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name`
   }
 
+  for (const index of [1, 2]) {
+    yield* sql`INSERT INTO oral_question_categories (id,name,kind,document_id)
+      SELECT ${catalogueId('32', categories.length + index)},title,'document',id FROM reference_documents
+      WHERE id=${catalogueId('20', index)}
+      ON CONFLICT (document_id) DO NOTHING`
+  }
+
   for (const pathId of oralPathIds) {
     for (const [index, category] of categories.entries()) {
       yield* sql`INSERT INTO path_oral_categories (qualification_path_id,category_id,position) VALUES (${pathId},${category.id},${index + 1})
@@ -82,6 +89,13 @@ export const seedOralCatalogue = Effect.fn('Seed.OralCatalogue.seedOralCatalogue
     }
 
     yield* sql`UPDATE oral_questions SET current_revision_id=${revisionId} WHERE id=${questionId} AND current_revision_id IS NULL`
+
+    for (const index of [1, 2]) {
+      yield* sql`INSERT INTO oral_question_categories (id,name,kind,document_id)
+      SELECT ${catalogueId('32', categories.length + index)},title,'document',id FROM reference_documents
+      WHERE id=${catalogueId('20', index)}
+      ON CONFLICT (document_id) DO NOTHING`
+    }
 
     for (const pathId of oralPathIds) {
       yield* sql`INSERT INTO path_oral_questions (qualification_path_id,category_id,question_id) VALUES (${pathId},${categoryId},${questionId}) ON CONFLICT DO NOTHING`

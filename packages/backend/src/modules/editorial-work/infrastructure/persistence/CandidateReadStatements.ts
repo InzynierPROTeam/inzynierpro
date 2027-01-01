@@ -5,8 +5,11 @@ import {
   CandidateStatus,
   CandidateOrigin,
 } from '@inzpro/domain/modules/candidates/candidate'
+import { OralCategoryKind } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
+import { workItems, oralCategoryApprovals } from '~backend/database/tables/editorial-work.js'
 import {
   questionCandidates as c,
   candidateBatches as b,
@@ -16,6 +19,8 @@ import {
 } from '~backend/database/tables/editorial-work.js'
 import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
+
+import { CategoryReview, CategoryMappings } from '../../domain/CategoryReview.js'
 
 const fields = {
   ...c.pick('id', 'batchId', 'kind', 'status', 'origin', 'question'),
@@ -35,7 +40,55 @@ const links = Table.select(l.pick('targetId', 'targetType'))
 const images = Table.select(i.pick('assetId', 'storageKey'))
 const newest = 'createdAt'
 
+const stagedCatalogue = Schema.Struct({
+  documents: Schema.Array(Schema.Struct({ id: Uuid, title: Schema.String })),
+  categories: Schema.Array(
+    Schema.Struct({
+      id: Uuid,
+      kind: OralCategoryKind,
+      name: Schema.String,
+      documentId: Schema.optionalKey(Uuid),
+    }),
+  ),
+  subcategories: CategoryReview.fields.children,
+  documentMappings: Schema.optionalKey(Schema.Record(Schema.String, ReferenceDocumentId)),
+})
+
+const proposal = Table.select({
+  ...workItems.pick('id', 'description', 'status'),
+  categoryProposal: Table.expression(CategoryReview)`${workItems.categoryProposal}`,
+})
+
+const catalogue = Table.select({ catalogue: Table.expression(stagedCatalogue)`${b.catalogue}` })
+
+const approval = Table.select({
+  mappings: Table.expression(CategoryMappings)`${oralCategoryApprovals.mappings}`,
+})
+
 export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
+  proposal: SqlSchema.findOneOption({
+    Request: Uuid,
+    Result: proposal.Result,
+    execute: id => sql`
+      SELECT ${proposal.columns} FROM ${workItems}
+      WHERE ${workItems.id} = ${id}
+      AND ${workItems.categoryProposal} IS NOT NULL`,
+  }),
+  catalogue: SqlSchema.findOneOption({
+    Request: Uuid,
+    Result: catalogue.Result,
+    execute: id => sql`
+      SELECT ${catalogue.columns} FROM ${b}
+      WHERE ${b.id} = ${id}
+        AND ${b.catalogue} IS NOT NULL`,
+  }),
+  approval: SqlSchema.findOneOption({
+    Request: Uuid,
+    Result: approval.Result,
+    execute: id => sql`
+      SELECT ${approval.columns} FROM ${oralCategoryApprovals}
+      WHERE ${oralCategoryApprovals.sourceId} = ${id}`,
+  }),
   paginateBatches: offsetQuery(sql, {
     Request: Schema.Struct({ id: Schema.optional(Uuid), search: Schema.optional(Schema.String) }),
     Result: batch.Result,
@@ -83,7 +136,7 @@ export const makeCandidateReadStatements = (sql: SqlClient.SqlClient) => ({
     },
     rows: query => sql`SELECT ${summary.columns} ${query.search?.trim() ? sql`, hit.snippet, hit.approximate` : sql``}
 FROM ${c} JOIN ${b} ON ${b.id}=${c.batchId}
-${query.search?.trim() ? sql`JOIN search_material(${query.search.trim()},true,'candidate',NULL,NULL,${query.status ?? null},NULL,NULL,${query.batchId ?? null},${query.kind ?? null},${query.origin ?? null}) hit ON hit.owner_id=${c.id}` : sql``}
+${query.search?.trim() ? sql`JOIN search_material(${query.search.trim()},true,'candidate',NULL,NULL,${query.status ?? null},NULL,NULL,${query.batchId ?? null}, ${query.kind ?? null}, ${query.origin ?? null}) hit ON hit.owner_id=${c.id}` : sql``}
 WHERE TRUE
 ${query.batchId ? sql`AND ${c.batchId}=${query.batchId}` : sql``}
 ${query.kind ? sql`AND ${c.kind}=${query.kind}` : sql``}

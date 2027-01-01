@@ -47,6 +47,9 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | `read_fragment`            | any content grant   | a unit of an edition with what is nested in it, as Markdown   |
 | `read_work_item`           | `work_items:handle` | the item and what learners reported                           |
 | `propose_written_question` | `content:edit`      | a new written question, saved as a draft                      |
+| `create_document_category` | `content:edit`      | the existing or new oral root for a reference document        |
+| `propose_topic_category`   | `content:edit`      | a task for approval of a topic and suggested paths            |
+| `propose_subcategory`      | `content:edit`      | a task for approval of a child of an existing root            |
 | `propose_oral_question`    | `content:edit`      | a new oral question, saved as a draft                         |
 | `propose_knowledge_check`  | `content:edit`      | a knowledge check of a published oral question, as a draft    |
 | `propose_question_fix`     | `content:edit`      | a new draft of an existing question, for a work item if named |
@@ -66,6 +69,12 @@ A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fi
 An account may make 30 proposals a minute, and none while the limit store is down. Every unit a reference names must be among the sources, so that a change of it flags the draft. A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
 
 A draft is flagged when a source changed between what the client read and the save: the question has a newer revision than the one read, or a cited unit differs in the current edition. A flagged draft cannot be verified (a knowledge check cannot be published) until an editor with `content:edit` marks the changes as checked in the panel. A question with an open draft takes no fix until that draft is published or discarded.
+
+## Oral categories
+
+Call `create_document_category` with `documentId` and `name`. The server preserves an existing root's name and position and appends missing assignments on paths whose current scope contains the document.
+
+For a new topic, send `name`, `description` and suggested `pathIds` to `propose_topic_category`. For a child, send `name`, `description` and the root's `categoryId` to `propose_subcategory`. Both return a work item ID. A source manager reviews the proposal from the task. Until approval the proposal cannot be used as a category. With `propose_oral_question`, pass the approved root as `categoryId` and optionally one of its children as `subcategoryId`.
 
 ## Chamber update proposals
 

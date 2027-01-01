@@ -198,6 +198,7 @@ const helpers = {
     'knowledge-check/KnowledgeCheckDrafts',
     'EditedQuestions',
     'EditorialQuestions',
+    'oral/OralCategoryTree',
     'oral/OralQuestionDrafts',
     'PublishedQuestionRevisions',
     'QuestionPaths',

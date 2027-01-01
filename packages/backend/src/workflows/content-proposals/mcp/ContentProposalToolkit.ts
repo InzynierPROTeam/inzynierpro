@@ -10,7 +10,10 @@ import {
   OralQuestionId,
   OralRevisionId,
 } from '@inzpro/domain/modules/learning-content/oral-question'
-import { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import {
+  OralQuestionCategoryId,
+  OralSubcategoryId,
+} from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   oralQuestionRevision,
   writtenQuestionRevision,
@@ -116,6 +119,7 @@ export const ContentProposalToolkit = Toolkit.make(
   }),
   propose('propose_oral_question', 'Proposes a new oral question with its model answer.', {
     categoryId: OralQuestionCategoryId,
+    subcategoryId: Schema.optionalKey(OralSubcategoryId),
     pathIds,
     body: Schema.String,
     answer: Schema.String,

@@ -1,6 +1,7 @@
 import { expect } from '@effect/vitest'
 import { Effect, Option } from 'effect'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
+import { otherExamConfiguration } from '~backend/testing/ExamContent.js'
 import { examConfiguration, pathOf } from '~backend/testing/ExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
 
@@ -45,6 +46,41 @@ integration('the oral category repository', shared => {
       }),
     )
 
+    it.effect('keeps independent root orders and one shared child order', () =>
+      Effect.gen(function* () {
+        const oralCategoryRepository = yield* OralCategoryRepository
+        const first = yield* pathOf(examConfiguration)
+        const second = yield* pathOf(otherExamConfiguration)
+        const a = yield* oralCategoryRepository.create(details)
+        const b = yield* oralCategoryRepository.create(details)
+        const transaction = yield* Transaction
+        yield* transaction.run(
+          Effect.gen(function* () {
+            for (const pathId of [first, second].toSorted()) {
+              yield* oralCategoryRepository.lockPath(pathId)
+              yield* oralCategoryRepository.assign(pathId, a.id)
+              yield* oralCategoryRepository.assign(pathId, b.id)
+            }
+
+            const order = yield* oralCategoryRepository.pathCategoryIds(second)
+            yield* oralCategoryRepository.reorder(second, [...order.slice(0, -2), b.id, a.id])
+            yield* oralCategoryRepository.appendChild(a.id, 'Z')
+            yield* oralCategoryRepository.appendChild(a.id, 'A')
+          }),
+        )
+        expect(
+          (yield* oralCategoryRepository.pathCategoryIds(first)).filter(
+            id => id === a.id || id === b.id,
+          ),
+        ).toEqual([a.id, b.id])
+        expect(
+          (yield* oralCategoryRepository.pathCategoryIds(second)).filter(
+            id => id === a.id || id === b.id,
+          ),
+        ).toEqual([b.id, a.id])
+        expect((yield* categoryOf(a.id))?.children.map(child => child.name)).toEqual(['Z', 'A'])
+      }),
+    )
     it.effect('edits and removes a category, and knows one that holds questions', () =>
       Effect.gen(function* () {
         const oralCategoryRepository = yield* OralCategoryRepository

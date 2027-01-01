@@ -1,13 +1,16 @@
+import { OralCategoryKind } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
   OralQuestionCategoryId,
   PathOralCategoryPosition,
 } from '@inzpro/domain/modules/learning-content/oral-question-category'
+import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   oralQuestionCategories,
   oralQuestions,
+  oralSubcategories,
   pathOralCategories,
   pathOralQuestions,
 } from '~backend/database/tables/learning-content.js'
@@ -31,6 +34,20 @@ export const makeOralCategoryWriteStatements = (sql: SqlClient.SqlClient) => {
     sql`${pathOralCategories.qualificationPathId} = ${pathId} AND ${pathOralCategories.categoryId} = ${categoryId}`
 
   return {
+    insertDocument: SqlSchema.findOne({
+      Request: Schema.Struct({
+        kind: OralCategoryKind,
+        documentId: ReferenceDocumentId,
+        name: Schema.String,
+      }),
+      Result: createdCategory.Result,
+      execute: ({ documentId, name, kind }) => sql`
+        INSERT INTO ${oralQuestionCategories} (${Table.names(oralQuestionCategories.name, oralQuestionCategories.kind, oralQuestionCategories.documentId)})
+        VALUES (${name}, ${kind}, ${documentId})
+        ON CONFLICT (${Table.names(oralQuestionCategories.documentId)}) DO UPDATE
+        SET ${Table.assignExcluded(oralQuestionCategories.documentId)}
+        RETURNING ${createdCategory.columns}`,
+    }),
     insert: SqlSchema.findOne({
       Request: Schema.Struct({ name: Schema.String, description: Schema.NullOr(Schema.String) }),
       Result: createdCategory.Result,
@@ -70,12 +87,25 @@ export const makeOralCategoryWriteStatements = (sql: SqlClient.SqlClient) => {
         WHERE ${oralQuestionCategories.id} = ${id}
       `,
     }),
+    appendChild: SqlSchema.findOne({
+      Request: Schema.Struct({ categoryId: OralQuestionCategoryId, name: Schema.String }),
+      Result: Table.select(oralSubcategories.pick('id')).Result,
+      execute: ({ categoryId, name }) => sql`
+        INSERT INTO ${oralSubcategories} (${Table.names(oralSubcategories.categoryId, oralSubcategories.name, oralSubcategories.position)})
+        SELECT ${categoryId}, ${name}, COALESCE(MAX(${oralSubcategories.position}), 0) + 1
+        FROM ${oralSubcategories}
+        WHERE ${oralSubcategories.categoryId} = ${categoryId}
+        RETURNING ${oralSubcategories.id}`,
+    }),
     findUse: SqlSchema.findAll({
       Request: OralQuestionCategoryId,
       Result: found,
       execute: id => sql`
         SELECT 1 FROM ${oralQuestions}
         WHERE ${oralQuestions.categoryId} = ${id}
+        UNION ALL
+        SELECT 1 FROM ${oralSubcategories}
+        WHERE ${oralSubcategories.categoryId} = ${id}
         LIMIT 1
       `,
     }),

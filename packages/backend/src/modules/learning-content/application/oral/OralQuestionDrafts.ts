@@ -106,10 +106,17 @@ export class OralQuestionDrafts extends Context.Service<
       return OralQuestionDrafts.of({
         create: Effect.fn('LearningContent.OralQuestionDrafts.create')(function* (
           actorId,
-          { categoryId, pathIds, ...content },
+          { categoryId, subcategoryId, pathIds, ...content },
           origin,
         ) {
           if (!(yield* oralQuestionStructureRepository.lockCategory(categoryId))) {
+            return yield* new OralCategoryNotFound()
+          }
+
+          if (
+            subcategoryId &&
+            !(yield* oralQuestionStructureRepository.hasChild(categoryId, subcategoryId))
+          ) {
             return yield* new OralCategoryNotFound()
           }
 
@@ -118,6 +125,7 @@ export class OralQuestionDrafts extends Context.Service<
 
           const draft = yield* oralQuestionRepository.createQuestion({
             categoryId,
+            subcategoryId,
             authorId: actorId,
             content,
             origin,

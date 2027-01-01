@@ -29,6 +29,8 @@ export const layer = HttpApiBuilder.group(ServerApi, 'AdminOralCategories', hand
         Effect.map(({ categories, paths }) => ({
           categories: categories.map(category => ({
             ...category,
+            documentId: Option.getOrNull(category.documentId),
+            documentTitle: Option.getOrNull(category.documentTitle),
             description: Option.getOrNull(category.description),
           })),
           paths,

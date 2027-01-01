@@ -13,6 +13,16 @@ export const layer = Layer.effect(
     const statements = makeCandidateStatements(yield* SqlClient.SqlClient)
 
     return CandidateRepository.of({
+      saveProposal: Effect.fn('EditorialWork.SqlCandidateRepository.saveProposal')((id, proposal) =>
+        statements.saveProposal({ id, proposal }).pipe(wrap),
+      ),
+      lockReview: Effect.fn('EditorialWork.SqlCandidateRepository.lockReview')(id =>
+        statements.lockReview(id).pipe(wrap),
+      ),
+      approve: Effect.fn('EditorialWork.SqlCandidateRepository.approve')(
+        (sourceId, actorId, mappings) =>
+          statements.approve({ sourceId, mappings, approvedBy: Option.some(actorId) }).pipe(wrap),
+      ),
       submit: Effect.fn('EditorialWork.SqlCandidateRepository.submit')(function* (input) {
         const { id: batchId } = yield* statements.batch({
           origin: input.origin,

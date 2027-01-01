@@ -3,6 +3,15 @@ import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api'
 import { Authentication } from '~api-contracts/middleware/authentication/api.js'
 import { AccountReadLimit, AccountWriteLimit } from '~api-contracts/middleware/rate-limit/api.js'
 import { staffOperationErrors } from '~api-contracts/modules/learning-content/api.js'
+import { OralCategoryAssignmentInvalid } from '~api-contracts/modules/oral-categories/errors.js'
+import {
+  CategoryReviewParams,
+  CategoryReviewPayload,
+} from '~api-contracts/modules/oral-categories/requests.js'
+import {
+  CategoryReview,
+  CategoryMappings,
+} from '~api-contracts/modules/oral-categories/responses.js'
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import {
@@ -62,7 +71,30 @@ export const DecideCandidateEndpoint = HttpApiEndpoint.post('DecideCandidate', '
   error: staffOperationErrors,
 }).middleware(AccountWriteLimit)
 
+export const GetCategoryReviewEndpoint = HttpApiEndpoint.get(
+  'GetCategoryReview',
+  '/category-review/:id',
+  {
+    params: CategoryReviewParams,
+    success: Schema.NullOr(CategoryReview),
+    error: staffOperationErrors,
+  },
+).middleware(AccountReadLimit)
+
+export const ApproveCategoryReviewEndpoint = HttpApiEndpoint.post(
+  'ApproveCategoryReview',
+  '/category-review/:id',
+  {
+    params: CategoryReviewParams,
+    payload: CategoryReviewPayload,
+    success: CategoryMappings,
+    error: [...staffOperationErrors, OralCategoryAssignmentInvalid],
+  },
+).middleware(AccountWriteLimit)
+
 export const CandidatesApi = HttpApiGroup.make('Candidates')
+  .add(GetCategoryReviewEndpoint)
+  .add(ApproveCategoryReviewEndpoint)
   .add(ListCandidateBatchesEndpoint)
   .add(ListCandidatesEndpoint)
   .add(GetCandidateEndpoint)
