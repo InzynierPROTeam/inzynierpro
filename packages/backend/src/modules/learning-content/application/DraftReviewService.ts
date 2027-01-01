@@ -179,11 +179,10 @@ export class DraftReviewService extends Context.Service<
                 return yield* failure('edition is not in force on every assigned path.')
               }
 
-              if (
-                !unit.content ||
-                !VerificationPolicy.containsQuote(plainText(unit.content), quote.quote)
-              ) {
-                return yield* failure('quote not found in the cited unit.')
+              if (!VerificationPolicy.containsQuote(unit.contents.map(plainText), quote.quote)) {
+                return yield* failure(
+                  `quote at least ${VerificationPolicy.minimumQuotedWords} consecutive words of the cited unit and its subunits, or one of them whole.`,
+                )
               }
             }
 

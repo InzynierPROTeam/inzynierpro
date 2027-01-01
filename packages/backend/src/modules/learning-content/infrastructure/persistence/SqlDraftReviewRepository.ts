@@ -1,5 +1,5 @@
 import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Layer, Option, Struct } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
@@ -16,10 +16,17 @@ export const layer = Layer.effect(
     const wrap = InfrastructureError.wrap('DraftReviewRepository')
 
     return DraftReviewRepository.of({
-      units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(
-        input => statements[input.kind].units(input),
-        wrap,
-      ),
+      units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(function* (input) {
+        const rows = yield* statements[input.kind].units(input)
+        const units = Map.groupBy(rows, row => row.position)
+
+        return [...units.values()].flatMap(unitRows =>
+          unitRows.slice(0, 1).map(unit => ({
+            ...Struct.omit(unit, ['content']),
+            contents: unitRows.flatMap(row => (row.content ? [row.content] : [])),
+          })),
+        )
+      }, wrap),
       details: Effect.fn('LearningContent.SqlDraftReviewRepository.details')(function* (input) {
         const details = yield* statements[input.kind].details(input)
 

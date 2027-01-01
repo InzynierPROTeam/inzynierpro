@@ -41,11 +41,20 @@ export const CorrectionRequest = Schema.Struct({
   guidelinesVersions: Schema.Array(ReviewGuidelines),
 })
 
-export const ReviewUnit = Schema.Struct({
+const reviewUnitFields = {
   position: QuestionReferencePosition,
   address: Schema.NullOr(DocumentSectionAddress),
   editionId: Schema.NullOr(DocumentEditionId),
   inScope: Schema.Boolean,
+}
+
+export const ReviewUnit = Schema.Struct({
+  ...reviewUnitFields,
+  contents: Schema.Array(RichContent),
+})
+
+export const ReviewUnitRow = Schema.Struct({
+  ...reviewUnitFields,
   content: Schema.NullOr(RichContent),
 })
 

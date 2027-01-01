@@ -30,7 +30,7 @@ import * as Table from '~backend/runtime/database/Table.js'
 
 import {
   ReviewCheckOption,
-  ReviewUnit,
+  ReviewUnitRow,
   ReviewDetails,
 } from '../../application/ports/DraftReviewRepository.js'
 import {
@@ -58,6 +58,7 @@ const forKind = (
   const reference = questionReferences
   const document = referenceDocuments
   const section = documentSectionContents
+  const subunit = documentSectionContents.as('subunit')
   const scope = pathScopeDocuments
   const question = written ? writtenQuestions : oralQuestions
   const category = oralQuestionCategories
@@ -86,10 +87,10 @@ const forKind = (
   return {
     units: SqlSchema.findAll({
       Request: ReviewRequest,
-      Result: ReviewUnit,
+      Result: ReviewUnitRow,
       execute: ({ revisionId, questionId }) => sql`
  SELECT ${reference.position}, ${reference.address}, ${document.currentEditionId} AS edition_id,
- ${section.content},
+ cited.content,
  NOT EXISTS (
  SELECT 1 FROM ${paths}
  WHERE ${paths.questionId} = ${questionId}
@@ -102,12 +103,25 @@ const forKind = (
  ) AS in_scope
  FROM ${reference}
  JOIN ${document} ON ${document.id} = ${reference.documentId}
- LEFT JOIN ${section} ON ${section.editionId} = ${document.currentEditionId}
- AND ${section.address} = ${reference.address}
- AND ${section.status} = ${inForceSection}
+ LEFT JOIN LATERAL (
+ WITH RECURSIVE subtree(address, content, place) AS (
+   SELECT ${section.address}, ${section.content}, ARRAY[]::int[]
+   FROM ${section}
+   WHERE ${section.editionId} = ${document.currentEditionId}
+     AND ${section.address} = ${reference.address}
+     AND ${section.status} = ${inForceSection}
+   UNION ALL
+   SELECT ${subunit.address}, ${subunit.content}, subtree.place || ${subunit.position}
+   FROM subtree
+   JOIN ${subunit} ON ${subunit.editionId} = ${document.currentEditionId}
+     AND ${subunit.parentAddress} = subtree.address
+     AND ${subunit.status} = ${inForceSection}
+ )
+ SELECT content, place FROM subtree WHERE content IS NOT NULL
+ ) AS cited ON TRUE
  WHERE ${written ? reference.writtenRevisionId : reference.oralRevisionId} = ${revisionId}
  AND ${reference.isCritical}
- ORDER BY ${reference.position}`,
+ ORDER BY ${reference.position}, cited.place`,
     }),
     checks: SqlSchema.findAll({
       Request: Schema.Struct({ questionId: Uuid }),

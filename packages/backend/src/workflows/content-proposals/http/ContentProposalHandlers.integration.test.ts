@@ -185,7 +185,7 @@ integration('content proposals of AI clients', shared => {
           })
         }),
     )
-    it.effect('checks the exact cited unit before recording a quote, client and guidelines', () =>
+    it.effect('checks the cited unit with its subunits before recording a quote', () =>
       Effect.gen(function* () {
         const { editor, session } = yield* connected
         const { documentId, pathId } = yield* Editors.pathWithDocument
@@ -195,8 +195,9 @@ integration('content proposals of AI clients', shared => {
         })
 
         yield* SourceWorld.storedSections(editionId, [
+          section(Editors.citedAddress),
           {
-            ...section(Editors.citedAddress),
+            ...section(Editors.citedSubunitAddress, { parent: Editors.citedAddress }),
             content: Option.some(paragraphs('Termin „A” – siedem dni.')),
           },
         ])
@@ -242,6 +243,7 @@ integration('content proposals of AI clients', shared => {
           [],
           [{ ...quote, address: 'art:2' }],
           [{ ...quote, quote: 'osiem dni' }],
+          [{ ...quote, quote: 'dni' }],
           [{ ...quote, editionId: documentId }],
         ]) {
           const refused = yield* session.callTool('verify_draft', { ...target, quotes })
