@@ -226,6 +226,127 @@ integration('content proposals of AI clients', shared => {
         ).toContainEqual(expect.objectContaining({ id }))
       }),
     )
+    it.effect('keeps requests while the question and its field stay in place', () =>
+      Effect.gen(function* () {
+        const { written, oral, editionId } = yield* citingQuestions
+        const { session, editor } = yield* connected
+        const { questionId } = written
+
+        const checkParams = { questionId: oral.questionId }
+
+        const check = yield* editor.client.KnowledgeCheckDrafts.CreateKnowledgeCheck({
+          params: checkParams,
+          payload: {
+            format: 'true_false',
+            prompt: 'Stwierdzenie.',
+            correctAnswer: true,
+            explanation: paragraphs('Wyjaśnienie'),
+          },
+        })
+
+        const published = { ...checkParams, checkId: check.checkId }
+
+        yield* editor.client.KnowledgeCheckDrafts.PublishKnowledgeCheckDraft({
+          params: { ...published, revisionId: check.revisionId },
+          payload: { version: check.version, oralRevisionId: oral.revisionId },
+        })
+
+        const input = {
+          placement: 'end',
+          reason: 'recognition',
+          description: 'Shape',
+          kind: 'illustration',
+          prompt: 'Draw the shape.',
+        }
+
+        for (const target of [
+          { questionId, field: 'explanation' },
+          { ...checkParams, field: 'answer' },
+          { ...published, field: 'knowledge_check' },
+        ]) {
+          const answered = yield* session.callTool('request_image', { ...input, ...target })
+          expect(answered.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+        }
+
+        const proposed = editor.client.ContentProposals.ListImageRequests({
+          params: { status: 'proposed' },
+        }).pipe(
+          Effect.map(rows =>
+            rows
+              .filter(row => [questionId, oral.questionId].includes(row.proposal.questionId))
+              .map(row => row.proposal.field)
+              .toSorted(),
+          ),
+        )
+
+        const requested = ['answer', 'explanation', 'knowledge_check']
+
+        const writtenCopy = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        yield* editor.client.WrittenDrafts.DiscardWrittenDraft({
+          params: { questionId, revisionId: writtenCopy.revisionId },
+          query: { version: writtenCopy.version },
+        })
+
+        const oralCopy = yield* editor.client.OralDrafts.OpenOralDraft({
+          params: checkParams,
+          query: {},
+        })
+
+        yield* editor.client.OralDrafts.DiscardOralDraft({
+          params: { ...checkParams, revisionId: oralCopy.revisionId },
+          query: { version: oralCopy.version },
+        })
+
+        const checkCopy = yield* editor.client.KnowledgeCheckDrafts.OpenKnowledgeCheckDraft({
+          params: published,
+        })
+
+        yield* editor.client.KnowledgeCheckDrafts.DiscardKnowledgeCheckDraft({
+          params: { ...published, revisionId: checkCopy.revisionId },
+          query: { version: checkCopy.version },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+
+        const replacement = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        const params = { questionId, revisionId: replacement.revisionId }
+
+        yield* editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: {
+            version: replacement.version,
+            verification: {
+              kind: 'sources',
+              references: [
+                {
+                  position: QuestionReferencePosition.make(1),
+                  editionId,
+                  reasoning: 'Wynika z przepisu.',
+                },
+              ],
+            },
+          },
+        })
+        yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params,
+          payload: { version: replacement.version, changeKind: 'cosmetic' },
+        })
+        yield* editor.client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params: { questionId, revisionId: written.revisionId },
+          payload: { reason: 'Replaced' },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+      }),
+    )
     it.effect(
       'exposes private candidate references to editors without accepting them in publishable content',
       () =>
