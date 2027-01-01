@@ -53,6 +53,8 @@ describe('StaffActivity', () => {
         )
         .flatMap(([name]) => {
           switch (name) {
+            case 'PublishBatch':
+              return ['publish_written_draft', 'publish_oral_draft']
             case 'ApproveCategoryReview':
               return ['create_oral_category']
             default:

@@ -78,6 +78,8 @@ export const publishingStubs = ({
     transaction,
     Layer.mock(StaffAccess)({ require: (_, permission) => allow(permission) }),
     Layer.mock(StaffChanges)({
+      lockAccess: note('lock access'),
+      record: activity => note(`record ${activity.operation}`),
       perform: (_, permission, operation, changeOf) =>
         allow(permission).pipe(
           Effect.andThen(operation),

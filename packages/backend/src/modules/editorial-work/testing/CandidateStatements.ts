@@ -53,5 +53,19 @@ export const importedCandidates = Effect.gen(function* () {
       INSERT INTO oral_category_approvals (source_id, mappings) VALUES (${sourceId}, ${mappings}::jsonb)`,
   })
 
-  return { approval, batch, candidate }
+  const decision = SqlSchema.void({
+    Request: Schema.Struct({
+      id: Uuid,
+      status: Schema.String,
+      reason: Schema.NullOr(Schema.String),
+    }),
+    execute: ({ id, status, reason }) => sql`
+      WITH decided AS (
+        UPDATE question_candidates SET status = ${status} WHERE id = ${id} RETURNING id
+      )
+      INSERT INTO candidate_events (candidate_id, status, reason)
+      SELECT id, ${status}, ${reason} FROM decided`,
+  })
+
+  return { approval, batch, candidate, decision }
 })

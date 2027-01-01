@@ -5,6 +5,7 @@ import {
   workItemsHandlePermission,
   teamManagePermission,
   contentPermissions,
+  contentPublishPermission,
   contentEditPermission,
   contentVerifyPermission,
   type UserAccess,
@@ -18,6 +19,7 @@ import {
   Contact,
   Milestone,
   NotebookPen,
+  Send,
   GraduationCap,
   Ruler,
   Library,
@@ -118,6 +120,12 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
         label: m['images.title'],
         icon: Ruler,
         permissions: [contentVerifyPermission],
+      },
+      {
+        to: '/publication-batches',
+        label: m['publicationBatches.title'],
+        icon: Send,
+        permissions: [contentPublishPermission],
       },
       {
         to: '/editorial-guidelines',
