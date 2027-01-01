@@ -1,5 +1,4 @@
 import { Uuid } from '@inzpro/domain/common/id'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
 import {
   knowledgeCheckRevision,
   oralQuestionRevision,
@@ -28,7 +27,7 @@ const ProposalRow = Schema.Struct({
   kind: Schema.Literals([writtenQuestionRevision, oralQuestionRevision, knowledgeCheckRevision]),
   authorName: Schema.OptionFromNullOr(Schema.String),
   createdAt: Schema.DateTimeUtcFromDate,
-  guidelinesVersion: GuidelinesVersionNumber,
+  ...Table.select(proposals.pick('guidelinesVersions')).Result.fields,
   itemId: WorkItemId,
   basisRevisionId: Schema.NullOr(Uuid),
   currentBasisRevisionId: Schema.NullOr(Uuid),
@@ -63,7 +62,7 @@ export const makeContentProposalReadStatements = (sql: SqlClient.SqlClient) => {
           END AS kind,
           ${authors.name} AS author_name,
           ${proposals.createdAt},
-          ${proposals.guidelinesVersion},
+          ${proposals.guidelinesVersions},
           ${proposals.itemId},
           ${proposals.basisRevisionId},
           ${proposals.currentBasisRevisionId},

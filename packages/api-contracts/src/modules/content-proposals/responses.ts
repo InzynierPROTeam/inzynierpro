@@ -1,6 +1,9 @@
 import { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/reference-document'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
@@ -29,7 +32,9 @@ export const ContentProposal = Schema.Struct({
   revisionId: Uuid,
   authorName: Schema.NullOr(Schema.String),
   createdAt: UtcIsoDateTime,
-  guidelinesVersion: GuidelinesVersionNumber,
+  guidelinesVersions: Schema.NonEmptyArray(
+    Schema.Struct({ kind: GuidelinesKind, version: GuidelinesVersionNumber }),
+  ),
   workItemId: WorkItemId,
   awaitsCompatibilityCheck: Schema.Boolean,
   clearedAt: Schema.NullOr(UtcIsoDateTime),

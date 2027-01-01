@@ -34,7 +34,7 @@ describe('proposing an oral question', () => {
             answer: fix.explanation,
             references: [],
           },
-          provenance: world.provenance,
+          provenance: world.provenance('oral_question'),
         }),
       )
 
@@ -68,7 +68,7 @@ describe('proposing an oral question', () => {
           answer: fix.explanation,
           references: [],
         },
-        provenance: world.provenance,
+        provenance: world.provenance('oral_question'),
       })
 
       expect(recorded.revisionId).toBe(fix.oralDraftId)

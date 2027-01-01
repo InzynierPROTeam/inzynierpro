@@ -35,7 +35,7 @@ describe('proposing a knowledge check', () => {
           options: [],
           explanation: fix.explanation,
         },
-        provenance: world.provenance,
+        provenance: world.provenance('knowledge_check'),
       })
 
       expect(recorder.calls.get('record')).toMatchObject([

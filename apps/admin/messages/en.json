@@ -1344,6 +1344,15 @@
     "editDate": "Edit date"
   },
   "guidelines": {
+    "kindGeneralGuidelines": "General",
+    "kindWrittenQuestionGuidelines": "Written questions",
+    "kindOralQuestionGuidelines": "Oral questions",
+    "kindKnowledgeCheckGuidelines": "Knowledge checks",
+    "kindVerificationGuidelines": "Verification",
+    "kindImagesGuidelines": "Images",
+    "kindSiteArticleGuidelines": "Site articles",
+    "kindFaqGuidelines": "FAQ",
+
     "title": "Editorial guidelines",
     "description": "How to write questions, answers and explanations. AI applications read them before they prepare proposals.",
     "current": "Current version",
@@ -1400,7 +1409,7 @@
   },
   "contentProposals.title": "Proposed by an AI client",
   "contentProposals.system": "Unknown account",
-  "contentProposals.byline": "{author} · {date} · guidelines version {version}",
+  "contentProposals.byline": "{author} · {date} · guidelines · {version}",
   "contentProposals.workItem": "Open the work item",
   "contentProposals.awaiting": "A source changed while this was proposed",
   "contentProposals.awaitingDescription": "Check the changes below. Until then this draft cannot be verified or published.",

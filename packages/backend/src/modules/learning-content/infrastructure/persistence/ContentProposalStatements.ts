@@ -23,7 +23,7 @@ export const makeContentProposalStatements = (sql: SqlClient.SqlClient) => {
         'oralRevisionId',
         'checkRevisionId',
         'authorId',
-        'guidelinesVersion',
+        'guidelinesVersions',
         'itemId',
         'basisRevisionId',
         'currentBasisRevisionId',

@@ -46,7 +46,10 @@ export const proposedCheck = Effect.gen(function* () {
     kind: knowledgeCheckRevision,
     revisionId: Uuid.make(check.revisionId),
     authorId,
-    guidelinesVersion: GuidelinesVersionNumber.make(1),
+    guidelinesVersions: [
+      { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+      { kind: 'knowledge_check', version: GuidelinesVersionNumber.make(1) },
+    ] as const,
     itemId: WorkItemId.make(yield* secureRandom.uuidV7()),
     basis: Option.some({
       readRevisionId: Uuid.make(question.revisionId),

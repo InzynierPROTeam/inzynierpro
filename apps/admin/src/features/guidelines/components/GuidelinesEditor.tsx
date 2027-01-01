@@ -2,6 +2,7 @@ import type { SaveEditorialGuidelinesError } from '@inzpro/api-client/modules/ed
 import { GuidelinesChanged } from '@inzpro/api-contracts/modules/editorial-guidelines/errors'
 import type { GuidelinesVersion } from '@inzpro/api-contracts/modules/editorial-guidelines/responses'
 import {
+  generalGuidelines,
   GuidelinesVersionNumber,
   maximumGuidelinesChangeNoteLength,
 } from '@inzpro/domain/modules/guidelines/guidelines'
@@ -21,6 +22,7 @@ import { blankRichContent } from '~admin/features/content/utils/draft'
 import { m } from '~admin/paraglide/messages.js'
 
 import { useSaveGuidelinesMutation } from '../hooks/useSaveGuidelinesMutation'
+import { guidelinesRouteApi } from '../utils'
 
 type GuidelinesEditorProps = {
   current: GuidelinesVersion | null
@@ -46,6 +48,7 @@ const draftOf = (version: GuidelinesVersion | null) => ({
 })
 
 export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) => {
+  const kind = guidelinesRouteApi.useSearch().kind ?? generalGuidelines
   const [defaultValues, setDefaultValues] = useState(() => draftOf(current))
   const saveMutation = useSaveGuidelinesMutation()
 
@@ -65,6 +68,7 @@ export const GuidelinesEditor: React.FC<GuidelinesEditorProps> = ({ current }) =
       void toast.promise(
         saveMutation
           .mutateAsync({
+            params: { kind },
             payload: {
               baseNumber: value.baseNumber,
               content: value.content,

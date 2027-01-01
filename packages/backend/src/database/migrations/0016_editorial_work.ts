@@ -128,7 +128,9 @@ export default Effect.gen(function* () {
   yield* sql`CREATE INDEX reference_check_verifications_by_author ON reference_check_verifications (author_id)`
   yield* sql`CREATE TABLE editorial_guideline_versions (
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    number integer NOT NULL UNIQUE CHECK (number > 0),
+    kind text NOT NULL CHECK (kind IN ('general','written_question','oral_question','knowledge_check','verification','images','site_article','faq')),
+    number integer NOT NULL CHECK (number > 0),
+    UNIQUE (kind, number),
     content jsonb NOT NULL,
     change_note text NOT NULL,
     author_id uuid REFERENCES users ON DELETE SET NULL,

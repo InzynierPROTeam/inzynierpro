@@ -1,4 +1,7 @@
-import type { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import type {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
 import type { DateTime, Option } from 'effect'
@@ -15,6 +18,7 @@ export type GuidelinesVersion = GuidelinesVersionSummary & {
 }
 
 export type NewGuidelinesVersion = {
+  readonly kind: GuidelinesKind
   readonly number: GuidelinesVersionNumber
   readonly content: RichContent
   readonly changeNote: string

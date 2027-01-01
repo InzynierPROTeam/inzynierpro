@@ -41,7 +41,7 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 | -------------------------- | ------------------- | ------------------------------------------------------------- |
 | `whoami`                   | any team member     | the account, role and permissions of the call                 |
 | `submit_candidates`        | `content:edit`      | submit a private batch of 1–100 candidates                    |
-| `read_guidelines`          | any content grant   | the current editorial guidelines as Markdown, with a version  |
+| `read_guidelines`          | any content grant   | general and requested guidelines as versioned Markdown        |
 | `search_material`          | any content grant   | questions, documents or units by text, address, path, state   |
 | `read_question`            | any content grant   | published and draft revision, references, statistics          |
 | `read_fragment`            | any content grant   | a unit of an edition with what is nested in it, as Markdown   |
@@ -61,7 +61,7 @@ Pass a neutral `label`, optional `description` and `candidates` in the [v2 forma
 
 ## Proposals
 
-A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fields take Markdown limited to what the editor supports, and are validated like the editor forms. The client passes the guidelines version it wrote from and the units it read with their editions. The draft keeps them with the author and time.
+A `propose_*` tool saves a draft with the origin `mcp`; nothing is published. Fields take Markdown limited to what the editor supports, and are validated like the editor forms. The client passes every guideline version it read in `guidelinesVersions` and the units it read with their editions. The draft keeps them with the author and time.
 
 An account may make 30 proposals a minute, and none while the limit store is down. Every unit a reference names must be among the sources, so that a change of it flags the draft. A proposal joins the work item it names, which also needs `work_items:handle`, or opens a `content_proposal` item. Publishing the draft resolves the question's work item; a knowledge check proposal's item is closed by hand.
 
@@ -73,7 +73,7 @@ A draft is flagged when a source changed between what the client read and the sa
 
 ## Editorial guidelines
 
-The guidelines are one document with immutable versions, edited on the admin page "Editorial guidelines". `content:publish` saves a version, any content grant reads. A save names the version it was written from and is refused when a newer one exists. The guidelines hold no images. A new database has no guidelines until someone saves the first version in the panel; until then `read_guidelines` refuses, so no proposal can be made. The development seed inserts a sample version 1 from [Guidelines.ts](../packages/backend/src/seed/Guidelines.ts).
+Call `read_guidelines` with `kind` set to `general`, `written_question`, `oral_question`, `knowledge_check`, `verification`, `images`, `site_article` or `faq`. The `guidelines` array contains general rules once and the requested document, each with `kind`, `version` and `markdown`. Pass every distinct `{ kind, version }` pair to the proposal, including general and the proposal kind. Each document has independent immutable versions in admin. `content:publish` saves a version, any content grant reads. A save names the version it was written from and is refused when a newer one exists. The guidelines hold no images. A new database has no guidelines until someone saves the first version in the panel; until then `read_guidelines` refuses, so no proposal can be made. The development seed inserts a sample version 1 per kind from [Guidelines.ts](../packages/backend/src/seed/Guidelines.ts).
 
 ## Operation
 

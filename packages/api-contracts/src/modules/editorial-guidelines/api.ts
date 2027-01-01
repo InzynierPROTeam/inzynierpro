@@ -6,19 +6,29 @@ import { staffOperationErrors } from '~api-contracts/modules/learning-content/ap
 import { OffsetPagination } from '~api-contracts/utils/pagination.js'
 
 import { GuidelinesChanged, GuidelinesVersionNotFound } from './errors.js'
-import { GuidelinesVersionParams, NewGuidelinesVersionPayload } from './requests.js'
+import {
+  GuidelinesParams,
+  GuidelinesVersionParams,
+  NewGuidelinesVersionPayload,
+} from './requests.js'
 import { GuidelinesVersion, GuidelinesVersionsResponse } from './responses.js'
 
-export const ListGuidelinesVersionsEndpoint = HttpApiEndpoint.get('ListGuidelinesVersions', '/', {
-  query: OffsetPagination,
-  success: GuidelinesVersionsResponse,
-  error: staffOperationErrors,
-}).middleware(AccountReadLimit)
+export const ListGuidelinesVersionsEndpoint = HttpApiEndpoint.get(
+  'ListGuidelinesVersions',
+  '/:kind',
+  {
+    params: GuidelinesParams,
+    query: OffsetPagination,
+    success: GuidelinesVersionsResponse,
+    error: staffOperationErrors,
+  },
+).middleware(AccountReadLimit)
 
 export const GetCurrentGuidelinesEndpoint = HttpApiEndpoint.get(
   'GetCurrentGuidelines',
-  '/current',
+  '/:kind/current',
   {
+    params: GuidelinesParams,
     success: Schema.NullOr(GuidelinesVersion),
     error: staffOperationErrors,
   },
@@ -26,7 +36,7 @@ export const GetCurrentGuidelinesEndpoint = HttpApiEndpoint.get(
 
 export const GetGuidelinesVersionEndpoint = HttpApiEndpoint.get(
   'GetGuidelinesVersion',
-  '/:number',
+  '/:kind/:number',
   {
     params: GuidelinesVersionParams,
     success: GuidelinesVersion,
@@ -36,8 +46,9 @@ export const GetGuidelinesVersionEndpoint = HttpApiEndpoint.get(
 
 export const SaveEditorialGuidelinesEndpoint = HttpApiEndpoint.post(
   'SaveEditorialGuidelines',
-  '/',
+  '/:kind',
   {
+    params: GuidelinesParams,
     payload: NewGuidelinesVersionPayload,
     success: GuidelinesVersion,
     error: [...staffOperationErrors, GuidelinesChanged],

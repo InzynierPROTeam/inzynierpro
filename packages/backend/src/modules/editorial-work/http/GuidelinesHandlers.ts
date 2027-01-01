@@ -16,10 +16,10 @@ import * as GuidelinesResponseMapper from './GuidelinesResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'EditorialGuidelines', handlers =>
   handlers
-    .handle('ListGuidelinesVersions', ({ query }) =>
+    .handle('ListGuidelinesVersions', ({ params, query }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          ListGuidelinesVersionsQuery.execute({ actorId: user.id, page: query }),
+          ListGuidelinesVersionsQuery.execute({ actorId: user.id, kind: params.kind, page: query }),
         ),
         Effect.map(page => mapOffsetPage(page, GuidelinesResponseMapper.toSummaryResponse)),
         Effect.catchTags({
@@ -27,10 +27,14 @@ export const layer = HttpApiBuilder.group(ServerApi, 'EditorialGuidelines', hand
         }),
       ),
     )
-    .handle('GetCurrentGuidelines', () =>
+    .handle('GetCurrentGuidelines', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          GetGuidelinesQuery.execute({ actorId: user.id, number: Option.none() }),
+          GetGuidelinesQuery.execute({
+            actorId: user.id,
+            kind: params.kind,
+            number: Option.none(),
+          }),
         ),
         Effect.map(GuidelinesResponseMapper.toResponse),
         Effect.catchTags({
@@ -42,7 +46,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'EditorialGuidelines', hand
     .handle('GetGuidelinesVersion', ({ params }) =>
       CurrentUser.pipe(
         Effect.flatMap(user =>
-          GetGuidelinesQuery.execute({ actorId: user.id, number: Option.some(params.number) }),
+          GetGuidelinesQuery.execute({
+            actorId: user.id,
+            kind: params.kind,
+            number: Option.some(params.number),
+          }),
         ),
         Effect.map(GuidelinesResponseMapper.toResponse),
         Effect.catchTags({
@@ -51,9 +59,11 @@ export const layer = HttpApiBuilder.group(ServerApi, 'EditorialGuidelines', hand
         }),
       ),
     )
-    .handle('SaveEditorialGuidelines', ({ payload }) =>
+    .handle('SaveEditorialGuidelines', ({ params, payload }) =>
       CurrentUser.pipe(
-        Effect.flatMap(user => SaveGuidelinesCommand.execute({ actorId: user.id, ...payload })),
+        Effect.flatMap(user =>
+          SaveGuidelinesCommand.execute({ actorId: user.id, kind: params.kind, ...payload }),
+        ),
         Effect.map(GuidelinesResponseMapper.toResponse),
         Effect.catchTags({
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),

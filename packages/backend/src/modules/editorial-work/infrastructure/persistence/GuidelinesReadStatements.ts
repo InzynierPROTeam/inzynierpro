@@ -1,6 +1,9 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { descendingSort } from '@inzpro/domain/common/pagination'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { Schema } from 'effect'
 import { type SqlClient, SqlSchema } from 'effect/sql'
 import { editorialGuidelineVersions } from '~backend/database/tables/editorial-work.js'
@@ -29,7 +32,7 @@ export const makeGuidelinesReadStatements = (sql: SqlClient.SqlClient) => {
 
   return {
     paginate: offsetQuery(sql, {
-      Request: Schema.Void,
+      Request: GuidelinesKind,
       Result: summary.Result,
       sort: {
         columns: { [numberColumn]: editorialGuidelineVersions.number },
@@ -37,23 +40,28 @@ export const makeGuidelinesReadStatements = (sql: SqlClient.SqlClient) => {
         uniqueColumn: editorialGuidelineVersions.number,
         defaultDirection: descendingSort,
       },
-      rows: () => sql`SELECT ${summary.columns} FROM ${versions}`,
+      rows: kind => sql`
+        SELECT ${summary.columns} FROM ${versions}
+        WHERE ${editorialGuidelineVersions.kind} = ${kind}
+      `,
     }),
     findLatest: SqlSchema.findOneOption({
-      Request: Schema.Void,
+      Request: GuidelinesKind,
       Result: version.Result,
-      execute: () => sql`
+      execute: kind => sql`
         SELECT ${version.columns} FROM ${versions}
+        WHERE ${editorialGuidelineVersions.kind} = ${kind}
         ORDER BY ${editorialGuidelineVersions.number} DESC
         LIMIT 1
       `,
     }),
     find: SqlSchema.findOneOption({
-      Request: GuidelinesVersionNumber,
+      Request: Schema.Struct({ kind: GuidelinesKind, number: GuidelinesVersionNumber }),
       Result: version.Result,
-      execute: number => sql`
+      execute: ({ kind, number }) => sql`
         SELECT ${version.columns} FROM ${versions}
-        WHERE ${editorialGuidelineVersions.number} = ${number}
+        WHERE ${editorialGuidelineVersions.kind} = ${kind}
+          AND ${editorialGuidelineVersions.number} = ${number}
       `,
     }),
   }

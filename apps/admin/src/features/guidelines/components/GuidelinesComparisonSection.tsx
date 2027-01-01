@@ -1,4 +1,5 @@
 import type { GuidelinesVersionsResponse } from '@inzpro/api-contracts/modules/editorial-guidelines/responses'
+import { generalGuidelines } from '@inzpro/domain/modules/guidelines/guidelines'
 import { guidelinesVersionsQueryOptions } from '@inzpro/queries/modules/editorial-guidelines/queries'
 import {
   SectionHeader,
@@ -19,6 +20,7 @@ import { ComparedVersion } from './ComparedVersion'
 const hasNothingToCompare = ({ meta }: GuidelinesVersionsResponse) => meta.total < 2
 
 export const GuidelinesComparisonSection = () => {
+  const kind = guidelinesRouteApi.useSearch().kind ?? generalGuidelines
   const { session } = staffRouteApi.useRouteContext()
 
   return (
@@ -28,7 +30,7 @@ export const GuidelinesComparisonSection = () => {
           options={guidelinesVersionsQueryOptions(
             apiHttpClient,
             session.user.id,
-            comparableVersionsRequest(),
+            comparableVersionsRequest(kind),
           )}
           isDataEmpty={hasNothingToCompare}
           noDataFallback={null}

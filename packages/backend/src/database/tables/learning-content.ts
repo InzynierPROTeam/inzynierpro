@@ -1,7 +1,10 @@
 import { DateTimeUtc } from '@inzpro/domain/common/date-time'
 import { Uuid } from '@inzpro/domain/common/id'
 import { DistrictChamberId } from '@inzpro/domain/modules/exam-calendar/district-chamber'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import {
   DocumentEditionId,
@@ -84,7 +87,9 @@ class ContentProposalsRow extends Model.Class<ContentProposalsRow>(
   checkRevisionId: Model.FieldOption(OralKnowledgeCheckRevisionId),
   authorId: Model.FieldOption(UserId),
   createdAt: Model.GeneratedByDb(DateTimeUtc),
-  guidelinesVersion: GuidelinesVersionNumber,
+  guidelinesVersions: jsonColumn(
+    Schema.NonEmptyArray(Schema.Struct({ kind: GuidelinesKind, version: GuidelinesVersionNumber })),
+  ),
   itemId: WorkItemId,
   basisRevisionId: Model.FieldOption(Uuid),
   currentBasisRevisionId: Model.FieldOption(Uuid),

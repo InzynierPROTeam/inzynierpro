@@ -11,18 +11,15 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeGuidelinesReadStatements(sql)
 
-    const findLatest = statements.findLatest(undefined)
-
     return GuidelinesReader.of({
-      findPage: Effect.fn('EditorialWork.SqlGuidelinesReader.findPage')(function* (page) {
-        return yield* statements.paginate(undefined, page)
+      findPage: Effect.fn('EditorialWork.SqlGuidelinesReader.findPage')(function* (kind, page) {
+        return yield* statements.paginate(kind, page)
       }, InfrastructureError.wrap('GuidelinesReader')),
-      findLatest: findLatest.pipe(
-        InfrastructureError.wrap('GuidelinesReader'),
-        Effect.withSpan('EditorialWork.SqlGuidelinesReader.findLatest'),
-      ),
-      find: Effect.fn('EditorialWork.SqlGuidelinesReader.find')(function* (number) {
-        return yield* statements.find(number)
+      findLatest: Effect.fn('EditorialWork.SqlGuidelinesReader.findLatest')(function* (kind) {
+        return yield* statements.findLatest(kind)
+      }, InfrastructureError.wrap('GuidelinesReader')),
+      find: Effect.fn('EditorialWork.SqlGuidelinesReader.find')(function* (key) {
+        return yield* statements.find(key)
       }, InfrastructureError.wrap('GuidelinesReader')),
     })
   }),

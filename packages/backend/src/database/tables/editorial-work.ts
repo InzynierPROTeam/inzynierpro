@@ -7,6 +7,7 @@ import {
 } from '@inzpro/domain/modules/candidates/candidate'
 import { ExamSessionId } from '@inzpro/domain/modules/exam-calendar/exam-session'
 import {
+  GuidelinesKind,
   GuidelinesChangeNote,
   GuidelinesVersionId,
   GuidelinesVersionNumber,
@@ -190,6 +191,7 @@ class EditorialGuidelineVersionsRow extends Model.Class<EditorialGuidelineVersio
   'backend/database/EditorialGuidelineVersionsRow',
 )({
   id: Model.GeneratedByDb(GuidelinesVersionId),
+  kind: GuidelinesKind,
   number: GuidelinesVersionNumber,
   content: jsonColumn(RichContent),
   changeNote: GuidelinesChangeNote,

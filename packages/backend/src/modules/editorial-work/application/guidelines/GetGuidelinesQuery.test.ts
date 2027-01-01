@@ -21,7 +21,7 @@ const stored = Layer.mergeAll(
         : Effect.fail(new StaffPermissionMissing({ permission: contentEditPermission })),
   }),
   Layer.mock(GuidelinesReader)({
-    findLatest: Effect.succeedSome(guidelinesVersion(4)),
+    findLatest: () => Effect.succeedSome(guidelinesVersion(4)),
     find: () => Effect.succeedNone,
   }),
 )
@@ -29,7 +29,11 @@ const stored = Layer.mergeAll(
 describe('GetGuidelinesQuery', () => {
   it.effect('reads the latest version when none is named', () =>
     Effect.gen(function* () {
-      const version = yield* GetGuidelinesQuery.execute({ actorId: reader, number: Option.none() })
+      const version = yield* GetGuidelinesQuery.execute({
+        kind: 'general',
+        actorId: reader,
+        number: Option.none(),
+      })
 
       expect(version.number).toBe(4)
     }).pipe(Effect.provide(stored)),
@@ -39,6 +43,7 @@ describe('GetGuidelinesQuery', () => {
     Effect.gen(function* () {
       const failure = yield* Effect.flip(
         GetGuidelinesQuery.execute({
+          kind: 'general',
           actorId: reader,
           number: Option.some(GuidelinesVersionNumber.make(9)),
         }),
@@ -51,7 +56,7 @@ describe('GetGuidelinesQuery', () => {
   it.effect('refuses anyone without a content permission', () =>
     Effect.gen(function* () {
       const failure = yield* Effect.flip(
-        GetGuidelinesQuery.execute({ actorId: outsider, number: Option.none() }),
+        GetGuidelinesQuery.execute({ kind: 'general', actorId: outsider, number: Option.none() }),
       )
 
       expect(failure).toBeInstanceOf(StaffPermissionMissing)

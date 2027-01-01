@@ -1,4 +1,5 @@
 import { hasContentAccess } from '@inzpro/domain/common/permission'
+import { generalGuidelines } from '@inzpro/domain/modules/guidelines/guidelines'
 import {
   currentGuidelinesQueryOptions,
   guidelinesVersionQueryOptions,
@@ -25,21 +26,25 @@ export const Route = createFileRoute('/_authenticated/_staff/editorial-guideline
     }
   },
   loaderDeps: ({ search }) => search,
+  remountDeps: ({ search }) => search.kind ?? generalGuidelines,
   loader: ({ context: { queryClient, session }, deps }) => {
     const userId = session.user.id
+    const kind = deps.kind ?? generalGuidelines
 
-    void queryClient.query(currentGuidelinesQueryOptions(apiHttpClient, userId)).catch(constVoid)
+    void queryClient
+      .query(currentGuidelinesQueryOptions(apiHttpClient, userId, { params: { kind } }))
+      .catch(constVoid)
     void queryClient
       .query(guidelinesVersionsQueryOptions(apiHttpClient, userId, historyRequest(deps)))
       .catch(constVoid)
     void queryClient
-      .query(guidelinesVersionsQueryOptions(apiHttpClient, userId, comparableVersionsRequest()))
+      .query(guidelinesVersionsQueryOptions(apiHttpClient, userId, comparableVersionsRequest(kind)))
       .catch(constVoid)
 
     if (deps.left !== undefined && deps.right !== undefined) {
       for (const number of [deps.left, deps.right]) {
         void queryClient
-          .query(guidelinesVersionQueryOptions(apiHttpClient, userId, { params: { number } }))
+          .query(guidelinesVersionQueryOptions(apiHttpClient, userId, { params: { kind, number } }))
           .catch(constVoid)
       }
     }

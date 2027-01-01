@@ -1,5 +1,8 @@
 import { Uuid } from '@inzpro/domain/common/id'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import { DocumentEditionId } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
 import { KnowledgeCheckFormat } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
@@ -54,7 +57,9 @@ const ReadSource = Schema.Struct({
 const references = Schema.Array(ReferenceInput).check(Schema.isMaxLength(maximumQuestionReferences))
 
 const provenanceFields = {
-  guidelinesVersion: GuidelinesVersionNumber,
+  guidelinesVersions: Schema.NonEmptyArray(
+    Schema.Struct({ kind: GuidelinesKind, version: GuidelinesVersionNumber }),
+  ),
   sources: Schema.Array(ReadSource).check(Schema.isMaxLength(maximumQuestionReferences)),
 }
 
@@ -66,7 +71,7 @@ export const Proposal = Schema.Struct({
 })
 
 const provenanceDescription =
-  'Pass guidelinesVersion from read_guidelines and, in sources, every unit you read with its edition, including each unit a reference names. Markdown fields accept only what the editor supports.'
+  'Pass every {kind, version} read in guidelinesVersions, including general and the proposal kind, from read_guidelines and, in sources, every unit you read with its edition, including each unit a reference names. Markdown fields accept only what the editor supports.'
 
 const dependencies = [
   CurrentStaff,

@@ -1,11 +1,15 @@
 import {
+  GuidelinesKind,
   GuidelinesChangeNote,
   GuidelinesVersionNumber,
 } from '@inzpro/domain/modules/guidelines/guidelines'
 import { RichContent, richContentNode } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 
+export const GuidelinesParams = Schema.Struct({ kind: GuidelinesKind })
+
 export const GuidelinesVersionParams = Schema.Struct({
+  ...GuidelinesParams.fields,
   number: Schema.FiniteFromString.pipe(Schema.decodeTo(GuidelinesVersionNumber)),
 })
 

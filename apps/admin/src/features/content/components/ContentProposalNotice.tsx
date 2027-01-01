@@ -11,6 +11,7 @@ import { apiHttpClient } from '~admin/lib/api-client'
 import { m } from '~admin/paraglide/messages.js'
 import { getLocale } from '~admin/paraglide/runtime.js'
 
+import { guidelinesKindLabel } from '../utils/labels'
 import { CompatibilityCheck } from './CompatibilityCheck'
 import { ProposalChange } from './ProposalChange'
 import { ProposalSources } from './ProposalSources'
@@ -53,7 +54,9 @@ const Proposal: React.FC<ProposalProps> = ({ proposal }) => {
           {m['contentProposals.byline']({
             author: proposal.authorName ?? m['contentProposals.system'](),
             date: dateTime(proposal.createdAt),
-            version: proposal.guidelinesVersion,
+            version: proposal.guidelinesVersions
+              .map(({ kind, version }) => `${guidelinesKindLabel[kind]()} ${version}`)
+              .join(', '),
           })}
         </p>
         {hasPermission(session, workItemsHandlePermission) && (

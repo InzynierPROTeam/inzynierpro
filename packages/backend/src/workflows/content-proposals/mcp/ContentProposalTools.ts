@@ -27,7 +27,8 @@ const missingPermission = (permission: Permission) =>
 
 export const refusals = {
   permission: missingPermission(contentEditPermission),
-  guidelines: 'There is no guidelines version with this number. Call read_guidelines.',
+  guidelines:
+    'Provide existing guidelines versions for general and the proposed kind. Call read_guidelines.',
   source: 'A source does not name a unit of a published edition of its document.',
   workItem: 'There is no work item with this id.',
   workItemFit: 'This work item does not take a fix of this question.',
@@ -52,8 +53,8 @@ type ProposalFailure = Effect.Error<
   | ReturnType<typeof ContentProposalMapper.toCheckContent>
 >
 
-const provenanceOf = ({ guidelinesVersion, sources }: ProposalRecording.Provenance) => ({
-  guidelinesVersion,
+const provenanceOf = ({ guidelinesVersions, sources }: ProposalRecording.Provenance) => ({
+  guidelinesVersions,
   sources,
 })
 

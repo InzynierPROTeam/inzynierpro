@@ -1,5 +1,8 @@
 import { contentPublishPermission } from '@inzpro/domain/common/permission'
-import { GuidelinesVersionNumber } from '@inzpro/domain/modules/guidelines/guidelines'
+import {
+  type GuidelinesKind,
+  GuidelinesVersionNumber,
+} from '@inzpro/domain/modules/guidelines/guidelines'
 import type { UserId } from '@inzpro/domain/modules/identity/user'
 import { saveGuidelinesOperation } from '@inzpro/domain/modules/staff/staff-activity'
 import type { RichContent } from '@inzpro/rich-content/rich-content'
@@ -13,6 +16,7 @@ import { GuidelinesReader } from '../ports/GuidelinesReader.js'
 import { GuidelinesRepository } from '../ports/GuidelinesRepository.js'
 
 type Input = {
+  readonly kind: GuidelinesKind
   readonly actorId: UserId
   readonly baseNumber: GuidelinesVersionNumber | null
   readonly content: RichContent
@@ -21,6 +25,7 @@ type Input = {
 
 export const execute = Effect.fn('EditorialWork.SaveGuidelinesCommand.execute')(function* ({
   actorId,
+  kind,
   baseNumber,
   content,
   changeNote,
@@ -31,7 +36,7 @@ export const execute = Effect.fn('EditorialWork.SaveGuidelinesCommand.execute')(
   const guidelinesReader = yield* GuidelinesReader
 
   const save = Effect.gen(function* () {
-    const latest = yield* guidelinesRepository.latestNumber
+    const latest = yield* guidelinesRepository.latestNumber(kind)
 
     if (Option.getOrNull(latest) !== baseNumber) {
       return yield* new GuidelinesChanged()
@@ -40,13 +45,14 @@ export const execute = Effect.fn('EditorialWork.SaveGuidelinesCommand.execute')(
     const number = GuidelinesVersionNumber.make((baseNumber ?? 0) + 1)
 
     const id = yield* guidelinesRepository.add({
+      kind,
       number,
       content,
       changeNote,
       authorId: actorId,
     })
 
-    const saved = yield* guidelinesReader.find(number)
+    const saved = yield* guidelinesReader.find({ kind, number })
 
     if (Option.isNone(saved)) {
       return yield* new InfrastructureError({ service: 'GuidelinesReader', cause: number })

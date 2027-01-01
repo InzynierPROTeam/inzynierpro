@@ -1,5 +1,6 @@
 import type { RevisionReference } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import type { UtcIsoDateTime } from '@inzpro/domain/common/date-time'
+import type { GuidelinesKind } from '@inzpro/domain/modules/guidelines/guidelines'
 import { documentSectionLabel } from '@inzpro/domain/modules/learning-content/document-section-address'
 import {
   manualQuestionOrigin,
@@ -86,3 +87,14 @@ export const revisionLabel = (revision: LabelledRevision) =>
     ],
     ' · ',
   )
+
+export const guidelinesKindLabel = {
+  general: m['guidelines.kindGeneralGuidelines'],
+  written_question: m['guidelines.kindWrittenQuestionGuidelines'],
+  oral_question: m['guidelines.kindOralQuestionGuidelines'],
+  knowledge_check: m['guidelines.kindKnowledgeCheckGuidelines'],
+  verification: m['guidelines.kindVerificationGuidelines'],
+  images: m['guidelines.kindImagesGuidelines'],
+  site_article: m['guidelines.kindSiteArticleGuidelines'],
+  faq: m['guidelines.kindFaqGuidelines'],
+} satisfies Record<GuidelinesKind, () => string>

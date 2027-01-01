@@ -7,7 +7,7 @@ import { GuidelinesReader } from '../ports/GuidelinesReader.js'
 import { GuidelinesVersions } from './GuidelinesVersions.js'
 
 const reader = Layer.mock(GuidelinesReader)({
-  find: number =>
+  find: ({ number }) =>
     number === 1 ? Effect.succeedSome(guidelinesVersion(1, 'Zasady.')) : Effect.succeedNone,
 })
 
@@ -16,8 +16,18 @@ describe('GuidelinesVersions', () => {
     Effect.gen(function* () {
       const guidelinesVersions = yield* GuidelinesVersions
 
-      expect(yield* guidelinesVersions.exists(GuidelinesVersionNumber.make(1))).toBe(true)
-      expect(yield* guidelinesVersions.exists(GuidelinesVersionNumber.make(2))).toBe(false)
+      expect(
+        yield* guidelinesVersions.exists({
+          kind: 'general',
+          number: GuidelinesVersionNumber.make(1),
+        }),
+      ).toBe(true)
+      expect(
+        yield* guidelinesVersions.exists({
+          kind: 'general',
+          number: GuidelinesVersionNumber.make(2),
+        }),
+      ).toBe(false)
     }).pipe(Effect.provide(GuidelinesVersions.layer.pipe(Layer.provide(reader)))),
   )
 })

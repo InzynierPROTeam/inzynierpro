@@ -32,18 +32,20 @@ const storing = (journal: Journal, latest: number | null) =>
     journal.transaction,
     changes(journal),
     Layer.mock(GuidelinesRepository)({
-      latestNumber: Effect.succeed(
-        Option.map(Option.fromNullOr(latest), number => GuidelinesVersionNumber.make(number)),
-      ),
+      latestNumber: () =>
+        Effect.succeed(
+          Option.map(Option.fromNullOr(latest), number => GuidelinesVersionNumber.make(number)),
+        ),
       add: version => journal.note(`add ${version.number}`).pipe(Effect.as(versionId)),
     }),
     Layer.mock(GuidelinesReader)({
-      find: number => Effect.succeedSome(guidelinesVersion(number)),
+      find: ({ number }) => Effect.succeedSome(guidelinesVersion(number)),
     }),
   )
 
 const request = {
   actorId,
+  kind: 'general' as const,
   baseNumber: GuidelinesVersionNumber.make(2),
   content: guidelinesContent('Nowe zasady'),
   changeNote: 'Doprecyzowanie',

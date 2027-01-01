@@ -14,7 +14,7 @@ import * as ProposalRecording from './ProposalRecording.js'
 const kind: QuestionContentRevisionKind = writtenQuestionRevision
 
 const draft = {
-  ...world.provenance,
+  ...world.provenance('written_question'),
   actorId: fix.actorId,
   kind,
   targetId: fix.writtenId,
@@ -25,6 +25,18 @@ const draft = {
 }
 
 describe('ProposalRecording', () => {
+  it.effect('refuses guidelines for a different question kind', () => {
+    const recorder = fix.makeRecorder()
+
+    return Effect.gen(function* () {
+      const failure = yield* Effect.flip(
+        ProposalRecording.record({ ...draft, ...world.provenance('oral_question') }),
+      )
+
+      expect(failure._tag).toBe('GuidelinesVersionUnknown')
+      expect(recorder.entries).not.toContain('record')
+    }).pipe(Effect.provide(world.recording(recorder)))
+  })
   it.effect('refuses a guidelines version that does not exist', () => {
     const recorder = fix.makeRecorder()
 

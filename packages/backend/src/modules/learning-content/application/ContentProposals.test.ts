@@ -14,7 +14,10 @@ const proposal = {
   kind: 'written_question' as const,
   revisionId: id(1),
   authorId: UserId.make(id(2)),
-  guidelinesVersion: GuidelinesVersionNumber.make(2),
+  guidelinesVersions: [
+    { kind: 'general', version: GuidelinesVersionNumber.make(1) },
+    { kind: 'written_question', version: GuidelinesVersionNumber.make(2) },
+  ] as const,
   itemId: WorkItemId.make(id(3)),
   basis: Option.some({ readRevisionId: id(4), currentRevisionId: id(5) }),
   sources: [],
@@ -40,7 +43,15 @@ describe('ContentProposals', () => {
       )
 
       expect(recorded).toEqual({ flagged: true })
-      expect(yield* Ref.get(added)).toMatchObject([{ flagged: true, guidelinesVersion: 2 }])
+      expect(yield* Ref.get(added)).toMatchObject([
+        {
+          flagged: true,
+          guidelinesVersions: [
+            { kind: 'general', version: 1 },
+            { kind: 'written_question', version: 2 },
+          ],
+        },
+      ])
     }),
   )
 })

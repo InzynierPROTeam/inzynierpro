@@ -11,14 +11,12 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient
     const statements = makeGuidelinesWriteStatements(sql)
 
-    const findLatestNumber = statements.findLatestNumber(undefined)
-
     return GuidelinesRepository.of({
-      latestNumber: findLatestNumber.pipe(
-        Effect.map(Option.map(({ number }) => number)),
-        InfrastructureError.wrap('GuidelinesRepository'),
-        Effect.withSpan('EditorialWork.SqlGuidelinesRepository.latestNumber'),
-      ),
+      latestNumber: Effect.fn('EditorialWork.SqlGuidelinesRepository.latestNumber')(function* (
+        kind,
+      ) {
+        return Option.map(yield* statements.findLatestNumber(kind), ({ number }) => number)
+      }, InfrastructureError.wrap('GuidelinesRepository')),
       add: Effect.fn('EditorialWork.SqlGuidelinesRepository.add')(function* (version) {
         const { id } = yield* statements.insert({
           ...version,

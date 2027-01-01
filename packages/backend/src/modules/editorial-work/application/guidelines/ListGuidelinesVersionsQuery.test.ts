@@ -21,7 +21,7 @@ describe('ListGuidelinesVersionsQuery', () => {
   it.effect('refuses anyone without a content permission before reading', () =>
     Effect.gen(function* () {
       const failure = yield* Effect.flip(
-        ListGuidelinesVersionsQuery.execute({ actorId: outsider, page: {} }),
+        ListGuidelinesVersionsQuery.execute({ kind: 'general', actorId: outsider, page: {} }),
       )
 
       expect(failure).toBeInstanceOf(StaffPermissionMissing)

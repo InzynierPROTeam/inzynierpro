@@ -447,7 +447,7 @@ export default Effect.gen(function* () {
     check_revision_id uuid UNIQUE REFERENCES oral_knowledge_check_revisions(id) ON DELETE CASCADE,
     author_id uuid REFERENCES users(id) ON DELETE SET NULL,
     created_at timestamptz(3) NOT NULL DEFAULT now(),
-    guidelines_version integer NOT NULL CHECK (guidelines_version > 0),
+    guidelines_versions jsonb NOT NULL CHECK (jsonb_array_length(guidelines_versions) > 0),
     item_id uuid NOT NULL,
     basis_revision_id uuid,
     current_basis_revision_id uuid,
