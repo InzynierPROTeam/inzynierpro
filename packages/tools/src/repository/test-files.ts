@@ -84,8 +84,18 @@ const factsOf = (path: string, source: string) => {
   return { hasLogic: functions > 0 || branches > 0, branches: branches > 0, imports }
 }
 
+const parsedSources = new WeakMap<Sources, Map<string, ReturnType<typeof factsOf>>>()
+
+const factsIn = (sources: Sources, path: string) => {
+  const parsed = parsedSources.get(sources) ?? new Map<string, ReturnType<typeof factsOf>>()
+  const facts = parsed.get(path) ?? factsOf(path, sources.get(path) ?? '')
+  parsedSources.set(sources, parsed.set(path, facts))
+
+  return facts
+}
+
 const importsOf = (sources: Sources, path: string) =>
-  factsOf(path, sources.get(path) ?? '').imports.map(specifier => {
+  factsIn(sources, path).imports.map(specifier => {
     const aliased = importedBackendPath(path, specifier)
 
     if (aliased !== undefined && specifier.startsWith('~')) {
@@ -218,7 +228,7 @@ const fileProblems = (sources: Sources, path: string) => {
     return contractProblems(sources, path)
   }
 
-  const facts = factsOf(path, sources.get(path) ?? '')
+  const facts = factsIn(sources, path)
 
   if (composition.some(pattern => pattern.test(path))) {
     return facts.branches ? [`${path} only composes, so it must not branch`] : []
