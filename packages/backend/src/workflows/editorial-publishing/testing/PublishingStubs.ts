@@ -17,7 +17,7 @@ import {
 } from '@inzpro/domain/modules/submissions/recalled-question-set'
 import { paragraphs } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option } from 'effect'
-import { WorkItems } from '~backend/modules/editorial-work/public.js'
+import { CandidateConversions, WorkItems } from '~backend/modules/editorial-work/public.js'
 import { idOf, itemIdOf, itemOf } from '~backend/modules/editorial-work/testing/WorkItemSamples.js'
 import {
   OralQuestionDrafts,
@@ -59,7 +59,10 @@ export const oralQuestion = {
 const written = { questionId: writtenQuestionId, revisionId: writtenRevisionId, version }
 const oral = { questionId: oralQuestionId, revisionId: oralRevisionId, version }
 
-export const publishingStubs = ({ handlesWork = true }: { handlesWork?: boolean } = {}) => {
+export const publishingStubs = ({
+  handlesWork = true,
+  published = true,
+}: { handlesWork?: boolean; published?: boolean } = {}) => {
   const { entries, note, transaction } = makeJournal()
 
   const allow = (permission: Permission) =>
@@ -89,12 +92,17 @@ export const publishingStubs = ({ handlesWork = true }: { handlesWork?: boolean 
       publishFix: (_, { revisionId }) =>
         note(`publish fix ${revisionId}`).pipe(Effect.as(Option.some(itemId))),
     }),
+    Layer.mock(CandidateConversions)({
+      revert: (_, removedIds) => note(`revert ${removedIds.join(' ')}`),
+    }),
     Layer.mock(WrittenQuestionDrafts)({
+      discard: () => note('discard').pipe(Effect.as({ questionRemoved: !published })),
       create: (_, __, origin) => note(`create ${origin}`).pipe(Effect.as(written)),
       open: () => note('open').pipe(Effect.as(written)),
       publish: () => note('publish'),
     }),
     Layer.mock(OralQuestionDrafts)({
+      discard: () => note('discard').pipe(Effect.as({ questionRemoved: !published })),
       create: (_, __, origin) => note(`create ${origin}`).pipe(Effect.as(oral)),
       open: () => note('open').pipe(Effect.as(oral)),
       publish: () => note('publish'),

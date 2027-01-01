@@ -33,6 +33,12 @@ export type Decision = {
   readonly reason?: string
 }
 
+export type Reopening = {
+  readonly from: readonly ['converted', 'duplicate']
+  readonly to: 'new'
+  readonly note: string
+}
+
 export type Receipt = {
   readonly id: Uuid
   readonly batchId: Uuid
@@ -50,6 +56,11 @@ export class CandidateRepository extends Context.Service<
       converted: 'converted',
       note?: string,
     ) => Stored<boolean>
+    readonly reopen: (
+      actorId: UserId,
+      removedIds: readonly Uuid[],
+      reopening: Reopening,
+    ) => Stored<void>
     readonly recommendations: (
       ids: readonly Uuid[],
       kind: CandidateKind,

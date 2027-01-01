@@ -132,6 +132,7 @@ describe('WrittenCatalogueResponseMapper', () => {
       version: 1,
       classification: null,
       review: null,
+      blocker: null,
       body: 'Czym jest wykop?',
       answers,
       explanation: { content: explanation, assets: [] },

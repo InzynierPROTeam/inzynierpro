@@ -18,6 +18,7 @@ import { type SqlClient, SqlSchema } from 'effect/sql'
 import {
   candidateEvents as e,
   candidateLinks as link,
+  candidateCatalogueTargets as target,
   questionCandidates as c,
 } from '~backend/database/tables/editorial-work.js'
 import {
@@ -161,12 +162,13 @@ export const makePublicationBatchStatements = (sql: SqlClient.SqlClient) => {
  COUNT(DISTINCT ${c.id}) FILTER (WHERE ${e.status} = ${duplicateCandidate})::int AS duplicates
  FROM ${c}
  JOIN ${e} ON ${e.candidateId} = ${c.id}
+ JOIN ${target} ON ${target.candidateId} = ${c.id}
  WHERE ${c.kind} = b.kind
  AND ${e.status} = ${c.status}
  AND (p.latest IS NULL OR ${e.createdAt} > p.latest)
  AND (
- CASE WHEN b.kind = ${writtenCandidate} THEN ${c.metadata}#>>'{classification,documentId}'
- ELSE ${c.metadata}#>>'{classification,categoryId}' END = b.group_id::text
+ CASE WHEN b.kind = ${writtenCandidate} THEN ${target.documentId}
+ ELSE ${target.categoryId} END = b.group_id::text
  OR EXISTS (
  SELECT 1 FROM ${link}
  JOIN history h ON h.kind = b.kind AND h.group_id = b.group_id

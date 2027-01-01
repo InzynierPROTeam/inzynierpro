@@ -360,7 +360,7 @@ export const makeOralCatalogueStatements = (sql: SqlClient.SqlClient) => {
           ${revisions.body},
           ${revisions.answer}, ${revisions.classification}, ${revisions.expansion},
           ${revisions.withdrawalReason},
-          ${revisions.review}, ${revisions.verifiedAt},
+          ${revisions.review}, ${revisions.reviewBlocker} AS blocker, ${revisions.verifiedAt},
           (
             SELECT ${users.name}
             FROM ${users}

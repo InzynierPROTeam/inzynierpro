@@ -14,6 +14,9 @@ export const discardWrittenDraft = (req: writtenContent.DiscardWrittenDraftReque
 export const setWrittenQuestionPaths = (req: writtenContent.SetWrittenQuestionPathsRequest) =>
   runApi(writtenContent.setWrittenQuestionPaths(req), apiHttpClient)
 
+export const releaseWrittenDraft = (req: writtenContent.ReleaseWrittenDraftRequest) =>
+  runApi(writtenContent.releaseWrittenDraft(req), apiHttpClient)
+
 export const verifyWrittenDraft = (req: writtenContent.VerifyWrittenDraftRequest) =>
   runApi(writtenContent.verifyWrittenDraft(req), apiHttpClient)
 

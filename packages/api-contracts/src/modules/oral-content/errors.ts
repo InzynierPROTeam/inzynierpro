@@ -79,6 +79,18 @@ export class OralDraftContentInvalid extends Schema.TaggedError<
   UnprocessableEntityAnnotations(),
 ) {}
 
+export class OralDraftNeedsReview extends Schema.TaggedError<
+  OralDraftNeedsReview,
+  { readonly brand: unique symbol }
+>()(
+  'OralDraftNeedsReview',
+  contractError(
+    'oral_draft_needs_review',
+    'This draft is held for review. Resolve the reason and release it before verifying.',
+  ),
+  ConflictAnnotations(),
+) {}
+
 export class OralDraftVerificationMismatch extends Schema.TaggedError<
   OralDraftVerificationMismatch,
   { readonly brand: unique symbol }

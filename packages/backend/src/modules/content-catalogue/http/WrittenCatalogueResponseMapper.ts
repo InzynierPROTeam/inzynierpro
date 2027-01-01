@@ -61,6 +61,7 @@ export const toWrittenRevisionResponse = (
   withdrawalReason: Option.getOrNull(revision.withdrawalReason),
   references: revision.references.map(CatalogueResponseMapper.toRevisionReferenceResponse),
   review: revision.review ? CatalogueResponseMapper.toDraftReviewResponse(revision.review) : null,
+  blocker: revision.blocker ?? null,
   verification: CatalogueResponseMapper.toVerificationResponse(revision),
   answerCount: revision.answerCount,
   correctCount: revision.correctCount,

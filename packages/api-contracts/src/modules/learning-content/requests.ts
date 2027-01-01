@@ -175,6 +175,13 @@ export const WithdrawRevisionPayload = Schema.Struct({ reason: WithdrawalReason 
 
 export type WithdrawRevisionPayload = typeof WithdrawRevisionPayload.Type
 
+export const ReleaseDraftPayload = Schema.Struct({
+  version: QuestionDraftVersion,
+  reason: VerificationReasoning,
+})
+
+export type ReleaseDraftPayload = typeof ReleaseDraftPayload.Type
+
 export const DiscardDraftQuery = Schema.Struct({
   version: Schema.FiniteFromString.pipe(Schema.decodeTo(QuestionDraftVersion)),
 })

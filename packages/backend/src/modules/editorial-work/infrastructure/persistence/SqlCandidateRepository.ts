@@ -42,6 +42,23 @@ export const layer = Layer.effect(
 
         return links.length === ids.length
       }, wrap),
+      reopen: Effect.fn('EditorialWork.SqlCandidateRepository.reopen')(function* (
+        actorId,
+        removedIds,
+        { from: [converted, duplicate], to, note },
+      ) {
+        const reopened = yield* statements.reopen({ removedIds, converted, duplicate, to })
+
+        for (const { candidateId } of reopened) {
+          yield* statements.event({
+            candidateId,
+            actorId: Option.some(actorId),
+            status: to,
+            reason: Option.none(),
+            note: Option.some(note),
+          })
+        }
+      }, wrap),
       recommendations: Effect.fn('EditorialWork.SqlCandidateRepository.recommendations')(function* (
         ids,
         kind,

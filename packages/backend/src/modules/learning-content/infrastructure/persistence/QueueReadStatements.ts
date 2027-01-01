@@ -87,7 +87,7 @@ export const makeQueueReadStatements = (sql: SqlClient.SqlClient, written: boole
  SELECT COUNT(*) FILTER (WHERE ${available(now)} AND ${r.review} IS NULL)::int AS verification,
  COUNT(*) FILTER (WHERE ${available(now)} AND ${r.review} IS NOT NULL)::int AS corrections,
  COUNT(*) FILTER (WHERE ${r.publishedAt} IS NULL AND ${r.verifiedAt} IS NOT NULL)::int AS verified,
- COUNT(*) FILTER (WHERE ${r.id}=${question.currentRevisionId})::int AS published,
+ COUNT(*) FILTER (WHERE ${r.publishedAt} IS NOT NULL AND ${r.id}=${question.currentRevisionId})::int AS published,
  COALESCE(SUM(requests.total),0)::int AS images
  FROM ${r} ${joins}
  LEFT JOIN (

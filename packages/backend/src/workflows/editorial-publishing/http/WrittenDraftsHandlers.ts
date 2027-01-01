@@ -21,6 +21,7 @@ import { WrittenClassification } from '~backend/modules/learning-content/public.
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as CreateWrittenQuestionCommand from '../application/CreateWrittenQuestionCommand.js'
+import * as DiscardWrittenDraftCommand from '../application/DiscardWrittenDraftCommand.js'
 import * as OpenWrittenDraftCommand from '../application/OpenWrittenDraftCommand.js'
 import * as PublishWrittenDraftCommand from '../application/PublishWrittenDraftCommand.js'
 import * as DraftRequestMapper from './DraftRequestMapper.js'
@@ -88,6 +89,21 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenDrafts', handlers =
           OutdatedVerification: () => Effect.fail(new DraftVerificationOutdated()),
           InvalidDraftContent: () => Effect.fail(new WrittenDraftContentInvalid()),
           MismatchedChangeKind: () => Effect.fail(new ChangeKindMismatch()),
+        }),
+      ),
+    )
+    .handle('DiscardWrittenDraft', ({ params, query }) =>
+      CurrentUser.pipe(
+        Effect.flatMap(user =>
+          DiscardWrittenDraftCommand.execute({
+            actorId: user.id,
+            target: { ...params, version: query.version },
+          }),
+        ),
+        Effect.catchTags({
+          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
+          WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
+          StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
         }),
       ),
     ),

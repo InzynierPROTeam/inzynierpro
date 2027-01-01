@@ -9,14 +9,14 @@ import { DraftReviewRepository } from '../ports/DraftReviewRepository.js'
 import { WrittenQuestionRepository } from '../ports/WrittenQuestionRepository.js'
 import * as VerifyWrittenDraftCommand from './VerifyWrittenDraftCommand.js'
 
-const world = (complete = true) => {
+const world = (complete = true, blocker = Option.none<string>()) => {
   const recorder = fix.makeRecorder()
 
   const layer = Layer.mergeAll(
     recorder.staff(),
     fix.noFlaggedProposals,
     Layer.mock(DraftReviewRepository, {
-      details: () => Effect.succeed({ complete, expertAllowed: true, checks: [] }),
+      details: () => Effect.succeed({ complete, expertAllowed: true, blocker, checks: [] }),
     }),
     Layer.mock(WrittenQuestionRepository, {
       publishableContent: () => Effect.succeedSome({ explanation: fix.explanation }),
@@ -30,6 +30,27 @@ const world = (complete = true) => {
 }
 
 describe('verifying a written draft', () => {
+  it.effect('refuses a draft held for review before writing verification', () => {
+    const { recorder, layer } = world(true, Option.some('Missing source.'))
+
+    return Effect.gen(function* () {
+      const refused = yield* Effect.flip(
+        VerifyWrittenDraftCommand.execute({
+          actorId: fix.actorId,
+          target: {
+            questionId: fix.writtenId,
+            revisionId: fix.writtenDraftId,
+            version: fix.version,
+          },
+          verification: { kind: 'expert', reasoning: 'Praktyka.' },
+        }),
+      )
+
+      expect(refused._tag).toBe('DraftNeedsReview')
+      expect(recorder.calls.has('recordVerification')).toBe(false)
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect('refuses incomplete classification before writing verification', () => {
     const { recorder, layer } = world(false)
 

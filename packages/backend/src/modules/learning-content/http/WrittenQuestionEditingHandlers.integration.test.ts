@@ -203,7 +203,7 @@ integration('WrittenQuestionEditingHandlers', shared => {
         const discarded = yield* create('Pytanie do usunięcia')
         const kept = yield* create('Pytanie, które zostaje')
 
-        yield* client.WrittenQuestionEditing.DiscardWrittenDraft({
+        yield* client.WrittenDrafts.DiscardWrittenDraft({
           params: { questionId: discarded.questionId, revisionId: discarded.revisionId },
           query: { version: discarded.version },
         })
