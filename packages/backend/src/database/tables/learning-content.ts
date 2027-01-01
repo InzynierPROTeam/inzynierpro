@@ -59,7 +59,11 @@ import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
-import { jsonColumn } from '~backend/runtime/database/JsonColumn.js'
+import {
+  WrittenClassification,
+  OralClassification,
+} from '~backend/modules/learning-content/domain/QuestionDraft.js'
+import { jsonColumn, nullableJsonColumn } from '~backend/runtime/database/JsonColumn.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 class QuestionReferencesRow extends Model.Class<QuestionReferencesRow>(
@@ -128,6 +132,7 @@ class QuestionRevisionsRow extends Model.Class<QuestionRevisionsRow>(
   id: QuestionRevisionId,
   questionId: WrittenQuestionId,
   body: QuestionBodyText,
+  classification: nullableJsonColumn(WrittenClassification),
   explanation: jsonColumn(RichContent),
   publishedAt: Model.FieldOption(DateTimeUtc),
   withdrawnAt: Model.FieldOption(DateTimeUtc),
@@ -232,6 +237,8 @@ class OralRevisionsRow extends Model.Class<OralRevisionsRow>('backend/database/O
   questionId: OralQuestionId,
   body: jsonColumn(RichContent),
   bodyText: Schema.String,
+  classification: nullableJsonColumn(OralClassification),
+  expansion: nullableJsonColumn(RichContent),
   answer: jsonColumn(RichContent),
   publishedAt: Model.FieldOption(DateTimeUtc),
   withdrawnAt: Model.FieldOption(DateTimeUtc),

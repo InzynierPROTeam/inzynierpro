@@ -1,4 +1,19 @@
 {
+  "classification": {
+    "title": "Classification",
+    "difficulty": "Difficulty",
+    "importance": "Importance · {path}",
+    "core": "Core",
+    "standard": "Standard",
+    "supplementary": "Supplementary",
+    "drawing": "Requires a drawing",
+    "calculation": "Requires calculations",
+    "experience": "Requires experience",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "expansion": "Answer expansion (optional)"
+  },
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "approximateMatch": "Approximate match",
   "candidates": {

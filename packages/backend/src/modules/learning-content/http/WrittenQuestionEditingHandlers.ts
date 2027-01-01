@@ -14,7 +14,7 @@ import {
   WrittenQuestionNotFound,
   WrittenRevisionNotWithdrawable,
 } from '@inzpro/api-contracts/modules/written-content/errors'
-import { Effect } from 'effect'
+import { Effect, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
@@ -23,6 +23,7 @@ import * as SaveWrittenDraftCommand from '../application/written/SaveWrittenDraf
 import * as SetWrittenQuestionPathsCommand from '../application/written/SetWrittenQuestionPathsCommand.js'
 import * as VerifyWrittenDraftCommand from '../application/written/VerifyWrittenDraftCommand.js'
 import * as WithdrawWrittenRevisionCommand from '../application/written/WithdrawWrittenRevisionCommand.js'
+import { WrittenClassification } from '../domain/QuestionDraft.js'
 import * as LearningContentRequestMapper from './LearningContentRequestMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', handlers =>
@@ -35,11 +36,18 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
             target: { ...params, version: payload.version },
             content: {
               ...payload,
+              classification: payload.classification
+                ? Schema.decodeSync(WrittenClassification)(payload.classification)
+                : payload.classification,
               references: LearningContentRequestMapper.toDraftReferences(payload.references),
             },
           }),
         ),
         Effect.catchTags({
+          UnavailableQuestionPath: () =>
+            Effect.fail(
+              new QuestionPathUnavailable({ message: 'Importance requires an assigned path.' }),
+            ),
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           StaleDraft: () => Effect.fail(new WrittenDraftConflict()),

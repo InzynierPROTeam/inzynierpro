@@ -1,7 +1,7 @@
 import { CurrentUser } from '@inzpro/api-contracts/middleware/authentication/current-user'
 import { CatalogueQuestionNotFound } from '@inzpro/api-contracts/modules/content-catalogue/errors'
 import { StaffPermissionRequired } from '@inzpro/api-contracts/modules/staff/errors'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { mapOffsetPage } from '~backend/runtime/database/OffsetPagination.js'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
@@ -73,7 +73,7 @@ export const layer = HttpApiBuilder.group(ServerApi, 'OralCatalogue', handlers =
         ),
         Effect.flatMap(
           withContentAssetAddresses(
-            revision => [revision.body, revision.answer],
+            revision => [revision.body, revision.answer, ...Option.toArray(revision.expansion)],
             OralCatalogueResponseMapper.toOralRevisionResponse,
           ),
         ),

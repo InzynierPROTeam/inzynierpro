@@ -1,11 +1,12 @@
 import { expect } from '@effect/vitest'
 import { PageLimit } from '@inzpro/domain/common/pagination'
+import { substantiveChange } from '@inzpro/domain/modules/learning-content/question-revision'
 import { Effect } from 'effect'
+import * as Editors from '~backend/modules/learning-content/testing/Editors.js'
 import { examRuntime } from '~backend/testing/ExamContent.js'
 import {
   addOralExamCategory,
   addOralExamQuestion,
-  publishOralExamRevision,
   withdrawOralExamQuestion,
 } from '~backend/testing/OralExamContent.js'
 import { integration } from '~backend/testing/SharedApi.js'
@@ -107,7 +108,37 @@ integration('oral study sessions', shared => {
       Effect.gen(function* () {
         const { learner, categoryId, questions } = yield* studyLearner(1)
         const { id } = yield* learner.start(categoryId)
-        const revised = yield* publishOralExamRevision(questions[0]!.id)
+        const { client } = yield* Editors.editor
+        const questionId = questions[0]!.id
+        const draft = yield* client.OralDrafts.OpenOralDraft({ params: { questionId }, query: {} })
+        const params = { questionId, revisionId: draft.revisionId }
+        const expansion = Editors.oralContent('Szczegóły odpowiedzi').body
+
+        const revised = yield* client.OralQuestionEditing.SaveOralDraft({
+          params,
+          payload: {
+            version: draft.version,
+            ...Editors.oralContent('Nowa treść'),
+            expansion,
+            classification: {
+              difficulty: 3,
+              importance: [],
+              drawing: true,
+              experience: null,
+              calculation: false,
+            },
+          },
+        })
+
+        yield* client.OralQuestionEditing.VerifyOralDraft({
+          params,
+          payload: { version: revised.version, verification: Editors.expertCheck },
+        })
+        yield* client.OralDrafts.PublishOralDraft({
+          params,
+          payload: { version: revised.version, changeKind: substantiveChange },
+        })
+        expect((yield* learner.question(id, 1))!.expansion).toBeNull()
 
         expect((yield* learner.question(id, 1))!.oralRevisionId).toBe(questions[0]!.revisionId)
 
@@ -116,7 +147,12 @@ integration('oral study sessions', shared => {
 
         const next = yield* learner.start(categoryId)
 
-        expect((yield* learner.question(next.id, 1))!.oralRevisionId).toBe(revised.revisionId)
+        const current = yield* learner.question(next.id, 1)
+        expect(current).toMatchObject({
+          oralRevisionId: revised.revisionId,
+          expansion: { content: expansion },
+        })
+        expect(current).not.toHaveProperty('classification')
         expect((yield* learner.latest(categoryId))!.id).toBe(next.id)
       }),
     )

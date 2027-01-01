@@ -8,6 +8,7 @@ import { SecureRandom } from 'effect/crypto'
 import * as Qualifications from '~backend/modules/qualifications/layers.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { FileUploads } from '~backend/runtime/storage/FileUploads.js'
+import * as SqlStoredFiles from '~backend/runtime/storage/SqlStoredFiles.js'
 import { PdfAsset } from '~backend/runtime/storage/StoredFileModel.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 import { onTestDatabase } from '~backend/testing/OnTestDatabase.js'
@@ -32,7 +33,7 @@ const sourceModule = Layer.mergeAll(Sources.services, EliImportStoring.layer).pi
   Layer.provideMerge(Qualifications.adapters),
   Layer.provideMerge(staffModule),
   Layer.provideMerge(Sources.adapters),
-  Layer.provideMerge(StoredFiles.layer),
+  Layer.provideMerge(SqlStoredFiles.layer),
   Layer.provide(Layer.mock(FileUploads, {})),
   Layer.provideMerge(SecureRandom.layerWebCrypto),
 )

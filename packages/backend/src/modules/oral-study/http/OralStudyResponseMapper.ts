@@ -64,7 +64,7 @@ export const toSessionResponse = (session: StudySession): OralStudySessionDto =>
 
 export const toSessionQuestionResponse = (
   {
-    question: { body, answer, note, selfAssessment, ...question },
+    question: { body, answer, expansion, note, selfAssessment, ...question },
     references,
   }: WithQuestionReferences<SessionQuestion>,
   addresses: ContentAssetAddresses,
@@ -72,6 +72,9 @@ export const toSessionQuestionResponse = (
   ...question,
   body: toResolvedRichContentResponse(body, addresses),
   answer: toResolvedRichContentResponse(answer, addresses),
+  expansion: Option.getOrNull(
+    Option.map(expansion, value => toResolvedRichContentResponse(value, addresses)),
+  ),
   references: references.map(reference =>
     SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),
@@ -93,6 +96,7 @@ export const toQuestionDetailsResponse = (
     question: {
       body,
       answer,
+      expansion,
       note,
       learning: { lastSelfAssessment, reviewAvailableAt, ...learning },
       ...question
@@ -114,6 +118,9 @@ export const toQuestionDetailsResponse = (
   },
   body: toResolvedRichContentResponse(body, addresses),
   answer: toResolvedRichContentResponse(answer, addresses),
+  expansion: Option.getOrNull(
+    Option.map(expansion, value => toResolvedRichContentResponse(value, addresses)),
+  ),
   references: references.map(reference =>
     SharedResponseMapper.toQuestionReferenceResponse(reference, addresses),
   ),

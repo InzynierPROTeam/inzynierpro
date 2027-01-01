@@ -17,6 +17,10 @@ import { ReferenceDocumentId } from '@inzpro/domain/modules/learning-content/ref
 import { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { Schema } from 'effect'
 import { Tool, Toolkit } from 'effect/ai'
+import {
+  WrittenClassification,
+  OralClassification,
+} from '~backend/modules/learning-content/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
 import { ToolRefused } from '~backend/runtime/mcp/ToolBoundary.js'
@@ -133,6 +137,8 @@ export const RevisionContent = Schema.Struct({
   ),
   explanation: Text,
   answer: Text,
+  expansion: Text,
+  classification: Schema.NullOr(Schema.Union([OralClassification, WrittenClassification])),
   references: Schema.Array(Reference),
   verifiedAt: Text,
   expertReasoning: Text,

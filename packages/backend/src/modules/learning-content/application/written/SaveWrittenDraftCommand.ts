@@ -7,6 +7,7 @@ import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
+import * as PathAssignmentPolicy from '../../domain/PathAssignmentPolicy.js'
 import type { WrittenDraftContent, WrittenDraftRef } from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
@@ -39,6 +40,14 @@ export const execute = Effect.fn('LearningContent.SaveWrittenDraftCommand.execut
           question,
           QuestionLifecycleCommand.SaveDraft(input.target),
         )
+
+        if (input.content.classification?.importance.length) {
+          yield* PathAssignmentPolicy.requireAssignedImportance(
+            input.content.classification,
+            yield* writtenQuestionRepository.assignedPathIds(question.id),
+          )
+        }
+
         yield* requireStoredImages(storedFiles, [input.content.explanation])
         yield* requireReferencedDocuments(referenceDocuments, input.content.references)
 

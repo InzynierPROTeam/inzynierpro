@@ -8,6 +8,7 @@ import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
 import * as fix from '../../testing/EditingStubs.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 import * as SaveOralDraftCommand from './SaveOralDraftCommand.js'
 
 const world = () => {
@@ -15,6 +16,7 @@ const world = () => {
 
   const layer = Layer.mergeAll(
     recorder.staff(),
+    Layer.mock(OralQuestionStructureRepository, {}),
     Layer.mock(OralQuestionRepository, {
       lockQuestion: recorder.answers('lockQuestion', Option.some(fix.oralQuestion)),
       saveDraft: recorder.answers('saveDraft', QuestionDraftVersion.make(2)),

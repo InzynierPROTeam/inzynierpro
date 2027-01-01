@@ -13,6 +13,7 @@ export const encodedRevision = (
   overrides: Partial<typeof WrittenRevision.Encoded> = {},
 ): typeof WrittenRevision.Encoded => ({
   revisionId: draftRevisionId,
+  classification: null,
   changeKind: null,
   origin: 'manual',
   authorName: 'Anna Nowak',

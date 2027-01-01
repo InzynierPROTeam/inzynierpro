@@ -77,6 +77,7 @@ const details = Schema.decodeSync(OralQuestionDetails)({
   oralRevisionId: '31000000-0000-7000-8000-000000000002',
   body: { content: paragraphs('Omów obowiązki kierownika budowy.'), assets: [] },
   answer: { content: paragraphs('Kierownik budowy prowadzi dziennik budowy.'), assets: [] },
+  expansion: null,
   references: [
     {
       document: {

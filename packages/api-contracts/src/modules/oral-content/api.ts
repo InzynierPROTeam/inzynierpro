@@ -203,6 +203,7 @@ export const SaveOralDraftEndpoint = HttpApiEndpoint.put(
     payload: SaveOralDraftPayload,
     success: OralDraftRef,
     error: [
+      QuestionPathUnavailable,
       ...staffOperationErrors,
       OralQuestionNotFound,
       OralDraftConflict,

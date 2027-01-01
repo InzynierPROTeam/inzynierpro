@@ -8,6 +8,10 @@ import {
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { fromMarkdown } from '@inzpro/rich-content/from-markdown'
 import { Effect, Option, Schema } from 'effect'
+import {
+  WrittenClassification,
+  OralClassification,
+} from '~backend/modules/learning-content/public.js'
 
 import type { ReferenceInput } from './ContentProposalToolkit.js'
 
@@ -23,6 +27,7 @@ const validated = <A, I, V>(schema: Schema.Codec<A, I>, value: V) =>
 const toDraftReferences = (references: ReadonlyArray<ReferenceInput>) => references.map(toReference)
 
 type Written = {
+  readonly classification?: WrittenClassification | null
   readonly body: string
   readonly answers: ReadonlyArray<{ readonly text: string; readonly isCorrect: boolean }>
   readonly explanation: string
@@ -39,6 +44,7 @@ export const toWrittenContent = Effect.fnUntraced(function* (input: Written) {
 
   return {
     ...content,
+    classification: input.classification,
     references: content.references.map(reference => ({
       ...reference,
       address: Option.fromNullOr(reference.address),
@@ -48,6 +54,8 @@ export const toWrittenContent = Effect.fnUntraced(function* (input: Written) {
 })
 
 type Oral = {
+  readonly classification?: WrittenClassification | null
+  readonly expansion?: string | null
   readonly body: string
   readonly answer: string
   readonly references: ReadonlyArray<ReferenceInput>
@@ -55,6 +63,9 @@ type Oral = {
 
 export const toOralContent = Effect.fnUntraced(function* (input: Oral) {
   const content = yield* validated(OralDraftContent, {
+    ...(input.expansion !== undefined && {
+      expansion: input.expansion === null ? null : yield* fromMarkdown(input.expansion),
+    }),
     body: yield* fromMarkdown(input.body),
     answer: yield* fromMarkdown(input.answer),
     references: toDraftReferences(input.references),
@@ -62,6 +73,9 @@ export const toOralContent = Effect.fnUntraced(function* (input: Oral) {
 
   return {
     ...content,
+    classification: input.classification
+      ? yield* Schema.decodeUnknownEffect(Schema.toType(OralClassification))(input.classification)
+      : input.classification,
     references: content.references.map(reference => ({
       ...reference,
       address: Option.fromNullOr(reference.address),

@@ -121,6 +121,7 @@ export const storedQuestion: SessionQuestion = {
   oralRevisionId: StudyFixtures.revisionIdOf(1),
   body: paragraphs('Question'),
   answer: paragraphs('Because'),
+  expansion: Option.none(),
   isWithdrawn: false,
   isFavorite: false,
   note: Option.none(),

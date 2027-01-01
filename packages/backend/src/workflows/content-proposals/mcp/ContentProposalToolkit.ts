@@ -27,6 +27,10 @@ import { Schema } from 'effect'
 import { Tool, Toolkit } from 'effect/ai'
 import { GuidelinesVersions, ProposalWork } from '~backend/modules/editorial-work/public.js'
 import {
+  WrittenClassification,
+  OralClassification,
+} from '~backend/modules/learning-content/public.js'
+import {
   ContentProposals,
   KnowledgeCheckDrafts,
   OralQuestionDrafts,
@@ -112,6 +116,7 @@ export const ContentProposalToolkit = Toolkit.make(
     documentId: ReferenceDocumentId,
     pathIds,
     body: Schema.String,
+    classification: Schema.optionalKey(WrittenClassification),
     answers: Schema.Array(AnswerInput),
     explanation: Schema.String,
     references,
@@ -122,6 +127,8 @@ export const ContentProposalToolkit = Toolkit.make(
     subcategoryId: Schema.optionalKey(OralSubcategoryId),
     pathIds,
     body: Schema.String,
+    classification: Schema.optionalKey(OralClassification),
+    expansion: Schema.optionalKey(Schema.String),
     answer: Schema.String,
     references,
     ...provenanceFields,
@@ -150,6 +157,10 @@ export const ContentProposalToolkit = Toolkit.make(
       body: Schema.String,
       answers: Schema.optionalKey(Schema.Array(AnswerInput)),
       explanation: Schema.optionalKey(Schema.String),
+      classification: Schema.optionalKey(
+        Schema.NullOr(Schema.Union([OralClassification, WrittenClassification])),
+      ),
+      expansion: Schema.optionalKey(Schema.NullOr(Schema.String)),
       answer: Schema.optionalKey(Schema.String),
       references,
       workItemId: Schema.optionalKey(WorkItemId),

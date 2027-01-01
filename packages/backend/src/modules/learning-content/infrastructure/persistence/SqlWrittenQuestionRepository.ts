@@ -92,6 +92,8 @@ export const layer = Layer.effect(
             questionId,
             body: content.body,
             explanation: content.explanation,
+            classification: Option.fromNullishOr(content.classification),
+
             authorId: Option.some(authorId),
             origin,
             changeKind: Option.some(changeKind),
@@ -127,9 +129,11 @@ export const layer = Layer.effect(
         content,
       ) {
         const { version } = yield* statements.saveDraft({
+          replaceClassification: content.classification !== undefined,
           revisionId,
           body: content.body,
           explanation: content.explanation,
+          classification: Option.fromNullishOr(content.classification),
         })
 
         yield* statements.deleteAnswers(revisionId)

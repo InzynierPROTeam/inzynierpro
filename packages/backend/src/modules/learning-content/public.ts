@@ -1,3 +1,5 @@
+export { WrittenClassification, OralClassification } from './domain/QuestionDraft.js'
+
 export { ContentProposals } from './application/ContentProposals.js'
 
 export { ContentProposalLookup } from './application/ContentProposalLookup.js'

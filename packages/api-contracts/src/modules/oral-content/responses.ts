@@ -27,6 +27,7 @@ import {
   RevisionVerification,
   revisionSummaryFields,
 } from '~api-contracts/modules/content-catalogue/responses.js'
+import { OralClassification } from '~api-contracts/modules/learning-content/requests.js'
 import { ResolvedRichContent } from '~api-contracts/modules/learning-content/responses.js'
 import { OffsetPaginatedResponse } from '~api-contracts/utils/pagination.js'
 
@@ -98,6 +99,8 @@ export const OralRevision = Schema.Struct({
   ...OralRevisionSummary.fields,
   version: QuestionDraftVersion,
   body: ResolvedRichContent,
+  classification: Schema.NullOr(OralClassification),
+  expansion: Schema.NullOr(ResolvedRichContent),
   answer: ResolvedRichContent,
   withdrawalReason: Schema.NullOr(Schema.String),
   references: Schema.Array(RevisionReference),

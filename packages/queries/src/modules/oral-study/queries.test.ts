@@ -317,6 +317,7 @@ test('an oral question details reads through the oral questions group, so a mark
           oralRevisionId: 'c1000000-0000-7000-8000-000000000002',
           body: text,
           answer: text,
+          expansion: null,
           references: [],
           isFavorite: false,
           note: null,

@@ -17,6 +17,7 @@ import {
 import { WorkItemCount } from '@inzpro/domain/modules/work-items/work-item'
 import { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
+import { WrittenClassification } from '~backend/modules/learning-content/public.js'
 
 import {
   QuestionPathAssignment,
@@ -80,6 +81,7 @@ export const WrittenRevisionHead = Schema.Struct({
   version: QuestionDraftVersion,
   body: Schema.NonEmptyString,
   explanation: AnyRichContent,
+  classification: Schema.OptionFromNullOr(WrittenClassification),
   ...revisionVerificationFields,
   answerCount: LearnerAnswerCount,
   correctCount: LearnerAnswerCount,

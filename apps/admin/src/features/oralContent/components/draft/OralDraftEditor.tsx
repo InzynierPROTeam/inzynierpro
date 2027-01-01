@@ -1,4 +1,5 @@
 import type { SaveOralDraftError } from '@inzpro/api-client/modules/oral-content'
+import { OralClassification } from '@inzpro/api-contracts/modules/learning-content/requests'
 import type { OralRevision } from '@inzpro/api-contracts/modules/oral-content/responses'
 import type { OralRevisionId } from '@inzpro/domain/modules/learning-content/oral-question'
 import { QuestionDraftVersion } from '@inzpro/domain/modules/learning-content/question-draft'
@@ -10,7 +11,11 @@ import { toast } from '@inzpro/ui/components/toast'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { Match, Schema } from 'effect'
 import { LoaderCircle } from 'lucide-react'
-import { useId } from 'react'
+import { use, useId } from 'react'
+import {
+  OralClassificationFields,
+  ClassificationPaths,
+} from '~admin/features/content/components/ClassificationFields'
 import { OutdatedOralDraftAlert } from '~admin/features/content/components/OutdatedOralDraftAlert'
 import { OutdatedVerificationNotice } from '~admin/features/content/components/OutdatedVerificationNotice'
 import { ReferenceFields } from '~admin/features/content/components/ReferenceFields'
@@ -34,6 +39,8 @@ const oralDraftSchema = () =>
     answer: RichContent.check(
       Schema.makeFilter(hasRichContent, { message: m['content.answerRequired']() }),
     ),
+    classification: OralClassification,
+    expansion: RichContent,
     references: draftReferences(),
   })
 
@@ -47,6 +54,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
   publishedRevisionId,
 }) => {
   const { questionId } = oralQuestionRoute.useParams()
+  const paths = use(ClassificationPaths).filter(path => path.assigned)
   const formId = useId()
   const mutation = useSaveOralDraftMutation()
 
@@ -55,13 +63,20 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: Schema.toStandardSchemaV1(Schema.toType(oralDraftSchema())) },
     onSubmit: ({ value }) => {
+      const classification = {
+        ...value.classification,
+        importance: value.classification.importance.filter(entry =>
+          paths.some(path => path.id === entry.pathId),
+        ),
+      }
+
       const request = {
         params: { questionId, revisionId: revision.revisionId },
-        payload: { version: value.version, ...toOralDraftContent(value) },
+        payload: { version: value.version, ...toOralDraftContent({ ...value, classification }) },
       }
 
       const saved = mutation.mutateAsync(request, {
-        onSuccess: ({ version }) => form.reset({ ...value, version }),
+        onSuccess: ({ version }) => form.reset({ ...value, classification, version }),
       })
 
       void toast.promise(saved, {
@@ -70,6 +85,7 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
         error: (error: SaveOralDraftError) => ({
           title: Match.value(error).pipe(
             Match.tag('OralDraftConflict', 'OralQuestionNotFound', () => m['content.conflict']()),
+            Match.tag('QuestionPathUnavailable', () => m['content.pathUnavailable']()),
             Match.tag('QuestionImageUnknown', () => m['content.imageUnknown']()),
             Match.tag('QuestionReferenceDocumentUnknown', () => m['content.referenceUnknown']()),
             Match.orElse(() => m['content.saveFailed']()),
@@ -100,6 +116,16 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
         noValidate
       >
         <FieldGroup>
+          <form.Field name="classification">
+            {field => (
+              <OralClassificationFields
+                value={field.state.value}
+                paths={paths}
+                disabled={mutation.isPending}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
           <form.Field name="body">
             {field => (
               <RichContentField
@@ -122,6 +148,19 @@ export const OralDraftEditor: React.FC<OralDraftEditorProps> = ({
                 invalid={!field.state.meta.isValid}
                 disabled={mutation.isPending}
                 assets={revision.answer.assets}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <form.Field name="expansion">
+            {field => (
+              <RichContentField
+                label={m['classification.expansion']()}
+                value={field.state.value}
+                errors={field.state.meta.errors}
+                invalid={!field.state.meta.isValid}
+                disabled={mutation.isPending}
+                assets={revision.expansion?.assets ?? []}
                 onChange={field.handleChange}
               />
             )}

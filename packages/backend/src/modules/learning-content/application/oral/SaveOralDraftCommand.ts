@@ -7,12 +7,14 @@ import { StaffChanges } from '~backend/modules/staff/public.js'
 import { Transaction } from '~backend/runtime/database/Transaction.js'
 import { StoredFiles } from '~backend/runtime/storage/StoredFiles.js'
 
+import * as PathAssignmentPolicy from '../../domain/PathAssignmentPolicy.js'
 import type { OralDraftContent, OralDraftRef } from '../../domain/QuestionDraft.js'
 import { QuestionLifecycleCommand } from '../../domain/QuestionLifecycleDecider.js'
 import * as QuestionLifecycleDecider from '../../domain/QuestionLifecycleDecider.js'
 import { requireReferencedDocuments, requireStoredImages } from '../DraftContent.js'
 import { lockOralQuestion } from '../EditedQuestions.js'
 import { OralQuestionRepository } from '../ports/OralQuestionRepository.js'
+import { OralQuestionStructureRepository } from '../ports/OralQuestionStructureRepository.js'
 
 type Input = {
   readonly actorId: UserId
@@ -39,7 +41,20 @@ export const execute = Effect.fn('LearningContent.SaveOralDraftCommand.execute')
           question,
           QuestionLifecycleCommand.SaveDraft(input.target),
         )
-        yield* requireStoredImages(storedFiles, [input.content.body, input.content.answer])
+
+        if (input.content.classification?.importance.length) {
+          const oralQuestionStructureRepository = yield* OralQuestionStructureRepository
+          yield* PathAssignmentPolicy.requireAssignedImportance(
+            input.content.classification,
+            yield* oralQuestionStructureRepository.assignedPathIds(question.id),
+          )
+        }
+
+        yield* requireStoredImages(storedFiles, [
+          input.content.body,
+          input.content.answer,
+          ...(input.content.expansion ? [input.content.expansion] : []),
+        ])
         yield* requireReferencedDocuments(referenceDocuments, input.content.references)
 
         const version = yield* oralQuestionRepository.saveDraft(

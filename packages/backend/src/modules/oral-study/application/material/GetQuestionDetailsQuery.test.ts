@@ -22,6 +22,7 @@ describe('GetQuestionDetailsQuery', () => {
         oralRevisionId: StudyFixtures.revisionIdOf(1),
         body: paragraphs('Question'),
         answer: paragraphs('Because'),
+        expansion: Option.none(),
         learning: {
           hardCount: ApplicationFixtures.count(0),
           mediumCount: ApplicationFixtures.count(0),

@@ -5,7 +5,7 @@ import {
 import { utcIsoDateTimeToDateTimeUtc } from '@inzpro/domain/common/date-time'
 import { targetDatePlanPreference } from '@inzpro/domain/modules/daily-plan/daily-plan'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
 import {
   questionReferenceContents,
   type WithQuestionReferences,
@@ -34,6 +34,7 @@ const signedQuestionDetailsResponse = withContentAssetAddresses(
   ({ question, references }: WithQuestionReferences<QuestionDetails>) => [
     question.body,
     question.answer,
+    ...Option.toArray(question.expansion),
     ...questionReferenceContents(references),
   ],
   OralStudyResponseMapper.toQuestionDetailsResponse,

@@ -160,6 +160,7 @@ export const SaveWrittenDraftEndpoint = HttpApiEndpoint.put(
     payload: SaveWrittenDraftPayload,
     success: WrittenDraftRef,
     error: [
+      QuestionPathUnavailable,
       ...staffOperationErrors,
       WrittenQuestionNotFound,
       WrittenDraftConflict,

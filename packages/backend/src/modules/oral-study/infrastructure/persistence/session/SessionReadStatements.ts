@@ -98,7 +98,7 @@ const latestSession = Table.select({
 const presentedQuestion = Table.select({
   sessionId: sessions.id,
   ...sessionQuestions.pick('position', 'questionId', 'oralRevisionId'),
-  ...revisions.pick('body', 'answer'),
+  ...revisions.pick('body', 'answer', 'expansion'),
   isWithdrawn: Table.expression(Schema.Boolean)`${revisions.withdrawnAt} IS NOT NULL`,
   ...selfAssessments.pick('selfAssessment'),
   assessedAt: selfAssessments.createdAt,
@@ -120,6 +120,7 @@ export const SessionQuestionRow = Schema.Struct({
   oralRevisionId: OralRevisionId,
   body: RichContent,
   answer: RichContent,
+  expansion: Schema.OptionFromNullOr(RichContent),
   isFavorite: Schema.Boolean,
   noteText: Schema.NullOr(QuestionNoteText),
   noteUpdatedAt: Schema.NullOr(DateTimeUtc),

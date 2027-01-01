@@ -52,6 +52,7 @@ export const QuestionDetailsRow = Schema.Struct({
   oralRevisionId: OralRevisionId,
   body: RichContent,
   answer: RichContent,
+  expansion: Schema.OptionFromNullOr(RichContent),
   isFavorite: Schema.Boolean,
   hardCount: QuestionCount,
   mediumCount: QuestionCount,
@@ -70,7 +71,7 @@ export const QuestionDetailsRow = Schema.Struct({
 const detailedQuestion = Table.select({
   questionId: available.questionId,
   oralRevisionId: available.revisionId,
-  ...revisions.pick('body', 'answer'),
+  ...revisions.pick('body', 'answer', 'expansion'),
 })
 
 export const makeQuestionDetailsStatements = (sql: SqlClient.SqlClient) => {

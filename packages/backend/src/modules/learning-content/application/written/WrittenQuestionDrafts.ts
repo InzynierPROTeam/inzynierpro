@@ -69,6 +69,7 @@ export class WrittenQuestionDrafts extends Context.Service<
       | InfrastructureError
       | WrittenQuestionNotFound
       | DraftAlreadyOpen
+      | UnavailableQuestionPath
       | ContentImageNotFound
       | ReferencedDocumentNotFound
     >
@@ -127,6 +128,8 @@ export class WrittenQuestionDrafts extends Context.Service<
             assigned: [],
           })
 
+          yield* PathAssignmentPolicy.requireAssignedImportance(content.classification, added)
+
           if (added.length > 0) {
             yield* writtenQuestionRepository.assignPaths(draft.questionId, documentId, added)
             yield* writtenQuestionRepository.addPathChanges({
@@ -156,6 +159,13 @@ export class WrittenQuestionDrafts extends Context.Service<
 
             yield* requireStoredImages(storedFiles, [content.explanation])
             yield* requireReferencedDocuments(referenceDocuments, content.references)
+
+            if (content.classification?.importance.length) {
+              yield* PathAssignmentPolicy.requireAssignedImportance(
+                content.classification,
+                yield* writtenQuestionRepository.assignedPathIds(questionId),
+              )
+            }
 
             const copy = yield* writtenQuestionRepository.copyRevisionToDraft({
               questionId,

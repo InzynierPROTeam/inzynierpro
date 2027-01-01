@@ -25,9 +25,29 @@ integration('OralQuestionEditingHandlers', shared => {
         const second = yield* create('Drugie pytanie ustne')
         const params = { questionId: first.questionId, revisionId: first.revisionId }
 
+        const expansion = Editors.oralContent('Rozwinięcie').body
+
+        const classification = {
+          difficulty: 2,
+          importance: [{ pathId, importance: 'core' }],
+          drawing: false,
+          calculation: null,
+          experience: true,
+        } as const
+
         const saved = yield* client.OralQuestionEditing.SaveOralDraft({
           params,
-          payload: { version: first.version, ...Editors.oralContent('Pierwsze pytanie, popr.') },
+          payload: {
+            expansion,
+            classification,
+            version: first.version,
+            ...Editors.oralContent('Pierwsze pytanie, popr.'),
+          },
+        })
+
+        expect(yield* client.OralCatalogue.GetOralRevision({ params })).toMatchObject({
+          expansion: { content: expansion },
+          classification,
         })
 
         const stale = yield* Effect.flip(
@@ -69,14 +89,27 @@ integration('OralQuestionEditingHandlers', shared => {
         })
 
         const openedParams = { questionId: first.questionId, revisionId: opened.revisionId }
+        expect(yield* client.OralCatalogue.GetOralRevision({ params: openedParams })).toMatchObject(
+          { classification, expansion: { content: expansion } },
+        )
+
+        const cleared = yield* client.OralQuestionEditing.SaveOralDraft({
+          params: openedParams,
+          payload: {
+            version: opened.version,
+            ...Editors.oralContent('Nowa treść'),
+            classification: null,
+            expansion: null,
+          },
+        })
 
         yield* client.OralQuestionEditing.VerifyOralDraft({
           params: openedParams,
-          payload: { version: opened.version, verification: Editors.expertCheck },
+          payload: { version: cleared.version, verification: Editors.expertCheck },
         })
         yield* client.OralDrafts.PublishOralDraft({
           params: openedParams,
-          payload: { version: opened.version, changeKind: substantiveChange },
+          payload: { version: cleared.version, changeKind: substantiveChange },
         })
         yield* client.OralQuestionEditing.WithdrawOralRevision({
           params,
@@ -102,6 +135,54 @@ integration('OralQuestionEditingHandlers', shared => {
       }),
     )
 
+    it.effect(
+      'editing only the expansion invalidates verification and preserves classification',
+      () =>
+        Effect.gen(function* () {
+          const { client } = yield* Editors.editor
+          const pathId = yield* pathOf(examConfiguration)
+          const categoryId = yield* Editors.oralCategoryOn(pathId)
+          const content = Editors.oralContent('Pytanie z rozwinięciem')
+
+          const classification = {
+            difficulty: 2,
+            drawing: false,
+            experience: null,
+            calculation: true,
+            importance: [{ pathId, importance: 'standard' }],
+          } as const
+
+          const { questionId, revisionId, version } = yield* client.OralDrafts.CreateOralQuestion({
+            payload: { ...content, categoryId, classification },
+          })
+
+          const params = { questionId, revisionId }
+          yield* client.OralQuestionEditing.VerifyOralDraft({
+            params,
+            payload: { version, verification: Editors.expertCheck },
+          })
+          const expansion = Editors.oralContent('Dodatkowy przykład').body
+
+          const saved = yield* client.OralQuestionEditing.SaveOralDraft({
+            params,
+            payload: { version, ...content, expansion },
+          })
+
+          expect(yield* client.OralCatalogue.GetOralRevision({ params })).toMatchObject({
+            classification,
+            expansion: { content: expansion },
+            verification: null,
+          })
+          expect(
+            (yield* Effect.flip(
+              client.OralDrafts.PublishOralDraft({
+                params,
+                payload: { version: saved.version, changeKind: null },
+              }),
+            ))._tag,
+          ).toBe('OralDraftNotVerified')
+        }),
+    )
     it.effect('refuses a visitor without team access', () =>
       Effect.gen(function* () {
         const outsider = yield* staffVisitor(noTeamAccess)

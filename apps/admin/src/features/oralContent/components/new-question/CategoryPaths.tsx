@@ -1,4 +1,5 @@
 import type { ListOralCategoriesRes } from '@inzpro/api-client/modules/oral-content'
+import type { ContentPath } from '@inzpro/api-contracts/modules/content-catalogue/responses'
 import type { OralQuestionCategoryId } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import type { QualificationPathId } from '@inzpro/domain/modules/qualification-paths/qualification-path'
 import { listOralCategoriesQueryOptions } from '@inzpro/queries/modules/oral-content/queries'
@@ -15,6 +16,7 @@ const categoryPaths = ({ data }: ListOralCategoriesRes) => data[0]?.paths ?? []
 type CategoryPathsProps = {
   categoryId: OralQuestionCategoryId
   value: ReadonlyArray<QualificationPathId> | undefined
+  children: (paths: ReadonlyArray<ContentPath>) => React.ReactNode
   disabled: boolean
   onChange: (pathIds: Array<QualificationPathId>) => void
 }
@@ -23,6 +25,7 @@ export const CategoryPaths: React.FC<CategoryPathsProps> = ({
   categoryId,
   value,
   disabled,
+  children,
   onChange,
 }) => {
   const { session } = staffRouteApi.useRouteContext()
@@ -43,14 +46,17 @@ export const CategoryPaths: React.FC<CategoryPathsProps> = ({
           isDataEmpty={() => false}
         >
           {paths => (
-            <Field>
-              <PathTree
-                paths={paths}
-                value={value ?? paths.map(path => path.id)}
-                onValueChange={onChange}
-                disabled={disabled}
-              />
-            </Field>
+            <>
+              <Field>
+                <PathTree
+                  paths={paths}
+                  value={value ?? paths.map(path => path.id)}
+                  onValueChange={onChange}
+                  disabled={disabled}
+                />
+              </Field>
+              {children(paths.filter(path => value === undefined || value.includes(path.id)))}
+            </>
           )}
         </SuspenseQuery>
       </SuspenseQueryWrapper>

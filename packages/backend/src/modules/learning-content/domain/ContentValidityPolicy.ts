@@ -3,7 +3,7 @@ import {
   type KnowledgeCheckFormat,
 } from '@inzpro/domain/modules/learning-content/oral-knowledge-check'
 import { type AnyRichContent, hasRichContent, RichContent } from '@inzpro/rich-content/rich-content'
-import { Schema } from 'effect'
+import { Option, Schema } from 'effect'
 
 const isPublishable = (content: AnyRichContent) =>
   Schema.is(RichContent)(content) && hasRichContent(content)
@@ -14,7 +14,11 @@ export const isPublishableWrittenContent = (content: { readonly explanation: Any
 export const isPublishableOralContent = (content: {
   readonly body: AnyRichContent
   readonly answer: AnyRichContent
-}) => isPublishable(content.body) && isPublishable(content.answer)
+  readonly expansion?: Option.Option<AnyRichContent>
+}) =>
+  isPublishable(content.body) &&
+  isPublishable(content.answer) &&
+  (!content.expansion || Option.isNone(content.expansion) || isPublishable(content.expansion.value))
 
 export const isPublishableCheckContent = (content: {
   readonly format: KnowledgeCheckFormat
