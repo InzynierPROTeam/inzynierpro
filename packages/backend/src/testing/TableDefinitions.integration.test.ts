@@ -48,6 +48,7 @@ const libraryTables = new Set([
 
 const views = new Set([
   'approved_candidate_evidence',
+  'candidate_catalogue_targets',
   'confirmed_exam_reports',
   'editorial_revisions',
   'question_revision_contents',
