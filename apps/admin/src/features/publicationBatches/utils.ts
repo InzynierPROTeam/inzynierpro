@@ -9,8 +9,14 @@ import {
   WrittenQuestionId,
   QuestionRevisionId,
 } from '@inzpro/domain/modules/learning-content/written-question'
-import { getOralRevisionQueryOptions } from '@inzpro/queries/modules/oral-content/queries'
-import { getWrittenRevisionQueryOptions } from '@inzpro/queries/modules/written-content/queries'
+import {
+  getOralQuestionQueryOptions,
+  getOralRevisionQueryOptions,
+} from '@inzpro/queries/modules/oral-content/queries'
+import {
+  getWrittenQuestionQueryOptions,
+  getWrittenRevisionQueryOptions,
+} from '@inzpro/queries/modules/written-content/queries'
 import { getRouteApi } from '@tanstack/react-router'
 import { apiHttpClient } from '~admin/lib/api-client'
 
@@ -21,6 +27,16 @@ const groupsPerPage = PageLimit.make(3)
 export const batchRequest = (page = PageNumber.make(1)) => ({
   query: { page, limit: groupsPerPage },
 })
+
+export const writtenQuestionOptions = (userId: UserId, questionId: Uuid) =>
+  getWrittenQuestionQueryOptions(apiHttpClient, userId, {
+    params: { questionId: WrittenQuestionId.make(questionId) },
+  })
+
+export const oralQuestionOptions = (userId: UserId, questionId: Uuid) =>
+  getOralQuestionQueryOptions(apiHttpClient, userId, {
+    params: { questionId: OralQuestionId.make(questionId) },
+  })
 
 export const writtenOptions = (userId: UserId, questionId: Uuid, revisionId: Uuid) =>
   getWrittenRevisionQueryOptions(apiHttpClient, userId, {
