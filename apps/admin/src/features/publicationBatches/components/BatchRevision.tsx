@@ -1,6 +1,7 @@
 import type { Uuid } from '@inzpro/domain/common/id'
 import { writtenCandidate, type CandidateKind } from '@inzpro/domain/modules/candidates/candidate'
 import { SuspenseQuery, SuspenseQueryWrapper } from '~admin/components/SuspenseQueryBoundary'
+import { ClassificationPaths } from '~admin/features/content/components/ClassificationFields'
 import {
   OralRevisionContent,
   OralRevisionSkeleton,
@@ -11,7 +12,7 @@ import {
   RevisionContentSkeleton,
 } from '~admin/features/writtenContent/components/RevisionContent'
 
-import { oralOptions, writtenOptions } from '../utils'
+import { oralOptions, oralQuestionOptions, writtenOptions, writtenQuestionOptions } from '../utils'
 
 type Props = { kind: CandidateKind; questionId: Uuid; revisionId: Uuid }
 
@@ -21,19 +22,41 @@ export const BatchRevision = ({ kind, questionId, revisionId }: Props) => {
   return kind === writtenCandidate ? (
     <SuspenseQueryWrapper fallback={<RevisionContentSkeleton />}>
       <SuspenseQuery
-        options={writtenOptions(session.user.id, questionId, revisionId)}
+        options={writtenQuestionOptions(session.user.id, questionId)}
         isDataEmpty={() => false}
       >
-        {revision => <RevisionContent revision={revision} />}
+        {question => (
+          <SuspenseQuery
+            options={writtenOptions(session.user.id, questionId, revisionId)}
+            isDataEmpty={() => false}
+          >
+            {revision => (
+              <ClassificationPaths value={question.paths}>
+                <RevisionContent revision={revision} />
+              </ClassificationPaths>
+            )}
+          </SuspenseQuery>
+        )}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   ) : (
     <SuspenseQueryWrapper fallback={<OralRevisionSkeleton />}>
       <SuspenseQuery
-        options={oralOptions(session.user.id, questionId, revisionId)}
+        options={oralQuestionOptions(session.user.id, questionId)}
         isDataEmpty={() => false}
       >
-        {revision => <OralRevisionContent revision={revision} />}
+        {question => (
+          <SuspenseQuery
+            options={oralOptions(session.user.id, questionId, revisionId)}
+            isDataEmpty={() => false}
+          >
+            {revision => (
+              <ClassificationPaths value={question.paths}>
+                <OralRevisionContent revision={revision} />
+              </ClassificationPaths>
+            )}
+          </SuspenseQuery>
+        )}
       </SuspenseQuery>
     </SuspenseQueryWrapper>
   )

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { PublicationBatch } from '@inzpro/api-contracts/modules/publication-batches/responses'
+import type { WrittenQuestionDetails } from '@inzpro/api-contracts/modules/written-content/responses'
 import { contentPublishPermission } from '@inzpro/domain/common/permission'
 import { Schema } from 'effect'
 import React, { act } from 'react'
@@ -35,14 +36,48 @@ const batch = Schema.decodeSync(PublicationBatch)({
   })),
 })
 
+const pathId = '10000000-0000-7000-8000-000000000001'
+
+const question: typeof WrittenQuestionDetails.Encoded = {
+  examReports: { historical: 0, confirmed: 0, official: 0, total: 0, band: 'unobserved' },
+  questionId: '20000000-0000-7000-8000-000000000000',
+  document: {
+    id: '50000000-0000-7000-8000-000000000001',
+    abbreviation: 'PB',
+    title: 'Prawo budowlane',
+  },
+  state: 'unpublished',
+  publishedRevisionId: null,
+  draft: null,
+  paths: [
+    {
+      id: pathId,
+      name: 'Drogi, kierowanie',
+      specialization: { code: 'inzynieryjna-drogowa', name: 'Drogowa', description: null },
+      kind: { code: 'kierowanie', name: 'Kierowanie' },
+      scope: { code: 'bez-ograniczen', name: 'Bez ograniczeń' },
+      assigned: true,
+    },
+  ],
+}
+
+const respond = (url: string) =>
+  url.includes('/drafts/') || url.includes('/revisions/')
+    ? encodedRevision({
+        body: `Treść ${url.slice(-1)}`,
+        classification: { difficulty: 2, importance: [{ pathId, importance: 'core' }] },
+      })
+    : question
+
 test('the publisher can open the sixth draft, override a fix and leave a question out', async () => {
   page.api.mockImplementation((url, init) =>
     init?.method === 'GET'
-      ? Promise.resolve(Response.json(encodedRevision({ body: `Treść ${String(url).slice(-1)}` })))
+      ? Promise.resolve(Response.json(respond(String(url))))
       : new Promise(() => {}),
   )
   await page.render(() => <PublicationBatchForm batch={batch} />, contentPublishPermission)
   expect(document.body.textContent).toContain('Treść 4')
+  expect(document.body.textContent).toContain('Drogi, kierowanie')
   expect(document.body.textContent).not.toContain('Treść 5')
   await act(async () => document.querySelectorAll<HTMLElement>('[aria-expanded]')[5]?.click())
   expect(document.body.textContent).toContain('Treść 5')
