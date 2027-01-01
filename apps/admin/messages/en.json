@@ -567,6 +567,7 @@
     "saved": "Saved.",
     "saveFailed": "Could not save.",
     "conflict": "Someone else changed this draft in the meantime.",
+    "verificationIncomplete": "This draft cannot be verified. Check and save the classification, content and sources, and give a reason for an oral question without knowledge checks.",
     "outdated": "There is a newer draft. Loading it replaces your unsaved changes.",
     "loadLatest": "Load the newest",
     "imageUnknown": "The explanation uses an image that was not uploaded.",

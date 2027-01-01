@@ -86,7 +86,7 @@ export class OralDraftVerificationMismatch extends Schema.TaggedError<
   'OralDraftVerificationMismatch',
   contractError(
     'oral_draft_verification_mismatch',
-    'Check every essential reference, or use expert judgement when there is none.',
+    'Check the classification, content and every essential reference, or use expert judgement when there is none.',
   ),
   UnprocessableEntityAnnotations(),
 ) {}

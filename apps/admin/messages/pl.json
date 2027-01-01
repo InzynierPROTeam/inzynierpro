@@ -571,6 +571,7 @@
     "saved": "Zapisano.",
     "saveFailed": "Nie udało się zapisać.",
     "conflict": "Ktoś w międzyczasie zmienił tę wersję roboczą.",
+    "verificationIncomplete": "Nie można zweryfikować tej wersji. Sprawdź i zapisz klasyfikację, treść i źródła, a przy pytaniu ustnym bez pytań sprawdzających podaj powód.",
     "outdated": "Jest nowsza wersja robocza. Wczytanie jej zastąpi Twoje niezapisane zmiany.",
     "loadLatest": "Wczytaj najnowszą",
     "imageUnknown": "Wyjaśnienie zawiera obraz, którego nie przesłano.",
