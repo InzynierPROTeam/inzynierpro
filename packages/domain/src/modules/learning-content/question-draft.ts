@@ -151,3 +151,9 @@ export const importanceValues = [
 export const PathImportance = Schema.Literals(importanceValues)
 export const difficultyValues = [1, 2, 3] as const
 export const QuestionDifficulty = Schema.Literals(difficultyValues)
+
+export const awaitingVerification = 'awaiting_verification'
+export const verificationFailed = 'verification_failed'
+export const DraftQueue = Schema.Literals([awaitingVerification, verificationFailed])
+export const adminVerification = 'admin'
+export const mcpVerification = 'mcp'

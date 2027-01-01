@@ -73,7 +73,12 @@ export const RevisionContent: React.FC<RevisionContentProps> = ({ revision, chan
         <ReferenceList references={revision.references} />
       </RevisionPart>
     )}
-    {revision.verification && <VerificationStatus verification={revision.verification} />}
+    {(revision.verification || revision.review) && (
+      <VerificationStatus
+        review={revision.review ?? null}
+        verification={revision.verification}
+      />
+    )}
   </div>
 )
 

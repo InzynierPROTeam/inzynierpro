@@ -65,7 +65,11 @@ integration('WrittenQuestionEditingHandlers', shared => {
       Effect.gen(function* () {
         const { client } = yield* Editors.editor
         const { pathId, documentId } = yield* Editors.pathWithDocument
-        const content = Editors.writtenContent('Pytanie testowe o cykl życia')
+
+        const content = {
+          ...Editors.writtenContent('Pytanie testowe o cykl życia'),
+          classification: Editors.classificationFor(pathId),
+        }
 
         const created = yield* client.WrittenDrafts.CreateWrittenQuestion({
           payload: { documentId, ...content },

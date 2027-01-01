@@ -45,7 +45,7 @@ export const DraftDecisions: React.FC<DraftDecisionsProps> = ({
       {hasPermission(session, contentVerifyPermission) && (
         <VerifyDraft
           revision={revision}
-          disabled={disabled}
+          disabled={disabled || Boolean(revision.blocker)}
         />
       )}
       {hasPermission(session, contentPublishPermission) && (

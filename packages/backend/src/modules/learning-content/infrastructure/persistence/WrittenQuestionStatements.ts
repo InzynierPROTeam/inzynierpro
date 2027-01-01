@@ -273,6 +273,11 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
         ${Table.names(questionRevisions.classification)} = CASE WHEN ${replaceClassification} THEN ${classification}::jsonb ELSE ${questionRevisions.classification} END,
 
         ${Table.names(questionRevisions.draftVersion)} = ${questionRevisions.draftVersion} + 1,
+        ${Table.names(questionRevisions.claimedBy)} = NULL,
+        ${Table.names(questionRevisions.claimClient)} = NULL,
+        ${Table.names(questionRevisions.claimUntil)} = NULL,
+        ${Table.names(questionRevisions.reviewedBy)} = NULL,
+        ${Table.names(questionRevisions.review)} = NULL,
         ${Table.names(questionRevisions.verifiedAt)} = NULL,
         ${Table.names(questionRevisions.verifiedBy)} = NULL,
         ${Table.names(questionRevisions.verificationReasoning)} = NULL
@@ -298,11 +303,20 @@ export const makeWrittenQuestionStatements = (sql: SqlClient.SqlClient) => ({
   recordVerification: SqlSchema.void({
     Request: Schema.Struct({
       revisionId: QuestionRevisionId,
-      ...questionRevisions.updateSchema('verifiedAt', 'verifiedBy', 'verificationReasoning').fields,
+      ...questionRevisions.updateSchema(
+        'review',
+        'reviewedBy',
+        'verifiedAt',
+        'verifiedBy',
+        'verificationReasoning',
+      ).fields,
     }),
     execute: ({ revisionId, ...changes }) => sql`
       UPDATE ${questionRevisions}
-      SET ${sql.update(changes)}
+      SET ${Table.names(questionRevisions.claimedBy)} = NULL,
+        ${Table.names(questionRevisions.claimClient)} = NULL,
+        ${Table.names(questionRevisions.claimUntil)} = NULL,
+        ${sql.update(changes)}
       WHERE ${questionRevisions.id} = ${revisionId}
         AND ${questionRevisions.publishedAt} IS NULL
     `,

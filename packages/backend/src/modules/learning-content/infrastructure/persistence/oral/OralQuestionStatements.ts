@@ -268,6 +268,11 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
         ${Table.names(oralRevisions.expansion)} = CASE WHEN ${replaceExpansion} THEN ${expansion}::jsonb ELSE ${oralRevisions.expansion} END,
 
         ${Table.names(oralRevisions.draftVersion)} = ${oralRevisions.draftVersion} + 1,
+        ${Table.names(oralRevisions.claimedBy)} = NULL,
+        ${Table.names(oralRevisions.claimClient)} = NULL,
+        ${Table.names(oralRevisions.claimUntil)} = NULL,
+        ${Table.names(oralRevisions.reviewedBy)} = NULL,
+        ${Table.names(oralRevisions.review)} = NULL,
         ${Table.names(oralRevisions.verifiedAt)} = NULL,
         ${Table.names(oralRevisions.verifiedBy)} = NULL,
         ${Table.names(oralRevisions.verificationReasoning)} = NULL
@@ -286,11 +291,20 @@ export const makeOralQuestionStatements = (sql: SqlClient.SqlClient) => ({
   recordVerification: SqlSchema.void({
     Request: Schema.Struct({
       revisionId: OralRevisionId,
-      ...oralRevisions.updateSchema('verifiedAt', 'verifiedBy', 'verificationReasoning').fields,
+      ...oralRevisions.updateSchema(
+        'review',
+        'reviewedBy',
+        'verifiedAt',
+        'verifiedBy',
+        'verificationReasoning',
+      ).fields,
     }),
     execute: ({ revisionId, ...changes }) => sql`
       UPDATE ${oralRevisions}
-      SET ${sql.update(changes)}
+      SET ${Table.names(oralRevisions.claimedBy)} = NULL,
+        ${Table.names(oralRevisions.claimClient)} = NULL,
+        ${Table.names(oralRevisions.claimUntil)} = NULL,
+        ${sql.update(changes)}
       WHERE ${oralRevisions.id} = ${revisionId}
         AND ${oralRevisions.publishedAt} IS NULL
     `,

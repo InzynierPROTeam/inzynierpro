@@ -31,7 +31,13 @@ const citing = Effect.fnUntraced(function* (unit: {
   } as const
 
   const written = yield* client.WrittenDrafts.CreateWrittenQuestion({
-    payload: { documentId, ...Editors.writtenContent('Pytanie pisemne'), references },
+    payload: {
+      documentId,
+      pathIds: [unit.pathId],
+      classification: Editors.classificationFor(unit.pathId),
+      ...Editors.writtenContent('Pytanie pisemne'),
+      references,
+    },
   })
 
   const writtenParams = { questionId: written.questionId, revisionId: written.revisionId }
@@ -46,14 +52,19 @@ const citing = Effect.fnUntraced(function* (unit: {
   })
 
   const oral = yield* client.OralDrafts.CreateOralQuestion({
-    payload: { categoryId, ...Editors.oralContent('Pytanie ustne'), references },
+    payload: {
+      categoryId,
+      classification: Editors.classificationFor(unit.pathId),
+      ...Editors.oralContent('Pytanie ustne'),
+      references,
+    },
   })
 
   const oralParams = { questionId: oral.questionId, revisionId: oral.revisionId }
 
   yield* client.OralQuestionEditing.VerifyOralDraft({
     params: oralParams,
-    payload: { version: oral.version, verification },
+    payload: { noChecksReason: 'Pytanie opisowe.', version: oral.version, verification },
   })
   yield* client.OralDrafts.PublishOralDraft({
     params: oralParams,

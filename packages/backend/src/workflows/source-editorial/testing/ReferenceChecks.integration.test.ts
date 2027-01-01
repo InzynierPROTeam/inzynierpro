@@ -134,6 +134,7 @@ const editorialWorld = Effect.gen(function* () {
     const draft = yield* editor.client.WrittenDrafts.CreateWrittenQuestion({
       payload: {
         documentId,
+        classification: Editors.classificationFor(pathId),
         ...Editors.writtenContent(`Pytanie ${addresses.join(' ')}`),
         references: citations(addresses, isCritical, kind),
       },

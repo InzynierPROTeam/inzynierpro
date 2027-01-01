@@ -101,6 +101,7 @@ const storedDocument = Effect.fnUntraced(function* (pageCount: Option.Option<num
 
   yield* SourceFixtures.publishEdition(editionId)
   yield* SourceFixtures.makeCurrentEdition(documentId, editionId)
+  yield* SourceFixtures.attachPathDocument(yield* Editors.defaultPath, documentId)
 
   return { documentId, editionId }
 })
@@ -116,7 +117,9 @@ integration('the verification of a draft', shared => {
         for (const question of questions) {
           yield* question.verify(question.version, verification)
 
-          expect(evidence(yield* question.revision())).toEqual({
+          const revision = yield* question.revision()
+          expect(revision.review).toMatchObject({ origin: 'admin', clientId: null })
+          expect(evidence(revision)).toEqual({
             verified: true,
             reasonings: ['Pierwsze.', 'Drugie.'],
           })

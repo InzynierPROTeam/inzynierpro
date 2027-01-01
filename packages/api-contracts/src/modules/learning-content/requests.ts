@@ -156,6 +156,7 @@ export const DraftVerification = Schema.Union([
 export type DraftVerification = typeof DraftVerification.Type
 
 export const VerifyDraftPayload = Schema.Struct({
+  noChecksReason: Schema.optionalKey(VerificationReasoning),
   version: QuestionDraftVersion,
   verification: DraftVerification,
 })
@@ -173,6 +174,13 @@ export type PublishDraftPayload = typeof PublishDraftPayload.Type
 export const WithdrawRevisionPayload = Schema.Struct({ reason: WithdrawalReason })
 
 export type WithdrawRevisionPayload = typeof WithdrawRevisionPayload.Type
+
+export const ReleaseDraftPayload = Schema.Struct({
+  version: QuestionDraftVersion,
+  reason: VerificationReasoning,
+})
+
+export type ReleaseDraftPayload = typeof ReleaseDraftPayload.Type
 
 export const DiscardDraftQuery = Schema.Struct({
   version: Schema.FiniteFromString.pipe(Schema.decodeTo(QuestionDraftVersion)),

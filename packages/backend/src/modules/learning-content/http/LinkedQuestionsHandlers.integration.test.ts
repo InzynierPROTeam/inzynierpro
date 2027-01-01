@@ -27,6 +27,7 @@ integration('LinkedQuestionsHandlers', shared => {
         const created = yield* editor.client.WrittenDrafts.CreateWrittenQuestion({
           payload: {
             documentId,
+            classification: Editors.classificationFor(learner.pathId),
             ...Editors.writtenContent('Pytanie cytujące artykuł'),
             references: [reference],
           },

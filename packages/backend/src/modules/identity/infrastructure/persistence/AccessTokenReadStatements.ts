@@ -4,7 +4,7 @@ import { oauthAccessTokens, users } from '~backend/database/tables/identity.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 const accessToken = Table.select({
-  ...oauthAccessTokens.pick('scopes', 'expiresAt'),
+  ...oauthAccessTokens.pick('clientId', 'scopes', 'expiresAt'),
   userId: users.id,
   revokedAt: oauthAccessTokens.revoked,
   ...users.pick('deletionRequestedAt'),

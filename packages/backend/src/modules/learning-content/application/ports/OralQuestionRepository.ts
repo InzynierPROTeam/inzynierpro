@@ -11,6 +11,7 @@ import type { AnyRichContent } from '@inzpro/rich-content/rich-content'
 import { Context, type DateTime, type Effect, type Option } from 'effect'
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
+import type { DraftReview } from '../../domain/DraftReview.js'
 import type {
   EditableOralQuestion,
   EssentialReference,
@@ -59,6 +60,7 @@ export class OralQuestionRepository extends Context.Service<
     readonly recordVerification: (
       revisionId: OralRevisionId,
       verification: {
+        readonly review: DraftReview
         readonly verifierId: UserId
         readonly verifiedAt: DateTime.Utc
         readonly expertReasoning: Option.Option<string>

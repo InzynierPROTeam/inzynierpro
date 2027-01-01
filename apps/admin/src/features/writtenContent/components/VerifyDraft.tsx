@@ -35,7 +35,10 @@ export const VerifyDraft: React.FC<VerifyDraftProps> = ({ revision, disabled }) 
           Match.tag('WrittenDraftConflict', 'WrittenQuestionNotFound', () =>
             m['content.conflict'](),
           ),
-          Match.tag('WrittenDraftVerificationMismatch', () => m['content.conflict']()),
+          Match.tag('WrittenDraftNeedsReview', () => m['content.draftNeedsReview']()),
+          Match.tag('WrittenDraftVerificationMismatch', () =>
+            m['content.verificationIncomplete'](),
+          ),
           Match.tag('QuestionReferenceUnavailable', () => m['content.referenceUnavailable']()),
           Match.tag('QuestionReferenceUnlocated', () => m['content.referenceUnlocated']()),
           Match.tag('CompatibilityCheckRequired', () => m['contentProposals.required']()),

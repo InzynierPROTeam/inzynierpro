@@ -159,10 +159,12 @@ export const layer = Layer.effect(
       ),
       recordVerification: Effect.fn(
         'LearningContent.SqlWrittenQuestionRepository.recordVerification',
-      )(function* (revisionId, { verifierId, verifiedAt, expertReasoning }) {
+      )(function* (revisionId, { verifierId, verifiedAt, expertReasoning, review }) {
         yield* statements.recordVerification({
           revisionId,
           verifiedAt: Option.some(verifiedAt),
+          review: Option.some(review),
+          reviewedBy: Option.some(verifierId),
           verifiedBy: Option.some(verifierId),
           verificationReasoning: expertReasoning,
         })

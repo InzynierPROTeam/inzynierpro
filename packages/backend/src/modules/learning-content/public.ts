@@ -66,6 +66,17 @@ export { questionReferenceContents } from './domain/ReferenceExcerptPolicy.js'
 
 export { OralCategoryTree } from './application/oral/OralCategoryTree.js'
 
+export { DraftReviewService, ReviewRefused } from './application/DraftReviewService.js'
+
+export {
+  ClaimedDraft,
+  DraftRouting,
+  ReviewTarget,
+  DraftReview,
+  DraftQuote,
+  ReviewGuidelines,
+} from './domain/DraftReview.js'
+
 export { RegionalLinks } from './application/oral/RegionalLinks.js'
 
 export type { NewOralRegionalLink } from './domain/QuestionDraft.js'
