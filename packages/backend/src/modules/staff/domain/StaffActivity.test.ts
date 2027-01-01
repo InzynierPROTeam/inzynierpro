@@ -68,6 +68,7 @@ describe('StaffActivity', () => {
       proposeChamberUpdateOperation,
       submitCandidatesOperation,
       'next_candidates',
+      'request_image',
     ]
 
     expect([...staffOperations].sort()).toEqual(

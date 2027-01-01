@@ -82,6 +82,10 @@ export const accountRecordStatements = Effect.gen(function* () {
       Effect.all(
         [
           sql`
+            INSERT INTO image_requests (proposal, status, requested_by, decided_by, decision_reason)
+            VALUES ('{}', 'rejected', ${userId}, ${userId}, 'Test-only')
+          `,
+          sql`
             INSERT INTO oral_category_approvals (source_id, mappings, approved_by)
             VALUES (uuidv7(), '{}', ${userId})
           `,

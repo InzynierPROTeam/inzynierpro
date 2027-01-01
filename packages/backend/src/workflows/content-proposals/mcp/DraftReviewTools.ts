@@ -12,7 +12,7 @@ import {
 import { toMarkdown } from '@inzpro/rich-content/to-markdown'
 import { Array as Arr, Effect, Option } from 'effect'
 import { GuidelinesVersions } from '~backend/modules/editorial-work/public.js'
-import { DraftReview } from '~backend/modules/learning-content/public.js'
+import { DraftReviewService, DraftReview } from '~backend/modules/learning-content/public.js'
 import { type ReviewTarget } from '~backend/modules/learning-content/public.js'
 import { StaffAccess } from '~backend/modules/staff/public.js'
 import { CurrentStaff } from '~backend/runtime/mcp/CurrentStaff.js'
@@ -21,6 +21,7 @@ import { refuse, reportInfrastructureFailure } from '~backend/runtime/mcp/ToolBo
 import * as ClaimDraftsCommand from '../application/ClaimDraftsCommand.js'
 import * as CorrectDraftCommand from '../application/CorrectDraftCommand.js'
 import * as DraftReviewCommand from '../application/DraftReviewCommand.js'
+import * as ImageRequestCommand from '../application/ImageRequestCommand.js'
 import * as RouteDraftCommand from '../application/RouteDraftCommand.js'
 import * as ContentProposalMapper from './ContentProposalMapper.js'
 import { DraftReviewToolkit } from './DraftReviewToolkit.js'
@@ -93,6 +94,30 @@ const decide = Effect.fnUntraced(
 )
 
 export const layer = DraftReviewToolkit.toLayer({
+  request_image: proposal =>
+    Effect.gen(function* () {
+      const caller = yield* reviewer(contentEditPermission)
+
+      const result = yield* ImageRequestCommand.execute({ ...caller, proposal })
+
+      if (Option.isNone(result)) {
+        return yield* refuse('Invalid or occupied image field, placement or source.')
+      }
+
+      return result.value
+    }).pipe(Effect.catchTag('InfrastructureError', reportInfrastructureFailure)),
+  review_image_request: input =>
+    Effect.gen(function* () {
+      const caller = yield* reviewer(contentVerifyPermission)
+
+      const result = yield* ImageRequestCommand.execute({ ...caller, ...input })
+
+      if (Option.isNone(result)) {
+        return yield* refuse('An independent reviewer and an open request are required.')
+      }
+
+      return result.value
+    }).pipe(Effect.catchTag('InfrastructureError', reportInfrastructureFailure)),
   route_draft: input =>
     Effect.gen(function* () {
       const caller = yield* reviewer(
@@ -166,6 +191,14 @@ export const layer = DraftReviewToolkit.toLayer({
       })
 
       return {
+        imageRequests:
+          input.state === verificationFailed
+            ? []
+            : yield* (yield* DraftReviewService).images({
+                status: 'proposed',
+                reviewerId: caller.actorId,
+                limit: input.limit ?? defaultBatch,
+              }),
         drafts: drafts.map(({ checks, ...draft }) => ({
           ...draft,
           checks: Object.values(Arr.groupBy(checks, check => check.id)).map(options => {

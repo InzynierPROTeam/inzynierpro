@@ -72,6 +72,30 @@ describe('draft review grants', () => {
         })).content,
       ).toMatchObject([{ text: `Missing ${contentEditPermission} permission.` }])
 
+      expect(
+        (yield* client.callTool({
+          name: 'request_image',
+          arguments: {
+            questionId: fix.writtenId,
+            field: 'explanation',
+            placement: 'end',
+            kind: 'illustration',
+            description: 'Stairs',
+            reason: 'spatial',
+            prompt: 'Draw stairs',
+          },
+        })).content,
+      ).toMatchObject([{ text: `Missing ${contentEditPermission} permission.` }])
+      expect(
+        (yield* client.callTool({
+          name: 'review_image_request',
+          arguments: {
+            id: fix.writtenDraftId,
+            status: 'confirmed',
+            reason: 'Useful',
+          },
+        })).content,
+      ).toMatchObject([{ text: `Missing ${contentVerifyPermission} permission.` }])
       const refused = (permission: string) => [{ text: `Missing ${permission} permission.` }]
       expect(
         (yield* client.callTool({

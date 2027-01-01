@@ -13,6 +13,7 @@ export const translatedPathnames = {
   '/candidates/add': { pl: '/kandydaci/dodaj', en: '/en/candidates/add' },
   '/candidates/$id': { pl: '/kandydaci/$id', en: '/en/candidates/$id' },
   '/candidates': { pl: '/kandydaci', en: '/en/candidates' },
+  '/image-requests': { pl: '/wnioski-o-ilustracje', en: '/en/image-requests' },
   '/editorial-guidelines': { pl: '/wytyczne-redakcyjne', en: '/en/editorial-guidelines' },
   '/connected-apps': { pl: '/polaczone-aplikacje', en: '/en/connected-apps' },
   '/sources/editions/$editionId/units/add': {

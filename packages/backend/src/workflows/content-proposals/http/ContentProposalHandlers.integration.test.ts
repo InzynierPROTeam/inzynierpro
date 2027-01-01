@@ -98,6 +98,363 @@ const amend = Effect.fnUntraced(function* ({ documentId }: Effect.Success<typeof
 
 integration('content proposals of AI clients', shared => {
   shared.layer(runtime)(it => {
+    it.effect('keeps check and oral fields separate and cancels only the removed check', () =>
+      Effect.gen(function* () {
+        const { oral } = yield* citingQuestions
+        const { session, editor } = yield* connected
+        const { questionId } = oral
+
+        const check = yield* editor.client.KnowledgeCheckDrafts.CreateKnowledgeCheck({
+          params: { questionId },
+          payload: {
+            format: 'true_false',
+            prompt: 'Stwierdzenie.',
+            correctAnswer: true,
+            explanation: paragraphs('Wyjaśnienie'),
+          },
+        })
+
+        const input = {
+          questionId,
+          placement: 'end',
+          reason: 'recognition',
+          description: 'Shape',
+          kind: 'illustration',
+          prompt: 'Draw the shape.',
+        }
+
+        const answer = yield* session.callTool('request_image', { ...input, field: 'answer' })
+        expect(answer.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+        const proposal = { ...input, field: 'knowledge_check', checkId: check.checkId }
+        const created = yield* session.callTool('request_image', proposal)
+        expect(created.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+        yield* editor.client.KnowledgeCheckDrafts.DiscardKnowledgeCheckDraft({
+          params: { questionId, checkId: check.checkId, revisionId: check.revisionId },
+          query: { version: check.version },
+        })
+        const list = editor.client.ContentProposals
+        expect(
+          (yield* list.ListImageRequests({ params: { status: 'cancelled' } })).map(
+            row => row.proposal,
+          ),
+        ).toContainEqual(proposal)
+        expect(
+          (yield* list.ListImageRequests({ params: { status: 'proposed' } })).map(
+            row => row.proposal,
+          ),
+        ).toContainEqual({ ...input, field: 'answer' })
+      }),
+    )
+    it.effect('requires a valid PDF page and refuses an already illustrated field', () =>
+      Effect.gen(function* () {
+        const { session } = yield* connected
+        const { written } = yield* citingQuestions
+
+        const input = {
+          questionId: written.questionId,
+          field: 'explanation',
+          placement: 'end',
+          reason: 'dimensions',
+          description: 'Dimensions',
+          kind: 'act_figure',
+          editionId: '21000000-0000-7000-8000-000000000002',
+          page: 1,
+        }
+
+        expect(
+          (yield* session.callTool('request_image', { ...input, page: 9999 })).result,
+        ).toMatchObject({ isError: true })
+        expect(
+          (yield* session.callTool('request_image', {
+            ...input,
+            questionId: '30000000-0000-7000-8000-000000000009',
+          })).result,
+        ).toMatchObject({ isError: true })
+        const created = yield* session.callTool('request_image', input)
+        expect(created.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+
+        const {
+          structuredContent: { id },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ id: Uuid }) }),
+        )(created.result)
+
+        const other = yield* connected
+        const review = { id, status: 'rejected', reason: 'No matching figure.' }
+        expect(
+          (yield* other.session.callTool('review_image_request', review)).result,
+        ).toMatchObject({
+          structuredContent: { status: 'rejected', decisionReason: review.reason },
+        })
+        expect(
+          (yield* other.session.callTool('review_image_request', review)).result,
+        ).toMatchObject({ isError: true })
+      }),
+    )
+    it.effect('cancels a confirmed request when the question is withdrawn', () =>
+      Effect.gen(function* () {
+        const { written } = yield* citingQuestions
+        const { session, editor } = yield* connected
+        const other = yield* Editors.editor
+
+        const request = yield* session.callTool('request_image', {
+          questionId: written.questionId,
+          field: 'explanation',
+          placement: 'end',
+          kind: 'illustration',
+          reason: 'sequence',
+          description: 'Sequence',
+          prompt: 'Draw the sequence.',
+        })
+
+        const {
+          structuredContent: { id },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ id: Uuid }) }),
+        )(request.result)
+
+        yield* other.client.ContentProposals.DecideImageRequest({
+          payload: { id, status: 'confirmed', reason: 'Clearer.' },
+        })
+        yield* editor.client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params: { questionId: written.questionId, revisionId: written.revisionId },
+          payload: { reason: 'Outdated' },
+        })
+        expect(
+          yield* editor.client.ContentProposals.ListImageRequests({
+            params: { status: 'cancelled' },
+          }),
+        ).toContainEqual(expect.objectContaining({ id }))
+      }),
+    )
+    it.effect('keeps requests while the question and its field stay in place', () =>
+      Effect.gen(function* () {
+        const { written, oral, editionId } = yield* citingQuestions
+        const { session, editor } = yield* connected
+        const { questionId } = written
+
+        const checkParams = { questionId: oral.questionId }
+
+        const check = yield* editor.client.KnowledgeCheckDrafts.CreateKnowledgeCheck({
+          params: checkParams,
+          payload: {
+            format: 'true_false',
+            prompt: 'Stwierdzenie.',
+            correctAnswer: true,
+            explanation: paragraphs('Wyjaśnienie'),
+          },
+        })
+
+        const published = { ...checkParams, checkId: check.checkId }
+
+        yield* editor.client.KnowledgeCheckDrafts.PublishKnowledgeCheckDraft({
+          params: { ...published, revisionId: check.revisionId },
+          payload: { version: check.version, oralRevisionId: oral.revisionId },
+        })
+
+        const input = {
+          placement: 'end',
+          reason: 'recognition',
+          description: 'Shape',
+          kind: 'illustration',
+          prompt: 'Draw the shape.',
+        }
+
+        for (const target of [
+          { questionId, field: 'explanation' },
+          { ...checkParams, field: 'answer' },
+          { ...published, field: 'knowledge_check' },
+        ]) {
+          const answered = yield* session.callTool('request_image', { ...input, ...target })
+          expect(answered.result).toMatchObject({ structuredContent: { status: 'proposed' } })
+        }
+
+        const proposed = editor.client.ContentProposals.ListImageRequests({
+          params: { status: 'proposed' },
+        }).pipe(
+          Effect.map(rows =>
+            rows
+              .filter(row =>
+                new Set<string>([questionId, oral.questionId]).has(row.proposal.questionId),
+              )
+              .map(row => row.proposal.field)
+              .toSorted(),
+          ),
+        )
+
+        const requested = ['answer', 'explanation', 'knowledge_check']
+
+        const writtenCopy = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        yield* editor.client.WrittenDrafts.DiscardWrittenDraft({
+          params: { questionId, revisionId: writtenCopy.revisionId },
+          query: { version: writtenCopy.version },
+        })
+
+        const oralCopy = yield* editor.client.OralDrafts.OpenOralDraft({
+          params: checkParams,
+          query: {},
+        })
+
+        yield* editor.client.OralDrafts.DiscardOralDraft({
+          params: { ...checkParams, revisionId: oralCopy.revisionId },
+          query: { version: oralCopy.version },
+        })
+
+        const checkCopy = yield* editor.client.KnowledgeCheckDrafts.OpenKnowledgeCheckDraft({
+          params: published,
+        })
+
+        yield* editor.client.KnowledgeCheckDrafts.DiscardKnowledgeCheckDraft({
+          params: { ...published, revisionId: checkCopy.revisionId },
+          query: { version: checkCopy.version },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+
+        const replacement = yield* editor.client.WrittenDrafts.OpenWrittenDraft({
+          params: { questionId },
+          query: {},
+        })
+
+        const params = { questionId, revisionId: replacement.revisionId }
+
+        yield* editor.client.WrittenQuestionEditing.VerifyWrittenDraft({
+          params,
+          payload: {
+            version: replacement.version,
+            verification: {
+              kind: 'sources',
+              references: [
+                {
+                  position: QuestionReferencePosition.make(1),
+                  editionId,
+                  reasoning: 'Wynika z przepisu.',
+                },
+              ],
+            },
+          },
+        })
+        yield* editor.client.WrittenDrafts.PublishWrittenDraft({
+          params,
+          payload: { version: replacement.version, changeKind: 'cosmetic' },
+        })
+        yield* editor.client.WrittenQuestionEditing.WithdrawWrittenRevision({
+          params: { questionId, revisionId: written.revisionId },
+          payload: { reason: 'Replaced' },
+        })
+
+        expect(yield* proposed).toEqual(requested)
+      }),
+    )
+    it.effect(
+      'exposes private candidate references to editors without accepting them in publishable content',
+      () =>
+        Effect.gen(function* () {
+          const { session, editor } = yield* connected
+          const id = Uuid.make('83000000-0000-7000-8000-000000000001')
+          const assetId = '85000000-0000-7000-8000-000000000001'
+          const detail = yield* editor.client.Candidates.GetCandidate({ params: { id } })
+          expect(detail?.images[0]?.assetId).toBe(assetId)
+          expect(detail?.images[0]?.url).toBeTruthy()
+          const read = yield* session.callTool('read_candidate', { id })
+          expect(JSON.stringify(read.result)).toContain(assetId)
+          const source = yield* citedSource
+
+          const proposal = yield* session.callTool('propose_written_question', {
+            ...writtenArguments(source),
+            explanation: `![Schody](asset:${assetId})`,
+          })
+
+          expect(JSON.stringify(proposal.result)).toContain(refusals.image)
+        }),
+    )
+    it.effect('allows one justified request per field and an independent review', () =>
+      Effect.gen(function* () {
+        const source = yield* citedSource
+        const { session, editor } = yield* connected
+
+        const proposed = yield* session.callTool(
+          'propose_written_question',
+          writtenArguments(source),
+        )
+
+        const { structuredContent: proposal } = yield* Schema.decodeUnknownEffect(Answered)(
+          proposed.result,
+        )
+
+        const input = {
+          questionId: proposal.targetId,
+          field: 'explanation',
+          placement: 1,
+          kind: 'illustration',
+          reason: 'sequence',
+          description: 'Steps',
+          prompt: 'Draw steps',
+        }
+
+        for (const invalid of [
+          { prompt: '' },
+          { placement: 2 },
+          { kind: 'act_figure' },
+          { field: 'answer' },
+          { kind: 'photo' },
+          { reason: 'decoration' },
+        ]) {
+          const bad = yield* session.callTool('request_image', { ...input, ...invalid })
+          expect(JSON.stringify(bad)).not.toContain('structuredContent')
+        }
+
+        const result = yield* session.callTool('request_image', input)
+        expect(result.result).toMatchObject({
+          structuredContent: { status: 'proposed', proposal: input },
+        })
+
+        const {
+          structuredContent: { id },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ id: Uuid }) }),
+        )(result.result)
+
+        expect((yield* session.callTool('request_image', input)).result).toMatchObject({
+          isError: true,
+        })
+        const ownQueue = yield* session.callTool('next_drafts', { state: 'awaiting_verification' })
+        expect(JSON.stringify(ownQueue.result)).not.toContain(id)
+        const review = { id, status: 'confirmed', reason: 'The sequence matters.' } as const
+        expect((yield* session.callTool('review_image_request', review)).result).toMatchObject({
+          isError: true,
+        })
+        const other = yield* connected
+        const pending: unknown = expect.arrayContaining([expect.objectContaining({ id })])
+        expect(
+          (yield* other.session.callTool('next_drafts', { state: 'awaiting_verification' })).result,
+        ).toMatchObject({
+          structuredContent: {
+            imageRequests: pending,
+          },
+        })
+        expect(
+          (yield* other.session.callTool('review_image_request', review)).result,
+        ).toMatchObject({ structuredContent: { id, status: 'confirmed' } })
+        expect(
+          yield* editor.client.ContentProposals.ListImageRequests({
+            params: { status: 'confirmed' },
+          }),
+        ).toContainEqual(expect.objectContaining({ id }))
+        yield* editor.client.ContentProposals.DecideImageRequest({
+          payload: { id, status: 'cancelled', reason: 'Removed' },
+        })
+        expect(
+          yield* editor.client.ContentProposals.ListImageRequests({
+            params: { status: 'cancelled' },
+          }),
+        ).toContainEqual(expect.objectContaining({ id }))
+      }),
+    )
     it.effect(
       'returns compatible checks with a claimed oral draft and verifies both answer layers together',
       () =>

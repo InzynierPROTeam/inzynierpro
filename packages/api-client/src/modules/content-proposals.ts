@@ -1,4 +1,6 @@
 import type {
+  DecideImageRequestEndpoint,
+  ListImageRequestsEndpoint,
   ClearCompatibilityFlagEndpoint,
   GetContentProposalEndpoint,
 } from '@inzpro/api-contracts/modules/content-proposals/api'
@@ -25,3 +27,21 @@ export type ClearCompatibilityFlagRequest = InferEndpointRequest<
 export type ClearCompatibilityFlagRes = Effect.Success<ReturnType<typeof clearCompatibilityFlag>>
 
 export type ClearCompatibilityFlagError = Effect.Error<ReturnType<typeof clearCompatibilityFlag>>
+
+export const listImageRequests = (req: ListImageRequestsRequest) =>
+  apiAction(api => api.ContentProposals.ListImageRequests(req))
+
+export type ListImageRequestsRequest = InferEndpointRequest<typeof ListImageRequestsEndpoint>
+
+export type ListImageRequestsRes = Effect.Success<ReturnType<typeof listImageRequests>>
+
+export type ListImageRequestsError = Effect.Error<ReturnType<typeof listImageRequests>>
+
+export const decideImageRequest = (req: DecideImageRequestRequest) =>
+  apiAction(api => api.ContentProposals.DecideImageRequest(req))
+
+export type DecideImageRequestRequest = InferEndpointRequest<typeof DecideImageRequestEndpoint>
+
+export type DecideImageRequestRes = Effect.Success<ReturnType<typeof decideImageRequest>>
+
+export type DecideImageRequestError = Effect.Error<ReturnType<typeof decideImageRequest>>

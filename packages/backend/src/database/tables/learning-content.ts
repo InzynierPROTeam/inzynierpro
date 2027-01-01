@@ -12,6 +12,7 @@ import {
   DocumentPageNumber,
 } from '@inzpro/domain/modules/learning-content/document-edition'
 import { DocumentSectionAddress } from '@inzpro/domain/modules/learning-content/document-section-address'
+import { ImageStatus } from '@inzpro/domain/modules/learning-content/image-request'
 import {
   KnowledgeCheckFormat,
   OralKnowledgeCheckId,
@@ -61,6 +62,7 @@ import { AnyRichContent, RichContent } from '@inzpro/rich-content/rich-content'
 import { Schema } from 'effect'
 import { Model } from 'effect/schema'
 import { DraftReview } from '~backend/modules/learning-content/domain/DraftReview.js'
+import { ImageProposal } from '~backend/modules/learning-content/domain/ImageRequest.js'
 import {
   WrittenClassification,
   OralClassification,
@@ -472,3 +474,32 @@ export const availableKnowledgeChecks = Table.make(
   'available_knowledge_checks',
   AvailableKnowledgeChecksRow,
 )
+
+class ImageRequestsRow extends Model.Class<ImageRequestsRow>('backend/database/ImageRequestsRow')({
+  id: Model.GeneratedByDb(Uuid),
+  proposal: jsonColumn(ImageProposal),
+  status: Model.GeneratedByDb(ImageStatus),
+  requestedBy: Model.FieldOption(UserId),
+  requestClient: Model.FieldOption(Schema.String),
+  decidedBy: Model.FieldOption(UserId),
+  decisionClient: Model.FieldOption(Schema.String),
+  decisionReason: Model.FieldOption(Schema.String),
+  assetId: Model.FieldOption(Uuid),
+  draftId: Model.FieldOption(Uuid),
+}) {}
+
+export const imageRequests = Table.make('image_requests', ImageRequestsRow)
+
+class ImageRequestHistoryRow extends Model.Class<ImageRequestHistoryRow>(
+  'backend/database/ImageRequestHistoryRow',
+)({
+  id: Model.GeneratedByDb(Uuid),
+  requestId: Uuid,
+  status: ImageStatus,
+  actorId: Model.FieldOption(UserId),
+  clientId: Model.FieldOption(Schema.String),
+  reason: Model.FieldOption(Schema.String),
+  createdAt: Model.GeneratedByDb(DateTimeUtc),
+}) {}
+
+export const imageRequestHistory = Table.make('image_request_history', ImageRequestHistoryRow)

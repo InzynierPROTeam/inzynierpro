@@ -13,7 +13,7 @@ import { Effect, Schema } from 'effect'
 import { SqlClient } from 'effect/sql'
 
 import { catalogueId } from './CatalogueId.js'
-import { seedContentAssets } from './ContentAssets.js'
+import { seedContentAssets, stairRiserHeightAssetId } from './ContentAssets.js'
 import { seedPathScopes } from './PathScopeCatalogue.js'
 import {
   seedQuestionReferences,
@@ -233,5 +233,42 @@ export const seedWrittenCatalogue = Effect.fn('Seed.WrittenCatalogue.seedWritten
     )
     yield* seedVerifiedDraftQuestion(cataloguePathIds)
     yield* seedPublishedQuestionFix()
+
+    for (const [number, status, description] of [
+      [3, 'proposed', 'Pomiar wysokości balustrady do wierzchu poręczy'],
+      [7, 'confirmed', 'Szerokość drzwi w świetle ościeżnicy'],
+      [8, 'rejected', 'Szerokość użytkowa biegu schodów'],
+      [10, 'cancelled', 'Wysokość pomieszczenia w świetle'],
+      [9, 'fulfilled', 'Wysokość stopnia schodów'],
+      [14, 'proposed', 'Odległość ściany z oknem od granicy działki'],
+    ] as const) {
+      const proposal = {
+        questionId: catalogueId('30', number),
+        field: 'explanation',
+        placement: 'end',
+        reason: 'dimensions',
+        description,
+        ...(number === 14
+          ? { kind: 'act_figure', editionId: catalogueId('21', 2) }
+          : {
+              kind: 'illustration',
+              prompt: 'Narysuj przekrój z linią wymiarową. ' + description + '. Bez logotypów.',
+            }),
+      }
+
+      const decisionReason = {
+        proposed: null,
+        rejected: 'Wystarczy opis.',
+        cancelled: 'Zmieniono zakres.',
+        confirmed: 'Rysunek wyjaśnia sposób pomiaru.',
+        fulfilled: 'Rysunek wyjaśnia sposób pomiaru.',
+      }[status]
+
+      const fulfilled = status === 'fulfilled'
+      yield* sql`INSERT INTO image_requests (id,proposal,status,decision_reason,asset_id,draft_id)
+     VALUES (${catalogueId('86', number)},${JSON.stringify(proposal)}::jsonb,${status},
+     ${decisionReason},
+     ${fulfilled ? stairRiserHeightAssetId : null},${fulfilled ? catalogueId('43', number) : null}) ON CONFLICT DO NOTHING`
+    }
   },
 )

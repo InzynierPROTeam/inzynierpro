@@ -1,3 +1,5 @@
+export { ImageProposal, ImageRequest, ImageReview } from './domain/ImageRequest.js'
+
 export { WrittenClassification, OralClassification } from './domain/QuestionDraft.js'
 
 export { ContentProposals } from './application/ContentProposals.js'

@@ -43,6 +43,7 @@ import type {
   editionOperations,
   examBlueprintOperations,
   guidelinesOperations,
+  imageRequestOperations,
   candidateOperations,
   questionOperations,
   StaffOperation,
@@ -110,6 +111,7 @@ export type StaffChange =
   | TeamActivity
   | SourceActivity
   | { readonly operation: (typeof candidateOperations)[number]; readonly resourceId: Uuid }
+  | { readonly operation: (typeof imageRequestOperations)[number]; readonly resourceId: Uuid }
   | CatalogueActivity
   | ChamberActivity
   | {

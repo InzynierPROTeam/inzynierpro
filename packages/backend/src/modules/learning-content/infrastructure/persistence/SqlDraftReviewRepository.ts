@@ -1,4 +1,6 @@
+import { imageAtEnd } from '@inzpro/domain/modules/learning-content/image-request'
 import { oralQuestionRevision } from '@inzpro/domain/modules/learning-content/question-content-revision'
+import { imageAssetIds } from '@inzpro/rich-content/rich-content'
 import { Effect, Layer, Option, Struct } from 'effect'
 import { SqlClient } from 'effect/sql'
 import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
@@ -6,6 +8,7 @@ import { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 import { DraftReviewRepository } from '../../application/ports/DraftReviewRepository.js'
 import { releaseDraft } from '../../domain/DraftReview.js'
 import { makeDraftReviewStatements } from './DraftReviewStatements.js'
+import { makeImageRequestStatements } from './ImageRequestStatements.js'
 
 export const layer = Layer.effect(
   DraftReviewRepository,
@@ -14,9 +17,39 @@ export const layer = Layer.effect(
 
     const statements = makeDraftReviewStatements(sql)
 
+    const images = makeImageRequestStatements(sql)
     const wrap = InfrastructureError.wrap('DraftReviewRepository')
 
     return DraftReviewRepository.of({
+      requestImage: Effect.fn('LearningContent.SqlDraftReviewRepository.requestImage')(function* (
+        input,
+      ) {
+        const target = yield* images.lockTarget(input)
+
+        if (Option.isNone(target)) {
+          return Option.none()
+        }
+
+        const { content } = target.value
+        const { placement } = input.proposal
+
+        if (
+          imageAssetIds(content).length ||
+          (placement !== imageAtEnd && placement > content.doc.content.length)
+        ) {
+          return Option.none()
+        }
+
+        return yield* images.insert(input)
+      }, wrap),
+      reviewImage: Effect.fn('LearningContent.SqlDraftReviewRepository.reviewImage')(
+        input => images.review(input),
+        wrap,
+      ),
+      images: Effect.fn('LearningContent.SqlDraftReviewRepository.images')(
+        input => images.list(input),
+        wrap,
+      ),
       units: Effect.fn('LearningContent.SqlDraftReviewRepository.units')(function* (input) {
         const rows = yield* statements[input.kind].units(input)
         const units = Map.groupBy(rows, row => row.position)
