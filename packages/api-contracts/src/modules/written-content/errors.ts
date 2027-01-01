@@ -40,7 +40,7 @@ export class WrittenDraftVerificationMismatch extends Schema.TaggedError<
   'WrittenDraftVerificationMismatch',
   contractError(
     'written_draft_verification_mismatch',
-    'Check every essential reference, or use expert judgement when there is none.',
+    'Check the classification, content and every essential reference, or use expert judgement when there is none.',
   ),
   UnprocessableEntityAnnotations(),
 ) {}
