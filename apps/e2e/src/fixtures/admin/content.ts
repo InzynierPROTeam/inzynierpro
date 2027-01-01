@@ -29,10 +29,10 @@ const PreparedDocument = Schema.fromJsonString(
   Schema.Struct({ pathId: Schema.String, documentId: Schema.String }),
 )
 
-export const prepareContentDocument = async (specialization: number) => {
+export const prepareContentDocument = async (specialization: number, article = '') => {
   const specializationId = `60000000-0000-7000-8000-00000000000${specialization}`
   const title = `Test-only source ${SecureRandom.uuidV7Unsafe()}`
-  const output = await runApiScript('PrepareContentDocument', specializationId, title)
+  const output = await runApiScript('PrepareContentDocument', specializationId, title, article)
 
   return {
     ...Schema.decodeSync(PreparedDocument)(output),

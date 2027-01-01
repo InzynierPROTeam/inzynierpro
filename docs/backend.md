@@ -455,7 +455,7 @@ Every file with logic has its own test beside it, and scenario tests over severa
 | Job handler, queue               | A test of what it does and of a redelivered job                                                                | `jobs/AttemptDeadlineHandler.test.ts`, `infrastructure/jobs/AttemptDeadlineQueue.integration.test.ts`                                          |
 | Client adapter                   | `X.integration.test.ts` against a local fake server, never the real service                                    | `sources/infrastructure/integrations/HttpEliClient.integration.test.ts`                                                                        |
 | Response mapper                  | `X.test.ts`: every shape, checked against the contract Schema                                                  | `http/MockExamResponseMapper.test.ts`                                                                                                          |
-| `runtime/`                       | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/StoredFiles.integration.test.ts`                                                       |
+| `runtime/`                       | `X.test.ts`, or `X.integration.test.ts` where it needs a service                                               | `runtime/worker/BacklogWatch.test.ts`, `runtime/storage/SqlStoredFiles.integration.test.ts`                                                    |
 
 A module's own tests catch a broken rule in that module; a test of another module does not count. A test that protects a filter, a condition or a lock is checked once by removing that line and seeing it fail.
 
