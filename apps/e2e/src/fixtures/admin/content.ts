@@ -83,6 +83,7 @@ export const verifyQuestionDraft = async (
       documentId,
       pathIds: [pathId],
       body,
+      classification: { difficulty: 2, importance: [{ pathId, importance: 'core' }] },
       answers: [
         { text: 'Inwestor', isCorrect: true },
         { text: 'Projektant', isCorrect: false },
