@@ -428,6 +428,115 @@ integration('content proposals of AI clients', shared => {
         }),
     )
 
+    it.effect('returns candidates of a discarded draft to the queue unless something stays', () =>
+      Effect.gen(function* () {
+        const { written, documentId, editionId } = yield* citingQuestions
+        const source = yield* citedSource
+        const { session, editor } = yield* connected
+
+        const submitted = yield* session.callTool('submit_candidates', {
+          label: 'Discards',
+          candidates: [
+            { kind: 'written', question: 'Termin?' },
+            { kind: 'written', question: 'Jaki termin?' },
+            { kind: 'written', question: 'W jakim terminie?' },
+          ],
+        })
+
+        const {
+          structuredContent: { batchId },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({ structuredContent: Schema.Struct({ batchId: Uuid }) }),
+        )(submitted.result)
+
+        const claimed = yield* session.callTool('next_candidates', { batchId })
+        const receipt = Schema.Struct({ id: Uuid })
+
+        const {
+          structuredContent: {
+            candidates: [single, shared, duplicate],
+          },
+        } = yield* Schema.decodeUnknownEffect(
+          Schema.Struct({
+            structuredContent: Schema.Struct({
+              candidates: Schema.Tuple([receipt, receipt, receipt]),
+            }),
+          }),
+        )(claimed.result)
+
+        const drafted = yield* Schema.decodeUnknownEffect(Answered)(
+          (yield* session.callTool('propose_question_fix', {
+            ...writtenArguments({ documentId, editionId }),
+            kind: 'written_question',
+            questionId: written.questionId,
+            readRevisionId: written.revisionId,
+            candidateIds: [single.id, shared.id],
+          })).result,
+        )
+
+        const added = yield* Schema.decodeUnknownEffect(Answered)(
+          (yield* session.callTool('propose_written_question', {
+            ...writtenArguments(source),
+            candidateIds: [shared.id],
+            pathIds: [source.pathId],
+            pathReason: 'Reviewed scope',
+          })).result,
+        )
+
+        yield* session.callTool('resolve_candidate', {
+          id: duplicate.id,
+          decision: {
+            status: 'duplicate',
+            target: { targetType: 'question', targetId: added.structuredContent.targetId },
+          },
+        })
+
+        const read = Effect.fnUntraced(function* (id: Uuid) {
+          return (yield* session.callTool('read_candidate', { id })).result
+        })
+
+        const discard = Effect.fnUntraced(function* ({
+          structuredContent: proposed,
+        }: typeof Answered.Type) {
+          const params = {
+            questionId: WrittenQuestionId.make(proposed.targetId),
+            revisionId: QuestionRevisionId.make(proposed.revisionId),
+          }
+
+          const { version } = yield* editor.client.WrittenCatalogue.GetWrittenRevision({ params })
+
+          return yield* editor.client.WrittenDrafts.DiscardWrittenDraft({
+            params,
+            query: { version },
+          })
+        })
+
+        yield* discard(drafted)
+
+        const reopened = { structuredContent: { status: 'new', links: [] } }
+
+        expect(yield* read(single.id)).toMatchObject(reopened)
+        expect(yield* read(duplicate.id)).toMatchObject({
+          structuredContent: { status: 'duplicate' },
+        })
+        expect(yield* read(shared.id)).toMatchObject({
+          structuredContent: {
+            status: 'converted',
+            links: [{ targetId: added.structuredContent.revisionId, targetType: 'draft' }],
+          },
+        })
+
+        expect(yield* discard(added)).toEqual({ questionRemoved: true })
+        expect(yield* read(shared.id)).toMatchObject(reopened)
+        expect(yield* read(duplicate.id)).toMatchObject(reopened)
+        expect((yield* session.callTool('next_candidates', { batchId })).result).toMatchObject({
+          structuredContent: {
+            candidates: [{ id: single.id }, { id: shared.id }, { id: duplicate.id }],
+          },
+        })
+      }),
+    )
+
     it.effect('save a draft with its provenance in a new work item', () =>
       Effect.gen(function* () {
         const source = yield* citedSource

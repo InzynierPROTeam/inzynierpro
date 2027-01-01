@@ -18,7 +18,6 @@ import { Effect, Schema } from 'effect'
 import { HttpApiBuilder } from 'effect/http-api'
 import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
-import * as DiscardWrittenDraftCommand from '../application/written/DiscardWrittenDraftCommand.js'
 import * as SaveWrittenDraftCommand from '../application/written/SaveWrittenDraftCommand.js'
 import * as SetWrittenQuestionPathsCommand from '../application/written/SetWrittenQuestionPathsCommand.js'
 import * as VerifyWrittenDraftCommand from '../application/written/VerifyWrittenDraftCommand.js'
@@ -89,21 +88,6 @@ export const layer = HttpApiBuilder.group(ServerApi, 'WrittenQuestionEditing', h
           StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
           WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
           UnwithdrawableRevision: () => Effect.fail(new WrittenRevisionNotWithdrawable()),
-        }),
-      ),
-    )
-    .handle('DiscardWrittenDraft', ({ params, query }) =>
-      CurrentUser.pipe(
-        Effect.flatMap(user =>
-          DiscardWrittenDraftCommand.execute({
-            actorId: user.id,
-            target: { ...params, version: query.version },
-          }),
-        ),
-        Effect.catchTags({
-          StaffPermissionMissing: () => Effect.fail(new StaffPermissionRequired()),
-          WrittenQuestionNotFound: () => Effect.fail(new WrittenQuestionNotFound()),
-          StaleDraft: () => Effect.fail(new WrittenDraftConflict()),
         }),
       ),
     )
