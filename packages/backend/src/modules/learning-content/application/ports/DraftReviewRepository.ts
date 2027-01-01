@@ -19,6 +19,7 @@ import {
   ReviewGuidelines,
   type DraftRelease,
 } from '../../domain/DraftReview.js'
+import { EditorialFilters } from '../../domain/EditorialFilters.js'
 import { ImageProposal, ImageDecision, type ImageRequest } from '../../domain/ImageRequest.js'
 
 export const Reviewer = Schema.Struct({
@@ -29,6 +30,7 @@ export const Reviewer = Schema.Struct({
 
 export const ClaimRequest = Schema.Struct({
   ...Reviewer.fields,
+  ...EditorialFilters.fields,
   state: DraftQueue,
   revisionId: Schema.optionalKey(Uuid),
   limit: Schema.Int,

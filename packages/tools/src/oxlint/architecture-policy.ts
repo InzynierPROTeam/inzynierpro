@@ -157,8 +157,9 @@ export type CrossOwnerRead = {
 export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
   {
     reader: 'modules/editorial-work/infrastructure/persistence/CandidateReadStatements.ts',
-    owners: ['learning-content'],
-    reason: 'Resolve linked draft revisions to their owning questions for admin navigation.',
+    owners: ['learning-content', 'qualifications'],
+    reason:
+      'Resolve linked drafts and match imported path codes to the selected qualification path.',
   },
   {
     reader: 'modules/editorial-work/infrastructure/persistence/CandidateStatements.ts',
@@ -274,6 +275,11 @@ export const crossOwnerReads: ReadonlyArray<CrossOwnerRead> = [
     owners: ['sources', 'storage'],
     reason:
       'The essential sources of a draft are verified against the current edition and its stored file.',
+  },
+  {
+    reader: 'modules/learning-content/infrastructure/persistence/QueueReadStatements.ts',
+    owners: ['qualifications'],
+    reason: 'Filter editorial work by the specialty and code of assigned paths.',
   },
   {
     reader: 'modules/learning-content/infrastructure/persistence/DraftReviewStatements.ts',

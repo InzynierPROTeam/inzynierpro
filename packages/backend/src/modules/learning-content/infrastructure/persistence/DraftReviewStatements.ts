@@ -1,4 +1,8 @@
 import { Uuid } from '@inzpro/domain/common/id'
+import {
+  importancePriority,
+  popularityPriority,
+} from '@inzpro/domain/modules/candidates/editorial-filters'
 import { inForceSection } from '@inzpro/domain/modules/learning-content/document-section-status'
 import { topicOralCategory } from '@inzpro/domain/modules/learning-content/oral-question-category'
 import {
@@ -47,6 +51,7 @@ import {
   DraftHistoryEntry,
   blockDraft,
 } from '../../domain/DraftReview.js'
+import { makeQueueReadStatements } from './QueueReadStatements.js'
 
 const forKind = (
   sql: SqlClient.SqlClient,
@@ -68,6 +73,8 @@ const forKind = (
   const check = oralKnowledgeChecks
   const revision = oralKnowledgeCheckRevisions
   const scopeForPath = sql`${scope.scopeVersionId} = path_scope_version(${paths.qualificationPathId}, NULL)`
+
+  const { joins, reports, pathScope, matches } = makeQueueReadStatements(sql, written)
 
   const eligible = written
     ? sql`EXISTS (
@@ -170,29 +177,35 @@ const forKind = (
  ${written ? sql`` : sql`JOIN ${category} ON ${category.id} = ${oralQuestions.categoryId}`}
  WHERE ${r.id} = ${revisionId}`,
     }),
-    lockClaims: SqlSchema.findAll({
-      Request: ClaimRequest,
-      Result: ClaimedDraft,
-      execute: ({ actorId, clientId, now, until, state, limit, revisionId }) => sql`
+    lockAvailable: ({
+      now,
+      state,
+      limit,
+      revisionId,
+      ...filters
+    }: typeof ClaimRequest.Encoded) => sql`
+ SELECT ${r.id} AS queue_id, ${kind}::text AS kind, ${r.createdAt} AS queue_time,
+ ${filters.priority === popularityPriority ? sql`-${reports}` : sql`0`} AS popularity,
+ ${filters.priority === importancePriority ? sql`(SELECT MIN(CASE entry->>'importance' WHEN 'core' THEN 1 WHEN 'standard' THEN 2 ELSE 3 END) ${pathScope(filters)})` : sql`0`} AS importance
+ FROM ${r} ${joins}
+ WHERE ${r.publishedAt} IS NULL
+   AND ${r.reviewBlocker} IS NULL
+   AND ${r.withdrawnAt} IS NULL
+   AND ${r.verifiedAt} IS NULL
+   ${matches(filters)}
+   ${revisionId ? sql`AND ${r.id} = ${revisionId}` : sql``}
+   AND (${r.review} IS NOT NULL) = ${state === verificationFailed}
+   AND (${r.claimedBy} IS NULL OR ${r.claimUntil} <= ${now})
+ ORDER BY popularity, importance, queue_time, queue_id
+ LIMIT ${limit}
+ FOR UPDATE OF ${r} SKIP LOCKED`,
+    assign: ({ actorId, clientId, until }: typeof ClaimRequest.Encoded) => sql`
  ${written ? sql`UPDATE ${questionRevisions}` : sql`UPDATE ${oralRevisions}`}
  SET ${Table.names(r.claimedBy)} = ${actorId},
      ${Table.names(r.claimClient)} = ${clientId},
      ${Table.names(r.claimUntil)} = ${until}
- WHERE ${r.id} IN (
-   SELECT ${r.id}
-   FROM ${r}
-   WHERE ${r.publishedAt} IS NULL
-     AND ${r.reviewBlocker} IS NULL
-     AND ${r.verifiedAt} IS NULL
-     ${revisionId ? sql`AND ${r.id} = ${revisionId}` : sql``}
-     AND (${r.review} IS NOT NULL) = ${state === verificationFailed}
-     AND (${r.claimedBy} IS NULL OR ${r.claimUntil} <= ${now})
-   ORDER BY ${r.createdAt}, ${r.id}
-   LIMIT ${limit}
-   FOR UPDATE SKIP LOCKED
- )
+ WHERE ${r.id} IN (SELECT queue_id FROM selected WHERE kind=${kind})
  RETURNING ${fields}`,
-    }),
     failedReview: SqlSchema.findOne({
       Request: CorrectionRequest.fields.revisionId,
       Result: Table.select(questionRevisions.pick('review')).Result,
@@ -274,7 +287,33 @@ const forKind = (
   }
 }
 
-export const makeDraftReviewStatements = (sql: SqlClient.SqlClient) => ({
-  [writtenQuestionRevision]: forKind(sql, writtenQuestionRevision),
-  [oralQuestionRevision]: forKind(sql, oralQuestionRevision),
-})
+export const makeDraftReviewStatements = (sql: SqlClient.SqlClient) => {
+  const written = forKind(sql, writtenQuestionRevision)
+  const oral = forKind(sql, oralQuestionRevision)
+
+  return {
+    [writtenQuestionRevision]: written,
+    [oralQuestionRevision]: oral,
+    lockClaims: SqlSchema.findAll({
+      Request: ClaimRequest,
+      Result: ClaimedDraft,
+      execute: input => sql`
+ WITH written AS (${written.lockAvailable(input)}),
+ oral AS (${oral.lockAvailable(input)}),
+ selected AS (
+   SELECT * FROM written
+   UNION ALL SELECT * FROM oral
+   ORDER BY popularity, importance, queue_time, queue_id
+   LIMIT ${input.limit}
+ ),
+ assigned_written AS (${written.assign(input)}),
+ assigned_oral AS (${oral.assign(input)})
+ SELECT assigned.* FROM (
+   SELECT * FROM assigned_written
+   UNION ALL SELECT * FROM assigned_oral
+ ) assigned
+ JOIN selected ON selected.queue_id=assigned.revision_id AND selected.kind=assigned.kind
+ ORDER BY selected.popularity, selected.importance, selected.queue_time, selected.queue_id`,
+    }),
+  }
+}

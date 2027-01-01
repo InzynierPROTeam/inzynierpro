@@ -16,15 +16,70 @@ import {
   candidateEvents as e,
   candidateLinks as l,
   candidateImages as i,
+  candidateCatalogueTargets as t,
 } from '~backend/database/tables/editorial-work.js'
 import {
   questionRevisions as w,
   oralRevisions as r,
 } from '~backend/database/tables/learning-content.js'
+import {
+  qualificationPaths as p,
+  specializations as s,
+  qualificationKinds as k,
+  qualificationScopes as scope,
+} from '~backend/database/tables/qualifications.js'
 import { offsetQuery } from '~backend/runtime/database/OffsetPagination.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 import { CategoryReview, CategoryMappings } from '../../domain/CategoryReview.js'
+import { EditorialFilters } from '../../domain/ClaimFilters.js'
+
+export const reports = Table.expression(
+  Schema.Int,
+)`COALESCE((${c.metadata}#>>'{statistics,independentReports}')::bigint,0)`
+
+export const candidateScope = (
+  sql: SqlClient.SqlClient,
+  filters: typeof EditorialFilters.Encoded,
+) => sql`
+          ${filters.documentId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.documentId}=${filters.documentId})` : sql``}
+          ${filters.categoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.categoryId}=${filters.categoryId})` : sql``}
+          ${filters.subcategoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.subcategoryId}=${filters.subcategoryId})` : sql``}
+          ${
+            filters.path || filters.specialty
+              ? sql`AND (
+            EXISTS (
+              SELECT 1 FROM ${p}
+              JOIN ${s} ON ${s.id}=${p.specializationId}
+              JOIN ${k} ON ${k.id}=${p.qualificationKindId}
+              JOIN ${scope} ON ${scope.id}=${p.qualificationScopeId}
+              WHERE (${c.metadata}->>'qualificationPathId'=${p.id}::text
+                OR EXISTS (
+                  SELECT 1 FROM jsonb_array_elements_text(${c.metadata}#>'{classification,paths}') AS imported(path_code)
+                  WHERE split_part(imported.path_code,'/',2)=${s.code}
+                    AND split_part(imported.path_code,'/',3)=${k.code}
+                    AND split_part(imported.path_code,'/',4)=${scope.code}
+                ))
+              ${filters.path ? sql`AND ${p.id}::text=${filters.path}` : sql``}
+              ${filters.specialty ? sql`AND ${s.code}=${filters.specialty}` : sql``}
+            )
+            OR EXISTS (
+              SELECT 1 FROM jsonb_array_elements_text(${c.metadata}#>'{classification,paths}') AS imported(path_code)
+              WHERE TRUE
+              ${filters.path ? sql`AND imported.path_code=${filters.path}` : sql``}
+              ${filters.specialty ? sql`AND split_part(imported.path_code,'/',2)=${filters.specialty}` : sql``}
+            )
+          )`
+              : sql``
+          }
+          ${filters.importance ? sql`AND ${c.metadata}#>>'{assessment,usefulness}'=${filters.importance}` : sql``}
+          ${filters.popularity ? sql`AND CASE WHEN ${reports}=0 THEN 'unobserved' WHEN ${reports}=1 THEN 'single' WHEN ${reports}<5 THEN 'medium' ELSE 'high' END=${filters.popularity}` : sql``}
+          ${filters.difficulty ? sql`AND ${c.metadata}#>>'{assessment,difficulty}'=${String(filters.difficulty)}` : sql``}
+          ${filters.requiresDrawing !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresDrawing}'=${String(filters.requiresDrawing)}` : sql``}
+          ${filters.requiresCalculation !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresCalculation}'=${String(filters.requiresCalculation)}` : sql``}
+          ${filters.requiresExperience !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresExperience}'=${String(filters.requiresExperience)}` : sql``}
+          ${filters.hasAnswer !== undefined ? sql`AND (${c.metadata} ? 'answer' OR COALESCE(jsonb_array_length(${c.metadata}->'answers'),0)>0)=${filters.hasAnswer}` : sql``}
+`
 
 const fields = {
   ...c.pick('id', 'batchId', 'kind', 'status', 'origin', 'question'),
@@ -153,6 +208,22 @@ ${query.batchId ? sql`AND ${c.batchId}=${query.batchId}` : sql``}
 ${query.kind ? sql`AND ${c.kind}=${query.kind}` : sql``}
 ${query.status ? sql`AND ${c.status}=${query.status}` : sql``}
 ${query.origin ? sql`AND ${c.origin}=${query.origin}` : sql``}`,
+  }),
+  progress: SqlSchema.findOne({
+    Request: EditorialFilters,
+    Result: Schema.Struct({
+      editing: Schema.Int,
+      needsReview: Schema.Int,
+      converted: Schema.Int,
+      candidates: Schema.Int,
+    }),
+    execute: filters => sql`
+ SELECT COUNT(*) FILTER (WHERE ${c.status}='new' OR (${c.status}='claimed' AND ${c.claimExpiresAt}<=clock_timestamp()))::int AS editing,
+ COUNT(*) FILTER (WHERE ${c.status}='needs_review')::int AS needs_review,
+ COUNT(*) FILTER (WHERE ${c.status}='converted')::int AS converted, COUNT(*)::int AS candidates
+ FROM ${c}
+ WHERE ${filters.kind ? sql`${c.kind}=${filters.kind}` : sql`TRUE`}
+ ${candidateScope(sql, filters)}`,
   }),
   forDraft: SqlSchema.findAll({
     Request: Uuid,

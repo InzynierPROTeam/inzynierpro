@@ -8,6 +8,7 @@ import { ContentProposalReader } from './ports/ContentProposalReader.js'
 export class ContentProposalLookup extends Context.Service<
   ContentProposalLookup,
   {
+    readonly progress: ContentProposalReader['Service']['progress']
     readonly find: (
       revisionId: Uuid,
     ) => Effect.Effect<Option.Option<ContentProposal>, InfrastructureError>
@@ -19,6 +20,7 @@ export class ContentProposalLookup extends Context.Service<
       const contentProposalReader = yield* ContentProposalReader
 
       return ContentProposalLookup.of({
+        progress: input => contentProposalReader.progress(input),
         find: Effect.fn('LearningContent.ContentProposalLookup.find')(function* (revisionId: Uuid) {
           return yield* contentProposalReader.find(revisionId)
         }),

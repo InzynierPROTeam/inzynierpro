@@ -1,6 +1,10 @@
 import { Uuid } from '@inzpro/domain/common/id'
 import { CandidateStatus, CandidateKind } from '@inzpro/domain/modules/candidates/candidate'
 import { oralCandidate } from '@inzpro/domain/modules/candidates/candidate'
+import {
+  importancePriority,
+  popularityPriority,
+} from '@inzpro/domain/modules/candidates/editorial-filters'
 import { UserId } from '@inzpro/domain/modules/identity/user'
 import { WorkItemId } from '@inzpro/domain/modules/work-items/work-item'
 import { Schema } from 'effect'
@@ -11,7 +15,6 @@ import {
   candidateBatches as b,
   candidateEvents as e,
   candidateLinks as l,
-  candidateCatalogueTargets as t,
 } from '~backend/database/tables/editorial-work.js'
 import { writtenQuestions, oralQuestions } from '~backend/database/tables/learning-content.js'
 import { pathOralCategories as o } from '~backend/database/tables/learning-content.js'
@@ -25,18 +28,13 @@ import { pathDocuments as d } from '~backend/database/tables/sources.js'
 import * as Table from '~backend/runtime/database/Table.js'
 
 import { ClaimFilters } from '../../domain/ClaimFilters.js'
+import { candidateScope, reports } from './CandidateReadStatements.js'
 
-const importancePriority = 'importance'
-const popularityPriority = 'popularity'
 const candidateTarget = 'candidate'
 const questionTarget = 'question'
 
 const path = Table.select(p.pick('id'))
 const linked = Table.select(l.pick('candidateId'))
-
-const reports = Table.expression(
-  Schema.Int,
-)`COALESCE((${c.metadata}#>>'{statistics,independentReports}')::bigint,0)`
 
 const claimed = Table.select(c.pick('id', 'batchId', 'kind', 'status', 'question'))
 const receipt = Table.select(c.pick('id', 'batchId', 'status'))
@@ -142,18 +140,7 @@ export const makeCandidateStatements = (sql: SqlClient.SqlClient) => ({
           ${kind ? sql`AND ${c.kind} = ${kind}` : sql``}
           ${source ? sql`AND ${c.origin} = ${source}` : sql``}
           ${batchId ? sql`AND ${c.batchId} = ${batchId}` : sql``}
-          ${filters.documentId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.documentId}=${filters.documentId})` : sql``}
-          ${filters.categoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.categoryId}=${filters.categoryId})` : sql``}
-          ${filters.subcategoryId ? sql`AND EXISTS (SELECT 1 FROM ${t} WHERE ${t.candidateId}=${c.id} AND ${t.subcategoryId}=${filters.subcategoryId})` : sql``}
-          ${filters.path ? sql`AND (${c.metadata}#>'{classification,paths}' ? ${filters.path} OR ${c.metadata}->>'qualificationPathId'=${filters.path})` : sql``}
-          ${filters.specialty ? sql`AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(${c.metadata}#>'{classification,paths}') path WHERE split_part(path,'/',2)=${filters.specialty})` : sql``}
-          ${filters.importance ? sql`AND ${c.metadata}#>>'{assessment,usefulness}'=${filters.importance}` : sql``}
-          ${filters.popularity ? sql`AND CASE WHEN ${reports}=0 THEN 'unobserved' WHEN ${reports}=1 THEN 'single' WHEN ${reports}<5 THEN 'medium' ELSE 'high' END=${filters.popularity}` : sql``}
-          ${filters.difficulty ? sql`AND ${c.metadata}#>>'{assessment,difficulty}'=${String(filters.difficulty)}` : sql``}
-          ${filters.requiresDrawing !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresDrawing}'=${String(filters.requiresDrawing)}` : sql``}
-          ${filters.requiresCalculation !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresCalculation}'=${String(filters.requiresCalculation)}` : sql``}
-          ${filters.requiresExperience !== undefined ? sql`AND ${c.metadata}#>>'{assessment,requiresExperience}'=${String(filters.requiresExperience)}` : sql``}
-          ${filters.hasAnswer !== undefined ? sql`AND (${c.metadata} ? 'answer' OR COALESCE(jsonb_array_length(${c.metadata}->'answers'),0)>0)=${filters.hasAnswer}` : sql``}
+          ${candidateScope(sql, filters)}
         ORDER BY ${filters.priority === popularityPriority ? sql`${reports} DESC,` : sql``}
           ${filters.priority === importancePriority ? sql`CASE ${c.metadata}#>>'{assessment,usefulness}' WHEN 'core' THEN 1 WHEN 'standard' THEN 2 WHEN 'supplementary' THEN 3 ELSE 4 END,` : sql``}
           ${c.createdAt},${c.id}

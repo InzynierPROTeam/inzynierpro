@@ -12,6 +12,7 @@ import type { OffsetPageRequest } from '~backend/runtime/database/OffsetPaginati
 import type { InfrastructureError } from '~backend/runtime/InfrastructureError.js'
 
 import type { CategoryReview } from '../../domain/CategoryReview.js'
+import type { EditorialFilters } from '../../domain/ClaimFilters.js'
 
 type Stored<A> = Effect.Effect<A, InfrastructureError>
 
@@ -86,6 +87,12 @@ export class CandidateReader extends Context.Service<
         readonly createdAt: DateTime.Utc
       }>
     >
+    readonly progress: (filters: typeof EditorialFilters.Type) => Stored<{
+      readonly editing: number
+      readonly needsReview: number
+      readonly converted: number
+      readonly candidates: number
+    }>
     readonly forDraft: (revisionId: Uuid) => Stored<readonly Uuid[]>
     readonly matches: (id: Uuid) => Stored<
       ReadonlyArray<{

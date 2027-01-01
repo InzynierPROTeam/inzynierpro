@@ -116,6 +116,12 @@ export const navigationGroups: ReadonlyArray<NavigationGroup> = [
         permissions: [contentEditPermission],
       },
       {
+        to: '/ai-work',
+        label: m['aiWork.title'],
+        icon: ListChecks,
+        permissions: contentPermissions,
+      },
+      {
         to: '/image-requests',
         label: m['images.title'],
         icon: Ruler,

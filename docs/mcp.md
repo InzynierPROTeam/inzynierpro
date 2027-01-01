@@ -69,6 +69,14 @@ With developer mode on, add an app (connector) with the MCP server address `<API
 
 No tool returns private notes, learning history, authors of questions or submissions, assignees or e-mail addresses. Statistics are totals over all learners.
 
+## Starting a batch
+
+Open **Praca z AI** in admin, select editing, verification, corrections or illustrations and set the filters and total. Copy the prompt into your connected client. The [prompt builder](../apps/admin/src/features/content/utils/editorial-prompt.ts) uses the same four tasks in the [Polish](../apps/admin/messages/pl.json) and [English](../apps/admin/messages/en.json) message catalogues under `aiWork`. Copying a prompt claims nothing.
+
+For editing, verification and corrections, pass the copied filters to each claim. Use `limit` equal to five or the remaining total, whichever is smaller. Save each result before continuing. Resume active claims by their saved IDs, and claim expired items again before saving. Finish with counts, IDs, blockers and remaining work. Start verification in a fresh conversation. Publication stays with a person.
+
+Both `next_candidates` and `next_drafts` take the scope and priority filters below. Only candidates take `batchId` and `source`. Use `written` or `oral` when filtering a claim and the returned revision kind when saving a decision.
+
 ## Editing candidates
 
 Call `next_candidates` with an optional `limit` of 1–20 (default 5). Each returned candidate is already claimed for two hours. Repeated calls claim more work. Stop at the requested total or an empty result. Reads and the worker release expired claims.

@@ -13,12 +13,22 @@ import { ServerApi } from '~backend/runtime/http/ServerApi.js'
 
 import * as ClearCompatibilityFlagCommand from '../application/ClearCompatibilityFlagCommand.js'
 import * as GetContentProposalQuery from '../application/GetContentProposalQuery.js'
+import * as GetEditorialQueuesQuery from '../application/GetEditorialQueuesQuery.js'
 import * as ImageRequestCommand from '../application/ImageRequestCommand.js'
 import * as ContentProposalResponseMapper from './ContentProposalResponseMapper.js'
 import * as ImageRequestResponseMapper from './ImageRequestResponseMapper.js'
 
 export const layer = HttpApiBuilder.group(ServerApi, 'ContentProposals', handlers =>
   handlers
+    .handle('GetEditorialQueues', ({ payload }) =>
+      Effect.gen(function* () {
+        const currentUser = yield* CurrentUser
+
+        return yield* GetEditorialQueuesQuery.execute({ actorId: currentUser.id, payload })
+      }).pipe(
+        Effect.catchTag('StaffPermissionMissing', () => Effect.fail(new StaffPermissionRequired())),
+      ),
+    )
     .handle('ListImageRequests', ({ params }) =>
       Effect.gen(function* () {
         const currentUser = yield* CurrentUser

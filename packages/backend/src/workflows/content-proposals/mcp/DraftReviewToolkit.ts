@@ -7,6 +7,7 @@ import {
 import { Schema } from 'effect'
 import { Tool, Toolkit } from 'effect/ai'
 import { GuidelinesVersions } from '~backend/modules/editorial-work/public.js'
+import { EditorialFilters } from '~backend/modules/learning-content/public.js'
 import {
   ImageProposal,
   ImageRequest,
@@ -98,6 +99,7 @@ export const DraftReviewToolkit = Toolkit.make(
     description:
       'Claim up to 20 drafts for two hours. Read the returned revisions before verification or correction.',
     parameters: Schema.Struct({
+      ...EditorialFilters.fields,
       state: DraftQueue,
       revisionId: Schema.optionalKey(Uuid),
       limit: Schema.optionalKey(

@@ -1,5 +1,6 @@
 import type {
   DecideImageRequestEndpoint,
+  GetEditorialQueuesEndpoint,
   ListImageRequestsEndpoint,
   ClearCompatibilityFlagEndpoint,
   GetContentProposalEndpoint,
@@ -27,6 +28,15 @@ export type ClearCompatibilityFlagRequest = InferEndpointRequest<
 export type ClearCompatibilityFlagRes = Effect.Success<ReturnType<typeof clearCompatibilityFlag>>
 
 export type ClearCompatibilityFlagError = Effect.Error<ReturnType<typeof clearCompatibilityFlag>>
+
+export const getEditorialQueues = (req: GetEditorialQueuesRequest) =>
+  apiAction(api => api.ContentProposals.GetEditorialQueues(req))
+
+export type GetEditorialQueuesRequest = InferEndpointRequest<typeof GetEditorialQueuesEndpoint>
+
+export type GetEditorialQueuesRes = Effect.Success<ReturnType<typeof getEditorialQueues>>
+
+export type GetEditorialQueuesError = Effect.Error<ReturnType<typeof getEditorialQueues>>
 
 export const listImageRequests = (req: ListImageRequestsRequest) =>
   apiAction(api => api.ContentProposals.ListImageRequests(req))

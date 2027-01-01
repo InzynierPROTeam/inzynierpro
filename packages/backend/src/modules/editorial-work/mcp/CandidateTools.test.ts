@@ -79,6 +79,7 @@ const call = (
                   ),
               }),
               Layer.mock(CandidateRepository)({
+                decide: () => Effect.succeed(true),
                 expire: () => Effect.void,
                 claim: (_, filters) => journal.note(String(filters.limit)).pipe(Effect.as([])),
                 record: () => journal.note('history'),
@@ -107,6 +108,20 @@ const call = (
     Effect.map(result => ({ result, entries: journal.entries })),
   )
 }
+
+it.effect('routes a blocked claim to needs_review with its reason', () =>
+  Effect.gen(function* () {
+    const { result } = yield* call([], Effect.void, {
+      name: 'resolve_candidate',
+      arguments: {
+        id: actorId,
+        decision: { status: 'needs_review', note: 'Ambiguous source edition' },
+      },
+    })
+
+    expect(result.structuredContent).toEqual({ id: actorId, status: 'needs_review' })
+  }),
+)
 
 it.effect('claims five by default', () =>
   Effect.gen(function* () {

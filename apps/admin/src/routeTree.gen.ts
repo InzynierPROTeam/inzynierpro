@@ -16,6 +16,7 @@ import { Route as AuthenticatedNoAccessRouteImport } from './routes/_authenticat
 import { Route as NotauthenticatedSignInRouteImport } from './routes/_notauthenticated/sign-in'
 import { Route as NotauthenticatedVerifyCodeRouteImport } from './routes/_notauthenticated/verify-code'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/_staff/index'
+import { Route as AuthenticatedStaffAiWorkRouteImport } from './routes/_authenticated/_staff/ai-work'
 import { Route as AuthenticatedStaffCandidatesRouteImport } from './routes/_authenticated/_staff/candidates'
 import { Route as AuthenticatedStaffChamberContactsRouteImport } from './routes/_authenticated/_staff/chamber-contacts'
 import { Route as AuthenticatedStaffChamberProcessRouteImport } from './routes/_authenticated/_staff/chamber-process'
@@ -142,6 +143,12 @@ const AuthenticatedStaffIndexRoute = AuthenticatedStaffIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedStaffRoute,
 } as any)
+const AuthenticatedStaffAiWorkRoute =
+  AuthenticatedStaffAiWorkRouteImport.update({
+    id: '/ai-work',
+    path: '/ai-work',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffCandidatesRoute =
   AuthenticatedStaffCandidatesRouteImport.update({
     id: '/candidates',
@@ -710,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/ai-work': typeof AuthenticatedStaffAiWorkRoute
   '/candidates': typeof AuthenticatedStaffCandidatesRouteWithChildren
   '/chamber-contacts': typeof AuthenticatedStaffChamberContactsRouteWithChildren
   '/chamber-process': typeof AuthenticatedStaffChamberProcessRouteWithChildren
@@ -808,6 +816,7 @@ export interface FileRoutesByTo {
   '/no-access': typeof AuthenticatedNoAccessRoute
   '/sign-in': typeof NotauthenticatedSignInRoute
   '/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/ai-work': typeof AuthenticatedStaffAiWorkRoute
   '/connected-apps': typeof AuthenticatedStaffConnectedAppsRoute
   '/editorial-guidelines': typeof AuthenticatedStaffEditorialGuidelinesRoute
   '/image-requests': typeof AuthenticatedStaffImageRequestsRoute
@@ -890,6 +899,7 @@ export interface FileRoutesById {
   '/_authenticated/no-access': typeof AuthenticatedNoAccessRoute
   '/_notauthenticated/sign-in': typeof NotauthenticatedSignInRoute
   '/_notauthenticated/verify-code': typeof NotauthenticatedVerifyCodeRoute
+  '/_authenticated/_staff/ai-work': typeof AuthenticatedStaffAiWorkRoute
   '/_authenticated/_staff/candidates': typeof AuthenticatedStaffCandidatesRouteWithChildren
   '/_authenticated/_staff/chamber-contacts': typeof AuthenticatedStaffChamberContactsRouteWithChildren
   '/_authenticated/_staff/chamber-process': typeof AuthenticatedStaffChamberProcessRouteWithChildren
@@ -991,6 +1001,7 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/ai-work'
     | '/candidates'
     | '/chamber-contacts'
     | '/chamber-process'
@@ -1089,6 +1100,7 @@ export interface FileRouteTypes {
     | '/no-access'
     | '/sign-in'
     | '/verify-code'
+    | '/ai-work'
     | '/connected-apps'
     | '/editorial-guidelines'
     | '/image-requests'
@@ -1170,6 +1182,7 @@ export interface FileRouteTypes {
     | '/_authenticated/no-access'
     | '/_notauthenticated/sign-in'
     | '/_notauthenticated/verify-code'
+    | '/_authenticated/_staff/ai-work'
     | '/_authenticated/_staff/candidates'
     | '/_authenticated/_staff/chamber-contacts'
     | '/_authenticated/_staff/chamber-process'
@@ -1319,6 +1332,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedStaffIndexRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/_staff/ai-work': {
+      id: '/_authenticated/_staff/ai-work'
+      path: '/ai-work'
+      fullPath: '/ai-work'
+      preLoaderRoute: typeof AuthenticatedStaffAiWorkRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
     '/_authenticated/_staff/candidates': {
@@ -2385,6 +2405,7 @@ const AuthenticatedStaffContentWrittenQuestionsRouteWithChildren =
   )
 
 interface AuthenticatedStaffRouteChildren {
+  AuthenticatedStaffAiWorkRoute: typeof AuthenticatedStaffAiWorkRoute
   AuthenticatedStaffCandidatesRoute: typeof AuthenticatedStaffCandidatesRouteWithChildren
   AuthenticatedStaffChamberContactsRoute: typeof AuthenticatedStaffChamberContactsRouteWithChildren
   AuthenticatedStaffChamberProcessRoute: typeof AuthenticatedStaffChamberProcessRouteWithChildren
@@ -2411,6 +2432,7 @@ interface AuthenticatedStaffRouteChildren {
 }
 
 const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
+  AuthenticatedStaffAiWorkRoute: AuthenticatedStaffAiWorkRoute,
   AuthenticatedStaffCandidatesRoute:
     AuthenticatedStaffCandidatesRouteWithChildren,
   AuthenticatedStaffChamberContactsRoute:

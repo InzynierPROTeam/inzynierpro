@@ -82,3 +82,5 @@ export {
 export { RegionalLinks } from './application/oral/RegionalLinks.js'
 
 export type { NewOralRegionalLink } from './domain/QuestionDraft.js'
+
+export { EditorialFilters } from './domain/EditorialFilters.js'

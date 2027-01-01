@@ -1,5 +1,7 @@
 import {
+  getEditorialQueues,
   listImageRequests,
+  type GetEditorialQueuesRequest,
   type ListImageRequestsRequest,
   getContentProposal,
   type GetContentProposalRequest,
@@ -20,6 +22,13 @@ export const contentProposalQueryOptions = (
     getContentProposal(req),
     httpClient,
   )
+
+export const editorialQueuesQueryOptions = (
+  httpClient: HttpClient.HttpClient,
+  userId: UserId,
+  req: GetEditorialQueuesRequest,
+) =>
+  effectQueryOptions(contentProposalsKeys.queues(userId, req), getEditorialQueues(req), httpClient)
 
 export const imageRequestsQueryOptions = (
   httpClient: HttpClient.HttpClient,
